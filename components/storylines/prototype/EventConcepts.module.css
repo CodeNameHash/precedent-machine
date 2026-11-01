@@ -147,7 +147,7 @@
 .proposalHero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:15px 18px}.proposalHero>div{display:flex;flex-direction:column;gap:6px}.proposalHero>div>small:first-child{color:var(--steel);font:700 10px 'Inter Tight',Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em}.proposalHero strong{color:var(--navy);font-size:24px;line-height:1.2;letter-spacing:-.025em}.proposalHero span{font-size:14px;color:var(--ink)}.proposalHero>div>small:last-child{font-size:12px;color:var(--grey)}.proposalHero em{align-self:center;color:var(--blue);font-size:11px;font-style:normal;font-weight:700;white-space:nowrap}
 .ndaBodyB h3{font-size:17px}.panel header>small{font-size:15px;font-weight:700;color:#dce8f2}.panelBody{font-size:14px}.panelBody p,.structuredDetail .topicDetail p,.structuredDetail section>p{font-size:14px;line-height:1.7}
 @media(max-width:600px){.proposalHero{grid-template-columns:1fr}.proposalHero em{justify-self:start}.periodMarker strong{font-size:18px}.identityB strong{font-size:13px}}
-.root,.root *{font-family:'Inter Tight','DM Sans',Arial,sans-serif!important}
+.root{font-family:'Inter Tight',Inter,Arial,sans-serif}
 .root .identityHeading strong{font-size:17px!important;line-height:1.4;font-weight:700!important}
 .root .identityB .attendeeBadge b{font-size:11px;font-weight:500}.root .identityB .attendeeBadge small{font-size:10px}
 .root .eventBox[data-event-kind=event],.root .eventBox[data-event-kind=group]{border-color:#c7d9e9;background:#fff}
@@ -168,3 +168,11 @@
 .root .eventRow{align-items:start}.root .eventBox{align-self:start}.root [data-title-only] .identityB{border-bottom:0}
 .conclusionFacts{display:flex;gap:24px;margin:0}.conclusionFacts dt{font-size:10px;color:#806a98;margin-bottom:5px}.conclusionFacts dd{margin:0;font-size:15px;color:#4b3467;font-weight:650}.fullConclusion{margin-top:10px}.fullConclusion summary{font-size:10px;color:#7b698e;cursor:pointer}.fullConclusion p{font-size:12px!important;margin-top:8px!important}
 @media(max-width:600px){.root .identityHeading strong{font-size:15px!important}.root .proposalRowsB .offerSummary{grid-template-columns:1fr}.root .proposalRowsB .offerSummary>header{flex-direction:row;align-items:baseline;padding:9px 12px;border-right:0;border-bottom:1px solid #d7e2ec}.root .proposalHero{padding:14px 12px}.root .proposalHero strong{font-size:21px}.root .proposalRowsB .termRow dt{width:auto}.root .timelineCardBody .boardRowB{grid-template-columns:1fr;gap:5px}}
+.root .eventBox,.root .eventBox[data-event-kind=event],.root .eventBox[data-event-kind=group],.root .eventBox[data-event-kind=board],.root .eventBox[data-event-kind=nda],.root .eventBox[data-event-kind=proposal]{border-color:var(--mist);background:var(--paper)}
+.root .eventBox .identityB[data-kind],.root .eventBox[data-event-kind=event] .identityB[data-kind=event],.root .eventBox[data-event-kind=group] .identityB[data-kind=event]{color:var(--navy);background:var(--wash);border-color:var(--mist)}
+.root .eventRow:nth-child(even) .eventBox[data-event-kind=event],.root .eventRow:nth-child(even) .eventBox[data-event-kind=group]{background:var(--paper)}
+.root .eventBox[data-event-kind=board] .boardMoreCue,.root .eventBox[data-event-kind=board] .attendanceStrip{color:var(--blue);background:var(--wash);border-color:var(--rule)}
+.root .eventBox[data-event-kind=board] .attendeeBadge{border-color:var(--mist)}
+.root .conclusionFacts dt,.root .fullConclusion summary{color:var(--grey)}.root .conclusionFacts dd{color:var(--navy)}
+.root a:focus-visible,.root button:focus-visible,.root summary:focus-visible,.root input:focus-visible,.root select:focus-visible{outline:3px solid var(--steel);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.root *{animation:none!important;transition:none!important;scroll-behavior:auto!important}.eventBox:hover{transform:none}}

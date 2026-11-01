@@ -125,7 +125,7 @@ function pinsForVersion(version,downstream) {
   assert([3,4].includes(version),'CALL_VERSION_INVALID');
   const identities={
     3:['./run-package-bound-lawyer-reading-v3.cjs','6f7f4bf960857d313170a774dd5263f423b396818312ec1b7880857b87a35290'],
-    4:['./run-package-bound-lawyer-reading-v4.cjs','730f56743f054c82ef0401a93bf3b279a780b6cdd1080c9f6968ac07b7cc41ec']};
+    4:['./run-package-bound-lawyer-reading-v4.cjs','b454d42392b4e2dba2f734e55be52d231300bedc57f1b9afc188cd7d1e8bd88d']};
   const [name,expected]=identities[version];
   assert.equal(hashFile(require.resolve(name)),expected,'LEGACY_WRAPPER_CHANGED');
   return pins;
@@ -256,7 +256,7 @@ async function reviewed(descriptor,state) {
 
 function conversionPins(version){
   assert.equal(hashFile(require.resolve('./package-bound-grouping-duplicate-conversion.cjs')),
-    'e269c517757cd4b81175193cc89f69a944824333b8f7f013e70de92190bdddd0','LEGACY_CONVERTER_CHANGED');
+    'ad1ae32f2d8104837039acd38efe2541538fa041b21d8a004526464c6c5b8b1c','LEGACY_CONVERTER_CHANGED');
   return Object.fromEntries([...(version===2?['package-bound-grouping-duplicate-conversion-v2.cjs','run-package-bound-lawyer-reading-v5.cjs']:[]),
     'package-bound-grouping-duplicate-conversion.cjs','run-package-bound-lawyer-reading-v3.cjs',
     'run-package-bound-lawyer-reading-v4.cjs','prepare-local-ordinary-package-grouping.cjs','local-observation-reading-runtime.cjs']

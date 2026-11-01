@@ -6,7 +6,33 @@ const {LawyerAdvisersView,adviserGroups,adviserMatrix,adviserType}=require('../c
 const rows=[{adviser:'Bank A',client:'Target',role:'financial advisor'},{adviser:'Firm A',client:'Target',role:'legal counsel'},
   {adviser:'Bank B',client:'Buyer',role:'Financial adviser'}];
 test('adviser role labels collapse to stable matrix rows',()=>{assert.equal(adviserType('financial advisor to the board'),'Financial adviser');assert.equal(adviserType('legal counsel'),'Legal adviser');});
+test('legal adviser and advisor roles share one row without inferring a client or engagement',()=>{
+  for(const role of ['Legal adviser','legal advisor to Target','Legal counsel','law firm'])assert.equal(adviserType(role),'Legal adviser');
+  const matrix=adviserMatrix([{adviser:'Firm A',client:'Target',role:'legal adviser'},
+    {adviser:'Firm B',client:'Buyer',role:'legal advisor'},
+    {adviser:'Firm C',client:'Target',role:'legal adviser',kind:'ATTENDANCE_ONLY'}],'Target',['Buyer']);
+  assert.equal(matrix.rows.length,1);assert.equal(matrix.rows[0].type,'Legal adviser');
+  assert.deepEqual(matrix.rows[0].values.get('Target'),['Firm A']);assert.deepEqual(matrix.rows[0].values.get('Buyer'),['Firm B']);
+});
 test('legacy grouping helper preserves exact client and adviser identities',()=>{assert.deepEqual(adviserGroups(rows,'Target').map(row=>row.client),['Target','Buyer']);});
+test('named adviser matrix excludes generic adviser descriptions without changing source selections',()=>{
+  const selections=[...rows,{adviser:'ITI’s legal advisors',client:'ITI',role:'participating in strategic discussions'},
+    {adviser:"ITI's financial advisers",client:'ITI',role:'participating in strategic discussions'},
+    {adviser:'the Board of Directors’ financial advisor',client:'Board',role:'provided valuation analysis'},
+    {adviser:'Legal & General',client:'Buyer',role:'financial adviser'},
+    {adviser:'Example Financial Advisors LLC',client:'Target',role:'financial adviser'}];
+  const before=structuredClone(selections),matrix=adviserMatrix(selections,'Target',['Buyer']);
+  assert.deepEqual(matrix.parties,['Target','Buyer']);
+  assert.deepEqual(matrix.rows.map(row=>row.type),['Financial adviser','Legal adviser']);
+  assert.deepEqual(matrix.rows[0].values.get('Buyer'),['Bank B','Legal & General']);
+  assert.deepEqual(matrix.rows[0].values.get('Target'),['Bank A','Example Financial Advisors LLC']);
+  assert.deepEqual(selections,before);
+});
+test('adviser role headings use types without inferring a financial engagement from its letter',()=>{
+  assert.equal(adviserType('strategic advisor'),'Strategic adviser');
+  assert.equal(adviserType('services under the Centerview engagement letter'),'Other adviser');
+  assert.equal(adviserType('participating in strategic discussions'),'Other adviser');
+});
 test('advisers render as role rows and party columns with names only',()=>{
   const matrix=adviserMatrix(rows,'Target',['Target','Buyer']);assert.deepEqual(matrix.parties,['Target','Buyer']);
   const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerAdvisersView,{selections:rows,targetName:'Target',partyNames:['Target','Buyer']})));

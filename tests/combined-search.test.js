@@ -36,6 +36,30 @@ function prepared() {
 const query=changes=>({text:null,concept_id:null,party:null,date_from:null,date_to:null,limit:50,cursor:null,...changes});
 const search=(index,changes,meaning_candidates=null)=>searchCombinedAccount({index,expected_index_id:index.index_id,query:query(changes),meaning_candidates});
 
+test('verified immutable indexes retain exact results and cannot change after cached verification',()=>{
+  const {verifyAndFreezeSearchIndex}=require('../lib/server/combined-search');
+  const index=createCombinedSearchIndex(prepared()),before=search(index,{text:'expense'});
+  assert.equal(verifyAndFreezeSearchIndex(index),index);
+  assert(Object.isFrozen(index.records[0].value));
+  assert.throws(()=>{index.records[0].literal_text='changed';},TypeError);
+  assert.deepEqual(search(index,{text:'expense'}),before);
+  assert.deepEqual(search(index,{text:'expense'}),before);
+  assert.throws(()=>searchCombinedAccount({index,expected_index_id:'old',query:query({})}),/INDEX_VERSION_MISMATCH/);
+  const copy=structuredClone(index);copy.records[0].literal_text='changed';
+  assert.throws(()=>verifyAndFreezeSearchIndex(copy),/INDEX_VERSION_MISMATCH/);
+  assert.throws(()=>search(copy,{}),/INDEX_VERSION_MISMATCH/);
+});
+
+test('mutable and shallow-frozen indexes never reuse a previous successful check',()=>{
+  for(const shallow of [false,true]) {
+    const index=createCombinedSearchIndex(prepared());
+    if(shallow)Object.freeze(index);
+    search(index,{});
+    index.records[0].literal_text='changed';
+    assert.throws(()=>search(index,{}),/INDEX_VERSION_MISMATCH/);
+  }
+});
+
 test('full written calendar dates are searchable without treating ranges or relative dates as exact',()=>{
   for(const [date,count]of [['January 13, 2012',1],['January 13, 2012 or later',0],['Between January 13, 2012 and January 16, 2012',0],['February 30, 2012',0],['January 2012',0]]){
     const f=prepared(),row=f.fact_account.records[2];row.record.value.event_date=date;

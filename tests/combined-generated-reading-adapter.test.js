@@ -142,6 +142,18 @@ test('an NDA mentioning joinder provisions remains an NDA',()=>{
   input.generations[0].output.proposed_claims[0].summary[0].text='No standstill.';
   assert.equal(createCombinedGeneratedReading(input).draft.events[0].card.kind,'nda');
 });
+test('a confidentiality signing with one named party remains a sourced generic event without inferred counterparty',()=>{
+  const input=synthetic('process.signing',{agreement_name:'confidentiality agreement',
+    parties:['Bidder C'],signing_date:'2009-04-02'},'NDA_STANDSTILL');
+  const proposed=input.generations[0].output.proposed_claims[0];
+  proposed.title.text='Bidder C signs confidentiality agreement';proposed.summary[0].text='Bidder C executed the agreement.';
+  const before=JSON.stringify(input),result=createCombinedGeneratedReading(input),event=result.draft.events[0];
+  assert.equal(event.card.kind,'event');assert.equal(event.card.title,proposed.title.text);
+  assert.equal(event.card.points[0].text,proposed.summary[0].text);
+  assert.equal(event.card.parties,undefined);assert.equal(event.card.standstill,undefined);
+  assert.deepEqual(result.event_account.events[0].claims.find(c=>c.text===proposed.summary[0].text).references,proposed.summary[0].references);
+  assert.equal(JSON.stringify(input),before);
+});
 test('an NDA follow-up does not become a standstill term and retains its exact detail and source',()=>{
   const input=synthetic('process.signing',{agreement_name:'Mutual non-disclosure agreement',
     parties:['Target','Buyer'],signing_date:'2024-09-19'},'NDA_STANDSTILL');

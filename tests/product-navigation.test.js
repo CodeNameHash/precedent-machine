@@ -23,7 +23,7 @@ test('product navigation has truthful primary routes and exact saved context', (
   const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
   const items = productNavigationItems({ pathname: '/storylines/deals/[dealId]', dealId: 'deal/one', jobId,
     privateTools: true });
-  assert.deepEqual(items.map(item => item.label), ['Deals','Current deal']);
+  assert.deepEqual(items.map(item => item.label), ['Deals','Search','Current deal']);
   assert.equal(items.find(item => item.label === 'Current deal').href,
     `/storylines/deals/deal%2Fone?job_id=${encodeURIComponent(jobId)}`);
   assert.equal(items.filter(item => item.current).length, 1);
@@ -32,7 +32,7 @@ test('product navigation has truthful primary routes and exact saved context', (
   const releaseId = `storyline-release:${'b'.repeat(64)}`;
   const reviewed = productNavigationItems({ pathname: '/admin/storyline-analysis', jobId,
     storylineReleaseId: releaseId, privateTools: true });
-  assert.deepEqual(reviewed.map(item=>item.label),['Deals']);
+  assert.deepEqual(reviewed.map(item=>item.label),['Deals','Search']);
   assert.deepEqual(productNavigationItems({ pathname: '/storylines/deals' }).map(item => item.label),
     ['Deals']);
   assert.equal(savedDealHref({ transaction_id: 'deal/one', ordinary_analysis_job_id: jobId,

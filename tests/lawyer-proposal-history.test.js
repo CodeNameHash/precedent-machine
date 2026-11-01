@@ -50,6 +50,25 @@ test('fee comparisons retain the last stated position without filling unstated c
   assert.deepEqual(review.feeRows[2].cells[regulatory].prior,{text:'$300 million',date:'1 May',eventId:'1 May'});
   assert.equal(review.feeRows[2].cells[0].prior.text,'Amount open');
 });
+test('non-price topics compare exact prior wording with date, party and status without asserting agreement',()=>{
+  const event=(id,party,text)=>({id,date:{label:id},card:{kind:'proposal',title:'Offer',party,
+    terms:[{label:'Exclusivity',text,record_ids:['claim:'+id],source_units:[1]}]}});
+  const events=[event('1 May','Buyer','Requested 30 days of exclusivity.'),
+    event('2 May','Target','Proposed 14 days of exclusivity.'),
+    event('3 May','Buyer','Proposed 14 days of exclusivity.')];
+  const before=JSON.stringify(events),rows=proposalTermReview(events).topics[0].rows;
+  assert.equal(rows[0].prior,null);assert.equal(rows[1].prior.event.id,'1 May');
+  assert.equal(rows[1].prior.party,'Buyer');assert.equal(rows[1].sameWording,false);
+  assert.equal(rows[2].sameWording,true);assert.equal(rows[2].status,'Proposed');
+  assert.equal(JSON.stringify(events),before);
+  const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events,initialMode:'non-price'})));
+  const comparisons=$('.priorPosition');assert.equal(comparisons.length,2);
+  assert.match(comparisons.first().find('summary').text(),/Compare previous position1 May · Buyer/);
+  assert.match(comparisons.last().find('summary').text(),/Same wording as previous position2 May · Target/);
+  assert.equal(comparisons.first().find('[data-record-ids]').attr('data-record-ids'),'claim:1 May');
+  assert.equal(comparisons.first().find('button').text(),'Open previous detail');
+  assert.equal(comparisons.first().attr('open'),undefined);
+});
 test('unrecognised fee language remains available and mixed rows have distinct anchors',()=>{
   const events=[{id:'mixed',date:{label:'1 May'},card:{kind:'proposal',title:'Offer',party:'Buyer',terms:[
     {label:'Consideration',text:'$20 per share in cash'},

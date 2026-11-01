@@ -35,7 +35,9 @@ function recordedOutput(directory,{frozen,request,encoding}) {
     return decoded;
   }
   const savedReceipt=read(directory,'conversion-receipt.json');
-  const converted=savedReceipt.schema==='combined-grouping-sibling-evidence-conversion/1'
+  const converted=savedReceipt.schema==='combined-grouping-orphan-context-hold/1'
+    ?require('../../lib/server/combined-grouping-orphan-context-hold').holdOrphanContext(parsed.output,{request,...encoding})
+    :savedReceipt.schema==='combined-grouping-sibling-evidence-conversion/1'
     ?require('../../lib/server/combined-grouping-sibling-evidence-conversion').convertSiblingEvidence(parsed.output,{request,...encoding})
     :savedReceipt.schema==='combined-grouping-citation-label-conversion/1'
       ?require('../../lib/server/combined-grouping-citation-label-conversion').convertCitationLabels(parsed.output,{request,...encoding})
@@ -55,11 +57,15 @@ function recordedOutput(directory,{frozen,request,encoding}) {
   return converted.output;
 }
 
-function prepareFromInput({packet_input,request,output,source_review,reviewed_preparation,canonical_bytes,source_units,source_context_groups,ownership_amendment=null},limits={}) {
+function prepareFromInput({packet_input,request,output,source_review,reviewed_preparation,canonical_bytes,source_units,source_context_groups,ownership_amendment=null,context_removal=null},limits={}) {
   if(!Array.isArray(source_context_groups))throw Error('REVIEWED_READING_SOURCE_GROUPS_REQUIRED');
   const validation=validateCombinedGroupingPacket(output,request);
   let replay=assembleReviewedCombinedGroupingPacket({packet_input,request,validation,source_review});
   if(!equal(replay,reviewed_preparation))throw Error('REVIEWED_READING_GROUPING_REPLAY_CHANGED');
+  if(ownership_amendment&&context_removal)throw Error('REVIEWED_READING_AMENDMENT_PARENTS_CONFLICT');
+  if(context_removal)replay=require('../../lib/server/combined-grouping-context-removal')
+    .applyReviewedGroupingContextRemoval({...context_removal,fact_account:packet_input.fact_account,
+      source_account:packet_input.source_account,prior_preparation:replay}).preparation;
   if(ownership_amendment)replay=require('../../lib/server/combined-grouping-ownership-amendment')
     .applyReviewedGroupingOwnershipAmendment({...ownership_amendment,
       fact_account:packet_input.fact_account,source_account:packet_input.source_account,

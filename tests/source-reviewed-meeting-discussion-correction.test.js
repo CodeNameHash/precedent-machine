@@ -181,8 +181,17 @@ test('registered Inphi reports retain prior reader, owned proposal history and m
  const {registration,artifact}=require('../lib/server/registered-inphi-oct23-reading'),old=require('../lib/server/registered-inphi-source-qualifications-reading');
  const rt=require('../lib/server/registered-combined-reading-runtime');assert.deepEqual(rt.registeredReadingForRevision(old.registration.reading_revision),old.registration);assert.deepEqual(rt.registeredReadingForRevision(registration.reading_revision),registration);
  const selection=rt.selectionOf(registration),page=await rt.registeredCombinedReadingRuntime().readPage(selection);
- assert.equal(page.preview.draft.events.length,99);assert.equal(require('../scripts/experiments/measure-reading-presentation.cjs').measure(page.preview).rendered_text_words,2138);
+ assert.equal(page.preview.draft.events.length,99);
+ const saved=JSON.parse(require('fs').readFileSync('.extract-runs/inphi-oct23-reports-final-reading-20261019/reading.json'));
+ // Counted UI labels can change; the pinned reading's source-bound card content cannot.
+ assert.deepEqual(page.preview.draft.events.map(({id,card})=>({id,card})),saved.draft.events.map(({id,card})=>({id,card})));
  assert.equal(artifact.ownedProposalHistory.entries[0].record_id,old.artifact.ownedProposalHistory.entries[0].record_id);
  const search=require('../lib/server/registered-combined-reading-search').createRegisteredCombinedReadingSearchRuntime(),metadata=await search.metadata(selection);assert.equal(metadata.passageCount,76);
  const results=await search.search(selection,{mode:'search',index:metadata.indexId,q:'diligence',from:'2020-10-23',to:'2020-10-23'});assert(JSON.stringify(results).includes('8a7c847a736389f3aa2bb777080c27f62debd0cc830ee270a4fb6f05e391275f'));
+ const matches=results.results.flatMap(row=>row.matched_records);assert.equal(matches.length,1);
+ assert.equal(matches[0].record_ref.concept_id,'process.material_event');
+ const fields=Object.fromEntries(matches[0].fields);
+ assert.equal(fields.event_date,'2020-10-23');assert.deepEqual(fields.actors,['Qatalyst Partners','Inphi Board']);
+ assert.equal(fields.occurrence_scope,'MEETING_DETAIL');
+ assert.equal(fields.description,'Representatives of Qatalyst Partners provided the Inphi Board with an update on the status of the due diligence investigations conducted by Inphi and Marvell');
 });

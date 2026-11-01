@@ -324,6 +324,283 @@ test('recorded packet conversion expands only exact dictionary references and re
   assert.throws(()=>convertRecordedGroupingPacket(unknown,{request,...encoding}),/UNKNOWN_HANDLE|CONVERSION_RECORD_INVALID/);
 });
 
+test('recorded conversion restores only an exact selected-value string-array permutation',()=>{
+  const request=buildCombinedGroupingPacketRequest(input()),row=request.records.find(row=>row.record_ref.record_id===id('candidate',3));
+  row.value.actors=['Party 1','Metsera'];
+  request.reference_limitations=[{unresolved_reference_id:id('unresolved-reference',3),related_record_ref:row.record_ref,
+    allowed_target_fields:['related_event_references'],evidence:quote(request,3)}];
+  delete request.request_id;request.request_id=contentId('combined-event-grouping-request',request);
+  const encoding=encodeCombinedModelReferences(request),raw=output(request);
+  const handle=encoding.reference_binding.dictionary.find(item=>item.id===row.record_ref.record_id).handle;
+  raw.reference_resolutions=[{unresolved_reference_id:id('unresolved-reference',3),owner_record_ref:handle,
+    selected_value:{...row.value,actors:[...row.value.actors].reverse()},state:'UNRESOLVED',target_field:null,
+    proposed_target_record_refs:[],evidence:[quote(request,3)],rationale:'The source does not identify a target.',
+    reference_list_complete:false}];
+  const before=structuredClone(raw),converted=convertRecordedGroupingPacket(raw,{request,...encoding});
+  assert.deepEqual(raw,before);assert.deepEqual(converted.output.reference_resolutions[0].selected_value,row.value);
+  assert.equal(converted.validation.structural_state,'PASS');
+  assert.deepEqual(converted.receipt.changes.map(change=>change.operation),
+    ['EXPAND_EXACT_RECORD_REFERENCE','RESTORE_EXACT_SELECTED_VALUE_ARRAY_ORDER']);
+  const changed=structuredClone(raw);changed.reference_resolutions[0].selected_value.actors[0]='Another party';
+  assert.throws(()=>convertRecordedGroupingPacket(changed,{request,...encoding}),/REFERENCE_RESOLUTION_INVALID/);
+  const missing=structuredClone(raw);missing.reference_resolutions[0].selected_value.conditions=[];
+  assert.throws(()=>convertRecordedGroupingPacket(missing,{request,...encoding}),/REFERENCE_RESOLUTION_INVALID/);
+});
+
+test('unresolved reference label restores only its pinned full value with exact issue evidence',()=>{
+  const request=buildCombinedGroupingPacketRequest(input()),row=request.records.find(r=>r.record_ref.record_id===id('candidate',3));
+  request.reference_limitations=[{unresolved_reference_id:id('unresolved-reference',3),related_record_ref:row.record_ref,
+    reference_text:'the earlier discussion',allowed_target_fields:['related_event_references'],evidence:quote(request,3)}];
+  delete request.request_id;request.request_id=contentId('combined-event-grouping-request',request);
+  const encoding=encodeCombinedModelReferences(request),raw=output(request);
+  raw.reference_resolutions=[{unresolved_reference_id:id('unresolved-reference',3),owner_record_ref:row.record_ref,
+    selected_value:'the earlier discussion',state:'UNRESOLVED',target_field:null,proposed_target_record_refs:[],
+    evidence:[quote(request,3)],rationale:'No supplied record identifies the earlier discussion.',reference_list_complete:false}];
+  const before=structuredClone(raw),result=convertRecordedGroupingPacket(raw,{request,...encoding});
+  assert.deepEqual(raw,before);assert.deepEqual(result.output.reference_resolutions[0].selected_value,row.value);
+  assert.equal(result.validation.structural_state,'PASS');
+  assert.equal(result.receipt.changes[0].operation,'RESTORE_PINNED_SELECTED_VALUE_FROM_EXACT_UNRESOLVED_REFERENCE_TEXT');
+  assert.deepEqual(result.receipt.changes[0].retained_reference_limitation,request.reference_limitations[0]);
+  for(const mutate of [
+    x=>x.selected_value='a different discussion',x=>x.selected_value='the earlier discussion ',
+    x=>x.state='PROPOSED_TARGETS',x=>x.target_field='related_event_references',
+    x=>x.proposed_target_record_refs=[request.records.find(r=>r.record_ref.record_id===id('candidate',2)).record_ref],
+    x=>x.reference_list_complete=true,x=>x.evidence=[],x=>x.evidence.push(quote(request,2)),
+    x=>x.evidence[0].quotation+=' altered',x=>x.owner_record_ref=request.records.find(r=>r.record_ref.record_id===id('candidate',2)).record_ref
+  ]){const bad=structuredClone(raw);mutate(bad.reference_resolutions[0]);assert.throws(()=>convertRecordedGroupingPacket(bad,{request,...encoding}));}
+  const duplicate=structuredClone(raw);duplicate.reference_resolutions.push(structuredClone(raw.reference_resolutions[0]));
+  assert.throws(()=>convertRecordedGroupingPacket(duplicate,{request,...encoding}));
+});
+
+const referenceLabelCapture=path.resolve(__dirname,'../.extract-runs/jnj-ambrx-grouping-sol-20261101/packets/combined-event-grouping-request:f98f3dbfe9019df857f7517d4a9684df9b081cb2e5ebe60313feec026ebbaa6a');
+test('reference-label conversion replay rejects changed pinned value, evidence, reference or receipt',{
+  skip:!fs.existsSync(path.join(referenceLabelCapture,'conversion-receipt.json'))
+},t=>{
+  const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'reference-label-replay-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  for(const name of ['reservation.json','transport.json','final.txt','parsed.json','decoded-output.json','frozen.json',
+    'converted-output.json','converted-validation.json','conversion-receipt.json'])fs.copyFileSync(path.join(referenceLabelCapture,name),path.join(dir,name));
+  const read=name=>JSON.parse(fs.readFileSync(path.join(referenceLabelCapture,name)));
+  const args={frozen:read('frozen.json'),request:read('request.json'),encoding:{model_request:read('model-request.json'),reference_binding:read('reference-binding.json')}};
+  const replay=require('../scripts/experiments/prepare-reviewed-grouping-reading.cjs').recordedOutput;
+  assert.deepEqual(replay(dir,args),read('converted-output.json'));
+  for(const [name,mutate]of [
+    ['conversion-receipt.json',x=>x.changes[0].retained_reference_limitation.reference_text='changed'],
+    ['conversion-receipt.json',x=>x.changes[0].replacement.subject='changed'],
+    ['conversion-receipt.json',x=>x.changes=[]],
+    ['converted-output.json',x=>x.reference_resolutions[0].selected_value='their MTA/pre-clinical research'],
+    ['converted-output.json',x=>x.reference_resolutions[0].evidence[0].quotation+=' changed'],
+    ['converted-validation.json',x=>x.validation_id='changed'],
+    ['transport.json',x=>x.exitCode=1]
+  ]){const value=read(name);mutate(value);fs.writeFileSync(path.join(dir,name),JSON.stringify(value));
+    assert.throws(()=>replay(dir,args));fs.copyFileSync(path.join(referenceLabelCapture,name),path.join(dir,name));}
+});
+
+test('proposed reference label restores only pinned representation and preserves one exact target',()=>{
+  const request=buildCombinedGroupingPacketRequest(input()),owner=request.records.find(r=>r.record_ref.record_id===id('candidate',3)),
+    target=request.records.find(r=>r.record_ref.record_id===id('candidate',2));
+  request.reference_limitations=[{unresolved_reference_id:id('unresolved-reference',3),related_record_ref:owner.record_ref,
+    reference_text:'the earlier proposal',allowed_target_fields:['related_event_references'],evidence:quote(request,3)}];
+  delete request.request_id;request.request_id=contentId('combined-event-grouping-request',request);
+  const encoding=encodeCombinedModelReferences(request),raw=output(request);
+  raw.reference_resolutions=[{unresolved_reference_id:id('unresolved-reference',3),owner_record_ref:owner.record_ref,
+    selected_value:'the earlier proposal',state:'PROPOSED_TARGETS',target_field:'related_event_references',
+    proposed_target_record_refs:[target.record_ref],evidence:[quote(request,3),quote(request,2)],
+    rationale:'The exact supplied proposal is referenced.',reference_list_complete:false}];
+  const before=structuredClone(raw),result=convertRecordedGroupingPacket(raw,{request,...encoding});
+  assert.deepEqual(raw,before);const repaired=structuredClone(result.output.reference_resolutions[0]);
+  repaired.selected_value=raw.reference_resolutions[0].selected_value;assert.deepEqual(repaired,raw.reference_resolutions[0]);
+  assert.deepEqual(result.output.reference_resolutions[0].selected_value,owner.value);
+  assert.equal(result.validation.structural_state,'PASS');
+  assert.equal(result.receipt.changes[0].operation,'RESTORE_PINNED_SELECTED_VALUE_FROM_EXACT_PROPOSED_REFERENCE_TEXT');
+  assert.deepEqual(result.receipt.changes[0].retained_target_record_ref,target.record_ref);
+  for(const mutate of [x=>x.selected_value='other proposal',x=>x.target_field='meeting_reference',
+    x=>x.proposed_target_record_refs=[],x=>x.proposed_target_record_refs.push(target.record_ref),
+    x=>x.proposed_target_record_refs=[owner.record_ref],x=>x.proposed_target_record_refs[0].selected_revision_id='changed',
+    x=>x.evidence.pop(),x=>x.evidence.push(quote(request,4)),x=>x.evidence[0].quotation+=' changed',
+    x=>x.evidence[1].quotation+=' changed',x=>x.reference_list_complete=true]) {
+    const bad=structuredClone(raw);mutate(bad.reference_resolutions[0]);assert.throws(()=>convertRecordedGroupingPacket(bad,{request,...encoding}));
+  }
+});
+
+const proposedLabelCapture=path.resolve(__dirname,'../.extract-runs/jnj-cougar-grouping-sol-20261101/packets/combined-event-grouping-request:31f694924a53c53f8ec783bb1ea41d77a6eab747f2510bfd00d1d8a7491f00fc');
+test('proposed-reference repair replay rejects altered target, endpoint evidence or pinned owner',{
+  skip:!fs.existsSync(path.join(proposedLabelCapture,'conversion-receipt.json'))
+},t=>{
+  const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'proposed-label-replay-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  for(const name of ['reservation.json','transport.json','final.txt','parsed.json','decoded-output.json','frozen.json',
+    'converted-output.json','converted-validation.json','conversion-receipt.json'])fs.copyFileSync(path.join(proposedLabelCapture,name),path.join(dir,name));
+  const read=name=>JSON.parse(fs.readFileSync(path.join(proposedLabelCapture,name)));
+  const args={frozen:read('frozen.json'),request:read('request.json'),encoding:{model_request:read('model-request.json'),reference_binding:read('reference-binding.json')}};
+  const replay=require('../scripts/experiments/prepare-reviewed-grouping-reading.cjs').recordedOutput;
+  const change=x=>x.changes.find(c=>c.operation==='RESTORE_PINNED_SELECTED_VALUE_FROM_EXACT_PROPOSED_REFERENCE_TEXT');
+  assert.deepEqual(replay(dir,args),read('converted-output.json'));
+  for(const [name,mutate]of [
+    ['conversion-receipt.json',x=>change(x).retained_target_record_ref.record_id='changed'],
+    ['conversion-receipt.json',x=>change(x).retained_endpoint_evidence[0].quotation+=' changed'],
+    ['conversion-receipt.json',x=>change(x).replacement.subject='changed'],
+    ['converted-output.json',x=>x.reference_resolutions[2].proposed_target_record_refs=[]],
+    ['converted-output.json',x=>x.reference_resolutions[2].selected_value='changed'],
+    ['converted-validation.json',x=>x.validation_id='changed']
+  ]){const value=read(name);mutate(value);fs.writeFileSync(path.join(dir,name),JSON.stringify(value));
+    assert.throws(()=>replay(dir,args));fs.copyFileSync(path.join(proposedLabelCapture,name),path.join(dir,name));}
+});
+
+test('context issue proof expands only into its unique exact selected containing byte span',()=>{
+  const request=buildCombinedGroupingPacketRequest(input()),owner=request.records.find(r=>r.record_ref.record_id===id('candidate',2)),
+    target=request.records.find(r=>r.record_ref.record_id===id('candidate',1)),span=request.evidence.find(e=>e.evidence_span_id===id('evidence-span',2));
+  span.quotation='They discussed the earlier proposal during the call.';
+  request.source_units.find(u=>u.source_unit_id===span.source_unit_id).text=span.quotation;
+  Object.assign(span,{document_id:'d'.repeat(64),start_byte:100,end_byte:100+Buffer.byteLength(span.quotation)});
+  const part=span.quotation.slice(5,-5),proof={...span,evidence_span_id:id('evidence-span',90),quotation:part,
+    start_byte:105,end_byte:span.end_byte-5};
+  request.evidence.push(proof);
+  const unit=request.source_units.find(u=>u.source_unit_id===span.source_unit_id);
+  request.reference_limitations=[{unresolved_reference_id:id('unresolved-reference',90),related_record_ref:owner.record_ref,
+    reference_text:'earlier proposal',allowed_target_fields:['related_event_references'],current_selected_evidence:false,
+    source_index:unit.index,evidence:proof}];
+  delete request.request_id;request.request_id=contentId('combined-event-grouping-request',request);
+  const encoding=encodeCombinedModelReferences(request),raw=output(request),issueQuote={record_id:owner.record_ref.record_id,
+    evidence_span_id:proof.evidence_span_id,source_unit_id:proof.source_unit_id,quotation:part};
+  raw.context_edges[0].evidence[0]=issueQuote;
+  raw.reference_resolutions=[{unresolved_reference_id:id('unresolved-reference',90),owner_record_ref:owner.record_ref,
+    selected_value:owner.value,state:'PROPOSED_TARGETS',target_field:'related_event_references',
+    proposed_target_record_refs:[target.record_ref],evidence:[issueQuote,quote(request,1)],rationale:'Earlier proposal supplies context.',reference_list_complete:false}];
+  const result=convertRecordedGroupingPacket(raw,{request,...encoding});
+  assert.deepEqual(result.output.context_edges[0].evidence[0],quote(request,2));
+  assert.deepEqual(result.output.decisions,raw.decisions);assert.deepEqual(result.output.reference_resolutions,raw.reference_resolutions);
+  assert.equal(result.validation.structural_state,'PASS');
+  assert.equal(result.receipt.changes[0].operation,'RESTORE_UNIQUE_SELECTED_CONTAINING_REFERENCE_PROOF');
+  for(const mutate of [
+    x=>x.reference_limitations[0].source_index=999,x=>x.reference_limitations[0].evidence.start_byte++,
+    x=>x.reference_limitations[0].evidence.end_byte--,x=>x.reference_limitations[0].current_selected_evidence=true,
+    x=>x.evidence.find(e=>e.evidence_span_id===span.evidence_span_id).document_id='changed',
+    x=>x.evidence.find(e=>e.evidence_span_id===span.evidence_span_id).start_byte++,
+    x=>x.records.find(r=>r.record_ref.record_id===owner.record_ref.record_id).required_unresolved=true,
+    x=>{const duplicate={...span,evidence_span_id:id('evidence-span',91)};x.evidence.push(duplicate);x.records.find(r=>r.record_ref.record_id===owner.record_ref.record_id).evidence_span_ids.push(duplicate.evidence_span_id);}
+  ]){const bad=structuredClone(request);mutate(bad);assert.throws(()=>convertRecordedGroupingPacket(raw,{request:bad,...encoding}));}
+  for(const mutate of [x=>x.context_edges[0].context_record_id=id('candidate',3),
+    x=>x.context_edges[0].evidence[0].quotation+=' changed',x=>x.reference_resolutions[0].proposed_target_record_refs=[],
+    x=>x.context_edges[0].evidence.push(quote(request,3))]) {
+    const bad=structuredClone(raw);mutate(bad);assert.throws(()=>convertRecordedGroupingPacket(bad,{request,...encoding}));
+  }
+});
+
+const containingProofCapture=path.resolve(__dirname,'../.extract-runs/jnj-ambrx-grouping-sol-20261101/packets/combined-event-grouping-request:e729465d5cdc0566bb9a94d83c8e152cd65c14c09fb6e648a62b7772536e7bcc');
+test('containing-proof replay rejects altered byte proof, uniqueness, endpoints and output',{
+  skip:!fs.existsSync(path.join(containingProofCapture,'conversion-receipt.json'))
+},t=>{
+  const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'containing-proof-replay-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  for(const name of ['reservation.json','transport.json','final.txt','parsed.json','decoded-output.json','frozen.json',
+    'converted-output.json','converted-validation.json','conversion-receipt.json'])fs.copyFileSync(path.join(containingProofCapture,name),path.join(dir,name));
+  const read=name=>JSON.parse(fs.readFileSync(path.join(containingProofCapture,name)));
+  const args={frozen:read('frozen.json'),request:read('request.json'),encoding:{model_request:read('model-request.json'),reference_binding:read('reference-binding.json')}};
+  const replay=require('../scripts/experiments/prepare-reviewed-grouping-reading.cjs').recordedOutput;
+  const change=x=>x.changes.find(c=>c.operation==='RESTORE_UNIQUE_SELECTED_CONTAINING_REFERENCE_PROOF');
+  assert.deepEqual(replay(dir,args),read('converted-output.json'));
+  for(const [name,mutate]of [
+    ['conversion-receipt.json',x=>change(x).containment.start_byte++],
+    ['conversion-receipt.json',x=>change(x).containment.matching_selected_span_count=2],
+    ['conversion-receipt.json',x=>change(x).retained_context_endpoints.context_record_id='changed'],
+    ['conversion-receipt.json',x=>change(x).retained_reference_limitation.evidence.quotation+=' changed'],
+    ['converted-output.json',x=>x.context_edges[1].evidence[0]=change(read('conversion-receipt.json')).original],
+    ['converted-validation.json',x=>x.validation_id='changed']
+  ]){const value=read(name);mutate(value);fs.writeFileSync(path.join(dir,name),JSON.stringify(value));
+    assert.throws(()=>replay(dir,args));fs.copyFileSync(path.join(containingProofCapture,name),path.join(dir,name));}
+});
+
+test('recorded conversion removes an exact prior context edge and conservatively holds its repeated decision',()=>{
+  const request=buildCombinedGroupingPacketRequest(input()),raw=output(request);
+  request.existing_context_anchors=[{event_id:id('occurrence',2),anchor_record_id:id('candidate',2),
+    owned_record_ids:[id('candidate',2)],context_record_ids:[id('candidate',4)]}];
+  delete request.request_id;request.request_id=contentId('combined-event-grouping-request',request);
+  const encoding=encodeCombinedModelReferences(request);
+  Object.assign(raw,{request_id:request.request_id});
+  const decision=raw.decisions.find(row=>row.record_id===id('candidate',4));
+  Object.assign(decision,{disposition:'CONTEXT',owner_record_id:null,evidence:[quote(request,4)],uncertainty:[]});
+  raw.context_edges=[{event_anchor_record_id:id('candidate',2),context_record_id:id('candidate',4),
+    evidence:[quote(request,2),quote(request,4)],rationale:'The source supplies context already retained in the prior account.'}];
+  const before=structuredClone(raw),converted=convertRecordedGroupingPacket(raw,{request,...encoding});
+  assert.deepEqual(raw,before);assert.deepEqual(converted.output.context_edges,[]);
+  const held=converted.output.decisions.find(row=>row.record_id===id('candidate',4));
+  assert.equal(held.disposition,'UNRESOLVED');assert.equal(held.owner_record_id,null);
+  assert.match(held.uncertainty[0],/already retained in the prior event account/);
+  assert.deepEqual(converted.receipt.changes.map(change=>change.operation),
+    ['REMOVE_DUPLICATE_PRIOR_CONTEXT_EDGE','DOWNGRADE_DUPLICATE_PRIOR_CONTEXT_DECISION']);
+  assert.equal(converted.validation.structural_state,'PASS');
+  const changed=structuredClone(raw);changed.context_edges[0].event_anchor_record_id=id('candidate',3);
+  assert.throws(()=>convertRecordedGroupingPacket(changed,{request,...encoding}));
+  const missing=structuredClone(raw);missing.decisions.find(row=>row.record_id===id('candidate',4)).evidence=[];
+  assert.throws(()=>convertRecordedGroupingPacket(missing,{request,...encoding}),/DUPLICATE_PRIOR_CONTEXT_INVALID/);
+});
+
+test('duplicate prior context preserves an independently separate owned action without changing its evidence',()=>{
+  const request=buildCombinedGroupingPacketRequest(input()),raw=output(request);
+  request.existing_context_anchors=[{event_id:id('occurrence',2),anchor_record_id:id('candidate',2),
+    owned_record_ids:[id('candidate',2)],context_record_ids:[id('candidate',4)]}];
+  delete request.request_id;request.request_id=contentId('combined-event-grouping-request',request);
+  raw.request_id=request.request_id;
+  const decision=raw.decisions.find(row=>row.record_id===id('candidate',4));
+  Object.assign(decision,{disposition:'SEPARATE',owner_record_id:null,evidence:[quote(request,4)],uncertainty:[]});
+  raw.context_edges=[{event_anchor_record_id:id('candidate',2),context_record_id:id('candidate',4),
+    evidence:[quote(request,2),quote(request,4)],rationale:'Earlier communication was later reported at the meeting.'}];
+  const encoding=encodeCombinedModelReferences(request),before=structuredClone(raw);
+  const result=convertRecordedGroupingPacket(raw,{request,...encoding});
+  assert.deepEqual(raw,before);assert.deepEqual(result.output.decisions,raw.decisions);
+  assert.deepEqual(result.output.context_edges,[]);assert.equal(result.validation.structural_state,'PASS');
+  const retained=result.receipt.changes.find(x=>x.operation==='PRESERVE_SEPARATE_ACTION_WITH_PRIOR_CONTEXT');
+  assert.deepEqual(retained.original,decision);assert.deepEqual(retained.replacement,decision);
+  assert.deepEqual(retained.retained_context_anchor,request.existing_context_anchors[0]);
+  for(const mutate of [
+    x=>x.decisions.find(r=>r.record_id===decision.record_id).evidence=[],
+    x=>x.decisions.find(r=>r.record_id===decision.record_id).evidence.push(quote(request,2)),
+    x=>x.decisions.find(r=>r.record_id===decision.record_id).evidence[0].quotation+=' altered',
+    x=>x.decisions.find(r=>r.record_id===decision.record_id).owner_record_id=id('candidate',2),
+    x=>x.decisions.push(structuredClone(decision)),
+    x=>x.context_edges[0].evidence.push(quote(request,3)),
+    x=>x.context_edges[0].evidence[0].quotation+=' altered',
+    x=>x.context_edges.push(structuredClone(x.context_edges[0]))
+  ]){const changed=structuredClone(raw);mutate(changed);assert.throws(()=>convertRecordedGroupingPacket(changed,{request,...encoding}),/DUPLICATE_PRIOR_CONTEXT_INVALID/);}
+  for(const mutate of [
+    x=>x.owned_record_ids=x.owned_record_ids.filter(id=>id!==decision.record_id),
+    x=>x.records.find(r=>r.record_ref.record_id===decision.record_id).required_unresolved=true,
+    x=>x.records.find(r=>r.record_ref.record_id===decision.record_id).locked_owner_record_id=id('candidate',2),
+    x=>x.records.find(r=>r.record_ref.record_id===decision.record_id).semantic_ownership_hold='SEMANTIC_CONCEPT_HELD',
+    x=>x.existing_context_anchors.push(structuredClone(x.existing_context_anchors[0]))
+  ]){const changed=structuredClone(request);mutate(changed);assert.throws(()=>convertRecordedGroupingPacket(raw,{request:changed,...encoding}));}
+});
+
+const duplicatePriorCapture=path.resolve(__dirname,'../.extract-runs/jnj-cougar-grouping-sol-20261101/packets/combined-event-grouping-request:f836791343ab4a30796bf15fd789fb79038b4276f6344c286a67a1b38a9a713b');
+test('separate-action duplicate context replay rejects changed decision, retained relation and restored edge',{
+  skip:!fs.existsSync(path.join(duplicatePriorCapture,'conversion-receipt.json'))
+},t=>{
+  const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'prior-context-replay-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  for(const name of ['reservation.json','transport.json','final.txt','parsed.json','decoded-output.json','frozen.json',
+    'converted-output.json','converted-validation.json','conversion-receipt.json']) {
+    fs.copyFileSync(path.join(duplicatePriorCapture,name),path.join(dir,name));
+  }
+  const read=name=>JSON.parse(fs.readFileSync(path.join(duplicatePriorCapture,name)));
+  const args={frozen:read('frozen.json'),request:read('request.json'),encoding:{model_request:read('model-request.json'),reference_binding:read('reference-binding.json')}};
+  const replay=require('../scripts/experiments/prepare-reviewed-grouping-reading.cjs').recordedOutput;
+  assert.deepEqual(replay(dir,args),read('converted-output.json'));
+  const retained=x=>x.changes.find(c=>c.operation==='PRESERVE_SEPARATE_ACTION_WITH_PRIOR_CONTEXT');
+  for(const [name,mutate]of [
+    ['conversion-receipt.json',x=>retained(x).retained_context_anchor.context_record_ids=[]],
+    ['conversion-receipt.json',x=>retained(x).replacement.evidence[0].quotation+=' altered'],
+    ['conversion-receipt.json',x=>x.changes=x.changes.filter(c=>c.operation!=='PRESERVE_SEPARATE_ACTION_WITH_PRIOR_CONTEXT')],
+    ['converted-output.json',x=>x.context_edges.push(read('conversion-receipt.json').changes.find(c=>c.operation==='REMOVE_DUPLICATE_PRIOR_CONTEXT_EDGE').original)],
+    ['converted-output.json',x=>x.decisions.find(d=>d.record_id===retained(read('conversion-receipt.json')).original.record_id).disposition='UNRESOLVED'],
+    ['converted-validation.json',x=>x.validation_id='changed'],
+    ['transport.json',x=>x.exitCode=1]
+  ]){
+    const value=read(name);mutate(value);fs.writeFileSync(path.join(dir,name),JSON.stringify(value));
+    assert.throws(()=>replay(dir,args));fs.copyFileSync(path.join(duplicatePriorCapture,name),path.join(dir,name));
+  }
+});
+
 test('recorded conversion retains extra meeting-member evidence on its exact owned decision',()=>{
   const request=buildCombinedGroupingPacketRequest(input()),encoding=encodeCombinedModelReferences(request),raw=output(request);
   raw.context_edges[0].evidence.push(quote(request,6));
@@ -701,6 +978,41 @@ test('a proposed reference retains an exact read-only context quotation in audit
     row=>{row.state='CONFIRMED';}
   ]) {
     const changed=structuredClone(raw);change(changed.reference_resolutions[0]);
+    assert.throws(()=>convertRecordedGroupingPacket(changed,{request,...encoding}));
+  }
+});
+
+test('a proposed reference moves an exact related-event quotation to audit when its decision retains source proof',()=>{
+  const request=buildCombinedGroupingPacketRequest(input());
+  const record=n=>request.records.find(row=>row.record_ref.record_id===id('candidate',n));
+  request.reference_limitations=[3,4].map(n=>({unresolved_reference_id:id('unresolved-reference',n),
+    related_record_ref:record(n).record_ref,allowed_target_fields:['related_event_references'],evidence:quote(request,n)}));
+  delete request.request_id;request.request_id=contentId('combined-event-grouping-request',request);
+  const raw=output(request),encoding=encodeCombinedModelReferences(request);
+  raw.reference_resolutions=[{unresolved_reference_id:id('unresolved-reference',3),owner_record_ref:record(3).record_ref,
+    selected_value:record(3).value,state:'PROPOSED_TARGETS',target_field:'related_event_references',
+    proposed_target_record_refs:[record(2).record_ref],evidence:[quote(request,3),quote(request,2),quote(request,4)],
+    rationale:'The third event is related context, not an endpoint.',reference_list_complete:false},
+  {unresolved_reference_id:id('unresolved-reference',4),owner_record_ref:record(4).record_ref,
+    selected_value:record(4).value,state:'PROPOSED_TARGETS',target_field:'related_event_references',
+    proposed_target_record_refs:[record(2).record_ref],evidence:[quote(request,4),quote(request,2)],
+    rationale:'The related event independently identifies the same target.',reference_list_complete:false}];
+  raw.decisions.find(row=>row.record_id===id('candidate',4)).evidence=[quote(request,4)];
+  const before=structuredClone(raw),converted=convertRecordedGroupingPacket(raw,{request,...encoding});
+  const expected=structuredClone(raw);expected.reference_resolutions[0].evidence.pop();
+  assert.deepEqual(raw,before);assert.deepEqual(converted.output,expected);
+  assert.deepEqual(converted.receipt.changes,[{path:'reference_resolutions[0].evidence[2]',
+    operation:'MOVE_PROPOSED_REFERENCE_RELATED_EVENT_TO_AUDIT',original:quote(request,4),
+    retained_at:'decisions[2].evidence',use:'AUDIT_ONLY_NOT_ENDPOINT_EVIDENCE'}]);
+  assert.equal(converted.validation.structural_state,'PASS');assert.equal(converted.receipt.fact_acceptance,false);
+  for(const change of [
+    value=>{value.reference_resolutions[0].evidence.shift();},
+    value=>{value.reference_resolutions[0].evidence[2].quotation+=' invented';},
+    value=>{value.decisions[2].evidence[0].quotation+=' changed';},
+    value=>{value.decisions=value.decisions.filter(row=>row.record_id!==id('candidate',4));},
+    value=>{value.reference_resolutions[0].state='CONFIRMED';}
+  ]) {
+    const changed=structuredClone(raw);change(changed);
     assert.throws(()=>convertRecordedGroupingPacket(changed,{request,...encoding}));
   }
 });

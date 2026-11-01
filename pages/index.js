@@ -7,7 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DealTable } from "@/components/legacy/DealTable";
 
-export async function getServerSideProps() {
+export async function getServerSideProps({ query = {} } = {}) {
+  const entry = require('../lib/server/current-private-readings').privateReadingEntryRedirect({ query, env: process.env });
+  if (entry) return entry;
   const { listDealObjects } = require("../lib/ui/deal-objects");
   return { props: { deals: listDealObjects() } };
 }

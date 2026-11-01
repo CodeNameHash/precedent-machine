@@ -111,12 +111,12 @@ function promptFor(role, frozen, inputs) {
   if (role === 'C-reconcile') prompt += `\nINITIAL_ACCOUNT\n${JSON.stringify(readJson(path.join(DIRECTORY, 'C-initial.result.json')).output)}`;
   return prompt;
 }
-function buildArgs(directory, finalFile) {
+function buildArgs(directory, finalFile, settings = SETTINGS) {
   const auth = path.resolve(process.env.CODEX_HOME || path.join(process.env.HOME || os.homedir(), '.codex'));
   const args = ['exec', '--ignore-user-config', '--ignore-rules', '--ephemeral', '--skip-git-repo-check',
     '--strict-config', '-C', directory, '-c', 'default_permissions="storylines_extraction"', '-c',
     `permissions={storylines_extraction={filesystem={":minimal"="read",${JSON.stringify(directory)}="read",${JSON.stringify(auth)}="deny","/proc"="deny"},network={enabled=false}}}`,
-    '--json', '--model', SETTINGS.model, '-c', `model_reasoning_effort="${SETTINGS.reasoning}"`,
+    '--json', '--model', settings.model, '-c', `model_reasoning_effort="${settings.reasoning}"`,
     '-c', 'model_provider="storylines_single_attempt"', '-c',
     'model_providers.storylines_single_attempt={name="OpenAI single attempt",wire_api="responses",requires_openai_auth=true,request_max_retries=0,stream_max_retries=0,supports_websockets=false}',
     '-c', 'project_doc_max_bytes=0', '-c', 'web_search="disabled"', '-c', 'tools.web_search=false',

@@ -41,3 +41,20 @@ test('SecureWorks preparation preserves unchanged rules and Background-only comp
   assert(outline.instructions.includes('from 0 to 120'));
   assert.equal(Object.hasOwn(outline, 'expected_checks'), false);
 });
+
+test('larger explicit window groups reduce repeated prompt overhead without changing ownership', () => {
+  const standard = prepareExistingDeal({
+    sourceDirectory: path.resolve('.extract-runs/secureworks-continuation-root-SQAgpu'),
+    baseline,
+    sourceLayout
+  });
+  const widened = prepareExistingDeal({
+    sourceDirectory: path.resolve('.extract-runs/secureworks-continuation-root-SQAgpu'),
+    baseline,
+    sourceLayout: { ...sourceLayout, window_group_size: 16 }
+  });
+  assert(widened.input.windows.length < standard.input.windows.length);
+  assert.deepEqual(widened.input.windows.flatMap(window => window.owned_indices),
+    Array.from({ length: 121 }, (_, index) => index));
+  assert(widened.requests.every(request => Buffer.byteLength(JSON.stringify(request)) <= SETTINGS.max_input_bytes));
+});

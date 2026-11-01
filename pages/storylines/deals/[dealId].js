@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { ScopedSaleProcessView, scopedSaleProcessViewKey } from "@/components/storylines/ScopedSaleProcessView";
 import ProductNavigation from "@/components/chrome/ProductNavigation";
 import { LawyerReadingAccount } from "@/components/storylines/LawyerReadingAccount";
+import { restoreReadingDraft, restoreReadingPreview } from "@/lib/storylines/reading-page-payload";
 import { CombinedReadingSearch } from "@/components/storylines/CombinedReadingSearch";
 import lawyerReadingStyles from "@/components/storylines/prototype/EventConcepts.module.css";
 import lawyerDetailStyles from "@/components/storylines/LawyerEventDetails.module.css";
@@ -85,11 +86,12 @@ export default function StorylinesDealPage({ scopedSaleProcess = null,
     <CombinedReadingSearch metadata={registeredCombinedSearch.metadata}
       styles={{...lawyerReadingStyles, ...lawyerSearchStyles}} />
   </>;
+  registeredCombinedReading = restoreReadingPreview(registeredCombinedReading);
   if (registeredCombinedReading) return <>
     <Head><title>{`Corpus - ${registeredCombinedReading.dealName}`}</title></Head>
     <ProductNavigation pathname="/storylines/deals/[dealId]" privateTools reading
       dealId={registeredCombinedReading.binding.transaction_id} />
-    <LawyerReadingAccount draft={registeredCombinedReading.draft}
+    <LawyerReadingAccount draft={restoreReadingDraft(registeredCombinedReading.draft)}
       presentation={registeredCombinedReading.presentation}
       sourceUnits={registeredCombinedReading.sourceUnits}
       revision={registeredCombinedReading.revision}

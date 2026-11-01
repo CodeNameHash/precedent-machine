@@ -79,6 +79,21 @@ test('the response limit fails explicitly rather than clipping a material condit
   await assert.rejects(runLocalSearch(query(p,{q:'non-binding'}),{prepared:p}),/RESPONSE_TOO_LARGE/);
 });
 
+test('compact cards omit only an exact repeated subject and retain it in full detail',async()=>{
+  const p=prepared(),answer=await runLocalSearch(query(p,{q:'fairness'}),{prepared:p});
+  const result=answer.results[0],subject=p.index.records[0].value.subject;
+  result.title=subject;
+  const $=cheerio.load(renderToStaticMarkup(React.createElement(ResultCard,{result,styles,onExpand(){}})));
+  assert.equal($('h3').text(),subject);assert.equal($('dt').filter((_,el)=>$(el).text()==='Subject').length,0);
+  assert.match($.text(),/not engaged to, and did not, render an opinion/);
+  const detail=await runLocalSearch(query(p,{mode:'detail',id:'event:0'}),{prepared:p});
+  const full=cheerio.load(renderToStaticMarkup(React.createElement(EventDetail,{detail,styles})));
+  assert.equal(full('dt').filter((_,el)=>full(el).text()==='Subject').next('dd').text(),subject);
+  result.title='Different heading';
+  const distinct=cheerio.load(renderToStaticMarkup(React.createElement(ResultCard,{result,styles,onExpand(){}})));
+  assert.equal(distinct('dt').filter((_,el)=>distinct(el).text()==='Subject').next('dd').text(),subject);
+});
+
 test('explicit preview revision selects its paired search and cannot fall back after corruption or changed accounts',async()=>{
   const p=prepared(),revision='a'.repeat(64),preview={revision,sourceMode:'shared',draft:{events:[]},previewId:'preview:1',
     sourceAccountId:p.index.source_account_id,factAccountId:p.index.fact_account_id,eventAccountId:p.index.event_account_id};

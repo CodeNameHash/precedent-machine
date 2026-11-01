@@ -2,7 +2,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {contentId}=require('../lib/storylines/phase0-analysis');
-const {prepareCombinedGroupingPlan}=require('../lib/server/combined-event-grouping-plan');
+const {prepareCombinedGroupingPlan,approveOversizeSourceComponents}=require('../lib/server/combined-event-grouping-plan');
 const id=(kind,n)=>`${kind}:${n.toString(16).padStart(64,'0')}`;
 const reference=(n,concept)=>({kind:'CANDIDATE',candidate_id:id('candidate',n),concept_id:concept,evidence_span_id:id('evidence-span',n)});
 test('omitted correction input preserves grouping plan bytes and unverified correction input refuses',()=>{
@@ -90,4 +90,31 @@ test('unbound original issues reach their owned source packet without inventing 
   assert.equal(owned.input.unbound_reference_issues[0].role,'OWNED_SOURCE_ISSUE_FOR_REVIEW');
   assert.equal(p.coverage.unbound_unresolved_reference_count,1);
   assert.equal(p.packets.flatMap(p=>p.input.unbound_reference_issues).filter(i=>i.role==='OWNED_SOURCE_ISSUE_FOR_REVIEW').length,1);
+});
+test('an exact one-source oversize component can be approved without changing packet boundaries',()=>{
+  const indices=[51,52,53,54,55,56,57,58,59];
+  const packet={state:'BLOCKED_UNSPLITTABLE_SOURCE_COMPONENT',owned_source_indices:indices,
+    owned_record_count:11,model_input_bytes:30900};
+  packet.packet_id=contentId('combined-grouping-planned-packet',packet);
+  const plan={schema:'combined-event-grouping-plan/1',packets:[packet],coverage:{blocked_packet_count:1},
+    diagnostics:{outline_events:[{packet_ids:[packet.packet_id]}]}};
+  plan.plan_id=contentId('combined-event-grouping-plan',plan);
+  const approved=approveOversizeSourceComponents(plan,[indices]);
+  assert.equal(approved.packets[0].state,'PREPARED_NOT_AUTHORISED');
+  assert.deepEqual(approved.packets[0].owned_source_indices,indices);
+  assert.equal(approved.coverage.blocked_packet_count,0);
+  assert.equal(approved.diagnostics.outline_events[0].packet_ids[0],approved.packets[0].packet_id);
+  assert.notEqual(approved.plan_id,plan.plan_id);
+  assert.equal(plan.packets[0].state,'BLOCKED_UNSPLITTABLE_SOURCE_COMPONENT');
+});
+test('oversize approval rejects broad, inexact, duplicate and unsafe exceptions',()=>{
+  const indices=[51,52,53,54,55,56,57,58,59];
+  const make=owned=>{const packet={state:'BLOCKED_UNSPLITTABLE_SOURCE_COMPONENT',owned_source_indices:owned,
+    owned_record_count:11,model_input_bytes:30900};packet.packet_id=contentId('combined-grouping-planned-packet',packet);
+    return {packets:[packet],coverage:{blocked_packet_count:1},diagnostics:{outline_events:[]},plan_id:'old'};};
+  assert.throws(()=>approveOversizeSourceComponents(make(indices),[[51,52]]));
+  assert.throws(()=>approveOversizeSourceComponents(make(indices),[indices,indices]));
+  assert.throws(()=>approveOversizeSourceComponents(make([...indices,60]),[[...indices,60]]));
+  const unsafe=make(indices);unsafe.packets[0].owned_record_count=33;
+  assert.throws(()=>approveOversizeSourceComponents(unsafe,[indices]));
 });

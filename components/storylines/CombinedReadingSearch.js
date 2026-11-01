@@ -58,7 +58,8 @@ function ResultCard({result,detail,onExpand,styles:s}) {
         h('small',null,` (${item.path})`)))),
       record.filter_reference&&h('section',null,h('h4',null,'Referenced proposal'),
         h(Fields,{fields:Object.entries(record.filter_reference.fields),styles:s}),h(Evidence,{sources:record.filter_reference.source,styles:s})),
-      h(Fields,{fields:record.fields,styles:s}),h(ReferenceWarnings,{record,styles:s}))),
+      h(Fields,{fields:record.fields.filter(([key,value])=>key!=='subject'||typeof value!=='string'
+        ||value.replace(/\s+/g,' ').trim()!==String(result.title||'').replace(/\s+/g,' ').trim()),styles:s}),h(ReferenceWarnings,{record,styles:s}))),
     result.withheld_group_refs?.length>0&&h('p',{className:s.notice},'The proposed grouping is held. This fact is shown separately.'),
     h('details',{className:s.expand,onToggle:event=>{if(event.currentTarget.open)onExpand(result.id);}},
       h('summary',null,'Complete event fields and sources'),

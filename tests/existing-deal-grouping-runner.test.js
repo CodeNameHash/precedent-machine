@@ -15,10 +15,12 @@ test('freeze forwards the exact selected audit while legacy omission remains nul
       output_directory:path.resolve('.extract-runs/uncreated-audit-forwarding-output'),input_file:path.resolve('package.json'),
       outline_directory:'unused',saved_read_scope:{analysis_run_id:'r',analysis_snapshot_id:'s'}};
     const selected_audit={schema:'packaged-source-audit-selection/1',receipt_sha256:'a'.repeat(64)};
-    await assert.rejects(freezeExisting({config:{...config,selected_audit},packet_index:0}),/STOP_BEFORE_FILES/);
+    const grouping_limits={max_owned_source_units:9,max_owned_records:32,max_model_request_bytes:120000};
+    await assert.rejects(freezeExisting({config:{...config,selected_audit,grouping_limits},packet_index:0}),/STOP_BEFORE_FILES/);
     assert.deepEqual(captured.selectedAudit,selected_audit);
+    assert.deepEqual(captured.groupingLimits,grouping_limits);
     await assert.rejects(freezeExisting({config,packet_index:0}),/STOP_BEFORE_FILES/);
-    assert.equal(captured.selectedAudit,null);
+    assert.equal(captured.selectedAudit,null);assert.equal(captured.groupingLimits,null);
   }finally{require.cache[dependency].exports=original;delete require.cache[runner];if(cached)require.cache[runner]=cached;}
 });
 test('existing-deal grouping binds real original and corrected selections without Metsera identity',{skip:!available},()=>{

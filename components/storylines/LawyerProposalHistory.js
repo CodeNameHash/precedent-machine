@@ -98,14 +98,25 @@ function FeeComparison({rows,columns,priceEventIds,selectedEventId,onOpen}) {
         row.notes.map((term,index)=>h(SourceText,{key:index,term}))))));
 }
 function TopicHistory({topic,selectedEventId,onOpen,open}) {
+  const rows=topic.rows.map(row=>{
+    const comparison=row.prior&&h('details',{className:styles.priorPosition,
+      onClick:event=>event.stopPropagation(),onKeyDown:event=>event.stopPropagation()},
+      h('summary',null,row.sameWording?'Same wording as previous position':'Compare previous position',
+        h('span',null,`${row.prior.event.date.label} · ${row.prior.party}`)),
+      h('div',null,h('small',null,`Previous status: ${row.prior.status}`),
+        row.prior.terms.map((term,index)=>h(SourceText,{key:index,term})),
+        h('button',{type:'button',onClick:()=>onOpen?.(row.prior.event)},'Open previous detail')));
+    return h('tr',rowAction(row,selectedEventId,onOpen,`proposal-term-${topic.label}-${row.event.id}`),
+      h('th',{scope:'row'},h('time',null,row.event.date.label),h('strong',{className:styles.sender},row.party)),
+      h('td',{className:styles.positionStatus},row.status),
+      h('td',null,row.terms.map((term,index)=>h(SourceText,{key:index,term})),comparison));
+  });
   return h('details',{className:styles.topicHistory,open,'data-term-history':topic.label},
     h('summary',null,h('span',null,topic.label),h('small',null,`${topic.rows.length} stated ${topic.rows.length===1?'position':'positions'}`)),
     h('div',{className:styles.tableWrap,tabIndex:0,'aria-label':`${topic.label} history table`},
       h('table',{className:`${styles.table} ${styles.topicTable}`},
         h('thead',null,h('tr',null,['Date / party','Status','Stated position'].map(label=>h('th',{key:label},label)))),
-        h('tbody',null,topic.rows.map(row=>h('tr',rowAction(row,selectedEventId,onOpen,`proposal-term-${topic.label}-${row.event.id}`),
-          h('th',{scope:'row'},h('time',null,row.event.date.label),h('strong',{className:styles.sender},row.party)),
-          h('td',{className:styles.positionStatus},row.status),h('td',null,row.terms.map((term,index)=>h(SourceText,{key:index,term})))))))));
+        h('tbody',null,rows))));
 }
 function NonPriceTerms({review,selectedEventId,onOpen}) {
   return h('section',{'aria-labelledby':'proposal-non-price-title','data-proposal-section':'non-price'},

@@ -23,13 +23,14 @@ function compile(relative,aliases){
 }
 
 test('registered and scoped readers do not load or render the legacy merger bundle',()=>{
-  const deferred=[];let legacyRenders=0;
+  const deferred=[];let legacyRenders=0,readerDraft;
   const Page=compile('pages/storylines/deals/[dealId].js',{
     'next/head':stub('head'),'next/link':stub('link'),
     'next/dynamic':(loader,options)=>{deferred.push({loader,options});return props=>{
       legacyRenders++;return h('main',{'data-legacy-deal':props.deal.deal_id});};},
     '@/components/chrome/ProductNavigation':stub('navigation'),
-    '@/components/storylines/LawyerReadingAccount':{LawyerReadingAccount:stub('reading')},
+    '@/components/storylines/LawyerReadingAccount':{LawyerReadingAccount:props=>{readerDraft=props.draft;return h('div',{'data-component':'reading'});}},
+    '@/lib/storylines/reading-page-payload':require('../lib/storylines/reading-page-payload'),
     '@/components/storylines/CombinedReadingSearch':{CombinedReadingSearch:stub('search')},
     '@/components/storylines/ScopedSaleProcessView':{ScopedSaleProcessView:stub('scoped'),scopedSaleProcessViewKey:()=>''},
     '@/components/storylines/prototype/EventConcepts.module.css':{},
@@ -39,12 +40,13 @@ test('registered and scoped readers do not load or render the legacy merger bund
   assert.equal(deferred.length,1);assert.equal(deferred[0].options.ssr,true);
   assert.match(deferred[0].loader.toString(),/components\/merger\/LegacyStorylinesDealPage/);
   for(const props of [
-    {registeredCombinedReading:{dealName:'Inphi / Marvell',binding:{transaction_id:'deal'},draft:{events:[]}}},
+    {registeredCombinedReading:{dealName:'Inphi / Marvell',binding:{transaction_id:'deal'},draft:{events:[{id:'event',detail:null}]}}},
     {registeredCombinedSearch:{dealName:'Inphi / Marvell',metadata:{requestContext:{transaction_id:'deal'}}}},
     {registeredCombinedUnavailable:'Sign in'},
     {scopedSaleProcess:{jobId:'job',initialAccountPage:{transaction_id:'deal'}}},
     {scopedUnavailable:'Unavailable'}
   ])renderToStaticMarkup(h(Page,props));
+  assert.deepEqual(readerDraft.events[0].detail,{discussion:[],advice:[],decisions:[],terms:[],follow_up:[]});
   assert.equal(legacyRenders,0);
   assert.match(renderToStaticMarkup(h(Page,{deal:{deal_id:'legacy-deal'}})),/data-legacy-deal="legacy-deal"/);
   assert.equal(legacyRenders,1);

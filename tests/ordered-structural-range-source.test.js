@@ -107,6 +107,16 @@ test('a supplement profile can select one exact prose signing-context block', as
   assert.throws(() => buildOrderedStructuralRangeCollection({ document: source.document,
     canonicalBytes: source.canonicalBytes, rawBytes: source.rawBytes,
     selectionProfile: ordinary }), /STRUCTURAL_RANGE_PROFILE_BOUNDARY_INVALID/);
+  const importedAmendment = buildOrderedStructuralRangeCollection({ document: source.document,
+    canonicalBytes: source.canonicalBytes, rawBytes: source.rawBytes,
+    selectionProfile: ordinary, allowBackgroundProseStart: true,
+    collectionVersion: STRUCTURAL_RANGE_COLLECTION_VERSION_V2 });
+  assert.deepEqual(importedAmendment.source_units, [signingContext]);
+  assert.equal(importedAmendment.ordered_section.structural_groups.length, 1);
+  assert.doesNotThrow(() => buildOrderedSectionManifest({ admission: {
+    documents: [source.document], documentBytes: new Map([[source.document.document_id,
+      source.canonicalBytes]]), sourceUnits: importedAmendment.source_units },
+  admissionSetId: source.admissionSetId, orderedSection: importedAmendment.ordered_section }));
 });
 
 test('V2 adds exact structural groups while the default V1 remains byte-identical', async () => {
@@ -119,6 +129,11 @@ test('V2 adds exact structural groups while the default V1 remains byte-identica
 
   const grouped = buildOrderedStructuralRangeCollection({ ...input,
     collectionVersion: STRUCTURAL_RANGE_COLLECTION_VERSION_V2 });
+  const groupedWithUnusedProsePermission = buildOrderedStructuralRangeCollection({ ...input,
+    collectionVersion: STRUCTURAL_RANGE_COLLECTION_VERSION_V2, allowBackgroundProseStart: true });
+  assert.deepEqual(groupedWithUnusedProsePermission, grouped);
+  assert.equal(grouped.ordered_section.ranges[0].structural_provenance.locator_version,
+    'pinned-structural-range/1.1.0');
   assert.deepEqual(grouped.source_units, historical.source_units);
   assert.equal(grouped.ordered_section.collection_version, STRUCTURAL_RANGE_COLLECTION_VERSION_V2);
   assert.ok(grouped.ordered_section.structural_groups.length > 0);

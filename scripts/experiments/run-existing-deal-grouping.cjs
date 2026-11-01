@@ -27,7 +27,9 @@ async function freezeExisting({config,packet_index,prior_grouping_file=null}) {
   assert([policies.MEETING_REFERENCE_POLICY,policies.VERIFIED_MEETING_REFERENCE_POLICY].includes(meeting_reference_policy),'Invalid meeting policy');
   const product=scope(config.product_directory),destination=scope(config.output_directory);
   const {basis}=await prepareExistingDealGrouping({productDirectory:product,input:read(config.input_file),
-    outlineDirectory:config.outline_directory,savedReadScope:config.saved_read_scope||null,selectedAudit:config.selected_audit||null});
+    outlineDirectory:config.outline_directory,savedReadScope:config.saved_read_scope||null,selectedAudit:config.selected_audit||null,
+    groupingLimits:config.grouping_limits||null,
+    approvedOversizeSourceComponents:config.approved_oversize_source_components||null});
   assert.deepEqual(basis,read(path.join(destination,'basis.json')),'Saved grouping basis changed');
   const receipt=config.saved_read_scope||read(path.join(product,'recorded-import.json'));
   const selection=config.saved_read_scope?{snapshot_id:receipt.analysis_snapshot_id,selections:[]}
@@ -47,9 +49,16 @@ async function freezeExisting({config,packet_index,prior_grouping_file=null}) {
     successor_selection[key]={file:path.relative(root,file),sha256:sha(fs.readFileSync(file))};
   }
   const result=await freeze({packet_index,prior_grouping_file,root,
+    provider_profile:config.provider_profile??null,
     ...(config.saved_read_scope?{original_read_scope:successor_selection.original_snapshot}:{successor_selection}),
     base_directory:path.join(destination,'packets'),activity_scope:'OCCURRENCES_AND_ONGOING_ACTIVITY',
     meeting_reference_policy,
+    ...((config.grouping_limits||config.approved_oversize_source_components)?{planBuilder:input=>{
+      const module=require('../../lib/server/combined-event-grouping-plan');
+      let plan=module.prepareCombinedGroupingPlan({...input,...(config.grouping_limits?{limits:config.grouping_limits}:{})});
+      if(config.approved_oversize_source_components)plan=module.approveOversizeSourceComponents(plan,config.approved_oversize_source_components);
+      return plan;
+    }}:{}),
     loadInputs:async()=>({...basis,canonical_bytes:loadLocalSourceBundle({directory:product}).readCanonicalBytes()})});
   saveExclusive(path.join(result.directory,'existing-deal-binding.json'),{
     basis_sha256:sha(fs.readFileSync(path.join(destination,'basis.json'))),

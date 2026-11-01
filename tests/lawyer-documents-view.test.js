@@ -10,6 +10,9 @@ test('document family labels merge equivalent agreement names',()=>{
 });
 test('literal checked headings are shortened without inventing document types',()=>{
   assert.equal(documentHeading('The merger agreement'),'Merger agreement');assert.equal(documentHeading('Unclassified exchange'),'Unclassified exchange');
+  for(const title of ['Transaction documents','Document negotiations','Documentation of financial adviser engagements']){
+    assert.equal(documentHeading(' '+title+' '),title);assert.equal(documentFamilyName(' '+title+' '),title);
+  }
 });
 test('standalone offers remain excluded from document families',()=>{
   assert.equal(standaloneProposalDocument({title:'Non-binding proposal'},[{event:{card:{kind:'proposal'}}}]),true);
@@ -58,4 +61,11 @@ test('thin generic draft summaries retain Oct 23 and Oct 27 fee positions',{skip
   const rows=mergerPositions(family,'Inphi').rows;
   assert.match(rows.find(row=>row.event.date.start==='2020-10-23').values.join(' '),/3%.*6%.*6%.*Removal accepted/);
   assert.match(rows.find(row=>row.event.date.start==='2020-10-27'&&/Hogan/.test(row.event.card.title)).values.join(' '),/390.*390.*390/);
+});
+test('document tables scroll inside a shrinkable mobile grid',()=>{
+  const css=fs.readFileSync(require('node:path').join(__dirname,'../components/storylines/LawyerDocumentsView.module.css'),'utf8');
+  assert.match(css,/\.root\{grid-template-columns:minmax\(0,1fr\)\}/);
+  assert.match(css,/\.family\{min-width:0\}/);
+  assert.match(css,/\.tableWrap\{max-width:100%\}/);
+  assert.match(css,/\.tableWrap\{overflow-x:auto\}/);
 });

@@ -134,6 +134,7 @@ function documentIdentity(selected,readingRevision,events=selected.map(entry=>en
 
 function documentHeading(title) {
   if(typeof title!=='string')return title;
+  title=title.trim();
   const names=[[/\bmerger agreements?\b/i,'Merger agreement'],[/\bCVR agreements?\b/i,'CVR agreement'],
     [/\bvoting and support agreements?\b/i,'Voting and support agreements'],
     [/\bdefinitive transaction documents?\b/i,'Transaction documents'],

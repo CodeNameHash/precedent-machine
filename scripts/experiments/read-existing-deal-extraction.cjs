@@ -23,15 +23,18 @@ function readRecordedCall({directory,role,input}) {
     assert.deepEqual(savedInput[key],input[key],`Changed ${key}`);
   const transport=JSON.parse(bytes('.transport.json'));
   assert.equal(transport.exitCode,0,'Extraction transport did not complete');
-  const parsed=parseCodexJsonLines(transport.stdout,{nativeFinalState:'PRESENT',
+  const recovered=fs.existsSync(path.join(directory,role+'.recovery.json'))
+    ?require('./recover-extraction-closing-braces.cjs').verifyRecovery({directory,role}):null;
+  const parsed=recovered?recovered.parsed:parseCodexJsonLines(transport.stdout,{nativeFinalState:'PRESENT',
     nativeFinalResponse:bytes('.final.txt').toString('utf8'),nativeFinalRequired:true});
-  assert.deepEqual(parsed,JSON.parse(bytes('.parsed.json')),'Recorded parsed output changed');
+  assert.deepEqual(parsed,JSON.parse(bytes(recovered?'.recovered-parsed.json':'.parsed.json')),'Recorded parsed output changed');
   const resultBytes=bytes('.result.json'),result=JSON.parse(resultBytes);
   const checked=role==='source-outline'
     ?{outline:validateSourceEventSkeleton(parsed.output,input.source_units.length).outline,fact_acceptance:false}
     :validateResult(input,role,parsed.output,request);
   for(const [key,value] of Object.entries({...parsed,...checked}))assert.deepEqual(result[key],value,`Recorded ${key} changed`);
-  return {role,result_sha256:hash(resultBytes),request,...checked};
+  return {role,result_sha256:hash(resultBytes),request,...checked,
+    ...(recovered?{syntax_recovery:recovered.receipt,recovered_parsed:parsed}:{})};
 }
 
 function prepareRecordedComparison({input,outlineCall,detailCalls,owned_indices,includeOutlineScope=false,includeUnresolvedReferences=false}) {

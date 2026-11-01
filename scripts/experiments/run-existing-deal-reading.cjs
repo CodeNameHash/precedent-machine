@@ -26,7 +26,8 @@ async function freeze({directory,batch_index,...options}) {
   const prepared=await prepare(options);
   assert(Number.isSafeInteger(batch_index)&&batch_index>=0&&batch_index<prepared.requests.length,'Invalid reading batch');
   const request=prepared.requests[batch_index],binding={...prepared.binding,batch_index,batch_request_id:request.request_id};
-  const result=generation.freezeRequest({directory,request,selection:binding,pack_references:true,approval:APPROVAL});
+  const result=generation.freezeRequest({directory,request,selection:binding,pack_references:true,approval:APPROVAL,
+    provider_profile:options.config.provider_profile??null});
   saveExclusive(path.join(directory,'reviewed-grouping-binding.json'),binding);
   return {...result,directory,provider_calls:0};
 }

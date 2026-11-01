@@ -12,6 +12,7 @@ const { buildTargetedSourceRepairRequest, applyTargetedSourceRepair } = require(
 const { validateCombinedOutput } = require('./metsera-combined-extraction.cjs');
 const { batchRequest, validateBatchOutput } = require('./run-metsera-batch-diagnostic.cjs');
 const hash = value => createHash('sha256').update(value).digest('hex');
+const EXTRACTION_SETTINGS = Object.freeze({ ...SETTINGS, model: 'gpt-5.6-sol', reasoning: 'high' });
 
 function prepareRequest(input,role,comparison=null,repair=null) {
   if(repair) {
@@ -49,7 +50,7 @@ async function run({ sourceDirectory, sourceLayout, baseline, outputDirectory, r
   }
   const request = prepareRequest(input,role,comparison,repair);
   const prompt = JSON.stringify(request);
-  if (Buffer.byteLength(prompt) > SETTINGS.max_input_bytes) throw Error('EXTRACTION_INPUT_LIMIT');
+  if (Buffer.byteLength(prompt) > EXTRACTION_SETTINGS.max_input_bytes) throw Error('EXTRACTION_INPUT_LIMIT');
   fs.mkdirSync(outputDirectory, { recursive: true, mode: 0o700 });
   const inputFile = path.join(outputDirectory, 'inputs.json');
   if (fs.existsSync(inputFile)) {
@@ -63,20 +64,21 @@ async function run({ sourceDirectory, sourceLayout, baseline, outputDirectory, r
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'existing-deal-extraction-'));
   const finalFile = path.join(work, 'final-response.json');
   const command = path.resolve('.extract-runs/codex-cli/node_modules/.bin/codex');
-  const args = buildArgs(work, finalFile);
+  const args = buildArgs(work, finalFile, EXTRACTION_SETTINGS);
   const env = Object.fromEntries(['HOME', 'CODEX_HOME', 'PATH', 'TMPDIR', 'TMP', 'TEMP', 'LANG', 'LC_ALL', 'LC_CTYPE',
     'USER', 'LOGNAME', 'SHELL', 'TERM', 'SSL_CERT_FILE', 'SSL_CERT_DIR', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME',
     'XDG_STATE_HOME', 'XDG_CACHE_HOME'].filter(key => process.env[key]).map(key => [key, process.env[key]]));
   env.NO_COLOR = '1';
-  saveExclusive(file('.invocation.json'), { command, args, settings: SETTINGS });
+  saveExclusive(file('.invocation.json'), { command, args, settings: EXTRACTION_SETTINGS });
   process.stdout.write(`${JSON.stringify({ role, state: 'STARTED', input_bytes: Buffer.byteLength(prompt) })}\n`);
   const started = Date.now();
   try {
     const transport = await createCodexCliTransport()({ command, args, cwd: work, env, stdin: prompt,
-      timeoutMs: SETTINGS.timeout_ms, maxStdoutBytes: SETTINGS.max_output_bytes, maxStderrBytes: SETTINGS.max_stderr_bytes });
+      timeoutMs: EXTRACTION_SETTINGS.timeout_ms, maxStdoutBytes: EXTRACTION_SETTINGS.max_output_bytes,
+      maxStderrBytes: EXTRACTION_SETTINGS.max_stderr_bytes });
     saveExclusive(file('.transport.json'), { ...transport, elapsed_ms: Date.now() - started });
     if (transport.exitCode !== 0) throw Error('EXTRACTION_CALL_FAILED');
-    if (fs.statSync(finalFile).size > SETTINGS.max_output_bytes) throw Error('EXTRACTION_OUTPUT_LIMIT');
+    if (fs.statSync(finalFile).size > EXTRACTION_SETTINGS.max_output_bytes) throw Error('EXTRACTION_OUTPUT_LIMIT');
     const final = fs.readFileSync(finalFile, 'utf8'); saveExclusive(file('.final.txt'), final);
     const parsed = parseCodexJsonLines(transport.stdout, { nativeFinalState: 'PRESENT', nativeFinalResponse: final, nativeFinalRequired: true });
     saveExclusive(file('.parsed.json'), parsed);
@@ -98,7 +100,7 @@ async function run({ sourceDirectory, sourceLayout, baseline, outputDirectory, r
   } catch (error) {
     if (error.transportResult) saveExclusive(file('.failed-transport.json'), error.transportResult);
     if (!fs.existsSync(file('.final.txt')) && fs.existsSync(finalFile)
-      && fs.statSync(finalFile).isFile() && fs.statSync(finalFile).size <= SETTINGS.max_output_bytes) {
+      && fs.statSync(finalFile).isFile() && fs.statSync(finalFile).size <= EXTRACTION_SETTINGS.max_output_bytes) {
       saveExclusive(file('.partial-final.txt'), fs.readFileSync(finalFile, 'utf8'));
     }
     saveExclusive(file('.failure.json'), { error: error.message, elapsed_ms: Date.now() - started }); throw error;
@@ -115,4 +117,4 @@ if (require.main === module) {
     .then(result => process.stdout.write(`${JSON.stringify(result)}\n`))
     .catch(error => { process.stderr.write(`${error.message}\n`); process.exitCode = 1; });
 }
-module.exports = { run, prepareRequest };
+module.exports = { run, prepareRequest, EXTRACTION_SETTINGS };

@@ -8,15 +8,36 @@ const path=require('node:path');
 const {freezeRequest,run,promptFor,verifyPriorAttempt}=require('../scripts/experiments/run-combined-reading-generation.cjs');
 const {createHash}=require('node:crypto');
 
-function fixture(t) {
+function fixture(t,options={}) {
   const parent=fs.mkdtempSync(path.join(os.tmpdir(),'combined-reading-runner-test-'));
   t.after(()=>fs.rmSync(parent,{recursive:true,force:true}));
   const directory=path.join(parent,'experiment');
   const request={request_id:'deliberately-invalid-contract-for-refusal-test',binding:{source_binding:{canonical_sha256:'test'}},
     events:[{event_id:'event:1'}],records:[],evidence_bank:[],source_units:[]};
-  freezeRequest({directory,request,selection:[{event_id:'event:1'}]});
+  freezeRequest({directory,request,selection:[{event_id:'event:1'}],...options});
   return {directory,request};
 }
+test('explicit Sol high reading profile pins invocation while historical default remains unchanged',async t=>{
+  const {providerSettings}=require('../scripts/experiments/run-combined-reading-generation.cjs');
+  const {SETTINGS}=require('../scripts/experiments/run-metsera-output-pilot.cjs');
+  assert.deepEqual(providerSettings(),SETTINGS);assert.equal(SETTINGS.model,'gpt-6-astra');
+  assert.throws(()=>providerSettings('UNKNOWN'),/PROFILE_INVALID/);
+  const {directory}=fixture(t,{provider_profile:'SOL_HIGH'});let calls=0;
+  await assert.rejects(run({directory,command:process.execPath,transport:async invocation=>{
+    calls++;assert.ok(invocation.args.includes('gpt-5.6-sol'));assert.ok(invocation.args.some(arg=>arg.includes('model_reasoning_effort="high"')));
+    throw Error('TEST_PROFILE_TRANSPORT');
+  }}),/TEST_PROFILE_TRANSPORT/);
+  assert.equal(calls,1);
+  const reservation=JSON.parse(fs.readFileSync(path.join(directory,'generation.reservation.json')));
+  assert.deepEqual(reservation.invocation.settings,providerSettings('SOL_HIGH'));
+});
+test('profile and settings mismatch refuses reading transport',async t=>{
+  const {directory}=fixture(t,{provider_profile:'SOL_HIGH'});let calls=0;
+  const frozen=JSON.parse(fs.readFileSync(path.join(directory,'frozen.json')));delete frozen.provider_profile;
+  fs.writeFileSync(path.join(directory,'frozen.json'),JSON.stringify(frozen));
+  await assert.rejects(run({directory,command:process.execPath,transport:async()=>{calls++;}}),/FROZEN_RUN_CHANGED/);
+  assert.equal(calls,0);
+});
 
 test('frozen request has one-call authority and contains no previous draft input',t=>{
   const {directory,request}=fixture(t),frozen=JSON.parse(fs.readFileSync(path.join(directory,'frozen.json')));

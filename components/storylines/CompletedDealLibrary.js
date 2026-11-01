@@ -1,0 +1,32 @@
+import React, { useState } from 'react';
+import Link from 'next/link';
+import styles from './CompletedDealLibrary.module.css';
+
+export default function CompletedDealLibrary({ catalogue }) {
+  const [query, setQuery] = useState('');
+  const deals = catalogue.deals.filter(deal => deal.label.toLowerCase().includes(query.toLowerCase()));
+  return <main className={styles.shell}>
+    <div className={styles.heading}><h1>Deals</h1><div className={styles.actions}>
+      <Link href="/storylines/explore">Search across deals</Link>
+    </div></div>
+    <label><span className="sr-only">Find a deal or party</span><input className={styles.search}
+      type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Find a deal or party" /></label>
+    <p className={styles.count}>{catalogue.deals.filter(deal => deal.state === 'ready').length} available deals</p>
+    <table className={styles.table}><thead><tr><th>Deal</th><th>Saved reading</th><th>Open</th></tr></thead>
+      <tbody>{deals.map(deal => <tr key={deal.key}>
+        <td><span className={styles.deal}>{deal.label}</span></td>
+        <td className={styles.status}>{deal.state === 'ready'
+          ? `${deal.recordCount} facts · ${deal.passageCount} source passages` : 'Saved files unavailable'}</td>
+        <td>{deal.state === 'ready' ? <div className={styles.actions}>
+          <Link href={deal.href} prefetch={false}>Timeline</Link>
+          <Link href={deal.processHref} prefetch={false}>Process</Link>
+          <Link href={deal.searchHref} prefetch={false}>Search</Link>
+        </div> : <span className={styles.meta}>Not ready to open</span>}</td>
+      </tr>)}</tbody></table>
+    {!deals.length && <p>No deals match this name.</p>}
+    {catalogue.unavailableCount > 0 && <p className={styles.notice}>
+      {catalogue.unavailableCount} saved {catalogue.unavailableCount === 1 ? 'reading could' : 'readings could'} not be verified and are excluded from search.
+    </p>}
+    <p className={styles.foot}><Link href="/storylines/deals?saved=1" prefetch={false}>Earlier saved analyses</Link></p>
+  </main>;
+}

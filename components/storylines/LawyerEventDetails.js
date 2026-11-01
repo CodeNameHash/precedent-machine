@@ -292,17 +292,20 @@ function PreparedDocuments({documents,nda,proposal=false,extraTerms=[],collapsed
           claimOnce({claim_id:row.id,text:row.text,references:[{source_indices:row.source_units}]})))))),
     collapsedClaims.length>0&&h('details',{'data-proposal-full-description':true},h('summary',null,'Full description'),
       ...collapsedClaims.map(claim=>PreparedClaim({claim,styles:s,inlineSource}))));
-  return h(React.Fragment,null,
-    nda?.standstill_claims?.some(claim=>!rendered.has(claim.claim_id))&&h('section',{'data-detail-section':'prepared-standstill'},h('h3',null,'Standstill provisions'),
-      ...nda.standstill_claims.map(claimOnce)),
-    (documents.histories?.length>0||extraTerms.length>0)&&h('section',{'data-detail-section':proposal?'terms-and-conditions':'prepared-document-history'},h('h3',null,proposal?'Terms and conditions':nda?'Agreement provisions':'Document history'),
-      ...documents.histories.map((row,index)=>h('div',{key:row.identity?.record_ref?.record_id||index,className:s.topicDetail},
-        row.title_claim&&!rendered.has(row.title_claim.claim_id)
+  const standstill=nda?.standstill_claims?.map(claimOnce).filter(Boolean)||[];
+  const histories=(documents.histories||[]).map((row,index)=>{
+    const title=row.title_claim&&!rendered.has(row.title_claim.claim_id)
           ?(rendered.add(row.title_claim.claim_id),h('div',{id:'lawyer-record-'+row.title_claim.claim_id},
             h('h4',null,row.title_claim.text),inlineSource(referenceSources(row.title_claim),'document')))
-          :!row.title_claim&&row.title&&h('h4',null,row.title),
-        ...row.claims.map(claimOnce))),
-      ...extraTerms.map(row=>claimOnce({claim_id:row.id,text:row.text,references:[{source_indices:row.source_units}]}))));
+          :!row.title_claim&&row.title&&h('h4',null,row.title);
+    const claims=row.claims.map(claimOnce).filter(Boolean);
+    return title||claims.length?h('div',{key:row.identity?.record_ref?.record_id||index,className:s.topicDetail},title,...claims):null;
+  }).filter(Boolean);
+  const extra=extraTerms.map(row=>claimOnce({claim_id:row.id,text:row.text,references:[{source_indices:row.source_units}]})).filter(Boolean);
+  return h(React.Fragment,null,
+    standstill.length>0&&h('section',{'data-detail-section':'prepared-standstill'},h('h3',null,'Standstill provisions'),...standstill),
+    (histories.length>0||extra.length>0)&&h('section',{'data-detail-section':'prepared-document-history'},
+      h('h3',null,nda?'Agreement provisions':'Document history'),...histories,...extra));
 }
 function PreparedRelationships({relationships,styles:s,detailStyles:d,inlineSource,onJump,title='Related events'}) {
   if(!relationships.length)return null;

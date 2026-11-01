@@ -347,6 +347,41 @@ test('run reproduces the frozen request before transport and refuses a rehashed 
   assert.equal(calls,0);assert.equal(fs.existsSync(path.join(frozen.directory,'reservation.json')),false);
 });
 
+test('explicit Sol high profile is frozen and used while historical defaults remain unchanged',async t=>{
+  const root=temporary(t),input=inputs();
+  const legacy=await freeze({packet_index:0,root,base_directory:path.join(root,'.extract-runs/legacy'),...dependencies(input)});
+  const original=verifyFreeze(legacy.directory).frozen;
+  assert.equal(original.settings.model,'gpt-6-astra');assert.equal(original.settings.reasoning,'medium');
+  assert.equal(Object.hasOwn(original,'provider_profile'),false);
+  const frozen=await freeze({packet_index:0,root,provider_profile:'SOL_HIGH',
+    base_directory:path.join(root,'.extract-runs/sol'),...dependencies(input)});
+  const checked=verifyFreeze(frozen.directory);
+  assert.equal(checked.frozen.provider_profile,'SOL_HIGH');
+  assert.deepEqual(checked.frozen.settings,{...original.settings,model:'gpt-5.6-sol',reasoning:'high'});
+  assert.deepEqual(checked.request,verifyFreeze(legacy.directory).request);
+  const response=output(checked.request);let calls=0;
+  await run({directory:frozen.directory,command:command(root),transport:async invocation=>{
+    calls++;assert.equal(invocation.args[invocation.args.indexOf('--model')+1],'gpt-5.6-sol');
+    assert(invocation.args.includes('model_reasoning_effort="high"'));
+    fs.writeFileSync(invocation.args[invocation.args.indexOf('--output-last-message')+1],JSON.stringify(response));
+    return {exitCode:0,exitSignal:null,stdout:jsonl(response),stderr:''};
+  }});
+  const invocation=JSON.parse(fs.readFileSync(path.join(frozen.directory,'invocation.json')));
+  assert.deepEqual(invocation.settings,checked.frozen.settings);assert.equal(calls,1);
+  assert.equal(verifyFreeze(legacy.directory,{require_current_code:false}).frozen.settings.model,'gpt-6-astra');
+  const file=path.join(frozen.directory,'frozen.json'),changed=structuredClone(checked.frozen);
+  changed.settings.model='gpt-6-astra';fs.writeFileSync(file,JSON.stringify(changed));
+  assert.throws(()=>verifyFreeze(frozen.directory,{require_current_code:false}),/FROZEN_CODE_CHANGED/);
+});
+
+test('unsupported grouping provider profiles fail before creating files or reserving calls',async t=>{
+  const root=temporary(t),base=path.join(root,'.extract-runs/invalid');
+  for(const provider_profile of ['','SOL_MEDIUM','gpt-5.6-sol',{},false]) {
+    await assert.rejects(freeze({packet_index:0,root,provider_profile,base_directory:base,...dependencies(inputs())}),/PROVIDER_PROFILE_INVALID/);
+  }
+  assert.equal(fs.existsSync(base),false);
+});
+
 test('one reserved call preserves raw transport, final response, usage and validated draft without assembly',async t=>{
   const root=temporary(t),frozen=await freeze({packet_index:0,root,base_directory:path.join(root,'.extract-runs/frozen'),...dependencies(inputs())});
   const request=JSON.parse(fs.readFileSync(path.join(frozen.directory,'request.json'))),response=output(request);let calls=0;

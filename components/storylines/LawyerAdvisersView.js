@@ -18,22 +18,24 @@ function adviserGroups(selections,targetName='Company') {
 }
 function adviserType(role='') {
   if(/financial advis(?:er|or)/i.test(role))return 'Financial adviser';
-  if(/law firm|legal counsel|counsel/i.test(role))return 'Legal adviser';
+  if(/law firm|legal advis(?:er|or)|legal counsel|counsel/i.test(role))return 'Legal adviser';
   if(/underwriter/i.test(role))return 'Underwriter';
   if(/account|audit/i.test(role))return 'Accountant';
-  return role.trim()||'Other adviser';
+  if(/strategic advis(?:er|or)/i.test(role))return 'Strategic adviser';
+  return 'Other adviser';
 }
 function adviserMatrix(selections,targetName,partyNames=[]) {
   const parties=[...new Set([targetName,...partyNames].filter(Boolean))];
   const rows=new Map();
   for(const selection of selections){
     if(selection.kind==='ATTENDANCE_ONLY')continue;
+    const name=attendeeLabel({name:selection.adviser}).name;
+    if(!name||/^(?:(?:.+[’']s?|the)\s+)?(?:legal|financial) advis(?:er|or)s?$/i.test(name))continue;
     const party=selection.client==='the Company'?targetName:selection.client;
     if(party&&!parties.includes(party))parties.push(party);
     const type=adviserType(selection.role);
     if(!rows.has(type))rows.set(type,new Map());
     const values=rows.get(type),names=values.get(party)||[];
-    const name=attendeeLabel({name:selection.adviser}).name;
     if(name&&!names.includes(name))names.push(name);
     values.set(party,names);
   }

@@ -55,6 +55,27 @@ test('missing checked NDA provision does not infer absence from card wording',()
   const html=renderToStaticMarkup(React.createElement(LawyerEventDetails,{event,events:[event],preparedDetail:detail,styles:{},inlineSource:()=>null,onJump(){}}));
   assert.doesNotMatch(html,/No standstill provisions|prepared-standstill/);
 });
+test('document history vanishes only when every title and claim is already shown elsewhere',()=>{
+  const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
+  const {LawyerEventDetails}=require('../components/storylines/LawyerEventDetails');
+  const event=proposal();event.card={kind:'nda',title:'NDA signed',parties:['Target','Bidder'],standstill:'No standstill.'};
+  event.card_sources={title:[0],parties:[0],standstill:[0]};
+  event.detail={discussion:[],advice:[],decisions:[],terms:[row(0,'terms','No standstill.')],follow_up:[]};
+  const detail=preparedProposal(event,event);detail.proposal=null;detail.related_events=[];
+  const claim={claim_id:ids[0],text:'No standstill.',references:[reference(0)]};
+  detail.nda={signing:[],standstill:[],standstill_claims:[claim]};
+  detail.documents.histories=[{title:null,title_claim:null,claims:[claim]}];
+  const render=()=>require('cheerio').load(renderToStaticMarkup(React.createElement(LawyerEventDetails,{
+    event,events:[event],preparedDetail:detail,styles:{},inlineSource:()=>null,onJump(){}})));
+  const before=JSON.stringify(detail),empty=render();
+  assert.equal(empty('[data-detail-section=prepared-document-history]').length,0);
+  assert.equal(empty('[data-detail-section=prepared-standstill] p').text(),'No standstill.');
+  assert.equal(JSON.stringify(detail),before);
+  detail.documents.histories[0].claims.push({claim_id:ids[6],text:'Separate surviving provision.',references:[reference(6)]});
+  const surviving=render();
+  assert.equal(surviving('[data-detail-section=prepared-document-history] p').text(),'Separate surviving provision.');
+  assert.equal(surviving('[data-detail-section=prepared-standstill] p').text(),'No standstill.');
+});
 test('earlier generation notes retain exact text in the existing closed detail area',()=>{
   const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
   const {LawyerEventDetails}=require('../components/storylines/LawyerEventDetails');

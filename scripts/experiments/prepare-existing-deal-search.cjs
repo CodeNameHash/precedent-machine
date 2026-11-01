@@ -4,8 +4,10 @@ const {contentId}=require('../../lib/storylines/phase0-analysis');
 const {createCombinedSearchIndex}=require('../../lib/server/combined-search');
 const {savePreparation}=require('./prepare-metsera-combined-search.cjs');
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
-function prepareExistingDealSearch({basis,snapshot,canonical_bytes}){
-  const index=createCombinedSearchIndex({...basis,background_source:{snapshot,canonical_bytes}});
+function prepareExistingDealSearch({basis,snapshot,canonical_bytes,grouping_coverage=null}){
+  if(basis.undated_price_correction)require('../../lib/server/cougar-undated-price-correction').verifyAppliedCorrection(basis,grouping_coverage);
+  if(basis.reviewed_grouping_binding&&!grouping_coverage)throw Error('GROUPING_SEARCH_COVERAGE_REQUIRED');
+  const index=createCombinedSearchIndex({...basis,grouping_coverage,background_source:{snapshot,canonical_bytes}});
   const semantic_review=basis.semantic_review||null;
   const body={schema:'combined-search-preparation/1',basis:{source_account_id:index.source_account_id,
     fact_account_id:index.fact_account_id,event_account_id:index.event_account_id,
@@ -20,16 +22,21 @@ function prepareExistingDealSearch({basis,snapshot,canonical_bytes}){
 }
 async function main(){
   const [basisFile,sourceDirectory,outputDirectory,...extra]=process.argv.slice(2);
-  if(!basisFile||!sourceDirectory||!outputDirectory
-    ||extra.length!==0&&(extra.length!==2||extra[0]!=='--snapshot'||!extra[1]||extra[1].startsWith('--')))
-    throw Error('EXPECTED_BASIS_SOURCE_OUTPUT_OPTIONAL_SNAPSHOT');
+  const options={};
+  if(extra.length%2)throw Error('EXPECTED_PAIRED_SEARCH_OPTIONS');
+  for(let i=0;i<extra.length;i+=2){
+    if(!['--snapshot','--coverage'].includes(extra[i])||options[extra[i]]||!extra[i+1]||extra[i+1].startsWith('--'))throw Error('INVALID_SEARCH_OPTION');
+    options[extra[i]]=extra[i+1];
+  }
+  if(!basisFile||!sourceDirectory||!outputDirectory)throw Error('EXPECTED_BASIS_SOURCE_OUTPUT_OPTIONAL_SNAPSHOT_COVERAGE');
   const basis=JSON.parse(fs.readFileSync(path.resolve(basisFile))),directory=path.resolve(sourceDirectory);
-  const snapshot=extra.length?JSON.parse(fs.readFileSync(path.resolve(extra[1]),'utf8'))
+  const snapshot=options['--snapshot']?JSON.parse(fs.readFileSync(path.resolve(options['--snapshot']),'utf8'))
     :require('../../lib/storylines/phase1a-store').createFilePhase1AStore({directory:path.join(directory,'analysis'),readOnly:true})
     .getSnapshot(basis.fact_account.source_binding.analysis_snapshot_id);
   const canonical_bytes=require('../../lib/storylines/local-source-bundle').loadLocalSourceBundle({directory}).readCanonicalBytes();
   const checked=await require('./load-reviewed-correction-context.cjs').loadReviewedCorrectionContext(basis);
-  const prepared=prepareExistingDealSearch({basis:checked.basis,snapshot,canonical_bytes});
+  const grouping_coverage=options['--coverage']?JSON.parse(fs.readFileSync(path.resolve(options['--coverage']))):null;
+  const prepared=prepareExistingDealSearch({basis:checked.basis,snapshot,canonical_bytes,grouping_coverage});
   checked.verify();
   console.log(JSON.stringify({saved:savePreparation(prepared,path.resolve(outputDirectory)),
     index_id:prepared.index.index_id,events:prepared.index.events.length,records:prepared.index.records.length,

@@ -17,22 +17,30 @@ function prepareExistingDeal({ sourceDirectory, baseline, sourceLayout = null })
   const section = loaded.bundle.ordered_section;
   const projection = createStructuralRangeProjector({ document: loaded.document,
     canonicalBytes: loaded.readCanonicalBytes(), rawBytes: loaded.readRawBytes() })
-    .projectExactRangeWithStructuralGroups({ startByte: section.start_byte, endByte: section.end_byte });
+    .projectExactRangeWithStructuralGroups({
+      startByte: section.start_byte,
+      endByte: section.end_byte,
+      allowProseStart: section.structural_provenance?.locator_version === 'background-section-structure/1.6.0'
+    });
   assert.deepEqual(projection.sourceUnits.map(unit => unit.source_unit_id), loaded.bundle.source_units.map(unit => unit.source_unit_id));
   const positions = new Map(projection.sourceUnits.map((unit, i) => [unit.source_unit_id, i]));
   const groups = projection.structuralGroups;
   if (sourceLayout) {
     assert.equal(sourceLayout.source_bundle_id, loaded.bundle.bundle_id);
     assert(Array.isArray(sourceLayout.keep_together));
+    assert(sourceLayout.window_group_size === undefined
+      || Number.isSafeInteger(sourceLayout.window_group_size)
+        && sourceLayout.window_group_size >= 8 && sourceLayout.window_group_size <= 24);
     for (const range of sourceLayout.keep_together) {
       assert(Number.isSafeInteger(range.first) && Number.isSafeInteger(range.last)
         && range.first >= 0 && range.last >= range.first && range.last < projection.sourceUnits.length);
     }
   }
   const indicesFor = rows => rows.flatMap(group => group.members.map(member => positions.get(member.source_unit_id)));
+  const windowGroupSize = sourceLayout?.window_group_size || 8;
   const windows = [];
   for (let offset = 0; offset < groups.length;) {
-    let end = Math.min(offset + 8, groups.length);
+    let end = Math.min(offset + windowGroupSize, groups.length);
     const endsStatement = () => {
       const texts = indicesFor(groups.slice(offset, end)).map(i => projection.sourceUnits[i].text.trim())
         .filter(text => !/^\d+$/.test(text) && !/^TABLE OF CONTENTS$/i.test(text));

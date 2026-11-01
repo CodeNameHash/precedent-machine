@@ -130,10 +130,10 @@ function pinsForVersion(version,downstream) {
     delete pins[require.resolve('./package-bound-grouping-duplicate-conversion.cjs')];}
   assert([3,4,5,6].includes(version),'CALL_VERSION_INVALID');
   const identities={
-    6:['./run-package-bound-lawyer-reading-v6.cjs','e3fed7e0569a04a6a651d4dd46e213736900fa7a8ae1fd7dd134e6cecdb81522'],
-    5:['./run-package-bound-lawyer-reading-v5.cjs','169114c936d6cc29fa2403d11114eedec807c7022b6e327ddd5584c1ffccd484'],
+    6:['./run-package-bound-lawyer-reading-v6.cjs','c91de7cd2ed8eb0561df9e6e11980d6a2fbac8fd9497511df30f158a87473c4f'],
+    5:['./run-package-bound-lawyer-reading-v5.cjs','f44fa23ab1353faaad938d58ea9723efbd493afa31cef32b7d3629e97bc6ea52'],
     3:['./run-package-bound-lawyer-reading-v3.cjs','6f7f4bf960857d313170a774dd5263f423b396818312ec1b7880857b87a35290'],
-    4:['./run-package-bound-lawyer-reading-v4.cjs','730f56743f054c82ef0401a93bf3b279a780b6cdd1080c9f6968ac07b7cc41ec']};
+    4:['./run-package-bound-lawyer-reading-v4.cjs','b454d42392b4e2dba2f734e55be52d231300bedc57f1b9afc188cd7d1e8bd88d']};
   const [name,expected]=identities[version];
   assert.equal(hashFile(require.resolve(name)),expected,'LEGACY_WRAPPER_CHANGED');
   return pins;
@@ -272,7 +272,7 @@ function conversionPins(version){
     'package-bound-grouping-duplicate-conversion.cjs','prepare-local-ordinary-package-grouping.cjs','local-observation-reading-runtime.cjs']
     .map(name=>{const file=require.resolve('./'+name);return [file,hashFile(file)];}));
   assert.equal(hashFile(require.resolve('./package-bound-grouping-duplicate-conversion.cjs')),
-    'e269c517757cd4b81175193cc89f69a944824333b8f7f013e70de92190bdddd0','LEGACY_CONVERTER_CHANGED');
+    'ad1ae32f2d8104837039acd38efe2541538fa041b21d8a004526464c6c5b8b1c','LEGACY_CONVERTER_CHANGED');
   return Object.fromEntries([...(version===2?['package-bound-grouping-duplicate-conversion-v2.cjs','run-package-bound-lawyer-reading-v5.cjs']:[]),
     'package-bound-grouping-duplicate-conversion.cjs','run-package-bound-lawyer-reading-v3.cjs',
     'run-package-bound-lawyer-reading-v4.cjs','prepare-local-ordinary-package-grouping.cjs','local-observation-reading-runtime.cjs']

@@ -5,6 +5,8 @@ const styles = require('./LawyerProcessView.module.css');
 const h = React.createElement;
 const {proposalChart}=require('../../lib/storylines/lawyer-proposal-chart');
 const {priorProposalEvent}=require('../../lib/storylines/lawyer-proposal-comparison');
+const {bidderMovement}=require('../../lib/storylines/process-bid-movement');
+const {ProcessBidderMovement}=require('./ProcessBidderMovement');
 
 function words(...parts) {
   return parts.filter(value => typeof value === 'string' && value).join(' ');
@@ -216,29 +218,9 @@ function processOverview(events,selections,{chartRows,targetName,readingRevision
     events:selected.filter(event=>selections.some(lane=>lane.party===party&&lane.event_ids?.includes(event.id))),
     ndas:ndas.filter(event=>event.card.parties.includes(party)),
     offers:useTyped&&completeOrigins?proposals.filter((event,index)=>origins[index].is_bidder_proposal&&origins[index].actor===party):null}));
-  let bidderStats=[];
-  if(Array.isArray(chartRows)&&targetName){
-    const {points}=proposalChart(events,targetName,chartRows);
-    const primary=point=>{
-      if(!point)return null;
-      const scoped=Array.isArray(point.scoped)?point.scoped:[];
-      return point.maximum
-        ||point.equivalent
-        ||point.initial
-        ||scoped.find(row=>row?.metric==='OFFERED_PRICE'&&row?.range_role==='POINT')
-        ||scoped.find(row=>row?.metric==='SOURCE_ADJUSTED_PRICE'&&row?.range_role==='POINT')
-        ||null;
-    };
-    bidderStats=(bidders||[]).map(party=>{
-      const rows=points.filter(point=>point.party===party).sort((left,right)=>left.date.localeCompare(right.date));
-      const first=primary(rows[0]),latest=primary(rows.at(-1));
-      const comparable=first&&latest&&first.currency===latest.currency&&first.basis===latest.basis
-        &&['STATED','UP_TO'].includes(first.qualifier)&&['STATED','UP_TO'].includes(latest.qualifier);
-      const delta=comparable?latest.value-first.value:null;
-      return {party,bids:participantRows.find(row=>row.party===party)?.offers?.length??rows.length,
-        first,latest,delta};
-    });
-  }
+  const bidderEvents=useTyped?(completeOrigins?proposals.filter((event,index)=>origins[index].is_bidder_proposal):[])
+    :proposals.filter(event=>event.card.partyLabel==='FROM'&&event.card.party!==targetName);
+  const bidderStats=targetName?bidderMovement({events,bidderEvents,parties:bidders||[],targetName,chartRows}):[];
   return {participants,participantRows,ndas,bidders,proposalCount,increases,uncompared,compared,exclusivity,
     bidderStats,
     bidderState:useTyped?(completeOrigins?'TYPED':'UNAVAILABLE'):'SAVED_CARD_WORDING',
@@ -427,14 +409,7 @@ function FreshProcess({overview,lanes,onOpen,onSource,activityPeriods=[]}) {
       h('dl',null,metric('Recorded process groups',overview.participants.length,'Collective groups remain grouped'),
         metric('NDA entries',overview.ndas.length),metric('Bidders with proposals',overview.bidders?.length??null),
         metric('Bidder proposals',overview.proposalCount)));
-  const bidder=overview.bidderStats.length>0&&h('section',{className:styles.freshSection},h('header',null,h('h3',null,'Bidder movement'),
-      h('p',null,'Opening and latest recorded consideration for each bidder.')),
-      h('div',{className:styles.freshTableWrap},h('table',null,h('thead',null,h('tr',null,
-        ['Bidder','Bids','Opening','Latest','Movement'].map(label=>h('th',{key:label},label)))),
-        h('tbody',null,overview.bidderStats.map(row=>h('tr',{key:row.party},h('th',{scope:'row'},row.party),h('td',null,row.bids),
-          h('td',null,row.first?`${row.first.currency}${row.first.value}`:'Not available'),
-          h('td',null,row.latest?`${row.latest.currency}${row.latest.value}`:'Not available'),
-          h('td',null,row.delta===null?'Not comparable':`${row.delta>=0?'+':''}${row.latest?.currency||''}${row.delta}`)))))));
+  const bidder=h(ProcessBidderMovement,{rows:overview.bidderStats,onOpen,onSource});
   const exclusivity=overview.exclusivity.length>0&&h('section',{className:styles.freshSection},h('header',null,h('h3',null,'Exclusivity: request to agreement')),
       h('ol',{className:styles.exclusivityStrip},overview.exclusivity.map(row=>h('li',{key:row.event.id},
         h('time',null,row.event.date.label),h('strong',null,row.claims[0]?.text?.split('. ')[0]||row.event.card.title),

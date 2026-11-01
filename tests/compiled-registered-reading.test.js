@@ -58,6 +58,19 @@ test('Taleo correction preview compiles through full checked context with comple
 });
 const selectionKeysForTest=['selection_kind','registration_key','transaction_id','reading_revision'];
 
+test('object-backed resolver keeps input hashes, private paths and size checks',async t=>{
+  const f=fixture(t),{loadCompiledRegisteredReadingResolverFromFiles:load}=require('../lib/server/compiled-registered-reading');
+  const files=new Map([[f.compiled.path,fs.readFileSync(path.join(f.directory,f.compiled.path))],
+    ['.extract-runs/original.json',Buffer.from('{}\n')]]);
+  const open=(compiled=f.compiled)=>load({registration:f.registration,compiled,readFile:name=>files.get(name)});
+  assert.deepEqual(await open().resolvePreview(f.selection),await f.load().resolvePreview(f.selection));
+  files.set('.extract-runs/original.json',Buffer.from('[]\n'));
+  assert.throws(open,/INPUT_CHANGED/);
+  files.delete('.extract-runs/original.json');assert.throws(open,/FILE_INVALID/);
+  files.set('../bad',files.get(f.compiled.path));
+  assert.throws(()=>open({...f.compiled,path:'../bad'}),/PATH_INVALID/);
+});
+
 function fixture(t){
   const directory=fs.mkdtempSync(path.join(os.tmpdir(),'compiled-reader-test-'));
   t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));

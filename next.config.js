@@ -9,6 +9,9 @@ const inphiReaderFiles = [
   'server-data/inphi-reviewed-connected-private-20261028-v1/**',
   'server-data/inphi-compiled-reader-20261031/**',
   'server-data/inphi-compiled-reader-pin.json',
+  'server-data/completed-reading-packages.json',
+  'server-data/completed-readings/**',
+  'server-data/secureworks-hosted/**',
 ];
 
 /** @type {import('next').NextConfig} */
@@ -27,6 +30,17 @@ module.exports = {
   //      "Cannot find module '../query-ir/validate'").
   // Additive-only include, does not change any runtime path.
   experimental: {
+    outputFileTracingExcludes: {
+      '/**': [
+        '.extract-runs/**',
+        '.git/**',
+        '.vercel/**',
+        '.next/cache/**',
+        'tmp/**',
+        '.env*',
+        '*.tsbuildinfo',
+      ],
+    },
     outputFileTracingIncludes: {
       '/**': ['db/seeds/vocab/**', 'lib/query-ir/validate.js'],
       '/admin/programme': [
@@ -47,6 +61,8 @@ module.exports = {
       '/storylines/compare': [comparisonPackageFile],
       '/storylines/summary': ['server-data/saved-narrative/**'],
       '/storylines/deals/[dealId]': inphiReaderFiles,
+      '/storylines/deals': inphiReaderFiles,
+      '/storylines/explore': inphiReaderFiles,
       '/api/storylines/registered-combined-reading-demand': inphiReaderFiles,
       '/api/storylines/registered-combined-reading-search': inphiReaderFiles,
       '/api/storylines/registered-combined-reading-notes': inphiReaderFiles,

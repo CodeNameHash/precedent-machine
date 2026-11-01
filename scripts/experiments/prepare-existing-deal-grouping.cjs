@@ -7,11 +7,12 @@ const {classifyOrdinaryBackgroundRecordScope}=require('../../lib/storylines/ordi
 const {projectOrdinaryChronologicalAccount}=require('../../lib/client/ordinary-chronological-account');
 const {loadLocalSourceBundle}=require('../../lib/storylines/local-source-bundle');
 const {createStructuralRangeProjector}=require('../../lib/storylines/background-section-source');
-const {prepareCombinedGroupingPlan}=require('../../lib/server/combined-event-grouping-plan');
+const {prepareCombinedGroupingPlan,approveOversizeSourceComponents}=require('../../lib/server/combined-event-grouping-plan');
 const {readRecordedCall}=require('./read-existing-deal-extraction.cjs');
 const {saveExclusive}=require('./run-metsera-output-pilot.cjs');
 
-async function prepareExistingDealGrouping({productDirectory,input,outlineDirectory,savedReadScope=null,selectedAudit=null}) {
+async function prepareExistingDealGrouping({productDirectory,input,outlineDirectory,savedReadScope=null,selectedAudit=null,
+  groupingLimits=null,approvedOversizeSourceComponents=null}) {
   const product=path.resolve(productDirectory);
   const store=createFilePhase1AStore({directory:path.join(product,'analysis'),readOnly:true});
   if(savedReadScope)assert.deepEqual(Object.keys(savedReadScope).sort(),['analysis_run_id','analysis_snapshot_id']);
@@ -58,8 +59,9 @@ async function prepareExistingDealGrouping({productDirectory,input,outlineDirect
     source_outline:outline.outline,outline_result_sha256:outline.result_sha256,
     ...(source_audit_holds?{source_audit_holds,selected_audit:structuredClone(selectedAudit)}:{}),
     ...(!snapshot.section_manifest.structural_groups?{structural_groups}: {})};
-  const plan=prepareCombinedGroupingPlan({...basis,structural_groups,
-    unresolved_references:snapshot.unresolved_references});
+  let plan=prepareCombinedGroupingPlan({...basis,structural_groups,
+    unresolved_references:snapshot.unresolved_references,...(groupingLimits?{limits:groupingLimits}:{})});
+  if(approvedOversizeSourceComponents!==null)plan=approveOversizeSourceComponents(plan,approvedOversizeSourceComponents);
   return {basis,plan};
 }
 module.exports={prepareExistingDealGrouping};
@@ -67,7 +69,9 @@ if(require.main===module) {
   const read=file=>JSON.parse(fs.readFileSync(file));
   const config=read(process.argv[2]);
   prepareExistingDealGrouping({productDirectory:config.product_directory,input:read(config.input_file),
-    outlineDirectory:config.outline_directory,savedReadScope:config.saved_read_scope||null,selectedAudit:config.selected_audit||null}).then(({basis,plan})=>{
+    outlineDirectory:config.outline_directory,savedReadScope:config.saved_read_scope||null,selectedAudit:config.selected_audit||null,
+    groupingLimits:config.grouping_limits||null,
+    approvedOversizeSourceComponents:config.approved_oversize_source_components||null}).then(({basis,plan})=>{
     if(process.argv[3]==='--save') {
       const destination=path.resolve(config.output_directory);
       assert(destination.startsWith(path.resolve('.extract-runs')+path.sep)&&!fs.existsSync(destination));

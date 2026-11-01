@@ -71,6 +71,83 @@ test('changed direction and revised status are facts, even with the same people 
   ])assert.deepEqual(informativePoints({title,points:[{text}]}),[{text}],text);
 });
 
+test('new transaction parties and amended NDA status survive duplicate suppression without editing detail',()=>{
+  for(const [title,text] of [
+    ['Acquirer and Target discuss a potential strategic transaction',
+      'Acquirer and Target discussed a potential strategic transaction between Buyer Two and Buyer Three.'],
+    ['Acquirer and Target execute NDA','Acquirer and Target executed an amended and restated mutual NDA.']
+  ]){
+    const point={text,record_ids:['original-record'],source_units:[8]},card={title,points:[point]};
+    const original=structuredClone(card);
+    assert.deepEqual(informativePoints(card),[point]);assert.deepEqual(card,original);
+  }
+  assert.deepEqual(informativePoints({title:'Acquirer and Target execute amended and restated NDA',
+    points:[{text:'Acquirer and Target executed an amended and restated mutual NDA.'}]}),[]);
+});
+
+test('shared rules remove trivial delivery rephrases and repeated party labels across deal names',()=>{
+  for(const [sender,recipient] of [['Acquirer','Target'],['Party 1','Party 2'],['Party A','Party B'],['Hogan Lovells','Pillsbury']]){
+    for(const verb of ['sent','delivered','shared','circulated','provided']){
+      const title=`${sender} sends a draft merger agreement to ${recipient}`;
+      const text=`${sender} ${verb} a draft merger agreement to ${recipient}.`;
+      assert.deepEqual(informativePoints({title,points:[{text}]}),[],text);
+    }
+    const title=`${sender} and ${recipient} discuss a transaction`;
+    for(const prefix of ['Parties: ','Participants: ','Between ']){
+      assert.deepEqual(informativePoints({title,points:[{text:`${prefix}${sender} and ${recipient}.`}]}),[]);
+    }
+  }
+});
+
+test('numbered and lettered parties, changed qualifications and swapped amounts remain visible',()=>{
+  for(const [title,text] of [
+    ['Party 1 sends draft to Party 2','Party 2 delivered a draft to Party 1.'],
+    ['Party A sends draft to Party B','Party B delivered a draft to Party A.'],
+    ['Buyer will not request exclusivity','Buyer will request exclusivity.'],
+    ['Buyer may deliver a draft','Buyer delivered a draft.'],
+    ['Buyer pays $66 cash and $97 stock','Buyer pays $97 cash and $66 stock.']
+  ])assert.deepEqual(informativePoints({title,points:[{text}]}),[{text}],text);
+});
+
+test('all generic cards across registered Inphi, Metsera and SecureWorks retain added facts and render consistently',async()=>{
+  const runtime=require('../lib/server/registered-combined-reading-runtime');
+  const drafts=[saved.preview.draft];
+  for(const registration of [runtime.METSERA_BOARD_CLARITY_20261018,runtime.SECUREWORKS_PRIOR_BIDS_20261018]){
+    const page=await runtime.createRegisteredCombinedReadingRuntime({registrations:[registration]}).readPage(runtime.selectionOf(registration));
+    drafts.push(page.preview.draft);
+  }
+  let examined=0;
+  for(const draft of drafts){
+    const before=JSON.stringify(draft);
+    for(const event of draft.events.filter(event=>event.card.kind==='event')){
+      examined++;
+      const shown=informativePoints(event.card);
+      const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerEventBody,{card:event.card,styles})));
+      assert.equal($('.identityHeading').text(),event.card.title);
+      assert.equal($('.ordinaryEventPoints p').length,shown.length,event.card.title);
+      const additional={text:'The termination fee was $987654.32.',record_ids:['fixture-additional-fact'],source_units:[999]};
+      const augmented={...event.card,display_points:undefined,points:[...(event.card.points||[]),additional]};
+      assert(informativePoints(augmented).some(point=>point.text===additional.text),event.card.title);
+    }
+    assert.equal(JSON.stringify(draft),before);
+  }
+  assert.equal(examined,236);
+  const metsera=drafts[1].events;
+  for(const party of ['Party 5','Party 6']){
+    const event=metsera.find(event=>event.card.title===`${party} declines`);
+    assert(event);assert.deepEqual(informativePoints(event.card),[]);
+  }
+  for(const title of ['Metsera completes public offering','Metsera and Party 2 enter exclusivity','Party 2 cannot proceed']){
+    const event=metsera.find(event=>event.card.title===title);
+    assert.deepEqual(informativePoints(event.card),event.card.points,title);
+  }
+  const secureworks=drafts[2].events;
+  for(const title of ['Introductory portfolio-company meeting','Contact 70 counterparties','Dell sets participation condition']){
+    const event=secureworks.find(event=>event.card.title===title);
+    assert.deepEqual(informativePoints(event.card),event.card.points,title);
+  }
+});
+
 test('specific later Inphi outcomes, conditions and terms remain visible',()=>{
   for(const pattern of [/Ignatin contacts Tamer/,/Party A makes an unsolicited/,/approaches four additional/,
     /Updated Inphi transaction analysis is presented/,/Inphi states conditions/,

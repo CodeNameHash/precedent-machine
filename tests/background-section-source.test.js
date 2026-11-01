@@ -98,6 +98,44 @@ test('accepts the combined Offer and Merger Background heading', async () => {
   assertCompleteAccounting(result);
 });
 
+test('accepts period-ended Offer headings and recommendation boundaries', async () => {
+  const html = defaultHtml()
+    .replace('<a name="background"></a>Background of the Merger',
+      '<a name="background"></a>Background of the Offer.')
+    .replace('<a name="recommendation"></a>Recommendation of the Board',
+      '<a name="recommendation"></a>Reasons for the Recommendation.');
+  const fixture = await createBackgroundSourceFixture({ html });
+  const result = buildBackgroundSection({
+    ...fixture,
+    locatorVersion: 'background-section-structure/1.6.0'
+  });
+
+  assert.match(exactSectionText(result, fixture.canonicalBytes), /^Background of the Offer\./);
+  assert.equal(result.ordered_section.structural_provenance.end_heading.label,
+    'Reasons for the Recommendation.');
+});
+
+test('locates a restated amendment Background only under the explicit fallback', async () => {
+  const start = 'Subsection (b) entitled “Background of the Offer and Merger” is amended and restated with the following:';
+  const end = 'Subsection (b) entitled “Reasons for the Recommendation” is amended and restated as follows:';
+  const html = defaultHtml()
+    .replace('<a name="background"></a>Background of the Merger',
+      `<a name="background"></a>${start}`)
+    .replace('<a name="recommendation"></a>Recommendation of the Board',
+      `<a name="recommendation"></a>${end}`);
+  const fixture = await createBackgroundSourceFixture({ html });
+
+  assert.throws(() => buildBackgroundSection(fixture), /BACKGROUND_SECTION_STRUCTURE_MISSING/);
+  const result = buildBackgroundSection({
+    ...fixture,
+    locatorVersion: 'background-section-structure/1.6.0'
+  });
+  assert.match(exactSectionText(result, fixture.canonicalBytes), /^Subsection \(b\).*Background/);
+  assert.doesNotMatch(exactSectionText(result, fixture.canonicalBytes), /Reasons for the Recommendation/);
+  assert.equal(result.ordered_section.structural_provenance.locator_version,
+    'background-section-structure/1.6.0');
+});
+
 test('accepts anchored and unanchored standalone Mergers headings with distinct provenance',
   async () => {
     for (const [html, expectedTag, expectedAnchor] of [

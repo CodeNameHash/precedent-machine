@@ -79,7 +79,9 @@ function verifyBatch(directory,prepared){
   if(!equal(basis,prepared.binding)||!Number.isSafeInteger(batch_index)||!equal(request,prepared.requests[batch_index])
     ||request.request_id!==batch_request_id||!equal(frozen.selection,binding)||frozen.request_id!==request.request_id
     ||frozen.schema!=='combined-reading-generation-experiment/1'||frozen.authorised_calls!==1
-    ||frozen.fact_acceptance!==false||frozen.human_review_state!=='NOT_REVIEWED'||!equal(frozen.settings,SETTINGS)
+    ||frozen.fact_acceptance!==false||frozen.human_review_state!=='NOT_REVIEWED'
+    ||!equal(frozen.settings,generation.providerSettings(frozen.provider_profile??null))
+    ||(basis.existing_deal_inputs?.config&&((basis.existing_deal_inputs.config.provider_profile??null)!==(frozen.provider_profile??null)))
     ||!equal(frozen.source_binding,request.binding.source_binding)
     ||hash(fs.readFileSync(path.join(directory,'request.json')))!==frozen.request_sha256)fail('BATCH_BINDING_CHANGED');
   return {binding,request,frozen};
@@ -152,6 +154,7 @@ function assemblePrepared({prepared,generations},assembleReading=createCombinedG
   return {reading,basis:{fact_account:input.fact_account,source_account:input.source_account,
     event_account:reading.event_account,source_index:reading.source_index,layout:reading.layout,
     semantic_review:input.semantic_review||null,reference_limitations:input.reference_limitations,
+    ...(input.reviewed_bid_binding_correction?{reviewed_bid_binding_correction:input.reviewed_bid_binding_correction}:{}),
     reviewed_grouping_binding:prepared.binding,generation_runs:generations.map(row=>row.recorded_run).filter(Boolean)},
     source_units:input.source_units,coverage:prepared.coverage,
     source_semantic_review:'NOT_PERFORMED_BY_ASSEMBLY',human_review:'NOT_REVIEWED',fact_acceptance:false,provider_calls:0};

@@ -108,9 +108,27 @@ test('Board filter offers both tags and selects only the supported August13 meet
     assert.equal(topics.find('summary[aria-label="Source for Financial analyses: Preliminary"]').length,1);
     assert.equal(topics.find('summary[aria-label="Source for Forecasts"]').length,1);
     for(const topic of ['preliminary_analysis','forecasts']){
-      let index=0;
-      React.useState=initial=>state(index++===6?{revision:preview.revision,view:'board',key:topic}:initial);
-      const filtered=cheerio.load(renderToStaticMarkup(React.createElement(LawyerReadingAccount,props)));
+      let index=0,tree;
+      const changed=new Map();
+      React.useState=initial=>{
+        const slot=index++,[value]=state(changed.has(slot)?changed.get(slot):initial);
+        return [value,next=>changed.set(slot,next)];
+      };
+      const render=()=>{
+        index=0;
+        return cheerio.load(renderToStaticMarkup(React.createElement(()=>{
+          tree=LawyerReadingAccount(props);return tree;
+        })));
+      };
+      const controls=node=>!React.isValidElement(node)?[]:[
+        ...(node.type==='select'&&node.props['aria-label']==='Board topic'?[node]:[]),
+        ...React.Children.toArray(node.props.children).flatMap(controls)];
+      render();
+      const matches=controls(tree);assert.equal(matches.length,1);
+      matches[0].props.onChange({target:{value:topic}});
+      const filtered=render();
+      assert.equal(filtered('select[aria-label="Board topic"] option:selected').val(),topic);
+      assert.equal(filtered('input[aria-label="Attendee contains"]').val(),'');
       assert.equal(filtered('article[id^="lawyer-event-"]').length,1);
       assert.equal(filtered('article[id^="lawyer-event-"]').attr('id'),'lawyer-event-'+review.entries[0].event_id);
     }

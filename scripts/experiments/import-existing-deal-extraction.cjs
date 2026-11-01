@@ -31,9 +31,10 @@ function prepareExistingDealImport({input,sourceDirectory,calls,store=createMemo
     ranges:[{range_key:'BACKGROUND',scope_role:'BACKGROUND',start_byte:range.start_byte,end_byte:range.end_byte,
       text_sha256:hash(canonical.subarray(range.start_byte,range.end_byte)),
       start_boundary:projector.rangeBoundaryAt(range.start_byte),end_boundary:projector.rangeBoundaryAt(range.end_byte)}],exclusions:[]};
+  const allowBackgroundProseStart=original.structural_provenance?.locator_version==='background-section-structure/1.6.0';
   const collection=buildOrderedStructuralRangeCollection({document,canonicalBytes:canonical,rawBytes:raw,
     selectionProfile:{...body,profile_digest:contentId('structural-range-selection-profile',body)},
-    collectionVersion:STRUCTURAL_RANGE_COLLECTION_VERSION_V2});
+    collectionVersion:STRUCTURAL_RANGE_COLLECTION_VERSION_V2,allowBackgroundProseStart});
   assert.deepEqual(collection.source_units.map(unit=>unit.source_unit_id),input.source_units.map(unit=>unit.source_unit_id));
   assert.deepEqual(collection.source_units.map(unit=>unit.text),input.source_units.map(unit=>unit.text));
   const section_manifest=buildOrderedSectionManifest({admission:{documents:[document],sourceUnits:collection.source_units,
@@ -45,7 +46,7 @@ function prepareExistingDealImport({input,sourceDirectory,calls,store=createMemo
     const bytes=suffix=>fs.readFileSync(path.join(call.directory,call.role+suffix));
     const read=suffix=>JSON.parse(bytes(suffix));
     const reservation=read('.reservation.json'),transport=read('.transport.json'),invocation=read('.invocation.json');
-    const parsed=read('.parsed.json');
+    const parsed=checked.syntax_recovery?checked.recovered_parsed:read('.parsed.json');
     const group_contexts=checked.request.groups.map((group,index)=>({group,index}))
       .filter(({group})=>group.extraction_role==='OWNED').map(({group,index})=>({
         structural_group_id:group.structural_group.structural_group_id,
@@ -58,7 +59,9 @@ function prepareExistingDealImport({input,sourceDirectory,calls,store=createMemo
         parameters:{reasoning_effort:invocation.settings.reasoning,recorded_import:true,
           requested_model:invocation.settings.model,actual_model:null,actual_model_basis:'NOT_REPORTED_BY_CLI',
           original_request_sha256:reservation.request_sha256,original_final_sha256:hash(bytes('.final.txt')),
-          original_result_sha256:checked.result_sha256},
+          original_result_sha256:checked.result_sha256,
+          ...(checked.syntax_recovery?{syntax_recovery_receipt_sha256:checked.syntax_recovery.receipt_sha256,
+            syntax_recovered_final_sha256:checked.syntax_recovery.repaired_sha256}:{})},
         output:parsed.output,usage:parsed.usage,diagnostics:parsed.diagnostics},
       normalisation_manifest:window.section_manifest,normalisation_input:checked.expanded,
       owned_source_unit_ids:window.owned_indices.map(index=>input.source_units[index].source_unit_id),group_contexts,

@@ -5,6 +5,33 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {createHash}=require('node:crypto');
 const {assertPlannedPacket,assertFilesUnchanged,requireComplete}=require('../scripts/experiments/prepare-existing-deal-reading.cjs');
+test('only completely empty source-work packets can be omitted from chronological coverage',()=>{
+  const empty={owned_record_count:0,context_record_count:0,input:{owned_record_ids:[],context_only_record_ids:[],records:[],evidence:[],unresolved_references:[],unbound_reference_issues:[],source_units:[{text:'Background heading'}]}};
+  const nonempty={owned_record_count:1,input:{owned_record_ids:['record']}};
+  const packets=[empty,nonempty,structuredClone(empty),structuredClone(nonempty)];
+  const coverage={disposition_coverage:'COMPLETE',counts:{PENDING:0},packet_steps:[{packet_index:1},{packet_index:3}]};
+  assert.doesNotThrow(()=>requireComplete(coverage,packets));
+  for(const steps of [[1],[3,1],[1,1],[0,1,3]])assert.throws(()=>requireComplete({...coverage,packet_steps:steps.map(packet_index=>({packet_index}))},packets));
+  for(const key of ['context_only_record_ids','records','evidence','unresolved_references','unbound_reference_issues']){
+    const changed=structuredClone(packets);changed[0].input[key].push('work');assert.throws(()=>requireComplete(coverage,changed));
+  }
+  for(const key of ['owned_record_count','context_record_count']){const changed=structuredClone(packets);changed[0][key]=1;assert.throws(()=>requireComplete(coverage,changed));}
+  assert.throws(()=>requireComplete({...coverage,counts:{PENDING:1}},packets));
+});
+test('exact approved oversize source component preserves both historical plan variants',{
+  skip:!fs.existsSync('.extract-runs/jnj-momenta-grouping-sol-20261101/plan.json')
+},()=>{
+  const {verifiedPlanVariants}=require('../scripts/experiments/prepare-existing-deal-reading.cjs');
+  const {approveOversizeSourceComponents}=require('../lib/server/combined-event-grouping-plan');
+  const saved=JSON.parse(fs.readFileSync('.extract-runs/jnj-momenta-grouping-sol-20261101/plan.json'));
+  const approval=[[51,52,53,54,55,56,57,58,59]],current=approveOversizeSourceComponents(saved,approval);
+  assert.deepEqual(verifiedPlanVariants(saved,current,approval),[saved,current]);
+  assert.deepEqual(verifiedPlanVariants(saved,saved,null),[saved]);
+  assert.throws(()=>verifiedPlanVariants(saved,current,null));
+  const changed=structuredClone(current);changed.packets[0].owned_source_indices.push(99);
+  assert.throws(()=>verifiedPlanVariants(saved,changed,approval));
+  assert.throws(()=>verifiedPlanVariants(saved,current,[[50,51,52,53,54,55,56,57,58]]));
+});
 test('saved audited Inphi selection replays without falling back to an unrelated recorded import',
  {skip:!fs.existsSync('.extract-runs/inphi-grouping-config-20261019-v2.json')},async()=>{
   const config=JSON.parse(fs.readFileSync('.extract-runs/inphi-grouping-config-20261019-v2.json'));

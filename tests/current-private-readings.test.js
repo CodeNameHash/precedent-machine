@@ -24,6 +24,15 @@ test('current private entries use exact chosen registrations, not array order, a
   assert.equal(deniedResponse.headers.Pragma,'no-cache');
   assert.equal(deniedResponse.headers.Vary,'Authorization');
 });
+test('current reading index is public for GET requests in preview only',()=>{
+  const publicResponse=response();
+  const value=loadCurrentPrivateReadings({req:{method:'GET',headers:{}},res:publicResponse,env});
+  assert.equal(value.authenticationRequired,false);assert.equal(value.currentReadings.length,2);
+  assert.equal(publicResponse.statusCode,200);assert.equal(publicResponse.headers['WWW-Authenticate'],undefined);
+  const deniedResponse=response();
+  const denied=loadCurrentPrivateReadings({req:{method:'POST',headers:{}},res:deniedResponse,env});
+  assert.equal(denied.authenticationRequired,true);assert.equal(deniedResponse.statusCode,401);
+});
 test('flag off and production never expose current private entries or redirect; explicit queries are preserved',()=>{
   for(const disabled of [{...env,STORYLINES_SAVED_PREVIEW_ENABLED:undefined},
     {...env,VERCEL_ENV:'production',NODE_ENV:'development'}, {...env,VERCEL_ENV:undefined,NODE_ENV:'production'}]){

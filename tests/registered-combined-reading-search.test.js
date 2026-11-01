@@ -155,7 +155,7 @@ function prepared() {
       event_account_id: binding.event_account_id,
       analysis_snapshot_id: binding.analysis_snapshot_id,
       canonical_sha256: CANONICAL_SHA256 } },
-  index: { index_id: INDEX_ID, source_account_id: binding.source_account_id,
+  index: { schema:'storylines-combined-search-index/1.0.0', index_id: INDEX_ID, source_account_id: binding.source_account_id,
     fact_account_id: binding.fact_account_id,
     event_account_id: binding.event_account_id,
     events: [{ event_id: eventId }],
@@ -194,6 +194,26 @@ test('registered search metadata binds the exact mapped index to the reading', a
   assert.deepEqual(value.calls, [['reading', selection], ['load']]);
   await value.runtime.metadata(selection);
   assert.equal(value.calls.length, 2);
+});
+test('cached metadata remains caller-isolated and rechecks selection', async () => {
+  const value = setup(() => ({})), first = await value.runtime.metadata(selection);
+  const expected = structuredClone(first);
+  first.concepts.push('unsupported'); first.requestContext.reading_revision = '0'.repeat(64);
+  first.route.query.registration_key = 'other';
+  const second = await value.runtime.metadata(selection);
+  assert.deepEqual(second, expected); assert.notEqual(second, first);
+  assert.equal(value.calls.length, 2);
+  await assert.rejects(value.runtime.metadata({ ...selection, reading_revision: '0'.repeat(64) }), /SELECTION_MISMATCH/);
+});
+test('verified derived metadata resolves checked questions only once per saved index', async () => {
+  const catalogue = require('../lib/server/registered-checked-search-reviews');
+  const original = catalogue.checkedQuestionsForIndex; let calls = 0;
+  catalogue.checkedQuestionsForIndex = index => { calls++; return original(index); };
+  try {
+    const value = setup(() => ({}));
+    await Promise.all(Array.from({ length: 10 }, () => value.runtime.metadata(selection)));
+    assert.equal(calls, 1);
+  } finally { catalogue.checkedQuestionsForIndex = original; }
 });
 test('two explicit saved versions keep separate preparation loads, metadata and caches',async()=>{
   const one=seal(prepared()),secondBinding={...binding,registration_id:id('registered-combined-reading','b'),

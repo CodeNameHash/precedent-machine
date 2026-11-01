@@ -21,8 +21,10 @@ test('Search CLI rebuilds a corrected snapshot exactly without another model cal
   const invalid=path.join(temp,'invalid-snapshot.json');fs.writeFileSync(invalid,JSON.stringify(changed));
   const rejected=run(['--snapshot',invalid]);assert.notEqual(rejected.status,0);
   assert.match(rejected.stderr,/COMBINED_REFERENCE_LIMITATIONS_ACCOUNT_BINDING_INVALID/);
-  for(const args of [['--snapshot'],['--snapshot',snapshot,'--snapshot',snapshot],['--other',snapshot]]){
-    const bad=run(args);assert.notEqual(bad.status,0);assert.match(bad.stderr,/EXPECTED_BASIS_SOURCE_OUTPUT_OPTIONAL_SNAPSHOT/);
+  const unpaired=run(['--snapshot']);assert.notEqual(unpaired.status,0);
+  assert.match(unpaired.stderr,/EXPECTED_PAIRED_SEARCH_OPTIONS/);
+  for(const args of [['--snapshot',snapshot,'--snapshot',snapshot],['--other',snapshot]]){
+    const bad=run(args);assert.notEqual(bad.status,0);assert.match(bad.stderr,/INVALID_SEARCH_OPTION/);
   }
   const missing=run(['--snapshot',path.join(temp,'missing.json')]);assert.notEqual(missing.status,0);assert.match(missing.stderr,/ENOENT/);
   assert.deepEqual(fs.readdirSync(output),[expected.preparation_id.split(':')[1]]);

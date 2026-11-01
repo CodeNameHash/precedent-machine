@@ -25,11 +25,13 @@ import { DealTable } from '../../../components/legacy/DealTable';
 import { loadLibraryPage } from '../../../lib/server/library-data';
 import ProductNavigation from '../../../components/chrome/ProductNavigation';
 import { savedDealHref } from '../../../components/chrome/ProductNavigation';
+import CompletedDealLibrary from '../../../components/storylines/CompletedDealLibrary';
 
 export async function getServerSideProps(context) {
   const { resolveDealsPage } = require('../../../lib/admin/deals-page');
   const { loadOrdinaryAnalysisSearchPage } = require('../../../lib/server/ordinary-analysis-search-route');
   return resolveDealsPage({ context, env: process.env,
+    completedLoader: require('../../../lib/server/completed-deal-catalogue').loadCompletedDealCatalogue,
     searchLoader: loadOrdinaryAnalysisSearchPage, libraryLoader: loadLibraryPage });
 }
 
@@ -76,10 +78,13 @@ const DEAL_COLUMNS = [
 ];
 
 function DealsLibraryContent({ error, release, releaseStamp, deals, stats,
-  savedCatalogue = null, authenticationRequired = false, catalogueUnavailable = false, currentReadings = null }) {
+  savedCatalogue = null, authenticationRequired = false, catalogueUnavailable = false, currentReadings = null,
+  completedCatalogue = null }) {
   if (authenticationRequired) return <><ProductNavigation pathname="/storylines/deals" privateTools />
     <main className="brf" style={{ minHeight: '100vh', padding: 32 }}><h1>Reviewer access required</h1>
       <p>Reload this page with the saved review credentials.</p></main></>;
+  if (completedCatalogue) return <><ProductNavigation pathname="/storylines/deals" privateTools />
+    <CompletedDealLibrary catalogue={completedCatalogue} /></>;
   if (currentReadings) return <><ProductNavigation pathname="/storylines/deals" privateTools />
     <main className="brf" style={{ minHeight: '100vh', padding: 32 }}>
       <h1>Deals</h1>

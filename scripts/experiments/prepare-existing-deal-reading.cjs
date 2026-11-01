@@ -10,13 +10,16 @@ const {classifyRecordDispositions}=require('./audit-metsera-grouping-coverage.cj
 const {loadLocalSourceBundle}=require('../../lib/storylines/local-source-bundle');
 const {buildCombinedReferenceLimitations}=require('../../lib/server/combined-reference-limitations');
 const {applyReviewedGroupingOwnershipAmendment}=require('../../lib/server/combined-grouping-ownership-amendment');
+const {applyReviewedGroupingContextRemoval}=require('../../lib/server/combined-grouping-context-removal');
 const ROOT=path.resolve(__dirname,'../..'),LOCAL=path.join(ROOT,'.extract-runs');
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const executionFiles=[__filename,require.resolve('./run-existing-deal-reading.cjs'),
   require.resolve('./prepare-existing-deal-grouping.cjs'),require.resolve('./prepare-reviewed-grouping-reading.cjs'),
   require.resolve('./run-reviewed-grouping-reading.cjs'),
-  require.resolve('../../lib/server/combined-grouping-ownership-amendment')];
-const executionHashes=()=>Object.fromEntries(executionFiles.map(file=>[path.relative(ROOT,file),hash(fs.readFileSync(file))]));
+  require.resolve('../../lib/server/combined-grouping-ownership-amendment'),
+  require.resolve('../../lib/server/combined-grouping-context-removal')];
+const executionHashes=config=>Object.fromEntries([...executionFiles,/* RETAINED_CONTEXT_HOOK_1_BEGIN */...(config?.retained_context_review_file?[require.resolve('../../lib/server/combined-grouping-retained-context-outcomes'),require.resolve('../../lib/server/retained-context-execution-bytes')]:[]),/* RETAINED_CONTEXT_HOOK_1_END */...(config?.bid_binding_correction_review_file
+  ?[require.resolve('../../lib/server/reviewed-bid-binding-correction')]:[])].map(file=>[path.relative(ROOT,file),hash(/* RETAINED_CONTEXT_HOOK_2_BEGIN */require('../../lib/server/retained-context-execution-bytes').executionBytes(file,config,/* RETAINED_CONTEXT_HOOK_2_END */fs.readFileSync(file)/* RETAINED_CONTEXT_HOOK_3_BEGIN */)/* RETAINED_CONTEXT_HOOK_3_END */)]));
 function readFile(filename,base=LOCAL) {
   const file=path.resolve(ROOT,filename);
   assert(file.startsWith(path.resolve(base)+path.sep),'Reading input outside selected directory');
@@ -26,11 +29,22 @@ function readFile(filename,base=LOCAL) {
   const bytes=fs.readFileSync(file);
   return {file,value:JSON.parse(bytes),sha256:hash(bytes)};
 }
+function requiredPacketIndices(packets) {
+  return packets.flatMap((packet,index)=>{
+    assert(Array.isArray(packet.input?.owned_record_ids),'Invalid planned ownership');
+    if(packet.input.owned_record_ids.length)return [index];
+    assert.equal(packet.owned_record_count,0,'Empty packet ownership count changed');
+    assert.equal(packet.context_record_count,0,'Empty packet contains context work');
+    for(const key of ['context_only_record_ids','records','evidence','unresolved_references','unbound_reference_issues'])
+      assert.deepEqual(packet.input[key],[],'Empty packet contains source work: '+key);
+    return [];
+  });
+}
 function requireComplete(coverage,packetCount) {
   assert.equal(coverage.disposition_coverage,'COMPLETE','Grouping has pending records');
   assert.equal(coverage.counts.PENDING,0,'Grouping has pending records');
   assert.deepEqual(coverage.packet_steps.map(row=>row.packet_index),
-    Array.from({length:packetCount},(_,i)=>i),'Grouping packet coverage incomplete');
+    Array.isArray(packetCount)?requiredPacketIndices(packetCount):Array.from({length:packetCount},(_,i)=>i),'Grouping packet coverage incomplete');
 }
 function assertPlannedPacket({meta,verified,packet,plan_id,reference_limitations}) {
   assert(packet,'Unknown grouping packet');
@@ -54,20 +68,41 @@ function assertPlannedPacket({meta,verified,packet,plan_id,reference_limitations
 function assertFilesUnchanged(files) {
   for(const file of files)assert.equal(readFile(file.file).sha256,file.sha256,'Reading input changed: '+file.file);
 }
+function verifiedPlanVariants(saved,current,approved) {
+  if(require('node:util').isDeepStrictEqual(saved,current))return [current];
+  assert(Array.isArray(approved)&&approved.length,'Grouping plan changed');
+  const successor=require('../../lib/server/combined-event-grouping-plan').approveOversizeSourceComponents(saved,approved);
+  assert.deepEqual(successor,current,'Grouping plan changed beyond the exact approved source components');
+  return [saved,current];
+}
 async function audit({config,preparation_file}) {
   config=structuredClone(config);
   const inputFile=readFile(config.input_file),input=inputFile.value;
   const loaded=await prepareExistingDealGrouping({productDirectory:config.product_directory,input,
-    outlineDirectory:config.outline_directory,savedReadScope:config.saved_read_scope||null,selectedAudit:config.selected_audit||null});
+    outlineDirectory:config.outline_directory,savedReadScope:config.saved_read_scope||null,selectedAudit:config.selected_audit||null,
+    groupingLimits:config.grouping_limits||null,
+    approvedOversizeSourceComponents:config.approved_oversize_source_components||null});
   const basisFile=readFile(path.join(config.output_directory,'basis.json'));
   const planFile=readFile(path.join(config.output_directory,'plan.json'));
   assert.deepEqual(loaded.basis,basisFile.value,'Grouping basis changed');
-  assert.deepEqual(loaded.plan,planFile.value,'Grouping plan changed');
+  const planVariants=verifiedPlanVariants(planFile.value,loaded.plan,config.approved_oversize_source_components);
+  const requiredIndices=requiredPacketIndices(loaded.plan.packets);
   const canonical_bytes=loadLocalSourceBundle({directory:config.product_directory}).readCanonicalBytes();
   const reference_limitations=buildCombinedReferenceLimitations({...loaded.basis,canonical_bytes});
   const files=[inputFile,basisFile,planFile];
   assertFilesUnchanged(files);
   const base=path.resolve(ROOT,config.output_directory,'packets'),steps=[],active=new Set();
+  if(requiredIndices.length!==loaded.plan.packets.length) {
+    for(const name of fs.readdirSync(base)) {
+      const directory=path.join(base,name),metaPath=path.join(directory,'preparation.json');
+      if(!fs.existsSync(metaPath))continue;
+      const meta=readFile(metaPath,base).value;
+      if(requiredIndices.includes(meta.packet_index))continue;
+      assert(loaded.plan.packets[meta.packet_index],'Unknown empty packet index');
+      assert(!['reservation.json','transport.json','final.txt','parsed.json','result.json','reviewed-preparation.json']
+        .some(filename=>fs.existsSync(path.join(directory,filename))),'Empty packet has recorded model work');
+    }
+  }
   function visit(filename) {
     const file=readFile(filename,base),directory=path.dirname(file.file),preparation=file.value;
     assert(!active.has(file.file),'Grouping chain cycle');active.add(file.file);
@@ -77,15 +112,18 @@ async function audit({config,preparation_file}) {
     assert.deepEqual(verified.packet_input.source_units,loaded.basis.source_units,'Source units changed');
     const metaFile=readFile(path.join(directory,'preparation.json'),base),meta=metaFile.value;
     files.push(file,metaFile,readFile(path.join(directory,'frozen.json'),base));
-    const packet=loaded.plan.packets[verified.frozen.packet_index];
-    assertPlannedPacket({meta,verified,packet,plan_id:loaded.plan.plan_id,reference_limitations});
+    const selectedPlan=planVariants.find(plan=>plan.plan_id===meta.plan_id);
+    assert(selectedPlan,'Unknown historical grouping plan');
+    const packet=selectedPlan.packets[verified.frozen.packet_index];
+    assert(packet?.state!=='BLOCKED_UNSPLITTABLE_SOURCE_COMPONENT','Blocked historical packet cannot be replayed');
+    assertPlannedPacket({meta,verified,packet,plan_id:selectedPlan.plan_id,reference_limitations});
     if(meta.prior_grouping_provenance) {
       const prior=readFile(meta.prior_grouping_provenance.file,base);
       assert.equal(prior.sha256,meta.prior_grouping_provenance.sha256,'Prior file changed');
       assert.deepEqual(prior.value,verified.packet_input.prior_grouping_preparation,'Prior input changed');
       visit(prior.file);
     } else assert.equal(verified.packet_input.prior_grouping_preparation,null,'Missing prior provenance');
-    assert.equal(verified.frozen.packet_index,steps.length,'Grouping chain must retain chronological packets');
+    assert.equal(verified.frozen.packet_index,requiredIndices[steps.length],'Grouping chain must retain chronological packets');
     const output=recordedOutput(directory,verified),validation=validateCombinedGroupingPacket(output,verified.request);
     const source_review=readFile(path.join(directory,'source-review.json'),base).value;
     assert.deepEqual(assembleReviewedCombinedGroupingPacket({validation,request:verified.request,
@@ -110,8 +148,18 @@ async function audit({config,preparation_file}) {
       outcome.context_anchor_record_ids.push(edge.event_anchor_record_id);
   }
   let preparation=final.preparation,selectedOutcomes=outcomes,amendment=null,amendmentInput=null;
+  let contextRemoval=null,contextRemovalInput=null;
+  assert(!(config.ownership_review_file&&config.context_removal_review_file),'Amendments require separate pinned parents');
+  if(config.context_removal_review_file) {
+    assert.equal(steps.length,requiredIndices.length,'Finish original grouping before context removal');
+    const reviewFile=readFile(config.context_removal_review_file);files.push(reviewFile);
+    contextRemovalInput={review:reviewFile.value,prior_preparation_sha256:final.sha256,prior_outcomes:outcomes};
+    contextRemoval=applyReviewedGroupingContextRemoval({...contextRemovalInput,
+      fact_account:loaded.basis.fact_account,source_account:loaded.basis.source_account,prior_preparation:final.preparation});
+    preparation=contextRemoval.preparation;selectedOutcomes=contextRemoval.outcomes;
+  }
   if(config.ownership_review_file) {
-    assert.equal(steps.length,loaded.plan.packets.length,'Finish original grouping before ownership repair');
+    assert.equal(steps.length,requiredIndices.length,'Finish original grouping before ownership repair');
     const reviewFile=readFile(config.ownership_review_file);files.push(reviewFile);
     amendmentInput={review:reviewFile.value,prior_preparation_sha256:final.sha256,prior_outcomes:outcomes};
     amendment=applyReviewedGroupingOwnershipAmendment({...amendmentInput,
@@ -119,28 +167,62 @@ async function audit({config,preparation_file}) {
       source_units:input.source_units,canonical_bytes,prior_preparation:final.preparation,reference_limitations});
     preparation=amendment.preparation;selectedOutcomes=amendment.outcomes;
   }
-  const classified=classifyRecordDispositions({selected_records:loaded.basis.fact_account.records,
+  let selectedPacketInput=final.packet_input,bidBindingCorrection=null;
+  if(config.bid_binding_correction_review_file){
+    const reviewFile=readFile(config.bid_binding_correction_review_file);files.push(reviewFile);
+    bidBindingCorrection=require('../../lib/server/reviewed-bid-binding-correction').applyReviewedBidBindingCorrection({
+      snapshot:loaded.basis.snapshot,fact_account:loaded.basis.fact_account,source_account:loaded.basis.source_account,
+      preparation,outcomes:selectedOutcomes,steps,canonical_bytes,review:reviewFile.value});
+    preparation=bidBindingCorrection.preparation;selectedOutcomes=bidBindingCorrection.outcomes;
+    selectedPacketInput={...final.packet_input,fact_account:bidBindingCorrection.fact_account,source_account:bidBindingCorrection.source_account,
+      reference_limitations:buildCombinedReferenceLimitations({snapshot:loaded.basis.snapshot,fact_account:bidBindingCorrection.fact_account,
+        source_units:input.source_units,canonical_bytes}),reviewed_bid_binding_correction:bidBindingCorrection.receipt};
+  }
+/* RETAINED_CONTEXT_HOOK_4_BEGIN */  let retainedContext=null;
+  if(config.retained_context_review_file){
+    assert.equal(steps.length,requiredIndices.length,'Finish grouping before context outcome correction');
+    assert(!amendment&&!contextRemoval&&!bidBindingCorrection,'Context outcome correction requires original facts and membership');
+    const reviewFile=readFile(config.retained_context_review_file);files.push(reviewFile);
+    const proofSteps=steps.map(step=>{
+      const receiptPath=path.join(path.dirname(step.file),'conversion-receipt.json');
+      if(!fs.existsSync(receiptPath))return step;
+      const receiptFile=readFile(receiptPath);files.push(receiptFile);
+      return {...step,conversion_receipt:receiptFile.value};
+    });
+    retainedContext=require('../../lib/server/combined-grouping-retained-context-outcomes').applyRetainedContextOutcomes({
+      fact_account:selectedPacketInput.fact_account,preparation,outcomes:selectedOutcomes,steps:proofSteps,review:reviewFile.value});
+    selectedOutcomes=retainedContext.outcomes;
+  }
+/* RETAINED_CONTEXT_HOOK_4_END */  const classified=classifyRecordDispositions({selected_records:selectedPacketInput.fact_account.records,
     planned_record_ids:loaded.plan.packets.flatMap(packet=>packet.input.owned_record_ids),
     events:preparation.event_account.events,outcomes:selectedOutcomes});
   const coverage={schema:'existing-deal-grouping-coverage/1',...classified,
-    fact_account_id:loaded.basis.fact_account.account_id,source_account_id:loaded.basis.fact_account.source_account_id,
+    fact_account_id:selectedPacketInput.fact_account.account_id,source_account_id:selectedPacketInput.fact_account.source_account_id,
     plan_id:loaded.plan.plan_id,preparation_id:preparation.preparation_id,
     event_account_id:preparation.event_account.event_account_id,
     ...(amendment?{ownership_amendment:amendment.receipt}:{}),
-    packet_steps:steps.map(step=>({file:path.relative(ROOT,step.file),sha256:step.sha256,
+    ...(contextRemoval?{context_removal:contextRemoval.receipt}:{}),
+    ...(bidBindingCorrection?{reviewed_bid_binding_correction:bidBindingCorrection.receipt}:{}),
+/* RETAINED_CONTEXT_HOOK_5_BEGIN */    ...(retainedContext?{retained_context_outcomes:retainedContext.receipt}:{}),
+/* RETAINED_CONTEXT_HOOK_5_END */    packet_steps:steps.map(step=>({file:path.relative(ROOT,step.file),sha256:step.sha256,
       packet_index:step.frozen.packet_index,preparation_id:step.preparation.preparation_id,source_review_id:step.source_review.review_id})),
     recorded_output_and_source_review_replay:'PASS',human_review:'NOT_REVIEWED',fact_acceptance:false,provider_calls:0};
   assertFilesUnchanged(files);
-  return {coverage,final,preparation,amendmentInput,outcomes:selectedOutcomes,input,loaded,config,canonical_bytes,files,steps,input_sha256:inputFile.sha256};
+  return {coverage,final,preparation,amendmentInput,contextRemovalInput,bidBindingCorrection,selectedPacketInput,outcomes:selectedOutcomes,input,loaded,config,canonical_bytes,files,steps,input_sha256:inputFile.sha256};
 }
 async function prepare({config,preparation_file,limits={whole_account_budget:'LAWYER_READING_2400_15000_V1'}}) {
   limits=structuredClone(limits);
-  const execution_hashes=executionHashes();
+  const execution_hashes=executionHashes(config);
   const audited=await audit({config,preparation_file});
-  const {coverage,final,preparation,amendmentInput,input,loaded,canonical_bytes,files,steps,input_sha256}=audited;
+  const {coverage,final,preparation,amendmentInput,contextRemovalInput,bidBindingCorrection,selectedPacketInput,input,loaded,canonical_bytes,files,steps,input_sha256}=audited;
   config=audited.config;
-  requireComplete(coverage,loaded.plan.packets.length);
-  const prepared=prepareFromInput({...final,reviewed_preparation:final.preparation,ownership_amendment:amendmentInput,
+  requireComplete(coverage,loaded.plan.packets);
+  const prepared=bidBindingCorrection?{batches:require('../../lib/server/combined-reading-batches').prepareCombinedReadingBatches({
+    fact_account:selectedPacketInput.fact_account,source_account:selectedPacketInput.source_account,event_account:preparation.event_account,
+    canonical_bytes,source_units:input.source_units,reference_limitations:selectedPacketInput.reference_limitations,
+    semantic_review:selectedPacketInput.semantic_review||null,source_context_groups:loaded.basis.source_outline.events
+      .map(event=>({id:event.id,source_indices:event.source_units}))},limits)}:prepareFromInput({...final,reviewed_preparation:final.preparation,ownership_amendment:amendmentInput,
+    context_removal:contextRemovalInput,
     canonical_bytes,
     source_units:input.source_units,source_context_groups:loaded.basis.source_outline.events
       .map(event=>({id:event.id,source_indices:event.source_units}))},limits);
@@ -151,7 +233,9 @@ async function prepare({config,preparation_file,limits={whole_account_budget:'LA
     'Reading event coverage changed');
   const reread=await prepareExistingDealGrouping({productDirectory:config.product_directory,
     input:readFile(config.input_file).value,outlineDirectory:config.outline_directory,
-    savedReadScope:config.saved_read_scope||null,selectedAudit:config.selected_audit||null});
+    savedReadScope:config.saved_read_scope||null,selectedAudit:config.selected_audit||null,
+    groupingLimits:config.grouping_limits||null,
+    approvedOversizeSourceComponents:config.approved_oversize_source_components||null});
   assert.deepEqual(reread,loaded,'Selected reading inputs changed during preparation');
   assertFilesUnchanged(files);
   for(const step of steps) {
@@ -163,7 +247,7 @@ async function prepare({config,preparation_file,limits={whole_account_budget:'LA
   }
   assert.equal(hash(loadLocalSourceBundle({directory:config.product_directory}).readCanonicalBytes()),
     loaded.basis.fact_account.source_binding.canonical_sha256,'Canonical source changed during preparation');
-  assert.deepEqual(executionHashes(),execution_hashes,'Reading preparation code changed');
+  assert.deepEqual(executionHashes(config),execution_hashes,'Reading preparation code changed');
   const inputFiles=new Map(files.map(file=>[file.file,file.sha256]));
   for(const step of steps) {
     const directory=path.dirname(step.file);
@@ -184,11 +268,12 @@ async function prepare({config,preparation_file,limits={whole_account_budget:'LA
     batch_plan_id:prepared.batches.batch_plan_id,coverage_audit_id:contentId('existing-deal-grouping-coverage',coverage),
     limits,human_review:'NOT_REVIEWED',fact_acceptance:false};
   return {state:'PREPARED_NO_CALL',binding:{...body,binding_id:contentId('reviewed-grouping-reading-basis',body)},
-    requests:prepared.batches.requests,coverage,preparation,packet_input:final.packet_input,
+    requests:prepared.batches.requests,coverage,preparation,packet_input:selectedPacketInput,
     input_files:Object.fromEntries([...inputFiles].map(([file,sha256])=>[path.relative(ROOT,file),sha256])),provider_calls:0};
 }
-module.exports={audit,prepare,requireComplete,assertPlannedPacket,assertFilesUnchanged};
-if(require.main===module) {
+module.exports={audit,prepare,requireComplete,requiredPacketIndices,assertPlannedPacket,assertFilesUnchanged,verifiedPlanVariants};
+/* RETAINED_CONTEXT_HOOK_6_BEGIN */module.exports.executionHashes=executionHashes;
+/* RETAINED_CONTEXT_HOOK_6_END */if(require.main===module) {
   const [action,configFile,preparation_file,...extra]=process.argv.slice(2);
   assert(['audit','prepare'].includes(action)&&configFile&&preparation_file&&!extra.length,
     'Use audit|prepare GROUPING_CONFIG PREPARATION');

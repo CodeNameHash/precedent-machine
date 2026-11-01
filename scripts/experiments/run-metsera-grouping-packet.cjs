@@ -22,6 +22,11 @@ const REVIEWED_REUSE_FILE='.extract-runs/metsera-grouping-packets-20260913/reuse
 const SEMANTIC_REVIEW_FILE='.extract-runs/combined-product-metsera-20260913/combined-search-versions/6f16063765a956bd6bb7a13100ee5a84390d18add1a0adb0fd89f0829c7dda62/semantic-review.json';
 const LIMITS=Object.freeze({...SETTINGS,timeout_ms:600000,max_input_bytes:500000,max_output_bytes:524288,
   request_retries:0,stream_retries:0});
+function providerSettings(profile=null) {
+  if(profile===null)return LIMITS;
+  if(profile!=='SOL_HIGH')throw Error('METSERA_GROUPING_PACKET_PROVIDER_PROFILE_INVALID');
+  return {...LIMITS,model:'gpt-5.6-sol',reasoning:'high'};
+}
 const DEPENDENCIES=[__filename,require.resolve('./run-metsera-output-pilot.cjs'),
   require.resolve('./plan-metsera-event-grouping.cjs'),require.resolve('./reuse-metsera-reviewed-grouping-v4.cjs'),
   require.resolve('../../lib/server/combined-event-grouping-plan'),
@@ -245,7 +250,8 @@ function saveFiles(directory,files) {
 }
 
 async function freeze({packet_index,prior_grouping_file=null,reviewed_reuse_file=null,semantic_review_file=null,expectations=[],root=ROOT,
-  base_directory=path.join(root,path.relative(ROOT,BASE_DIRECTORY)),now=()=>new Date().toISOString(),...dependencies}={}) {
+  base_directory=path.join(root,path.relative(ROOT,BASE_DIRECTORY)),provider_profile=null,now=()=>new Date().toISOString(),...dependencies}={}) {
+  const settings=providerSettings(provider_profile);
   if(!Array.isArray(expectations)||expectations.some(row=>typeof row!=='string'||!row.trim()||row.length>4000))fail('EXPECTATIONS_INVALID');
   const extractionRoot=path.join(root,'.extract-runs'),base=path.resolve(base_directory);
   if(!inside(extractionRoot,base))fail('FREEZE_DIRECTORY_OUTSIDE_EXTRACT_RUNS');
@@ -276,7 +282,8 @@ async function freeze({packet_index,prior_grouping_file=null,reviewed_reuse_file
     selection_file:prepared.original_read_scope?.provenance.file||prepared.successor_selection?.provenance.selections.file||SELECTION_FILE,
     ...(prepared.original_read_scope?{original_read_scope_provenance:prepared.original_read_scope.provenance}:{}),
     ...(prepared.successor_selection?{successor_selection_provenance:prepared.successor_selection.provenance}:{}),
-    file_hashes:fileHashes,dependency_hashes:dependencyHashes(!!(prepared.successor_selection||prepared.original_read_scope)),settings:LIMITS,
+    file_hashes:fileHashes,dependency_hashes:dependencyHashes(!!(prepared.successor_selection||prepared.original_read_scope)),settings,
+    ...(provider_profile?{provider_profile}:{}),
     created_at:now(),output_assembly:'SEPARATE_SOURCE_REVIEW_REQUIRED',human_review:'NOT_REVIEWED',fact_acceptance:false};
   saveExclusive(path.join(directory,'frozen.json'),frozen);
   return {state:'FROZEN_NO_CALL',directory,request_id:requestId,packet_index,owned_records:prepared.request.owned_record_ids.length,
@@ -303,12 +310,13 @@ function verifyFreeze(directory,{require_current_code=true}={}) {
   const frozen=readJson(directory,'frozen.json');
   if(!exact(frozen,['schema','request_id','packet_index','authorised_calls','authority','selection_file','file_hashes',
     'dependency_hashes','settings','created_at','output_assembly','human_review','fact_acceptance',
+    ...(Object.hasOwn(frozen,'provider_profile')?['provider_profile']:[]),
     ...(Object.hasOwn(frozen,'successor_selection_provenance')?['successor_selection_provenance']:[]),
     ...(Object.hasOwn(frozen,'original_read_scope_provenance')?['original_read_scope_provenance']:[])])
     ||frozen.schema!=='metsera-grouping-packet-freeze/1'||frozen.authorised_calls!==1
     ||frozen.selection_file!==(frozen.original_read_scope_provenance?.file||frozen.successor_selection_provenance?.selections.file||SELECTION_FILE)||frozen.output_assembly!=='SEPARATE_SOURCE_REVIEW_REQUIRED'
     ||frozen.human_review!=='NOT_REVIEWED'||frozen.fact_acceptance!==false
-    ||path.basename(directory)!==frozen.request_id||!isDeepStrictEqual(frozen.settings,LIMITS))fail('FROZEN_CODE_CHANGED');
+    ||path.basename(directory)!==frozen.request_id||!isDeepStrictEqual(frozen.settings,providerSettings(frozen.provider_profile??null)))fail('FROZEN_CODE_CHANGED');
   if(require_current_code&&!isDeepStrictEqual(frozen.dependency_hashes,dependencyHashes(!!(frozen.successor_selection_provenance||frozen.original_read_scope_provenance))))fail('FROZEN_CODE_CHANGED');
   let modelRequestBytes=null;
   for(const [name,digest] of Object.entries(frozen.file_hashes)) {
@@ -349,9 +357,9 @@ async function run({directory,transport=createCodexCliTransport(),converter=conv
   const verified=verifyFreeze(directory),{frozen,request,encoding}=verified;
   if(fs.existsSync(path.join(directory,'reservation.json')))fail('CALL_ALREADY_RESERVED');
   const work=fs.mkdtempSync(path.join(os.tmpdir(),'metsera-grouping-packet-'));fs.chmodSync(work,0o700);
-  const finalFile=path.join(work,'final-response.json'),args=buildArgs(work,finalFile);
+  const finalFile=path.join(work,'final-response.json'),args=buildArgs(work,finalFile,frozen.settings);
   const env=Object.fromEntries(ENV_KEYS.filter(key=>process.env[key]).map(key=>[key,process.env[key]]));env.NO_COLOR='1';
-  const invocation={command,binary_real_path:fs.realpathSync(command),args,settings:LIMITS};
+  const invocation={command,binary_real_path:fs.realpathSync(command),args,settings:frozen.settings};
   const started=Date.now();
   saveExclusive(path.join(directory,'reservation.json'),{schema:'metsera-grouping-packet-reservation/1',request_id:request.request_id,
     request_sha256:frozen.file_hashes['request.json'],model_request_sha256:frozen.file_hashes['model-request.json'],
