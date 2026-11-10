@@ -23,7 +23,7 @@ test('product navigation has truthful primary routes and exact saved context', (
   const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
   const items = productNavigationItems({ pathname: '/storylines/deals/[dealId]', dealId: 'deal/one', jobId,
     privateTools: true });
-  assert.deepEqual(items.map(item => item.label), ['Deals','General search','Current deal']);
+  assert.deepEqual(items.map(item => item.label), ['Deals','Companies','General search','Current deal']);
   assert.equal(items.find(item => item.label === 'Current deal').href,
     `/storylines/deals/deal%2Fone?job_id=${encodeURIComponent(jobId)}`);
   assert.equal(items.filter(item => item.current).length, 1);
@@ -32,7 +32,7 @@ test('product navigation has truthful primary routes and exact saved context', (
   const releaseId = `storyline-release:${'b'.repeat(64)}`;
   const reviewed = productNavigationItems({ pathname: '/admin/storyline-analysis', jobId,
     storylineReleaseId: releaseId, privateTools: true });
-  assert.deepEqual(reviewed.map(item=>item.label),['Deals','General search']);
+  assert.deepEqual(reviewed.map(item=>item.label),['Deals','Companies','General search']);
   assert.deepEqual(productNavigationItems({ pathname: '/storylines/deals' }).map(item => item.label),
     ['Deals']);
   assert.equal(savedDealHref({ transaction_id: 'deal/one', ordinary_analysis_job_id: jobId,
@@ -41,6 +41,8 @@ test('product navigation has truthful primary routes and exact saved context', (
     + `&storyline_release_id=${encodeURIComponent(`storyline-release:${'b'.repeat(64)}`)}`);
   const compare = productNavigationItems({ pathname: '/storylines/compare', privateTools: true });
   assert.deepEqual(compare.filter(item => item.current).map(item => item.label), []);
+  const company = productNavigationItems({ pathname: '/storylines/companies/[companyId]', privateTools: true });
+  assert.deepEqual(company.filter(item => item.current).map(item => item.label), ['Companies']);
 });
 
 test('both review entry paths use the shared navigation without inventing a current deal', () => {

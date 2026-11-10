@@ -7,6 +7,7 @@ import styles from '../../components/storylines/CompletedDealLibrary.module.css'
 import queries from '../../lib/client/completed-deal-queries';
 import patternCatalogue from '../../lib/storylines/ordered-query-patterns';
 import vocabulary from '../../lib/storylines/completed-search-vocabulary';
+import wording from '../../lib/storylines/search-wording';
 
 export async function getServerSideProps(context) {
   return require('../../lib/server/completed-deal-search').loadCompletedDealSearchPage(context);
@@ -85,15 +86,34 @@ function PatternMatches({ deal }) {
   </>;
 }
 
-function SourceQuotation({ text, label = 'Source wording' }) {
+function SourceQuotation({ text, label = 'Source wording', query = '' }) {
   const [copied, setCopied] = useState(false);
   async function copy() {
     try { await navigator.clipboard.writeText(text); setCopied(true); } catch { setCopied(false); }
   }
+  const terms = wording.searchTerms(query).map(term => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const parts = terms.length ? text.split(new RegExp(`(${terms.join('|')})`, 'gi')) : [text];
   return <div className={styles.quotation}>
     <div className={styles.quotationHeading}><span>{label}</span><button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy wording'}</button></div>
-    <blockquote>{text}</blockquote>
+    <blockquote>{parts.map((part, index) => index % 2 ? <mark key={index}>{part}</mark> : part)}</blockquote>
   </div>;
+}
+
+function WordingResult({ group, query }) {
+  return <article className={styles.result}>
+    <h3>{group.events[0]?.href ? <Link href={group.events[0].href} prefetch={false}>{group.events[0].title}</Link>
+      : group.events[0]?.title || 'Matching source wording'}</h3>
+    <SourceQuotation text={group.text} query={query} />
+    <div className={styles.resultEvents}>{group.events.map((event, index) => <div key={event.id}>
+      <span>{event.types.map(key => wording.RESULT_TYPES.find(type => type.key === key)?.label).filter(Boolean).join(' · ')}</span>
+      {index > 0 && (event.href ? <Link href={event.href} prefetch={false}>{event.title}</Link> : <p>{event.title}</p>)}
+    </div>)}</div>
+    {group.events.length > 1 && <p className={styles.meta}>This wording supports {group.events.length} related events. It is shown once.</p>}
+    {group.contexts.length > 0 && <details className={styles.factDetails}><summary>Read the full source context</summary>
+      {group.contexts.map(passage => <SourceQuotation key={passage.passage_id} text={passage.text}
+        query={query} label={`Source paragraph ${passage.source_index + 1}`} />)}
+    </details>}
+  </article>;
 }
 
 export default function ExplorePage({ authenticationRequired = false, catalogue, filters = {}, result }) {
@@ -143,6 +163,7 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
         <form action="/storylines/explore" method="get" className={styles.form} onSubmit={submit}
           role="tabpanel" id="search-controls" aria-labelledby={`tab-${mode}`}>
           <input type="hidden" name="mode" value={mode} />
+          {filters.type && <input type="hidden" name="type" value={filters.type} />}
           <p className={styles.modeDescription}>{activeMode.description}</p>
           {mode === 'patterns' && <label className={styles.primaryField}>Fact pattern
             <select name="pattern" value={patternKey} onChange={event => setPatternKey(event.target.value)}>
@@ -176,7 +197,7 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
           </div></details>
           <div className={styles.searchActions}><button className={styles.searchButton} type="submit" disabled={!canSearch || pending}>
             {pending && <span className={styles.spinner} aria-hidden="true" />}{pending ? 'Searching…' : 'Search'}</button>
-            <span className={styles.fieldHelp}>Source wording is shown with each result.</span></div>
+            <span className={styles.fieldHelp}>All entered words must match. Use quotation marks for an exact phrase.</span></div>
         </form>
         {searchError && <p role="alert" className={styles.emptyResult}>{searchError}</p>}
         {pending && <div className={styles.searching} role="status" aria-live="polite"><span className={styles.spinner} aria-hidden="true" />
@@ -191,7 +212,14 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
         {result && <>
           <p className={styles.count} role="status">{result.matchedCount} matching {result.matchedCount === 1 ? 'deal' : 'deals'} from {result.searchedCount} searched{result.unavailableCount ? ` · ${result.unavailableCount} unavailable` : ''}.
             {' '}{result.mode === 'pattern' ? 'Every saved fact is checked for the selected sequence.'
-              : 'Up to 10 fact results and 10 source passages per deal. Open a deal’s search for all matches.'}</p>
+              : 'Repeated wording is shown once, with links to the related events.'}</p>
+          {result.unavailableDeals?.length > 0 && <p role="alert" className={styles.notice}>Not searched: {result.unavailableDeals.map(deal => deal.label).join(', ')}. These readings could not be verified.</p>}
+          {result.mode !== 'pattern' && <nav className={styles.resultFilters} aria-label="Filter search results">
+            <span>Event filter</span>
+            <Link href={queries.searchHref({ ...filters, type: '' })} aria-current={!filters.type ? 'true' : undefined}>All events</Link>
+            {wording.RESULT_TYPES.map(type => <Link key={type.key} href={queries.searchHref({ ...filters, type: type.key })}
+              aria-current={filters.type === type.key ? 'true' : undefined}>{type.label} ({result.typeCounts?.[type.key] || 0})</Link>)}
+          </nav>}
           {result.mode === 'pattern' && result.pattern && <details className={styles.scope}><summary>How this search matches events</summary><p>{result.pattern.limitation}</p></details>}
           {catalogue.unavailableCount > 0 && <p className={styles.notice}>{catalogue.unavailableCount} saved readings could not be verified and are outside the available search scope.</p>}
           {result.deals.length === 0 && <div className={styles.emptyResult}><h2>No matches found</h2><p>Try fewer words, a different event type or a wider date range.</p></div>}
@@ -199,10 +227,10 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
             <h2>{deal.label}</h2>
             {deal.unavailable ? <p role="status">This saved reading could not be searched.</p> : <>
               {result.mode === 'pattern' ? <PatternMatches deal={deal} /> : <>
-              <p className={styles.meta}>{deal.coverage?.matched_result_count ?? 0} fact results
-                {deal.passages?.state === 'AVAILABLE' ? ` · ${deal.passages.matched_passage_count} source passages` : ''}.
+              <p className={styles.meta}>{deal.wordingGroups ? `${deal.wordingGroups.length + (deal.passages?.results?.length || 0)} distinct wording ${deal.wordingGroups.length + (deal.passages?.results?.length || 0) === 1 ? 'result' : 'results'}` : `${deal.coverage?.matched_result_count ?? 0} fact results`}.
                 {' '}<Link href={deal.href} prefetch={false}>Open this deal’s search</Link></p>
-              {deal.results.map(row => <article className={styles.result} key={row.id}>
+              {deal.wordingGroups?.map(group => <WordingResult key={group.id} group={group} query={filters.q} />)}
+              {(!deal.wordingGroups || !filters.q && !deal.wordingGroups.length) && deal.results.map(row => <article className={styles.result} key={row.id}>
                 <h3>{row.preview_link ? <Link href={row.preview_link} prefetch={false}>{row.title}</Link> : row.title}</h3>
                 {[...new Map(row.matched_records.flatMap(record => record.source || [])
                   .map(source => [source.evidence_span_id || source.quotation, source])).values()]
@@ -214,7 +242,7 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
                 </details>
               </article>)}
               {deal.passages?.state === 'AVAILABLE' && deal.passages.results.map(passage => <article className={styles.result} key={passage.passage_id}>
-                <SourceQuotation text={passage.text} label={`Source passage ${passage.source_index + 1}`} />
+                <SourceQuotation text={passage.text} query={filters.q} label={`Source passage ${passage.source_index + 1}`} />
                 <Link href={deal.href} prefetch={false}>Open saved source search</Link>
               </article>)}
               {!deal.results.length && !deal.passages?.results?.length && <p className={styles.notice}>No matches in the searched saved material.</p>}

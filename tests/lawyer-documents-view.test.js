@@ -32,6 +32,7 @@ test('document view is a chronological table with exact evidence controls',{skip
   const $=cheerio.load(renderToStaticMarkup(tree));assert.equal($('[data-document-family="Exclusivity agreement"]').length,1);
   assert.equal($('[role="tablist"][aria-label="Document instruments"] [role="tab"]').length,5);
   assert.equal($('[role="tabpanel"][hidden]').length,4);
+  assert.equal($('.familyHeader,h3').length,0,'instrument tabs serve as the titles directly above each table');
   assert.deepEqual($('[data-document-family="Merger agreement"] .mergerComparison thead th').map((_index,node)=>$(node).text()).get(),['Date / draft from','Inphi fiduciary fee','Marvell fiduciary fee','Marvell regulatory fee','Marvell shareholder rejection fee','Evidence']);
   assert.match($('[data-document-family="Merger agreement"]').text(),/Hogan Lovells.*4%.*Pillsbury.*7\.5%/i);
   assert.match($('[data-document-family="Merger agreement"]').text(),/October 23, 2020.*3%.*6%.*October 27, 2020.*390.*October 28, 2020.*300.*400.*460/i);

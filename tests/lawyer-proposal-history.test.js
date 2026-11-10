@@ -35,17 +35,17 @@ test('consideration breakdown keeps upfront, CVR, conditions and total at equal 
 test('proposal history separates price and non-price review with changes inside term cells',()=>{
   const opened=[],$=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events:fixture(),onOpen:event=>opened.push(event)})));
   assert.equal($('.priceTable tbody tr').length,2);assert.equal($('section.group').length,0);
-  assert.deepEqual($('.priceTable thead th').map((_index,node)=>$(node).text()).get(),['Date','From','Party','Upfront consideration','CVR consideration','Total consideration']);
-  assert.deepEqual($('h2').map((_index,node)=>$(node).text()).get(),['Price terms','Non-price terms']);
-  assert.match($('.priceTable tbody tr').first().text(),/in stock.*Up to \$20 per share.*Previously \$18/);
-  assert.match($('[data-term-history="Exclusivity"]').text(),/Requested/);
-  assert.deepEqual($('.mode button').map((_index,node)=>[$(node).text(),$(node).attr('aria-pressed')]).get(),['Price terms','false','Non-price terms','false','Both','true']);
+  assert.deepEqual($('.priceTable thead th').map((_index,node)=>$(node).text()).get(),['Date','From','Total consideration','Upfront / form','CVR','Conditions']);
+  assert.equal($('h2').length,0);
+  assert.match($('.priceTable tbody tr').first().text(),/Up to \$20 per share.*Previously \$18.*in stock/);
+  assert.equal($('[data-term-history="Exclusivity"]').length,0);
+  assert.deepEqual($('.mode button').map((_index,node)=>[$(node).text(),$(node).attr('aria-selected')]).get(),['Price terms','true','Non-price terms','false']);
 });
-test('price and non-price modes isolate their tables without dropping terms from Both',()=>{
+test('price and non-price modes are exclusive and an obsolete Both setting defaults to price',()=>{
   for(const mode of ['price','non-price','both']){
     const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events:fixture(),initialMode:mode})));
     assert.equal($('[data-proposal-section="price"]').length,mode==='non-price'?0:1);
-    assert.equal($('[data-proposal-section="non-price"]').length,mode==='price'?0:1);
+    assert.equal($('[data-proposal-section="non-price"]').length,mode==='non-price'?1:0);
   }
 });
 test('a selected price term expands below its row without a navigation link',()=>{
@@ -97,29 +97,33 @@ test('unrecognised fee language remains available and mixed rows have distinct a
     {label:'Consideration',text:'$20 per share in cash'},
     {label:'Other term',text:'A termination fee may apply subject to further negotiation.'},
     {label:'Fiduciary fee · Target',text:'$100 million'}]}}];
-  const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events})));
+  const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events,initialMode:'non-price'})));
   assert.match($('[data-term-history="Other fee terms"]').text(),/subject to further negotiation/);
   const ids=$('[id]').map((_index,node)=>$(node).attr('id')).get();assert.equal(ids.length,new Set(ids).size);
 });
 const inphi='.extract-runs/inphi-reviewed-connected-private-20261028-v1/f968922dd8625da134a5ed1d63e3b8473e917777a5b7fa0d272e9c0120f0098b.json';
-test('the initial Proposals page includes exact non-proposal context without extra price rows',()=>{
+test('the initial Proposals page leads with price and retains all context in the non-price tab',()=>{
   const page=require('../server-data/inphi-compiled-reader-20261031/page.json');
   const {LawyerReadingAccount}=require('../components/storylines/LawyerReadingAccount');
   const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerReadingAccount,{...page.preview,
     dealName:page.dealName,view:'proposals',styles:new Proxy({},{get:(_target,key)=>key})})));
   assert.equal($('.priceTable tbody tr').length,7);
-  assert.equal($('.feeTable tbody tr').length,7);
-  assert.equal($('[data-term-history="Exclusivity"] tbody tr').length,5);
-  assert.equal($('[data-term-history="NDA protections"] tbody tr').length,5);
-  assert.match($('[data-term-history="Exclusivity"]').text(),/Signed.*through November 3, 2020/);
-  assert.match($('[data-term-history="Governance"]').text(),/chief executive officer to join the HoldCo Board/);
+  assert.equal($('.feeTable tbody tr').length,0);
+  const entries=proposalHistoryPresentation(page.preview.draft.events,page.preview.viewSelections.proposal_history,page.preview.revision);
+  const terms=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events:page.preview.draft.events,entries,initialMode:'non-price'})));
+  assert(terms('.feeTable tbody tr').length>=4);
+  assert.equal(terms('[data-term-history="Exclusivity"] tbody tr').length,5);
+  assert.equal(terms('[data-term-history="NDA protections"] tbody tr').length,5);
+  assert.match(terms('[data-term-history="Exclusivity"]').text(),/Signed.*through November 3, 2020/);
+  assert.match(terms('[data-term-history="Governance"]').text(),/chief executive officer to join the HoldCo Board/);
 });
 test('current Inphi reading renders every proposal and draft in source order',{skip:!fs.existsSync(inphi)},()=>{
   const saved=JSON.parse(fs.readFileSync(inphi)),events=saved.draft.events.filter(event=>event.card.kind==='proposal');
   const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events})));
-  assert.equal($('.priceTable tbody tr').length,6);assert.equal($('.feeTable tbody tr').length,4);
+  const nonPrice=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events,initialMode:'non-price'})));
+  assert.equal($('.priceTable tbody tr').length,6);assert.equal(nonPrice('.feeTable tbody tr').length,4);
   assert.match($('.priceTable tbody tr').first().text(),/September 29, 2020.*Marvell.*\$145\.00 per share/);
-  assert.match($('.feeTable tbody tr').last().text(),/October 28, 2020.*Pillsbury.*\$300 million.*\$400 million.*\$460 million/i);
+  assert.match(nonPrice('.feeTable tbody tr').last().text(),/October 28, 2020.*Pillsbury.*\$300 million.*\$400 million.*\$460 million/i);
 });
 test('source-bound communication counterproposal is present without optional presentation metadata',{skip:!fs.existsSync(inphi)},()=>{
   const saved=JSON.parse(fs.readFileSync(inphi)),entries=proposalHistoryPresentation(saved.draft.events,null,saved.revision);
@@ -128,17 +132,19 @@ test('source-bound communication counterproposal is present without optional pre
   const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events:saved.draft.events,entries})));
   assert.match($(`[id="lawyer-event-${counter.id}"]`).text(),/175\.00.*55% cash and 45% stock/);
   const revised=saved.draft.events.find(event=>event.date.start==='2020-10-23'&&/revised draft/.test(event.card.title));
-  assert.match($(`[id="lawyer-event-${revised.id}"]`).text(),/3%.*6%.*6%/);
+  const nonPrice=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events:saved.draft.events,entries,initialMode:'non-price'})));
+  assert.match(nonPrice(`[id="lawyer-event-${revised.id}"]`).text(),/3%.*6%.*6%/);
 });
 test('Inphi proposal comparison preserves per-Inphi-share price changes and explicit Oct 17 fees',{skip:!fs.existsSync(inphi)},()=>{
   const saved=JSON.parse(fs.readFileSync(inphi)),entries=proposalHistoryPresentation(saved.draft.events,null,saved.revision);
   const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events:saved.draft.events,entries})));
   const offer=saved.draft.events.find(event=>event.card.title==='Marvell delivers written non-binding proposal to Inphi');
-  assert.match($(`[id="lawyer-event-${offer.id}"]`).text(),/163\.00 per Inphi share\+\$3\.00 vs row above/);
+  assert.match($(`[id="lawyer-event-${offer.id}"]`).text(),/163\.00 per Inphi share\+\$3\.00 vs prior Marvell proposal/);
   const draft=saved.draft.events.find(event=>event.card.title==='Pillsbury sends revised merger agreement draft to Hogan Lovells');
-  const row=$(`[id="lawyer-event-${draft.id}"]`).text();
+  const nonPrice=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events:saved.draft.events,entries,initialMode:'non-price'})));
+  const row=nonPrice(`[id="lawyer-event-${draft.id}"]`).text();
   assert.match(row,/Reduced; amount not stated.*Increased; amount not stated/);
-  assert.match($(`[id="lawyer-event-${draft.id}"] [data-term-label="Marvell shareholder rejection fee"]`).text(),/7\.5% of Inphi’s enterprise value/);
-  assert.match($(`[id="lawyer-event-${draft.id}"] [data-term-label="Marvell regulatory fee"]`).text(),/7\.5% of Inphi’s enterprise value \+ additional fee in specified circumstances/);
+  assert.match(nonPrice(`[id="lawyer-event-${draft.id}"] [data-term-label="Marvell shareholder rejection fee"]`).text(),/7\.5% of Inphi’s enterprise value/);
+  assert.match(nonPrice(`[id="lawyer-event-${draft.id}"] [data-term-label="Marvell regulatory fee"]`).text(),/7\.5% of Inphi’s enterprise value \+ additional fee in specified circumstances/);
   assert.doesNotMatch(row,/Other proposed fees/);
 });

@@ -115,6 +115,33 @@ test('accepts period-ended Offer headings and recommendation boundaries', async 
     'Reasons for the Recommendation.');
 });
 
+test('preserves headings and paragraphs when a source-map region joins adjacent div tags', async () => {
+  const html = '<html><body><div class="heading" style="font-weight:bold">Background of the Merger</div>'
+    + '<div class="paragraph">On 1 December the buyer made a proposal.</div>'
+    + '<div class="paragraph">On 2 December the board rejected it.</div>'
+    + '<div class="heading" style="font-weight:bold">Recommendation of the Karuna Board and Reasons for the Merger</div>'
+    + '<div>The board recommends the transaction.</div></body></html>';
+  const fixture = await createBackgroundSourceFixture({ html });
+  const result = buildBackgroundSection({ ...fixture, locatorVersion: 'background-section-structure/1.6.0' });
+  assert.deepEqual(result.source_units.map(unit => unit.text), [
+    'On 1 December the buyer made a proposal.', 'On 2 December the board rejected it.'
+  ]);
+  assert.equal(result.ordered_section.structural_provenance.end_heading.label,
+    'Recommendation of the Karuna Board and Reasons for the Merger');
+  assertCompleteAccounting(result);
+});
+
+test('accepts numbered tender-offer background and recommendation headings', async () => {
+  const html = '<html><body><p><b>(i) Background of the Offer and the Merger</b></p>'
+    + '<p>The buyer made its proposal.</p>'
+    + '<p style="margin-top:20pt"><b>(ii) Reasons for Recommendation</b></p>'
+    + '<p>The board recommends the transaction.</p></body></html>';
+  const fixture = await createBackgroundSourceFixture({ html });
+  const result = buildBackgroundSection({ ...fixture, locatorVersion: 'background-section-structure/1.6.0' });
+  assert.deepEqual(result.source_units.map(unit => unit.text), ['The buyer made its proposal.']);
+  assertCompleteAccounting(result);
+});
+
 test('locates a restated amendment Background only under the explicit fallback', async () => {
   const start = 'Subsection (b) entitled “Background of the Offer and Merger” is amended and restated with the following:';
   const end = 'Subsection (b) entitled “Reasons for the Recommendation” is amended and restated as follows:';

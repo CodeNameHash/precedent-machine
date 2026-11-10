@@ -52,7 +52,7 @@ test('proposal cards give cash, CVR, total and milestones equal structure',()=>{
   const $=render({kind:'proposal',title:'Proposal',partyLabel:'FROM',party:'Pfizer',terms:[
     {label:'Consideration',text:'Per share: $47.50 cash plus CVR for up to $22.50 based on clinical milestones without deadlines'}
   ]},{dealName:'Metsera / Pfizer'});
-  assert.match($.text(),/ConsiderationTotalUp to \$70 per shareCash\$47.50 cashCVRup to \$22.50Milestonesbased on clinical milestones without deadlines/);
+  assert.match($.text(),/ConsiderationTotalUp to \$70 per shareUpfront\$47.50 cashCVRup to \$22.50Milestonesbased on clinical milestones without deadlines/);
 });
 test('proposal delta is shown only for comparable per-share totals',()=>{
   const current={terms:[{label:'Consideration',text:'$152 per share in stock'}]},prior={terms:[{label:'Consideration',text:'$145 per share in stock'}]};

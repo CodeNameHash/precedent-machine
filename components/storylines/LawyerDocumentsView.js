@@ -380,7 +380,8 @@ class DocumentTabs extends React.Component {
     return h(React.Fragment,null,
       h('div',{className:styles.instrumentTabs,role:'tablist','aria-label':'Document instruments'},families.map((family,index)=>h('button',{
         type:'button',role:'tab',id:`document-tab-${index}`,key:family.name,'aria-selected':family.name===active,
-        'aria-controls':`document-panel-${index}`,onClick:()=>this.setState({active:family.name})},family.name))),
+        'aria-controls':`document-panel-${index}`,onClick:()=>this.setState({active:family.name})},family.name,
+          h('small',null,new Set(family.rows.map(row=>row.event.id)).size)))),
       sections.map((section,index)=>React.cloneElement(section,{id:`document-panel-${index}`,role:'tabpanel',
         'aria-labelledby':`document-tab-${index}`,hidden:families[index].name!==active})));
   }
@@ -396,8 +397,6 @@ function LawyerDocumentsView({draft,selections,onOpen,onSource,detailRequired=fa
     const isComparison=Boolean(comparison?.columns.length),draftIds=new Set(comparison?.rows.map(row=>row.event.id));
     const otherRows=isComparison?family.rows.filter(row=>!draftIds.has(row.event.id)):[];
     return h('section',{key:family.name,className:styles.family,'data-document-family':family.name},
-      h('header',{className:styles.familyHeader},h('h3',null,family.name),
-        h('span',null,isComparison?`${comparison.rows.length} drafts`:`${new Set(family.rows.map(row=>row.event.id)).size} versions / events`)),
       family.name==='Non-disclosure agreement'?h(NdaVersions,{family,onOpen,onSource}):
       isComparison?h(MergerComparison,{family,onOpen,onSource,targetName}):h(DocumentVersions,{family,onOpen,onSource}),
       otherRows.length>0&&h('details',{'data-document-activity':true},h('summary',null,'Other document activity'),

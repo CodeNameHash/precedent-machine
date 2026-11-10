@@ -2,15 +2,19 @@
 
 const React=require('react');
 const styles=require('./LawyerProcessView.module.css');
-const {termText}=require('../../lib/storylines/negotiation-display');
 const {considerationBreakdown}=require('./LawyerProposalHistory');
+const {proposalSummary}=require('./LawyerEventBody');
+const {separateProposalConditions}=require('../../lib/storylines/proposal-price-display');
 const h=React.createElement;
 
 function statedComponents(step){
   const term=step?.event?.card?.terms?.find(row=>/consideration|total value|per-share equivalent/i.test(row.label));
-  const parsed=considerationBreakdown(term);
+  const price=separateProposalConditions(term).consideration;
+  const parsed=considerationBreakdown(price),summary=proposalSummary(price);
   const amount=label=>label?{label}:null;
-  return {upfront:amount(parsed.upfront),cvr:amount(parsed.cvr),total:amount(parsed.total)};
+  const upfront=parsed.cvr?parsed.upfront?.match(/(?:approximately\s+|up to\s+)?(?:[$£€]\s*)?\d[\d,.]*(?:\s*(?:bn|billion|m|million))?(?:\s+(?:in\s+)?(?:cash|stock))?(?:\s*(?:\/|per\s+(?:[\w’'-]+\s+)*?)share\b)?(?:\s*\(currency unstated\))?(?:\s+(?:in\s+)?(?:cash|stock))?/i)?.[0]
+    :[summary.total,summary.form].filter(Boolean).join(' ');
+  return {upfront:amount(upfront),cvr:amount(parsed.cvr),total:amount(parsed.total)};
 }
 
 function componentValue(point,kind){
@@ -37,12 +41,53 @@ function componentChange(current,prior){
 
 function headlineChange(current,prior){
   if(!current||!prior||!Number.isFinite(current.value)||!Number.isFinite(prior.value)
-    ||current.currency!==prior.currency||current.basis!==prior.basis)return null;
+    ||current.currency!==prior.currency||current.basis!==prior.basis||current.qualifier!==prior.qualifier)return null;
   const delta=Number((current.value-prior.value).toFixed(8));
   const sign=delta<0?'−':'+';
   const prefix=current.currency==='USD'||current.currency==='$'?'$':`${current.currency} `;
   return {delta,percent:prior.value===0?null:delta/prior.value*100,
     label:`${sign}${prefix}${Math.abs(delta).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})} per share`};
+}
+
+class BidderReview extends React.Component {
+  constructor(props){super(props);this.state={party:props.rows[0]?.party};}
+  render(){
+    const {rows,reports,components,changeLabel}=this.props;
+    const active=rows.some(row=>row.party===this.state.party)?this.state.party:rows[0]?.party;
+    const choose=party=>this.setState({party});
+    const amount=component=>component?.label||'Not stated';
+    const endpoint=(step)=>{
+      const values=components(step);
+      return h(React.Fragment,null,h('strong',null,amount(values.total)),
+        values.cvr&&h('small',null,`${amount(values.upfront)} upfront + ${amount(values.cvr)} CVR`),
+        h('time',null,step?.event.date.label||'Date not stated'));
+    };
+    return h(React.Fragment,null,
+      h('div',{className:`${styles.freshTableWrap} ${styles.bidderComparisonWrap}`,tabIndex:0,'aria-label':'Bidder price comparison'},
+        h('table',{className:styles.bidderComparison},h('thead',null,h('tr',null,
+          ['Bidder','Proposals','Price increases','Opening total','Latest total','Total change'].map(label=>h('th',{scope:'col',key:label},label)))),
+          h('tbody',null,rows.map(row=>{
+            const opening=components(row.steps[0]),latest=components(row.steps.at(-1));
+            const headline=!row.orderingUncertain&&headlineChange(latest.total,opening.total);
+            const net=headline||null;
+            return h('tr',{key:row.party,'data-selected':row.party===active||undefined},
+              h('th',{scope:'row'},h('button',{type:'button','aria-pressed':row.party===active,'aria-controls':'bidder-review-detail',onClick:()=>choose(row.party)},row.party)),
+              h('td',{className:styles.comparisonCount},row.bids),
+              h('td',{className:styles.comparisonCount},row.increases.length,
+                row.uncompared>0&&h('small',null,`${row.uncompared} steps not comparable`)),
+              h('td',null,endpoint(row.steps[0])),h('td',null,endpoint(row.steps.at(-1))),
+              h('td',{className:styles.comparisonChange},changeLabel(net),
+                net?.percent!=null&&h('small',null,`${net.percent>=0?'+':''}${net.percent.toFixed(1)}%`),
+                !headline&&h('small',null,'No like-for-like total for these endpoints')));
+          })))),
+      h('div',{className:styles.bidderDetailHeading},h('h4',null,'Proposal-by-proposal review'),
+        rows.length>1&&h('span',null,'Select a bidder above or below')),
+      rows.length>1&&h('div',{className:styles.partyTabs,role:'tablist','aria-label':'Bidder proposal histories'},rows.map((row,index)=>h('button',{
+        key:row.party,type:'button',role:'tab',id:`bidder-tab-${index}`,'aria-selected':row.party===active,
+        'aria-controls':'bidder-review-detail',onClick:()=>choose(row.party)},row.party))),
+      h('div',{id:'bidder-review-detail',role:rows.length>1?'tabpanel':undefined,'aria-labelledby':rows.length>1?`bidder-tab-${rows.findIndex(row=>row.party===active)}`:undefined},
+        reports.filter((_report,index)=>rows[index].party===active)));
+  }
 }
 
 function ProcessBidderMovement({rows,onOpen,onSource}){
@@ -51,47 +96,22 @@ function ProcessBidderMovement({rows,onOpen,onSource}){
   const open=(event,label)=>event&&h('button',{type:'button',onClick:()=>onOpen?.(event.id)},label||date(event));
   const value=amount=>amount?`${{UPFRONT:'Upfront: ',MAXIMUM:'Maximum: ',SOURCE_ADJUSTED_PRICE:'Source-adjusted: '}[amount.metric]||''}${amount.label}`:'Total not stated';
   const changeLabel=change=>change?change.delta===0?'No change':change.label:'Not comparable';
-  const metric=(label,content,note)=>h('div',{key:label},h('dt',null,label),h('dd',null,content),note&&h('small',null,note));
   const components=step=>{
     const stated=statedComponents(step);
     return {upfront:componentValue(step?.point,'upfront')||(step?.value?.metric==='UPFRONT'?step.value:null)||stated.upfront,
       cvr:componentValue(step?.point,'cvr')||stated.cvr,
       total:componentValue(step?.point,'total')||(step?.value?.metric!=='UPFRONT'?step?.value:null)||stated.total};
   };
-  const amountLabel=amount=>amount?.label||'Not stated';
   return h('section',{className:styles.freshSection,'aria-label':'Bidder movement'},
-    h('header',null,h('h3',null,'Bidder movement'),
-      h('p',null,'Each bidder’s proposals, price increases and opening-to-final change.')),
-    h('div',{className:`${styles.freshTableWrap} ${styles.bidderComparisonWrap}`,tabIndex:0,'aria-label':'Bidder price comparison'},
-      h('table',{className:styles.bidderComparison},h('thead',null,h('tr',null,
-        ['Bidder','Opening upfront','Opening CVR','Opening total','Latest upfront','Latest CVR','Latest total','Total change'].map(label=>h('th',{scope:'col',key:label},label)))),
-        h('tbody',null,rows.map(row=>{
-          const opening=components(row.steps[0]),latest=components(row.steps.at(-1));
-          const headline=headlineChange(latest.total,opening.total);
-          return h('tr',{key:row.party},h('th',{scope:'row'},row.party),
-            ...['upfront','cvr','total'].map(kind=>h('td',{key:'opening-'+kind},amountLabel(opening[kind]))),
-            ...['upfront','cvr','total'].map(kind=>h('td',{key:'latest-'+kind},amountLabel(latest[kind]))),
-            h('td',null,headline?changeLabel(headline):changeLabel(row.change||row.pricedChange)));
-        })))),
-    rows.map(row=>{
-      const lastValue=row.latest?{event:row.lastEvent,value:row.latest}:row.lastPriced;
-      const openingComponents=components(row.steps[0]),latestComponents=components(row.steps.at(-1));
-      const headline=headlineChange(latestComponents.total,openingComponents.total);
-      const changedQualification=headline&&openingComponents.total?.qualifier!==latestComponents.total?.qualifier;
-      const net=headline||row.change||row.pricedChange;
-      const partial=!headline&&!row.change&&!!row.pricedChange;
-      const increaseLabel={UPFRONT:'Upfront increases',MAXIMUM:'Maximum-value increases'}[row.first?.metric]||'Price increases';
+    h('header',null,h('h3',null,'Competition and price movement'),
+      h('p',null,'Compare the latest proposal sequence for each bidder. Earlier approaches remain in the selected bidder’s detail.')),
+    h(BidderReview,{rows,components,changeLabel,reports:rows.map(row=>{
+      const partial=!row.latest&&!!row.pricedChange;
       return h('article',{key:row.party,className:styles.bidderReport,'data-bidder':row.party},
         h('header',{className:styles.bidderReportHeading},h('h4',null,row.party),
           h('p',null,row.firstEvent?`${date(row.firstEvent)} to ${date(row.lastEvent)}`:'Earlier approach only')),
         row.bids>0&&h(React.Fragment,null,
-          h('dl',{className:styles.bidderMetrics},
-            metric('Proposals',row.bids),
-            metric(increaseLabel,row.increases.length,row.uncompared?`${row.uncompared} ${row.uncompared===1?'step cannot':'steps cannot'} be compared`:null),
-            metric(row.orderingUncertain?'First ordered value':'Opening',value(row.first),date(row.firstEvent)),
-            metric(row.orderingUncertain?'Last ordered value':row.latest?'Final stated value':'Last stated value',value(lastValue?.value),lastValue?date(lastValue.event):null),
-            metric(changedQualification?'Opening to latest headline total':partial?'To last stated value':'Opening to final',changeLabel(net),net?.percent!==null&&net?.percent!==undefined?`${net.percent>=0?'+':''}${net.percent.toFixed(1)}%`:null)),
-          partial&&h('p',{className:styles.bidderCaution},`The change above ends on ${date(row.lastPriced.event)}. The final proposal on ${date(row.lastEvent)} does not state a comparable total.`),
+          partial&&h('p',{className:styles.bidderCaution},`The dated price record ends on ${date(row.lastPriced.event)}. The final proposal on ${date(row.lastEvent)} does not state a comparable total.`),
           row.sourceOrdered&&h('p',{className:styles.bidderCaution},'Proposals without complete dates follow the source document’s order within this sequence. Their original date labels remain; no day or year is inferred.'),
           row.unquantifiedIncreases?.length>0&&h('p',{className:styles.bidderCaution},
             `${row.unquantifiedIncreases.length} further source-stated ${row.unquantifiedIncreases.length===1?'increase':'increases'}, amount not stated. This is separate from the quantified increase count.`),
@@ -100,11 +120,10 @@ function ProcessBidderMovement({rows,onOpen,onSource}){
             h('table',{className:styles.bidSteps},h('thead',null,h('tr',null,
               ['Date','Upfront','CVR','Total','Change from previous proposal','Evidence'].map(label=>h('th',{scope:'col',key:label},label)))),
               h('tbody',null,row.steps.map((step,index)=>{
-                const wording=(step.event.card.terms||[]).filter(term=>/consideration|total value|per-share equivalent/i.test(term.label)).map(termText).join(' ');
                 const componentsNow=components(step);
                 const prior={upfront:componentValue(step.priorPoint,'upfront')||(step.prior?.metric==='UPFRONT'?step.prior:null),
                   cvr:componentValue(step.priorPoint,'cvr'),total:componentValue(step.priorPoint,'total')||(step.prior?.metric!=='UPFRONT'?step.prior:null)};
-                const changes=Object.entries(componentsNow).map(([kind,current])=>{
+                const changes=(row.orderingUncertain?[]:Object.entries(componentsNow)).map(([kind,current])=>{
                   const change=componentChange(current,prior[kind]);
                   return change&&`${kind==='cvr'?'CVR':kind[0].toUpperCase()+kind.slice(1)} ${change}`;
                 }).filter(Boolean);
@@ -112,7 +131,7 @@ function ProcessBidderMovement({rows,onOpen,onSource}){
                 return h('tr',{key:step.event.id,'data-bid-event':step.event.id},
                   h('th',{scope:'row'},open(step.event),step.sourceOrderOnly&&h('small',null,'Source order; complete date not stated')),
                   h('td',null,cell(componentsNow.upfront)),h('td',null,cell(componentsNow.cvr)),
-                  h('td',null,cell(componentsNow.total),(!componentsNow.total||componentsNow.total.qualifier!=='STATED')&&wording&&h('p',{className:styles.bidBasis},wording)),
+                  h('td',null,cell(componentsNow.total)),
                   h('td',{'data-movement':!index?'opening':step.change?.delta>0?'increase':step.change?.delta<0?'decrease':step.change?'unchanged':'unavailable'},
                     !index?(row.orderingUncertain?'First ordered proposal':'Opening proposal'):
                       row.unquantifiedIncreases?.includes(step)?'Source-stated increase; amount not stated':
@@ -126,7 +145,7 @@ function ProcessBidderMovement({rows,onOpen,onSource}){
           h('ul',null,row.earlier.map(item=>h('li',{key:item.event.id},open(item.event),h('span',null,value(item.value)))))),
         row.undated.length>0&&h('p',{className:styles.bidderNote},`${row.undated.length} proposals cannot be placed in a dated sequence and are outside the comparison.`,
           row.undated.map(event=>h(React.Fragment,{key:event.id},' ',open(event,event.card.title)))));
-    }),
+    })}),
     h('details',{className:styles.bidMovementMethod},h('summary',null,'How the comparison works'),
       h('p',null,'The main comparison uses the latest recorded proposal sequence. A provable gap of at least 365 days starts a new sequence, across the process or within one bidder’s history. A disclosed date range is included only when it can be ordered against the bidder’s other proposals. The range remains displayed; no exact day is inferred. This date rule does not establish a formal restart or a closing date.'),
       h('p',null,'Price increases compare each bidder’s consecutive proposals. The opening-to-final change uses the same currency, price basis and stated qualification. Maximum values include contingent payments. Cash components and source-adjusted values are not treated as total bid prices. No missing amount is estimated.')));

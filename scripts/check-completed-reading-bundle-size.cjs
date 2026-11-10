@@ -28,6 +28,7 @@ async function checkBundleSize({ repositoryRoot = process.cwd(), additionalPacka
   const traces = [
     'pages/storylines/deals.js.nft.json', 'pages/storylines/deals/[dealId].js.nft.json',
     'pages/storylines/explore.js.nft.json', 'pages/api/storylines/registered-combined-reading-demand.js.nft.json',
+    'pages/storylines/companies.js.nft.json', 'pages/storylines/companies/[companyId].js.nft.json',
     'pages/api/storylines/registered-combined-reading-search.js.nft.json',
     'pages/api/storylines/registered-combined-reading-notes.js.nft.json'
   ];

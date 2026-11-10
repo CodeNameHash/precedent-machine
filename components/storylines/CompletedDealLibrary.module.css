@@ -117,3 +117,15 @@
 @media(max-width:860px){.searchLayout{grid-template-columns:1fr}.searchSidebar{padding:16px;border-right:0;border-bottom:1px solid #dce3e1}.searchSidebar nav{display:flex;gap:8px;overflow-x:auto}.searchSidebar nav a{flex:0 0 auto;padding:8px 10px;border:1px solid #dce3e1;background:#fff}.sidebarAll{display:inline-block;padding:0 0 8px;border:0}}
 @media(max-width:860px){.searchSidebar nav a{background:#14314f;border-color:#69819c}.dealFinder{max-width:420px;margin:12px 0}.exploreShell{padding:28px 22px 56px}.exploreShell .heading h1{font-size:36px}.searchSidebar nav{max-height:180px;overflow:auto;flex-wrap:wrap}}
 @media(max-width:660px){.exploreShell .filters,.examples{grid-template-columns:1fr}.exploreShell .form{padding:20px 16px}.searchModes button{padding:13px 12px;font-size:14px}.quotation{padding:15px}.quotation blockquote{font-size:16px}.exploreShell .fields{grid-template-columns:1fr}.exploreShell .fields dd{margin-bottom:10px}}
+.resultFilters { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:22px 0; }
+.resultFilters > span { font-weight:700; margin-right:8px; }
+.resultFilters a { border:1px solid #b9c8da; padding:9px 12px; color:#03203d; font-size:15px; text-decoration:none; }
+.resultFilters a[aria-current] { background:#03203d; color:white; border-color:#03203d; }
+.resultEvents { display:grid; gap:12px; margin:18px 0; }
+.resultEvents div { display:grid; gap:4px; }
+.resultEvents span { font-size:13px; color:#5d7da3; }
+.quotation mark { background:#d5dfea; color:#03203d; font-weight:700; }
+.searchSidebar, .exploreShell, .dealFinder, .filters label, .extra label { min-width:0; }
+.searchLayout { max-width:100%; }
+.searchLayout input, .searchLayout select { min-width:0; max-width:100%; box-sizing:border-box; }
+@media(max-width:860px) { .searchLayout { grid-template-columns:minmax(0,1fr); } }

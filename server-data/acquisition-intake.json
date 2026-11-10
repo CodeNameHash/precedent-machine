@@ -1,0 +1,78 @@
+{
+  "schema": "acquisition-intake/1",
+  "as_of": "2026-11-10",
+  "scope": "Five most recent Bristol Myers Squibb company acquisitions identified by announcement date. Licensing collaborations and product-rights acquisitions are excluded.",
+  "human_review": "NOT_REVIEWED",
+  "deals": [
+    {
+      "key": "orbital",
+      "target": "Orbital Therapeutics",
+      "acquirer": "Bristol Myers Squibb",
+      "announced_on": "2025-10-10",
+      "status": "SOURCE_LIMITED",
+      "consideration_summary": "$1.5 billion in cash at closing, as announced",
+      "coverage_note": "Private-company acquisition. No public merger-process narrative has been located. Bid counts, negotiation history and bidder comparisons are unavailable, not zero.",
+      "sources": [
+        { "label": "BMS acquisition announcement", "url": "https://news.bms.com/news/corporate-financial/2025/Bristol-Myers-Squibb-Strengthens-and-Diversifies-Cell-Therapy-Portfolio-with-Acquisition-of-Orbital-Therapeutics/default.aspx" },
+        { "label": "Beam filing confirming completion on 8 December 2025", "url": "https://www.sec.gov/Archives/edgar/data/1745999/000119312525316043/beam-20251208.htm" }
+      ]
+    },
+    {
+      "key": "2seventy",
+      "target": "2seventy bio",
+      "acquirer": "Bristol Myers Squibb",
+      "announced_on": "2025-03-10",
+      "status": "EXTRACTION_IN_PROGRESS",
+      "consideration_summary": "$5.00 per share in cash",
+      "transaction_id": "146b8275c5784a211370e8ad6760de154653e99f995b1165a9ca34918aea1d02",
+      "coverage_note": "Public filing admitted. Extracted process facts are not available until validation is complete.",
+      "sources": [
+        { "label": "2seventy bio acquisition announcement", "url": "https://www.sec.gov/Archives/edgar/data/1860782/000119312525051427/d905827dex991.htm" },
+        { "label": "Schedule 14D-9, background of the transactions", "url": "https://www.sec.gov/Archives/edgar/data/1860782/000114036125013644/ny20046860x1_sc14d9.htm" }
+      ]
+    },
+    {
+      "key": "rayzebio",
+      "target": "RayzeBio",
+      "acquirer": "Bristol Myers Squibb",
+      "announced_on": "2023-12-26",
+      "status": "EXTRACTION_IN_PROGRESS",
+      "consideration_summary": "$62.50 per share in cash",
+      "transaction_id": "866ebdbfded686cbab38e0dfb549a42f892de9da161a2228b45cc2c0551f0b77",
+      "coverage_note": "Public filing admitted. Extracted process facts are not available until validation is complete.",
+      "sources": [
+        { "label": "BMS acquisition announcement", "url": "https://news.bms.com/news/details/2023/Bristol-Myers-Squibb-Adds-Premier-Radiopharmaceutical-Platform-with-Acquisition-of-RayzeBio/default.aspx" },
+        { "label": "Schedule 14D-9, background of the offer and merger", "url": "https://www.sec.gov/Archives/edgar/data/1825367/000114036124003763/ny20017656x1_sc14d9.htm" }
+      ]
+    },
+    {
+      "key": "karuna",
+      "target": "Karuna Therapeutics",
+      "acquirer": "Bristol Myers Squibb",
+      "announced_on": "2023-12-22",
+      "status": "EXTRACTION_IN_PROGRESS",
+      "consideration_summary": "$330.00 per share in cash",
+      "transaction_id": "6b622f1a18c591cd5218bc40ceadb95d399294c2f300f72dcc48e747452d48ca",
+      "coverage_note": "Public filing admitted. Extracted process facts are not available until validation is complete.",
+      "sources": [
+        { "label": "Karuna acquisition announcement filing", "url": "https://www.sec.gov/Archives/edgar/data/1771917/000095017023072752/2023.12.22_defa14a.htm" },
+        { "label": "Definitive merger proxy, background of the merger", "url": "https://www.sec.gov/Archives/edgar/data/1771917/000114036124005655/ny20017467x2_defm14a.htm" }
+      ]
+    },
+    {
+      "key": "mirati",
+      "target": "Mirati Therapeutics",
+      "acquirer": "Bristol Myers Squibb",
+      "announced_on": "2023-10-08",
+      "status": "EXTRACTION_IN_PROGRESS",
+      "consideration_summary": "$58.00 per share in cash plus a contingent value right of up to $12.00 per share",
+      "transaction_id": "5fcdacc2fe2d48cb7dc9bc28657fe76a0b4c740de0e1002b6b45a22d4ac60493",
+      "coverage_note": "Public filing admitted. Extracted process facts are not available until validation is complete. The 1 December 2023 proxy supplement must also be considered before final source review.",
+      "sources": [
+        { "label": "BMS acquisition announcement", "url": "https://www.bms.com/assets/bms/us/en-us/pdf/investor-info/2023/BMS-MRTX-Press-Release.pdf" },
+        { "label": "Definitive merger proxy, background of the merger", "url": "https://www.sec.gov/Archives/edgar/data/1576263/000114036123051002/edge20012673x2_defm14a.htm" },
+        { "label": "1 December 2023 proxy supplement", "url": "https://www.sec.gov/Archives/edgar/data/1576263/000114036123055790/ny20014758x2_defa14a.htm" }
+      ]
+    }
+  ]
+}

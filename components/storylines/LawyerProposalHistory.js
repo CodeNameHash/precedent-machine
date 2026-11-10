@@ -8,6 +8,8 @@ const {ConsiderationWord}=require('./ConsiderationWord');
 const {termText,communicatedCounterproposal,communicatedDraftPosition}=require('../../lib/storylines/negotiation-display');
 const {proposalTermReview,isConsideration,isPriceContext}=require('../../lib/storylines/proposal-term-review');
 const {considerationBreakdown}=require('../../lib/storylines/consideration-breakdown');
+const {separateProposalConditions,proposalConditions,proposalTotalChange}=require('../../lib/storylines/proposal-price-display');
+const {presentationPartyName}=require('../../lib/storylines/presentation-party-name');
 
 function proposalHistoryPresentation(events,presentation,revision){
   if(!revision||presentation&&(presentation.reading_revision!==revision||!Array.isArray(presentation.entries)))return new Map();
@@ -35,16 +37,6 @@ function proposalHistoryGroups(events,entries=new Map()){
   }
   return [...groups.values()];
 }
-function numericTotal(term){
-  const total=proposalSummary(term).total;
-  return total&&/per (?:[\w’'-]+ )*share/i.test(total)?Number(total.replace(/[^\d.]/g,'')):null;
-}
-function changeLabel(current,prior){
-  const now=numericTotal(current),before=numericTotal(prior);
-  if(!Number.isFinite(now)||!Number.isFinite(before))return null;
-  const delta=now-before;
-  return `${delta>=0?'+':'−'}$${Math.abs(delta).toFixed(2)} vs row above`;
-}
 function rowAction(row,selectedEventId,onSelect,id) {
   const {event,party}=row;
   return {key:event.id,id,className:styles.item,role:'button',tabIndex:0,
@@ -67,41 +59,48 @@ function InlineDetail({row,colSpan,onOpen}) {
   const priceContext=row.terms.filter(term=>!isConsideration(term)&&isPriceContext(term));
   return h('tr',{className:styles.inlineDetailRow,'data-inline-detail':row.event.id},h('td',{colSpan},
     h('div',{className:styles.inlineDetail,id:'proposal-inline-'+row.event.id},
-      h('div',null,h('strong',null,'Interest / price context'),priceContext.length
-        ?priceContext.map((term,index)=>h(SourceText,{key:index,term}))
-        :h('span',{className:styles.emptyCell},'No separate interest or price context stated.')),
+      h('div',null,h('strong',null,'Consideration wording'),row.terms.filter(isConsideration).map((term,index)=>h(SourceText,{key:index,term})),
+        priceContext.length>0&&h('div',{className:styles.inlineTerm},h('small',null,'Interest / price context'),priceContext.map((term,index)=>h(SourceText,{key:index,term})))),
       h('div',null,h('strong',null,'Non-price terms'),nonPrice.length
         ?nonPrice.map((term,index)=>h('div',{key:index,className:styles.inlineTerm},h('small',null,expandedTermLabel(term)),h(SourceText,{term})))
         :h('span',{className:styles.emptyCell},'No non-price term stated in this proposal.')),
       onOpen&&h('button',{type:'button',onClick:event=>{event.stopPropagation();onOpen(row.event);}},'Open detail and sources'))));
 }
 function PriceTerms({rows,selectedEventId,onSelect,onOpen}) {
-  return h('section',{'aria-labelledby':'proposal-price-title','data-proposal-section':'price'},
-    h('header',{className:styles.sectionHeader},h('h2',{id:'proposal-price-title'},'Price terms'),h('span',null,`${rows.length} proposals / revisions`)),
+  return h('section',{'aria-label':'Price terms','data-proposal-section':'price'},
     h('div',{className:styles.tableWrap,tabIndex:0,'aria-label':'Price terms table'},h('table',{className:`${styles.table} ${styles.priceTable}`},
-      h('colgroup',null,[125,70,145,190,190,180].map((width,index)=>h('col',{key:index,style:{width}}))),
-      h('thead',null,h('tr',null,h('th',null,'Date'),h('th',null,'From'),h('th',null,'Party'),
-        h('th',null,'Upfront consideration'),h('th',null,'CVR consideration'),h('th',null,'Total consideration'))),
+      h('colgroup',null,[11,13,22,17,17,20].map((width,index)=>h('col',{key:index,style:{width:`${width}%`}}))),
+      h('thead',null,h('tr',null,h('th',null,'Date'),h('th',null,'From'),
+        h('th',{className:styles.totalHeading},'Total consideration'),h('th',null,'Upfront / form'),h('th',null,'CVR'),h('th',null,'Conditions'))),
       h('tbody',null,rows.flatMap((row,index)=>{
         const {event,entry,terms,party}=row,card=event.card;
-        const originalPrimary=terms.find(isConsideration),primary=orderedConsiderationTerm(originalPrimary,entry?.values),summary=proposalSummary(primary);
-        const priorTerm=rows[index-1]?.terms.find(isConsideration),delta=primary&&priorTerm?changeLabel(primary,priorTerm):null;
+        const originalPrimary=terms.find(isConsideration),ordered=orderedConsiderationTerm(originalPrimary,entry?.values),
+          primary=separateProposalConditions(ordered).consideration,summary=proposalSummary(primary);
+        const priorRow=rows.slice(0,index).findLast(prior=>prior.party===party),priorTerm=priorRow?.terms.find(isConsideration);
+        const delta=primary&&priorTerm?proposalTotalChange(primary,orderedConsiderationTerm(priorTerm,priorRow.entry?.values),party):null;
         const breakdown=considerationBreakdown(primary);
         const displayedUpfront=breakdown.cvr?breakdown.upfront:(summary.form||breakdown.upfront);
-        const displayedTotal=breakdown.total;
+        const displayedTotal=breakdown.total||(!breakdown.cvr?summary.total:null);
+        const conditions=proposalConditions(terms);
         const part=text=>text&&entry?.consideration_badge&&text.split(entry.consideration_badge.word).length===2
           ?h(ConsiderationWord,{original:originalPrimary,rendered:{...originalPrimary,prefix:'',emphasis:'',text},badge:entry.consideration_badge,eventId:event.id,revision:entry.reading_revision}):text;
+        const headline=displayedTotal?.match(/^(.*?)(\s+per\s+(?:[\w’'-]+\s+)*?share|\/\s*(?:[\w’'-]+\s+)*?share)$/i);
         const main=h('tr',rowAction(row,selectedEventId,onSelect,'lawyer-event-'+event.id),
-          h('th',{scope:'row'},h('time',null,event.date.label)),h('td',{className:styles.fromLabel},'From'),
+          h('th',{scope:'row'},h('time',null,event.date.label)),
           h('td',{className:styles.party},party),
+          h('td',{className:`${styles.considerationPart} ${styles.totalConsideration}`},
+            h('strong',null,headline?h(React.Fragment,null,part(headline[1]),h('small',{className:styles.priceBasis},headline[2])):
+              part(displayedTotal)||h('span',{className:styles.emptyCell},'Not separately stated')),
+            breakdown.cvr&&h('small',{className:styles.contingentLabel},'Maximum, includes contingent CVR'),
+            (delta||primary?.previous)&&h('small',{className:styles.previous},delta||primary.previous),
+            !displayedTotal&&h('small',{className:styles.componentDetail},breakdown.cvr?'The stated components do not support a combined total.':part(breakdown.full)),
+            summary.other&&!breakdown.cvr&&/exchange ratio|stock value|aggregate|clearance|signing|timing/i.test(summary.other)&&h('small',{className:styles.componentDetail},part(summary.other))),
           h('td',{className:styles.considerationPart},h('strong',null,part(displayedUpfront)||h('span',{className:styles.emptyCell},'Not separately stated')),
-            !breakdown.cvr&&breakdown.upfront&&displayedUpfront!==breakdown.upfront&&h('small',null,part(breakdown.upfront))),
+            (entry?.note||card.note)&&h('small',{className:styles.componentDetail},part(entry?.note||card.note))),
           h('td',{className:styles.considerationPart},h('strong',null,part(breakdown.cvr)||h('span',{className:styles.emptyCell},'Not stated')),
             breakdown.cvrDetail&&h('small',{className:styles.componentDetail},part(breakdown.cvrDetail))),
-          h('td',{className:styles.considerationPart},h('strong',null,part(displayedTotal)||h('span',{className:styles.emptyCell},'Not separately stated')),
-            (delta||primary?.previous)&&h('small',{className:styles.previous},delta||primary.previous),
-            !displayedTotal&&h('small',{className:styles.componentDetail},part(breakdown.full)),
-            (entry?.note||card.note)&&h('small',{className:styles.componentDetail},part(entry?.note||card.note))));
+          h('td',{className:styles.conditions},conditions.length?conditions.map((term,index)=>h(SourceText,{key:index,term})):
+            h('span',{className:styles.emptyCell},'Not stated')));
         return selectedEventId===event.id?[main,h(InlineDetail,{key:`detail:${event.id}`,row,colSpan:6,onOpen})]:[main];
       })))),!rows.length&&h('p',{className:styles.emptyCell},'No price terms are stated in the matching events.'));
 }
@@ -146,27 +145,34 @@ function TopicHistory({topic,selectedEventId,onOpen,open}) {
         h('tbody',null,rows))));
 }
 function NonPriceTerms({review,selectedEventId,onOpen}) {
-  return h('section',{'aria-labelledby':'proposal-non-price-title','data-proposal-section':'non-price'},
-    h('header',{className:styles.sectionHeader},h('h2',{id:'proposal-non-price-title'},'Non-price terms')),
+  return h('section',{'aria-label':'Non-price terms','data-proposal-section':'non-price'},
     h('p',{className:styles.readingNote},'Read down each column to follow a term. “Not stated” does not mean it was agreed or unchanged.'),
     h(FeeComparison,{rows:review.feeRows,columns:review.feeColumns,priceEventIds:new Set(review.priceRows.map(row=>row.event.id)),selectedEventId,onOpen}),
     review.topics.map((topic,index)=>h(TopicHistory,{key:topic.label,topic,selectedEventId,onOpen,open:index===0})),
     !review.feeRows.length&&!review.topics.length&&h('p',{className:styles.emptyCell},'No non-price terms are stated in the matching events.'));
 }
-function LawyerProposalHistory({events=[],contextEvents=events,selectedEventId=null,onOpen,loading=false,error=null,entries=new Map(),initialMode='both'}){
-  const [mode,setMode]=React.useState(['price','non-price','both'].includes(initialMode)?initialMode:'both');
+function LawyerProposalHistory({events=[],contextEvents=events,selectedEventId=null,onOpen,loading=false,error=null,entries=new Map(),initialMode='price',dealName='',priceChart=null}){
+  const [mode,setMode]=React.useState(initialMode==='non-price'?'non-price':'price');
   const [expandedEventId,setExpandedEventId]=React.useState(selectedEventId);
   React.useEffect(()=>{if(selectedEventId)setExpandedEventId(selectedEventId);},[selectedEventId]);
-  const review=React.useMemo(()=>proposalTermReview(events,entries,contextEvents),[events,entries,contextEvents]);
+  const review=React.useMemo(()=>{
+    const result=proposalTermReview(events,entries,contextEvents);
+    const presented=row=>({...row,party:presentationPartyName(row.party,dealName),
+      ...(row.prior?{prior:{...row.prior,party:presentationPartyName(row.prior.party,dealName)}}:{})});
+    return {...result,priceRows:result.priceRows.map(presented),feeRows:result.feeRows.map(presented),
+      topics:result.topics.map(topic=>({...topic,rows:topic.rows.map(presented)}))};
+  },[events,entries,contextEvents,dealName]);
   return h('section',{className:styles.history,'aria-label':'Chronological proposal history','data-mode':mode},
-    h('div',{className:styles.reviewToolbar},h('div',{className:styles.mode,role:'group','aria-label':'Terms to show'},
-      [['price','Price terms'],['non-price','Non-price terms'],['both','Both']].map(([value,label])=>
-        h('button',{type:'button',key:value,'aria-pressed':mode===value,'aria-controls':'proposal-review-tables',onClick:()=>setMode(value)},label))),
+    h('div',{className:styles.reviewToolbar},h('div',{className:styles.mode,role:'tablist','aria-label':'Proposal terms'},
+      [['price','Price terms'],['non-price','Non-price terms']].map(([value,label])=>
+        h('button',{type:'button',key:value,role:'tab',id:`proposal-tab-${value}`,'aria-selected':mode===value,'aria-controls':'proposal-review-tables',onClick:()=>setMode(value)},label))),
       h('span',null,'Select any row for detail and sources')),
-    h('div',{id:'proposal-review-tables',className:styles.reviewSections},
+    h('div',{id:'proposal-review-tables',className:styles.reviewSections,role:'tabpanel','aria-labelledby':`proposal-tab-${mode}`},
       mode!=='non-price'&&h(PriceTerms,{rows:review.priceRows,selectedEventId:expandedEventId,
         onSelect:id=>setExpandedEventId(current=>current===id?null:id),onOpen}),
-      mode!=='price'&&h(NonPriceTerms,{review,selectedEventId,onOpen})),
+      mode!=='price'&&h(NonPriceTerms,{review,selectedEventId,onOpen}),
+      mode==='price'&&priceChart&&h('details',{className:styles.priceChart},h('summary',null,'Price chart'),React.cloneElement(priceChart,{
+        onOpen:id=>{setExpandedEventId(id);requestAnimationFrame(()=>document.getElementById('lawyer-event-'+id)?.scrollIntoView({block:'center',behavior:'smooth'}));}}))),
     loading&&h('p',{role:'status'},'Loading proposal terms…'),error&&h('p',{role:'alert'},error),
     !review.proposalRows.length&&!loading&&!error&&h('p',{role:'status'},'No matching proposals or indications.'));
 }

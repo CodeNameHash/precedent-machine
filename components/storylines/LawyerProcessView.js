@@ -141,7 +141,8 @@ function processStages(events,selections,{readingRevision,typedDataRequired=fals
   return {groups,unavailable,complete:(!typedDataRequired||typedDataReady)&&unavailable===0};
 }
 
-function processOverview(events,selections,{chartRows,targetName,readingRevision,typedDataRequired=false,typedDataReady=false}={}) {
+function processOverview(events,selections,{chartRows,targetName,dealName=targetName,readingRevision,typedDataRequired=false,typedDataReady=false}={}) {
+  const partyName=value=>presentationPartyName(value,dealName);
   const ids=new Set(selections.flatMap(lane=>lane.event_ids||[]));
   const selected=events.filter(event=>ids.has(event.id));
   const participants=[...new Set(selections.map(lane=>lane.party).filter(Boolean))];
@@ -159,9 +160,9 @@ function processOverview(events,selections,{chartRows,targetName,readingRevision
     &&(!origin.is_bidder_proposal||(typeof origin.actor==='string'&&origin.actor.trim()
       &&(origin.target===null||(typeof origin.target==='string'&&origin.target.trim()&&origin.actor!==origin.target))
       &&origin.references.every(ref=>ref.record_ref?.concept_id==='bid.proposal'))));
-  const bidders=useTyped?(completeOrigins?[...new Set(origins.filter(origin=>origin.is_bidder_proposal).map(origin=>origin.actor))]:null)
+  const bidders=useTyped?(completeOrigins?[...new Set(origins.filter(origin=>origin.is_bidder_proposal).map(origin=>partyName(origin.actor)))]:null)
     :targetName?[...new Set(proposals.filter(event=>event.card.partyLabel==='FROM'&&event.card.party&&event.card.party!==targetName)
-      .map(event=>event.card.party))]:null;
+      .map(event=>partyName(event.card.party)))]:null;
   const proposalCount=useTyped?(completeOrigins?origins.filter(origin=>origin.is_bidder_proposal).length:null)
     :targetName?proposals.filter(event=>event.card.partyLabel==='FROM'&&event.card.party&&event.card.party!==targetName).length:null;
   let increases=null,uncompared=0,compared=0;
@@ -217,11 +218,11 @@ function processOverview(events,selections,{chartRows,targetName,readingRevision
   });
   const participantRows=participants.map(party=>({party,
     events:selected.filter(event=>selections.some(lane=>lane.party===party&&lane.event_ids?.includes(event.id))),
-    ndas:ndas.filter(event=>event.card.parties.includes(party)),
-    offers:useTyped&&completeOrigins?proposals.filter((event,index)=>origins[index].is_bidder_proposal&&origins[index].actor===party):null}));
+    ndas:ndas.filter(event=>event.card.parties.some(name=>partyName(name)===party)),
+    offers:useTyped&&completeOrigins?proposals.filter((event,index)=>origins[index].is_bidder_proposal&&partyName(origins[index].actor)===party):null}));
   const bidderEvents=useTyped?(completeOrigins?proposals.filter((event,index)=>origins[index].is_bidder_proposal):[])
     :proposals.filter(event=>event.card.partyLabel==='FROM'&&event.card.party!==targetName);
-  const bidderStats=targetName?bidderMovement({events,bidderEvents,parties:bidders||[],targetName,chartRows}):[];
+  const bidderStats=targetName?bidderMovement({events,bidderEvents,parties:bidders||[],targetName,chartRows,partyName}):[];
   if(Array.isArray(chartRows)){
     const chartPoints=new Map(proposalChart(events,targetName,chartRows).points.map(point=>[point.eventId,point]));
     for(const row of bidderStats)for(const step of row.steps){
@@ -434,16 +435,18 @@ function FreshProcess({overview,lanes,onOpen,onSource,activityPeriods=[]}) {
   for(const lane of lanes)for(const event of lane.events){const row=seen.get(event.id);if(!row.parties.includes(lane.label))row.parties.push(lane.label);}
   const chronology=[...seen.values()].sort((left,right)=>(left.event.processOrder??0)-(right.event.processOrder??0));
   const metric=(label,value,detail)=>h('div',{key:label},h('dt',null,label),h('dd',null,value??'Not available'),detail&&h('small',null,detail));
-  const hero=h('section',{className:styles.processHero},
-      h('dl',null,metric('Recorded process groups',overview.participants.length,'Collective groups remain grouped'),
-        metric('NDA entries',overview.ndas.length),metric('Bidders with proposals',overview.bidders?.length??null),
-        metric('Bidder proposals',overview.proposalCount)));
+  const hero=h('section',{className:styles.processHero,'aria-label':'Recorded competition'},
+      h('dl',null,metric('Bidders with proposals',overview.bidders?.length??null,'Named bidders with recorded offers'),
+        metric('Proposals in recent process',overview.bidderStats.length?overview.bidderStats.reduce((sum,row)=>sum+row.bids,0):overview.proposalCount),
+        metric('Price increases',overview.bidderStats.length?overview.bidderStats.reduce((sum,row)=>sum+row.increases.length,0):null,'Same bidder, comparable consecutive values'),
+        metric('NDA signing records',overview.ndas.length,'Not a count of all parties contacted')));
   const bidder=overview.bidderStats.length>0&&h('div',{id:'process-price'},h(ProcessBidderMovement,{rows:overview.bidderStats,onOpen,onSource}));
   const exclusivity=overview.exclusivity.length>0&&h('section',{id:'process-exclusivity',className:styles.freshSection},h('header',null,h('h3',null,'Exclusivity: request to agreement')),
       h('ol',{className:styles.exclusivityStrip},overview.exclusivity.map(row=>h('li',{key:row.event.id},
         h('time',null,row.event.date.label),h('strong',null,row.claims[0]?.text?.split('. ')[0]||row.event.card.title),
         h('p',null,row.supportingClaims?.[0]?.text||row.claims[0]?.text),h('button',{type:'button',onClick:()=>onOpen?.(row.event.id)},'Open')))));
-  const participation=h(PartyHistory,{lanes,onOpen});
+  const participation=h('section',{className:styles.participationReview},h(PartyHistory,{lanes,onOpen}),
+    h('p',{className:styles.participationScope},`${overview.participants.length} recorded parties or groups. This is not the number of parties contacted. Collective groups are not split into invented bidders.`));
   const chronologySection=h('details',{id:'process-events',className:styles.supportingChronology},h('summary',null,`Recorded events (${chronology.length})`),
       h('div',{className:styles.freshTableWrap},h('table',null,h('thead',null,h('tr',null,
         ['Date','Party or group','Event','Type','Evidence'].map(label=>h('th',{key:label},label)))),
@@ -473,7 +476,7 @@ function LawyerProcessView({draft,selections,onOpen,onSource,chartRows,targetNam
     className:styles.empty,role:'status'
   },'Process selections are unavailable for this draft.');
   const presentedSelections=selections.map(lane=>({...lane,party:presentationPartyName(lane.party,dealName)}));
-  const overview=processOverview(events,presentedSelections,{chartRows,targetName,readingRevision,typedDataRequired,typedDataReady});
+  const overview=processOverview(events,presentedSelections,{chartRows,targetName,dealName,readingRevision,typedDataRequired,typedDataReady});
   const lanes=new Map();
   for(const lane of presentedSelections){
     const key=lane.party,prior=lanes.get(key);

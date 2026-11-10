@@ -42,7 +42,8 @@ test('overlapping ranges are not ordered or silently bridged when counting incre
   assert.deepEqual(row.undated.map(event=>event.id),['unknown-order']);assert.equal(row.orderingUncertain,true);
   assert.equal(row.increases.length,0);assert.equal(row.change,null);assert.equal(row.pricedChange,null);
   const $=cheerio.load(renderToStaticMarkup(React.createElement(ProcessBidderMovement,{rows:[row]})));
-  assert.match($.text(),/Overlapping date ranges/);assert.match($.text(),/First ordered value/);
+  assert.match($.text(),/Overlapping date ranges/);assert.match($.text(),/First ordered proposal/);
+  assert.doesNotMatch($('.componentChanges').text(),/\+/);
   assert.doesNotMatch($.text(),/Final stated value/);
 });
 test('final unquantified Cougar-shaped increase does not label the prior $39 price as final',()=>{
@@ -50,7 +51,9 @@ test('final unquantified Cougar-shaped increase does not label the prior $39 pri
     offer('final','2009-05-21','Increased proposal; revised amount not disclosed')])[0];
   assert.equal(row.latest,null);assert.equal(row.change,null);assert.equal(row.lastPriced.value.value,39);
   const $=cheerio.load(renderToStaticMarkup(React.createElement(ProcessBidderMovement,{rows:[row]})));
-  assert.match($.text(),/Last stated value\$39.00/);assert.match($.text(),/final proposal on 2009-05-21 does not state a comparable total/);
+  assert.equal($('[data-bid-event=stated] td').eq(2).text(),'$39.00 per share');
+  assert.equal($('[data-bid-event=final] td').eq(2).text(),'Not stated');
+  assert.match($.text(),/final proposal on 2009-05-21 does not state a comparable total/);
   assert.doesNotMatch($.text(),/Final stated value/);
 });
 test('counts every consecutive increase, retains unchanged and lower bids, and computes net movement',()=>{
@@ -84,7 +87,8 @@ test('does not bridge an unstated price when counting increases or claim the las
   assert.equal(row.lastPriced.event.id,'c');assert.equal(row.pricedChange.delta,20);
   const $=cheerio.load(renderToStaticMarkup(React.createElement(ProcessBidderMovement,{rows:[row]})));
   assert.match($('.bidderCaution').text(),/ends on 2025-01-03.*final proposal on 2025-01-04/);
-  assert.equal($('[data-bid-event=d] td').eq(2).text(),'Not stated$66 cash plus 2.323 Bidder shares per Target share');
+  assert.equal($('[data-bid-event=d] td').eq(2).text(),'Not stated');
+  assert.match($('[data-bid-event=d] td').eq(0).text(),/\$66 cash \+ 2.323 Bidder shares/);
 });
 test('extracts only explicit source-linked totals and never sums consideration components',()=>{
   assert.equal(statedTotal(offer('a','2025-01-01','$163.00 per Inphi share: $66.00 cash plus stock valued at $97.00 using a fixed 2.323 exchange ratio.')).value,163);
@@ -129,9 +133,11 @@ test('the displayed bidder report includes dated increments and retains detail a
   const rows=report(events),opened=[],sourced=[];
   const tree=ProcessBidderMovement({rows,onOpen:id=>opened.push(id),onSource:(...args)=>sourced.push(args)});
   const $=cheerio.load(renderToStaticMarkup(tree));
-  assert.equal($('[data-movement=increase]').length,2);assert.match($('.bidderMetrics').text(),/Price increases2/);
-  assert.match($('.bidderMetrics').text(),/Opening to final\+\$20.00 per share\+20.0%/);
-  const buttons=[];function walk(node){if(!node||typeof node!=='object')return;if(node.type==='button')buttons.push(node);React.Children.forEach(node.props?.children,walk);}walk(tree);
+  assert.equal($('[data-movement=increase]').length,2);assert.equal($('.bidderMetrics').length,0);
+  assert.equal($('.bidderComparison tbody td').eq(1).text(),'2');
+  assert.match($('.comparisonChange').text(),/\+\$20.00 per share\+20.0%/);
+  assert.equal($('[role=tablist]').length,0,'A sole bidder does not need a second chooser');
+  const buttons=[];function walk(node){if(!node||typeof node!=='object')return;if(typeof node.type==='function')return walk(node.type.prototype?.render?new node.type(node.props).render():node.type(node.props));if(node.type==='button')buttons.push(node);React.Children.forEach(node.props?.children,walk);}walk(tree);
   buttons.find(button=>button.props.children==='2025-01-02').props.onClick();
   buttons.filter(button=>button.props.children==='Source')[1].props.onClick();
   assert.deepEqual(opened,['b']);assert.deepEqual(sourced,[['b',[1]]]);

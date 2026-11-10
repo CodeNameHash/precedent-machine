@@ -62,8 +62,8 @@ test('cross-deal results contain matching deals only', async () => {
     { ...entry, key: 'second', label: 'Second / Buyer', state: 'ready', revision: selection.reading_revision }] };
   const runtimeProvider = selected => ({ metadata: async () => ({ ...metadata, requestContext: selected }),
     search: async () => selected.registration_key === 'saved' ? {
-      results: [{ id: 'one' }], coverage: { matched_result_count: 1 },
-      background_passages: { state: 'AVAILABLE', results: [] }, next_cursor: null
+      results: [], coverage: { matched_result_count: 0 },
+      background_passages: { state: 'AVAILABLE', results: [{ passage_id: 'one', text: 'The bid was increased.' }] }, next_cursor: null
     } : { results: [], coverage: { matched_result_count: 0 },
       background_passages: { state: 'AVAILABLE', results: [] }, next_cursor: null } });
   catalogue.deals[1].selection = { ...selection, registration_key: 'other' };

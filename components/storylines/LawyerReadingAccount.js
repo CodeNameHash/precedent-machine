@@ -371,9 +371,6 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
         partyOptions.length>0&&h('select',{'aria-label':'Party',value:partyKey,onChange:event=>setParty({revision,view,key:event.target.value})},
           h('option',{value:''},'All parties'),partyOptions.map(row=>h('option',{key:row.party,value:row.party},row.party))),
         h('input',{'aria-label':'Find a party or topic',placeholder:view==='board'?'Find discussion, advice or decision…':'Find a party or topic…',value:query,onChange:event=>setQuery(event.target.value)})),
-      view==='proposals'&&h(ProposalValueChart,{events:shown.filter(event=>event.card.kind==='proposal'),allEvents:draft.events,targetName:dealName.split(' / ')[0],
-        limitations:draft.limitations,onOpen:jump,styles:s,proposalEntries,
-        chartRows:sourceMode==='shared'?(Array.isArray(viewSelections?.proposal_chart)?viewSelections.proposal_chart:[]):undefined}),
       ['process','documents','advisers'].includes(view)&&viewIssues.length>0&&h('p',{role:'status'},'Some detailed views are unavailable for this draft. The timeline and its sources remain available.'),
       viewLoad.loading&&h('p',{role:'status'},'Loading saved view detail…'),viewLoad.error&&h('p',{role:'alert'},viewLoad.error),
       view==='background'?h(LawyerBackgroundView,{sourceUnits:Object.values(loadedSources),sourceCount:demand?.source_count||sourceUnits.length,
@@ -388,7 +385,10 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
         detailRequired:Boolean(demand),detailReady:viewLoad.loaded===true,onOpen:openFromView,onSource:sourceFromView}):
       view==='advisers'?h(require('./LawyerAdvisersView').LawyerAdvisersView,{draft:hydratedDraft,selections:viewSelections?.advisers,
         targetName:dealName.split(' / ')[0],partyNames:dealName.split(' / ').map(value=>value.trim()),dealName,onOpen:openFromView,onSource:sourceFromView}):
-      view==='proposals'?h(LawyerProposalHistory,{events:shown,contextEvents:proposalContextEvents,entries:proposalEntries,
+      view==='proposals'?h(LawyerProposalHistory,{events:shown,contextEvents:proposalContextEvents,entries:proposalEntries,dealName,
+        priceChart:h(ProposalValueChart,{events:shown.filter(event=>event.card.kind==='proposal'),allEvents:draft.events,targetName:dealName.split(' / ')[0],dealName,
+          limitations:draft.limitations,onOpen:jump,styles:s,proposalEntries,
+          chartRows:sourceMode==='shared'?(Array.isArray(viewSelections?.proposal_chart)?viewSelections.proposal_chart:[]):undefined}),
         selectedEventId:selected?.type==='event'?selected.id:null,onOpen:open,
         loading:Boolean(demandClient&&query.trim()&&searchLoad.loading),error:demandClient&&query.trim()?searchLoad.error:null}):
       h('div',{className:s.timeline},(view==='timeline'?timelineSections.chronological:displayRows).map(renderTimelineRow),

@@ -1,0 +1,73 @@
+{
+  "schema": "acquisition-source-packages/1",
+  "packages": [
+    {
+      "key": "2seventy",
+      "path": "server-data/acquisition-sources/2seventy-506df8c362b7f08c.json.gz",
+      "encoding": "gzip",
+      "sha256": "506df8c362b7f08c5bf70479bf1a2eba1153cc8eeb6076a701e2e31c09874ce5",
+      "stored_sha256": "4d849f93329814471cb1fdb671f607f0ee6f442dc8b4cdd7ec7864033ac730c1",
+      "bytes": 2846512,
+      "stored_bytes": 1206395,
+      "source_bundle_id": "local-source-bundle:dab06fb6de34f007653f34668ddf994fb0d0a3fddced3a7ece33d7b3b5199d9f",
+      "transaction_id": "146b8275c5784a211370e8ad6760de154653e99f995b1165a9ca34918aea1d02",
+      "source_unit_count": 105,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1860782/000114036125013644/ny20046860x1_sc14d9.htm",
+      "canonical_sha256": "1ce29c4bb05afb5d4dad181fbb2fe3ce2f2f85fb8dd9f148e1ef70cc28b5df19",
+      "scope": "BACKGROUND_ONLY",
+      "human_review": "NOT_REVIEWED",
+      "fact_acceptance": false
+    },
+    {
+      "key": "karuna",
+      "path": "server-data/acquisition-sources/karuna-85278a5e23544f60.json.gz",
+      "encoding": "gzip",
+      "sha256": "85278a5e23544f608375b413a43eb4a75102f48e07d6d572d187b89698dee5c9",
+      "stored_sha256": "b28639b9c0e9498f67694e40d4df911ce9fbf0b78a4f65698ce11653ddfc6b4a",
+      "bytes": 7597015,
+      "stored_bytes": 3477042,
+      "source_bundle_id": "local-source-bundle:959d5380bc551ed10b11052fd9f45ad3d61cd056a8503f813740003fa8d767e3",
+      "transaction_id": "6b622f1a18c591cd5218bc40ceadb95d399294c2f300f72dcc48e747452d48ca",
+      "source_unit_count": 84,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1771917/000114036124005655/ny20017467x2_defm14a.htm",
+      "canonical_sha256": "fa87eaded3f4e5d57a677420d3ae802e4e13736ee4f44140c31365156bcbfdb8",
+      "scope": "BACKGROUND_ONLY",
+      "human_review": "NOT_REVIEWED",
+      "fact_acceptance": false
+    },
+    {
+      "key": "mirati",
+      "path": "server-data/acquisition-sources/mirati-2cde7053ae5446d1.json.gz",
+      "encoding": "gzip",
+      "sha256": "2cde7053ae5446d1ee95daec5ef213818e70eeb23a2e122af4430c2809d877b2",
+      "stored_sha256": "1a5a7b5232c03528192c40a7fa1ef529177d8aa3845eccd44bb1e18f1e74dc6f",
+      "bytes": 9100121,
+      "stored_bytes": 3894283,
+      "source_bundle_id": "local-source-bundle:d1cb7d8ee23c0c8bc811d650410c32c15077362bf6c6664920f91acf447a56ec",
+      "transaction_id": "5fcdacc2fe2d48cb7dc9bc28657fe76a0b4c740de0e1002b6b45a22d4ac60493",
+      "source_unit_count": 108,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1576263/000114036123051002/edge20012673x2_defm14a.htm",
+      "canonical_sha256": "f72cd15b77c5312123cf4f5e5208cdf8f90e84be2f702b5ad81d6850c000bcc0",
+      "scope": "BACKGROUND_ONLY",
+      "human_review": "NOT_REVIEWED",
+      "fact_acceptance": false
+    },
+    {
+      "key": "rayzebio",
+      "path": "server-data/acquisition-sources/rayzebio-ec5aa0d4df2c666b.json.gz",
+      "encoding": "gzip",
+      "sha256": "ec5aa0d4df2c666bc2cf356cc8d35d314fc0f8402ea85535f53b1ee17bd7a60c",
+      "stored_sha256": "2daa79f0e8b279e865697030367e22ab3b6899388f067a4f7a6c4de182c03e46",
+      "bytes": 2126280,
+      "stored_bytes": 915444,
+      "source_bundle_id": "local-source-bundle:17d13a9ee1a7b3e8403cbd8de92b949711a831497995ce3f1b0e1cbd4a1c76a5",
+      "transaction_id": "866ebdbfded686cbab38e0dfb549a42f892de9da161a2228b45cc2c0551f0b77",
+      "source_unit_count": 100,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1825367/000114036124003763/ny20017656x1_sc14d9.htm",
+      "canonical_sha256": "e8457c95c8a1fc59d02b68b06b80a2b9deacb35d78643750ba2c028a3b3c0fa2",
+      "scope": "BACKGROUND_ONLY",
+      "human_review": "NOT_REVIEWED",
+      "fact_acceptance": false
+    }
+  ]
+}

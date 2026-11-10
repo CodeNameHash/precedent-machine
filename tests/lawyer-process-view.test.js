@@ -36,7 +36,7 @@ test('process view leads with participation and keeps the event list in a closed
 });
 test('chronology retains event and source controls',()=>{
   const opened=[],sourced=[],tree=LawyerProcessView({draft:{events},selections,targetName:'Target',onOpen:id=>opened.push(id),onSource:(...args)=>sourced.push(args)});
-  const buttons=[];function walk(node){if(!node||typeof node!=='object')return;if(typeof node.type==='function')return walk(node.type(node.props));if(node.type==='button')buttons.push(node);React.Children.forEach(node.props?.children,walk);}walk(tree);
+  const buttons=[];function walk(node){if(!node||typeof node!=='object')return;if(typeof node.type==='function')return walk(node.type.prototype?.render?new node.type(node.props).render():node.type(node.props));if(node.type==='button')buttons.push(node);React.Children.forEach(node.props?.children,walk);}walk(tree);
   buttons.find(button=>button.props.children==='Offer').props.onClick();buttons.filter(button=>button.props.children==='Source')[1].props.onClick();
   assert.deepEqual(opened,['bid']);assert.deepEqual(sourced,[['bid',[2]]]);
 });

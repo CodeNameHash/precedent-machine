@@ -63,6 +63,8 @@ module.exports = {
       '/storylines/deals/[dealId]': inphiReaderFiles,
       '/storylines/deals': inphiReaderFiles,
       '/storylines/explore': inphiReaderFiles,
+      '/storylines/companies': inphiReaderFiles,
+      '/storylines/companies/[companyId]': inphiReaderFiles,
       '/api/storylines/registered-combined-reading-demand': inphiReaderFiles,
       '/api/storylines/registered-combined-reading-search': inphiReaderFiles,
       '/api/storylines/registered-combined-reading-notes': inphiReaderFiles,

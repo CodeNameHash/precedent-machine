@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import styles from './CompletedDealLibrary.module.css';
+import { dealCompanyLinks } from '../../lib/storylines/company-identity';
 
 export default function CompletedDealLibrary({ catalogue }) {
   const [query, setQuery] = useState('');
   const deals = catalogue.deals.filter(deal => deal.label.toLowerCase().includes(query.toLowerCase()));
   return <main className={styles.shell}>
     <div className={styles.heading}><h1>Deals</h1><div className={styles.actions}>
+      <Link href="/storylines/companies">Company profiles</Link>
       <Link href="/storylines/explore">Search across deals</Link>
     </div></div>
     <label><span className="sr-only">Find a deal or party</span><input className={styles.search}
@@ -14,7 +16,9 @@ export default function CompletedDealLibrary({ catalogue }) {
     <p className={styles.count}>{catalogue.deals.filter(deal => deal.state === 'ready').length} available deals</p>
     <table className={styles.table}><thead><tr><th>Deal</th><th>Saved reading</th><th>Open</th></tr></thead>
       <tbody>{deals.map(deal => <tr key={deal.key}>
-        <td><span className={styles.deal}>{deal.label}</span></td>
+        <td><span className={styles.deal}>{dealCompanyLinks(deal).map((company, index) => <React.Fragment key={company.name}>
+          {index > 0 && ' / '}{company.href ? <Link href={company.href} prefetch={false}>{company.name}</Link> : company.name}
+        </React.Fragment>)}</span></td>
         <td className={styles.status}>{deal.state === 'ready'
           ? `${deal.recordCount} facts · ${deal.passageCount} source passages` : 'Saved files unavailable'}</td>
         <td>{deal.state === 'ready' ? <div className={styles.actions}>

@@ -1,10 +1,11 @@
 'use strict';
 const React=require('react');
 const {proposalChart,proposalChartCoverage}=require('../../lib/storylines/lawyer-proposal-chart');
+const {presentationPartyName}=require('../../lib/storylines/presentation-party-name');
 const h=React.createElement;
 const palette=['#286fce','#8b5aa7','#258678','#b47629'];
 
-function ProposalValueChart({events,allEvents=events,targetName,limitations,onOpen,styles:s,chartRows,proposalEntries}) {
+function ProposalValueChart({events,allEvents=events,targetName,dealName=targetName,limitations,onOpen,styles:s,chartRows,proposalEntries}) {
   const visibleIds=new Set(events.map(event=>event.id));
   const visibleRows=chartRows===undefined?undefined:chartRows.filter(row=>visibleIds.has(row.event_id));
   const {points,unplotted,currency}=proposalChart(events,targetName,visibleRows);
@@ -35,7 +36,7 @@ function ProposalValueChart({events,allEvents=events,targetName,limitations,onOp
       h('div',{className:s.chartSwitch},(scoped?[['maximum','Offered price'],['adjusted','Source-adjusted price']]:[['maximum','Headline (inc. CVR)'],['initial','Upfront consideration']]).map(([value,label])=>h('button',{
         key:value,type:'button','aria-pressed':metric===value,onClick:()=>setMetric(value)},label)))),
     h('div',{className:s.chartLegend},parties.map((party,index)=>h('span',{key:party},
-      h('i',{style:{backgroundColor:palette[index%palette.length]}}),party))),
+      h('i',{style:{backgroundColor:palette[index%palette.length]}}),presentationPartyName(party,dealName)))),
     h('div',{className:s.chartScroll},h('svg',{viewBox:'0 0 920 278',className:s.valuePlot,'aria-label':'Dated proposal values'},
       Array.from({length:6},(_,index)=>ceiling*index/5).map(value=>h('g',{key:value},
         h('line',{x1:54,x2:874,y1:y(value),y2:y(value),stroke:'#e8e8e8'}),
@@ -46,7 +47,7 @@ function ProposalValueChart({events,allEvents=events,targetName,limitations,onOp
         const sameDate=visiblePoints.filter(row=>row.date===point.date);
         const offset=(sameDate.indexOf(point)-(sameDate.length-1)/2)*24;
         const px=x(point.date)+offset,py=y(value.value),color=palette[parties.indexOf(point.party)%palette.length];
-        const oral=/\b(?:oral|verbal)\b/i.test(point.status),label=`${point.dateLabel}, ${point.party}, ${point.status}: ${value.label}. ${value.range_role&&value.range_role!=='POINT'?value.range_role.toLowerCase()+' bound. ':''}${value.input_label||value.calculation_subject||''} ${point.paymentTerms}`;
+        const oral=/\b(?:oral|verbal)\b/i.test(point.status),label=`${point.dateLabel}, ${presentationPartyName(point.party,dealName)}, ${point.status}: ${value.label}. ${value.range_role&&value.range_role!=='POINT'?value.range_role.toLowerCase()+' bound. ':''}${value.input_label||value.calculation_subject||''} ${point.paymentTerms}`;
         return h('g',{key:point.pointKey||point.eventId,role:'button',tabIndex:0,'aria-label':label,
           className:s.chartPoint,onFocus:()=>setHighlighted(point.pointKey||point.eventId),onMouseEnter:()=>setHighlighted(point.pointKey||point.eventId),
           onClick:()=>onOpen(point.eventId),onKeyDown:event=>activate(event,point.eventId)},
@@ -54,7 +55,7 @@ function ProposalValueChart({events,allEvents=events,targetName,limitations,onOp
           oral?h('path',{d:`M${px} ${py-6}L${px+6} ${py}L${px} ${py+6}L${px-6} ${py}Z`,fill:color,stroke:'white'})
             :h('circle',{cx:px,cy:py,r:5,fill:color,stroke:'white',strokeWidth:1.5}));
       }))),
-    context?h('div',{className:s.chartContext},h('strong',null,`${context.dateLabel} · ${context.party}`),
+    context?h('div',{className:s.chartContext},h('strong',null,`${context.dateLabel} · ${presentationPartyName(context.party,dealName)}`),
       context.selectedRow&&h('span',null,`${context.selectedRow.label}. ${context.selectedRow.range_role==='POINT'?'':context.selectedRow.range_role.toLowerCase()+' bound. '}${context.selectedRow.input_label||context.selectedRow.calculation_subject}`),
       h('span',null,context.paymentTerms))
       :h('p',null,scoped?(metric==='adjusted'?'No source-adjusted per-share price is stated for these offers.':'No offered per-share price is available for these events.'):'No upfront per-share amount is available for these proposals.'),

@@ -127,7 +127,7 @@ function ConsiderationSummary({term,original=term,styles:s,badge,eventId,revisio
     h('div',null,
       h('dl',{className:s.considerationBreakdown},
         h('div',null,h('dt',null,'Total'),h('dd',null,breakdown.total||'Not separately stated')),
-        h('div',null,h('dt',null,'Cash'),h('dd',null,breakdown.upfront||'Not separately stated')),
+        h('div',null,h('dt',null,'Upfront'),h('dd',null,breakdown.upfront||'Not separately stated')),
         h('div',null,h('dt',null,'CVR'),h('dd',null,breakdown.cvr)),
         breakdown.cvrDetail&&h('div',null,h('dt',null,'Milestones'),h('dd',null,breakdown.cvrDetail))),
       delta&&h('em',null,delta)));
