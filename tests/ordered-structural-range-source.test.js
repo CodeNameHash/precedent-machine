@@ -574,5 +574,5 @@ test('a source map remapped at a pinned boundary is refused',
       canonicalBytes: loaded.readCanonicalBytes(),
       rawBytes: loaded.readRawBytes(),
       selectionProfile: getProcessStructuralRangeProfile(document.document_id)
-    }), /STRUCTURAL_RANGE_PROFILE_BOUNDARY_MISMATCH/);
+    }), { message: 'BACKGROUND_SOURCE_MAP_TAG_MISMATCH' });
   });

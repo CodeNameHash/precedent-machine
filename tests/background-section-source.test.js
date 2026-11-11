@@ -122,6 +122,10 @@ test('preserves headings and paragraphs when a source-map region joins adjacent 
     + '<div class="heading" style="font-weight:bold">Recommendation of the Karuna Board and Reasons for the Merger</div>'
     + '<div>The board recommends the transaction.</div></body></html>';
   const fixture = await createBackgroundSourceFixture({ html });
+  const compact = JSON.parse(zlib.inflateRawSync(
+    Buffer.from(fixture.document.source_map.compressed_base64, 'base64')).toString('utf8'));
+  assert.ok(compact.input_regions.some(row => row[2] === 'TAG' && row[3] === 'div'
+    && fixture.rawBytes.subarray(row[0], row[1]).toString('utf8').startsWith('</div><div')));
   const result = buildBackgroundSection({ ...fixture, locatorVersion: 'background-section-structure/1.6.0' });
   assert.deepEqual(result.source_units.map(unit => unit.text), [
     'On 1 December the buyer made a proposal.', 'On 2 December the board rejected it.'
@@ -129,6 +133,55 @@ test('preserves headings and paragraphs when a source-map region joins adjacent 
   assert.equal(result.ordered_section.structural_provenance.end_heading.label,
     'Recommendation of the Karuna Board and Reasons for the Merger');
   assertCompleteAccounting(result);
+});
+
+test('refuses remapped or missing tag names even after the source map is resealed', async () => {
+  const fixture = await createBackgroundSourceFixture();
+  const original = buildBackgroundSection(fixture);
+  for (const name of ['div', null, '']) {
+    const document = structuredClone(fixture.document);
+    replaceMap(document, map => {
+      const boundary = map.input_regions.find(row => row[2] === 'TAG' && row[3] === 'p'
+        && fixture.rawBytes.subarray(row[0], row[1]).toString('utf8').includes('margin-top:18pt'));
+      assert.ok(boundary);
+      boundary[3] = name;
+    });
+    assert.throws(() => buildBackgroundSection({ ...fixture, document }),
+      { message: 'BACKGROUND_SOURCE_MAP_TAG_MISMATCH' });
+  }
+  assert.deepEqual(buildBackgroundSection(fixture), original);
+});
+
+test('checks every tag in a joined region against its declared name', async () => {
+  const html = '<html><body><div class="heading" style="font-weight:bold">Background of the Merger</div>'
+    + '<div data-label="a > b">The buyer made a proposal.</div>'
+    + '<div class="heading" style="font-weight:bold">Recommendation of the Board</div>'
+    + '<div>The board recommends the transaction.</div></body></html>';
+  const fixture = await createBackgroundSourceFixture({ html });
+  const input = { ...fixture, locatorVersion: 'background-section-structure/1.6.0' };
+  const original = buildBackgroundSection(input);
+  assert.deepEqual(original.source_units.map(unit => unit.text), ['The buyer made a proposal.']);
+  const compact = JSON.parse(zlib.inflateRawSync(
+    Buffer.from(fixture.document.source_map.compressed_base64, 'base64')).toString('utf8'));
+  const joined = compact.input_regions.find(row => row[2] === 'TAG' && row[3] === 'div'
+    && fixture.rawBytes.subarray(row[0], row[1]).toString('utf8').startsWith('</div><div data-label='));
+  assert.ok(joined);
+
+  const renamedDocument = structuredClone(fixture.document);
+  replaceMap(renamedDocument, map => {
+    map.input_regions.find(row => row[0] === joined[0])[3] = 'nav';
+  });
+  assert.throws(() => buildBackgroundSection({ ...input, document: renamedDocument }),
+    { message: 'BACKGROUND_SOURCE_MAP_TAG_MISMATCH' });
+
+  const rawBytes = Buffer.from(fixture.rawBytes);
+  Buffer.from('nav').copy(rawBytes, joined[0] + Buffer.byteLength('</div><'));
+  assert.match(rawBytes.subarray(joined[0], joined[1]).toString('utf8'), /^<\/div><nav data-label=/);
+  const document = structuredClone(fixture.document);
+  document.raw_sha256 = sha256(rawBytes);
+  assert.throws(() => buildBackgroundSection({ ...input, document, rawBytes }),
+    { message: 'BACKGROUND_SOURCE_MAP_TAG_MISMATCH' });
+  assert.deepEqual(buildBackgroundSection(input), original);
 });
 
 test('accepts numbered tender-offer background and recommendation headings', async () => {
