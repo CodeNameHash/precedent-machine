@@ -13,9 +13,16 @@ function statedComponents(step){
   const price=separateProposalConditions(term).consideration;
   const parsed=considerationBreakdown(price),summary=proposalSummary(price);
   const amount=label=>label?{label}:null;
-  const upfront=parsed.cvr?parsed.upfront?.match(/(?:approximately\s+|up to\s+)?(?:[$£€]\s*)?\d[\d,.]*(?:\s*(?:bn|billion|m|million))?(?:\s+(?:in\s+)?(?:cash|stock))?(?:\s*(?:\/|per\s+(?:[\w’'-]+\s+)*?)share\b)?(?:\s*\(currency unstated\))?(?:\s+(?:in\s+)?(?:cash|stock))?/i)?.[0]
+  const sharePrices=parsed.full.match(/[$£€]\s*\d[\d,.]*(?:\s+(?:in\s+)?(?:cash|stock))?\s*(?:\/\s*|per\s+)(?:[\w’'-]+\s+)*?share\b/gi)||[];
+  const alternateBasis=step?.value?.metric==='SOURCE_ADJUSTED_PRICE'
+    ||step?.point?.scoped?.some(row=>row.metric==='SOURCE_ADJUSTED_PRICE')
+    ||sharePrices.length>1&&/\b(?:assuming|using|based on)\b/i.test(parsed.full)
+      &&/\b(?:fully diluted|capitalisation|capitalization|shares outstanding)\b/i.test(parsed.full);
+  const upfront=alternateBasis?null:parsed.cvr?parsed.upfront
     :[summary.total,summary.form].filter(Boolean).join(' ');
-  return {upfront:amount(upfront),cvr:amount(parsed.cvr),total:amount(parsed.total)};
+  return {upfront:amount(upfront),cvr:amount(parsed.cvr&&(parsed.contingentLabel?`${parsed.contingentLabel}: ${parsed.cvr}`:parsed.cvr)),
+    total:parsed.holderPrices?amount(`Holder-specific prices: ${parsed.full}`):alternateBasis?null:
+      amount(parsed.total&&(parsed.calculatedMaximum?`Calculated maximum: ${parsed.total}`:parsed.total))};
 }
 
 function componentValue(point,kind){
@@ -60,7 +67,7 @@ class BidderReview extends React.Component {
     const endpoint=(step)=>{
       const values=components(step);
       return h(React.Fragment,null,h('strong',null,amount(values.total)),
-        values.cvr&&h('small',null,`${amount(values.upfront)} upfront + ${amount(values.cvr)} CVR`),
+        values.cvr&&h('small',null,`${amount(values.upfront)} upfront + ${amount(values.cvr)}${/^Contingent payment:/i.test(amount(values.cvr))?'':' CVR'}`),
         h('time',null,step?.event.date.label||'Date not stated'));
     };
     return h(React.Fragment,null,
@@ -104,9 +111,10 @@ function ProcessBidderMovement({rows,onOpen,onSource}){
       return {upfront:null,cvr:null,total:null};
     }
     const stated=statedComponents(step);
+    const total=componentValue(step?.point,'total')||(step?.value?.metric!=='UPFRONT'?step?.value:null)||stated.total;
     return {upfront:step?.upfront||componentValue(step?.point,'upfront')||(step?.value?.metric==='UPFRONT'?step.value:null)||stated.upfront,
       cvr:componentValue(step?.point,'cvr')||stated.cvr,
-      total:componentValue(step?.point,'total')||(step?.value?.metric!=='UPFRONT'?step?.value:null)||stated.total};
+      total:total?.metric==='SOURCE_ADJUSTED_PRICE'?{...total,label:`Source-adjusted: ${total.label}`}:total};
   };
   return h('section',{className:styles.freshSection,'aria-label':'Bidder movement'},
     h('header',null,h('h3',null,'Competition and price movement'),
@@ -117,7 +125,7 @@ function ProcessBidderMovement({rows,onOpen,onSource}){
         h('header',{className:styles.bidderReportHeading},h('h4',null,row.party),
           h('p',null,row.firstEvent?`${date(row.firstEvent)} to ${date(row.lastEvent)}`:'Earlier approach only')),
         row.bids>0&&h(React.Fragment,null,
-          partial&&h('p',{className:styles.bidderCaution},`The dated price record ends on ${date(row.lastPriced.event)}. The final proposal on ${date(row.lastEvent)} does not state a comparable total.`),
+          partial&&h('p',{className:styles.bidderCaution},`The final proposal on ${date(row.lastEvent)} does not state a comparable total.${row.upfront?.separate&&row.upfront.latest?' Its upfront amount is shown separately.':''}`),
           row.sourceOrdered&&h('p',{className:styles.bidderCaution},'Proposals without complete dates follow the source document’s order within this sequence. Their original date labels remain; no day or year is inferred.'),
           row.unquantifiedIncreases?.length>0&&h('p',{className:styles.bidderCaution},
             `${row.unquantifiedIncreases.length} further source-stated ${row.unquantifiedIncreases.length===1?'increase':'increases'}, amount not stated. This is separate from the quantified increase count.`),
@@ -126,7 +134,7 @@ function ProcessBidderMovement({rows,onOpen,onSource}){
             `Upfront amounts: ${row.upfront.first?.label||'not stated'} to ${row.upfront.latest?.label||'not stated'}. ${row.upfront.increaseCount} increase${row.upfront.increaseCount===1?'':'s'} and ${row.upfront.decreaseCount} decrease${row.upfront.decreaseCount===1?'':'s'}. CVR payments are excluded from this comparison.`),
           h('div',{className:styles.freshTableWrap,tabIndex:0,'aria-label':`${row.party} proposal movements`},
             h('table',{className:styles.bidSteps},h('thead',null,h('tr',null,
-              ['Date','Upfront','CVR','Total','Change from previous proposal','Evidence'].map(label=>h('th',{scope:'col',key:label},label)))),
+              ['Date','Upfront','CVR / contingent payment','Total','Change from previous proposal','Evidence'].map(label=>h('th',{scope:'col',key:label},label)))),
               h('tbody',null,row.steps.map((step,index)=>{
                 const componentsNow=components(step);
                 const scope=acquisitionProposalScope(step.event,step.event.preparedDetail?.binding?.reading_revision);

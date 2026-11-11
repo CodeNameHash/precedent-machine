@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),cheerio=require('cheerio');
 require.extensions['.css']=module=>{module.exports=new Proxy({},{get:(_target,key)=>key});};
-const {LawyerDocumentsView,documentFamilies,documentFamilyName,documentHeading,standaloneProposalDocument,mergerPositions,previousDocumentVersion}=require('../components/storylines/LawyerDocumentsView');
+const {LawyerDocumentsView,documentFamilies,documentFamilyName,documentHeading,standaloneProposalDocument,mergerPositions,previousDocumentVersion,ndaVersions,documentSendingParty}=require('../components/storylines/LawyerDocumentsView');
 test('document family labels merge equivalent agreement names',()=>{
   for(const title of ['Exclusivity agreement','Inphi agreed not to solicit proposals through November 3'])assert.equal(documentFamilyName(title),'Exclusivity agreement');
   for(const title of ['Initial merger agreement draft','Pillsbury revised draft','Termination fee left open'])assert.equal(documentFamilyName(title),'Merger agreement');
@@ -106,6 +106,31 @@ test('NDA summaries use a neutral label for signing, parties and other non-stand
   }
 });
 
+test('document sending parties require a source-bound sending actor, not a category or signing parties',()=>{
+  const event={card:{party:'Buyer counsel'},card_sources:{party:[4]},source_units:[4]};
+  assert.equal(documentSendingParty(event),'Buyer counsel');
+  for(const invalid of [{...event,card_sources:{}},{...event,source_units:[5]},
+    {...event,card:{kind:'nda',parties:['Buyer','Target']}},
+    {card:{title:'Voting Agreement executed'},source_units:[4]}])assert.equal(documentSendingParty(invalid),'Not stated');
+});
+
+test('NDA event terms supply standstill text only with exact owned source support',()=>{
+  const term={id:'claim-one',text:'Added a standstill provision.',source_units:[4]};
+  const claim={claim_id:term.id,text:term.text,owner_event_id:'event-one',references:[
+    {owner_event_id:'event-one',evidence_span_ids:['span-one'],source_indices:[4]}]};
+  const event={id:'event-one',card:{kind:'event'},source_units:[4],detail:{terms:[term]},preparedDetail:{display_claims:[claim]}};
+  const row=input=>ndaVersions({rows:[{event:input,sender:'Not stated',sourceUnits:[4]}]})[0];
+  assert.equal(row(event).standstill,term.text);assert.equal(row(event).standstillStated,true);assert.deepEqual(row(event).terms,[]);
+  for(const invalid of [
+    {...event,source_units:[5]},
+    {...event,preparedDetail:{display_claims:[{...claim,text:'Different standstill text.'}]}},
+    {...event,preparedDetail:{display_claims:[{...claim,owner_event_id:'other-event'}]}},
+    {...event,preparedDetail:{display_claims:[{...claim,references:[{...claim.references[0],owner_event_id:'other-event'}]}]}},
+    {...event,preparedDetail:{display_claims:[{...claim,references:[{...claim.references[0],evidence_span_ids:[]}]}]}},
+    {...event,preparedDetail:{display_claims:[{...claim,references:[{...claim.references[0],source_indices:[5]}]}]}}
+  ]){assert.equal(row(invalid).standstill,'Not stated in this summary');assert.deepEqual(row(invalid).terms,[term.text]);}
+});
+
 test('installed Mirati has one voting tab and never compares unrelated confidentiality parties',async t=>{
   const {loadCompletedDealCatalogue}=require('../lib/server/completed-deal-catalogue');
   const {readingRuntimeForSelection}=require('../lib/server/registered-combined-reading-page');
@@ -125,6 +150,8 @@ test('installed Mirati has one voting tab and never compares unrelated confident
   const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerDocumentsView,{draft:{events:demand.events},selections,
     readingRevision:deal.revision,targetName:'Mirati'})));
   assert.equal($('[role="tab"]').filter((_i,node)=>/Voting/i.test($(node).text())).length,1);
+  const votingTable=$('[data-document-family="Voting agreement"]');
+  assert.deepEqual(votingTable.find('tbody tr').map((_i,node)=>$(node).find('td').eq(1).text()).get(),['Not stated','Not stated']);
   const nda=$('[data-document-family="Non-disclosure agreement"]');assert.equal(nda.find('.priorPosition').length,0);
   assert.match(nda.text(),/BMS.*Party A.*Party D/);assert.match(nda.text(),/ex-U.S. partnership counterparties/);assert.match(nda.text(),/Party B/);
   const {LawyerEventBody}=require('../components/storylines/LawyerEventBody');
@@ -137,5 +164,10 @@ test('installed Mirati has one voting tab and never compares unrelated confident
       styles:new Proxy({},{get:(_target,key)=>key}),eventId:event.id,dealName:deal.label})));
     assert.equal(timeline('.quietStandstill small').text(),'RECORDED DETAIL');assert.equal(timeline('.quietStandstill span').text(),text);
   }
+  const amendment=demand.events.find(event=>event.date.start==='2023-02-25');assert(amendment);
+  const amendmentRow=nda.find(`[data-document-version="${amendment.id}"]`);
+  assert.equal(amendmentRow.find('dl>div').first().find('dd').text(),'Added a standstill provision.');
+  assert.match(amendmentRow.text(),/ceased to be effective upon both execution of the Merger Agreement and announcement/);
+  assert.doesNotMatch(amendmentRow.text(),/Not stated in this summary/);
   assert.equal(JSON.stringify({events:demand.events,selections}),before);
 });

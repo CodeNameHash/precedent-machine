@@ -36,11 +36,57 @@ test('consideration breakdown keeps upfront, CVR, conditions and total at equal 
 test('proposal history separates price and non-price review with changes inside term cells',()=>{
   const opened=[],$=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events:fixture(),onOpen:event=>opened.push(event)})));
   assert.equal($('.priceTable tbody tr').length,2);assert.equal($('section.group').length,0);
-  assert.deepEqual($('.priceTable thead th').map((_index,node)=>$(node).text()).get(),['Date','From','Total consideration','Upfront / form','CVR','Conditions']);
+  assert.deepEqual($('.priceTable thead th').map((_index,node)=>$(node).text()).get(),['Date','From','Total consideration','Upfront / form','CVR / contingent payment','Conditions']);
   assert.equal($('h2').length,0);
   assert.match($('.priceTable tbody tr').first().text(),/Up to \$20 per share.*Previously \$18.*in stock/);
   assert.equal($('[data-term-history="Exclusivity"]').length,0);
   assert.deepEqual($('.mode button').map((_index,node)=>[$(node).text(),$(node).attr('aria-selected')]).get(),['Price terms','true','Non-price terms','false']);
+});
+
+test('installed conditional payment and holder-specific prices keep every source component',async()=>{
+  const {loadCompletedDealCatalogue}=require('../lib/server/completed-deal-catalogue');
+  const {readingRuntimeForSelection}=require('../lib/server/registered-combined-reading-page');
+  const {LawyerEventBody}=require('../components/storylines/LawyerEventBody');
+  for(const [key,id] of [['cougar','occurrence:03742cc6e680f4cd841b492480c5f613b8d34f75fdcb9176b0da5607750188a5'],
+    ['secureworks','occurrence:fce2a214cffe33c7a5f84e4c178b5eca42db18c80db091ef16dffb49dd29b3eb']]){
+    const deal=(await loadCompletedDealCatalogue()).deals.find(row=>row.key===key);assert(deal);
+    const runtime=await readingRuntimeForSelection(deal.selection),page=await runtime.readPage(deal.selection);
+    const event=page.preview.draft.events.find(row=>row.id===id);assert(event);
+    const before=JSON.stringify(event),term=event.card.terms.find(row=>row.label==='Consideration');
+    assert.deepEqual(term.source_units,[81]);const value=considerationBreakdown(term);
+    const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events:[event],dealName:deal.label})));
+    const row=$(`[data-event-id="${id}"]`);
+    const timeline=cheerio.load(renderToStaticMarkup(React.createElement(LawyerEventBody,{card:event.card,dealName:deal.label,styles:new Proxy({},{get:(_target,name)=>name})})));
+    if(key==='cougar'){
+      assert.equal(value.upfront,'$38.50 per share in cash');assert.equal(value.cvr,'$7.50 per share');
+      assert.equal(value.contingentLabel,'Contingent payment');assert.equal(value.total,'Up to $46 per share');
+      assert.equal(value.calculatedMaximum,true);assert.match(value.cvrDetail,/payable upon specified FDA acceptance/);
+      assert.match(row.find('.totalConsideration').text(),/Up to \$46 per shareCalculated maximum, includes contingent payment/);
+      assert.match(row.text(),/\$38\.50 per share in cash.*\$7\.50 per share.*payable upon specified FDA acceptance/);
+      assert.match(timeline('.proposalHero').text(),/Calculated maximumUp to \$46 per shareUpfront\$38\.50 per share in cashContingent payment\$7\.50 per share/);
+      assert.doesNotMatch(timeline('.proposalHero').text(),/CVR/);
+    }else{
+      assert.equal(value.total,null);assert.equal(value.upfront,null);assert.equal(value.holderPrices,true);
+      assert.match(row.find('.totalConsideration').text(),/Not separately stated.*\$7\.50 per share for all Dell-owned Company shares; \$9\.00 per share for all others/);
+      assert(timeline('.proposalHero').text().includes(term.text));
+      assert.doesNotMatch(timeline.text(),/Total consideration/);
+    }
+    assert.equal(JSON.stringify(event),before);
+  }
+});
+
+test('literal conditional-payment parsing does not infer a CVR or combine incompatible share bases',()=>{
+  const text='$38.50 per Target share in cash plus an additional $7.50 per Buyer share payable upon FDA acceptance';
+  const value=considerationBreakdown({text});assert.equal(value.contingentLabel,'Contingent payment');
+  assert.equal(value.total,null);assert.equal(value.calculatedMaximum,false);
+  for(const text of ['$38.50 per share in cash plus $7.50 per share discussed.',
+    '$38.50 per share in cash, subject to FDA acceptance.'])assert.equal(considerationBreakdown({text}).contingentLabel,undefined);
+  const stated={label:'Consideration',text:'$38.50 per share in cash plus $7.50 per share payable upon FDA acceptance, reported as $46 per share.'};
+  const sourceTotal=considerationBreakdown(stated);assert.equal(sourceTotal.total,'$46 per share');assert.equal(sourceTotal.calculatedMaximum,false);
+  const event={id:'stated-maximum',date:{label:'Date'},card:{kind:'proposal',title:'Proposal',party:'Buyer',terms:[stated]}};
+  const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events:[event]})));
+  assert.match($('.totalConsideration').text(),/Maximum, includes contingent payment/);
+  assert.doesNotMatch($('.totalConsideration').text(),/Calculated maximum/);
 });
 test('price and non-price modes are exclusive and an obsolete Both setting defaults to price',()=>{
   for(const mode of ['price','non-price','both']){

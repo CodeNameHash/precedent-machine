@@ -63,7 +63,7 @@ function InlineDetail({row,colSpan,onOpen}) {
         priceContext.length>0&&h('div',{className:styles.inlineTerm},h('small',null,'Interest / price context'),priceContext.map((term,index)=>h(SourceText,{key:index,term})))),
       h('div',null,h('strong',null,'Non-price terms'),nonPrice.length
         ?nonPrice.map((term,index)=>h('div',{key:index,className:styles.inlineTerm},h('small',null,expandedTermLabel(term)),h(SourceText,{term})))
-        :h('span',{className:styles.emptyCell},'No non-price term stated in this proposal.')),
+        :h('span',{className:styles.emptyCell},'No additional non-price terms shown here.')),
       onOpen&&h('button',{type:'button',onClick:event=>{event.stopPropagation();onOpen(row.event);}},'Open detail and sources'))));
 }
 function PriceTerms({rows,selectedEventId,onSelect,onOpen}) {
@@ -72,7 +72,7 @@ function PriceTerms({rows,selectedEventId,onSelect,onOpen}) {
     h('div',{className:styles.tableWrap,tabIndex:0,'aria-label':'Price terms table'},h('table',{className:`${styles.table} ${styles.priceTable}`},
       h('colgroup',null,[11,13,22,17,17,20].map((width,index)=>h('col',{key:index,style:{width:`${width}%`}}))),
       h('thead',null,h('tr',null,h('th',null,'Date'),h('th',null,'From'),
-        h('th',{className:styles.totalHeading},'Total consideration'),h('th',null,'Upfront / form'),h('th',null,'CVR'),h('th',null,'Conditions'))),
+        h('th',{className:styles.totalHeading},'Total consideration'),h('th',null,'Upfront / form'),h('th',null,'CVR / contingent payment'),h('th',null,'Conditions'))),
       h('tbody',null,rows.flatMap((row,index)=>{
         const {event,entry,terms,party}=row,card=event.card;
         const price=proposalConsiderationBreakdown(terms,entry?.values),originalPrimary=terms.find(isConsideration),
@@ -91,7 +91,8 @@ function PriceTerms({rows,selectedEventId,onSelect,onOpen}) {
           h('td',{className:`${styles.considerationPart} ${styles.totalConsideration}`},
             h('strong',null,headline?h(React.Fragment,null,part(headline[1]),h('small',{className:styles.priceBasis},headline[2])):
               part(displayedTotal)||h('span',{className:styles.emptyCell},'Not separately stated')),
-            breakdown.cvr&&h('small',{className:styles.contingentLabel},displayedTotal?'Maximum, includes contingent CVR':'Includes contingent CVR'),
+            breakdown.cvr&&h('small',{className:styles.contingentLabel},breakdown.contingentLabel?
+              displayedTotal?`${breakdown.calculatedMaximum?'Calculated maximum':'Maximum'}, includes contingent payment`:'Includes contingent payment':displayedTotal?'Maximum, includes contingent CVR':'Includes contingent CVR'),
             (delta||primary?.previous)&&h('small',{className:styles.previous},delta||primary.previous),
             !displayedTotal&&h('small',{className:styles.componentDetail},breakdown.cvr?'The stated components do not support a combined total.':part(breakdown.full)),
             summary.other&&!breakdown.cvr&&/exchange ratio|stock value|aggregate|clearance|signing|timing/i.test(summary.other)&&h('small',{className:styles.componentDetail},part(summary.other))),

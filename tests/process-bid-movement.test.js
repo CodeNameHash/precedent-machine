@@ -86,7 +86,8 @@ test('does not bridge an unstated price when counting increases or claim the las
   assert.equal(row.increases.length,0);assert.equal(row.uncompared,3);assert.equal(row.change,null);
   assert.equal(row.lastPriced.event.id,'c');assert.equal(row.pricedChange.delta,20);
   const $=cheerio.load(renderToStaticMarkup(React.createElement(ProcessBidderMovement,{rows:[row]})));
-  assert.match($('.bidderCaution').text(),/ends on 2025-01-03.*final proposal on 2025-01-04/);
+  assert.match($('.bidderCaution').text(),/final proposal on 2025-01-04 does not state a comparable total/);
+  assert.doesNotMatch($('.bidderCaution').text(),/dated price record ends/);
   assert.equal($('[data-bid-event=d] td').eq(2).text(),'Not stated');
   assert.match($('[data-bid-event=d] td').eq(0).text(),/\$66 cash \+ 2.323 Bidder shares/);
 });
@@ -117,6 +118,14 @@ test('bounds, comparisons and unvalued contingent payments are not exact proposa
     offer('b-revised','2023-12-19','$320.00 per share in cash plus a moderately extended unvalued CVR'),
     offer('b-last','2023-12-21','All-cash consideration of $330.00 per share, with no contingent value rights or other contingent consideration.')])[0];
   assert.equal(b.bids,3);assert.equal(b.first,null);assert.equal(b.latest.value,330);assert.equal(b.change,null);assert.equal(b.increases.length,0);
+});
+test('Process upfront fallback preserves the price bound shown in the proposal',()=>{
+  for(const bound of ['below','above','less than','more than','under','over','not exceeding','at least','up to','at or above','at or below','no less than','no more than','at most','minimum','maximum']){
+    const event=offer('bound','2023-12-21',`All-cash consideration was ${bound} $330.00 per share.`);
+    const rows=report([event]);
+    const $=cheerio.load(renderToStaticMarkup(React.createElement(ProcessBidderMovement,{rows})));
+    assert.equal($('[data-bid-event=bound] td').eq(0).text(),`${bound} $330.00 per share`);
+  }
 });
 test('cash per Share prices do not confuse acquired capital stock, ownership or premiums with payment',()=>{
   for(const text of ['$40.00 cash per Share for all RayzeBio capital stock.',
@@ -197,6 +206,19 @@ function ownedCash(id,date,amount){
       current:{consideration:{status:'STATED',value:event.card.terms[0].text,references:[structuredClone(reference)]}}}};
   return event;
 }
+test('a later upfront price is not described as the end of the earlier comparable-total record',()=>{
+  const first=ownedCash('first','2023-08-28',64),middle=ownedCash('middle','2023-09-15',68),last=ownedCash('last','2023-10-06',58);
+  for(const event of [first,middle]){
+    const cash=event.card.terms[0].text.replace(' plus an unvalued CVR','');
+    event.card.terms[0].text=cash;event.preparedDetail.proposal.current.consideration.value=cash;
+  }
+  const row=report([first,middle,last])[0];assert.equal(row.latest,null);assert.equal(row.upfront.latest.value,58);
+  assert.equal(row.pricedChange.delta,4);
+  const $=cheerio.load(renderToStaticMarkup(React.createElement(ProcessBidderMovement,{rows:[row]})));
+  assert.match($('.bidderCaution').text(),/final proposal on 2023-10-06 does not state a comparable total\. Its upfront amount is shown separately\./);
+  assert.doesNotMatch($('.bidderCaution').text(),/dated price record ends/);
+  assert.match($('[data-bid-event=last]').text(),/\$58\.00 per share/);
+});
 test('upfront movement requires the owned offer field, not card wording or another record',()=>{
   const first=ownedCash('first','2025-01-01',64),last=ownedCash('last','2025-01-02',58);
   const row=report([first,last])[0];

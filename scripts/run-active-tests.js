@@ -295,6 +295,7 @@ const groups = [
       'tests/lawyer-documents-view.test.js',
       'tests/lawyer-process-view.test.js',
       'tests/process-bid-movement.test.js',
+      'tests/process-consideration-display.test.js',
       'tests/process-upfront-price.test.js',
       'tests/proposal-display-saved-deals.test.js',
       'tests/aggregate-process.test.js',

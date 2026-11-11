@@ -239,6 +239,11 @@ function documentFamilyName(title='') {
   if(/engagement letter/i.test(title))return 'Engagement letter';
   return documentHeading(title);
 }
+function documentSendingParty(event) {
+  const party=event.card?.party,proof=event.card_sources?.party;
+  return typeof party==='string'&&party.trim()&&Array.isArray(proof)&&proof.length
+    &&proof.every(index=>event.source_units?.includes(index))?party:'Not stated';
+}
 function documentFamilies(events,selections,readingRevision,targetName) {
   const families=new Map(),add=(name,row)=>{
     if(!families.has(name))families.set(name,[]);
@@ -257,12 +262,12 @@ function documentFamilies(events,selections,readingRevision,targetName) {
     if(document.nda){const summary=ndaSummaryDisplay(document.nda.card.standstill);add(name,{event:document.nda,date:document.nda.date.label,sender:document.nda.card.parties.join(' ↔ '),comparisonIdentity,
       text:`${summary.label}: ${summary.text}`,sourceUnits:document.nda.source_units});}
     for(const entry of document.selected||[])add(name,{event:entry.event,date:entry.documentDate?.label||entry.event.date.label,
-      sender:entry.identityLabel||entry.event.card.party||group.party,comparisonIdentity,text:[entry.documentSubject,
+      sender:documentSendingParty(entry.event),comparisonIdentity,text:[entry.documentSubject,
         !['Discussion','Term','Advice','Decision','After the event'].includes(entry.row.topic)&&entry.row.topic,entry.row.text].filter(Boolean).join(' · '),
       recordId:entry.row.id,sourceUnits:[...new Set([...(entry.row.source_units||[]),...(entry.documentDate?.source_units||[])])]});
     for(const context of document.discussionContexts||[]){
       const event=events.find(row=>row.id===context.event_id);
-      if(event)add(name,{event,date:context.period||event.date.label,sender:group.party,
+      if(event)add(name,{event,date:context.period||event.date.label,sender:documentSendingParty(event),
         text:`Topics discussed during drafting · ${context.text}`,recordId:context.record_id,sourceUnits:context.source_units});
     }
   }
@@ -384,8 +389,13 @@ function ndaVersions(family) {
   }
   return [...versions.values()].map(row=>{
     const card=row.event.card,terms=row.event.detail?.terms||[];
-    const summary=ndaSummaryDisplay(card.standstill);
-    const additional=terms.filter(term=>term.text!==card.standstill&&!/entered into.*(?:non-disclosure|confidentiality) agreement/i.test(term.text));
+    const fallback=!card.standstill&&terms.find(term=>ndaSummaryDisplay(term.text).stated&&term.source_units?.length
+      &&term.source_units.every(index=>row.event.source_units?.includes(index))
+      &&row.event.preparedDetail?.display_claims?.some(claim=>claim.claim_id===term.id&&claim.text===term.text
+        &&claim.owner_event_id===row.event.id&&claim.references?.some(reference=>reference.owner_event_id===row.event.id
+          &&reference.evidence_span_ids?.length&&term.source_units.every(index=>reference.source_indices?.includes(index)))));
+    const summary=ndaSummaryDisplay(card.standstill||fallback?.text);
+    const additional=terms.filter(term=>term.text!==card.standstill&&term!==fallback&&!/entered into.*(?:non-disclosure|confidentiality) agreement/i.test(term.text));
     return {...row,comparisonIdentity:card.kind==='nda'?comparisonIdentity(row.comparisonRows):null,parties:card.parties?.join(' / ')||row.sender,standstill:summary.standstill,standstillStated:summary.stated,
       terms:[...new Set([summary.other,...additional.map(term=>term.text)].filter(Boolean))],
       sourceUnits:[...new Set([...row.sourceUnits,...additional.flatMap(term=>term.source_units||[])])].sort((a,b)=>a-b)};
@@ -441,4 +451,4 @@ function LawyerDocumentsView({draft,selections,onOpen,onSource,detailRequired=fa
     !hasSelections&&h('section',{className:styles.empty,role:'status'},'Document selections are unavailable for this draft.'));
 }
 
-module.exports = {LawyerDocumentsView,documentSections,documentFamilies,documentFamilyName,documentIdentity,documentHeading,duplicateNdaField,duplicateSigningField,standaloneProposalDocument,mergerPositions,ndaVersions,documentVersions,previousDocumentVersion};
+module.exports = {LawyerDocumentsView,documentSections,documentFamilies,documentFamilyName,documentIdentity,documentHeading,duplicateNdaField,duplicateSigningField,standaloneProposalDocument,mergerPositions,ndaVersions,documentVersions,previousDocumentVersion,documentSendingParty};

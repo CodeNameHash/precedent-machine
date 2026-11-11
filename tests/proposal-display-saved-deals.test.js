@@ -80,6 +80,28 @@ test('saved Momenta proposals name J&J, lead with exact total, and separate all 
   assert.equal(process('.bidderMetrics').length,0);
 });
 
+test('compact Momenta expansion does not deny conditions shown in both proposal tabs',()=>{
+  const {summaryEvent}=require('../lib/server/lawyer-reading-demand');
+  const events=saved('momenta').draft.events.map(summaryEvent),before=structuredClone(events);
+  const first=events.find(event=>event.card.kind==='proposal'&&event.date.start==='2020-06-22');
+  assert(first);
+  const condition='subject, among other things, to due diligence, Parent Board approval and a mutually acceptable definitive agreement.';
+  const props={events,dealName:'Momenta / Johnson & Johnson',selectedEventId:first.id};
+  const price=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,props)));
+  const expanded=price(`[data-inline-detail="${first.id}"]`),cell=price(`[data-event-id="${first.id}"] .conditions p`);
+  assert.equal(expanded.find('.emptyCell').text(),'No additional non-price terms shown here.');
+  assert.doesNotMatch(expanded.text(),/No non-price term stated/);
+  assert.equal(cell.text(),condition);
+  const nonPrice=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{...props,initialMode:'non-price'})));
+  const history=nonPrice('[data-term-history="Conditions"]'),position=history.find(`[data-event-id="${first.id}"] [data-record-ids]`).first();
+  assert.equal(history.find('tbody tr').length,3);
+  assert.equal(position.text(),condition);
+  assert.equal(position.attr('data-record-ids'),cell.attr('data-record-ids'));
+  assert.equal(position.attr('data-source-units'),'12,13');
+  assert.equal(cell.attr('data-source-units'),'12,13');
+  assert.deepEqual(events,before);
+});
+
 test('saved Metsera stock and CVR remain distinct and currency-unstated offers have no fabricated total',()=>{
   const events=saved('metsera').draft.events,styles=new Proxy({},{get:(_target,key)=>key});
   for(const day of ['2025-08-15','2025-08-16','2025-08-17']){

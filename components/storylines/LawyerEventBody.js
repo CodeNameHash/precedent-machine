@@ -95,7 +95,13 @@ function proposalSummary(term) {
     other:text.replace(combined[0],'').replace(/^(?:The proposal contemplated acquiring|Proposed acquisition of) all outstanding \w+ shares for\s*/i,'').replace(/^[\s,;:.]+|[\s,;:.]+$/g,''),text};
   const exchange=text.match(/\b([\d.]+)\s+([A-Z][\w.-]*\s+shares?)\s+per\s+([A-Z][\w.-]*\s+share)/i);
   if(exchange&&!/\$[\d,.]+/.test(text))return {total:`${exchange[1]} ${exchange[2]}`,form:`Per ${exchange[3]}`,other:/removed references to a specific dollar amount/i.test(text)?'Stock dollar reference removed.':text.replace(exchange[0],'').replace(/^Revisions confirmed stock consideration of\s*/i,'').replace(/^[\s,;:.]+|[\s,;:.]+$/g,''),text};
-  const total=text.match(/(?:up to\s+|approximately\s+|approx\.\s+)?\$[\d,.]+(?:\s*(?:million|billion|bn|m)\b)?(?:\s*(?:\/|per\s+(?:[\w-]+\s+){0,2})share)?/i)?.[0]||null;
+  const parsed=considerationBreakdown(term);
+  if(parsed.holderPrices)return {total:null,form:null,other:null,text};
+  const bounded=!parsed.cvr&&/^(?:at or above|at or below|no less than|no more than|below|above|less than|more than|under|over|not exceeding|at least|at most|minimum|maximum|up to)\b/i.test(parsed.total||'')?parsed.total:null;
+  const ranges=!parsed.cvr?[...text.matchAll(/[$£€]\s*\d[\d,.]*\s*(?:[-–—]|to)\s*[$£€]?\s*\d[\d,.]*(?:\s+(?:in\s+)?(?:cash|stock))?\s*(?:per\s+|\/\s*)(?:[\w’'-]+\s+)*?share\b/gi)]:[];
+  if(ranges.length>1)return {total:text,form:null,other:null,text};
+  const range=ranges[0]?.[0];
+  const total=range||bounded||(!parsed.cvr&&parsed.total)||text.match(/(?:up to\s+|approximately\s+|approx\.\s+)?\$[\d,.]+(?:\s*(?:million|billion|bn|m)\b)?(?:\s*(?:\/|per\s+(?:[\w-]+\s+){0,2})share)?/i)?.[0]||null;
   const cash=text.match(/\$[\d,.]+\s+cash/i)?.[0],ratio=text.match(/fixed\s+([\d.]+)\s+exchange ratio/i)?.[1];
   if(cash&&ratio&&/^\$[\d,.]+ per \w+ share: \$[\d,.]+ cash plus stock valued at \$[\d,.]+ using a fixed [\d.]+ exchange ratio\.?$/i.test(text))return {total,form:`${cash} + ${ratio} shares`,other:`Fixed exchange ratio; ${text.match(/stock valued at (\$[\d,.]+)/i)?.[1]||''} stock value at proposal`.replace(/;  /,'; '),text};
   const form=text.match(/(?:\d+(?:\.\d+)?%\s+(?:in\s+)?(?:cash|stock)(?:\s+(?:and|\/)\s+\d+(?:\.\d+)?%\s+(?:in\s+)?(?:cash|stock))?|all-stock|in\s+(?:cash|stock))/i)?.[0]||null;
@@ -127,9 +133,9 @@ function ConsiderationSummary({term,original=term,styles:s,badge,eventId,revisio
   if(breakdown.cvr)return h('div',{className:s.proposalHero,...termIdentity(term)},
     h('div',null,
       h('dl',{className:s.considerationBreakdown},
-        h('div',null,h('dt',null,'Total'),h('dd',null,breakdown.total||'Not separately stated')),
+        h('div',null,h('dt',null,breakdown.calculatedMaximum?'Calculated maximum':'Total'),h('dd',null,breakdown.total||'Not separately stated')),
         h('div',null,h('dt',null,'Upfront'),h('dd',null,breakdown.upfront||'Not separately stated')),
-        h('div',null,h('dt',null,'CVR'),h('dd',null,breakdown.cvr)),
+        h('div',null,h('dt',null,breakdown.contingentLabel||'CVR'),h('dd',null,breakdown.cvr)),
         breakdown.cvrDetail&&h('div',null,h('dt',null,'Milestones'),h('dd',null,breakdown.cvrDetail))),
       delta&&h('em',null,delta)));
   return h('div',{className:s.proposalHero,...termIdentity(term)},
@@ -155,7 +161,7 @@ function LawyerEventBody({card,presentation,proposalEntry,eventId,styles:s,onAtt
         ...card.terms.filter(considerationTerm).map((term,index)=>{
           const breakdown=considerationBreakdown(term);
           const delta=index===0?comparableProposalDelta(card,priorCard):null;
-          return h('div',{className:s.termRow,key:index},h('dt',null,breakdown.cvr?'Consideration':'Total consideration'),h('dd',null,
+          return h('div',{className:s.termRow,key:index},h('dt',null,breakdown.cvr||breakdown.holderPrices?'Consideration':'Total consideration'),h('dd',null,
             h(ConsiderationSummary,{term:orderedConsiderationTerm(term,proposalEntry?.values),original:term,styles:s,
               badge:proposalEntry?.consideration_badge,eventId,revision:proposalEntry?.reading_revision,delta})));
         }),

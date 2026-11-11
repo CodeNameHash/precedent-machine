@@ -40,6 +40,48 @@ test('proposal cards resolve generic buyer labels and use fact rows',()=>{
   assert.match($.text(),/Total consideration\$50 per share in cash/);
   assert.match($.text(),/ConditionsDue diligence and a mutually acceptable definitive agreement/);
 });
+test('proposal summaries and timeline headings retain source price bounds',()=>{
+  for(const bound of ['below','above','less than','more than','under','over','not exceeding','at least','up to','at or above','at or below','no less than','no more than','at most','minimum','maximum']){
+    const term={label:'Consideration',text:`All-cash consideration was ${bound} $330.00 per share.`};
+    const summary=proposalSummary(term);assert.equal(summary.total,`${bound} $330.00 per share`);
+    assert.doesNotMatch(summary.other,new RegExp(`${bound} \\.`));
+    const $=render({kind:'proposal',title:'Proposal',party:'Party A',terms:[term]});
+    assert.match($('.proposalHero').text(),new RegExp(`${bound} \\$330\\.00 per share`));
+  }
+});
+test('saved Omrix and Cougar price ranges remain ranges in proposal headlines',()=>{
+  for(const [text,total] of [['$21.00–$25.00 per Share','$21.00–$25.00 per Share'],
+    ['$43.00–$50.00 per share in Bidder A stock','$43.00–$50.00 per share'],
+    ['$43.00 to $50.00 per share in Bidder A stock','$43.00 to $50.00 per share']]){
+    const term={label:'Consideration',text};assert.equal(proposalSummary(term).total,total);
+    const $=render({kind:'proposal',title:'Proposal',party:'Bidder',terms:[term]});
+    assert($('.proposalHero').text().includes(total));
+  }
+  const text='All shares: $8.90–$9.65/share assuming ~97.3m fully diluted shares; $8.57–$9.29/share using FY2025 Q2-end fully diluted shares.';
+  assert.equal(proposalSummary({text}).total,text);
+  const $=render({kind:'proposal',title:'Proposal',party:'Bidder',terms:[{label:'Consideration',text}]});
+  assert($('.proposalHero').text().includes(text));
+});
+test('approximate per-share maximum stays separate from aggregate closing cash and CVR',()=>{
+  const {considerationBreakdown}=require('../lib/storylines/consideration-breakdown');
+  const text='Up to approximately $90.68/share: aggregate up to $6.5bn closing cash plus non-tradable CVR for up to $4bn on unspecified milestones; CVR payment form unspecified.';
+  const value=considerationBreakdown({text});
+  assert.equal(value.total,'Up to approximately $90.68 per share');
+  assert.equal(value.upfront,'aggregate up to $6.5bn closing cash');assert.equal(value.cvr,'up to $4bn');
+  const $=render({kind:'proposal',title:'Proposal',party:'Bidder',terms:[{label:'Consideration',text}]});
+  assert.match($('.proposalHero').text(),/TotalUp to approximately \$90\.68 per shareUpfrontaggregate up to \$6\.5bn closing cashCVRup to \$4bn/);
+});
+test('saved cash offers retain their per-share unit when conditions are shown separately',()=>{
+  for(const [text,total] of [
+    ['Parent offered $54.00 in cash per Share for all outstanding Shares, subject to completion of its due diligence.','$54.00 per Share'],
+    ['$40.00 cash per share for all outstanding Shares, subject to due diligence, J&J board approval, and acceptable merger and certain significant-stockholder tender-and-support agreements being negotiated and executed.','$40.00 cash per share'],
+    ['BMS proposed $125.00 cash per share for all outstanding Mirati shares, subject to further due diligence.','$125.00 cash per share'],
+    ['BMS proposed $140.00 cash per share for all outstanding Mirati shares, subject to further due diligence.','$140.00 cash per share']]){
+    const term={label:'Consideration',text};assert.equal(proposalSummary(term).total,total);
+    const $=render({kind:'proposal',title:'Proposal',party:'Buyer',terms:[term]});
+    assert($('.proposalHero').text().includes(total));assert.match($.text(),/Conditions.*due diligence/i);
+  }
+});
 test('proposal cards separate conditions embedded in consideration wording',()=>{
   const $=render({kind:'proposal',title:'Initial Proposal',party:'Parent',terms:[
     {label:'Consideration',text:'$50 per share in cash for all outstanding shares, subject, among other things, to due diligence and a mutually acceptable definitive agreement.'}
