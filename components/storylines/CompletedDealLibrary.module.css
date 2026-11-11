@@ -1,4 +1,12 @@
 .shell { max-width: 1180px; margin: 0 auto; padding: 44px 28px 80px; color: #22201d; font-family: var(--font-body, Arial, sans-serif); }
+.libraryContent .heading{border:0;padding:0;margin-bottom:28px}
+.libraryContent .heading h1{font-size:44px;line-height:1.05;letter-spacing:-.04em}
+.libraryContent .count{margin:20px 0;color:#5d7da3;font-size:14px}
+.libraryContent .status{font-size:14px;line-height:1.5;color:#5d7da3}
+.libraryContent .actions a{font-size:14px;border-color:#b9c8da}
+.libraryTable{overflow-x:auto;max-width:100%}
+.libraryContent .table{min-width:560px}
+@media(max-width:660px){.libraryContent .heading h1{font-size:36px}.libraryContent .table{min-width:0}.libraryContent .deal{font-size:17px}.libraryContent .actions a{font-size:13px}}
 .heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 16px; margin-bottom: 28px; }
 .heading h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); letter-spacing: -.04em; }
 .shell a { color: inherit; text-underline-offset: 4px; }
@@ -106,10 +114,20 @@
 .exploreShell .count{font-size:18px;color:#173b60;line-height:1.55;margin:28px 0 16px}.exploreShell .notice,.exploreShell .meta{font-family:inherit;font-size:14px;line-height:1.6;color:#526b84}
 .exploreShell .group{margin-top:32px;border-top:3px solid #173b60;padding-top:20px}.exploreShell .group h2{font-size:28px;line-height:1.25}
 .exploreShell .result{padding:20px 0;margin:0;border-bottom:1px solid #cbd8e4}.exploreShell .result h3{font-size:19px;line-height:1.4;margin-bottom:16px}
-.quotation{background:#f0f5fa;border-left:3px solid #4e779e;padding:17px 22px;margin:14px 0 18px}
+.quotation{background:#f1f4f8;border-left:3px solid #b9c8da;padding:14px 18px;margin:0 0 8px}
 .quotationHeading{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:12px;color:#486581;font-size:12px;font-weight:650;letter-spacing:.05em;text-transform:uppercase}
 .quotationHeading button{border:0;padding:3px 0;background:none;font:inherit;letter-spacing:0;text-transform:none;text-decoration:underline;text-underline-offset:3px;color:#245684;cursor:pointer;font-size:13px}
-.quotation blockquote{margin:0;font-family:inherit;font-size:17px;line-height:1.7;color:#17334f;white-space:pre-wrap;overflow-wrap:anywhere}
+.quotation blockquote{margin:0;font-family:inherit;font-size:17px;line-height:1.55;color:#03203d;white-space:pre-wrap;overflow-wrap:anywhere}
+.quotationActions{display:flex;gap:18px;align-items:center;margin-top:8px}
+.quotationActions button{border:0;background:none;padding:4px 0;color:#0b3d71;font:inherit;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.dealResultHeading{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.dealResultHeading>a{flex-shrink:0;font-size:13px;color:#5d7da3}
+.exploreShell .resultContext{margin:6px 0 0;color:#5d7da3;font-size:13px;line-height:1.45}
+.exploreShell .resultContext h3{font-size:14px;font-weight:500;line-height:1.4;margin:0 0 3px}
+.resultContext .attribution{margin:0;font-size:13px;line-height:1.4}
+.resultContext details{margin:5px 0 0;font-size:13px}
+.resultContext summary{cursor:pointer}
+.resultContext details p{margin:5px 0}
 .factDetails,.scope{margin:14px 0;font-size:14px;color:#526b84;line-height:1.55}.factDetails summary,.scope summary{cursor:pointer}.exploreShell .fields{font-size:15px;line-height:1.5}
 .exploreShell .sequence h3{font-size:21px}.exploreShell .sequence ol{list-style:none;padding-left:0}.exploreShell .sequence li{padding:0 0 20px 0;border:0}.exploreShell .stepHeading{font-size:16px;align-items:baseline;padding-top:12px;border-top:1px solid #d3dfeb}.exploreShell .stepHeading time{color:#526b84}.exploreShell .sequence li p{font-family:inherit}
 .exploreShell .emptyResult{border-color:#bacbdd;background:#f5f8fb;padding:26px}.emptyResult h2{font-size:23px;margin:0 0 10px}.emptyResult p{font-size:16px;margin:0;line-height:1.5;color:#526b84}
@@ -148,8 +166,9 @@
 .exploreShell .searching { gap:12px; margin:16px 0; padding:12px 16px; background:#f1f4f8; border-color:#b9c8da; font-size:15px; }
 .exploreShell .searching p { font-size:14px; margin:4px 0 0; }
 .exploreShell .heading { margin-bottom:20px; }
-.exploreShell .group { margin-top:20px; padding-top:14px; border-top-width:2px; }
-.exploreShell .group h2 { font-size:25px; }
+.exploreShell .group { margin-top:16px; padding-top:12px; border-top-width:2px; }
+.exploreShell .group h2 { font-size:22px; }
+.exploreShell .result{padding:10px 0 14px}
 .exploreShell .result h3 { margin-bottom:8px; }
 .attribution { margin:0 0 10px; font-size:13px; line-height:1.5; color:#5d7da3; }
 .browseDeals { display:none; }

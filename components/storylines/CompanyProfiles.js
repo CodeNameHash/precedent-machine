@@ -13,6 +13,38 @@ function EntityLink({ company }) {
   return href ? <Link href={href} prefetch={false}>{company.name}</Link> : <>{company?.name || 'Not identified'}</>;
 }
 
+const dealAnchor = deal => `company-deal-${deal.key}`;
+
+export function LibraryLayout({ company, current = 'companies', children }) {
+  const [navigationOpen, setNavigationOpen] = useState(false);
+  return <div className={styles.layout}>
+    <aside className={styles.navigation} aria-label="Library navigation">
+      <button className={styles.browseNavigation} type="button" aria-expanded={navigationOpen}
+        aria-controls="company-navigation" onClick={() => setNavigationOpen(open => !open)}>
+        Browse navigation<span aria-hidden="true">{navigationOpen ? '−' : '+'}</span></button>
+      <div className={styles.navigationPanel} id="company-navigation" data-open={navigationOpen}>
+        <nav aria-label="Site pages">
+          <Link href="/storylines/companies" prefetch={false} aria-current={!company && current === 'companies' ? 'page' : undefined}>Companies</Link>
+          <Link href="/storylines/deals" prefetch={false} aria-current={!company && current === 'deals' ? 'page' : undefined}>Deal library</Link>
+          <Link href="/storylines/explore" prefetch={false} aria-current={!company && current === 'search' ? 'page' : undefined}>General search</Link>
+          {company && <Link href={identity.companyHref(company)} prefetch={false} aria-current="page"
+            className={styles.currentCompany}>{company.name}</Link>}
+        </nav>
+        {company?.deals.length > 0 && <nav className={styles.dealNavigation} aria-label={`${company.name} deals`}>
+          <p>Deals</p>{company.deals.map(({ deal }) => <div key={deal.key}>
+            <a href={`#${dealAnchor(deal)}`} className={styles.dealJump}>{deal.label}</a>
+            {(deal.href || deal.processHref) && <div className={styles.dealViews}>
+              {deal.href && <Link href={deal.href} prefetch={false}>Timeline</Link>}
+              {deal.processHref && <Link href={deal.processHref} prefetch={false}>Process</Link>}
+            </div>}
+          </div>)}
+        </nav>}
+      </div>
+    </aside>
+    <main className={styles.shell}>{children}</main>
+  </div>;
+}
+
 function ScopeNote() {
   return <details className={styles.scope}><summary>How these comparisons work</summary>
     <p>Counts cover the saved source events, not every approach made in a transaction. A bid event is a disclosed proposal by a bidder. Target proposals, asset purchases and collaboration proposals are excluded.</p>
@@ -27,14 +59,13 @@ export function CompanyIndex({ catalogue }) {
   const [query, setQuery] = useState(''), [role, setRole] = useState('all');
   const companies = catalogue.companies.filter(company => [company.name, ...company.aliases].some(name => name.toLowerCase().includes(query.toLowerCase()))
     && (role === 'all' || company.counts[role] > 0));
-  return <main className={styles.shell}>
-    <header className={styles.heading}><p className={styles.eyebrow}>Across the deal library</p><h1>Companies</h1>
-      <p>Follow a buyer across deals. Compare its disclosed offers, price increases and source evidence.</p></header>
+  return <LibraryLayout>
+    <header className={styles.heading}><h1>Companies</h1></header>
     <div className={styles.filters}><label>Find a company<input type="search" value={query} onChange={event => setQuery(event.target.value)}
       placeholder="For example, J&J or BMS" /></label><label>Company role<select value={role} onChange={event => setRole(event.target.value)}>
         <option value="all">All roles</option><option value="buyer">Buyers</option><option value="bidder">Disclosed bidders</option><option value="target">Targets</option>
       </select></label></div>
-    <p className={styles.meta} role="status">{companies.length} companies · {catalogue.availableDeals} available deal readings</p>
+    <p className={styles.meta} role="status">{companies.length} companies</p>
     <div className={styles.tableScroll} tabIndex={0} role="region" aria-label="Company directory"><table className={styles.directory}>
       <thead><tr><th>Company</th><th>Role in the library</th><th>Deals</th><th>Reading coverage</th></tr></thead>
       <tbody>{companies.map(company => <tr key={company.id}><th scope="row"><EntityLink company={company} /></th>
@@ -45,7 +76,7 @@ export function CompanyIndex({ catalogue }) {
     {!companies.length && <p className={styles.empty}>No companies match these filters.</p>}
     <p className={styles.notice}>This is the current saved library, not a complete acquisition history. Unavailable readings do not count as zero bids.</p>
     <ScopeNote />
-  </main>;
+  </LibraryLayout>;
 }
 
 function Price({ value, event }) {
@@ -106,25 +137,21 @@ function DealSources({ deal }) {
 export function CompanyDetail({ company }) {
   const bidRelations = company.deals.filter(row => row.roles.includes('buyer') || row.roles.includes('bidder'));
   const comparisons = bidRelations.filter(row => row.deal.state === 'ready').map(row => ({ deal: row.deal,
-    bidder: row.deal.bidders.find(bidder => bidder.company.id === company.id) }));
+    bidder: row.deal.bidders.find(bidder => bidder.company.id === company.id) })).filter(row => row.bidder);
   const canCount = company.counts.bidder > 0;
-  return <main className={styles.shell}>
-    <Link className={styles.back} href="/storylines/companies">All companies</Link>
-    <header className={styles.heading}><p className={styles.eyebrow}>Company profile</p><h1>{company.name}</h1>
-      <p>{company.counts.deals} {company.counts.deals === 1 ? 'deal' : 'deals'} in the library.
-        {company.counts.buyer > 0 && <> Buyer in {company.counts.buyer}.</>}{company.counts.target > 0 && <> Target in {company.counts.target}.</>}</p></header>
-    <dl className={styles.metrics}><div><dt>Available readings</dt><dd>{company.counts.available}<span>of {company.counts.deals} linked deals</span></dd></div>
-      {bidRelations.length > 0 ? <><div><dt>Disclosed bid events</dt><dd>{canCount ? company.counts.bidEvents : 'Unavailable'}<span>in {company.counts.bidder} linked bidder histories</span></dd></div>
-        <div><dt>Comparable increases</dt><dd>{canCount ? company.counts.increases : 'Unavailable'}<span>in its own offer, not rival bids</span>
-          {company.counts.separateUpfrontHistories > 0 && <span>{company.counts.upfrontIncreases} upfront increases in mixed-consideration histories, not added to this total</span>}</dd></div>
-        <div><dt>Rival bids topped</dt><dd className={styles.unknown}>Not established<span>Not inferred from own-offer increases</span></dd></div></>
-        : <div><dt>Deals as target</dt><dd>{company.counts.target}<span>Bidder comparisons below</span></dd></div>}
-    </dl>
+  return <LibraryLayout company={company}>
+    <header className={styles.heading}><h1>{company.name}</h1></header>
+    {canCount && <dl className={styles.metrics}>
+      <div><dt>Disclosed bid events</dt><dd>{company.counts.bidEvents}<span>Across saved bidder histories</span></dd></div>
+      <div><dt>Comparable total-price increases</dt><dd>{company.counts.increases}<span>Same bidder and value basis</span></dd></div>
+      {company.counts.separateUpfrontHistories > 0 && <div><dt>Separate upfront increases</dt><dd>{company.counts.upfrontIncreases}
+        <span>Mixed-consideration histories, not added to total-price increases</span></dd></div>}
+    </dl>}
     {company.counts.unavailable > 0 && <p className={styles.notice}>{company.counts.unavailable} linked {company.counts.unavailable === 1 ? 'deal has' : 'deals have'} no available process reading. Bid counts and increases for those deals are unavailable, not zero.</p>}
     {comparisons.length > 0 && <section className={styles.section}><div className={styles.sectionHeading}><h2>Bid history across deals</h2>
       <p>Only comparable, source-linked values are used to calculate changes.</p></div><ComparisonTable rows={comparisons} /></section>}
-    <section className={styles.section}><div className={styles.sectionHeading}><h2>{company.counts.target && !bidRelations.length ? 'Sale process' : 'Deals and evidence'}</h2></div>
-      {company.deals.map(({ deal, roles }) => <article className={styles.deal} key={deal.key}>
+    <section className={styles.section}><div className={styles.sectionHeading}><h2>Deal history</h2></div>
+      {company.deals.map(({ deal, roles }) => <article className={styles.deal} key={deal.key} id={dealAnchor(deal)}>
         <div className={styles.dealHeading}><div><p className={styles.eyebrow}>{roles.filter(role => role !== 'bidder' || !roles.includes('buyer')).map(roleLabel).join(' · ')}</p>
           <h3><EntityLink company={deal.target} /><span className={styles.slash}> / </span><EntityLink company={deal.buyer} /></h3></div>
           <span className={styles.status}>{statusLabel(deal.state)}</span></div>
@@ -146,9 +173,10 @@ export function CompanyDetail({ company }) {
       </article>)}
     </section>
     <ScopeNote />
-  </main>;
+  </LibraryLayout>;
 }
 
 export function CompanyAccessRequired() {
-  return <main className={styles.shell}><h1>Reviewer access required</h1><p>Reload this page with the saved review credentials.</p></main>;
+  return <LibraryLayout><header className={styles.heading}><h1>Reviewer access required</h1></header>
+    <p>Reload this page with the saved review credentials.</p></LibraryLayout>;
 }

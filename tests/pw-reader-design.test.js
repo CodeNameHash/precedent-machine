@@ -21,9 +21,9 @@ test('PW structural and reading fonts are local WOFF2 assets with their licence'
   assert.match(licence,/SIL OPEN FONT LICENSE Version 1\.1/);
 });
 
-test('reading copy retains serif type without a universal sans override',()=>{
+test('reading copy follows the requested sans-serif design without a universal override',()=>{
   assert.doesNotMatch(read(reader),/\.root,\.root \*\s*\{font-family/);
-  assert.match(declaration(reader,'.ordinaryEventPoints p','font-family'),/Source Serif 4/);
+  assert.match(declaration(reader,'.ordinaryEventPoints p','font-family'),/Inter Tight/);
   assert.match(declaration(reader,'.root','font-family'),/Inter Tight/);
   assert.equal(declaration(reader,'.root .identityHeading strong','font-size'),'15px');
 });

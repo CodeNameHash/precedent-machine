@@ -103,7 +103,7 @@ test('search page starts blank, offers four modes, and displays original languag
   const found = render({ result, filters: { q: 'exclusivity' } });
   assert.equal(found('blockquote').text(), text);
   assert.equal(found('blockquote').parents('details').length, 0);
-  assert.match(found.text(), /Copy wording/);
+  assert.match(found.text(), /Copy paragraph/);
   const empty = render({ result: { ...result, matchedCount: 0, deals: [] } });
   assert.match(empty('[role=status]').text(), /0 matching deals/);
   assert.match(empty.text(), /No matches found/);

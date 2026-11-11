@@ -9,6 +9,7 @@ import patternCatalogue from '../../lib/storylines/ordered-query-patterns';
 import vocabulary from '../../lib/storylines/completed-search-vocabulary';
 import wording from '../../lib/storylines/search-wording';
 import searchResults from '../../lib/client/completed-search-results';
+import SearchSourceQuotation from '../../components/storylines/SearchSourceQuotation';
 const EMPTY_FILTERS = Object.freeze({});
 
 export async function getServerSideProps(context) {
@@ -92,17 +93,8 @@ function PatternMatches({ deal }) {
   </>;
 }
 
-function SourceQuotation({ text, label = 'Source wording', query = '' }) {
-  const [copied, setCopied] = useState(false);
-  async function copy() {
-    try { await navigator.clipboard.writeText(text); setCopied(true); } catch { setCopied(false); }
-  }
-  const terms = wording.searchTerms(query);
-  const parts = terms.length ? text.split(new RegExp(wording.wordingPattern(terms), 'giu')) : [text];
-  return <div className={styles.quotation}>
-    <div className={styles.quotationHeading}><span>{label}</span><button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy wording'}</button></div>
-    <blockquote>{parts.map((part, index) => index % 2 ? <mark key={index}>{part}</mark> : part)}</blockquote>
-  </div>;
+function SourceQuotation(props) {
+  return <SearchSourceQuotation {...props} styles={styles} />;
 }
 
 function Attribution({ items = [] }) {
@@ -111,20 +103,20 @@ function Attribution({ items = [] }) {
 }
 
 function WordingResult({ group, query }) {
+  const context = [...group.contexts].filter(passage => wording.normal(passage.text).includes(wording.normal(group.text)))
+    .sort((a, b) => a.text.length - b.text.length)[0];
+  const primary = group.events[0];
   return <article className={styles.result}>
-    <h3>{group.events[0]?.href ? <Link href={group.events[0].href} prefetch={false}>{group.events[0].title}</Link>
-      : group.events[0]?.title || 'Matching source wording'}</h3>
-    <Attribution items={group.attributions} />
-    <SourceQuotation text={group.text} query={query} />
-    <div className={styles.resultEvents}>{group.events.map((event, index) => <div key={event.id}>
-      <span>{event.types.map(key => wording.RESULT_TYPES.find(type => type.key === key)?.label).filter(Boolean).join(' · ')}</span>
-      {index > 0 && (event.href ? <Link href={event.href} prefetch={false}>{event.title}</Link> : <p>{event.title}</p>)}
-    </div>)}</div>
-    {group.events.length > 1 && <p className={styles.meta}>This wording supports {group.events.length} related events. It is shown once.</p>}
-    {group.contexts.length > 0 && <details className={styles.factDetails}><summary>Read the full source context</summary>
-      {group.contexts.map(passage => <SourceQuotation key={passage.passage_id} text={passage.text}
-        query={query} label={`Source paragraph ${passage.source_index + 1}`} />)}
-    </details>}
+    <SourceQuotation text={group.text} fullText={context?.text || group.text} query={query} />
+    <div className={styles.resultContext}>
+      <h3>{primary?.href ? <Link href={primary.href} prefetch={false}>{primary.title}</Link>
+        : primary?.title || 'Matching source wording'}</h3>
+      <Attribution items={group.attributions} />
+      {group.events.length > 1 && <details><summary>{group.events.length - 1} related {group.events.length === 2 ? 'event' : 'events'}</summary>
+        {group.events.slice(1).map(event => <p key={event.id}>{event.href
+          ? <Link href={event.href} prefetch={false}>{event.title}</Link> : event.title}</p>)}
+      </details>}
+    </div>
   </article>;
 }
 
@@ -165,7 +157,7 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
   }, [filters, completeResult]);
   useEffect(() => {
     if (editing && completeResult) formRef.current?.querySelector('input[type="search"], select')?.focus();
-  }, [editing]);
+  }, [editing, completeResult]);
   useEffect(() => {
     const start = (url, options = {}) => {
       if (url.startsWith('/storylines/explore') && !(options.shallow && searchResults.localTypeFromHref(url, filters) !== null)) {
@@ -301,27 +293,28 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
               ? <p>No matches in {wording.RESULT_TYPES.find(type => type.key === selectedType)?.label.toLowerCase()}. <button type="button" onClick={() => selectType('')} disabled={pending}>Show all events</button></p>
               : <p>Try fewer words, a different event type or a wider date range.</p>}</div>}
           {result.deals.map(deal => <section className={styles.group} key={deal.key}>
-            <h2>{deal.label}</h2>
+            <div className={styles.dealResultHeading}><h2>{deal.label}</h2>
+              <Link href={deal.href} prefetch={false}>Explore deal</Link></div>
             {deal.unavailable ? <p role="status">This saved reading could not be searched.</p> : <>
               {result.mode === 'pattern' ? <PatternMatches deal={deal} /> : <>
-              <p className={styles.meta}>{deal.wordingGroups ? `${deal.wordingGroups.length + (deal.passages?.results?.length || 0)} distinct wording ${deal.wordingGroups.length + (deal.passages?.results?.length || 0) === 1 ? 'result' : 'results'}` : `${deal.coverage?.matched_result_count ?? 0} fact results`}.
-                {' '}<Link href={deal.href} prefetch={false}>Open this deal’s search</Link></p>
               {deal.wordingGroups?.map(group => <WordingResult key={group.id} group={group} query={filters.q} />)}
               {(!deal.wordingGroups || !filters.q && !deal.wordingGroups.length) && deal.results.map(row => <article className={styles.result} key={row.id}>
-                <h3>{row.preview_link ? <Link href={row.preview_link} prefetch={false}>{row.title}</Link> : row.title}</h3>
-                <Attribution items={row.matched_records.flatMap(record => record.attributions || [])} />
                 {[...new Map(row.matched_records.flatMap(record => record.source || [])
                   .map(source => [source.evidence_span_id || source.quotation, source])).values()]
                   .map(source => <SourceQuotation key={source.evidence_span_id} text={source.quotation} />)}
+                <div className={styles.resultContext}>
+                  <h3>{row.preview_link ? <Link href={row.preview_link} prefetch={false}>{row.title}</Link> : row.title}</h3>
+                  <Attribution items={row.matched_records.flatMap(record => record.attributions || [])} />
                 <details className={styles.factDetails}><summary>Saved event details</summary>
                 {row.matched_records.map(record => <dl className={styles.fields} key={record.record_ref.record_id}>
                   {record.fields.map(([key, value]) => <React.Fragment key={key}><dt>{humanLabel(key)}</dt><dd>{visible(value)}</dd></React.Fragment>)}
                 </dl>)}
                 </details>
+                </div>
               </article>)}
               {deal.passages?.state === 'AVAILABLE' && deal.passages.results.map(passage => <article className={styles.result} key={passage.passage_id}>
-                <SourceQuotation text={passage.text} query={filters.q} label={`Source passage ${passage.source_index + 1}`} />
-                <Link href={deal.href} prefetch={false}>Open saved source search</Link>
+                <SourceQuotation text={passage.text} query={filters.q} />
+                <p className={styles.resultContext}>Source paragraph {passage.source_index + 1} · <Link href={deal.href} prefetch={false}>Open source search</Link></p>
               </article>)}
               {!deal.results.length && !deal.passages?.results?.length && <p className={styles.notice}>No matches in the searched saved material.</p>}
               </>}
