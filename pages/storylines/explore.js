@@ -10,7 +10,9 @@ import vocabulary from '../../lib/storylines/completed-search-vocabulary';
 import wording from '../../lib/storylines/search-wording';
 import searchResults from '../../lib/client/completed-search-results';
 import SearchSourceQuotation from '../../components/storylines/SearchSourceQuotation';
+import termsPresentation from '../../lib/storylines/deal-terms-presentation';
 const EMPTY_FILTERS = Object.freeze({});
+const COLLECTION_LABELS = { negotiations: 'Negotiation history', agreements: 'Agreement wording', both: 'Negotiations and agreements' };
 
 export async function getServerSideProps(context) {
   return require('../../lib/server/completed-deal-search').loadCompletedDealSearchPage(context);
@@ -31,7 +33,7 @@ function SavedSearches({ filters, result, catalogue, children }) {
   function save() {
     try {
       const dealLabel = filters.deal ? catalogue.deals.find(deal => deal.key === filters.deal)?.label : null;
-      const label = [patternCatalogue.getOrderedPattern(filters.pattern)?.label,
+      const label = [filters.collection && filters.collection !== 'negotiations' && COLLECTION_LABELS[filters.collection], patternCatalogue.getOrderedPattern(filters.pattern)?.label,
         filters.concept && vocabulary.eventLabel(filters.concept),
         !filters.pattern && filters.event1 && `${vocabulary.eventLabel(filters.event1)} then ${vocabulary.eventLabel(filters.event2)}`, filters.q, filters.party,
         filters.from && `From ${filters.from}`, filters.to && `To ${filters.to}`, dealLabel].filter(Boolean).join(' · ');
@@ -120,6 +122,35 @@ function WordingResult({ group, query }) {
   </article>;
 }
 
+function AgreementResults({ results, filters, pending }) {
+  if (!results) return null;
+  const pageHref = page => queries.searchHref({ ...filters, agreementPage: String(page) });
+  return <section aria-label="Agreement wording results" aria-busy={pending}>
+    <p className={styles.count} role="status">{results.total} matching agreement {results.total === 1 ? 'passage' : 'passages'} from {results.searchedCount} {results.searchedCount === 1 ? 'deal' : 'deals'} searched.</p>
+    {results.unavailableCount > 0 && <p className={styles.notice} role="alert">{results.unavailableCount} agreement collections could not be verified and were not searched.</p>}
+    {!results.total && <p className={styles.emptyResult}>No agreement wording matches this search.</p>}
+    {results.rows.map(row => <article className={styles.result} key={`${row.transactionId}-${row.dealKey}-${row.unit.node_occurrence_id}`}>
+      <SourceQuotation text={row.unit.text} query={filters.q} />
+      <div className={styles.resultContext}>
+        <h3><Link href={row.href} prefetch={false}>{row.label}</Link></h3>
+        <p>Agreement wording · {row.unit.heading_or_reference} · <a href={row.sourceHref} target="_blank" rel="noreferrer">SEC source</a></p>
+        {[...new Set(row.claims.map(claim => claim.limitation?.text).filter(text => typeof text === 'string' && text.trim()))]
+          .map(text => <p className={styles.notice} key={text}>{text}</p>)}
+        {row.claims.some(claim => claim.state.review_state === 'NO_COMPARISON') && <p className={styles.notice}>This provision is not suitable for cross-deal comparison.</p>}
+        <details><summary>Provision context</summary>
+          <p>{[...new Set(row.claims.map(termsPresentation.claimTitle))].join(' · ')}</p>
+          {(row.unit.context_spans || []).map(span => <blockquote key={`${span.kind}-${span.node_occurrence_id}`}>{span.text}</blockquote>)}
+        </details>
+      </div>
+    </article>)}
+    {(results.page > 1 || results.hasMore) && <nav className={styles.actions} aria-label="Agreement result pages">
+      {results.page > 1 && <Link href={pageHref(results.page - 1)} prefetch={false}>Previous agreement results</Link>}
+      <span>Page {results.page}</span>
+      {results.hasMore && <Link href={pageHref(results.page + 1)} prefetch={false}>More agreement results</Link>}
+    </nav>}
+  </section>;
+}
+
 function SubmittedSearch({ filters, catalogue, onEdit }) {
   const mode = vocabulary.MODES.find(item => item.key === vocabulary.searchMode(filters));
   const subject = patternCatalogue.getOrderedPattern(filters.pattern)?.label
@@ -129,14 +160,15 @@ function SubmittedSearch({ filters, catalogue, onEdit }) {
   const criteria = [subject, filters.q && `“${filters.q}”`, filters.party && `Party: ${filters.party}`,
     filters.from && `From ${filters.from}`, filters.to && `To ${filters.to}`].filter(Boolean);
   return <section className={styles.submittedSearch} aria-label="Current search">
-    <div><span className={styles.submittedMode}>{mode.label}</span><strong>{criteria.join(' · ') || 'All matching events'}</strong>
+    <div><span className={styles.submittedMode}>{filters.collection && filters.collection !== 'negotiations' ? COLLECTION_LABELS[filters.collection] : mode.label}</span><strong>{criteria.join(' · ') || 'All matching events'}</strong>
       <span className={styles.submittedScope}>{scope}</span></div>
     <button type="button" onClick={onEdit} aria-expanded="false" aria-controls="search-controls">Edit search</button>
   </section>;
 }
 
-export default function ExplorePage({ authenticationRequired = false, catalogue, filters = EMPTY_FILTERS, result: completeResult }) {
+export default function ExplorePage({ authenticationRequired = false, catalogue, filters = EMPTY_FILTERS, result: completeResult, agreementResults = null }) {
   const [mode, setMode] = useState(vocabulary.searchMode(filters));
+  const [collection, setCollection] = useState(filters.collection || 'negotiations');
   const [events, setEvents] = useState([filters.event1 || '', filters.event2 || '']);
   const [patternKey, setPatternKey] = useState(filters.pattern || '');
   const [dealQuery, setDealQuery] = useState('');
@@ -152,6 +184,7 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
   const resultFilters = { ...filters, type: selectedType };
   useEffect(() => {
     setMode(vocabulary.searchMode(filters)); setEvents([filters.event1 || '', filters.event2 || '']);
+    setCollection(filters.collection || 'negotiations');
     setPatternKey(filters.pattern || ''); setPending(false); setSearchError('');
     setEditing(!completeResult); setTypeSelection({ result: completeResult, type: filters.type || '' });
   }, [filters, completeResult]);
@@ -198,7 +231,10 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
   }
   const activeMode = vocabulary.MODES.find(item => item.key === mode);
   const pattern = patternCatalogue.getOrderedPattern(patternKey);
-  const deals = catalogue?.deals?.filter(deal => deal.state === 'ready') || [];
+  const deals = catalogue?.deals?.filter(deal => deal.state === 'ready' || deal.state === 'terms_only') || [];
+  const searchCollection = mode === 'language' ? collection : 'negotiations';
+  const showNegotiations = filters.collection !== 'agreements';
+  const searchableDeals = deals.filter(deal => searchCollection !== 'negotiations' || deal.state === 'ready');
   const visibleDeals = deals.filter(deal => deal.label.toLocaleLowerCase().includes(dealQuery.toLocaleLowerCase()));
   const canSearch = mode === 'patterns' ? !!pattern : mode === 'sequence' ? events.every(vocabulary.isEvent) : true;
   return <><Head><title>General search | Deal Storylines</title><meta name="robots" content="noindex,nofollow" /></Head>
@@ -212,7 +248,7 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
       <label className={styles.dealFinder}>Find a deal<input type="search" value={dealQuery}
         onChange={event => setDealQuery(event.target.value)} placeholder="Company or buyer" /></label>
       <nav aria-label="Saved deals">{visibleDeals.map(deal =>
-        <Link key={deal.key} href={deal.href} prefetch={false}>{deal.label}</Link>)}</nav>
+        <Link key={deal.key} href={deal.href || deal.termsHref} prefetch={false}>{deal.label}</Link>)}</nav>
       {!visibleDeals.length && <p className={styles.sidebarEmpty}>No deals match that name.</p>}
       </div>
     </aside><main className={`${styles.shell} ${styles.exploreShell}`}>
@@ -228,6 +264,10 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
           action="/storylines/explore" method="get" className={styles.form} onSubmit={submit}
           role="tabpanel" id="search-controls" aria-labelledby={`tab-${mode}`}>
           <input type="hidden" name="mode" value={mode} />
+          {catalogue.termsAvailable && mode === 'language' ? <label>Search in
+            <select name="collection" value={collection} onChange={event => setCollection(event.target.value)}>
+              {Object.entries(COLLECTION_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </select></label> : null}
           <p className={styles.modeDescription}>{activeMode.description}</p>
           {mode === 'patterns' && <label className={styles.primaryField}>Fact pattern
             <select name="pattern" value={patternKey} onChange={event => setPatternKey(event.target.value)}>
@@ -252,13 +292,13 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
             <label>{mode === 'language' ? 'Words or exact phrase' : 'Words or phrase (optional)'}<input name="q" type="search" defaultValue={filters.q} maxLength={300}
               placeholder={mode === 'language' ? 'For example, mutually acceptable definitive agreement' : 'Narrow the matching source wording'} /></label>
             <label>Search within<select name="deal" defaultValue={filters.deal || ''}><option value="">All available deals</option>
-              {deals.map(deal => <option key={deal.key} value={deal.key}>{deal.label}</option>)}</select></label>
+              {searchableDeals.map(deal => <option key={deal.key} value={deal.key}>{deal.label}</option>)}</select></label>
           </div>
-          <details className={styles.extra} open={!!(filters.party || filters.from || filters.to)}><summary>Party and dates</summary><div>
+          {searchCollection === 'negotiations' && <details className={styles.extra} open={!!(filters.party || filters.from || filters.to)}><summary>Party and dates</summary><div>
             <label>Party<input name="party" defaultValue={filters.party} maxLength={300} /></label>
             <label>From<input name="from" type="date" defaultValue={filters.from} /></label>
             <label>To<input name="to" type="date" defaultValue={filters.to} /></label>
-          </div></details>
+          </div></details>}
           <div className={styles.searchActions}><button className={styles.searchButton} type="submit" disabled={!canSearch || pending}>
             {pending && <span className={styles.spinner} aria-hidden="true" />}{pending ? 'Searching…' : 'Search'}</button>
             {completeResult && <button className={styles.cancelEdit} type="button" onClick={() => setEditing(false)} disabled={pending}>Close search controls</button>}
@@ -270,18 +310,18 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
           <div><strong>Searching the selected deals…</strong><p>{completeResult
             ? 'Previous results remain below until the new search finishes.' : 'Checking saved events and source wording.'}</p></div></div>}
         <SavedSearches filters={resultFilters} result={result} catalogue={catalogue}>
-          {result && <p className={styles.count} role="status">{result.matchedCount} matching {result.matchedCount === 1 ? 'deal' : 'deals'} from {result.searchedCount} searched{result.unavailableCount ? ` · ${result.unavailableCount} unavailable` : ''}.</p>}
+          {result && showNegotiations && <p className={styles.count} role="status">{result.matchedCount} matching {result.matchedCount === 1 ? 'deal' : 'deals'} from {result.searchedCount} searched{result.unavailableCount ? ` · ${result.unavailableCount} unavailable` : ''}.{agreementResults && ' Negotiation history.'}</p>}
         </SavedSearches>
-        {catalogue.termsAvailable && <p className={styles.resultContext}><Link href="/storylines/terms" prefetch={false}>Search agreement wording</Link></p>}
         {!result && !pending && <div className={styles.searchEmpty}><h2>Find language for the facts in front of you.</h2>
           <p>Choose a search type above, then select Search. Nothing runs automatically.</p>
           <div className={styles.examples}><div><strong>Language</strong><p>“clinical milestones” or “best and final”</p></div>
             <div><strong>Fact patterns</strong><p>Exclusivity resisted, then granted</p></div>
             <div><strong>Event sequences</strong><p>Exclusivity request, then a proposal</p></div></div></div>}
         {result && <>
+          <AgreementResults results={agreementResults} filters={resultFilters} pending={pending} />
           {result.unavailableDeals?.length > 0 && <p role="alert" className={styles.notice}>Not searched: {result.unavailableDeals.map(deal => deal.label).join(', ')}. These readings could not be verified.</p>}
-          {result.mode !== 'pattern' && <nav className={styles.resultFilters} aria-label="Filter search results">
-            <span>Events</span>
+          {showNegotiations && result.mode !== 'pattern' && <nav className={styles.resultFilters} aria-label="Filter search results">
+            <span>{agreementResults ? 'Negotiation events' : 'Events'}</span>
             <button type="button" onClick={() => selectType('')} aria-pressed={!selectedType} disabled={pending}>All events</button>
             {wording.RESULT_TYPES.filter(type => result.typeCounts?.[type.key] > 0).map(type =>
               <button key={type.key} type="button" onClick={() => selectType(type.key)} disabled={pending}
@@ -289,7 +329,7 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
           </nav>}
           {result.mode === 'pattern' && result.pattern && <details className={styles.scope}><summary>How this search matches events</summary><p>{result.pattern.limitation}</p></details>}
           {catalogue.unavailableCount > 0 && <p className={styles.notice}>{catalogue.unavailableCount} saved readings could not be verified and are outside the available search scope.</p>}
-          {result.deals.length === 0 && <div className={styles.emptyResult}><h2>No matches found</h2>
+          {showNegotiations && result.deals.length === 0 && <div className={styles.emptyResult}><h2>{agreementResults ? 'No negotiation matches found' : 'No matches found'}</h2>
             {selectedType && completeResult.matchedCount > 0
               ? <p>No matches in {wording.RESULT_TYPES.find(type => type.key === selectedType)?.label.toLowerCase()}. <button type="button" onClick={() => selectType('')} disabled={pending}>Show all events</button></p>
               : <p>Try fewer words, a different event type or a wider date range.</p>}</div>}

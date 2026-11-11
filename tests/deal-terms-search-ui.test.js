@@ -95,7 +95,8 @@ test('server rows retain exact limitations and show an expandable source snippet
   const snippet = $('[data-source-view="snippet"]').text();
   assert.match(snippet, /did not agree to consent/); assert(snippet.length < 450);
   assert.match($('button').text(), /Show full paragraph/);
-  assert.equal($('details.context blockquote').text(), 'Except as stated in this section.');
+  assert.equal($('details.context blockquote').length, 0);
+  assert.equal($('details.context summary').text(), 'Related source context');
   assert.equal(JSON.stringify(results), original);
 });
 

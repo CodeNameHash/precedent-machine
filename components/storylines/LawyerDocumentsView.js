@@ -242,8 +242,33 @@ function documentFamilyName(title='') {
 }
 function documentSendingParty(event) {
   const party=event.card?.party,proof=event.card_sources?.party;
-  return typeof party==='string'&&party.trim()&&Array.isArray(proof)&&proof.length
-    &&proof.every(index=>event.source_units?.includes(index))?party:'Not separately recorded';
+  if(typeof party==='string'&&party.trim()&&Array.isArray(proof)&&proof.length
+    &&proof.every(index=>event.source_units?.includes(index)))return party;
+  const detail=event.preparedDetail;
+  const records=(detail?.schema==='combined-event-detail/1'&&detail.event?.event_id===event.id?detail.fallback?.owned_records||[]:[]).filter(record=>record.status==='STATED'
+    &&['process.material_event','negotiation.event','contact.event'].includes(record.concept_id)
+    &&!(record.held_fields||[]).some(hold=>['concept_id','actors','subject','description','contact_form','disclosed_position'].includes(hold.field))
+    &&record.references?.some(reference=>reference.owner_event_id===event.id&&reference.evidence_span_ids?.length
+      &&reference.source_indices?.length&&reference.source_indices.every(index=>event.source_units?.includes(index)))
+    &&!record.value?.disclosed_position
+    &&/\b(?:exchang\w*|shar\w*|send\w*|sent|deliver\w*|circulat\w*|submit\w*)\b[^.]*\b(?:drafts?|versions?|documents?)\b/i.test(`${record.value?.subject||''} ${record.value?.description||''} ${record.value?.contact_form||''}`)
+    &&Array.isArray(record.value?.actors)&&record.value.actors.length);
+  const statedSender=text=>{
+    const name=String(text||'').match(/^(.+?) (?:sends?|sent|delivers?|delivered|circulates?|circulated|submits?|submitted|provides?|provided|shares?|shared|exchanges?|exchanged)\b[^.]*\b(?:drafts?|versions?|documents?|revisions?)\b/i)?.[1];
+    return name&&!/^(?:counsel|the parties|representatives)$/i.test(name)?name.replace(/^representatives of /i,''):null;
+  };
+  const senders=[...new Set(records.map(record=>statedSender(record.value.subject)
+    ||(/\b(?:exchang\w*|shar\w*)\b/i.test(`${record.value.subject||''} ${record.value.contact_form||''}`)
+      ?record.value.actors.map(actor=>String(actor).replace(/^representatives of /i,'')).join(' / '):null)).filter(Boolean))];
+  if(senders.length===1)return senders[0];
+  if(senders.length>1)return 'Not separately recorded';
+  const titleProof=event.card_sources?.title;
+  const titleSender=Array.isArray(titleProof)&&titleProof.length&&titleProof.every(index=>event.source_units?.includes(index))
+    &&statedSender(event.card?.title);
+  if(titleSender)return titleSender;
+  const pointSenders=[...new Set((event.card?.points||[]).filter(point=>point.record_ids?.length&&point.source_units?.length
+    &&point.source_units.every(index=>event.source_units?.includes(index))).map(point=>statedSender(point.text)).filter(Boolean))];
+  return pointSenders.length===1?pointSenders[0]:'Not separately recorded';
 }
 
 function mergerAgreementDraftEvent(event) {
@@ -284,8 +309,8 @@ function documentFamilies(events,selections,readingRevision,targetName) {
     if(document.nda){const summary=ndaSummaryDisplay(document.nda.card.standstill);add(name,{event:document.nda,date:document.nda.date.label,sender:document.nda.card.parties.join(' ↔ '),comparisonIdentity,
       text:`${summary.label}: ${summary.text}`,sourceUnits:document.nda.source_units});}
     for(const entry of document.selected||[])add(name,{event:entry.event,date:entry.documentDate?.label||entry.event.date.label,
-      sender:documentSendingParty(entry.event),comparisonIdentity,text:[entry.documentSubject,
-        !['Discussion','Term','Advice','Decision','After the event'].includes(entry.row.topic)&&entry.row.topic,entry.row.text].filter(Boolean).join(' · '),
+      sender:documentSendingParty(entry.event),comparisonIdentity,topic:entry.row.topic,section:entry.section,text:[entry.documentSubject,
+        !['Discussion','Term','Advice','Advice or opinion','Decision','Decision or direction','After the event'].includes(entry.row.topic)&&entry.row.topic,entry.row.text].filter(Boolean).join(' · '),
       recordId:entry.row.id,sourceUnits:[...new Set([...(entry.row.source_units||[]),...(entry.documentDate?.source_units||[])])]});
     for(const context of document.discussionContexts||[]){
       const event=events.find(row=>row.id===context.event_id);
@@ -295,8 +320,13 @@ function documentFamilies(events,selections,readingRevision,targetName) {
   }
   for(const event of events.filter(mergerAgreementDraftEvent)){
     const terms=(event.card.terms||[]).map(term=>[term.label,term.prefix,term.emphasis,term.text].filter(Boolean).join(' '));
-    add('Merger agreement',{event,date:event.date.label,sender:event.card.party||'Not separately recorded',text:terms.join(' · ')||event.card.title,
+    add('Merger agreement',{event,date:event.date.label,sender:documentSendingParty(event),text:terms.join(' · ')||event.card.title,
       sourceUnits:event.source_units});
+    if(event.card.kind==='event')for(const [section,records]of Object.entries(event.detail||{}))for(const row of Array.isArray(records)?records:[]){
+      if(!row.id||!row.text||!row.source_units?.length||row.source_units.some(index=>!event.source_units?.includes(index)))continue;
+      add('Merger agreement',{event,date:event.date.label,sender:documentSendingParty(event),topic:row.topic,section,
+        text:row.text,recordId:row.id,sourceUnits:row.source_units});
+    }
   }
   for(const event of events){
     const parties=event.card.title.match(/^(.+?) engages (.+?) as financial advis[eo]r$/i);
@@ -394,19 +424,53 @@ function executionHistoryText(text) {
 
 function documentActivityText(text) {
   const value=String(text||'').trim();
-  return /\b(?:discuss(?:ed|ion)?|negotiat(?:e|ed|ion|ions)|(?:sent|delivered|circulated|submitted|provided|exchang(?:e|ed|es)|upload(?:ed|s)|join(?:s|ed)?)\b[^.]*\b(?:draft|agreement|letter|schedule|document)|\bdrafts?\s+(?:to|with)\b|(?:signed|execut(?:e|ed|es|ion)|delivered)\b[^.]*\b(?:agreement|letter|draft|document))\b/i.test(value);
+  return /\b(?:discuss(?:ed|ion|ions)?|negotiat(?:e|ed|ing|ion|ions)|(?:sent|delivered|circulated|submitted|provided|exchang(?:e|ed|es)|upload(?:ed|s)|join(?:s|ed)?)\b[^.]*\b(?:draft|agreement|letter|schedule|document)|\bdrafts?\s+(?:to|with)\b|(?:signed|execut(?:e|ed|es|ion)|delivered)\b[^.]*\b(?:agreement|letter|draft|document))\b/i.test(value);
 }
 
 function documentTermLabel(text,row={}) {
   const value=String(text||'');
+  if(/financing gap/i.test(value))return 'Financing gap';
+  if(/no transaction structure or potential economic terms/i.test(value))return 'Transaction scope';
+  if(/tender offer|two-step structure|stockholder vote|transaction structure/i.test(value))return 'Transaction structure';
+  if(/material adverse effect|\bMAE\b/i.test(value))return 'Material adverse effect';
+  if(/antitrust|divestitures|regulatory.*(?:efforts|approval)|remedial actions/i.test(value))return 'Regulatory obligations';
+  if(/CVR.*(?:commitment|efforts|spend|milestone)|(?:commitment|efforts|spend).*CVR/i.test(value))return 'CVR spending commitment';
+  if(/termination fee/i.test(value))return 'Termination fee';
+  if(/fairness|financial fairness/i.test(value))return 'Fairness opinion';
+  if(/(?:advis|engagement|BofA).*fee|fee.*(?:closing|contingent)/i.test(value))return 'Adviser fee';
+  if(/indemnif|indemnity/i.test(value))return 'Indemnification';
+  if(/reimburs|out-of-pocket/i.test(value))return 'Expenses';
+  if(/^through\b|scheduled.*end|exclusiv.*through/i.test(value))return 'Exclusivity period';
   if(/standstill/i.test(value))return 'Standstill';
   if(/exclusiv|not to solicit/i.test(value))return 'Exclusivity';
   if(/fiduciary fee/i.test(value))return 'Fiduciary fee';
   if(/regulatory fee/i.test(value))return 'Regulatory fee';
   if(/shareholder rejection fee/i.test(value))return 'Shareholder rejection fee';
   if(/non-?solicit|non-?disclos/i.test(value))return 'Restrictive covenant';
-  if(row.topic&&!['Discussion','Term','Advice','Decision','After the event'].includes(row.topic))return row.topic;
-  return 'Document term';
+  if(row.topic&&!['Discussion','Term','Advice','Advice or opinion','Decision','Decision or direction','After the event'].includes(row.topic))return row.topic;
+  return 'Other provisions';
+}
+
+function documentTermParts(text,row) {
+  const financing=text.match(/(?:The )?financing gap was (.+?), compared with (.+)$/i);
+  if(financing)return [{label:'Financing gap',text:financing[1]+'.',explicitPrior:financing[2]}];
+  const initial=text.match(/^Related records describe (.+?)[’']s initial positions:\s*(.+)\. These were initial positions, not disclosed agreed outcomes\.$/);
+  if(initial)return initial[2].split(/;\s*(?:and\s+)?/).map(value=>({label:documentTermLabel(value,row),
+    text:value.charAt(0).toUpperCase()+value.slice(1),context:`${initial[1]}’s initial position, not a disclosed agreed outcome.`}));
+  const engagement=text.match(/^(.+?\bfee\b.+?), plus (reimbursement of .+?) and (indemnification .+)$/i);
+  if(engagement)return [
+    {label:'Adviser fee',text:engagement[1]+'.'},
+    {label:'Expenses',text:engagement[2].charAt(0).toUpperCase()+engagement[2].slice(1)+'.'},
+    {label:'Indemnification',text:engagement[3].charAt(0).toUpperCase()+engagement[3].slice(1)}
+  ];
+  const split=text.search(/\s+(?:Earlier (?:draft|\w+ provisions)|[\w ,&]+[’']s earlier draft)\b/);
+  const current=split<0?text:text.slice(0,split),prior=split<0?null:text.slice(split).trim();
+  return [{label:documentTermLabel(current,row),text:current,explicitPrior:prior}];
+}
+
+function DocumentValue({text}) {
+  return String(text||'').split(/(\$\d[\d,.]*(?:\s*(?:billion|million|bn|m))?|\d+(?:\.\d+)?%)/g)
+    .map((part,index)=>index%2?h('strong',{key:index,className:styles.termAmount},part):part);
 }
 
 function documentTermRows(family) {
@@ -416,16 +480,25 @@ function documentTermRows(family) {
     for(const row of version.comparisonRows||[]) {
       const text=String(row.text||'').trim();
       if(!text)continue;
-      if(executionHistoryText(text)||documentActivityText(text)||/^\s*(?:discussion|after the event)\s*·/i.test(text)) {
+      const substantive=row.section==='terms'||/^(?:Related records describe .+ initial positions:)/.test(text)
+        ||/\b(?:termination fee|spending commitment|material adverse effect|fairness|indemnif|reimbursement|financing gap|tender offer|stockholder vote)\b/i.test(text);
+      const titleOnly=text===version.event.card?.title&&row.section!=='terms';
+      const transmissionOnly=/\b(?:included a markup|instructed .+ to provide|held calls and exchanged drafts|negotiated key .+ terms)\b/i.test(text)&&!/\bfinancing gap\b/i.test(text);
+      if(titleOnly||transmissionOnly||executionHistoryText(text)&&!/tender offer|stockholder vote|transaction structure|financing gap/i.test(text)||!substantive&&(documentActivityText(text)||row.section==='follow_up'
+        ||/\b(?:documented in|reviewed the key terms|shared these versions|enter exclusivity|contacted|belief, not a commitment)\b/i.test(text)
+        ||/\b(?:markup|drafts?|documents?)\b.*\b(?:included|uploaded)\b|\b(?:included|sends?|circulates?)\b.*\b(?:markup|drafts?|documents?)\b/i.test(text)
+        ||/^\s*(?:discussion|after the event)\s*·/i.test(text))) {
         if(!history.some(item=>item.text===text))history.push({...row,text});
         continue;
       }
-      const label=documentTermLabel(text,row);
-      const existing=terms.find(term=>term.label===label&&term.text===text);
+      for(const part of documentTermParts(text,row)){
+      const {label}=part;
+      const existing=terms.find(term=>term.label===label&&term.text===part.text);
       if(existing) {
         existing.sourceUnits=[...new Set([...existing.sourceUnits,...(row.sourceUnits||[])])].sort((a,b)=>a-b);
         if(row.recordId&&!existing.recordIds.includes(row.recordId))existing.recordIds.push(row.recordId);
-      } else terms.push({label,text,sourceUnits:[...(row.sourceUnits||[])],recordIds:row.recordId?[row.recordId]:[]});
+      } else terms.push({...part,fullText:text,sourceUnits:[...(row.sourceUnits||[])],recordIds:row.recordId?[row.recordId]:[]});
+      }
     }
     return {...version,terms,history};
   });
@@ -435,7 +508,7 @@ function documentTermRows(family) {
     const currentMatches=version.terms.filter(candidate=>candidate.label===term.label);
     const priorMatches=prior?.terms.filter(candidate=>candidate.label===term.label)||[];
     const priorTerm=currentMatches.length===1&&priorMatches.length===1?priorMatches[0]:null;
-      return {...term,hasPrior:Boolean(priorTerm),priorText:priorTerm&&priorTerm.text!==term.text?priorTerm.text:null};
+      return {...term,hasPrior:Boolean(term.explicitPrior||priorTerm),priorText:term.explicitPrior||(priorTerm&&priorTerm.text!==term.text?priorTerm.text:null)};
     })};
   });
 }
@@ -444,20 +517,23 @@ function DocumentVersions({family,onOpen,onSource}) {
   const versions=documentTermRows(family);
   const historyRows=versions.flatMap(row=>row.history.map((item,index)=>h('p',{key:`${row.event.id}:history:${index}`},
     h('time',null,row.date),' · ',item.text,h(Actions,{eventId:item.event.id,recordId:item.recordId,sourceUnits:item.sourceUnits,onOpen,onSource}))));
-  const historyFooter=historyRows.length>0&&h('tfoot',null,h('tr',null,h('td',{colSpan:6},
-    h('details',{className:styles.documentHistory,'data-document-history':true},h('summary',null,'Execution history'),historyRows))));
-  const header=h('thead',null,h('tr',null,['Date / draft','Sending party','Term','Current position','Change from previous version','Evidence'].map(label=>h('th',{key:label},label))));
+  const hasTerms=versions.some(row=>row.terms.length);
+  const showPrevious=versions.filter(row=>row.terms.length).length>1||versions.some(row=>row.terms.some(term=>term.hasPrior));
+  const history=historyRows.length>0&&h('details',{className:styles.documentHistory,'data-document-history':true,open:!hasTerms},h('summary',null,'Document history'),historyRows);
+  if(!hasTerms)return history||null;
+  const historyFooter=history&&h('tfoot',null,h('tr',null,h('td',{colSpan:showPrevious?5:4},history)));
+  const header=h('thead',null,h('tr',null,['Date / shared by','Term','Current position',...(showPrevious?['Previous position']:[]),'Evidence'].map(label=>h('th',{key:label},label))));
   const body=h('tbody',null,versions.flatMap((row,index)=>{
       if(!row.terms.length)return [];
       const previous=previousDocumentVersion(versions,index),terms=row.terms;
-      return terms.map((term,termIndex)=>h('tr',{key:`${row.event.id}:${termIndex}`,'data-document-version':row.event.id,'data-term-label':term.label,'data-version-change':!previous?'initial':term.priorText?'changed':term.hasPrior?'unchanged':'not-compared'},
-        h('td',null,h('time',null,row.date)),h('td',null,row.sender),h('th',{scope:'row'},term.label),
-        h('td',null,term.text),
-        h('td',null,h('strong',{className:styles.changeLabel},!previous?'Recorded version':term.priorText?'Changed':term.hasPrior?'No stated change':'No prior term shown'),
-          term.priorText&&h('p',{className:styles.previousVersion},`Previously: ${term.priorText}`)),
+      return terms.map((term,termIndex)=>h('tr',{key:`${row.event.id}:${termIndex}`,'data-document-version':row.event.id,'data-term-label':term.label,'data-version-change':term.priorText?'changed':term.hasPrior?'unchanged':!previous?'initial':'not-compared'},
+        h('td',{className:styles.draftIdentity},h('time',null,row.date),row.sender!=='Not separately recorded'&&h('strong',null,row.sender)),h('th',{scope:'row'},term.label),
+        h('td',null,h(DocumentValue,{text:term.text}),term.context&&h('small',{className:styles.termContext},term.context)),
+        showPrevious&&h('td',null,term.priorText?h('p',{className:styles.previousVersion},h(DocumentValue,{text:term.priorText})):
+          h('span',{className:styles.notStated},term.hasPrior?'Unchanged':!versions.slice(0,index).some(version=>version.terms.length)?'No earlier recorded draft':'Earlier position not stated')),
         h('td',null,h(Actions,{eventId:row.event.id,recordId:term.recordIds.length===1?term.recordIds[0]:row.recordId,sourceUnits:term.sourceUnits.length?term.sourceUnits:row.sourceUnits,onOpen,onSource}))));
     }));
-  return h('div',{className:styles.tableWrap},h('table',{className:styles.provisions},header,body,historyFooter));
+  return h('div',{className:styles.tableWrap},h('table',{className:`${styles.provisions} ${styles.termComparison}`},header,body,historyFooter));
 }
 
 function MergerComparison({family,onOpen,onSource,targetName}) {
@@ -469,7 +545,7 @@ function MergerComparison({family,onOpen,onSource,targetName}) {
       const changed=Boolean(previous&&row.values.some((value,column)=>value!==previous.values[column]));
       const otherTerms=comparisonOtherTerms(row);
       return h('tr',{key:row.event.id,'data-version-change':!previous?'initial':changed?'changed':'unchanged'},
-      h('th',{scope:'row'},h('time',null,row.date),h('strong',null,(row.event.card.party||row.event.card.title.match(/^(.+?) (?:sends|delivers)/i)?.[1]||row.sender).replace(/^representatives of /i,'')),
+      h('th',{scope:'row'},h('time',null,row.date),row.sender!=='Not separately recorded'&&h('strong',null,row.sender.replace(/^representatives of /i,'')),
         h('small',{className:styles.changeLabel},!previous?'Initial recorded draft':changed?'Changed from prior draft':'No stated change from prior draft'),
         otherTerms.length>0&&h('details',{className:styles.otherTerms,'data-document-other-terms':true},h('summary',null,`Other terms (${otherTerms.length})`),
           h('dl',null,otherTerms.map((term,termIndex)=>{

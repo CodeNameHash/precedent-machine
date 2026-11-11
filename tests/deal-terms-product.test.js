@@ -146,7 +146,8 @@ test('agreement reader shows exact limitations beside fields, linked full text a
   const $ = cheerio.load(renderToStaticMarkup(React.createElement(DealTermsReader, { deal })));
   assert.equal($('aside').length, 1); assert.equal($('main h1').text(), 'Agreement terms');
   assert.equal($('.warning').text(), f.claim.limitation.text); assert.equal($('.fields dd').first().text(), 'No');
-  assert.equal($('.source blockquote').first().text(), f.unit.text);
+  assert.equal($('.source blockquote').length, 0);
+  assert.equal($('.evidence>summary').text(), 'Source wording');
   assert($('aside a[href="/timeline"]').length); assert($('aside a[href="/process"]').length);
   const blank = cheerio.load(renderToStaticMarkup(React.createElement(DealTermsSearch, { results: null })));
   assert.equal(blank('article').length, 0);

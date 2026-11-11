@@ -97,7 +97,7 @@ test('document terms are structured and execution timing stays in history',()=>{
   ]}};
   const tree=React.createElement(LawyerDocumentsView,{draft:{events:[event]},selections:[{title:'Engagement letter',record_ids:['timing','standstill']}],readingRevision:'rev',targetName:'Target'});
   const $=cheerio.load(renderToStaticMarkup(tree));
-  assert.deepEqual($('[data-document-family] .provisions thead th').map((_index,node)=>$(node).text()).get(),['Date / draft','Sending party','Term','Current position','Change from previous version','Evidence']);
+  assert.deepEqual($('[data-document-family] .provisions thead th').map((_index,node)=>$(node).text()).get(),['Date / shared by','Term','Current position','Evidence']);
   assert.match($('[data-term-label="Standstill"]').text(),/12-month standstill/);
   assert.doesNotMatch($('[data-term-label]').text(),/signed that evening/);
   assert.match($('[data-document-history]').text(),/signed that evening/);
@@ -244,7 +244,7 @@ test('installed Mirati has one voting tab and never compares unrelated confident
   const hydrated=page.preview.draft.events.map(event=>byId.get(event.id)||event);
   const draftRow=documentFamilies(hydrated,selections,deal.revision,'Mirati').find(family=>family.name==='Merger agreement').rows
     .find(row=>row.event.id==='occurrence:5dd4e67060c6a4e53c142feb95486b79c5262a14d28f722231e00eed33f3c19b');
-  assert(draftRow);assert.equal(draftRow.sender,'Not separately recorded');
+  assert(draftRow);assert.equal(draftRow.sender,'Kirkland');
   assert.equal(draftRow.text,'Kirkland sends revised merger draft');assert.deepEqual(draftRow.sourceUnits,draftRow.event.source_units);
   assert.equal(JSON.stringify({events:demand.events,selections}),before);
 });

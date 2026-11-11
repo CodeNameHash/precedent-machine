@@ -15,7 +15,7 @@ const inphiReaderFiles = [
 ];
 const companySummaryFiles=[...inphiReaderFiles,'server-data/compiled-company-profiles.json',
   ...require('./lib/server/compiled-company-profiles').SOURCE_FILES];
-const dealTermsFiles=['server-data/deal-terms-releases.json',
+const dealTermsFiles=['server-data/deal-terms-releases.json','server-data/corpus-published-imports.json','server-data/corpus-published/**',
   ...require('./lib/server/deal-terms-product').validateConfig(require('./server-data/deal-terms-releases.json')).releases
     .map(release=>`server-data/deal-terms-store/objects/${release.package_digest}/**`)];
 const processSummaryFiles=[...inphiReaderFiles,'server-data/prepared-process-summaries/**',
