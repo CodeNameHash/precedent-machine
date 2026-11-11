@@ -515,7 +515,7 @@ function documentTermRows(family) {
 
 function DocumentVersions({family,onOpen,onSource}) {
   const versions=documentTermRows(family);
-  const historyRows=versions.flatMap(row=>row.history.map((item,index)=>h('p',{key:`${row.event.id}:history:${index}`},
+  const historyRows=versions.flatMap(row=>row.history.map((item,index)=>h('div',{className:styles.historyRow,key:`${row.event.id}:history:${index}`},
     h('time',null,row.date),' · ',item.text,h(Actions,{eventId:item.event.id,recordId:item.recordId,sourceUnits:item.sourceUnits,onOpen,onSource}))));
   const hasTerms=versions.some(row=>row.terms.length);
   const showPrevious=versions.filter(row=>row.terms.length).length>1||versions.some(row=>row.terms.some(term=>term.hasPrior));
