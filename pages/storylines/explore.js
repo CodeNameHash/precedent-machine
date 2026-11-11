@@ -272,6 +272,7 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
         <SavedSearches filters={resultFilters} result={result} catalogue={catalogue}>
           {result && <p className={styles.count} role="status">{result.matchedCount} matching {result.matchedCount === 1 ? 'deal' : 'deals'} from {result.searchedCount} searched{result.unavailableCount ? ` · ${result.unavailableCount} unavailable` : ''}.</p>}
         </SavedSearches>
+        {catalogue.termsAvailable && <p className={styles.resultContext}><Link href="/storylines/terms" prefetch={false}>Search agreement wording</Link></p>}
         {!result && !pending && <div className={styles.searchEmpty}><h2>Find language for the facts in front of you.</h2>
           <p>Choose a search type above, then select Search. Nothing runs automatically.</p>
           <div className={styles.examples}><div><strong>Language</strong><p>“clinical milestones” or “best and final”</p></div>

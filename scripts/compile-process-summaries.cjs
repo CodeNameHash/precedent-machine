@@ -20,7 +20,18 @@ async function compileAll(){
     const page=await runtime.readPage(entry.selection);
     const process=await runtime.demand(entry.selection,{mode:'view',view:'process',
       revision:page.preview.revision,preview_id:page.preview.demand.preview_id});
-    const value=prepared.compileSummary({entry,page,process,sourceHashes:pins});
+    let documents;
+    try {
+      documents=await runtime.demand(entry.selection,{mode:'view',view:'documents',
+        revision:page.preview.revision,preview_id:page.preview.demand.preview_id});
+      if(!Array.isArray(documents?.events)
+        ||Buffer.byteLength(JSON.stringify(documents))>require('../lib/storylines/lawyer-reading-demand-contract').READING_DEMAND_MAX_BYTES) {
+        documents=undefined;
+      }
+    } catch(error) {
+      if(error.message!=='READING_DEMAND_RESPONSE_TOO_LARGE')throw error;
+    }
+    const value=prepared.compileSummary({entry,page,process,documents,sourceHashes:pins});
     assert.deepEqual(prepared.filePins(files),pins,'Saved reading files changed during Process preparation');
     results.push({entry,value});
   }

@@ -9,7 +9,9 @@ const {termText,communicatedCounterproposal,communicatedDraftPosition}=require('
 const {proposalTermReview,isConsideration,isPriceContext}=require('../../lib/storylines/proposal-term-review');
 const {considerationBreakdown}=require('../../lib/storylines/consideration-breakdown');
 const {proposalConditions,proposalTotalChange,proposalConsiderationBreakdown}=require('../../lib/storylines/proposal-price-display');
+const {proposalDealValues}=require('../../lib/storylines/proposal-deal-value');
 const {presentationPartyName}=require('../../lib/storylines/presentation-party-name');
+const {priceUnitLabel}=require('../../lib/storylines/price-unit-label');
 
 function proposalHistoryPresentation(events,presentation,revision){
   if(!revision||presentation&&(presentation.reading_revision!==revision||!Array.isArray(presentation.entries)))return new Map();
@@ -66,21 +68,30 @@ function InlineDetail({row,colSpan,onOpen}) {
         :h('span',{className:styles.emptyCell},'No additional non-price terms shown here.')),
       onOpen&&h('button',{type:'button',onClick:event=>{event.stopPropagation();onOpen(row.event);}},'Open detail and sources'))));
 }
-function PriceTerms({rows,selectedEventId,onSelect,onOpen}) {
+function DealValue({terms,values}) {
+  const figures=proposalDealValues({terms,values});
+  if(!figures.length)return null;
+  return h('small',{className:styles.dealValue,'data-deal-value':true},
+    h('strong',null,'Deal value'),
+    figures.map((figure,index)=>h(React.Fragment,{key:`${figure.basis}:${figure.amount}:${index}`},index>0&&'; ',
+      h('span',{className:styles.dealValueFigure,'data-record-ids':figure.record_ids?.join(' '),'data-source-units':figure.source_units?.join(',')},figure.display))));
+}
+function PriceTerms({rows,selectedEventId,onSelect,onOpen,showCvr}) {
+  const columnWidths=showCvr?[11,13,22,17,17,20]:[13,16,28,20,23];
   return h('section',{'aria-label':'Price terms','data-proposal-section':'price'},
-    h('p',{className:styles.scrollHint},'Scroll across for upfront payments, CVRs and conditions.'),
-    h('div',{className:styles.tableWrap,tabIndex:0,'aria-label':'Price terms table'},h('table',{className:`${styles.table} ${styles.priceTable}`},
-      h('colgroup',null,[11,13,22,17,17,20].map((width,index)=>h('col',{key:index,style:{width:`${width}%`}}))),
+    showCvr&&h('p',{className:styles.scrollHint},'Scroll across for upfront payments, CVRs and conditions.'),
+    h('div',{className:styles.tableWrap,tabIndex:0,'aria-label':'Price terms table'},h('table',{className:`${styles.table} ${styles.priceTable} ${showCvr?'':styles.priceTableWithoutCvr}`},
+      h('colgroup',null,columnWidths.map((width,index)=>h('col',{key:index,style:{width:`${width}%`}}))),
       h('thead',null,h('tr',null,h('th',null,'Date'),h('th',null,'From'),
-        h('th',{className:styles.totalHeading},'Total consideration'),h('th',null,'Upfront / form'),h('th',null,'CVR / contingent payment'),h('th',null,'Conditions'))),
+        h('th',{className:styles.totalHeading},'Total consideration'),h('th',null,'Upfront / form'),showCvr&&h('th',null,'CVR / contingent payment'),h('th',null,'Conditions'))),
       h('tbody',null,rows.flatMap((row,index)=>{
         const {event,entry,terms,party}=row,card=event.card;
         const price=proposalConsiderationBreakdown(terms,entry?.values),originalPrimary=terms.find(isConsideration),
           primary=price.term,summary=proposalSummary(primary),breakdown=price.breakdown;
         const priorRow=rows.slice(0,index).findLast(prior=>prior.party===party),priorPrice=priorRow&&proposalConsiderationBreakdown(priorRow.terms,priorRow.entry?.values);
         const delta=primary&&priorPrice?.term&&!price.ambiguous&&!priorPrice.ambiguous?proposalTotalChange(primary,priorPrice.term,party):null;
-        const displayedUpfront=breakdown.cvr?breakdown.upfront:(summary.form||breakdown.upfront);
-        const displayedTotal=breakdown.total||(!breakdown.cvr&&!price.ambiguous?summary.total:null);
+        const displayedUpfront=priceUnitLabel(breakdown.cvr?breakdown.upfront:(summary.form||breakdown.upfront));
+        const displayedTotal=priceUnitLabel(breakdown.total||(!breakdown.cvr&&!price.ambiguous?summary.total:null));
         const conditions=proposalConditions(terms);
         const part=text=>text&&!price.multiple&&entry?.consideration_badge&&text.split(entry.consideration_badge.word).length===2
           ?h(ConsiderationWord,{original:originalPrimary,rendered:{...originalPrimary,prefix:'',emphasis:'',text},badge:entry.consideration_badge,eventId:event.id,revision:entry.reading_revision}):text;
@@ -95,15 +106,34 @@ function PriceTerms({rows,selectedEventId,onSelect,onOpen}) {
               displayedTotal?`${breakdown.calculatedMaximum?'Calculated maximum':'Maximum'}, includes contingent payment`:'Includes contingent payment':displayedTotal?'Maximum, includes contingent CVR':'Includes contingent CVR'),
             (delta||primary?.previous)&&h('small',{className:styles.previous},delta||primary.previous),
             !displayedTotal&&h('small',{className:styles.componentDetail},breakdown.cvr?'The stated components do not support a combined total.':part(breakdown.full)),
-            summary.other&&!breakdown.cvr&&/exchange ratio|stock value|aggregate|clearance|signing|timing/i.test(summary.other)&&h('small',{className:styles.componentDetail},part(summary.other))),
+            summary.other&&!breakdown.cvr&&/exchange ratio|stock value|aggregate|clearance|signing|timing/i.test(summary.other)&&h('small',{className:styles.componentDetail},part(summary.other)),
+            h(DealValue,{terms,values:entry?.values})),
           h('td',{className:styles.considerationPart},h('strong',null,part(displayedUpfront)||h('span',{className:styles.emptyCell},'Not separately stated')),
             (entry?.note||card.note)&&h('small',{className:styles.componentDetail},part(entry?.note||card.note))),
-          h('td',{className:styles.considerationPart},h('strong',null,part(breakdown.cvr)||h('span',{className:styles.emptyCell},'Not stated')),
+          showCvr&&h('td',{className:styles.considerationPart},h('strong',null,part(breakdown.cvr)||h('span',{className:styles.emptyCell},'Not stated')),
             breakdown.cvrDetail&&h('small',{className:styles.componentDetail},part(breakdown.cvrDetail))),
           h('td',{className:styles.conditions},conditions.length?conditions.map((term,index)=>h(SourceText,{key:index,term})):
             h('span',{className:styles.emptyCell},'Not stated')));
-        return selectedEventId===event.id?[main,h(InlineDetail,{key:`detail:${event.id}`,row,colSpan:6,onOpen})]:[main];
+        return selectedEventId===event.id?[main,h(InlineDetail,{key:`detail:${event.id}`,row,colSpan:showCvr?6:5,onOpen})]:[main];
       })))),!rows.length&&h('p',{className:styles.emptyCell},'No price terms are stated in the matching events.'));
+}
+
+function dealHasCvr(proposalRows,entries=new Map()) {
+  const rows=[...proposalRows],seen=new Set(rows.map(row=>row.event?.id));
+  for(const [eventId,entry] of entries){
+    if(seen.has(eventId))continue;
+    rows.push({terms:entry.terms||[],entry});
+  }
+  let potentialPriceExtractionUnknown=false;
+  for(const row of rows){
+    const price=proposalConsiderationBreakdown(row.terms,row.entry?.values);
+    if(price.breakdown?.cvr)return true;
+    if(!row.terms.some(isConsideration)&&row.terms.some(term=>/\b(?:price|per\s+share|cash|stock|exchange ratio|aggregate consideration|upfront|contingent|CVR)\b/i.test(termText(term))
+      &&!/\b(?:termination|fiduciary|regulatory|shareholder rejection) fee\b/i.test(termText(term)))) {
+      potentialPriceExtractionUnknown=true;
+    }
+  }
+  return potentialPriceExtractionUnknown;
 }
 function FeeComparison({rows,columns,priceEventIds,selectedEventId,onOpen}) {
   if(!rows.length)return null;
@@ -152,7 +182,7 @@ function NonPriceTerms({review,selectedEventId,onOpen}) {
     review.topics.map((topic,index)=>h(TopicHistory,{key:topic.label,topic,selectedEventId,onOpen,open:index===0})),
     !review.feeRows.length&&!review.topics.length&&h('p',{className:styles.emptyCell},'No non-price terms are stated in the matching events.'));
 }
-function LawyerProposalHistory({events=[],contextEvents=events,selectedEventId=null,onOpen,loading=false,error=null,entries=new Map(),initialMode='price',dealName='',priceChart=null}){
+function LawyerProposalHistory({events=[],contextEvents=events,dealEvents=null,selectedEventId=null,onOpen,loading=false,error=null,entries=new Map(),initialMode='price',dealName='',priceChart=null}){
   const [mode,setMode]=React.useState(initialMode==='non-price'?'non-price':'price');
   const [expandedEventId,setExpandedEventId]=React.useState(selectedEventId);
   React.useEffect(()=>{if(selectedEventId)setExpandedEventId(selectedEventId);},[selectedEventId]);
@@ -163,13 +193,16 @@ function LawyerProposalHistory({events=[],contextEvents=events,selectedEventId=n
     return {...result,priceRows:result.priceRows.map(presented),feeRows:result.feeRows.map(presented),
       topics:result.topics.map(topic=>({...topic,rows:topic.rows.map(presented)}))};
   },[events,entries,contextEvents,dealName]);
+  const dealScopeEvents=Array.isArray(dealEvents)?dealEvents:contextEvents;
+  const dealReview=React.useMemo(()=>proposalTermReview(dealScopeEvents,entries,dealScopeEvents),[dealScopeEvents,entries]);
+  const showCvr=dealHasCvr(dealReview.proposalRows.length?dealReview.proposalRows:review.proposalRows,entries);
   return h('section',{className:styles.history,'aria-label':'Chronological proposal history','data-mode':mode},
     h('div',{className:styles.reviewToolbar},h('div',{className:styles.mode,role:'tablist','aria-label':'Proposal terms'},
       [['price','Price terms'],['non-price','Non-price terms']].map(([value,label])=>
         h('button',{type:'button',key:value,role:'tab',id:`proposal-tab-${value}`,'aria-selected':mode===value,'aria-controls':'proposal-review-tables',onClick:()=>setMode(value)},label))),
       h('span',null,'Select any row for detail and sources')),
     h('div',{id:'proposal-review-tables',className:styles.reviewSections,role:'tabpanel','aria-labelledby':`proposal-tab-${mode}`},
-      mode!=='non-price'&&h(PriceTerms,{rows:review.priceRows,selectedEventId:expandedEventId,
+      mode!=='non-price'&&h(PriceTerms,{rows:review.priceRows,showCvr,selectedEventId:expandedEventId,
         onSelect:id=>setExpandedEventId(current=>current===id?null:id),onOpen}),
       mode!=='price'&&h(NonPriceTerms,{review,selectedEventId,onOpen}),
       mode==='price'&&priceChart&&h('details',{className:styles.priceChart},h('summary',null,'Price chart'),React.cloneElement(priceChart,{

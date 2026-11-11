@@ -4,7 +4,8 @@ import ProductNavigation from '../../../components/chrome/ProductNavigation';
 import { CompanyDetail, CompanyAccessRequired } from '../../../components/storylines/CompanyProfiles';
 
 export async function getServerSideProps(context) {
-  return require('../../../lib/server/completed-company-profiles').loadCompaniesPage(context);
+  return require('../../../lib/server/completed-company-profiles').loadCompaniesPage(context, {
+    profilesLoader: require('../../../lib/server/deal-terms-product').loadUnifiedCompanyProfiles });
 }
 
 export default function CompanyPage({ company, authenticationRequired = false }) {

@@ -34,7 +34,7 @@ test('Inphi proposals separate consideration and non-price comparison',{skip:!sa
   assert.equal($('.priceTable tbody tr').length,6);
   assert.equal($('.feeTable tbody tr').length,0);
   assert.deepEqual($('.priceTable thead th').map((_index,node)=>$(node).text()).get(),
-    ['Date','From','Total consideration','Upfront / form','CVR','Conditions']);
+    ['Date','From','Total consideration','Upfront / form','Conditions']);
   assert.equal($('section.group').length,0);
   assert.match($('.priceTable tbody tr').first().text(),/September 29, 2020.*Marvell.*\$145\.00 per share.*25% cash and 75% stock/);
   const nonPrice=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events,initialMode:'non-price'})));

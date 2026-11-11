@@ -33,6 +33,7 @@
 .samePosition{display:block;margin-top:9px;color:#6b7785;font-size:11px;font-weight:400}
 .emptyCell{color:#6b7785;font-size:12px;font-weight:400;line-height:1.5}
 .priceTable{min-width:880px}
+.priceTableWithoutCvr{min-width:720px}
 .scrollHint{display:none}
 @media(max-width:700px){.scrollHint{display:block;margin:0 0 10px;color:#526b84;font-size:13px;line-height:1.5}}
 .fromLabel{color:#526b84;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
@@ -45,6 +46,9 @@
 .priceTable .totalConsideration>strong{font-size:26px;font-weight:800;line-height:1.2;letter-spacing:-.035em;color:#03203d}
 .priceTable .totalConsideration .priceBasis{display:block;margin-top:5px;font-size:15px;line-height:1.4;font-weight:550;letter-spacing:0}
 .priceTable .totalConsideration .contingentLabel{font-size:12px;font-weight:650;color:#425e79}
+.priceTable .dealValue{display:block;margin-top:8px;color:#526b84;font-size:12px;font-weight:400;line-height:1.4}
+.priceTable .dealValue strong{font-weight:700}
+.priceTable .dealValueFigure{margin-left:4px}
 .conditions{font-size:14px;line-height:1.55;color:#33475e}
 .priceChart{border-top:1px solid #b9c8da;padding-top:16px}
 .priceChart>summary{cursor:pointer;color:#0b3d71;font-weight:700;font-size:16px}

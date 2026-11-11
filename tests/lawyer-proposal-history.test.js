@@ -37,7 +37,7 @@ test('consideration breakdown keeps upfront, CVR, conditions and total at equal 
 test('proposal history separates price and non-price review with changes inside term cells',()=>{
   const opened=[],$=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events:fixture(),onOpen:event=>opened.push(event)})));
   assert.equal($('.priceTable tbody tr').length,2);assert.equal($('section.group').length,0);
-  assert.deepEqual($('.priceTable thead th').map((_index,node)=>$(node).text()).get(),['Date','From','Total consideration','Upfront / form','CVR / contingent payment','Conditions']);
+  assert.deepEqual($('.priceTable thead th').map((_index,node)=>$(node).text()).get(),['Date','From','Total consideration','Upfront / form','Conditions']);
   assert.equal($('h2').length,0);
   assert.match($('.priceTable tbody tr').first().text(),/Up to \$20 per share.*Previously \$18.*in stock/);
   assert.equal($('[data-term-history="Exclusivity"]').length,0);

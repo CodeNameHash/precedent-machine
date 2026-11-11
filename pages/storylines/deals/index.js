@@ -31,7 +31,7 @@ export async function getServerSideProps(context) {
   const { resolveDealsPage } = require('../../../lib/admin/deals-page');
   const { loadOrdinaryAnalysisSearchPage } = require('../../../lib/server/ordinary-analysis-search-route');
   return resolveDealsPage({ context, env: process.env,
-    completedLoader: require('../../../lib/server/completed-deal-catalogue').loadCompletedDealCatalogue,
+    completedLoader: require('../../../lib/server/deal-terms-product').loadUnifiedDealCatalogue,
     searchLoader: loadOrdinaryAnalysisSearchPage, libraryLoader: loadLibraryPage });
 }
 

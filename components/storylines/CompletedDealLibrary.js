@@ -11,18 +11,21 @@ export default function CompletedDealLibrary({ catalogue }) {
     <div className={styles.heading}><h1>Deals</h1></div>
     <label><span className="sr-only">Find a deal or party</span><input className={styles.search}
       type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Find a deal or party" /></label>
-    <p className={styles.count}>{catalogue.deals.filter(deal => deal.state === 'ready').length} available deals</p>
+    <p className={styles.count}>{catalogue.deals.filter(deal => deal.state === 'ready' || deal.termsHref).length} available deals</p>
     <div className={styles.libraryTable}><table className={styles.table}><thead><tr><th>Deal</th><th>Source coverage</th><th>Open</th></tr></thead>
       <tbody>{deals.map(deal => <tr key={deal.key}>
         <td><span className={styles.deal}>{dealCompanyLinks(deal).map((company, index) => <React.Fragment key={company.name}>
           {index > 0 && ' / '}{company.href ? <Link href={company.href} prefetch={false}>{company.name}</Link> : company.name}
         </React.Fragment>)}</span></td>
         <td className={styles.status}>{deal.state === 'ready'
-          ? `${deal.recordCount} facts · ${deal.passageCount} source passages` : 'Saved files unavailable'}</td>
-        <td>{deal.state === 'ready' ? <div className={styles.actions}>
+          ? `${deal.recordCount} facts · ${deal.passageCount} source passages` : deal.termsHref ? 'Agreement terms' : 'Saved files unavailable'}</td>
+        <td>{deal.state === 'ready' || deal.termsHref ? <div className={styles.actions}>
+          {deal.state === 'ready' && <>
           <Link href={deal.href} prefetch={false}>Timeline</Link>
           <Link href={deal.processHref} prefetch={false}>Process</Link>
           <Link href={deal.searchHref} prefetch={false}>Search</Link>
+          </>}
+          {deal.termsHref && <Link href={deal.termsHref} prefetch={false}>Agreement terms</Link>}
         </div> : <span className={styles.meta}>Not ready to open</span>}</td>
       </tr>)}</tbody></table></div>
     {!deals.length && <p>No deals match this name.</p>}

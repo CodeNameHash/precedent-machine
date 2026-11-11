@@ -17,6 +17,22 @@ function report(events,parties=['Bidder']){
 function rangedOffer(id,start,end,value,party='Bidder'){
   const event=offer(id,start,value,party);event.date={start,end,precision:'RANGE',label:`${start} to ${end}`};return event;
 }
+test('no-CVR process hides the empty column and explains a missing per-share basis',()=>{
+  const rows=report([offer('first','2024-12-13',115),offer('middle','2025-01-08','Proposed purchase price: $126.50.'),offer('last','2025-01-09',132)]);
+  const $=cheerio.load(renderToStaticMarkup(React.createElement(ProcessBidderMovement,{rows})));
+  assert.equal($('[data-price-component=cvr]').length,0);
+  assert.doesNotMatch($('.bidSteps thead').text(),/CVR/);
+  assert.match($('[data-bid-event=middle]').text(),/2025-01-08: amount stated without a per-share basis/);
+  assert.match($('[data-bid-event=last]').text(),/2025-01-08: amount stated without a per-share basis/);
+  assert.match($('.comparisonChange').text(),/\+\$17.00 per share/);
+});
+test('process retains the CVR column across bidder histories and shows explicit whole-deal values',()=>{
+  const rows=report([offer('cash','2025-01-01','$50 per share in cash; equity value of $2 billion'),offer('cvr','2025-01-02','$50 per share plus a CVR of up to $10 per share','Other')],['Bidder','Other']);
+  const $=cheerio.load(renderToStaticMarkup(React.createElement(ProcessBidderMovement,{rows})));
+  assert.equal($('[data-price-component=cvr]').length,1);
+  assert.match($('.bidSteps thead').text(),/CVR/);
+  assert.match($('[data-whole-deal-value=EQUITY_VALUE]').text(),/\$2 billion/);
+});
 test('proximate Cougar-shaped $28 date range remains the opening without inventing a day',()=>{
   const opening=rangedOffer('opening','2008-10-22','2008-12-19',28);
   const original=structuredClone(opening);
@@ -51,8 +67,8 @@ test('final unquantified Cougar-shaped increase does not label the prior $39 pri
     offer('final','2009-05-21','Increased proposal; revised amount not disclosed')])[0];
   assert.equal(row.latest,null);assert.equal(row.change,null);assert.equal(row.lastPriced.value.value,39);
   const $=cheerio.load(renderToStaticMarkup(React.createElement(ProcessBidderMovement,{rows:[row]})));
-  assert.equal($('[data-bid-event=stated] td').eq(2).text(),'$39.00 per share');
-  assert.equal($('[data-bid-event=final] td').eq(2).text(),'Not stated');
+  assert.equal($('[data-bid-event=stated] [data-price-component=total]').text(),'$39.00 per share');
+  assert.equal($('[data-bid-event=final] [data-price-component=total]').text(),'Not stated');
   assert.match($.text(),/final proposal on 2009-05-21 does not state a comparable total/);
   assert.doesNotMatch($.text(),/Final stated value/);
 });
@@ -88,7 +104,7 @@ test('does not bridge an unstated price when counting increases or claim the las
   const $=cheerio.load(renderToStaticMarkup(React.createElement(ProcessBidderMovement,{rows:[row]})));
   assert.match($('.bidderCaution').text(),/final proposal on 2025-01-04 does not state a comparable total/);
   assert.doesNotMatch($('.bidderCaution').text(),/dated price record ends/);
-  assert.equal($('[data-bid-event=d] td').eq(2).text(),'Not stated');
+  assert.equal($('[data-bid-event=d] [data-price-component=total]').text(),'Not stated');
   assert.match($('[data-bid-event=d] td').eq(0).text(),/\$66 cash \+ 2.323 Bidder shares/);
 });
 test('extracts only explicit source-linked totals and never sums consideration components',()=>{

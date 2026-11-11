@@ -40,6 +40,12 @@ test('proposal cards resolve generic buyer labels and use fact rows',()=>{
   assert.match($.text(),/Total consideration\$50 per share in cash/);
   assert.match($.text(),/ConditionsDue diligence and a mutually acceptable definitive agreement/);
 });
+test('derived timeline prices use the compact per-share label',()=>{
+  const $=render({kind:'proposal',title:'Proposal',party:'Parent',terms:[
+    {label:'Consideration',text:'$50 per Target common share in cash'}]});
+  assert.match($('.proposalHero').text(),/\$50 per share in cash/);
+  assert.doesNotMatch($('.proposalHero').text(),/Target common share/);
+});
 test('proposal summaries and timeline headings retain source price bounds',()=>{
   for(const bound of ['below','above','less than','more than','under','over','not exceeding','at least','up to','at or above','at or below','no less than','no more than','at most','minimum','maximum']){
     const term={label:'Consideration',text:`All-cash consideration was ${bound} $330.00 per share.`};

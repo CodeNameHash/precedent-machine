@@ -6,7 +6,7 @@ import identity from '../../lib/storylines/company-identity';
 const roleLabel = role => ({ buyer: 'Buyer', target: 'Target', bidder: 'Bidder' }[role]);
 const number = value => Number(value).toLocaleString('en-US', { maximumFractionDigits: 1 });
 const statusLabel = state => ({ ready: 'Reading available', source_limited: 'Source-limited',
-  in_progress: 'Reading in preparation', unavailable: 'Reading unavailable' }[state]);
+  in_progress: 'Reading in preparation', unavailable: 'Reading unavailable', terms_only: 'Agreement terms available' }[state]);
 
 function EntityLink({ company }) {
   const href = identity.companyHref(company);
@@ -15,7 +15,7 @@ function EntityLink({ company }) {
 
 const dealAnchor = deal => `company-deal-${deal.key}`;
 
-export function LibraryLayout({ company, current = 'companies', children }) {
+export function LibraryLayout({ company, current = 'companies', relatedLinks = [], children }) {
   const [navigationOpen, setNavigationOpen] = useState(false);
   return <div className={styles.layout}>
     <aside className={styles.navigation} aria-label="Library navigation">
@@ -30,12 +30,17 @@ export function LibraryLayout({ company, current = 'companies', children }) {
           {company && <Link href={identity.companyHref(company)} prefetch={false} aria-current="page"
             className={styles.currentCompany}>{company.name}</Link>}
         </nav>
+        {relatedLinks.length > 0 && <nav className={styles.dealNavigation} aria-label="Related pages">
+          {relatedLinks.map(link => <Link key={link.href} href={link.href} prefetch={false}
+            aria-current={link.current ? 'page' : undefined}>{link.label}</Link>)}
+        </nav>}
         {company?.deals.length > 0 && <nav className={styles.dealNavigation} aria-label={`${company.name} deals`}>
           <p>Deals</p>{company.deals.map(({ deal }) => <div key={deal.key}>
             <a href={`#${dealAnchor(deal)}`} className={styles.dealJump}>{deal.label}</a>
-            {(deal.href || deal.processHref) && <div className={styles.dealViews}>
+            {(deal.href || deal.processHref || deal.termsHref) && <div className={styles.dealViews}>
               {deal.href && <Link href={deal.href} prefetch={false}>Timeline</Link>}
               {deal.processHref && <Link href={deal.processHref} prefetch={false}>Process</Link>}
+              {deal.termsHref && <Link href={deal.termsHref} prefetch={false}>Agreement terms</Link>}
             </div>}
           </div>)}
         </nav>}
@@ -131,6 +136,7 @@ function BidEvidence({ bidder }) {
 function DealSources({ deal }) {
   return <div className={styles.actions}>{deal.href && <Link href={deal.href} prefetch={false}>Timeline and sources</Link>}
     {deal.processHref && <Link href={deal.processHref} prefetch={false}>Process</Link>}
+    {deal.termsHref && <Link href={deal.termsHref} prefetch={false}>Agreement terms</Link>}
     {deal.sources?.map(source => <a href={source.url} key={source.url} target="_blank" rel="noreferrer">{source.label}</a>)}</div>;
 }
 

@@ -15,8 +15,13 @@ const inphiReaderFiles = [
 ];
 const companySummaryFiles=[...inphiReaderFiles,'server-data/compiled-company-profiles.json',
   ...require('./lib/server/compiled-company-profiles').SOURCE_FILES];
+const dealTermsFiles=['server-data/deal-terms-releases.json',
+  ...require('./lib/server/deal-terms-product').validateConfig(require('./server-data/deal-terms-releases.json')).releases
+    .map(release=>`server-data/deal-terms-store/objects/${release.package_digest}/**`)];
 const processSummaryFiles=[...inphiReaderFiles,'server-data/prepared-process-summaries/**',
   'lib/server/**','lib/storylines/**','server-data/*.json'];
+const searchInputFiles=[...inphiReaderFiles,'server-data/prepared-search-inputs/**',
+  'lib/**','server-data/*.json'];
 
 /** @type {import('next').NextConfig} */
 module.exports = {
@@ -64,11 +69,13 @@ module.exports = {
       '/api/storylines/review': processSourceFiles,
       '/storylines/compare': [comparisonPackageFile],
       '/storylines/summary': ['server-data/saved-narrative/**'],
-      '/storylines/deals/[dealId]': processSummaryFiles,
-      '/storylines/deals': inphiReaderFiles,
-      '/storylines/explore': inphiReaderFiles,
-      '/storylines/companies': companySummaryFiles,
-      '/storylines/companies/[companyId]': companySummaryFiles,
+      '/storylines/deals/[dealId]': [...processSummaryFiles,...dealTermsFiles],
+      '/storylines/deals': [...inphiReaderFiles,...dealTermsFiles],
+      '/storylines/explore': [...searchInputFiles,...dealTermsFiles],
+      '/storylines/companies': [...companySummaryFiles,...dealTermsFiles],
+      '/storylines/companies/[companyId]': [...companySummaryFiles,...dealTermsFiles],
+      '/storylines/terms': [...inphiReaderFiles,...dealTermsFiles],
+      '/storylines/terms/[transactionId]': [...inphiReaderFiles,...dealTermsFiles],
       '/api/storylines/registered-combined-reading-demand': processSummaryFiles,
       '/api/storylines/registered-combined-reading-search': inphiReaderFiles,
       '/api/storylines/registered-combined-reading-notes': inphiReaderFiles,

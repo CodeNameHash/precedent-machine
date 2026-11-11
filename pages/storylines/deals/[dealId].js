@@ -19,7 +19,7 @@ export async function getServerSideProps(context) {
   const { params, query } = context;
   const { resolveRegisteredCombinedReadingPage } = require("@/lib/server/registered-combined-reading-page");
   const registered = await resolveRegisteredCombinedReadingPage(context);
-  if (registered) return registered;
+  if (registered) return require('@/lib/server/deal-terms-product').attachTermsToReading(registered, params.dealId, { env: process.env });
   const { resolveSaleProcessReadScopePage } = require("@/lib/server/sale-process-read-scope-page");
   const scoped = await resolveSaleProcessReadScopePage(context);
   if (scoped) return scoped;
@@ -74,6 +74,7 @@ export default function StorylinesDealPage({ scopedSaleProcess = null,
   scopedUnavailable = null, scopedRecovery = null,
   registeredCombinedReading = null, registeredCombinedUnavailable = null,
   registeredCombinedSearch = null,
+  agreementTermsHref = null,
   ...legacy }) {
   if (registeredCombinedUnavailable) return <><ProductNavigation pathname="/storylines/deals/[dealId]" />
     <main className="brf" style={{ minHeight: "100vh", padding: 24 }}>
@@ -83,7 +84,7 @@ export default function StorylinesDealPage({ scopedSaleProcess = null,
     <Head><title>{`Corpus - ${registeredCombinedSearch.dealName}`}</title><meta name="robots" content="noindex,nofollow" /></Head>
     <ProductNavigation pathname="/storylines/deals/[dealId]" privateTools
       dealId={registeredCombinedSearch.metadata.requestContext.transaction_id} />
-    <CombinedReadingSearch metadata={registeredCombinedSearch.metadata}
+    <CombinedReadingSearch metadata={registeredCombinedSearch.metadata} agreementTermsHref={agreementTermsHref}
       styles={{...lawyerReadingStyles, ...lawyerSearchStyles}} />
   </>;
   registeredCombinedReading = restoreReadingPreview(registeredCombinedReading);
@@ -91,7 +92,7 @@ export default function StorylinesDealPage({ scopedSaleProcess = null,
     <Head><title>{`Corpus - ${registeredCombinedReading.dealName}`}</title></Head>
     <ProductNavigation pathname="/storylines/deals/[dealId]" privateTools reading
       dealId={registeredCombinedReading.binding.transaction_id} />
-    <LawyerReadingAccount draft={restoreReadingDraft(registeredCombinedReading.draft)}
+    <LawyerReadingAccount draft={restoreReadingDraft(registeredCombinedReading.draft)} agreementTermsHref={agreementTermsHref}
       presentation={registeredCombinedReading.presentation}
       sourceUnits={registeredCombinedReading.sourceUnits}
       revision={registeredCombinedReading.revision}

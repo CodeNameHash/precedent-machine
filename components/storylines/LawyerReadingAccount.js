@@ -58,7 +58,7 @@ function InlineSource({indices,label='',sourceUnits,styles:s,onOpen,loading=fals
       h('small',null,`Passage ${unit.index+1}`),h('blockquote',null,unit.text))));
 }
 
-function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,persistNotes=false,readonlyNotes=false,hideSearch=false,fixture=false,
+function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,persistNotes=false,readonlyNotes=false,hideSearch=false,fixture=false,agreementTermsHref=null,
   sourceMode='historical',view:suppliedView='timeline',initialEventId=null,viewSelections=null,viewIssues=[],demand=null,detailStyles={},
   route=null,notes:noteDemand=null,presentation=null}) {
   const router=require('next/compat/router').useRouter();
@@ -145,6 +145,7 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
   const proposalContextEvents=view==='proposals'?selectEvents(hydratedDraft.events.filter(event=>
     (proposalEventIds.has(event.id)||proposalContextIds.has(event.id))&&(!partyKey||partyIds.has(event.id))),{query:demandClient?'':query})
     .filter(event=>!demandClient||!query.trim()||searchLoad.key===searchKey&&!searchLoad.loading&&!searchLoad.error&&searchLoad.eventIds.includes(event.id)):[];
+  const proposalDealEvents=view==='proposals'?hydratedDraft.events.filter(event=>proposalEventIds.has(event.id)||proposalContextIds.has(event.id)):[];
   const baseDisplayRows=view==='timeline'?timelineRows(shown,timelineGroups,{kind,query}):shown.map(event=>({type:'event',event}));
   const displayRows=['timeline','board'].includes(view)?meetingDisplayRows(baseDisplayRows,meetingGroups,draft.events):baseDisplayRows;
   const timelineSections=adviserBackgroundRows(displayRows,view==='timeline'?presentation:null);
@@ -364,7 +365,8 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
       h('nav',{className:s.viewNavigation,'aria-label':'Deal views'},Object.entries(VIEW_NAMES).map(([key,label])=>h('a',{
         key,href:route?routeHref(key):`/admin/prototype/lawyer-timeline?view=${key}${fixture?'&fixture=1':''}${sharedReference}`,
         onClick:event=>navigateView(event,key),className:view===key?s.currentNav:undefined,'aria-current':view===key?'page':undefined},label)),
-        sourceMode==='shared'&&!hideSearch&&h('a',{href:route?routeHref('search'):'/admin/prototype/combined-search?'+new URLSearchParams({revision})},'Search this deal')),
+        sourceMode==='shared'&&!hideSearch&&h('a',{href:route?routeHref('search'):'/admin/prototype/combined-search?'+new URLSearchParams({revision})},'Search this deal'),
+        agreementTermsHref&&h('a',{href:agreementTermsHref},'Agreement terms')),
       draft.limitations.length>0&&h('details',{className:s.healthWarnings},h('summary',null,'Health warnings'),
         h('ul',null,readingLimitationsForDisplay(draft.limitations).map((value,index)=>h('li',{key:index},value))))),
     h('main',{className:s.main},
@@ -381,7 +383,7 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
           h('option',{value:''},'All parties'),partyOptions.map(row=>h('option',{key:row.party,value:row.party},row.party))),
         h('input',{'aria-label':'Find a party or topic',placeholder:view==='board'?'Find discussion, advice or decision…':'Find a party or topic…',value:query,onChange:event=>setQuery(event.target.value)})),
       ['process','documents','advisers'].includes(view)&&viewIssues.length>0&&h('p',{role:'status'},'Some detailed views are unavailable for this draft. The timeline and its sources remain available.'),
-      viewLoad.loading&&h('p',{role:'status'},'Loading saved view detail…'),viewLoad.error&&h('p',{role:'alert'},viewLoad.error),
+      viewLoad.loading&&h('p',{role:'status'},`Loading ${(VIEW_NAMES[view]||'details').toLowerCase()}…`),viewLoad.error&&h('p',{role:'alert'},viewLoad.error),
       view==='background'?h(LawyerBackgroundView,{sourceUnits:Object.values(loadedSources),sourceCount:demand?.source_count||sourceUnits.length,
         selectedIndex:selected?.type==='source'?selected.index:null,onSelect:openParagraph,styles:s,...sourceStatus('all')}):
       view==='process'?h(require('./LawyerProcessView').LawyerProcessView,{draft:hydratedDraft,selections:viewSelections?.process,
@@ -395,7 +397,7 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
         detailRequired:Boolean(demand),detailReady:viewLoad.loaded===true,onOpen:openFromView,onSource:sourceFromView}):
       view==='advisers'?h(require('./LawyerAdvisersView').LawyerAdvisersView,{draft:hydratedDraft,selections:viewSelections?.advisers,
         targetName:dealName.split(' / ')[0],partyNames:dealName.split(' / ').map(value=>value.trim()),dealName,onOpen:openFromView,onSource:sourceFromView}):
-      view==='proposals'?h(LawyerProposalHistory,{events:shown,contextEvents:proposalContextEvents,entries:proposalEntries,dealName,
+      view==='proposals'?h(LawyerProposalHistory,{events:shown,contextEvents:proposalContextEvents,dealEvents:proposalDealEvents,entries:proposalEntries,dealName,
         priceChart:h(ProposalValueChart,{events:shown.filter(event=>event.card.kind==='proposal'),allEvents:draft.events,targetName:dealName.split(' / ')[0],dealName,
           limitations:draft.limitations,onOpen:jump,styles:s,proposalEntries,
           chartRows:sourceMode==='shared'?(Array.isArray(viewSelections?.proposal_chart)?viewSelections.proposal_chart:[]):undefined}),

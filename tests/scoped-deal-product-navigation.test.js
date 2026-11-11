@@ -70,6 +70,7 @@ function loadPage() {
     '@/components/storylines/deal/ActionList': { ActionList: dummy },
     '@/components/storylines/deal/ActionInspector': { ActionInspector: dummy },
     '@/lib/ui/format': { usd: String, pct: String },
+    '@/lib/storylines/reading-page-payload': require('../lib/storylines/reading-page-payload'),
     'date-fns': { format: String, parseISO: String },
     'lucide-react': { BarChart3: dummy, Users: dummy, AlertTriangle: dummy,
       FileText: dummy, Filter: dummy, Scale: dummy }
@@ -105,7 +106,7 @@ test('the scoped machine-draft deal page carries its exact context through Produ
   const navigation = $('[aria-label="Product navigation"]');
   assert.equal(navigation.length, 1);
   assert.deepEqual(navigation.find('a').map((_index, node) => $(node).text()).get(),
-    ['Deals', 'Current deal']);
+    ['Deals', 'Companies', 'General search', 'Current deal']);
   assert.equal(navigation.find('[aria-current="page"]').text(), 'Current deal');
   assert.equal(navigation.find('a').filter((_index, node) => $(node).text() === 'Current deal')
     .attr('href'), `/storylines/deals/${encodeURIComponent(dealId)}?job_id=${encodeURIComponent(jobId)}`);

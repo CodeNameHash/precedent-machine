@@ -42,7 +42,7 @@ test('installed Inphi mixed cash and stock final proposal has no cash-only total
   assert.equal(row.increases.length,3);assert.equal(row.latest,null);assert.equal(row.change,null);
   const $=rendered(row),cells=$(`[data-bid-event="${id}"] td`);
   assert.match(cells.eq(0).text(),/\$66\.00 cash \+ 2\.323 Marvell shares Per Inphi share/);
-  assert.equal(cells.eq(2).text(),'Not stated');
+  assert.equal($(`[data-bid-event="${id}"] [data-price-component=total]`).text(),'Not stated');
   assert.doesNotMatch($('.bidderComparison').text(),/−\$79/);
 });
 
@@ -67,11 +67,11 @@ test('installed Secureworks unequal holder prices retain both scopes without one
   assert.equal(row.steps.find(step=>step.event.id===id).value,null);
   const $=rendered(row),cells=$(`[data-bid-event="${id}"] td`);
   assert.equal(cells.eq(0).text(),'Not stated');
-  assert.equal(cells.eq(2).text(),'Holder-specific prices: $7.50 per share for all Dell-owned Company shares; $9.00 per share for all others.');
+  assert.equal($(`[data-bid-event="${id}"] [data-price-component=total]`).text(),'Holder-specific prices: $7.50 per share for all Dell-owned Company shares; $9.00 per share for all others.');
   assert.equal(cells.last().find('button').text(),'Source');
   const sameId='occurrence:7e5a476ee3c2b0eddcdedc7f7741ea1779ba1db1fc2cb51f5bf39cd0ff294bc0';
   const same=rows.find(row=>row.steps.some(step=>step.event.id===sameId));assert(same);
-  assert.equal(rendered(same)(`[data-bid-event="${sameId}"] td`).eq(2).text(),'$9.00 per share');
+  assert.equal(rendered(same)(`[data-bid-event="${sameId}"] [data-price-component=total]`).text(),'$9.00 per share');
 });
 
 test('installed Secureworks alternate share-count values are not upfront payments',async()=>{
@@ -82,7 +82,7 @@ test('installed Secureworks alternate share-count values are not upfront payment
     const row=rows.find(row=>row.steps.some(step=>step.event.id===id));assert(row);
     const $=rendered(row),cells=$(`[data-bid-event="${id}"] td`);
     assert.equal(cells.eq(0).text(),'Not stated');
-    assert.equal(cells.eq(2).text(),`Source-adjusted: $${adjusted} per share`);
+    assert.equal($(`[data-bid-event="${id}"] [data-price-component=total]`).text(),`Source-adjusted: $${adjusted} per share`);
     assert.equal(cells.last().find('button').text(),'Source');
   }
   assert.deepEqual(rows,before);

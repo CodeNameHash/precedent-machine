@@ -83,7 +83,7 @@
 
 @media (min-width: 1101px) {
   .layout.layout {
-    grid-template-columns: 194px minmax(0, 1fr) clamp(400px, 34vw, 560px);
+    grid-template-columns: var(--storylines-sidebar-width, 224px) minmax(0, 1fr) clamp(400px, 34vw, 560px);
   }
 }
 

@@ -51,3 +51,26 @@ test('keyboard focus and reduced motion remain visible and bounded',()=>{
   assert.match(read(reader),/@media\(prefers-reduced-motion:reduce\)/);
   assert.equal(declaration('components/storylines/LawyerAdvisersView.module.css','.tableWrap','overflow-x'),'auto');
 });
+
+test('all desktop sidebar tracks share one width, including the open detail panel',()=>{
+  assert.equal(declaration('styles/globals.css',':root','--storylines-sidebar-width'),'224px');
+  const selectors=[
+    [reader,['.root','.withPanel']],
+    [library,['.searchLayout']],
+    ['components/storylines/CompanyProfiles.module.css',['.layout']],
+    ['components/storylines/LawyerEventDetails.module.css',['.layout.layout']],
+    ['components/storylines/ScopedSaleProcessView.module.css',['.shell']],
+  ];
+  for(const [file,names] of selectors){
+    for(const name of names){
+      const tracks=[];
+      postcss.parse(read(file)).walkRules(rule=>{
+        if(rule.selectors.includes(name))rule.walkDecls('grid-template-columns',decl=>{
+          if(decl.value.includes('px'))tracks.push(decl.value);
+        });
+      });
+      assert(tracks.length,`${file}: ${name} has a sidebar track`);
+      assert(tracks.every(value=>value.startsWith('var(--storylines-sidebar-width, 224px)')),`${file}: ${name}`);
+    }
+  }
+});

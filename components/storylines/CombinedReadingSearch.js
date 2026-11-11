@@ -82,7 +82,7 @@ function readFields() {
   const params=new URLSearchParams(window.location.search);
   return Object.fromEntries(Object.keys(EMPTY).map(key=>[key,params.get(key)||'']));
 }
-function CombinedReadingSearch({metadata,styles:s}) {
+function CombinedReadingSearch({metadata,styles:s,agreementTermsHref=null}) {
   const [fields,setFields]=React.useState(EMPTY),[answer,setAnswer]=React.useState(null),[loading,setLoading]=React.useState(false);
   const [error,setError]=React.useState(null),[details,setDetails]=React.useState({}),[sourceLoading,setSourceLoading]=React.useState(false);
   const generation=React.useRef(0),pending=React.useRef(new Set()),detailPending=React.useRef(new Map());
@@ -152,7 +152,8 @@ function CombinedReadingSearch({metadata,styles:s}) {
   return h('div',{className:s.root},h('aside',{className:s.navigation},h('div',{className:s.dealName},metadata.dealName||'Metsera / Pfizer'),
     h('nav',{className:s.viewNavigation,'aria-label':'Deal views'},metadata.readingRevision&&Object.entries(VIEW_NAMES).map(([key,name])=>h('a',{
       key,href:routeHref(key)},name)),
-      h('a',{href:routeHref('search'),className:s.currentNav,'aria-current':'page'},'Search'))),
+      h('a',{href:routeHref('search'),className:s.currentNav,'aria-current':'page'},'Search this deal'),
+      agreementTermsHref&&h('a',{href:agreementTermsHref},'Agreement terms'))),
     h('main',{className:s.main},h('header',{className:s.pageHeader},h('div',null,h('h1',null,'Search'))),
       h('div',{className:s.searchBody},h('p',{className:s.notice},'Find words in saved facts or the original Background. This is literal search, not an answer by meaning.'),
         (registered&&metadata.savedMeaningAvailable!==false||metadata.savedMeaningExample)&&h(SavedMeaningAnswer,{key:JSON.stringify(metadata.requestContext||metadata.savedMeaningExample.selection)+metadata.indexId,metadata,styles:s}),

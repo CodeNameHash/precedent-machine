@@ -452,11 +452,14 @@ function FreshProcess({overview,lanes,onOpen,onSource,activityPeriods=[],loading
     &&overview.bidderStats.every(row=>(!row.upfront?.separate||row.steps.length<2||row.upfront.uncomparedCount===0)
       &&row.increases.every(step=>step.upfrontChange?.delta>0));
   const metric=(label,value,detail)=>h('div',{key:label},h('dt',null,label),h('dd',null,loading?'Loading…':value??'Not available'),detail&&h('small',null,detail));
+  const uncomparedSteps=overview.bidderStats.reduce((sum,row)=>sum+(separateUpfront?row.upfront?.uncomparedCount||0:row.uncompared||0),0);
+  const increaseCount=overview.bidderStats.length?overview.bidderStats.reduce((sum,row)=>sum+(separateUpfront?row.upfront?.increaseCount||0:row.increases.length),0):null;
   const hero=h('section',{className:styles.processHero,'aria-label':'Recorded competition'},
       h('dl',null,metric('Bidders with proposals',overview.bidders?.length??null,'Parties with recorded offers'),
         metric('Proposals in recent process',overview.bidderStats.length?overview.bidderStats.reduce((sum,row)=>sum+row.bids,0):overview.proposalCount),
-        metric(separateUpfront?'Upfront increases':'Price increases',overview.bidderStats.length?overview.bidderStats.reduce((sum,row)=>sum+(separateUpfront?row.upfront?.increaseCount||0:row.increases.length),0):null,
-          separateUpfront?'CVR payments excluded. Total changes shown separately.':'Same bidder, comparable consecutive values'),
+        metric(separateUpfront?'Upfront increases':'Price increases',uncomparedSteps&&increaseCount===0?'Not calculated':increaseCount,
+          uncomparedSteps?`${uncomparedSteps} steps cannot be calculated; excluded from this count.`:
+            separateUpfront?'CVR payments excluded. Total changes shown separately.':'Same bidder, comparable consecutive values'),
         metric('NDA signing records',overview.ndas.length,'Not a count of all parties contacted')));
   const bidder=overview.bidderStats.length>0&&h('div',{id:'process-price'},h(ProcessBidderMovement,{rows:overview.bidderStats,onOpen,onSource}));
   const excluded=overview.excludedAssetProposals.length>0&&h('details',{className:styles.earlierBids},

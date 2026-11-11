@@ -96,6 +96,56 @@ test('Process page and demand API use prepared data without constructing the ful
   assert.equal(res.headers['Cache-Control'],'private, no-store, max-age=0');
 });
 
+test('prepared Documents response is served without constructing the full runtime',async t=>{
+  const f=fixture(t);
+  f.value.documents={schema:'storylines-lawyer-reading-demand/1.0.0',revision:selection.reading_revision,
+    preview_id:previewId,mode:'view',view:'documents',event_ids:[eventId],events:f.value.process.events.map(event=>({...event})),
+    registration_id:binding.registration_id,binding_id:binding.binding_id};
+  f.seal();
+  const load=prepared.createPreparedProcessLoader({root:f.root});let runtimeReads=0;
+  const options={authenticate(){},processLoader:load,runtimeProvider(){runtimeReads++;throw Error('NO_FULL_READ');}};
+  const query={...selection,mode:'view',view:'documents',revision:selection.reading_revision,preview_id:previewId};
+  const res=response();await createRegisteredCombinedReadingDemandHandler({...options,environment:()=>({NODE_ENV:'development'})})({method:'GET',query},res);
+  assert.equal(res.statusCode,200);assert.deepEqual(res.value,f.value.documents);assert.equal(runtimeReads,0);
+});
+
+test('prepared Documents response falls back when absent',async t=>{
+  const f=fixture(t),load=prepared.createPreparedProcessLoader({root:f.root});let runtimeReads=0;
+  const options={authenticate(){},processLoader:load,runtimeProvider(){runtimeReads++;return {demand:async()=>({fallback:true})};}};
+  const query={...selection,mode:'view',view:'documents',revision:selection.reading_revision,preview_id:previewId};
+  const res=response();await createRegisteredCombinedReadingDemandHandler({...options,environment:()=>({NODE_ENV:'development'})})({method:'GET',query},res);
+  assert.equal(res.statusCode,200);assert.deepEqual(res.value,{fallback:true});assert.equal(runtimeReads,1);
+});
+
+test('prepared Documents response refuses changed event identity or detail binding',t=>{
+  const f=fixture(t);
+  f.value.documents={schema:'storylines-lawyer-reading-demand/1.0.0',revision:selection.reading_revision,
+    preview_id:previewId,mode:'view',view:'documents',event_ids:[eventId],events:f.value.process.events.map(event=>({...event})),
+    registration_id:binding.registration_id,binding_id:binding.binding_id};
+  const original=structuredClone(f.value);
+  for(const change of [
+    value=>value.documents.events[0].id='occurrence:'+'e'.repeat(64),
+    value=>value.documents.events[0].preparedDetail.binding.fact_account_id='different',
+    value=>value.documents.events[0].preparedDetailStatus={revision:'different',preview_id:previewId},
+  ]){
+    Object.assign(f.value,structuredClone(original));change(f.value);f.seal();
+    assert.equal(prepared.createPreparedProcessLoader({root:f.root})(selection),null);
+  }
+});
+
+test('prepared full page is reused for shallow non-Process views without Process seed',async t=>{
+  const f=fixture(t),load=prepared.createPreparedProcessLoader({root:f.root});let runtimeReads=0;
+  const options={authenticate(){},processLoader:load,runtimeProvider(){runtimeReads++;throw Error('NO_FULL_READ');}};
+  for(const view of ['timeline','board','proposals','documents','advisers']){
+    const context=pageContext({view});
+    const result=await resolveRegisteredCombinedReadingPage(context,options);
+    const page=restoreReadingPreview(result.props.registeredCombinedReading);
+    assert.equal(page.view,view);
+    assert.equal(page.demand.initial_process_view,undefined);
+  }
+  assert.equal(runtimeReads,0);
+});
+
 test('prepared routes preserve authentication, exact query validation and revision refusal',async t=>{
   const f=fixture(t),load=prepared.createPreparedProcessLoader({root:f.root});let loads=0,runtimeReads=0;
   const options={processLoader:s=>{loads++;return load(s);},runtimeProvider(){runtimeReads++;throw Error('STRICT_REFUSAL');},

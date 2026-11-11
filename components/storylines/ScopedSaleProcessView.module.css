@@ -17,7 +17,7 @@
 
 .shell {
   display: grid;
-  grid-template-columns: 194px minmax(0, 1fr);
+  grid-template-columns: var(--storylines-sidebar-width, 224px) minmax(0, 1fr);
   min-height: 100vh;
   border: 1px solid #000;
   background: #fff;

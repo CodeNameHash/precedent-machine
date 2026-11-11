@@ -6,13 +6,15 @@ const styles=require('./LawyerProcessView.module.css');
 const {considerationBreakdown}=require('./LawyerProposalHistory');
 const {proposalSummary}=require('./LawyerEventBody');
 const {separateProposalConditions}=require('../../lib/storylines/proposal-price-display');
+const {priceUnitLabel}=require('../../lib/storylines/price-unit-label');
+const {proposalDealValues}=require('../../lib/storylines/proposal-deal-value');
 const h=React.createElement;
 
 function statedComponents(step){
   const term=step?.event?.card?.terms?.find(row=>/consideration|total value|per-share equivalent/i.test(row.label));
   const price=separateProposalConditions(term).consideration;
   const parsed=considerationBreakdown(price),summary=proposalSummary(price);
-  const amount=label=>label?{label}:null;
+  const amount=label=>label?{label:priceUnitLabel(label)}:null;
   const sharePrices=parsed.full.match(/[$£€]\s*\d[\d,.]*(?:\s+(?:in\s+)?(?:cash|stock))?\s*(?:\/\s*|per\s+)(?:[\w’'-]+\s+)*?share\b/gi)||[];
   const alternateBasis=step?.value?.metric==='SOURCE_ADJUSTED_PRICE'
     ||step?.point?.scoped?.some(row=>row.metric==='SOURCE_ADJUSTED_PRICE')
@@ -81,7 +83,8 @@ class BidderReview extends React.Component {
             return h('tr',{key:row.party,'data-selected':row.party===active||undefined},
               h('th',{scope:'row'},h('button',{type:'button','aria-pressed':row.party===active,'aria-controls':'bidder-review-detail',onClick:()=>choose(row.party)},row.party)),
               h('td',{className:styles.comparisonCount},row.bids),
-              h('td',{className:styles.comparisonCount},row.upfront?.separate?`${row.upfront.increaseCount} upfront`:row.increases.length,
+              h('td',{className:styles.comparisonCount},row.upfront?.separate?`${row.upfront.increaseCount} upfront`:
+                row.uncompared>0&&!row.increases.length?h('span',{className:styles.notStated},'Not calculated'):row.increases.length,
                 row.upfront?.separate&&h('small',null,row.steps.some(step=>step.change)?`${row.increases.length} comparable total increases`:'Total increases not comparable'),
                 row.uncompared>0&&h('small',null,`${row.uncompared} steps not comparable`)),
               h('td',null,endpoint(row.steps[0])),h('td',null,endpoint(row.steps.at(-1))),
@@ -112,9 +115,21 @@ function ProcessBidderMovement({rows,onOpen,onSource}){
     }
     const stated=statedComponents(step);
     const total=componentValue(step?.point,'total')||(step?.value?.metric!=='UPFRONT'?step?.value:null)||stated.total;
-    return {upfront:step?.upfront||componentValue(step?.point,'upfront')||(step?.value?.metric==='UPFRONT'?step.value:null)||stated.upfront,
+    const result={upfront:step?.upfront||componentValue(step?.point,'upfront')||(step?.value?.metric==='UPFRONT'?step.value:null)||stated.upfront,
       cvr:componentValue(step?.point,'cvr')||stated.cvr,
       total:total?.metric==='SOURCE_ADJUSTED_PRICE'?{...total,label:`Source-adjusted: ${total.label}`}:total};
+    return Object.fromEntries(Object.entries(result).map(([key,value])=>[key,value?{...value,label:priceUnitLabel(value.label)}:null]));
+  };
+  const showCvr=rows.some(row=>[...row.steps,...row.earlier].some(step=>components(step).cvr));
+  const comparisonReason=(step)=>{
+    if(step.change)return null;
+    const missing=[!step.value&&step.event,!step.prior&&step.priorEvent].filter(Boolean);
+    const withoutUnit=missing.find(event=>{
+      const term=event.card?.terms?.find(term=>/^(?:Consideration|Total value|Per-share equivalent)$/i.test(term.label));
+      const text=[term?.prefix,term?.emphasis,term?.text].filter(Boolean).join(' ');
+      return /[$£€]\s*\d/.test(text)&&!/\b(?:per|share|aggregate|equity|enterprise|million|billion|CVR|contingent)\b/i.test(text);
+    });
+    return withoutUnit?`${date(withoutUnit)}: amount stated without a per-share basis. No change calculated.`:null;
   };
   return h('section',{className:styles.freshSection,'aria-label':'Bidder movement'},
     h('header',null,h('h3',null,'Competition and price movement'),
@@ -133,11 +148,12 @@ function ProcessBidderMovement({rows,onOpen,onSource}){
           row.upfront?.separate&&h('p',{className:styles.bidderCaution},
             `Upfront amounts: ${row.upfront.first?.label||'not stated'} to ${row.upfront.latest?.label||'not stated'}. ${row.upfront.increaseCount} increase${row.upfront.increaseCount===1?'':'s'} and ${row.upfront.decreaseCount} decrease${row.upfront.decreaseCount===1?'':'s'}. CVR payments are excluded from this comparison.`),
           h('div',{className:styles.freshTableWrap,tabIndex:0,'aria-label':`${row.party} proposal movements`},
-            h('table',{className:styles.bidSteps},h('thead',null,h('tr',null,
-              ['Date','Upfront','CVR / contingent payment','Total','Change from previous proposal','Evidence'].map(label=>h('th',{scope:'col',key:label},label)))),
+            h('table',{className:styles.bidSteps,'data-has-cvr':showCvr},h('thead',null,h('tr',null,
+              ['Date','Upfront',...(showCvr?['CVR / contingent payment']:[]),'Total','Change from previous proposal','Evidence'].map(label=>h('th',{scope:'col',key:label},label)))),
               h('tbody',null,row.steps.map((step,index)=>{
                 const componentsNow=components(step);
                 const scope=acquisitionProposalScope(step.event,step.event.preparedDetail?.binding?.reading_revision);
+                const dealValues=proposalDealValues({terms:step.event.card?.terms||[],values:step.event.card?.values||[]});
                 const prior={upfront:step.priorUpfront||componentValue(step.priorPoint,'upfront')||(step.prior?.metric==='UPFRONT'?step.prior:null),
                   cvr:componentValue(step.priorPoint,'cvr'),total:componentValue(step.priorPoint,'total')||(step.prior?.metric!=='UPFRONT'?step.prior:null)};
                 const changes=(row.orderingUncertain?[]:Object.entries(componentsNow)).map(([kind,current])=>{
@@ -147,13 +163,16 @@ function ProcessBidderMovement({rows,onOpen,onSource}){
                 const cell=amount=>amount?h('strong',null,amount.label):h('span',{className:styles.notStated},'Not stated');
                 return h('tr',{key:step.event.id,'data-bid-event':step.event.id},
                   h('th',{scope:'row'},open(step.event),step.sourceOrderOnly&&h('small',null,'Source order; complete date not stated')),
-                  h('td',null,cell(componentsNow.upfront)),h('td',null,cell(componentsNow.cvr)),
-                  h('td',null,scope.kind==='OWNERSHIP_ONLY'?h('details',null,h('summary',null,'Ownership terms, not a cash price'),h('p',null,scope.text)):cell(componentsNow.total)),
+                  h('td',{'data-price-component':'upfront'},cell(componentsNow.upfront)),showCvr&&h('td',{'data-price-component':'cvr'},cell(componentsNow.cvr)),
+                  h('td',{'data-price-component':'total'},scope.kind==='OWNERSHIP_ONLY'?h('details',null,h('summary',null,'Ownership terms, not a cash price'),h('p',null,scope.text)):cell(componentsNow.total),
+                    dealValues.map(value=>h('small',{key:`${value.basis}:${value.display}`,'data-whole-deal-value':value.basis,
+                      'data-record-ids':value.record_ids?.join(' '),'data-source-units':value.source_units?.join(',')},`Whole deal: ${value.display}`))),
                   h('td',{'data-movement':!index?'opening':step.change?.delta>0?'increase':step.change?.delta<0?'decrease':step.change?'unchanged':'unavailable'},
                     !index?(row.orderingUncertain?'First ordered proposal':'Opening proposal'):
                       row.unquantifiedIncreases?.includes(step)?'Source-stated increase; amount not stated':
-                        changes.length?h('ul',{className:styles.componentChanges},changes.map(change=>h('li',{key:change},change))):changeLabel(step.change)),
-                  h('td',null,h('button',{type:'button',onClick:()=>onSource?.(step.event.id,step.value?.source_units||step.event.source_units)},'Source')));
+                        changes.length?h('ul',{className:styles.componentChanges},changes.map(change=>h('li',{key:change},change))):comparisonReason(step)||changeLabel(step.change)),
+                  h('td',null,h('button',{type:'button',onClick:()=>onSource?.(step.event.id,
+                    [...new Set([...(step.value?.source_units||step.event.source_units||[]),...dealValues.flatMap(value=>value.source_units||[])])])},'Source')));
               })))),
           row.uncompared>0&&h('p',{className:styles.bidderNote},'The increase count includes only consecutive proposals with comparable stated amounts. Missing values, price ranges, uncertain order and different price bases are not counted.')),
         row.earlier.length>0&&h('details',{className:styles.earlierBids},

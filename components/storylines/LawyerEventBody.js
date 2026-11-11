@@ -8,6 +8,8 @@ const {informativePoints}=require('../../lib/storylines/event-card-copy');
 const {presentationPartyName}=require('../../lib/storylines/presentation-party-name');
 const {considerationBreakdown}=require('../../lib/storylines/consideration-breakdown');
 const {proposalTotalChange,separateProposalConditions}=require('../../lib/storylines/proposal-price-display');
+const {proposalDealValues}=require('../../lib/storylines/proposal-deal-value');
+const {priceUnitLabel}=require('../../lib/storylines/price-unit-label');
 const {ndaSummaryDisplay}=require('../../lib/storylines/nda-summary-display');
 
 function fragmentSpace(left,right) {
@@ -113,6 +115,13 @@ function proposalSummary(term) {
 function comparableProposalDelta(card,priorCard) {
   return proposalTotalChange((card.terms||[]).find(considerationTerm),(priorCard?.terms||[]).find(considerationTerm),'offer')?.replace('offer proposal','offer')||null;
 }
+function DealValueRow({terms,values,styles:s}) {
+  const figures=proposalDealValues({terms,values});
+  if(!figures.length)return null;
+  return h('div',{className:s.termRow,'data-deal-value':true},h('dt',null,'Deal value'),h('dd',null,
+    figures.map((figure,index)=>h(React.Fragment,{key:`${figure.basis}:${figure.amount}:${index}`},index>0&&'; ',
+      h('span',{...termIdentity(figure)},figure.display)))));
+}
 function embeddedCondition(term){
   const condition=separateProposalConditions(term).conditions[0];
   if(condition)return condition.text;
@@ -135,15 +144,15 @@ function ConsiderationSummary({term,original=term,styles:s,badge,eventId,revisio
   if(breakdown.cvr)return h('div',{className:s.proposalHero,...termIdentity(term)},
     h('div',null,
       h('dl',{className:s.considerationBreakdown},
-        h('div',null,h('dt',null,breakdown.calculatedMaximum?'Calculated maximum':'Total'),h('dd',null,breakdown.total||'Not separately stated')),
-        h('div',null,h('dt',null,'Upfront'),h('dd',null,breakdown.upfront||'Not separately stated')),
+        h('div',null,h('dt',null,breakdown.calculatedMaximum?'Calculated maximum':'Total'),h('dd',null,priceUnitLabel(breakdown.total)||'Not separately stated')),
+        h('div',null,h('dt',null,'Upfront'),h('dd',null,priceUnitLabel(breakdown.upfront)||'Not separately stated')),
         h('div',null,h('dt',null,breakdown.contingentLabel||'CVR'),h('dd',null,breakdown.cvr)),
         breakdown.cvrDetail&&h('div',null,h('dt',null,'Milestones'),h('dd',null,breakdown.cvrDetail))),
       delta&&h('em',null,delta)));
   return h('div',{className:s.proposalHero,...termIdentity(term)},
     h('div',null,
-      h('strong',null,h(ConsiderationPart,{text:summary.total||summary.text,original,badge,eventId,revision})),
-      summary.form&&h('span',{className:s.considerationForm},' ',h(ConsiderationPart,{text:summary.form,original,badge,eventId,revision})),
+      h('strong',null,h(ConsiderationPart,{text:summary.total?priceUnitLabel(summary.total):summary.text,original,badge,eventId,revision})),
+      summary.form&&h('span',{className:s.considerationForm},' ',h(ConsiderationPart,{text:priceUnitLabel(summary.form),original,badge,eventId,revision})),
       summary.other&&!condition&&h('small',null,' ',h(ConsiderationPart,{text:summary.other,original,badge,eventId,revision}))),
     delta&&h('em',null,delta));
 }
@@ -160,6 +169,7 @@ function LawyerEventBody({card,presentation,proposalEntry,eventId,styles:s,onAtt
     h('div',{className:`${s.offerC} ${s.proposalRowsB}`},
       h('div',{className:s.offerSummary,'data-proposal-summary':true},
         h('div',{className:s.termRow},h('dt',null,'From'),h('dd',{className:s.party,title:card.party},presentationPartyName(card.party?.replace(/^representatives of /i,''),dealName))),
+        h(DealValueRow,{terms:card.terms,values:proposalEntry?.values,styles:s}),
         ...card.terms.filter(considerationTerm).map((term,index)=>{
           const breakdown=considerationBreakdown(term);
           const delta=index===0?comparableProposalDelta(card,priorCard):null;
@@ -200,4 +210,4 @@ function LawyerEventBody({card,presentation,proposalEntry,eventId,styles:s,onAtt
   }
   throw new Error('LAWYER_EVENT_KIND_UNSUPPORTED');
 }
-module.exports = {LawyerEventBody,ConsiderationSummary,attendeeLabel,informativePoints,proposalSummary,comparableProposalDelta};
+module.exports = {LawyerEventBody,ConsiderationSummary,DealValueRow,attendeeLabel,informativePoints,proposalSummary,comparableProposalDelta};

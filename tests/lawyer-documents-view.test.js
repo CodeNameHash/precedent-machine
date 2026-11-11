@@ -21,16 +21,26 @@ test('standalone offers remain excluded from document families',()=>{
   assert.equal(standaloneProposalDocument({title:'Merger agreement'},[{event:{card:{kind:'proposal'}}}]),false);
 });
 const inphi='.extract-runs/inphi-reviewed-connected-private-20261028-v1/f968922dd8625da134a5ed1d63e3b8473e917777a5b7fa0d272e9c0120f0098b.json';
+async function hydratedInphiDocuments(){
+  const saved=JSON.parse(fs.readFileSync(inphi));
+  const {inphiReviewedConnectedPrivateRuntimes}=require('../lib/server/inphi-reviewed-connected-private-runtime');
+  const runtime=inphiReviewedConnectedPrivateRuntimes(),selection=runtime.selection,page=await runtime.reading.readPage(selection);
+  const demand=await runtime.reading.demand(selection,{mode:'view',view:'documents',revision:selection.reading_revision,preview_id:page.binding.preview_id});
+  assert.ok(demand.events.some(event=>event.id.endsWith('5349ea91e4308a0ceae85a216c25f7f0fb590d1b6a6ca9fb7d312faee726b849')),
+    'documents demand retains the verified Oct 28 Merger Agreement draft');
+  const byId=new Map(demand.events.map(event=>[event.id,event]));
+  return {draft:{events:saved.draft.events.map(event=>byId.get(event.id)||event)},selections:saved.viewSelections.documents,readingRevision:saved.viewSelections.draft_revision};
+}
 test('Inphi documents contain one family per instrument and merger draft history',{skip:!fs.existsSync(inphi)},()=>{
   const saved=JSON.parse(fs.readFileSync(inphi)),families=documentFamilies(saved.draft.events,saved.viewSelections.documents,saved.viewSelections.draft_revision,'Inphi');
   assert.equal(families.filter(row=>row.name==='Exclusivity agreement').length,1);
   assert.equal(families.filter(row=>row.name==='Non-disclosure agreement').length,1);
   assert(families.find(row=>row.name==='Merger agreement').rows.length>=4);
 });
-test('document view is a chronological table with exact evidence controls',{skip:!fs.existsSync(inphi)},()=>{
-  const saved=JSON.parse(fs.readFileSync(inphi)),opened=[],sourced=[];
-  const tree=React.createElement(LawyerDocumentsView,{draft:saved.draft,selections:saved.viewSelections.documents,
-    readingRevision:saved.viewSelections.draft_revision,targetName:'Inphi',onOpen:(...args)=>opened.push(args),onSource:(...args)=>sourced.push(args)});
+test('document view is a chronological table with exact evidence controls',{skip:!fs.existsSync(inphi)},async()=>{
+  const saved=await hydratedInphiDocuments(),opened=[],sourced=[];
+  const tree=React.createElement(LawyerDocumentsView,{draft:saved.draft,selections:saved.selections,
+    readingRevision:saved.readingRevision,targetName:'Inphi',onOpen:(...args)=>opened.push(args),onSource:(...args)=>sourced.push(args)});
   const $=cheerio.load(renderToStaticMarkup(tree));assert.equal($('[data-document-family="Exclusivity agreement"]').length,1);
   assert.equal($('[role="tablist"][aria-label="Document instruments"] [role="tab"]').length,5);
   assert.equal($('[role="tabpanel"][hidden]').length,4);
@@ -43,10 +53,10 @@ test('document view is a chronological table with exact evidence controls',{skip
   const nda=$('[data-document-family="Non-disclosure agreement"]');assert.equal(nda.find('tbody tr').length,2);
   assert.match(nda.text(),/September 20, 2020.*No standstill.*October 10, 2020.*180-day.*mutual employee non-solicitation/);
 });
-test('document versions consolidate repeated claims and compare only actual drafts',{skip:!fs.existsSync(inphi)},()=>{
-  const saved=JSON.parse(fs.readFileSync(inphi));
-  const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerDocumentsView,{draft:saved.draft,selections:saved.viewSelections.documents,
-    readingRevision:saved.viewSelections.draft_revision,targetName:'Inphi'})));
+test('document versions consolidate repeated claims and compare only actual drafts',{skip:!fs.existsSync(inphi)},async()=>{
+  const saved=await hydratedInphiDocuments();
+  const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerDocumentsView,{draft:saved.draft,selections:saved.selections,
+    readingRevision:saved.readingRevision,targetName:'Inphi'})));
   const matrix=$('[data-document-family="Merger agreement"] .mergerComparison');
   assert.equal(matrix.find('tbody tr').length,7);
   assert.equal(matrix.find('tbody tr[data-version-change="initial"]').length,1);
@@ -57,7 +67,7 @@ test('document versions consolidate repeated claims and compare only actual draf
   const activity=$('[data-document-activity]');assert.equal(activity.attr('open'),undefined);
   assert.match(activity.text(),/October 29, 2020/);
   const engagement=$('[data-document-family="Engagement letter · Marvell / J.P. Morgan"]');
-  assert.equal(engagement.find('tbody tr').length,1);assert.match(engagement.text(),/formally engage J\.P\. Morgan/);
+  assert.equal(engagement.find('tbody tr').length,0);assert.match(engagement.text(),/formally engage J\.P\. Morgan/);
   assert.doesNotMatch(engagement.text(),/Discussion|After the event/);
   const exclusivity=$('[data-document-family="Exclusivity agreement"]');
   assert.equal(exclusivity.find('tbody tr').length,1);assert.match(exclusivity.text(),/through November 3, 2020/);
@@ -75,6 +85,64 @@ test('document tables scroll inside a shrinkable mobile grid',()=>{
   assert.match(css,/\.family\{min-width:0\}/);
   assert.match(css,/\.tableWrap\{max-width:100%\}/);
   assert.match(css,/\.tableWrap\{overflow-x:auto\}/);
+  assert.match(css,/\.instrumentTabs\{[^}]*flex-wrap:wrap/);
+  assert.match(css,/\.instrumentTabs\{[^}]*overflow:visible/);
+  assert.match(css,/\.compactComparison\{min-width:0!important\}/);
+});
+
+test('document terms are structured and execution timing stays in history',()=>{
+  const event={id:'signing',date:{label:'10 January 2025'},card:{kind:'event',title:'Target signs engagement letter',party:'Target'},card_sources:{party:[1]},source_units:[1],detail:{terms:[
+    {id:'timing',topic:'Term',text:'The parties signed that evening.',source_units:[1]},
+    {id:'standstill',topic:'Term',text:'The agreement includes a 12-month standstill.',source_units:[1]}
+  ]}};
+  const tree=React.createElement(LawyerDocumentsView,{draft:{events:[event]},selections:[{title:'Engagement letter',record_ids:['timing','standstill']}],readingRevision:'rev',targetName:'Target'});
+  const $=cheerio.load(renderToStaticMarkup(tree));
+  assert.deepEqual($('[data-document-family] .provisions thead th').map((_index,node)=>$(node).text()).get(),['Date / draft','Sending party','Term','Current position','Change from previous version','Evidence']);
+  assert.match($('[data-term-label="Standstill"]').text(),/12-month standstill/);
+  assert.doesNotMatch($('[data-term-label]').text(),/signed that evening/);
+  assert.match($('[data-document-history]').text(),/signed that evening/);
+  assert.equal($('.tableWrap>tfoot').length,0);
+  assert.deepEqual($('.provisions').first().children().map((_index,node)=>node.name).get(),['thead','tbody','tfoot']);
+});
+
+test('document tables omit an empty history footer without rendering a zero',()=>{
+  const event={id:'no-history',date:{label:'10 January 2025'},source_units:[1],card:{kind:'event',title:'Engagement letter',party:'Counsel'},detail:{terms:[
+    {id:'term',topic:'Term',text:'12-month standstill.',source_units:[1]}
+  ]}};
+  const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerDocumentsView,{draft:{events:[event]},
+    selections:[{title:'Engagement letter',record_ids:['term']}],readingRevision:'rev',targetName:'Target'})));
+  const table=$('.provisions').first();
+  assert.doesNotMatch($.html(),/<\/tbody>0<\/table>/);
+  assert.deepEqual(table.children().map((_index,node)=>node.name).get(),['thead','tbody']);
+});
+
+test('source-bound generic merger drafts join the merger fee comparison without inferring fiduciary status',()=>{
+  const event={id:'generic-draft',date:{label:'3 January 2025'},source_units:[22],card:{kind:'proposal',title:'Johnson & Johnson’s initial draft',party:'Johnson & Johnson',terms:[
+    {label:'Other term',text:'Proposed termination fee payable by ITI under certain circumstances: 3.75% of ITI’s fully diluted equity value implied by the deal price.',record_ids:['fee'],source_units:[22]}
+  ]},detail:{discussion:[{id:'discussion',text:'Johnson & Johnson sent the initial Merger Agreement draft to Davis Polk.',source_units:[22]}]}};
+  const family=documentFamilies([event],[], 'rev','ITI').find(row=>row.name==='Merger agreement');
+  const comparison=mergerPositions(family,'ITI');
+  assert.deepEqual(comparison.columns,['ITI termination fee']);
+  assert.match(comparison.rows[0].values[0],/3\.75% of ITI’s fully diluted equity value/i);
+  assert.doesNotMatch(comparison.rows[0].terms[0].label,/fiduciary/i);
+});
+
+test('substantive non-fee terms on a fee draft remain in a structured expandable row',()=>{
+  const event={id:'draft-with-governance',date:{label:'5 January 2025'},source_units:[25],card:{kind:'proposal',title:'Counsel sends revised Merger Agreement draft',party:'Counsel',terms:[
+    {label:'Other term',text:'Proposed termination fee payable by ITI under certain circumstances: 3% of equity value.',record_ids:['fee'],source_units:[25]},
+    {label:'Other term',text:'Marvell would appoint the Inphi chief executive officer to the HoldCo Board.',record_ids:['board'],source_units:[25]}
+  ]},detail:{discussion:[{id:'discussion',text:'Counsel sends revised Merger Agreement draft.',source_units:[25]}]}};
+  const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerDocumentsView,{draft:{events:[event]},selections:[],readingRevision:'rev',targetName:'ITI'})));
+  const other=$('[data-document-other-terms]');
+  assert.equal(other.length,1);assert.match(other.text(),/HoldCo Board/);assert.doesNotMatch(other.text(),/3% of equity value/);
+  assert.doesNotMatch($('[data-document-family="Merger agreement"]').text(),/draft0/i);
+});
+
+test('a source-bound non-merger draft with a fee does not enter the merger family',()=>{
+  const event={id:'nda-draft',date:{label:'4 January 2025'},source_units:[24],card:{kind:'proposal',title:'Counsel’s revised engagement draft',party:'Counsel',terms:[
+    {label:'Other term',text:'Termination fee payable under the engagement draft: 2% of value.',record_ids:['fee'],source_units:[24]}
+  ]},detail:{discussion:[{id:'discussion',text:'Counsel circulated the revised engagement letter draft.',source_units:[24]}]}};
+  assert.equal(documentFamilies([event],[],'rev','ITI').some(row=>row.name==='Merger agreement'),false);
 });
 
 test('document comparison needs the same instrument, parties and non-overlapping known dates',()=>{
@@ -153,7 +221,8 @@ test('installed Mirati has one voting tab and never compares unrelated confident
     readingRevision:deal.revision,targetName:'Mirati'})));
   assert.equal($('[role="tab"]').filter((_i,node)=>/Voting/i.test($(node).text())).length,1);
   const votingTable=$('[data-document-family="Voting agreement"]');
-  assert.deepEqual(votingTable.find('tbody tr').map((_i,node)=>$(node).find('td').eq(1).text()).get(),['Not separately recorded','Not separately recorded']);
+  assert.deepEqual(votingTable.find('tbody tr').map((_i,node)=>$(node).find('td').eq(1).text()).get(),[]);
+  assert.deepEqual(votingTable.find('[data-document-history] .actions').length,4);
   const nda=$('[data-document-family="Non-disclosure agreement"]');assert.equal(nda.find('.priorPosition').length,0);
   assert.match(nda.text(),/BMS.*Party A.*Party D/);assert.match(nda.text(),/ex-U.S. partnership counterparties/);assert.match(nda.text(),/Party B/);
   const {LawyerEventBody}=require('../components/storylines/LawyerEventBody');
