@@ -12,6 +12,20 @@ const {registration,artifact}=require('../lib/server/registered-inphi-reviewed-c
 const {createRegisteredCombinedReadingRuntime,selectionOf}=require('../lib/server/registered-combined-reading-runtime');
 const {withInphiPresentationDemand}=require('../lib/server/inphi-reader-presentation');
 
+test('compact Process keeps owned consideration for partnership and acquisition distinctions',()=>{
+  const reference={record_ref:{record_id:'bid',concept_id:'bid.proposal'},owner_event_id:'event',source_indices:[8],evidence_span_ids:['proof']};
+  const consideration={status:'STATED',value:'potential global partnership involving RYZ101',references:[reference]};
+  const event={id:'event',date:{label:'Date'},card:{kind:'proposal',title:'Proposal',terms:[]},source_units:[8],
+    preparedDetail:{schema:'combined-event-detail/1',binding:{reading_revision:'revision'},event:{event_id:'event'},
+      proposal:{origin:{status:'STATED',is_bidder_proposal:true,actor:'Party B',target:'RayzeBio',references:[reference]},
+        current:{consideration,terms_and_conditions:[{unneeded:'Full sidebar data'}]}}}};
+  const summary=processViewSummary(event);
+  assert.deepEqual(summary.preparedDetail.proposal.current,{consideration});
+  const {acquisitionProposalScope}=require('../lib/storylines/acquisition-proposal-scope');
+  assert.equal(acquisitionProposalScope(summary,'revision').kind,'COLLABORATION');
+  assert.deepEqual(acquisitionProposalScope(summary,'revision'),acquisitionProposalScope(event,'revision'));
+});
+
 test('compact Process preserves every rendered field, count, stage and source link without full sidebar data',async()=>{
   const compiled=loadInphiCompiledReading();
   const runtime=withInphiPresentationDemand(createRegisteredCombinedReadingRuntime({registrations:[registration],

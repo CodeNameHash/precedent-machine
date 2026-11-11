@@ -2,11 +2,13 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),cheerio=require('cheerio');
 require.extensions['.css']=module=>{module.exports=new Proxy({},{get:(_target,key)=>key});};
-const {LawyerDocumentsView,documentFamilies,documentFamilyName,documentHeading,standaloneProposalDocument,mergerPositions}=require('../components/storylines/LawyerDocumentsView');
+const {LawyerDocumentsView,documentFamilies,documentFamilyName,documentHeading,standaloneProposalDocument,mergerPositions,previousDocumentVersion}=require('../components/storylines/LawyerDocumentsView');
 test('document family labels merge equivalent agreement names',()=>{
   for(const title of ['Exclusivity agreement','Inphi agreed not to solicit proposals through November 3'])assert.equal(documentFamilyName(title),'Exclusivity agreement');
   for(const title of ['Initial merger agreement draft','Pillsbury revised draft','Termination fee left open'])assert.equal(documentFamilyName(title),'Merger agreement');
   assert.equal(documentFamilyName('Mutual non-disclosure agreement'),'Non-disclosure agreement');
+  for(const title of ['voting agreement','Voting Agreement executed','Draft voting agreements'])assert.equal(documentFamilyName(title),'Voting agreement');
+  assert.equal(documentFamilyName('Voting and support agreement'),'Voting and support agreements');
 });
 test('literal checked headings are shortened without inventing document types',()=>{
   assert.equal(documentHeading('The merger agreement'),'Merger agreement');assert.equal(documentHeading('Unclassified exchange'),'Unclassified exchange');
@@ -73,4 +75,67 @@ test('document tables scroll inside a shrinkable mobile grid',()=>{
   assert.match(css,/\.family\{min-width:0\}/);
   assert.match(css,/\.tableWrap\{max-width:100%\}/);
   assert.match(css,/\.tableWrap\{overflow-x:auto\}/);
+});
+
+test('document comparison needs the same instrument, parties and non-overlapping known dates',()=>{
+  const row=(day,identity={instrument:'checked-record:one',parties:['buyer','target']})=>({event:{date:{precision:'DAY',start:day,end:day}},comparisonIdentity:identity});
+  const first=row('2023-01-01'),next=row('2023-01-02');
+  assert.equal(previousDocumentVersion([first,next],1),first);
+  for(const prior of [row('2023-01-01',{instrument:'checked-record:two',parties:['buyer','target']}),
+    row('2023-01-01',{instrument:'checked-record:one',parties:['other bidder','target']}),row('2023-01-01',null),
+    row('2023-01-02'),row('2023-01-03'),{...first,event:{date:{precision:'UNKNOWN',label:'Earlier'}}},
+    {...first,event:{date:{precision:'RANGE',start:'2023-01-01',end:'2023-01-02'}}}])assert.equal(previousDocumentVersion([prior,next],1),null);
+  assert.equal(previousDocumentVersion([first,{...next,event:{date:{precision:'RELATIVE',label:'Later'}}}],1),null);
+  const uncertain={...row('2023-01-02'),event:{date:{precision:'RANGE',start:'2023-01-02',end:'2023-01-04'}}};
+  assert.equal(previousDocumentVersion([first,uncertain,row('2023-01-03')],2),null,'An overlapping version cannot be skipped');
+  const fifth=row('2023-01-05'),historical=row('2023-01-02'),tenth=row('2023-01-10');
+  assert.equal(previousDocumentVersion([fifth,historical,tenth],2),fifth,'A later array entry is not necessarily a later version');
+  assert.equal(previousDocumentVersion([first,next,{...first,event:{date:{precision:'UNKNOWN',label:'Date not stated'}}}],1),null);
+  assert.equal(previousDocumentVersion([tenth,historical,fifth],0),fifth,'Comparison follows proved dates, not array order');
+});
+
+test('NDA summaries use a neutral label for signing, parties and other non-standstill detail',()=>{
+  const {ndaSummaryDisplay}=require('../lib/storylines/nda-summary-display');
+  for(const text of ['BMS and Parties A and D.','Mirati and Party B signed the agreement.',
+    'Agreement covered preliminary strategic-collaboration discussions.','Proposals could be made in private.']){
+    const value=ndaSummaryDisplay(text);assert.equal(value.label,'Recorded detail');assert.equal(value.text,text);
+    assert.equal(value.other,text);assert.equal(value.stated,false);assert.equal(value.standstill,'Not stated in this summary');
+  }
+  for(const text of ['No standstill','Mutual 12-month standstill added, with termination exceptions.','Standstills were absent when signed.']){
+    const value=ndaSummaryDisplay(text);assert.equal(value.label,'Standstill');assert.equal(value.standstill,text);assert.equal(value.other,null);
+  }
+});
+
+test('installed Mirati has one voting tab and never compares unrelated confidentiality parties',async t=>{
+  const {loadCompletedDealCatalogue}=require('../lib/server/completed-deal-catalogue');
+  const {readingRuntimeForSelection}=require('../lib/server/registered-combined-reading-page');
+  const deal=(await loadCompletedDealCatalogue()).deals.find(row=>row.key==='mirati');
+  if(!deal)return t.skip('Mirati package is not installed');
+  const runtime=await readingRuntimeForSelection(deal.selection),page=await runtime.readPage(deal.selection);
+  const demand=await runtime.demand(deal.selection,{mode:'view',view:'documents',revision:deal.revision,preview_id:page.preview.previewId});
+  const selections=page.preview.viewSelections.documents,before=JSON.stringify({events:demand.events,selections});
+  const families=documentFamilies(demand.events,selections,deal.revision,'Mirati');
+  const voting=families.filter(family=>/voting/i.test(family.name));assert.equal(voting.length,1);assert.equal(voting[0].name,'Voting agreement');
+  const selectedVoting=[...new Set(selections.filter(row=>/voting/i.test(row.title)).flatMap(row=>row.record_ids))].sort();
+  assert.deepEqual(voting[0].rows.map(row=>row.recordId).sort(),selectedVoting);
+  for(const row of voting[0].rows){
+    const claim=row.event.detail&&Object.values(row.event.detail).flat().find(claim=>claim.id===row.recordId);
+    assert(claim);assert.deepEqual(row.sourceUnits,claim.source_units);
+  }
+  const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerDocumentsView,{draft:{events:demand.events},selections,
+    readingRevision:deal.revision,targetName:'Mirati'})));
+  assert.equal($('[role="tab"]').filter((_i,node)=>/Voting/i.test($(node).text())).length,1);
+  const nda=$('[data-document-family="Non-disclosure agreement"]');assert.equal(nda.find('.priorPosition').length,0);
+  assert.match(nda.text(),/BMS.*Party A.*Party D/);assert.match(nda.text(),/ex-U.S. partnership counterparties/);assert.match(nda.text(),/Party B/);
+  const {LawyerEventBody}=require('../components/storylines/LawyerEventBody');
+  for(const text of ['BMS and Parties A and D.','Mirati and Party B signed the agreement.']){
+    const event=demand.events.find(row=>row.card.kind==='nda'&&row.card.standstill===text);assert(event);
+    const row=nda.find(`[data-document-version="${event.id}"]`);
+    assert.equal(row.find('dl>div').first().find('dd').text(),'Not stated in this summary');
+    assert(row.find('dl>div').filter((_i,node)=>$(node).find('dt').text()==='Other provisions').text().includes(text));
+    const timeline=cheerio.load(renderToStaticMarkup(React.createElement(LawyerEventBody,{card:event.card,
+      styles:new Proxy({},{get:(_target,key)=>key}),eventId:event.id,dealName:deal.label})));
+    assert.equal(timeline('.quietStandstill small').text(),'RECORDED DETAIL');assert.equal(timeline('.quietStandstill span').text(),text);
+  }
+  assert.equal(JSON.stringify({events:demand.events,selections}),before);
 });

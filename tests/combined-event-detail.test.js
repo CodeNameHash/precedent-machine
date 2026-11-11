@@ -3,6 +3,54 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {contentId}=require('../lib/storylines/phase0-analysis');
 const {createCombinedEventDetailPreparation}=require('../lib/server/combined-event-detail');
 const {fixture,id,seal,clone}=require('./helpers/combined-event-detail-fixture');
+test('a current offer owned by its transmission call keeps consideration, origin, conditions and comparison',()=>{
+  const input=fixture({contactOwnedProposal:true,typedPrior:true}),before=clone(input);
+  const detail=createCombinedEventDetailPreparation(input).getEventDetail(id('occurrence',8));
+  assert.equal(detail.event.concept_id,'contact.event');
+  assert.equal(detail.proposal.origin.actor,'Party 1');
+  assert.equal(detail.proposal.origin.is_bidder_proposal,true);
+  assert.equal(detail.proposal.origin.references[0].record_ref.record_id,id('candidate',2));
+  assert.equal(detail.proposal.current.consideration.value,'$45 per share plus up to $15 CVR.');
+  assert.equal(detail.proposal.current.terms_and_conditions[0].value.conditions[0],'Subject to support agreements.');
+  assert.equal(detail.proposal.prior_offers.length,1);
+  assert(detail.proposal.calculations.some(row=>row.calculation_kind==='CONSIDERATION'));
+  assert.deepEqual(input,before);
+});
+test('an owned target counter remains a counter, not a bidder price increase',()=>{
+  const input=fixture({contactOwnedProposal:true,currentCounterproposal:true});
+  const detail=createCombinedEventDetailPreparation(input).getEventDetail(id('occurrence',8));
+  assert.equal(detail.proposal.origin.actor,'Metsera');
+  assert.equal(detail.proposal.origin.is_bidder_proposal,false);
+  assert.equal(detail.proposal.current.consideration.value,'Metsera requested improved terms.');
+  assert.equal(detail.proposal.prior_offers.length,0);
+});
+test('contact-owned proposal identity cannot select the contact itself or context-only bid',()=>{
+  for(const identity of [8,1]){
+    const input=fixture({contactOwnedProposal:true});
+    input.layout.events[1].identity_record_ids=[id('candidate',identity)];
+    input.layout=seal('combined-lawyer-reading-layout',input.layout,'layout_id');
+    assert.throws(()=>createCombinedEventDetailPreparation(input),/EVENT_(?:IDENTITY|RECORD_SELECTION)_INVALID/);
+  }
+});
+test('an unnamed Board meeting can use its exact dated source without a governance decision',()=>{
+  const input=fixture({boardMeeting:true,boardSourceQuote:'On September 10, 2025, the Board of Directors held a meeting to review the proposal.'});
+  input.layout.events[1].kind='BOARD';
+  input.layout.events[1].claims[0].card_role='BOARD_POINT';
+  input.layout=seal('combined-lawyer-reading-layout',input.layout,'layout_id');
+  const detail=createCombinedEventDetailPreparation(input).getEventDetail(id('occurrence',2));
+  assert.equal(detail.event.kind,'BOARD');assert.equal(detail.board.decisions.length,0);
+  assert.equal(detail.board.meetings.length,1);
+});
+test('scheduled or differently dated source wording cannot label an unnamed meeting as Board',()=>{
+  for(const quote of ['On September 11, 2025, the Board of Directors held a meeting.',
+    'On September 10, 2025, management expected the Board of Directors would hold a meeting.',
+    'On September 10, 2025, the FDA Oncologic Drugs Advisory Committee held a meeting.']){
+    const input=fixture({boardMeeting:true,boardSourceQuote:quote});
+    input.layout.events[1].kind='BOARD';input.layout.events[1].claims[0].card_role='BOARD_POINT';
+    input.layout=seal('combined-lawyer-reading-layout',input.layout,'layout_id');
+    assert.throws(()=>createCombinedEventDetailPreparation(input),/BOARD_EVENT_INVALID/);
+  }
+});
 test('corrected Taleo details retain verified correction context through defensive copying',
   {skip:!require('node:fs').existsSync(require('node:path').resolve(__dirname,'../.extract-runs/taleo-reading-61-documents-20261019/basis.json'))},async()=>{
     const fs=require('node:fs'),path=require('node:path');

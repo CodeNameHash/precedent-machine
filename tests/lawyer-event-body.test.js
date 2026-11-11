@@ -58,7 +58,9 @@ test('proposal delta is shown only for comparable per-share totals',()=>{
   const current={terms:[{label:'Consideration',text:'$152 per share in stock'}]},prior={terms:[{label:'Consideration',text:'$145 per share in stock'}]};
   assert.equal(comparableProposalDelta(current,prior),'+$7.00 vs prior offer');
   assert.equal(comparableProposalDelta({terms:[{label:'Consideration',text:'$163.00 per Inphi share: $66.00 cash plus stock valued at $97.00 using a fixed 2.323 exchange ratio.'}]},
-    {terms:[{label:'Consideration',text:'$160.00 per share, 40% cash and 60% stock'}]}),'+$3.00 vs prior offer');
+    {terms:[{label:'Consideration',text:'Proposed acquisition of all outstanding Inphi Shares for $160.00 per share, payable 40% in cash and 60% in stock.'}]}),'+$3.00 vs prior offer');
+  assert.equal(comparableProposalDelta({terms:[{label:'Consideration',text:'$163.00 per Inphi share'}]},
+    {terms:[{label:'Consideration',text:'$160.00 per share, 40% cash and 60% stock'}]}),null);
   assert.equal(comparableProposalDelta({terms:[{label:'Consideration',text:'$4 billion aggregate'}]},prior),null);
 });
 test('fixed cash plus shares never becomes an all-cash proposal or a cash-only total',()=>{

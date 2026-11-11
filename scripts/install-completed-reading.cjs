@@ -14,7 +14,7 @@ const json = value => Buffer.from(JSON.stringify(value) + '\n');
 const selectionOf = value => Object.fromEntries(['selection_kind', 'registration_key', 'transaction_id', 'reading_revision'].map(key => [key, value[key]]));
 const REVIEW_FIELDS = ['proposalHistoryReview', 'proposalRecipientReview', 'boardTopicReview', 'boardTimingReview',
   'supplementaryBoardTopicsReview', 'considerationBadgeReview', 'topicHistoryReview', 'contingentScheduleReview',
-  'adviceListReview', 'proposalTermCollapseReview'];
+  'adviceListReview', 'proposalTermCollapseReview', 'meetingDisplayJoinReview'];
 
 function safeFile(root, relative) {
   assert(typeof relative === 'string' && relative && !path.isAbsolute(relative)
@@ -69,17 +69,46 @@ async function installCompletedReading(input) {
     'REVIEW_SOURCES_CHANGED');
   assert.equal(JSON.parse(basis).fact_account.account_id, registration.fact_account_id, 'REVIEW_FACTS_CHANGED');
   const groupingCoverageBytes = input.groupingCoverage ? pinned(repositoryRoot, input.groupingCoverage) : null;
-  const prepared = require('./experiments/prepare-existing-deal-search.cjs').prepareExistingDealSearch({
-    basis: JSON.parse(basis), snapshot: JSON.parse(pinned(repositoryRoot, input.snapshot)),
+  const parsedBasis=JSON.parse(basis),sourceCollection=parsedBasis.fact_account.source_binding.source_collection;
+  let snapshot,canonicalBytes;
+  if(sourceCollection){
+    assert(Array.isArray(input.sources)&&input.sources.length===2,'PACKAGE_ALL_SOURCES_REQUIRED');
+    assert.equal(input.sources[0].sourceDirectory,input.sourceDirectory,'PACKAGE_BASE_SOURCE_CHANGED');
+    const loaded=input.sources.map(source=>require('../lib/storylines/local-source-bundle').loadLocalSourceBundle({
+      directory:path.resolve(repositoryRoot,source.sourceDirectory)}));
+    snapshot=input.sources.map(source=>JSON.parse(pinned(repositoryRoot,source.snapshot)));
+    canonicalBytes=require('../lib/server/combined-source-collection').verifySourceBundles({
+      binding:parsedBasis.fact_account.source_binding,bundles:loaded,transaction_id:registration.transaction_id}).canonical_bytes;
+    require('../lib/server/combined-source-collection').readSourceSnapshots({binding:parsedBasis.fact_account.source_binding,
+      snapshot,canonical_bytes:canonicalBytes});
+  }else{
+    assert(input.sources===undefined,'PACKAGE_UNEXPECTED_SOURCES');
+    snapshot=JSON.parse(pinned(repositoryRoot,input.snapshot));
+    canonicalBytes=require('../lib/storylines/local-source-bundle').loadLocalSourceBundle({
+      directory:path.resolve(repositoryRoot,input.sourceDirectory)}).readCanonicalBytes();
+  }
+  let prepared = require('./experiments/prepare-existing-deal-search.cjs').prepareExistingDealSearch({
+    basis: parsedBasis, snapshot,
     grouping_coverage: groupingCoverageBytes ? JSON.parse(groupingCoverageBytes) : null,
-    canonical_bytes: require('../lib/storylines/local-source-bundle').loadLocalSourceBundle({
-      directory: path.resolve(repositoryRoot, input.sourceDirectory) }).readCanonicalBytes() });
+    canonical_bytes:canonicalBytes });
+  const legacyReviewBytes=input.legacySearchExclusions?pinned(repositoryRoot,input.legacySearchExclusions):null;
+  assert.equal(input.legacySearchExclusionSuccessor===true,!!legacyReviewBytes,'PACKAGE_LEGACY_SEARCH_AUTHORITY_REQUIRED');
+  const legacyParentPrepared=legacyReviewBytes?prepared:null;
+  if(legacyReviewBytes){
+    assert(!groupingCoverageBytes,'PACKAGE_LEGACY_SEARCH_SCOPE_INVALID');
+    prepared=require('../lib/server/legacy-search-exclusions').applyLegacySearchExclusions({
+      parent:legacyParentPrepared,basisBytes:basis,registration,review:JSON.parse(legacyReviewBytes)});
+  }
   assert.equal(prepared.index.events.length, resolved.preview.draft.events.length, 'SEARCH_EVENTS_CHANGED');
   const files = new Map([['.extract-runs/compiled.json', compiledBytes], ['registration.json', json(registration)],
     ['source-review.json', reviewBytes], ['reviewed/reading.json', reading], ['reviewed/basis.json', basis],
     ['reviewed/source-units.json', sourceUnits], ['search/preparation.json', json(prepared.preparation)],
     ['search/search-index.json', json(prepared.index)], ['search/semantic-review.json', json(prepared.semantic_review)]]);
   if (groupingCoverageBytes) files.set('search/grouping-coverage.json', groupingCoverageBytes);
+  if(legacyReviewBytes){
+    files.set('search/legacy-exclusions-review.json',legacyReviewBytes);
+    files.set('search/legacy-parent-prepared.json',json(legacyParentPrepared));
+  }
   for (const entry of compiled.inputs) {
     const bytes = pinned(repositoryRoot, entry);
     assert.equal(bytes.length, entry.bytes);
@@ -115,7 +144,7 @@ async function installCompletedReading(input) {
     provider_calls: 0, human_review: 'NOT_REVIEWED', fact_acceptance: false };
   const receiptBytes = json({ ...body, receipt_id: contentId('completed-reading-package', body) });
   const descriptor = { key: input.key, label: input.label, selection,
-    directory: `server-data/completed-readings/${input.key}/${registration.reading_revision}${groupingCoverageBytes ? '-s' + sha(receiptBytes).slice(0, 16) : ''}-p2`, receiptSha256: sha(receiptBytes) };
+    directory: `server-data/completed-readings/${input.key}/${registration.reading_revision}${groupingCoverageBytes || legacyReviewBytes ? '-s' + sha(receiptBytes).slice(0, 16) : ''}-p2`, receiptSha256: sha(receiptBytes) };
   const output = path.join(repositoryRoot, descriptor.directory);
   if (!fs.existsSync(output)) {
     const parent = path.dirname(output);
@@ -150,6 +179,7 @@ async function installCompletedReading(input) {
     assert.equal(latest.schema, 'completed-reading-packages/1');
     packageRuntime.validatePackageDescriptors(latest.packages);
     const prior = latest.packages.find(row => row.key === descriptor.key);
+    if(legacyReviewBytes)assert(prior,'PACKAGE_LEGACY_SEARCH_PARENT_REQUIRED');
     const migration = prior && !isDeepStrictEqual(prior, descriptor);
     const legacyDirectory = descriptor.directory.replace(/-p2$/, '');
     const superseded = migration ? prior : input.supersedesReceiptSha256 && fs.existsSync(path.join(repositoryRoot, legacyDirectory))
@@ -165,6 +195,15 @@ async function installCompletedReading(input) {
       if (input.undatedPriceCorrectionSuccessor === true) {
         assert.equal(input.searchEligibilitySuccessor,undefined);
         assert.equal(verifiedPrior.receipt.schema,'completed-reading-package/2');
+      } else if (input.legacySearchExclusionSuccessor === true) {
+        assert(legacyReviewBytes&&!groupingCoverageBytes,'PACKAGE_LEGACY_SEARCH_SCOPE_INVALID');
+        assert.equal(input.searchEligibilitySuccessor,undefined);
+        assert.equal(JSON.parse(legacyReviewBytes).parent_receipt_sha256,superseded.receiptSha256,'PACKAGE_LEGACY_SEARCH_PARENT_CHANGED');
+        assert.equal(verifiedPrior.receipt.schema,'completed-reading-package/2');
+        const unchanged=values=>Object.fromEntries(Object.entries(values).filter(([name])=>!name.startsWith('search/')&&name!=='metadata.json'));
+        assert.deepEqual(unchanged(verifiedPrior.receipt.files),unchanged(body.files),'PACKAGE_SEARCH_SUCCESSOR_READING_CHANGED');
+        assert.deepEqual(verifiedPrior.receipt.registration,registration);
+        assert.deepEqual(verifiedPrior.search,legacyParentPrepared.index,'PACKAGE_LEGACY_SEARCH_PARENT_CHANGED');
       } else if (input.searchEligibilitySuccessor === true) {
         assert(groupingCoverageBytes, 'PACKAGE_SEARCH_SUCCESSOR_COVERAGE_REQUIRED');
         assert.equal(verifiedPrior.receipt.schema, 'completed-reading-package/2');

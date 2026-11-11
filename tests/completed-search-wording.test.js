@@ -6,6 +6,10 @@ test('quoted phrases remain contiguous and unquoted words match together', () =>
   assert(matchesWording('Closing was delayed; certainty was limited.', 'closing certainty'));
   assert(!matchesWording('Closing was delayed; certainty was limited.', '"closing certainty"'));
   assert(matchesWording('Closing   certainty was limited.', '“closing certainty”'));
+  assert(!matchesWording('Closing price and market uncertainty.', 'closing certainty'));
+  assert(!matchesWording('No exclusivity for Company Two.', 'Company T'));
+  assert(matchesWording('Closing certainty; $45.00 per share.', 'certainty $45.00'));
+  assert(!matchesWording('$145.00 per share.', '$45.00'));
 });
 test('same language in a board decision, communication and paragraph is shown once', () => {
   const quote = 'The proposal was insufficient in value and closing certainty.';
@@ -20,7 +24,15 @@ test('same language in a board decision, communication and paragraph is shown on
 test('result types do not classify a bare final bid as a response', () => {
   const record = (concept, value) => ({record_ref:{concept_id:concept}, value});
   assert.deepEqual(resultTypes([record('bid.proposal',{proposal_label:'Final bid'})]),['proposal']);
+  assert.deepEqual(resultTypes([record('contact.event',{subject:'Conveyed the initial proposal',
+    conditions:['Subject to a mutually acceptable definitive agreement']})]),['contact']);
+  assert.deepEqual(resultTypes([record('negotiation.event',{subject:'Acquisition proposal',
+    disclosed_position:'Subject to a mutually acceptable agreement'})]),['negotiation']);
+  assert.deepEqual(resultTypes([record('contact.event',{subject:'Conveyed a response accepting the proposal'})]),['response','contact']);
+  assert.deepEqual(resultTypes([record('negotiation.event',{subject:'Mirati counterproposal and CVR structure'})]),['response','negotiation']);
   assert.deepEqual(resultTypes([record('governance.decision',{subject:'Response to proposal',decision_action:'Rejected as insufficient'})]),['board','response']);
+  assert.deepEqual(resultTypes([record('governance.decision',{decision_body:'FDA Oncologic Drugs Advisory Committee',
+    subject:'Clinical trial endpoint',decision_action:'Voted that the endpoint could not be reliably interpreted'})]),['other']);
   assert.throws(()=>parseFilters({type:'invented'}),/QUERY_INVALID/);
 });
 test('result filters inspect later pages and preserve full facet counts', async () => {
@@ -44,6 +56,35 @@ test('Metsera closing certainty has one wording result with board and communicat
   assert.equal(deal.wordingGroups.length,1);assert.equal(deal.wordingGroups[0].events.length,2);
   assert.equal(deal.passages.results.length,0);
   assert.match(deal.wordingGroups[0].text,/meaningfully insufficient with respect to both value and closing certainty/);
+});
+test('held or unrelated meeting records cannot add a Board result category',async()=>{
+  const selection={transaction_id:'a'.repeat(64),registration_key:'test',reading_revision:'b'.repeat(64),selection_kind:'COMBINED_READING'};
+  const bid={record_ref:{record_id:'bid',concept_id:'bid.proposal'},owner_event_id:'offer',
+    value:{proposal_label:'Initial bid'},source:[{quotation:'Closing certainty matters.'}]};
+  const meeting=(id,extra)=>({record_ref:{record_id:id,concept_id:'meeting.occurrence'},
+    owner_event_id:'offer',value:{meeting_label:'Board of Directors'},...extra});
+  const records=[bid,meeting('held',{withheld_group_id:'held'}),
+    meeting('excluded',{coded_search_eligible:false}),meeting('other',{owner_event_id:'other'})];
+  const runtime={metadata:async()=>({indexId:'index',readingRevision:selection.reading_revision}),
+    questionInput:async()=>({reading_revision:selection.reading_revision,index:{index_id:'index',records}}),
+    search:async()=>({results:[{id:'offer',title:'Offer',matched_records:[{record_ref:bid.record_ref,fields:[]}]}],
+      next_cursor:null,background_passages:{state:'AVAILABLE',results:[]}})};
+  const output=await searchCompletedDeals({catalogue:{deals:[{key:'test',label:'Target / Buyer',state:'ready',selection,revision:selection.reading_revision}]},
+    filters:parseFilters({q:'closing certainty'}),runtimeProvider:()=>runtime});
+  assert.deepEqual(output.deals[0].results[0].result_types,['proposal']);
+  assert.equal(output.typeCounts.board,0);
+});
+test('real language results exclude substring matches and Board filtering follows owned meeting records',async()=>{
+  const {loadCompletedDealCatalogue}=require('../lib/server/completed-deal-catalogue');
+  const catalogue=await loadCompletedDealCatalogue();
+  const inphi=await searchCompletedDeals({catalogue,filters:parseFilters({q:'closing certainty',deal:'inphi'})});
+  for(const deal of inphi.deals)for(const text of [...deal.wordingGroups.map(row=>row.text),...deal.passages.results.map(row=>row.text)])
+    assert(matchesWording(text,'closing certainty'));
+  assert.equal(inphi.deals.flatMap(row=>row.passages.results).some(row=>/stock market uncertainty/.test(row.text)),false);
+  const board=await searchCompletedDeals({catalogue,filters:parseFilters({q:'certainty of closing',deal:'secureworks',type:'board'})});
+  assert(board.deals.length>0);
+  assert(board.deals[0].wordingGroups.some(group=>group.events.some(event=>/Board meeting/.test(event.title))));
+  assert(board.deals[0].results.every(row=>row.result_types.includes('board')));
 });
 test('source passage matches continue beyond the first page and paraphrases do not inflate event filters', async () => {
   const selection = {transaction_id:'a'.repeat(64),registration_key:'test',reading_revision:'b'.repeat(64),selection_kind:'COMBINED_READING'};

@@ -33,12 +33,15 @@ function fixture(){
     human_review:'NOT_REVIEWED',fact_acceptance:false,changes})};
 }
 test('default execution bytes preserve exact pre-hook code and refuse changed defaults or markers',()=>{
-  const file=path.resolve(__dirname,'../scripts/experiments/prepare-existing-deal-reading.cjs'),bytes=fs.readFileSync(file);
+  const file=path.resolve(__dirname,'../scripts/experiments/prepare-existing-deal-reading.cjs');
+  const bytes=require('./helpers/retained-reading-runtime').retainedBytes('scripts/experiments/prepare-existing-deal-reading.cjs');
   assert.equal(require('node:crypto').createHash('sha256').update(executionBytes(file,{},bytes)).digest('hex'),PRE_HOOK_SHA);
   assert.equal(executionBytes(file,{retained_context_review_file:'explicit'},bytes),bytes);
   assert.throws(()=>executionBytes(file,{},Buffer.from(bytes.toString().replace('Grouping chain cycle','Changed guard'))));
   assert.throws(()=>executionBytes(file,{},Buffer.from(bytes.toString().replace('HOOK_4_BEGIN','HOOK_9_BEGIN'))));
   assert.throws(()=>executionBytes(file,{},Buffer.from(bytes.toString().replace('if(config.retained_context_review_file){','if(true){'))));
+  const current=fs.readFileSync(file);assert.throws(()=>executionBytes(file,{},current),/Context hook code changed/);
+  assert.equal(executionBytes(file,{owned_proposal_card_policy:'CURRENT_CONTACT_OWNED_PROPOSAL_V1'},current),current);
 });
 const available=fs.existsSync(base);
 test('saved Cougar conversion restores 11 context outcomes, 12 prior relations, and no facts or ownership',{skip:!available},()=>{

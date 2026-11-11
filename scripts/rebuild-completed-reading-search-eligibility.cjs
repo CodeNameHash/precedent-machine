@@ -2,7 +2,7 @@
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const { gunzipSync } = require('node:zlib');
 const { installCompletedReading, sha } = require('./install-completed-reading.cjs');
-async function rebuild({ key, coverageFile, repositoryRoot = process.cwd() }) {
+async function rebuild({ key, coverageFile, legacyReviewFile, legacySnapshotFile, repositoryRoot = process.cwd() }) {
   const descriptors = require('../lib/server/completed-reading-packages').loadCompletedPackageDescriptors({ repositoryRoot });
   const prior = descriptors.find(row => row.key === key); assert(prior, 'PACKAGE_NOT_FOUND');
   const verified = await require('../lib/server/completed-reading-packages').verifyCompletedReadingPackage({ repositoryRoot, descriptor: prior });
@@ -10,9 +10,12 @@ async function rebuild({ key, coverageFile, repositoryRoot = process.cwd() }) {
   const bytes = name => gunzipSync(fs.readFileSync(path.join(repositoryRoot, prior.directory,
     verified.receipt.objects[verified.receipt.files[name]].path)));
   const basis = JSON.parse(bytes('reviewed/basis.json'));
-  const coverage = JSON.parse(fs.readFileSync(path.resolve(repositoryRoot, coverageFile)));
-  const eligibility = require('../lib/server/grouping-search-eligibility').groupingSearchEligibility({ ...basis, grouping_coverage: coverage });
-  const held = new Set(eligibility.held_record_refs.map(ref => ref.record_id));
+  assert(!!coverageFile!==!!legacyReviewFile,'EXACTLY_ONE_SEARCH_REVIEW_REQUIRED');
+  const legacyReview=legacyReviewFile?JSON.parse(fs.readFileSync(path.resolve(repositoryRoot,legacyReviewFile))):null;
+  const coverage=coverageFile?JSON.parse(fs.readFileSync(path.resolve(repositoryRoot,coverageFile))):null;
+  const eligibility=coverage?require('../lib/server/grouping-search-eligibility').groupingSearchEligibility({ ...basis, grouping_coverage: coverage }):null;
+  if(legacyReview)assert.equal(legacyReview.parent_receipt_sha256,prior.receiptSha256,'LEGACY_SEARCH_PARENT_CHANGED');
+  const held = new Set((eligibility?.held_record_refs||legacyReview.entries.map(row=>row.record_ref)).map(ref => ref.record_id));
   const exposed = verified.prepared.index.records.filter(row => held.has(row.record_ref.record_id) && row.coded_search_eligible);
   if (!exposed.length) return { state: 'UNCHANGED_NO_EXPOSED_HELD_RECORDS', descriptor: prior };
   const directory = path.join(repositoryRoot, '.extract-runs/search-eligibility-successors', key, prior.receiptSha256);
@@ -24,11 +27,15 @@ async function rebuild({ key, coverageFile, repositoryRoot = process.cwd() }) {
     else fs.writeFileSync(filename, value, { flag: 'wx' });
     return pin(filename);
   };
-  const sourceDirectory = basis.reviewed_grouping_binding.existing_deal_inputs.config.product_directory;
-  const snapshot = require('../lib/storylines/phase1a-store').createFilePhase1AStore({
-    directory: path.join(sourceDirectory, 'analysis'), readOnly: true }).getSnapshot(basis.fact_account.source_binding.analysis_snapshot_id);
-  assert(snapshot, 'SNAPSHOT_NOT_FOUND');
   const compiled = JSON.parse(bytes('.extract-runs/compiled.json'));
+  const sourceDirectory=legacyReview?path.dirname(compiled.inputs.find(row=>row.path.endsWith('/local-source-bundle.json')).path)
+    :basis.reviewed_grouping_binding.existing_deal_inputs.config.product_directory;
+  if(legacyReview)assert(typeof legacySnapshotFile==='string','LEGACY_SEARCH_SNAPSHOT_REQUIRED');
+  const snapshot=legacyReview?JSON.parse(fs.readFileSync(path.resolve(repositoryRoot,legacySnapshotFile)))
+    :require('../lib/storylines/phase1a-store').createFilePhase1AStore({
+      directory: path.join(sourceDirectory, 'analysis'), readOnly: true }).getSnapshot(basis.fact_account.source_binding.analysis_snapshot_id);
+  assert(snapshot, 'SNAPSHOT_NOT_FOUND');
+  assert.equal(snapshot.analysis_snapshot_id,basis.fact_account.source_binding.analysis_snapshot_id,'SNAPSHOT_CHANGED');
   const location = { sourceDirectory: path.relative(repositoryRoot, sourceDirectory),
     previewDirectory: path.dirname(compiled.inputs.find(row => row.path.endsWith('.basis.json')).path) };
   const rebuilt = await require('../lib/server/compiled-registered-reading').buildCompiledRegisteredReadingPackage({
@@ -48,8 +55,9 @@ async function rebuild({ key, coverageFile, repositoryRoot = process.cwd() }) {
     reading: save('reading.json', bytes('reviewed/reading.json')), basis: save('basis.json', bytes('reviewed/basis.json')),
     sourceUnits: save('source-units.json', bytes('reviewed/source-units.json')),
     snapshot: save('snapshot.json', Buffer.from(JSON.stringify(snapshot) + '\n')),
-    groupingCoverage: pin(path.resolve(repositoryRoot, coverageFile)),
-    supersedesReceiptSha256: prior.receiptSha256, searchEligibilitySuccessor: true, ...(artifact ? { artifact } : {}) };
+    ...(legacyReview?{legacySearchExclusions:pin(path.resolve(repositoryRoot,legacyReviewFile)),legacySearchExclusionSuccessor:true}
+      :{groupingCoverage:pin(path.resolve(repositoryRoot,coverageFile)),searchEligibilitySuccessor:true}),
+    supersedesReceiptSha256: prior.receiptSha256, ...(artifact ? { artifact } : {}) };
   save('install-input.json', Buffer.from(JSON.stringify(input, null, 2) + '\n'));
   const descriptor = await installCompletedReading(input);
   const clean = await require('./verify-completed-reading-package.cjs').verifyPackage({ key, repositoryRoot, cleanCopy: true });

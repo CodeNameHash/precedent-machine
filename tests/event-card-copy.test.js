@@ -8,6 +8,29 @@ const {BackgroundTimelineItem}=require('../components/storylines/LawyerBackgroun
 const saved=require('../server-data/inphi-compiled-reader-20261031/reading.json');
 const styles=new Proxy({},{get:(_target,key)=>key});
 
+test('standstill restatements are hidden but conditions and changes remain visible',()=>{
+  assert.deepEqual(informativePoints({title:'Standstill added',points:[{text:'Added a standstill provision.'}]}),[]);
+  for(const text of ['Added a standstill provision subject to Board approval.',
+    'Added a standstill provision that ends on announcement.',
+    'Added a 12-month standstill provision.','No standstill provision was added.',
+    'Party B added a standstill provision.']){
+    assert.deepEqual(informativePoints({title:'Standstill added',points:[{text}]}),[{text}]);
+  }
+});
+
+test('generic later-event summaries do not repeat ended talks or a Board update',()=>{
+  for(const [title,text] of [
+    ['Parties end Abecma transaction discussions','The parties ceased further discussions.'],
+    ['Meury and Coughlin update Board','They updated the Board regarding preceding events.']
+  ])assert.deepEqual(informativePoints({title,points:[{text}]}),[]);
+  for(const [title,text] of [
+    ['Parties end Abecma transaction discussions','The parties did not cease further discussions.'],
+    ['Parties end Abecma transaction discussions','The parties requested further discussions.'],
+    ['Meury and Coughlin update Board','They updated the Board regarding a $330 offer.'],
+    ['Party A explores potential partnership','Dr. Song and Party A representatives met to explore a potential partnership.']
+  ])assert.equal(informativePoints({title,points:[{text}]}).length,1,text);
+});
+
 test('later Inphi events lose procedural restatements in both Timeline and Background cards',()=>{
   const titles=[
     'Marvell delivers due diligence request list to Inphi',

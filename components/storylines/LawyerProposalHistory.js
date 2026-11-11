@@ -8,7 +8,7 @@ const {ConsiderationWord}=require('./ConsiderationWord');
 const {termText,communicatedCounterproposal,communicatedDraftPosition}=require('../../lib/storylines/negotiation-display');
 const {proposalTermReview,isConsideration,isPriceContext}=require('../../lib/storylines/proposal-term-review');
 const {considerationBreakdown}=require('../../lib/storylines/consideration-breakdown');
-const {separateProposalConditions,proposalConditions,proposalTotalChange}=require('../../lib/storylines/proposal-price-display');
+const {proposalConditions,proposalTotalChange,proposalConsiderationBreakdown}=require('../../lib/storylines/proposal-price-display');
 const {presentationPartyName}=require('../../lib/storylines/presentation-party-name');
 
 function proposalHistoryPresentation(events,presentation,revision){
@@ -68,21 +68,21 @@ function InlineDetail({row,colSpan,onOpen}) {
 }
 function PriceTerms({rows,selectedEventId,onSelect,onOpen}) {
   return h('section',{'aria-label':'Price terms','data-proposal-section':'price'},
+    h('p',{className:styles.scrollHint},'Scroll across for upfront payments, CVRs and conditions.'),
     h('div',{className:styles.tableWrap,tabIndex:0,'aria-label':'Price terms table'},h('table',{className:`${styles.table} ${styles.priceTable}`},
       h('colgroup',null,[11,13,22,17,17,20].map((width,index)=>h('col',{key:index,style:{width:`${width}%`}}))),
       h('thead',null,h('tr',null,h('th',null,'Date'),h('th',null,'From'),
         h('th',{className:styles.totalHeading},'Total consideration'),h('th',null,'Upfront / form'),h('th',null,'CVR'),h('th',null,'Conditions'))),
       h('tbody',null,rows.flatMap((row,index)=>{
         const {event,entry,terms,party}=row,card=event.card;
-        const originalPrimary=terms.find(isConsideration),ordered=orderedConsiderationTerm(originalPrimary,entry?.values),
-          primary=separateProposalConditions(ordered).consideration,summary=proposalSummary(primary);
-        const priorRow=rows.slice(0,index).findLast(prior=>prior.party===party),priorTerm=priorRow?.terms.find(isConsideration);
-        const delta=primary&&priorTerm?proposalTotalChange(primary,orderedConsiderationTerm(priorTerm,priorRow.entry?.values),party):null;
-        const breakdown=considerationBreakdown(primary);
+        const price=proposalConsiderationBreakdown(terms,entry?.values),originalPrimary=terms.find(isConsideration),
+          primary=price.term,summary=proposalSummary(primary),breakdown=price.breakdown;
+        const priorRow=rows.slice(0,index).findLast(prior=>prior.party===party),priorPrice=priorRow&&proposalConsiderationBreakdown(priorRow.terms,priorRow.entry?.values);
+        const delta=primary&&priorPrice?.term&&!price.ambiguous&&!priorPrice.ambiguous?proposalTotalChange(primary,priorPrice.term,party):null;
         const displayedUpfront=breakdown.cvr?breakdown.upfront:(summary.form||breakdown.upfront);
-        const displayedTotal=breakdown.total||(!breakdown.cvr?summary.total:null);
+        const displayedTotal=breakdown.total||(!breakdown.cvr&&!price.ambiguous?summary.total:null);
         const conditions=proposalConditions(terms);
-        const part=text=>text&&entry?.consideration_badge&&text.split(entry.consideration_badge.word).length===2
+        const part=text=>text&&!price.multiple&&entry?.consideration_badge&&text.split(entry.consideration_badge.word).length===2
           ?h(ConsiderationWord,{original:originalPrimary,rendered:{...originalPrimary,prefix:'',emphasis:'',text},badge:entry.consideration_badge,eventId:event.id,revision:entry.reading_revision}):text;
         const headline=displayedTotal?.match(/^(.*?)(\s+per\s+(?:[\w’'-]+\s+)*?share|\/\s*(?:[\w’'-]+\s+)*?share)$/i);
         const main=h('tr',rowAction(row,selectedEventId,onSelect,'lawyer-event-'+event.id),
@@ -91,7 +91,7 @@ function PriceTerms({rows,selectedEventId,onSelect,onOpen}) {
           h('td',{className:`${styles.considerationPart} ${styles.totalConsideration}`},
             h('strong',null,headline?h(React.Fragment,null,part(headline[1]),h('small',{className:styles.priceBasis},headline[2])):
               part(displayedTotal)||h('span',{className:styles.emptyCell},'Not separately stated')),
-            breakdown.cvr&&h('small',{className:styles.contingentLabel},'Maximum, includes contingent CVR'),
+            breakdown.cvr&&h('small',{className:styles.contingentLabel},displayedTotal?'Maximum, includes contingent CVR':'Includes contingent CVR'),
             (delta||primary?.previous)&&h('small',{className:styles.previous},delta||primary.previous),
             !displayedTotal&&h('small',{className:styles.componentDetail},breakdown.cvr?'The stated components do not support a combined total.':part(breakdown.full)),
             summary.other&&!breakdown.cvr&&/exchange ratio|stock value|aggregate|clearance|signing|timing/i.test(summary.other)&&h('small',{className:styles.componentDetail},part(summary.other))),

@@ -5,6 +5,53 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {createHash}=require('node:crypto');
 const {assertPlannedPacket,assertFilesUnchanged,requireComplete}=require('../scripts/experiments/prepare-existing-deal-reading.cjs');
+test('new source-owned reading mode binds full current execution bytes without claiming historical equivalence',()=>{
+  const {executionBytes}=require('../lib/server/retained-context-execution-bytes');
+  const file=path.resolve(__dirname,'../scripts/experiments/prepare-existing-deal-reading.cjs'),bytes=fs.readFileSync(file);
+  const config={owned_proposal_card_policy:'CURRENT_CONTACT_OWNED_PROPOSAL_V1'};
+  assert.equal(executionBytes(file,config,bytes),bytes);
+  const changed=Buffer.from(bytes.toString().replace('Grouping chain cycle','Changed guard'));
+  assert.notEqual(createHash('sha256').update(executionBytes(file,config,changed)).digest('hex'),
+    createHash('sha256').update(executionBytes(file,config,bytes)).digest('hex'));
+  assert.throws(()=>executionBytes(file,{owned_proposal_card_policy:'UNKNOWN'},bytes),/Context hook code changed/);
+});
+test('separately frozen retry may reuse only exact explicitly selected original packet directories',()=>{
+  const {createPacketReader}=require('../scripts/experiments/prepare-existing-deal-reading.cjs');
+  const temporary=fs.mkdtempSync(path.resolve('.extract-runs/reading-packet-roots-test-'));
+  const base=path.join(temporary,'retry','packets'),original=path.join(temporary,'original','packets');
+  const packet=path.join(original,'combined-event-grouping-request:'+'1'.repeat(64)),sibling=path.join(original,'combined-event-grouping-request:'+'2'.repeat(64));
+  const file=path.join(packet,'reviewed-preparation.json');
+  try{
+    for(const dir of [base,packet,sibling])fs.mkdirSync(dir,{recursive:true});
+    fs.writeFileSync(file,'{"pinned":1}');
+    const reader=createPacketReader(base,[packet]),bound=reader.read(file);reader.assertUsed();
+    assert.deepEqual(bound.value,{pinned:1});assert.doesNotThrow(()=>assertFilesUnchanged([bound]));
+    assert.throws(()=>reader.read(path.join(sibling,'reviewed-preparation.json')),/outside selected/);
+    assert.throws(()=>reader.read(path.join(packet,'nested','value.json')),/outside selected/);
+    assert.throws(()=>createPacketReader(base,[]).read(file),/outside selected/);
+    assert.throws(()=>createPacketReader(base,[packet]).assertUsed(),/Unused/);
+    assert.throws(()=>createPacketReader(base,[packet,packet]),/Duplicate/);
+    assert.throws(()=>createPacketReader(base,[original]),/Exact packet/);
+    assert.throws(()=>createPacketReader(base,[path.resolve('/tmp/packets/combined-event-grouping-request:'+'3'.repeat(64))]),/outside allowed/);
+    fs.writeFileSync(file,'{"pinned":2}');assert.throws(()=>assertFilesUnchanged([bound]),/Reading input changed/);
+    const symbolic=path.join(original,'combined-event-grouping-request:'+'4'.repeat(64));fs.symlinkSync(packet,symbolic);
+    assert.throws(()=>createPacketReader(base,[symbolic]),/Symbolic/);
+  }finally{fs.rmSync(temporary,{recursive:true,force:true});}
+});
+const karunaRetry='.extract-runs/bms-karuna-grouping-retry-sol-20261110/packets/combined-event-grouping-request:1a453a84cb37f338c0b72d18aa417de0042a57b7673b4ca9298881cf573e22b6/reviewed-preparation.json';
+test('Karuna retry replays the unchanged successful original packets and rejects missing directory permission',{
+  skip:!fs.existsSync(karunaRetry)},async()=>{
+  const {audit}=require('../scripts/experiments/prepare-existing-deal-reading.cjs');
+  const config=JSON.parse(fs.readFileSync('.extract-runs/bms-karuna-grouping-retry-config-20261110.json'));
+  const selected={...config,additional_grouping_packet_directories:[
+    '.extract-runs/bms-karuna-grouping-sol-20261110/packets/combined-event-grouping-request:e5a182021edc59be6bad38b41b705ad486c7c688970f9c916c03c78f79e4a882',
+    '.extract-runs/bms-karuna-grouping-sol-20261110/packets/combined-event-grouping-request:ccf44a8643cfcc7fb91eb4e5e9a00509ed6c4c2c5a57041ebd8944ee77083e54']};
+  await assert.rejects(audit({config,preparation_file:karunaRetry}),/outside selected packet/);
+  const result=await audit({config:selected,preparation_file:karunaRetry});
+  assert.deepEqual(result.steps.map(step=>step.frozen.packet_index),[0,1,2]);
+  assert.equal(result.preparation.event_account.events.length,88);
+  assert.equal(result.steps[2].preparation.preparation_id,'combined-reviewed-grouping-packet-preparation:5e5774ebfcf6ca724b8a8293cab0bf0546002e962a8c82c3df0b02761e9738c2');
+});
 test('only completely empty source-work packets can be omitted from chronological coverage',()=>{
   const empty={owned_record_count:0,context_record_count:0,input:{owned_record_ids:[],context_only_record_ids:[],records:[],evidence:[],unresolved_references:[],unbound_reference_issues:[],source_units:[{text:'Background heading'}]}};
   const nonempty={owned_record_count:1,input:{owned_record_ids:['record']}};

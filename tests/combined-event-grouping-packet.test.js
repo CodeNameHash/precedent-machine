@@ -424,6 +424,30 @@ test('proposed reference label restores only pinned representation and preserves
 });
 
 const proposedLabelCapture=path.resolve(__dirname,'../.extract-runs/jnj-cougar-grouping-sol-20261101/packets/combined-event-grouping-request:31f694924a53c53f8ec783bb1ea41d77a6eab747f2510bfd00d1d8a7491f00fc');
+test('exact reference-text restoration preserves multiple independently supplied targets',()=>{
+  const request=buildCombinedGroupingPacketRequest(input()),owner=request.records.find(r=>r.record_ref.record_id===id('candidate',3)),
+    targets=[2,4].map(n=>request.records.find(r=>r.record_ref.record_id===id('candidate',n)));
+  request.reference_limitations=[{unresolved_reference_id:id('unresolved-reference',3),related_record_ref:owner.record_ref,
+    reference_text:'the earlier proposals',allowed_target_fields:['related_event_references'],evidence:quote(request,3)}];
+  delete request.request_id;request.request_id=contentId('combined-event-grouping-request',request);
+  const encoding=encodeCombinedModelReferences(request),raw=output(request);
+  raw.reference_resolutions=[{unresolved_reference_id:id('unresolved-reference',3),owner_record_ref:owner.record_ref,
+    selected_value:'the earlier proposals',state:'PROPOSED_TARGETS',target_field:'related_event_references',
+    proposed_target_record_refs:targets.map(row=>row.record_ref),evidence:[quote(request,3),quote(request,2),quote(request,4)],
+    rationale:'Both exact supplied proposals are referenced.',reference_list_complete:false}];
+  const before=structuredClone(raw),result=convertRecordedGroupingPacket(raw,{request,...encoding});
+  assert.deepEqual(raw,before);assert.deepEqual(result.output.decisions,raw.decisions);
+  const restored=structuredClone(result.output.reference_resolutions[0]);restored.selected_value=raw.reference_resolutions[0].selected_value;
+  assert.deepEqual(restored,raw.reference_resolutions[0]);
+  assert.deepEqual(result.receipt.changes[0].retained_target_record_refs,targets.map(row=>row.record_ref));
+  assert.equal(result.validation.structural_state,'PASS');
+  for(const mutate of [x=>x.evidence.pop(),x=>x.evidence.push(quote(request,4)),
+    x=>x.proposed_target_record_refs.push(targets[0].record_ref),x=>x.proposed_target_record_refs[1]=owner.record_ref,
+    x=>x.proposed_target_record_refs[1].selected_revision_id='changed',x=>x.selected_value+=' changed']){
+    const bad=structuredClone(raw);mutate(bad.reference_resolutions[0]);
+    assert.throws(()=>convertRecordedGroupingPacket(bad,{request,...encoding}));
+  }
+});
 test('proposed-reference repair replay rejects altered target, endpoint evidence or pinned owner',{
   skip:!fs.existsSync(path.join(proposedLabelCapture,'conversion-receipt.json'))
 },t=>{

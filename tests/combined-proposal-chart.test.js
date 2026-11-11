@@ -273,3 +273,20 @@ test('chart helper remains usable without server-only modules in a browser bundl
   assert.equal(typeof context.module.exports.proposalChart,'function');
   assert.equal(context.module.exports.proposalChart([],'Metsera',[]).points.length,0);
 });
+
+test('a comparison-only market price cannot be selected as an offered price in any chart version',()=>{
+  const origin=proposal(),calc=calculation(origin),shown=event(origin);
+  calc.record.value.calculation_kind='PRICE';calc.record.value.result_amount='85.49';
+  calc.record.value.inputs=[{label:'One-day prior closing price',amount:'85.49',currency:'$',
+    amount_basis:'PER_SHARE',input_role:'COMPARISON_PRICE',payment_timing:null}];
+  const base={...selections(origin,calc)[0],metric:'EQUIVALENT',amount_source:{kind:'RESULT',input_index:null}};
+  const input={events:[shown],records:[origin,calc],event_bindings:bindings(origin,calc)};
+  for(const selection_version of [1,2])assert.throws(()=>selectProposalChartRows({...input,selection_version,selections:[base]}),/PROPOSAL_CHART_METRIC_INVALID/);
+  for(const metric of ['OFFERED_PRICE','SOURCE_ADJUSTED_PRICE'])assert.throws(()=>selectProposalChartRows({...input,selection_version:3,
+    selections:[{...base,metric,range_role:'POINT'}]}),/PROPOSAL_CHART_METRIC_INVALID/);
+  calc.record.value.inputs.push({label:'Source-stated cash adjustment',amount:'2.00',currency:'$',
+    amount_basis:'PER_SHARE',input_role:'OTHER_INPUT',payment_timing:null});
+  calc.record.value.result_amount='87.49';
+  assert.equal(selectProposalChartRows({...input,selection_version:3,
+    selections:[{...base,metric:'SOURCE_ADJUSTED_PRICE',range_role:'POINT'}]})[0].value,87.49);
+});

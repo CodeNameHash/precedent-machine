@@ -593,6 +593,46 @@ test('group panels load members while source expansion and comments retain exact
   }
 });
 
+test('reviewed meeting joins open both original details and preserve either event deep link and comments',async()=>{
+  const reactPath=require.resolve('react'),componentPath=require.resolve('../components/storylines/LawyerReadingAccount');
+  const priorReact=require.cache[reactPath].exports,priorComponent=require.cache[componentPath];
+  const priorWindow=global.window,priorFrame=global.requestAnimationFrame;
+  try {
+    require.cache[reactPath].exports={...React,createElement:(type,properties,...children)=>({type,props:properties||{},children:children.flat(Infinity)}),
+      useState:initial=>active.state(initial),useRef:initial=>active.ref(initial),useEffect:(callback,deps)=>active.effect(callback,deps)};
+    delete require.cache[componentPath];const Component=require(componentPath).LawyerReadingAccount;
+    global.window={addEventListener(){},removeEventListener(){},location:{assign(){}}};global.requestAnimationFrame=callback=>callback();
+    const meetings=full.map((event,index)=>({...event,card:{kind:'board',title:'Board meeting',subject:null,assessment:null,
+      attendees:[{name:index?'Supplement director':'Original director',role:'Board',source_units:[index]}],determinations:[]}}));
+    const joined={...group,kind:'MEETING_IDENTITY',primary_event_id:ids[0],member_labels:['Original filing','Supplement']};
+    const joinedProps={...props,demand:null,draft:{...props.draft,events:meetings},
+      presentation:{meeting_display_joins:[joined]},viewSelections:{...props.viewSelections,timeline_groups:[]}};
+    for(const view of ['timeline','board']){
+      const ui=harness(Component,{...joinedProps,view});let tree=ui.render();ui.flush();tree=ui.render();
+      assert.equal(nodes(tree,node=>node.type==='article').length,1);
+      nodes(tree,node=>node.props.id==='lawyer-group-'+groupId)[0].props.onClick();tree=ui.render();
+      assert.deepEqual(nodes(tree,node=>node.props['data-group-member']).map(node=>node.props['data-group-member']),ids);
+      assert.equal(nodes(tree,node=>node.type==='h3'&&node.children.includes('Original filing')).length,1);
+      assert.equal(nodes(tree,node=>node.type==='h3'&&node.children.includes('Supplement')).length,1);
+      const comments=nodes(tree,node=>node.type==='button'&&node.children.includes('Open this event and its comments'));
+      comments[1].props.onClick();tree=ui.render();
+      assert.equal(nodes(tree,node=>node.type?.name==='DraftNoteEditor')[0].props.eventId,ids[1]);
+      ui.unmount();
+    }
+    for(const id of ids){
+      const ui=harness(Component,{...joinedProps,initialEventId:id});let tree=ui.render();ui.flush();tree=ui.render();ui.flush();tree=ui.render();
+      assert.equal(nodes(tree,node=>node.type==='article').length,1);
+      assert.equal(nodes(tree,node=>node.props.id==='lawyer-reading-panel').length,1);
+      const marker=id===ids[0]?'Full detail First event.':'Full detail Second event.';
+      assert.equal(nodes(tree,node=>node.children.includes(marker)).length,1);ui.unmount();
+    }
+  } finally {
+    require.cache[reactPath].exports=priorReact;if(priorComponent)require.cache[componentPath]=priorComponent;else delete require.cache[componentPath];
+    if(priorWindow===undefined)delete global.window;else global.window=priorWindow;
+    if(priorFrame===undefined)delete global.requestAnimationFrame;else global.requestAnimationFrame=priorFrame;
+  }
+});
+
 test('opening member comments while a group loads keeps that member detail available',async()=>{
   const reactPath=require.resolve('react'),componentPath=require.resolve('../components/storylines/LawyerReadingAccount');
   const priorReact=require.cache[reactPath].exports,priorComponent=require.cache[componentPath],priorFetch=global.fetch;

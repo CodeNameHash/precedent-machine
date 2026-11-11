@@ -135,6 +135,20 @@ function run(output, overrides = {}) {
     output, ...overrides });
 }
 
+function bindRecordedNormalisation(snapshot, result) {
+  const rows=Object.values(result.member_results);
+  snapshot.candidate_exclusions=rows.flatMap(row=>row.candidate_exclusions||[]);
+  snapshot.coverage_records=rows.map(row=>row.coverage_record);
+  snapshot.unresolved_references=rows.flatMap(row=>row.unresolved_references);
+  const mapping={model_run_id:result.producer_model_run_id,request_digest:'request:test',response_digest:'response:test',
+    normalisation_manifest_id:result.section_manifest_id,structural_group_normalisation_ids:[result.structural_group_normalisation_id],
+    owned_source_unit_ids:Object.keys(result.member_results)};
+  snapshot.model_runs=[{model_run_id:result.producer_model_run_id,request_digest:mapping.request_digest,response_digest:mapping.response_digest}];
+  const body={diagnostic_model_run_map:[mapping]};
+  snapshot.recorded_group_import={...body,recorded_group_import_id:contentId('recorded-group-analysis-import',body)};
+  return snapshot;
+}
+
 test('normalises complete first-group evidence and empty-member coverage without later text', () => {
   const result = run({ candidates: [proposal()], unresolved_references: [], member_coverage: coverage() });
   assert.equal(result.legacy_unit_results_compatible, false);
@@ -508,6 +522,68 @@ test('resolves a same-unit candidate reference without CURRENT_GROUP evidence', 
     { source_unit_id: 'source-unit:0', state: 'COMPLETE', concept_ids: ['process.material_event'] },
     { source_unit_id: 'source-unit:1', state: 'COMPLETE', concept_ids: [] }] });
   assert.equal(result.member_results['source-unit:0'].candidates.length, 2);
+  owner.value.description = 12;
+  const excluded = run({ candidates: [owner, target], unresolved_references: [], member_coverage: [
+    { source_unit_id: 'source-unit:0', state: 'COMPLETE', concept_ids: ['process.material_event'] },
+    { source_unit_id: 'source-unit:1', state: 'COMPLETE', concept_ids: [] }] });
+  const f = fixture();
+  const snapshot = { extraction_profile: PHASE2_PROCESS_PROFILE, source_units: f.sourceUnits,
+    section_manifest: f.sectionManifest, candidates: excluded.member_results['source-unit:0'].candidates,
+    model_runs: [{ model_run_id: 'model-run:1' }] };
+  const exclusion = excluded.member_results['source-unit:0'].candidate_exclusions[0];
+  bindRecordedNormalisation(snapshot, excluded);
+  const { assertRecordedCandidateExclusion } = require('../lib/storylines/recorded-candidate-exclusion');
+  assert.doesNotThrow(() => assertRecordedCandidateExclusion({ snapshot, exclusion }));
+  for (const candidates of [[], [...snapshot.candidates, structuredClone(snapshot.candidates[0])]]) {
+    assert.throws(() => assertRecordedCandidateExclusion({ snapshot: { ...snapshot, candidates }, exclusion }),
+      /STRUCTURAL_CANDIDATE_EXCLUSION_INVALID/);
+  }
+  const wrongReference = structuredClone(exclusion);
+  wrongReference.raw_candidate.value.related_event_references[0].concept_id = 'bid.proposal';
+  wrongReference.raw_candidate_digest = contentId('structural-group-raw-candidate', wrongReference.raw_candidate);
+  const { candidate_exclusion_id: ignored, ...body } = wrongReference;
+  wrongReference.candidate_exclusion_id = contentId('structural-group-candidate-exclusion', body);
+  assert.throws(() => assertRecordedCandidateExclusion({ snapshot, exclusion: wrongReference }),
+    /STRUCTURAL_CANDIDATE_EXCLUSION_INVALID/);
+  const absentReference=structuredClone(snapshot),changed=absentReference.candidate_exclusions[0];
+  changed.raw_candidate.value.related_event_references[0].candidate_ref='not-in-the-recorded-response';
+  changed.raw_candidate_digest=contentId('structural-group-raw-candidate',changed.raw_candidate);
+  const {candidate_exclusion_id:oldId,...changedBody}=changed;
+  changed.candidate_exclusion_id=contentId('structural-group-candidate-exclusion',changedBody);
+  assert.throws(()=>assertRecordedCandidateExclusion({snapshot:absentReference,exclusion:changed}),/STRUCTURAL_CANDIDATE_EXCLUSION_INVALID/);
+});
+
+test('structural exclusion evidence retains exact earlier source-only context, never future evidence', () => {
+  const f = threeGroupFixture(), unit = f.sourceUnits[2], earlier = f.sourceUnits[0];
+  const prior = exactEvidence(earlier, earlier.text);
+  const value = { bidder: 'Party 1', target: 'Target', proposal_date: null, consideration: 50 };
+  const raw = { candidate_ref: 'excluded', source_unit_id: unit.source_unit_id, concept_id: 'bid.proposal',
+    value, quotation: unit.text, field_evidence: Object.fromEntries(Object.keys(value)
+      .map(field => [field, cited('CURRENT_UNIT', unit.source_unit_id, unit.text)])) };
+  raw.field_evidence.bidder.support.push({ origin: 'PRIOR_CONTEXT', evidence_span_ids: [prior.evidence_span_id] });
+  const result = normaliseStructuralGroupExtraction({ section_manifest: f.sectionManifest,
+    source_units: [unit], structural_group_id: f.groupId, extraction_profile: PHASE2_PROCESS_PROFILE,
+    producer_model_run_id: 'model-run:1', prior_context: {
+      schema: 'storylines-validated-prior-context/1.0.0', section_manifest_id: f.sectionManifest.section_manifest_id,
+      completed_structural_groups: f.sectionManifest.structural_groups.slice(0, 2).map(group => completed(group)),
+      source_units: [earlier], candidates: [],
+      prior_source_evidence: [sourceCarrier(f.sectionManifest, f.sectionManifest.structural_groups[0], prior)] },
+    output: { candidates: [raw], unresolved_references: [], member_coverage: [
+      { source_unit_id: unit.source_unit_id, state: 'COMPLETE', concept_ids: ['bid.proposal'] }] } });
+  const exclusion = result.member_results[unit.source_unit_id].candidate_exclusions[0];
+  const snapshot = { extraction_profile: PHASE2_PROCESS_PROFILE, source_units: f.sourceUnits,
+    section_manifest: f.sectionManifest, candidates: [], model_runs: [{ model_run_id: 'model-run:1' }] };
+  bindRecordedNormalisation(snapshot, result);
+  const { assertRecordedCandidateExclusion, candidateExclusionEvidenceRecords }
+    = require('../lib/storylines/recorded-candidate-exclusion');
+  assert.deepEqual(candidateExclusionEvidenceRecords(exclusion, snapshot).find(row =>
+    row.evidence_span_id === prior.evidence_span_id), prior);
+  const changed = structuredClone(exclusion);
+  changed.raw_candidate.field_evidence.bidder.support[1].evidence_span_ids = [exactEvidence(unit, unit.text).evidence_span_id];
+  changed.raw_candidate_digest = contentId('structural-group-raw-candidate', changed.raw_candidate);
+  const { candidate_exclusion_id: ignored, ...body } = changed;
+  changed.candidate_exclusion_id = contentId('structural-group-candidate-exclusion', body);
+  assert.throws(() => assertRecordedCandidateExclusion({ snapshot, exclusion: changed }), /STRUCTURAL_CANDIDATE_EXCLUSION_INVALID/);
 });
 
 test('binds unresolved references to one exact owner and refuses duplicates', () => {

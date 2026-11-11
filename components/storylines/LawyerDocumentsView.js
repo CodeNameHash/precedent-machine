@@ -4,6 +4,7 @@ const React = require('react');
 const styles = require('./LawyerDocumentsView.module.css');
 const h = React.createElement;
 const {structuredTerms,eventTerms}=require('../../lib/storylines/negotiation-display');
+const {ndaSummaryDisplay}=require('../../lib/storylines/nda-summary-display');
 
 function recordIndex(events) {
   const records = new Map();
@@ -23,12 +24,13 @@ function Actions({eventId,recordId,sourceUnits,onOpen,onSource}) {
 }
 
 function NdaCard({event,onOpen,onSource}) {
+  const summary=ndaSummaryDisplay(event.card.standstill);
   return h('article',{className:styles.ndaCard,'data-document-kind':'nda','data-document-event-id':event.id},
     h('div',{className:styles.ndaIdentity},h('small',null,'NDA'),h('strong',null,event.card.title)),
     h('dl',{className:styles.ndaFacts},
       h('div',null,h('dt',null,'Parties'),h('dd',null,event.card.parties.join(' / '))),
       h('div',null,h('dt',null,'Date'),h('dd',null,h('time',null,event.date.label))),
-      h('div',null,h('dt',null,'Standstill'),h('dd',null,event.card.standstill || 'Not stated'))),
+      h('div',null,h('dt',null,summary.label),h('dd',null,summary.text))),
     h(Actions,{eventId:event.id,sourceUnits:event.source_units,onOpen,onSource}));
 }
 
@@ -128,7 +130,7 @@ function documentIdentity(selected,readingRevision,events=selected.map(entry=>en
     return value&&[...signingRecords.values()].every(row=>!(row.held_fields||[]).some(hold=>hold.field===field)
       &&row.value?.[field]===value)?value:null;
   };
-  return {title,parties,...(signing?{signing:true,signingDate:commonTiming('signing_date'),relativeTime:commonTiming('relative_time'),
+  return {title,parties,identityKey:JSON.stringify(identity),...(signing?{signing:true,signingDate:commonTiming('signing_date'),relativeTime:commonTiming('relative_time'),
     sourceUnits:[...new Set(histories.flatMap(history=>history.identity.source_indices||[]))]}:{})};
 }
 
@@ -137,6 +139,7 @@ function documentHeading(title) {
   title=title.trim();
   const names=[[/\bmerger agreements?\b/i,'Merger agreement'],[/\bCVR agreements?\b/i,'CVR agreement'],
     [/\bvoting and support agreements?\b/i,'Voting and support agreements'],
+    [/\bvoting agreements?\b/i,'Voting agreement'],
     [/\bdefinitive transaction documents?\b/i,'Transaction documents'],
     [/\bconfidentiality agreement\b/i,'Confidentiality agreement'],
     [/\bexclusivity (?:agreement|letter)s?\b/i,'Exclusivity agreement'],
@@ -186,7 +189,7 @@ function documentSections(events,selections,readingRevision,targetName) {
       identity?.signing&&identity.title&&ndaEvents.length===1?ndaEvents[0]:null;
     const nda=candidate&&!usedNdas.has(candidate.id)?candidate:null;
     if(nda)usedNdas.add(nda.id);
-    const section={key:'selection-'+index,groupIndex:index,title:identity?.title?documentHeading(identity.title):group?.title||'Documents',selected,nda,
+    const section={key:'selection-'+index,groupIndex:index,title:identity?.title?documentHeading(identity.title):group?.title||'Documents',selected,nda,identity,
       discussionContexts:Array.isArray(group?.discussion_contexts)?group.discussion_contexts:[],
       signing:identity?.signing&&identity.title?identity:null};
     if(identity?.title&&section.title.toLowerCase()!==identity.title.toLowerCase()&&selected.length
@@ -217,6 +220,7 @@ function documentSections(events,selections,readingRevision,targetName) {
       prior.selected=[...new Map([...(prior.selected||[]),...(document.selected||[])].map(entry=>[entry.row.id,entry])).values()];
       prior.discussionContexts=[...new Map([...(prior.discussionContexts||[]),...(document.discussionContexts||[])]
         .map(entry=>[entry.record_id,entry])).values()];
+      if(JSON.stringify(prior.identity)!==JSON.stringify(document.identity))prior.identity=null;
       if(!prior.signing&&document.signing)prior.signing=document.signing;
     }
     return {party,documents:[...merged.values()]};
@@ -248,10 +252,12 @@ function documentFamilies(events,selections,readingRevision,targetName) {
       const match=title.match(/^(.+?) (?:executes|signs) (.+?) engagement letter/i);
       if(match)name=`Engagement letter · ${match[1]} / ${match[2]}`;
     }
-    if(document.nda)add(name,{event:document.nda,date:document.nda.date.label,sender:document.nda.card.parties.join(' ↔ '),
-      text:`Standstill: ${document.nda.card.standstill||'Not stated'}`,sourceUnits:document.nda.source_units});
+    const comparisonIdentity=document.identity?.identityKey&&document.identity.parties?.length
+      ?{instrument:document.identity.identityKey,parties:[...new Set(document.identity.parties.map(party=>party.trim().replace(/\s+/g,' ').toLowerCase()))].sort()}:null;
+    if(document.nda){const summary=ndaSummaryDisplay(document.nda.card.standstill);add(name,{event:document.nda,date:document.nda.date.label,sender:document.nda.card.parties.join(' ↔ '),comparisonIdentity,
+      text:`${summary.label}: ${summary.text}`,sourceUnits:document.nda.source_units});}
     for(const entry of document.selected||[])add(name,{event:entry.event,date:entry.documentDate?.label||entry.event.date.label,
-      sender:entry.identityLabel||entry.event.card.party||group.party,text:[entry.documentSubject,
+      sender:entry.identityLabel||entry.event.card.party||group.party,comparisonIdentity,text:[entry.documentSubject,
         !['Discussion','Term','Advice','Decision','After the event'].includes(entry.row.topic)&&entry.row.topic,entry.row.text].filter(Boolean).join(' · '),
       recordId:entry.row.id,sourceUnits:[...new Set([...(entry.row.source_units||[]),...(entry.documentDate?.source_units||[])])]});
     for(const context of document.discussionContexts||[]){
@@ -298,16 +304,41 @@ function mergerPositions(family,targetName) {
   })};
 }
 
+function comparisonIdentity(rows) {
+  const identity=rows[0]?.comparisonIdentity;
+  return identity&&rows.every(row=>JSON.stringify(row.comparisonIdentity)===JSON.stringify(identity))?identity:null;
+}
+
+function previousDocumentVersion(rows,index) {
+  const current=rows[index],identity=current.comparisonIdentity;
+  if(!identity)return null;
+  const bounds=row=>{
+    const date=row.event.date;
+    if(!['DAY','RANGE'].includes(date?.precision))return null;
+    const start=date.start,end=date.precision==='DAY'?date.start:date.end;
+    const valid=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)
+      &&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value;
+    return valid(start)&&valid(end)&&start<=end?{start,end}:null;
+  };
+  const currentDate=bounds(current);if(!currentDate)return null;
+  const related=rows.filter((row,rowIndex)=>rowIndex!==index&&JSON.stringify(row.comparisonIdentity)===JSON.stringify(identity))
+    .map(row=>({row,date:bounds(row)}));
+  if(related.some(({date})=>!date||date.start<=currentDate.end&&date.end>=currentDate.start))return null;
+  const prior=related.filter(({date})=>date.end<currentDate.start);
+  return prior.find(candidate=>prior.every(other=>other===candidate||other.date.end<candidate.date.start))?.row||null;
+}
+
 function documentVersions(family) {
   const versions=new Map(),normal=text=>String(text||'').trim().replace(/\.$/,'').toLowerCase();
   for(const row of family.rows){
-    if(!versions.has(row.event.id))versions.set(row.event.id,{...row,texts:[],sourceUnits:[],recordIds:[]});
+    if(!versions.has(row.event.id))versions.set(row.event.id,{...row,texts:[],sourceUnits:[],recordIds:[],comparisonRows:[]});
     const version=versions.get(row.event.id);
+    version.comparisonRows.push(row);
     if(!version.texts.some(text=>normal(text)===normal(row.text)))version.texts.push(row.text);
     version.sourceUnits=[...new Set([...version.sourceUnits,...row.sourceUnits])].sort((a,b)=>a-b);
     if(row.recordId&&!version.recordIds.includes(row.recordId))version.recordIds.push(row.recordId);
   }
-  return [...versions.values()].map(row=>({...row,recordId:row.recordIds.length===1?row.recordIds[0]:null,
+  return [...versions.values()].map(row=>({...row,comparisonIdentity:comparisonIdentity(row.comparisonRows),recordId:row.recordIds.length===1?row.recordIds[0]:null,
     texts:row.texts.length>1?row.texts.filter(text=>normal(text)!==normal(row.event.card.title)):row.texts}));
 }
 
@@ -316,12 +347,12 @@ function DocumentVersions({family,onOpen,onSource}) {
   return h('div',{className:styles.tableWrap},h('table',{className:styles.provisions},
     h('thead',null,h('tr',null,['Date','Sending party','Key terms','Change from previous version','Evidence'].map(label=>h('th',{key:label},label)))),
     h('tbody',null,versions.map((row,index)=>{
-      const previous=versions[index-1];
+      const previous=previousDocumentVersion(versions,index);
       const currentText=row.texts.join(' | '),previousText=previous?.texts.join(' | ');
       const changed=Boolean(previous&&currentText!==previousText);
       return h('tr',{key:row.event.id,'data-document-version':row.event.id,'data-version-change':!previous?'initial':changed?'changed':'unchanged'},
       h('td',null,h('time',null,row.date)),h('td',null,row.sender),h('td',null,row.texts.map((text,index)=>h('p',{key:index},text))),
-      h('td',null,h('strong',{className:styles.changeLabel},!previous?'Initial recorded version':changed?'Changed':'No stated change'),
+      h('td',null,h('strong',{className:styles.changeLabel},!previous?'Recorded version':changed?'Changed':'No stated change'),
         changed&&h('p',{className:styles.previousVersion},`Previously: ${previousText}`)),
       h('td',null,h(Actions,{eventId:row.event.id,recordId:row.recordId,sourceUnits:row.sourceUnits,onOpen,onSource})));
     }))));
@@ -346,15 +377,17 @@ function MergerComparison({family,onOpen,onSource,targetName}) {
 function ndaVersions(family) {
   const versions=new Map();
   for(const row of family.rows){
-    if(!versions.has(row.event.id))versions.set(row.event.id,{...row,recordId:null,sourceUnits:[],terms:[]});
+    if(!versions.has(row.event.id))versions.set(row.event.id,{...row,recordId:null,sourceUnits:[],terms:[],comparisonRows:[]});
     const version=versions.get(row.event.id);
+    version.comparisonRows.push(row);
     version.sourceUnits=[...new Set([...version.sourceUnits,...row.sourceUnits])].sort((a,b)=>a-b);
   }
   return [...versions.values()].map(row=>{
     const card=row.event.card,terms=row.event.detail?.terms||[];
+    const summary=ndaSummaryDisplay(card.standstill);
     const additional=terms.filter(term=>term.text!==card.standstill&&!/entered into.*(?:non-disclosure|confidentiality) agreement/i.test(term.text));
-    return {...row,parties:card.parties?.join(' / ')||row.sender,standstill:card.standstill||'Not stated',
-      terms:[...new Set(additional.map(term=>term.text))],
+    return {...row,comparisonIdentity:card.kind==='nda'?comparisonIdentity(row.comparisonRows):null,parties:card.parties?.join(' / ')||row.sender,standstill:summary.standstill,standstillStated:summary.stated,
+      terms:[...new Set([summary.other,...additional.map(term=>term.text)].filter(Boolean))],
       sourceUnits:[...new Set([...row.sourceUnits,...additional.flatMap(term=>term.source_units||[])])].sort((a,b)=>a-b)};
   });
 }
@@ -363,13 +396,13 @@ function NdaVersions({family,onOpen,onSource}) {
   const rows=ndaVersions(family);
   return h('div',{className:styles.tableWrap},h('table',{className:styles.provisions},
     h('thead',null,h('tr',null,['Date','Parties','Standstill and other terms','Evidence'].map(label=>h('th',{key:label},label)))),
-    h('tbody',null,rows.map((row,index)=>h('tr',{key:row.event.id,'data-document-version':row.event.id},
+    h('tbody',null,rows.map((row,index)=>{const previous=previousDocumentVersion(rows,index);return h('tr',{key:row.event.id,'data-document-version':row.event.id},
       h('td',null,h('time',null,row.date)),h('td',null,row.parties),
       h('td',null,h('dl',{className:styles.versionTerms},
         h('div',null,h('dt',null,'Standstill'),h('dd',null,row.standstill)),
         row.terms.map((text,termIndex)=>h('div',{key:termIndex},h('dt',null,'Other provisions'),h('dd',null,text)))),
-        index>0&&rows[index-1].standstill!==row.standstill&&h('small',{className:styles.priorPosition},'Previously: '+rows[index-1].standstill)),
-      h('td',null,h(Actions,{eventId:row.event.id,sourceUnits:row.sourceUnits,onOpen,onSource})))))));
+        previous&&previous.standstillStated&&row.standstillStated&&previous.standstill!==row.standstill&&h('small',{className:styles.priorPosition},'Previously: '+previous.standstill)),
+      h('td',null,h(Actions,{eventId:row.event.id,sourceUnits:row.sourceUnits,onOpen,onSource})));}))));
 }
 
 class DocumentTabs extends React.Component {
@@ -408,4 +441,4 @@ function LawyerDocumentsView({draft,selections,onOpen,onSource,detailRequired=fa
     !hasSelections&&h('section',{className:styles.empty,role:'status'},'Document selections are unavailable for this draft.'));
 }
 
-module.exports = {LawyerDocumentsView,documentSections,documentFamilies,documentFamilyName,documentIdentity,documentHeading,duplicateNdaField,duplicateSigningField,standaloneProposalDocument,mergerPositions,ndaVersions,documentVersions};
+module.exports = {LawyerDocumentsView,documentSections,documentFamilies,documentFamilyName,documentIdentity,documentHeading,duplicateNdaField,duplicateSigningField,standaloneProposalDocument,mergerPositions,ndaVersions,documentVersions,previousDocumentVersion};

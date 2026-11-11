@@ -38,6 +38,14 @@ test('refuses an exact quotation from the wrong meeting', () => {
   input.changes[0].to = 'At the 2 May meeting, management attended.';
   assert.throws(() => extendQuotations(input), /WRONG_MEETING_CONTEXT/);
 });
+test('a unique attendance clause inside the already-linked full meeting quotation preserves context', () => {
+  const input=fixture();
+  const sentence='At the 1 May meeting, management attended.';
+  input.output.group_outputs[0].output.candidates[0].quotation=sentence;
+  input.output.group_outputs[0].output.evidence_definitions.q1.citations[0].quotation=sentence;
+  input.changes[0].to='1 May meeting, management attended';
+  assert.equal(extendQuotations(input).group_outputs[0].output.candidates[1].quotation,input.changes[0].to);
+});
 
 test('refuses to choose an occurrence without an existing precise meeting link', () => {
   const input = fixture();
@@ -49,4 +57,52 @@ test('refuses a replacement that still includes both repeated occurrences', () =
   const input = fixture();
   input.changes[0].to = input.request.groups[0].source_units[0].text;
   assert.throws(() => extendQuotations(input), /EXTENSION_STILL_AMBIGUOUS/);
+});
+
+test('refuses to rebind a quotation also used by an untargeted candidate', () => {
+  const input = fixture();
+  input.output.group_outputs[0].output.candidates.push({ candidate_ref: 'other', source_unit_id: 'unit',
+    concept_id: 'meeting.subject', quotation: 'At the 2 May meeting', value: {}, field_evidence: { subject: ['q1'] } });
+  assert.throws(() => extendQuotations(input), /SHARED_SUPPORT_OUTSIDE_TARGET/);
+});
+
+test('recovers a shared-subject attendance clause only from an existing full meeting citation', () => {
+  const input = fixture();
+  const text = 'At the 1 May meeting, representatives of Goldman Sachs and Simpson Thacher in attendance.';
+  input.request.groups[0].source_units[0].text = text;
+  input.output.group_outputs[0].output.evidence_definitions.q2.citations[0].quotation = text;
+  const attendance = input.output.group_outputs[0].output.candidates[1];
+  attendance.quotation = attendance.value.attendee_name = 'representatives of Simpson Thacher';
+  input.output.group_outputs[0].output.evidence_definitions.q1.citations[1].quotation = attendance.quotation;
+  input.changes[0].from = attendance.quotation;
+  input.changes[0].to = text;
+  assert.equal(extendQuotations(input).group_outputs[0].output.candidates[1].quotation, text);
+  attendance.value.attendee_name = 'Another adviser';
+  assert.throws(() => extendQuotations(input), /ATTENDANCE_NAME_MISMATCH/);
+});
+
+test('ambiguous unresolved references retain all occurrences and remain unresolved',()=>{
+  const input=fixture(),group=input.output.group_outputs[0].output,text=input.request.groups[0].source_units[0].text;
+  group.unresolved_references=[{source_unit_id:'unit',candidate_ref:'attendance',reference_text:'management',quotation:'management attended'}];
+  input.changes=[{kind:'UNRESOLVED_REFERENCE_CONTEXT',structural_group_id:'group',source_unit_id:'unit',candidate_ref:'attendance',
+    reference_text:'management',from:'management attended',to:text}];
+  const result=extendQuotations(input).group_outputs[0].output;
+  assert.deepEqual(result.candidates,group.candidates);
+  assert.deepEqual(result.unresolved_references,[{...group.unresolved_references[0],quotation:text}]);
+  input.changes[0].to='At the 2 May meeting, management attended.';
+  assert.throws(()=>extendQuotations(input),/FULL_UNRESOLVED_CONTEXT_REQUIRED/);
+});
+
+test('shared adviser subject must remain in the exact already-cited attendance sentence',()=>{
+  const input=fixture(),group=input.output.group_outputs[0].output;
+  const text='At the 1 May meeting, also attended by management and representatives of Centerview and Skadden.';
+  input.request.groups[0].source_units[0].text=text;
+  group.evidence_definitions.q2.citations[0].quotation=text;
+  const attendance=group.candidates[1];
+  attendance.quotation=attendance.value.attendee_name='representatives of Skadden';
+  group.evidence_definitions.q1.citations[1].quotation=attendance.quotation;
+  input.changes[0].from=attendance.quotation;input.changes[0].to=text;
+  assert.equal(extendQuotations(input).group_outputs[0].output.candidates[1].quotation,text);
+  input.changes[0].to=text.replace('attended by','advised by');
+  assert.throws(()=>extendQuotations(input),/EXTENSION_REQUIRED/);
 });

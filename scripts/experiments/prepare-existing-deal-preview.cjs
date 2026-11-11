@@ -14,7 +14,7 @@ const {saveExclusive}=require('./run-metsera-output-pilot.cjs');
 const {cardWords}=require('../../lib/storylines/lawyer-reading-draft');
 const root=path.resolve(__dirname,'../..');
 const local=p=>{const f=path.resolve(root,p);if(!f.startsWith(path.join(root,'.extract-runs')+path.sep))throw Error('EXISTING_PREVIEW_PATH_INVALID');return f;};
-async function prepare({input_directory,source_directory,output_directory,preferences_file,document_histories_file,adviser_work_file,proposal_chart_file,deal_name,registration_key,retain_reviewed_views=false,reported_occurrence_analysis=null}){
+async function prepare({input_directory,source_directory,source_directories=null,output_directory,preferences_file,document_histories_file,adviser_work_file,proposal_chart_file,deal_name,registration_key,retain_reviewed_views=false,reported_occurrence_analysis=null}){
   if(!deal_name?.trim()||!registration_key?.trim())throw Error('EXISTING_PREVIEW_IDENTITY_REQUIRED');
   const input=local(input_directory),source=local(source_directory),output=local(output_directory);
   if(fs.existsSync(output))throw Error('EXISTING_PREVIEW_OUTPUT_EXISTS');
@@ -37,6 +37,14 @@ async function prepare({input_directory,source_directory,output_directory,prefer
   }
   const original=read(path.join(input,'basis.json')),prior=read(path.join(input,'reading.json'));
   const checked=await require('./load-reviewed-correction-context.cjs').loadReviewedCorrectionContext(original),basis=checked.basis;
+  if(basis.fact_account.source_binding.source_collection){
+    assert(Array.isArray(source_directories)&&source_directories.length===2
+      &&local(source_directories[0])===source,'ALL_SOURCE_DIRECTORIES_REQUIRED');
+    assert(!document_histories_file&&!adviser_work_file&&!reported_occurrence_analysis,
+      'Joined sources require component-bound optional review inputs');
+    require('../../lib/server/combined-source-collection').verifySourceBundles({binding:basis.fact_account.source_binding,
+      transaction_id:basis.source_account.transaction_id,bundles:source_directories.map(directory=>read(path.join(local(directory),'local-source-bundle.json')))});
+  }else assert(source_directories===null,'UNEXPECTED_SOURCE_DIRECTORIES');
   const units=fs.existsSync(path.join(input,'source-units.json'))?read(path.join(input,'source-units.json'))
     :read(path.join(source,'local-source-bundle.json')).source_units.map(({text},index)=>({index,text}));
   const fresh=createCombinedLawyerReadingDraft(basis);
@@ -91,6 +99,7 @@ async function prepare({input_directory,source_directory,output_directory,prefer
     analysis_snapshot_id:next.source_account.analysis_snapshot_id,source_bundle_id:bundle.bundle_id,reading_revision:reading.revision,
     preview_id:preview.preview_id,...ids});
   const metadata={sourceDirectory:path.relative(root,source),previewDirectory:path.relative(root,output),dealName:deal_name,searchAvailable:false,
+    ...(source_directories?{sourceDirectories:source_directories.map(directory=>path.relative(root,local(directory)))}:{}),
     ...(occurrenceAnalysis?{reportedOccurrenceAnalysis:structuredClone(reported_occurrence_analysis)}:{})};
   checked.verify();
   for(const [file,hash]of Object.entries(inputHashes))assert.equal(createHash('sha256').update(fs.readFileSync(file)).digest('hex'),hash);

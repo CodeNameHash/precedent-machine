@@ -17,7 +17,7 @@ const PRODUCT=path.join(ROOT,'.extract-runs/combined-product-metsera-20260913');
 const read=(directory,name)=>JSON.parse(fs.readFileSync(path.join(directory,name),'utf8'));
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 
-function recordedOutput(directory,{frozen,request,encoding}) {
+function replayOriginalOutput(directory,{frozen,request,encoding}) {
   const reservation=read(directory,'reservation.json'),transport=read(directory,'transport.json');
   if(reservation.request_id!==request.request_id||reservation.request_sha256!==frozen.file_hashes['request.json']
     ||reservation.model_request_sha256!==frozen.file_hashes['model-request.json']
@@ -30,17 +30,50 @@ function recordedOutput(directory,{frozen,request,encoding}) {
   if(!equal(parsed,read(directory,'parsed.json')))throw Error('REVIEWED_READING_RECORDED_PARSE_CHANGED');
   const decoded=decodeCombinedModelReferences(parsed.output,{request,...encoding});
   if(!equal(decoded,read(directory,'decoded-output.json')))throw Error('REVIEWED_READING_RECORDED_DECODE_CHANGED');
+  return {parsed,decoded};
+}
+
+function recordedOutput(directory,verified) {
+  const {request,encoding}=verified,{parsed,decoded}=replayOriginalOutput(directory,verified);
+  if(fs.existsSync(path.join(directory,'contact-owner-correction-selection.json'))) {
+    if(['converted-output.json','evidence-correction-selection.json','evidence-deferral-selection.json',
+      'no-options-context-hold-selection.json'].some(name=>fs.existsSync(path.join(directory,name))))
+      throw Error('REVIEWED_READING_CORRECTION_SELECTION_CONFLICT');
+    return require('./run-contact-owner-evidence-correction.cjs').replaySelectedCorrection(directory,verified).output;
+  }
+  if(fs.existsSync(path.join(directory,'no-options-context-hold-selection.json'))) {
+    if(['converted-output.json','evidence-correction-selection.json','evidence-deferral-selection.json'].some(name=>fs.existsSync(path.join(directory,name))))
+      throw Error('REVIEWED_READING_CORRECTION_SELECTION_CONFLICT');
+    return require('./defer-grouping-no-options-context.cjs').replaySelected(directory,verified).output;
+  }
+  if(fs.existsSync(path.join(directory,'evidence-deferral-selection.json'))) {
+    if(fs.existsSync(path.join(directory,'converted-output.json'))||fs.existsSync(path.join(directory,'evidence-correction-selection.json')))
+      throw Error('REVIEWED_READING_CORRECTION_SELECTION_CONFLICT');
+    return require('./defer-grouping-evidence-hold.cjs').replaySelectedDeferral(directory,verified).output;
+  }
+  if(fs.existsSync(path.join(directory,'evidence-correction-selection.json'))) {
+    if(fs.existsSync(path.join(directory,'converted-output.json')))throw Error('REVIEWED_READING_CORRECTION_SELECTION_CONFLICT');
+    return require('./run-grouping-evidence-correction.cjs').replaySelectedCorrection(directory,verified).output;
+  }
   if(!fs.existsSync(path.join(directory,'converted-output.json'))) {
     validateCombinedGroupingPacket(decoded,request);
     return decoded;
   }
   const savedReceipt=read(directory,'conversion-receipt.json');
-  const converted=savedReceipt.schema==='combined-grouping-orphan-context-hold/1'
+  const converted=savedReceipt.schema==='combined-grouping-unresolved-context-hold/1'
+    ?require('../../lib/server/combined-grouping-unresolved-context-hold').holdUnresolvedContext(parsed.output,{request,...encoding})
+    :savedReceipt.schema==='combined-grouping-future-context-hold/1'
+    ?require('../../lib/server/combined-grouping-future-context-hold').holdFutureContext(parsed.output,{request,...encoding})
+    :savedReceipt.schema==='combined-grouping-orphan-context-hold/1'
     ?require('../../lib/server/combined-grouping-orphan-context-hold').holdOrphanContext(parsed.output,{request,...encoding})
     :savedReceipt.schema==='combined-grouping-sibling-evidence-conversion/1'
     ?require('../../lib/server/combined-grouping-sibling-evidence-conversion').convertSiblingEvidence(parsed.output,{request,...encoding})
     :savedReceipt.schema==='combined-grouping-citation-label-conversion/1'
       ?require('../../lib/server/combined-grouping-citation-label-conversion').convertCitationLabels(parsed.output,{request,...encoding})
+    :savedReceipt.schema==='combined-grouping-quotation-suffix-conversion/1'
+      ?require('../../lib/server/combined-grouping-quotation-suffix-conversion').convertQuotationSuffix(parsed.output,{request,...encoding})
+    :savedReceipt.schema==='combined-grouping-selected-value-copy-conversion/1'
+      ?require('../../lib/server/combined-grouping-selected-value-conversion').convertSelectedValueCopy(parsed.output,{request,...encoding})
     :savedReceipt.schema==='combined-grouping-duplicate-proof-conversion/1'
       ?require('../../lib/server/combined-grouping-duplicate-proof-conversion').convertDuplicateProof(parsed.output,{request,...encoding})
     :savedReceipt.schema==='combined-grouping-source-context-conversion/1'
@@ -170,7 +203,7 @@ function prepareFromSelectedReplay({packets,selected_replay,canonical_bytes,sour
     fact_acceptance:false,human_review_state:'NOT_REVIEWED'};
 }
 
-module.exports={prepare,prepareFromInput,prepareFromSelectedReplay,recordedOutput};
+module.exports={prepare,prepareFromInput,prepareFromSelectedReplay,recordedOutput,replayOriginalOutput};
 if(require.main===module) {
   if(process.argv.length!==3)throw Error('Use the checked grouping request ID. This command makes no model calls.');
   try {

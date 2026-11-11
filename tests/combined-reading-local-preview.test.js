@@ -31,10 +31,17 @@ function fixture(){
     const binding={schema:'reviewed-grouping-reading-basis/1',fact_account_id:basis.fact_account.account_id,
       source_account_id:basis.fact_account.source_account_id,event_account_id:basis.event_account.event_account_id,
       grouping_preparation_id:'test-reviewed-preparation'};
-    basis.reviewed_grouping_binding={...binding,binding_id:contentId('reviewed-grouping-reading-basis',binding)};
-    const coverage={fact_account_id:binding.fact_account_id,source_account_id:binding.source_account_id,
+    const owned=new Set(basis.event_account.events.flatMap(event=>event.members.map(row=>row.record_ref.record_id)));
+    const contexts=new Set(basis.event_account.events.flatMap(event=>event.context.map(row=>row.record_ref.record_id)));
+    const records=basis.fact_account.records.map(row=>({record_ref:row.record_ref,state:owned.has(row.record_ref.record_id)?'OWNED'
+      :contexts.has(row.record_ref.record_id)?'CONTEXT_ONLY':'UNRESOLVED_HELD'}));
+    const counts=Object.fromEntries(['OWNED','CONTEXT_ONLY','UNRESOLVED_HELD','PENDING'].map(state=>[state,records.filter(row=>row.state===state).length]));
+    const coverage={schema:'existing-deal-grouping-coverage/1',fact_account_id:binding.fact_account_id,source_account_id:binding.source_account_id,
       event_account_id:binding.event_account_id,preparation_id:binding.grouping_preparation_id,
-      disposition_coverage:'COMPLETE',counts:{PENDING:0}};
+      disposition_coverage:'COMPLETE',counts,records,human_review:'NOT_REVIEWED',fact_acceptance:false};
+    binding.coverage_audit_id=contentId('existing-deal-grouping-coverage',coverage);
+    basis.reviewed_grouping_binding={...binding,binding_id:contentId('reviewed-grouping-reading-basis',binding)};
+    basis.grouping_coverage=coverage;
     const preview=JSON.parse(fs.readFileSync(path.join(product,'lawyer-reading-previews',original+'.json'),'utf8'));
     const source_units=preview.sourceUnits.map((row,index)=>({...row,source_unit_id:basis.source_index.source_units[index].source_unit_id}));
     const snapshot=createFilePhase1AStore({directory:path.join(product,'analysis'),readOnly:true})

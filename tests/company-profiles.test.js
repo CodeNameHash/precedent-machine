@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { companyIdentity, companyHref, dealCompanyLinks } = require('../lib/storylines/company-identity');
-const { readCompanyDeal, loadCompanyProfiles, loadCompaniesPage } = require('../lib/server/completed-company-profiles');
+const { readCompanyDeal, loadCompanyProfiles, loadCompaniesPage,createCompanyDealCache,buildCompanyProfiles } = require('../lib/server/completed-company-profiles');
 const revision = 'b'.repeat(64), transactionId = 'a'.repeat(64);
 const selection = { selection_kind: 'COMBINED_READING', registration_key: 'test', transaction_id: transactionId, reading_revision: revision };
 const deal = { key: 'sample', label: 'Target / Johnson & Johnson', state: 'ready', revision, selection,
@@ -18,7 +18,8 @@ function event(index, amount, { actor = 'Parent', date = `2025-01-${String(index
     card: { kind: 'proposal', title: `${actor} makes a proposal`, party: actor, terms: [] },
     preparedDetail: { schema: 'combined-event-detail/1', event: { event_id: id }, binding: { reading_revision: revision },
       proposal: { origin: { status: 'STATED', is_bidder_proposal: isBidder, actor, target: 'the Company',
-        references: [{ owner_event_id: id, record_ref: { record_id: recordId, concept_id: 'bid.proposal' } }] },
+        references: [{ owner_event_id: id, record_ref: { record_id: recordId, concept_id: 'bid.proposal' },
+          source_indices: [index], evidence_span_ids: [`evidence:${index}`] }] },
       movement_evidence: { schema: 'process-bid-evidence/1', event_id: id, reading_revision: revision,
         origin_record_id: recordId, document_id: 'document', start_byte: index * 100, end_byte: index * 100 + 50,
         single_source: true, consideration_bound: true, amount_not_stated: amount === null,
@@ -42,6 +43,38 @@ test('named company aliases are stable and Parent resolves only within its deal'
   assert.equal(companyIdentity('the Company', { dealName: 'Named Target / BMS' }).id, 'named-target');
   assert.notEqual(companyIdentity('Merck & Co.').id, companyIdentity('Merck KGaA').id);
   assert.equal(dealCompanyLinks(deal)[1].href, '/storylines/companies/johnson-and-johnson');
+});
+test('company separate upfront count excludes rises already reported by pure-cash histories',()=>{
+  const buyer=companyIdentity('BMS'),target=companyIdentity('Target');
+  const history=(key,separate,count)=>({key,state:'ready',buyer,target,bidders:[{company:buyer,bidCount:3,increaseCount:separate?0:count,
+    unquantifiedIncreaseCount:0,upfront:{separate,increaseCount:count}}]});
+  const company=buildCompanyProfiles([history('cash',false,2),history('mixed',true,3)]).find(row=>row.id===buyer.id);
+  assert.equal(company.counts.increases,2);assert.equal(company.counts.upfrontIncreases,3);
+  assert.equal(company.counts.separateUpfrontHistories,1);
+});
+test('company summaries share one verified read per exact revision and return separate copies',async()=>{
+  const cache=createCompanyDealCache();let calls=0;
+  const provider=async()=>{calls++;await Promise.resolve();return runtime([event(1,40)]);};
+  const [first,second]=await Promise.all([cache(deal,provider),cache(deal,provider)]);
+  assert.equal(calls,1);assert.deepEqual(first,second);assert.notStrictEqual(first,second);
+  first.bidders[0].first.value=999;
+  assert.equal((await cache(deal,provider)).bidders[0].first.value,40);
+  const next={...deal,revision:'c'.repeat(64),selection:{...selection,reading_revision:'c'.repeat(64)}};
+  assert.equal((await cache(next,provider)).state,'unavailable');assert.equal(calls,2);
+  await cache(next,provider);assert.equal(calls,3,'Unavailable or mismatched reads are not cached');
+  let otherCalls=0;const other=()=>{otherCalls++;return runtime([event(1,45)]);};
+  assert.equal((await cache(deal,other)).bidders[0].first.value,45);assert.equal(otherCalls,1);
+});
+test('company cache is bounded and does not replace the access check',async()=>{
+  const cache=createCompanyDealCache({maximumEntries:1});let reads=0;
+  const provider=()=>{reads++;return runtime([event(1,40)]);};
+  await cache(deal,provider);await cache({...deal,key:'another'},provider);await cache(deal,provider);
+  assert.equal(reads,3);
+  let loaded=0;
+  const result=await loadCompaniesPage({req:{method:'HEAD'},res:response(),env:{VERCEL_ENV:'preview',STORYLINES_SAVED_PREVIEW_ENABLED:'1'}},
+    {authenticate:()=>{throw Error('denied');},profilesLoader:async()=>{loaded++;return {};}});
+  assert.equal(result.props.authenticationRequired,true);assert.equal(loaded,0);
+  for(const limit of [0,-1,257,1.5])assert.throws(()=>createCompanyDealCache({maximumEntries:limit}));
 });
 
 test('unnamed parties and investor groups never merge across transactions', () => {
@@ -79,6 +112,28 @@ test('different value bases and earlier processes are excluded from price compar
   const bidder = result.bidders[0];
   assert.equal(bidder.earlierCount, 1); assert.equal(bidder.orderedBidCount, 3); assert.equal(bidder.first.value, 40);
   assert.equal(bidder.increaseCount, 0); assert.equal(bidder.change, null);
+});
+
+test('company comparison leads with recent-process counts and labels older bids separately',async()=>{
+  const fs=require('node:fs'),path=require('node:path'),Module=require('node:module'),ts=require('typescript');
+  const filename=path.resolve('components/storylines/CompanyProfiles.js');
+  const compiled=ts.transpileModule(fs.readFileSync(filename,'utf8'),{
+    compilerOptions:{jsx:ts.JsxEmit.React,module:ts.ModuleKind.CommonJS,esModuleInterop:true}
+  }).outputText;
+  const component=new Module(filename,module),actualRequire=Module.createRequire(filename);
+  component.filename=filename;component.paths=Module._nodeModulePaths(path.dirname(filename));
+  component.require=id=>id.endsWith('.css')?new Proxy({},{get:(_,key)=>key==='__esModule'?false:key}):actualRequire(id);
+  component._compile(compiled,filename);
+  const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),cheerio=require('cheerio');
+  const profiles=await loadCompanyProfiles({intake,catalogueLoader:async()=>({deals:[deal]}),
+    runtimeProvider:()=>runtime([event(1,20,{date:'2023-01-01'}),event(2,40),event(3,45)])});
+  const company=profiles.companies.find(row=>row.id==='johnson-and-johnson');
+  const before=JSON.stringify(company);
+  const $=cheerio.load(renderToStaticMarkup(React.createElement(component.exports.CompanyDetail,{company})));
+  assert.match($('.comparison thead').first().text(),/Recent-process bids/);
+  assert.equal($('.comparison tbody tr').first().find('td').first().text(),'21 earlier, excluded');
+  assert.equal(company.counts.bidEvents,3);
+  assert.equal(JSON.stringify(company),before);
 });
 
 test('asset proposals addressed to a target are excluded, and contingent rights are not treated as asset purchases', async () => {

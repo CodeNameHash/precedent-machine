@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
 require.extensions['.css']=module=>{module.exports=new Proxy({},{get:(_target,key)=>key});};
 const {processBidEvidence}=require('../lib/storylines/process-bid-evidence');
-const {bidderMovement}=require('../lib/storylines/process-bid-movement');
+const {bidderMovement,statedTotal}=require('../lib/storylines/process-bid-movement');
 const {processViewSummary}=require('../lib/server/lawyer-process-view-summary');
 const {processOverview}=require('../components/storylines/LawyerProcessView');
 const {ProcessBidderMovement}=require('../components/storylines/ProcessBidderMovement');
@@ -45,6 +45,15 @@ test('bound undated increases use source order without changing dates, and separ
   const compact=report(events.map(processViewSummary));
   assert.deepEqual(compact.steps.map(step=>[step.value,step.change,step.sourceOrderOnly]),row.steps.map(step=>[step.value,step.change,step.sourceOrderOnly]));
 });
+test('an unquantified offer above a rival is not counted as an increase in the bidder’s own offer',()=>{
+  const first=offer('first',10,'Consideration exceeds the rival proposal, amount not stated',{increase:true});
+  first.preparedDetail.proposal.explicit_changes[0].value.description='The consideration exceeded the rival bidder’s proposal.';
+  const earlier=offer('earlier',9,'$30.00 per share',{date:'2009-05-19'});
+  for(const events of [[first],[processViewSummary(first)],[earlier,first],[earlier,first].map(processViewSummary)]){
+    const row=report(events);assert.equal(row.bids,events.length);assert.equal(row.increases.length,0);
+    assert.equal(row.unquantifiedIncreases.length,0);
+  }
+});
 test('bidder comparison separates upfront, CVR and total values and compares each component',()=>{
   const event=offer('components',9,'$45 upfront plus a CVR'),prior=offer('prior-components',8,'$42 upfront plus a CVR');
   const row={party:'Bidder',bids:2,allBids:2,first:{metric:'MAXIMUM',label:'Up to $50.00 per share'},latest:{metric:'MAXIMUM',label:'Up to $55.00 per share'},
@@ -55,7 +64,9 @@ test('bidder comparison separates upfront, CVR and total values and compares eac
     ]};
   const html=renderToStaticMarkup(React.createElement(ProcessBidderMovement,{rows:[row]}));
   assert.match(html,/Bidder price comparison/);
-  assert.match(html,/Opening upfront.*Opening CVR.*Opening total.*Latest upfront.*Latest CVR.*Latest total.*Total change/);
+  assert.match(html,/Opening total.*Latest total.*Total change/);
+  assert.match(html,/\$42\.00 per share upfront \+ Up to \$8\.00 per share CVR/);
+  assert.match(html,/\$45\.00 per share upfront \+ Up to \$10\.00 per share CVR/);
   assert.match(html,/Upfront.*CVR.*Total/);assert.match(html,/Up to \$10\.00 per share/);
   assert.match(html,/Upfront \+\$3\.00.*CVR \+\$2\.00.*Total \+\$5\.00/);
 });
@@ -104,6 +115,7 @@ test('typed total prices preserve basis, cash and approximation but reject compo
     event=>{event.preparedDetail.proposal.calculations=[];},
     event=>{event.preparedDetail.proposal.calculations[0].result.basis='AGGREGATE';},
     event=>{event.preparedDetail.proposal.calculations[0].result.origin='CALCULATED';},
+    event=>{event.preparedDetail.proposal.calculations[0].inputs[0].input_role='COMPARISON_PRICE';},
     event=>{event.preparedDetail.proposal.calculations[0].inputs.push({amount:'2',amount_basis:'PER_SHARE',currency:'$',payment_timing:null});},
     event=>{event.preparedDetail.proposal.calculations[0].inputs[0].label='cash component';},
     event=>{event.preparedDetail.proposal.calculations[0].inputs[0].label='approximately stated price';},
@@ -113,6 +125,44 @@ test('typed total prices preserve basis, cash and approximation but reject compo
     event=>{event.preparedDetail.proposal.current.consideration.value='$40.00 per share contingent on FDA approval';},
     event=>{event.preparedDetail.proposal.current.consideration.value='$40.00 per share, with a contingent earnout';}
   ]){const event=priced();mutate(event);assert.equal(processBidEvidence(event.preparedDetail).price,null);}
+});
+test('owned raw consideration preserves exact cash totals and cannot borrow another event’s value',()=>{
+  const event=offer('raw',16,'$40.00 per Share in cash to acquire 100% of the capital stock of RayzeBio');
+  event.card.terms[0].text='A 104% premium for 100% ownership';
+  for(const row of [event,processViewSummary(event)]){
+    assert.equal(statedTotal(row).value,40);assert.equal(statedTotal(row).form,'cash');
+    assert.deepEqual(statedTotal(row).source_units,[16]);
+  }
+  for(const mutate of [
+    row=>{row.preparedDetail.event.event_id='other';},
+    row=>{row.preparedDetail.binding.reading_revision=null;},
+    row=>{row.preparedDetail.proposal.origin.is_bidder_proposal=false;},
+    row=>{row.preparedDetail.proposal.current.consideration.status='UNKNOWN';},
+    row=>{row.preparedDetail.proposal.current.consideration.references=[];},
+    row=>{row.preparedDetail.proposal.current.consideration.references[0].owner_event_id='other';},
+    row=>{row.preparedDetail.proposal.current.consideration.references[0].record_ref.record_id='other';},
+    row=>{row.preparedDetail.proposal.current.consideration.references[0].evidence_span_ids=['other'];},
+    row=>{row.preparedDetail.proposal.current.consideration.references[0].source_indices=[17];}
+  ]){
+    const changed=structuredClone(event);
+    changed.preparedDetail.proposal.current.consideration=structuredClone(changed.preparedDetail.proposal.current.consideration);
+    changed.card.terms[0].text='$999.00 per share';mutate(changed);
+    assert.equal(statedTotal(changed),null);
+  }
+  const bounded=structuredClone(event);bounded.preparedDetail.proposal.current.consideration.value='Less than $330.00 per share';
+  bounded.card.terms[0].text='$330.00 per share';assert.equal(statedTotal(bounded),null);
+});
+test('Mirati-shaped historical offer excludes its linked market price and does not set the current baseline',()=>{
+  const old=priced('85.49','$125.00 per share in cash');
+  old.date={start:'2022-03-23',end:'2022-03-23',precision:'DAY',label:'March 23, 2022'};
+  old.preparedDetail.proposal.calculations[0].inputs[0].input_role='COMPARISON_PRICE';
+  assert.equal(processBidEvidence(old.preparedDetail).price,null);
+  const events=[old,offer('current','6','$50.00 per share',{date:'2023-09-01'}),
+    offer('latest','7','$55.00 per share',{date:'2023-10-01'})];
+  const row=report(events);
+  assert.equal(row.first.value,50);assert.equal(row.latest.value,55);assert.equal(row.change.delta,5);
+  assert.deepEqual(row.earlier.map(item=>[item.event.id,item.value.value]),[['price',125]]);
+  assert(!row.steps.some(step=>step.value?.value===85.49));
 });
 test('actual Cougar compiled Process keeps source117/120, exact40/43 and qualified36, excluding drafting and repeated contact',t=>{
   const file='.extract-runs/jnj-cougar-compiled-sol-20261101/compiled.json';if(!fs.existsSync(file))return t.skip('Private compiled reading unavailable');
@@ -146,6 +196,38 @@ test('restored Cougar source20 opening leads the actual bid sequence without reu
     const a=stats.find(row=>row.party==='Bidder A');assert.equal(a.steps.length,2);assert.equal(a.latest,null);
     assert.match(a.steps[1].event.card.terms[0].text,/43.00.*50.00.*stock.*collar/);
     assert.equal(a.change,null);
+  }
+  assert.equal(JSON.stringify(compiled),before);
+});
+test('actual Karuna compiled values keep Party A bound and unvalued BMS CVRs out of total-price movement',t=>{
+  const file='.extract-runs/bms-karuna-compiled-sol-20261110/compiled.json';
+  if(!fs.existsSync(file))return t.skip('Private compiled reading unavailable');
+  const compiled=JSON.parse(fs.readFileSync(file)),before=JSON.stringify(compiled);
+  const events=compiled.preview.draft.events.map(event=>({...event,preparedDetail:compiled.event_details.find(detail=>detail.event.event_id===event.id)}));
+  for(const rows of [events,events.map(processViewSummary)]){
+    const overview=processOverview(rows,compiled.preview.viewSelections.process,{targetName:'Karuna Therapeutics',
+      readingRevision:compiled.registration.reading_revision,typedDataRequired:true,typedDataReady:true});
+    assert.equal(overview.proposalCount,5);
+    const a=overview.bidderStats.find(row=>row.party==='Party A'),b=overview.bidderStats.find(row=>row.party==='Bristol Myers Squibb');
+    assert.deepEqual(a.steps.map(step=>step.value),[null,null]);assert.equal(a.change,null);assert.equal(a.increases.length,0);
+    assert.deepEqual(b.steps.map(step=>step.value?.value??null),[null,null,330]);assert.equal(b.change,null);assert.equal(b.increases.length,0);
+  }
+  assert.equal(JSON.stringify(compiled),before);
+});
+test('actual RayzeBio compiled cash sequence excludes partnership, ownership percentage and market premium',t=>{
+  const file='.extract-runs/bms-rayzebio-compiled-sol-20261110/compiled.json';
+  if(!fs.existsSync(file))return t.skip('Private compiled reading unavailable');
+  const compiled=JSON.parse(fs.readFileSync(file)),before=JSON.stringify(compiled);
+  const events=compiled.preview.draft.events.map(event=>({...event,preparedDetail:compiled.event_details.find(detail=>detail.event.event_id===event.id)}));
+  for(const rows of [events,events.map(processViewSummary)]){
+    const overview=processOverview(rows,compiled.preview.viewSelections.process,{targetName:'RayzeBio',
+      readingRevision:compiled.registration.reading_revision,typedDataRequired:true,typedDataReady:true});
+    assert.equal(overview.proposalCount,6);
+    const bms=overview.bidderStats.find(row=>row.party==='Bristol Myers Squibb'),b=overview.bidderStats.find(row=>row.party==='Party B');
+    assert.deepEqual(bms.steps.map(step=>step.value.value),[40,48,62.5]);assert.equal(bms.change.delta,22.5);
+    assert.deepEqual(bms.increases.map(step=>step.change.delta),[8,14.5]);
+    assert.deepEqual(b.steps.map(step=>step.value.value),[36,40]);assert.equal(b.increases.length,1);
+    const a=overview.bidderStats.find(row=>row.party==='Party A');assert.equal(a.bids,1);assert.equal(a.latest,null);
   }
   assert.equal(JSON.stringify(compiled),before);
 });

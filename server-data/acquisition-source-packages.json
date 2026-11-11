@@ -68,6 +68,24 @@
       "scope": "BACKGROUND_ONLY",
       "human_review": "NOT_REVIEWED",
       "fact_acceptance": false
+    },
+    {
+      "key": "mirati-supplement",
+      "path": "server-data/acquisition-sources/mirati-supplement-b5ac25150c639f22.json.gz",
+      "encoding": "gzip",
+      "sha256": "b5ac25150c639f220db6c0b619296775db18e9f099294767074aa529d01e7a07",
+      "stored_sha256": "05db6c83295a316e6b6c00c541c93636c1c4d80336ad8b5eead04f5184de8148",
+      "bytes": 499101,
+      "stored_bytes": 220416,
+      "source_bundle_id": "local-source-bundle:6fbc488976ef56c0f362c7645c21e7821627adb8d02e209c43320fa0ee60ef06",
+      "transaction_id": "5fcdacc2fe2d48cb7dc9bc28657fe76a0b4c740de0e1002b6b45a22d4ac60493",
+      "source_unit_count": 7,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1576263/000114036123055790/ny20014758x2_defa14a.htm",
+      "canonical_sha256": "c45749c267b286e3116807af7b3cd34ee81708e17798e35eac724358b8a13769",
+      "scope": "SUPPLEMENT_UPDATE",
+      "parent_key": "mirati",
+      "human_review": "NOT_REVIEWED",
+      "fact_acceptance": false
     }
   ]
 }

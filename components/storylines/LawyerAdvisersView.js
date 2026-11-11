@@ -3,7 +3,38 @@ const React=require('react');
 const styles=require('./LawyerAdvisersView.module.css');
 const h=React.createElement;
 const {attendeeLabel}=require('./LawyerEventBody');
-const {presentationPartyName,collapsePresentationParties}=require('../../lib/storylines/presentation-party-name');
+const {presentationPartyName,collapsePresentationParties,dealParties}=require('../../lib/storylines/presentation-party-name');
+const {NAMED_ALIASES}=require('../../lib/storylines/company-identity');
+const adviserAliases=[
+  ['Goldman Sachs','Goldman Sachs & Co. LLC'],
+  ['Goodwin','Goodwin Procter','Goodwin Procter LLP'],
+  ['Covington','Covington & Burling','Covington & Burling LLP'],
+  ['Simpson Thacher','Simpson Thacher & Bartlett','Simpson Thacher & Bartlett LLP'],
+  ['Gordon Dyal & Co.','Gordon Dyal & Co. Advisory Group LP','DyalCo'],
+  ['Centerview','Centerview Partners','Centerview Partners LLC'],
+  ['Jefferies','Jefferies LLC']
+];
+const targetAliases=[
+  ['Karuna Therapeutics','Karuna'],
+  ['Mirati Therapeutics','Mirati'],
+  ['Cougar Biotechnology','Cougar'],
+  ['Intra-Cellular Therapies','ITI']
+];
+const identityText=value=>String(value||'').toLowerCase().replace(/[.,]/g,'').replace(/\s+/g,' ').trim();
+function adviserIdentity(name){
+  const aliases=adviserAliases.find(names=>names.some(value=>identityText(value)===identityText(name)));
+  return aliases?identityText(aliases[0]):identityText(name);
+}
+function adviserParty(value,dealName){
+  const resolved=presentationPartyName(value,dealName);
+  const alias=NAMED_ALIASES.find(row=>row.aliases.some(name=>identityText(name)===identityText(resolved)));
+  if(alias)return alias.name;
+  const target=dealParties(dealName).target;
+  const targetAlias=targetAliases.find(([name,short])=>identityText(name)===identityText(target)
+    &&identityText(short)===identityText(resolved));
+  if(targetAlias)return target;
+  return resolved;
+}
 
 function adviserGroups(selections,targetName='Company') {
   const clients=new Map();
@@ -26,19 +57,28 @@ function adviserType(role='') {
   return 'Other adviser';
 }
 function adviserMatrix(selections,targetName,partyNames=[],dealName=`${targetName||''} / ${partyNames.find(name=>name!==targetName)||''}`) {
-  const parties=collapsePresentationParties([targetName,...partyNames],dealName);
-  const rows=new Map();
+  const parties=[...new Set(collapsePresentationParties([targetName,...partyNames],dealName).map(name=>adviserParty(name,dealName)))];
+  const rows=new Map(),groups=new Map();
   for(const selection of selections){
     if(selection.kind==='ATTENDANCE_ONLY')continue;
     const name=attendeeLabel({name:selection.adviser}).name;
-    if(!name||/^(?:(?:.+[’']s?|the)\s+)?(?:legal|financial) advis(?:er|or)s?$/i.test(name))continue;
-    const party=presentationPartyName(selection.client==='the Company'?targetName:selection.client,dealName);
+    if(!name||/^(?:(?:.+[’']s?|the)\s+)?(?:legal|financial) advis(?:er|or)s?$/i.test(name)
+      ||/^(?:certain|several|various)\s+(?:investment\s+)?banks\b/i.test(name))continue;
+    const party=adviserParty(selection.client==='the Company'?targetName:selection.client,dealName);
     if(party&&!parties.includes(party))parties.push(party);
     const type=adviserType(selection.role);
-    if(!rows.has(type))rows.set(type,new Map());
-    const values=rows.get(type),names=values.get(party)||[];
-    if(name&&!names.includes(name))names.push(name);
-    values.set(party,names);
+    const key=JSON.stringify([party,adviserIdentity(name)]);
+    if(!groups.has(key))groups.set(key,{party,names:[],types:new Set()});
+    const group=groups.get(key);group.names.push(name);group.types.add(type);
+  }
+  for(const group of groups.values()){
+    const name=[...group.names].sort((a,b)=>b.length-a.length)[0];
+    if(group.types.size>1)group.types.delete('Other adviser');
+    for(const type of group.types){
+      if(!rows.has(type))rows.set(type,new Map());
+      const values=rows.get(type),names=values.get(group.party)||[];
+      names.push(name);values.set(group.party,names);
+    }
   }
   const order=['Financial adviser','Legal adviser','Accountant','Underwriter'];
   return {parties,rows:[...rows].sort(([left],[right])=>{

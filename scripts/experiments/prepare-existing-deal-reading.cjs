@@ -17,8 +17,21 @@ const executionFiles=[__filename,require.resolve('./run-existing-deal-reading.cj
   require.resolve('./prepare-existing-deal-grouping.cjs'),require.resolve('./prepare-reviewed-grouping-reading.cjs'),
   require.resolve('./run-reviewed-grouping-reading.cjs'),
   require.resolve('../../lib/server/combined-grouping-ownership-amendment'),
-  require.resolve('../../lib/server/combined-grouping-context-removal')];
-const executionHashes=config=>Object.fromEntries([...executionFiles,/* RETAINED_CONTEXT_HOOK_1_BEGIN */...(config?.retained_context_review_file?[require.resolve('../../lib/server/combined-grouping-retained-context-outcomes'),require.resolve('../../lib/server/retained-context-execution-bytes')]:[]),/* RETAINED_CONTEXT_HOOK_1_END */...(config?.bid_binding_correction_review_file
+  require.resolve('../../lib/server/combined-grouping-context-removal'),
+  require.resolve('./run-grouping-evidence-correction.cjs'),
+  require.resolve('../../lib/server/combined-grouping-evidence-correction'),
+  require.resolve('./run-contact-owner-evidence-correction.cjs'),
+  require.resolve('../../lib/server/combined-grouping-contact-owner-correction'),
+  require.resolve('../../lib/server/combined-grouping-future-context-hold'),
+  require.resolve('../../lib/server/combined-grouping-selected-value-conversion'),
+  require.resolve('../../lib/server/combined-grouping-unresolved-context-hold'),
+  require.resolve('./defer-grouping-no-options-context.cjs'),
+  require.resolve('../../lib/server/combined-grouping-no-options-hold'),
+  require.resolve('../../lib/server/combined-grouping-evidence-hold'),
+  require.resolve('../../lib/storylines/bounded-source-addition'),
+  require.resolve('../../lib/server/combined-event-proposal-selection')];
+const executionHashes=config=>Object.fromEntries([...executionFiles,...(config?.owned_proposal_card_policy?[require.resolve('../../lib/server/retained-context-execution-bytes')]:[]),...(config?.joined_source_config?[
+  require.resolve('./prepare-bms-joined-grouping.cjs'),require.resolve('../../lib/server/combined-source-collection')]:[]),/* RETAINED_CONTEXT_HOOK_1_BEGIN */...(config?.retained_context_review_file?[require.resolve('../../lib/server/combined-grouping-retained-context-outcomes'),require.resolve('../../lib/server/retained-context-execution-bytes')]:[]),/* RETAINED_CONTEXT_HOOK_1_END */...(config?.bid_binding_correction_review_file
   ?[require.resolve('../../lib/server/reviewed-bid-binding-correction')]:[])].map(file=>[path.relative(ROOT,file),hash(/* RETAINED_CONTEXT_HOOK_2_BEGIN */require('../../lib/server/retained-context-execution-bytes').executionBytes(file,config,/* RETAINED_CONTEXT_HOOK_2_END */fs.readFileSync(file)/* RETAINED_CONTEXT_HOOK_3_BEGIN */)/* RETAINED_CONTEXT_HOOK_3_END */)]));
 function readFile(filename,base=LOCAL) {
   const file=path.resolve(ROOT,filename);
@@ -28,6 +41,51 @@ function readFile(filename,base=LOCAL) {
   assert(stat.isFile()&&stat.size<=128*1024*1024,'Reading input must be a bounded regular file');
   const bytes=fs.readFileSync(file);
   return {file,value:JSON.parse(bytes),sha256:hash(bytes)};
+}
+function createPacketReader(base,additional=[]) {
+  base=path.resolve(ROOT,base);
+  assert(base.startsWith(LOCAL+path.sep),'Packet root outside local extraction directory');
+  assert(Array.isArray(additional)&&additional.every(value=>typeof value==='string'&&value),'Invalid additional packet directories');
+  const directories=additional.map(value=>path.resolve(ROOT,value)),used=new Set();
+  assert.equal(new Set(directories).size,directories.length,'Duplicate additional packet directory');
+  for(const directory of directories){
+    assert(directory.startsWith(LOCAL+path.sep)&&!directory.startsWith(base+path.sep),'Additional packet directory outside allowed scope');
+    assert.equal(path.basename(path.dirname(directory)),'packets','Exact packet directory required');
+    assert(/^combined-event-grouping-request:[a-f0-9]{64}$/.test(path.basename(directory)),'Exact packet directory required');
+    assert.equal(fs.realpathSync(directory),directory,'Symbolic packet directory');
+    assert(fs.statSync(directory).isDirectory(),'Packet directory required');
+  }
+  return {read(filename){
+    const file=path.resolve(ROOT,filename);
+    if(file.startsWith(base+path.sep))return readFile(file,base);
+    const directory=path.dirname(file);
+    assert(directories.includes(directory),'Reading input outside selected packet directories');
+    used.add(directory);return readFile(file,directory);
+  },assertUsed(){assert.equal(used.size,directories.length,'Unused additional packet directory');}};
+}
+async function loadGroupingInputs(config){
+  const inputFile=readFile(config.input_file),files=[inputFile];
+  if(config.joined_source_config){
+    assert(!config.selected_audit&&!config.context_removal_review_file
+      &&!config.bid_binding_correction_review_file&&!config.retained_context_review_file,
+    'Joined sources require component-bound correction reviews');
+    const joined=config.joined_source_config;
+    assert.equal(path.resolve(ROOT,joined.base.input_file),inputFile.file,'Joined base input changed');
+    assert.equal(path.resolve(ROOT,joined.base.product_directory),path.resolve(ROOT,config.product_directory),'Joined base product changed');
+    const supplementary=readFile(joined.supplement.input_file);files.push(supplementary);
+    const component=(settings,input)=>({productDirectory:settings.product_directory,input,
+      outlineDirectory:settings.outline_directory,savedReadScope:settings.saved_read_scope||null});
+    const prepared=await require('./prepare-bms-joined-grouping.cjs').prepareJoinedGrouping({
+      base:component(joined.base,inputFile.value),supplement:component(joined.supplement,supplementary.value),
+      limits:config.grouping_limits||undefined,approvedOversizeSourceComponents:config.approved_oversize_source_components||null});
+    return {inputFile,files,input:{...inputFile.value,source_units:prepared.basis.source_units},
+      loaded:{basis:prepared.basis,plan:prepared.plan},canonical_bytes:prepared.canonical_bytes};
+  }
+  const loaded=await prepareExistingDealGrouping({productDirectory:config.product_directory,input:inputFile.value,
+    outlineDirectory:config.outline_directory,savedReadScope:config.saved_read_scope||null,selectedAudit:config.selected_audit||null,
+    groupingLimits:config.grouping_limits||null,approvedOversizeSourceComponents:config.approved_oversize_source_components||null});
+  return {inputFile,files,input:inputFile.value,loaded,
+    canonical_bytes:loadLocalSourceBundle({directory:config.product_directory}).readCanonicalBytes()};
 }
 function requiredPacketIndices(packets) {
   return packets.flatMap((packet,index)=>{
@@ -77,21 +135,17 @@ function verifiedPlanVariants(saved,current,approved) {
 }
 async function audit({config,preparation_file}) {
   config=structuredClone(config);
-  const inputFile=readFile(config.input_file),input=inputFile.value;
-  const loaded=await prepareExistingDealGrouping({productDirectory:config.product_directory,input,
-    outlineDirectory:config.outline_directory,savedReadScope:config.saved_read_scope||null,selectedAudit:config.selected_audit||null,
-    groupingLimits:config.grouping_limits||null,
-    approvedOversizeSourceComponents:config.approved_oversize_source_components||null});
+  const {inputFile,input,loaded,canonical_bytes,files:sourceFiles}=await loadGroupingInputs(config);
   const basisFile=readFile(path.join(config.output_directory,'basis.json'));
   const planFile=readFile(path.join(config.output_directory,'plan.json'));
   assert.deepEqual(loaded.basis,basisFile.value,'Grouping basis changed');
   const planVariants=verifiedPlanVariants(planFile.value,loaded.plan,config.approved_oversize_source_components);
   const requiredIndices=requiredPacketIndices(loaded.plan.packets);
-  const canonical_bytes=loadLocalSourceBundle({directory:config.product_directory}).readCanonicalBytes();
   const reference_limitations=buildCombinedReferenceLimitations({...loaded.basis,canonical_bytes});
-  const files=[inputFile,basisFile,planFile];
+  const files=[...sourceFiles,basisFile,planFile];
   assertFilesUnchanged(files);
   const base=path.resolve(ROOT,config.output_directory,'packets'),steps=[],active=new Set();
+  const packetReader=createPacketReader(base,config.additional_grouping_packet_directories||[]);
   if(requiredIndices.length!==loaded.plan.packets.length) {
     for(const name of fs.readdirSync(base)) {
       const directory=path.join(base,name),metaPath=path.join(directory,'preparation.json');
@@ -104,34 +158,38 @@ async function audit({config,preparation_file}) {
     }
   }
   function visit(filename) {
-    const file=readFile(filename,base),directory=path.dirname(file.file),preparation=file.value;
+    const file=packetReader.read(filename),directory=path.dirname(file.file),preparation=file.value;
     assert(!active.has(file.file),'Grouping chain cycle');active.add(file.file);
     const verified=verifyFreeze(directory,{require_current_code:false});
     assert.deepEqual(verified.packet_input.fact_account,loaded.basis.fact_account,'Selected facts changed');
     assert.deepEqual(verified.packet_input.source_account,loaded.basis.source_account,'Source account changed');
-    assert.deepEqual(verified.packet_input.source_units,loaded.basis.source_units,'Source units changed');
-    const metaFile=readFile(path.join(directory,'preparation.json'),base),meta=metaFile.value;
-    files.push(file,metaFile,readFile(path.join(directory,'frozen.json'),base));
+    const groupingSources=config.joined_source_config?loaded.basis.source_units
+      .map(({index,source_unit_id,text})=>({index,source_unit_id,text})):loaded.basis.source_units;
+    assert.deepEqual(verified.packet_input.source_units,groupingSources,'Source units changed');
+    const metaFile=packetReader.read(path.join(directory,'preparation.json')),meta=metaFile.value;
+    files.push(file,metaFile,packetReader.read(path.join(directory,'frozen.json')));
     const selectedPlan=planVariants.find(plan=>plan.plan_id===meta.plan_id);
     assert(selectedPlan,'Unknown historical grouping plan');
     const packet=selectedPlan.packets[verified.frozen.packet_index];
     assert(packet?.state!=='BLOCKED_UNSPLITTABLE_SOURCE_COMPONENT','Blocked historical packet cannot be replayed');
     assertPlannedPacket({meta,verified,packet,plan_id:selectedPlan.plan_id,reference_limitations});
     if(meta.prior_grouping_provenance) {
-      const prior=readFile(meta.prior_grouping_provenance.file,base);
+      const prior=packetReader.read(meta.prior_grouping_provenance.file);
       assert.equal(prior.sha256,meta.prior_grouping_provenance.sha256,'Prior file changed');
       assert.deepEqual(prior.value,verified.packet_input.prior_grouping_preparation,'Prior input changed');
       visit(prior.file);
     } else assert.equal(verified.packet_input.prior_grouping_preparation,null,'Missing prior provenance');
     assert.equal(verified.frozen.packet_index,requiredIndices[steps.length],'Grouping chain must retain chronological packets');
     const output=recordedOutput(directory,verified),validation=validateCombinedGroupingPacket(output,verified.request);
-    const source_review=readFile(path.join(directory,'source-review.json'),base).value;
+    const source_review=packetReader.read(path.join(directory,'source-review.json')).value;
     assert.deepEqual(assembleReviewedCombinedGroupingPacket({validation,request:verified.request,
       packet_input:verified.packet_input,source_review}),preparation,'Grouping replay changed');
     const step={...verified,output,validation,source_review,preparation,file:file.file,sha256:file.sha256};
     steps.push(step);active.delete(file.file);return step;
   }
-  const final=visit(preparation_file),outcomes=steps.flatMap(step=>step.validation.decision_bindings.map(binding=>{
+  const final=visit(preparation_file);
+  packetReader.assertUsed();
+  const outcomes=steps.flatMap(step=>step.validation.decision_bindings.map(binding=>{
     const decision=step.output.decisions.find(row=>row.record_id===binding.record_id);
     const review=step.source_review.decisions.find(row=>row.decision_id===binding.decision_id);
     return {record_ref:step.request.records.find(row=>row.record_ref.record_id===binding.record_id).record_ref,
@@ -212,6 +270,7 @@ async function audit({config,preparation_file}) {
 }
 async function prepare({config,preparation_file,limits={whole_account_budget:'LAWYER_READING_2400_15000_V1'}}) {
   limits=structuredClone(limits);
+  if(config.owned_proposal_card_policy)limits.owned_proposal_card_policy=config.owned_proposal_card_policy;
   const execution_hashes=executionHashes(config);
   const audited=await audit({config,preparation_file});
   const {coverage,final,preparation,amendmentInput,contextRemovalInput,bidBindingCorrection,selectedPacketInput,input,loaded,canonical_bytes,files,steps,input_sha256}=audited;
@@ -231,12 +290,9 @@ async function prepare({config,preparation_file,limits={whole_account_budget:'LA
   assert.equal(new Set(eventIds).size,eventIds.length,'Duplicate reading event');
   assert.deepEqual([...eventIds].sort(),preparation.event_account.events.map(event=>event.event_id).sort(),
     'Reading event coverage changed');
-  const reread=await prepareExistingDealGrouping({productDirectory:config.product_directory,
-    input:readFile(config.input_file).value,outlineDirectory:config.outline_directory,
-    savedReadScope:config.saved_read_scope||null,selectedAudit:config.selected_audit||null,
-    groupingLimits:config.grouping_limits||null,
-    approvedOversizeSourceComponents:config.approved_oversize_source_components||null});
-  assert.deepEqual(reread,loaded,'Selected reading inputs changed during preparation');
+  const reread=await loadGroupingInputs(config);
+  assert.deepEqual(reread.loaded,loaded,'Selected reading inputs changed during preparation');
+  assert.deepEqual(reread.canonical_bytes,canonical_bytes,'Canonical sources changed during preparation');
   assertFilesUnchanged(files);
   for(const step of steps) {
     const verified=verifyFreeze(path.dirname(step.file),{require_current_code:false});
@@ -251,6 +307,14 @@ async function prepare({config,preparation_file,limits={whole_account_budget:'LA
   const inputFiles=new Map(files.map(file=>[file.file,file.sha256]));
   for(const step of steps) {
     const directory=path.dirname(step.file);
+    for(const file of require('./run-grouping-evidence-correction.cjs').selectedCorrectionFiles(directory))
+      inputFiles.set(file,hash(fs.readFileSync(file)));
+    for(const file of require('./run-contact-owner-evidence-correction.cjs').selectedCorrectionFiles(directory))
+      inputFiles.set(file,hash(fs.readFileSync(file)));
+    for(const file of require('./defer-grouping-evidence-hold.cjs').selectedDeferralFiles(directory))
+      inputFiles.set(file,hash(fs.readFileSync(file)));
+    for(const file of require('./defer-grouping-no-options-context.cjs').selectedFiles(directory))
+      inputFiles.set(file,hash(fs.readFileSync(file)));
     for(const name of [...Object.keys(step.frozen.file_hashes),'source-review.json','reservation.json',
       'transport.json','final.txt','parsed.json','decoded-output.json','converted-output.json',
       'conversion-receipt.json','converted-validation.json']) {
@@ -271,7 +335,7 @@ async function prepare({config,preparation_file,limits={whole_account_budget:'LA
     requests:prepared.batches.requests,coverage,preparation,packet_input:selectedPacketInput,
     input_files:Object.fromEntries([...inputFiles].map(([file,sha256])=>[path.relative(ROOT,file),sha256])),provider_calls:0};
 }
-module.exports={audit,prepare,requireComplete,requiredPacketIndices,assertPlannedPacket,assertFilesUnchanged,verifiedPlanVariants};
+module.exports={audit,prepare,requireComplete,requiredPacketIndices,assertPlannedPacket,assertFilesUnchanged,verifiedPlanVariants,loadGroupingInputs,createPacketReader};
 /* RETAINED_CONTEXT_HOOK_6_BEGIN */module.exports.executionHashes=executionHashes;
 /* RETAINED_CONTEXT_HOOK_6_END */if(require.main===module) {
   const [action,configFile,preparation_file,...extra]=process.argv.slice(2);

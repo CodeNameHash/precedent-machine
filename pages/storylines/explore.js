@@ -91,8 +91,8 @@ function SourceQuotation({ text, label = 'Source wording', query = '' }) {
   async function copy() {
     try { await navigator.clipboard.writeText(text); setCopied(true); } catch { setCopied(false); }
   }
-  const terms = wording.searchTerms(query).map(term => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  const parts = terms.length ? text.split(new RegExp(`(${terms.join('|')})`, 'gi')) : [text];
+  const terms = wording.searchTerms(query);
+  const parts = terms.length ? text.split(new RegExp(wording.wordingPattern(terms), 'giu')) : [text];
   return <div className={styles.quotation}>
     <div className={styles.quotationHeading}><span>{label}</span><button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy wording'}</button></div>
     <blockquote>{parts.map((part, index) => index % 2 ? <mark key={index}>{part}</mark> : part)}</blockquote>

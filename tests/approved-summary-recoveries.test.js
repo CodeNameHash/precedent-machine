@@ -7,7 +7,8 @@ const { recoveredGeneration } = require('../scripts/experiments/assemble-existin
 const root = path.resolve(__dirname, '..'), sha = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const cases = ['jnj-intra-cellular-reading-sol-20261101-batch-5', 'jnj-momenta-reading-sol-batch-02-20261101',
   'jnj-ambrx-reading-sol-20261101-batch-5', 'jnj-ambrx-reading-sol-20261101-batch-6', 'jnj-ambrx-reading-sol-20261101-batch-7',
-  'jnj-cougar-reading-sol-20261101-batch-2', 'jnj-cougar-reading-sol-20261101-batch-5', 'jnj-ambrx-reading-sol-20261101-batch-11'];
+  'jnj-cougar-reading-sol-20261101-batch-2', 'jnj-cougar-reading-sol-20261101-batch-5', 'jnj-ambrx-reading-sol-20261101-batch-11',
+  'bms-karuna-reading-sol-20261110/batch-00', 'bms-karuna-reading-sol-20261110/batch-05'];
 for (const name of cases) test('only exact reviewed summary correction replays: ' + name, t => {
   const directory = path.join(root, '.extract-runs', name);
   if (!fs.existsSync(path.join(directory, 'generation.summary-limit-recovery.json'))) return t.skip('Private recovery unavailable');

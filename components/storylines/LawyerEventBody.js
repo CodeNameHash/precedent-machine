@@ -7,6 +7,8 @@ const {structuredTerms}=require('../../lib/storylines/negotiation-display');
 const {informativePoints}=require('../../lib/storylines/event-card-copy');
 const {presentationPartyName}=require('../../lib/storylines/presentation-party-name');
 const {considerationBreakdown}=require('../../lib/storylines/consideration-breakdown');
+const {proposalTotalChange}=require('../../lib/storylines/proposal-price-display');
+const {ndaSummaryDisplay}=require('../../lib/storylines/nda-summary-display');
 
 function fragmentSpace(left,right) {
   return !left||!right||/\s$/.test(left)||/^[\s,.;:!?)]/.test(right)?'':' ';
@@ -86,12 +88,14 @@ function ProposalTerms({terms,styles:s,badge,eventId,revision,originalTerms=[]})
 const considerationTerm=term=>/^(?:(?:initial|upfront|contingent) )?consideration$/i.test(term.label);
 function proposalSummary(term) {
   const text=[term?.prefix,term?.emphasis,term?.text].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+  if(/[$£€][\d,.]+\s*(?:million|billion|bn|m)\b/i.test(text)&&/milestone|royalt/i.test(text)
+    &&!/\b(?:reported as|representing)\s+[$£€][\d,.]+\s+per\b/i.test(text))return {total:null,form:null,other:null,text};
   const combined=text.match(/((?:(?:up to|approximately)\s+)?\$[\d,.]+)\s+(?:in\s+)?cash\s+(?:plus|and|\+)\s+([\d.]+)\s+((?:[A-Z][\w.-]*\s+)?shares?)(\s+per\s+(?:[\w.-]+\s+)?share)?/i);
   if(combined)return {total:`${combined[1]} cash + ${combined[2]} ${combined[3]}`,form:combined[4]?.trim().replace(/^per/i,'Per')||'Cash + stock',
     other:text.replace(combined[0],'').replace(/^(?:The proposal contemplated acquiring|Proposed acquisition of) all outstanding \w+ shares for\s*/i,'').replace(/^[\s,;:.]+|[\s,;:.]+$/g,''),text};
   const exchange=text.match(/\b([\d.]+)\s+([A-Z][\w.-]*\s+shares?)\s+per\s+([A-Z][\w.-]*\s+share)/i);
   if(exchange&&!/\$[\d,.]+/.test(text))return {total:`${exchange[1]} ${exchange[2]}`,form:`Per ${exchange[3]}`,other:/removed references to a specific dollar amount/i.test(text)?'Stock dollar reference removed.':text.replace(exchange[0],'').replace(/^Revisions confirmed stock consideration of\s*/i,'').replace(/^[\s,;:.]+|[\s,;:.]+$/g,''),text};
-  const total=text.match(/(?:up to\s+|approximately\s+|approx\.\s+)?\$[\d,.]+(?:\s*(?:\/|per\s+(?:[\w-]+\s+){0,2})share)?/i)?.[0]||null;
+  const total=text.match(/(?:up to\s+|approximately\s+|approx\.\s+)?\$[\d,.]+(?:\s*(?:million|billion|bn|m)\b)?(?:\s*(?:\/|per\s+(?:[\w-]+\s+){0,2})share)?/i)?.[0]||null;
   const cash=text.match(/\$[\d,.]+\s+cash/i)?.[0],ratio=text.match(/fixed\s+([\d.]+)\s+exchange ratio/i)?.[1];
   if(cash&&ratio&&/^\$[\d,.]+ per \w+ share: \$[\d,.]+ cash plus stock valued at \$[\d,.]+ using a fixed [\d.]+ exchange ratio\.?$/i.test(text))return {total,form:`${cash} + ${ratio} shares`,other:`Fixed exchange ratio; ${text.match(/stock valued at (\$[\d,.]+)/i)?.[1]||''} stock value at proposal`.replace(/;  /,'; '),text};
   const form=text.match(/(?:\d+(?:\.\d+)?%\s+(?:in\s+)?(?:cash|stock)(?:\s+(?:and|\/)\s+\d+(?:\.\d+)?%\s+(?:in\s+)?(?:cash|stock))?|all-stock|in\s+(?:cash|stock))/i)?.[0]||null;
@@ -101,13 +105,7 @@ function proposalSummary(term) {
   return {total,form,other,text};
 }
 function comparableProposalDelta(card,priorCard) {
-  const current=proposalSummary((card.terms||[]).find(considerationTerm)).total;
-  const prior=proposalSummary((priorCard?.terms||[]).find(considerationTerm)).total;
-  const amount=value=>value&&/per (?:[\w’'-]+ )*share/i.test(value)?Number(value.replace(/[^\d.]/g,'')):null;
-  const now=amount(current),before=amount(prior);
-  if(now===null||before===null||!Number.isFinite(now)||!Number.isFinite(before))return null;
-  const change=now-before;
-  return `${change>=0?'+':'−'}$${Math.abs(change).toFixed(2)} vs prior offer`;
+  return proposalTotalChange((card.terms||[]).find(considerationTerm),(priorCard?.terms||[]).find(considerationTerm),'offer')?.replace('offer proposal','offer')||null;
 }
 function embeddedCondition(term){
   const value=[term?.prefix,term?.emphasis,term?.text].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
@@ -122,7 +120,10 @@ function ConsiderationPart({text,original,badge,eventId,revision}) {
 function ConsiderationSummary({term,original=term,styles:s,badge,eventId,revision,delta}) {
   const summary=proposalSummary(term);
   const breakdown=considerationBreakdown(term);
+  if(breakdown.total&&/^(?:below|above|less than|more than|under|over|not exceeding)\b/i.test(breakdown.total))summary.total=breakdown.total;
   const condition=embeddedCondition(term);
+  if(breakdown.cvr&&!breakdown.upfront)return h('div',{className:s.proposalHero,...termIdentity(term)},
+    h('strong',null,h(ConsiderationPart,{text:breakdown.full,original,badge,eventId,revision})));
   if(breakdown.cvr)return h('div',{className:s.proposalHero,...termIdentity(term)},
     h('div',null,
       h('dl',{className:s.considerationBreakdown},
@@ -141,11 +142,11 @@ function ConsiderationSummary({term,original=term,styles:s,badge,eventId,revisio
 function LawyerEventBody({card,presentation,proposalEntry,eventId,styles:s,onAttendee,boardExpanded=false,priorCard=null,dealName=''}) {
   if(card.kind==='event'&&proposalEntry?.terms?.length)card={...card,kind:'proposal',partyLabel:'FROM',party:proposalEntry.party,terms:proposalEntry.terms,note:proposalEntry.note};
   const definedName=card.kind==='proposal'?proposalDefinedName(card,proposalEntry,eventId):null;
-  if(card.kind==='nda') return h('div',{className:`${s.unifiedB} ${s.horizontalCard} ${s.timelineCardBody}`},
+  if(card.kind==='nda'){const summary=ndaSummaryDisplay(card.standstill);return h('div',{className:`${s.unifiedB} ${s.horizontalCard} ${s.timelineCardBody}`},
     h(Identity,{kind:'nda',title:/\bamend/i.test(card.title)?'NDA amended':'NDA signed',styles:s}),
     h('div',{className:s.ndaBodyB},h('div',null,h('small',null,'PARTIES'),
       h('h3',null,card.parties.map(party=>presentationPartyName(party,dealName)).join(' ↔ '))),
-    h('div',{className:s.quietStandstill},h('small',null,'STANDSTILL'),h('span',null,card.standstill??'Not stated'))));
+    h('div',{className:s.quietStandstill},h('small',null,summary.label.toUpperCase()),h('span',null,summary.text))));}
   if(card.kind==='proposal') return h('div',{className:`${s.unifiedB} ${s.horizontalCard} ${s.timelineCardBody}`},
     h(Identity,{kind:'proposal',title:/preliminary non-binding proposal/i.test(card.title)?'First non-binding proposal':card.title,styles:s}),
     h('div',{className:`${s.offerC} ${s.proposalRowsB}`},
@@ -171,7 +172,7 @@ function LawyerEventBody({card,presentation,proposalEntry,eventId,styles:s,onAtt
     const subjects=card.subject?[{text:card.subject}]:presentation?.board_subjects||[];
     return h('div',{className:`${s.unifiedB} ${s.horizontalCard} ${s.timelineCardBody}`},
       h(Identity,{kind:'board',title:card.title,attendees:card.attendees,styles:s,onAttendee}),
-      h('details',{className:s.boardMore,open:boardExpanded||undefined},
+      (subjects.length>0||card.determinations.length>0||card.assessment)&&h('details',{className:s.boardMore,open:boardExpanded||undefined},
         h('summary',{className:s.boardMoreCue,onClick:event=>event.stopPropagation()},'See more detail'),
         h('div',{className:s.unifiedBody},subjects.length>0&&h('div',{className:s.boardRowB},
           h('span',null,'Discussion points'),h('ul',{className:s.discussionList},subjects.map((row,index)=>

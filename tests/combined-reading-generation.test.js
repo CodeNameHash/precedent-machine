@@ -70,6 +70,59 @@ function output(q) {
     detail:{discussion:[],advice:[],decisions:[claim('Continue the IPO unless the proposal materially improves.',event.members[1])],
       terms:[],follow_up:[]},limitations:[]}]};
 }
+function ownedContactFixture(counter=false){
+  const f=fixture(),bid=f.fact_account.records[0];
+  if(counter){bid.record_ref.concept_id='negotiation.event';bid.record.concept_id='negotiation.event';
+    bid.record.value={position_owner:'Target',negotiation_date:'2025-01-23',subject:'Counteroffer',disclosed_position:'$5.50 per share cash'};}
+  const contact=clone(bid);contact.record_ref={...bid.record_ref,record_id:'candidate:contact',concept_id:'contact.event'};
+  contact.record={...contact.record_ref,value:{contact_date:'January 23, 2025',actors:['Financial adviser'],subject:'Offer transmitted',
+    related_event_references:[{kind:'CANDIDATE',candidate_id:bid.record_ref.record_id,concept_id:bid.record_ref.concept_id,evidence_span_id:'evidence:0'}]}};
+  f.fact_account.records.push(contact);
+  const ref=record=>({record_ref:clone(record.record_ref),evidence_span_ids:clone(record.selected_evidence_span_ids)});
+  const event=f.event_account.events[0];event.anchor=ref(contact);event.members=[ref(contact),ref(bid)];
+  if(counter){const calculation=clone(bid);calculation.record_ref={...bid.record_ref,record_id:'candidate:price',concept_id:'process.consideration_calculation'};
+    calculation.record={...calculation.record_ref,value:{calculation_kind:'PRICE',result_amount:'$5.50 per share'}};
+    f.fact_account.records.push(calculation);event.members.push(ref(calculation));f.event_account.events[1].context=[ref(bid)];}
+  f.fact_account=seal(f.fact_account,'account_id','combined-fact-account');
+  f.event_account.fact_account_id=f.fact_account.account_id;f.event_account=seal(f.event_account,'event_account_id','combined-event-account');
+  f.event_ids=['event:0'];return f;
+}
+test('opt-in source-owned proposal requests preserve contact ownership and require consideration',()=>{
+  for(const counter of [false,true]){
+    const f=ownedContactFixture(counter),before=clone(f);
+    assert.deepEqual(request(f).events[0].allowed_card_roles,['EVENT_POINT']);
+    assert.throws(()=>request({...f,owned_proposal_card_policy:'CURRENT_CONTACT_OWNED_PROPOSAL_V1'}),/OWNED_PROPOSAL_POLICY_INVALID/);
+    const q=request({...f,whole_account_budget:'LAWYER_READING_2400_15000_V1',owned_proposal_card_policy:'CURRENT_CONTACT_OWNED_PROPOSAL_V1'});
+    assert.equal(q.schema,'storylines-combined-reading-generation-request/1.6.0');
+    assert.equal(q.events[0].anchor.record_ref.concept_id,'contact.event');
+    assert.equal(q.events[0].proposal_record_ref.record_id,'candidate:0');
+    assert.deepEqual(q.events[0].allowed_card_roles,counter?['PROPOSAL_TERM','EVENT_POINT']:['PROPOSAL_TERM']);
+    const reference=q.events[0].members[counter?2:1];
+    const draft={schema:q.output_contract.schema,request_id:q.request_id,proposed_claims:[{event_id:'event:0',
+      title:{text:'Cash terms communicated',references:[q.events[0].anchor]},summary:[{
+        text:counter?'$5.50 per share cash.':'Cash consideration.',references:[reference],detail_section:'terms',card_role:'PROPOSAL_TERM',term_label:'CONSIDERATION'}],
+      detail:{discussion:[],advice:[],decisions:[],terms:[],follow_up:[]},limitations:[]}]};
+    assert.equal(validateCombinedReadingGeneration(draft,q).fact_acceptance,false);assert.deepEqual(clone(f),before);
+    const wrong=clone(draft);wrong.proposed_claims[0].summary[0].term_label='STATUS';
+    assert.throws(()=>validateCombinedReadingGeneration(wrong,q),/CONSIDERATION_SUMMARY_REQUIRED/);
+    const stale=clone(q);stale.events[0].proposal_record_ref=null;
+    const changed=seal(stale,'request_id','combined-reading-generation-request'),out=clone(draft);out.request_id=changed.request_id;
+    assert.throws(()=>validateCombinedReadingGeneration(out,changed),/EVENT_POLICY_INVALID/);
+  }
+});
+test('opt-in Board policy can use owned governance but never a contextual Board decision',()=>{
+  const f=fixture();f.fact_account.records[1].record.value.meeting_label=null;
+  f.fact_account=seal(f.fact_account,'account_id','combined-fact-account');f.event_account.fact_account_id=f.fact_account.account_id;
+  f.event_account=seal(f.event_account,'event_account_id','combined-event-account');
+  assert.deepEqual(request(f).events[0].allowed_card_roles,['EVENT_POINT']);
+  const q=request({...f,whole_account_budget:'LAWYER_READING_2400_15000_V1',owned_proposal_card_policy:'CURRENT_CONTACT_OWNED_PROPOSAL_V1'});
+  assert.deepEqual(q.events[0].allowed_card_roles,['BOARD_POINT','BOARD_DETERMINATION']);
+  const draft=output(q);draft.schema=q.output_contract.schema;
+  assert.equal(validateCombinedReadingGeneration(draft,q).fact_acceptance,false);
+  f.event_account.events[1].context.push(f.event_account.events[1].members.pop());
+  f.event_account=seal(f.event_account,'event_account_id','combined-event-account');
+  assert.deepEqual(request({...f,whole_account_budget:'LAWYER_READING_2400_15000_V1',owned_proposal_card_policy:'CURRENT_CONTACT_OWNED_PROPOSAL_V1'}).events[0].allowed_card_roles,['EVENT_POINT']);
+});
 
 test('bounded request contains selected values and exact source, but no previous summaries or unrelated values',()=>{
   const f=fixture(),before=clone(f),q=request(f);

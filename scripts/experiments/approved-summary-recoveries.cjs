@@ -81,6 +81,26 @@ const APPROVED = [
     "successor_output_sha256": "9f0d6e8ee2ad4e7e872af1270f58ee6108c504740419e8b2360f9458fdf53384",
     "before_text": "The Company gave Parent’s representatives virtual-data-room access to certain high-priority materials about the Company and its product candidates.",
     "after_text": "Company gave Parent’s representatives virtual-data-room access to certain high-priority materials about the Company and its product candidates."
+  },
+  {
+    "request_id": "combined-reading-generation-request:f742f6f866c0af4526b3a42ea9868103363ea238ab7a805423ffaee91d2aa689",
+    "generation_id": "66c62468-2175-4ccc-b1a3-c5f302340550",
+    "event_id": "occurrence:45751c851a48c6c9379a095494c529d8492000e7cf4305fa42f0a1b767968144",
+    "summary_index": 0,
+    "parent_output_sha256": "5b2d6a72ebc467f939d7a27a4292af676053c5f26d3dd986925e35a9f70ea4e8",
+    "successor_output_sha256": "8c87f70aea26417136c29f21b7daada1fb9c1727122dc118b555a3bb77b150bb",
+    "before_text": "Board and senior management participated from time to time.",
+    "after_text": "Board and senior management participated at times."
+  },
+  {
+    "request_id": "combined-reading-generation-request:070d8cc25704e6c2339cbc9fd54bccc1c68998d875728ddf336f488e60fb5989",
+    "generation_id": "28ce7b87-0df5-402f-a693-70751dbc1949",
+    "event_id": "occurrence:0b96cff950c1e403de9f82f5f537c6b5b7dd669a89bb6d9109d9ad5db22d5279",
+    "summary_index": 0,
+    "parent_output_sha256": "4534a9248edca2d14f146f7e2acb7432b95cc2fe66d38650a3838e17746ed6c8",
+    "successor_output_sha256": "0d4389a53e46271e07caae55a911c2c9793a5dbaf0966256fb408840768dab68",
+    "before_text": "Mr. Meury and Dr. Boerner discussed diligence and transaction timing.",
+    "after_text": "Meury and Boerner discussed diligence and transaction timing."
   }
 ];
 function verifyApprovedSummaryRecovery(raw, output, request, receipt = null) {

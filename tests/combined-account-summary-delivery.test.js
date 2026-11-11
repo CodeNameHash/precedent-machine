@@ -66,6 +66,11 @@ test('summary history survives immutable preview, detail and search without repl
   assert.deepEqual(loaded.reading.account_summary_applications,input.assembled.reading.account_summary_applications);
   assert.deepEqual(loaded.basis.account_summary_records,input.assembled.basis.account_summary_records);
   assert.equal(loaded.search_index.event_account_id,loaded.reading.event_account_id);
+  assert.equal(loaded.search_index.grouping_search_eligibility.coverage_audit_id,
+    input.assembled.basis.reviewed_grouping_binding.coverage_audit_id);
+  const held=new Set(input.assembled.coverage.records.filter(row=>row.state==='UNRESOLVED_HELD').map(row=>row.record_ref.record_id));
+  assert.equal(held.size,5);
+  for(const row of loaded.search_index.records)if(held.has(row.record_ref.record_id))assert.equal(row.coded_search_eligible,false);
   assert.equal(loaded.basis.canonical_bytes,undefined);
   assert.equal(loaded.receipt.account_summary_applications_sha256.length,64);
   for(const event of input.assembled.basis.account_summary_records[0].request.events){
@@ -74,6 +79,13 @@ test('summary history survives immutable preview, detail and search without repl
     const placements=loaded.basis.layout.events.find(row=>row.event_id===event.event_id).claims;
     assert(event.original_detail_claim_ids.every(id=>placements.some(row=>row.claim_id===id)));
   }
+});
+test('historical summary preview rejects changed grouping coverage before writing',{skip:!present},t=>{
+  const directory=temporary(t),input=structuredClone(fixture());
+  input.background_source.canonical_bytes=Buffer.from(input.background_source.canonical_bytes);
+  input.assembled.coverage.records.find(row=>row.state==='UNRESOLVED_HELD').state='OWNED';
+  assert.throws(()=>save({directory,...input}),/GROUPING_SEARCH_COVERAGE_CHANGED/);
+  assert.deepEqual(fs.readdirSync(directory),[]);
 });
 test('missing or resealed incorrect summary history is refused before save',{skip:!present},t=>{
   const directory=temporary(t);

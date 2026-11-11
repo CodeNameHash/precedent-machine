@@ -25,7 +25,11 @@ test('all installed cards avoid empty detail shells, repeated labels and unnamed
         const labels=$('dt').map((_i,node)=>$(node).text()).get();
         assert.equal(new Set(labels).size,labels.length,event.id);
       }
-      if(event.card.kind==='board'&&$('details').length)assert($('details .unifiedBody').text().trim(),event.id);
+      if(event.card.kind==='board'){
+        const content=event.card.subject||event.card.determinations.length||event.card.assessment||event.presentation?.board_subjects?.length;
+        if(content)assert($('details .unifiedBody').text().trim(),event.id);
+        else assert.equal($('details').length,0,`${event.id}: no empty expander`);
+      }
       const detail=cheerio.load(render(React.createElement(LawyerEventDetails,{event,events,preparedDetail:event.preparedDetail,styles,
         inlineSource:indices=>React.createElement('button',{'data-source-indices':indices.join(',')},'Source'),onJump(){}})));
       detail('[data-detail-section]').each((_i,node)=>{

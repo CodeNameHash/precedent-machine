@@ -100,6 +100,37 @@ test('extracts only explicit source-linked totals and never sums consideration c
   const unbound=offer('a','2025-01-01',100);unbound.card.terms[0].record_ids=[];
   assert.equal(statedTotal(unbound),null);
 });
+test('bounds, comparisons and unvalued contingent payments are not exact proposal prices',()=>{
+  for(const text of ['Below $330.00 per share','Above $330.00 per share','Less than $330.00 per share',
+    'More than $330.00 per share','No less than $330.00 per share','No more than $330.00 per share',
+    'A per-share price < $330.00 per share','A per-share price > $330.00 per share',
+    'At most $330.00 per share','At least $330.00 per share','Under $330.00 per share','Over $330.00 per share',
+    'Maximum $330.00 per share','Minimum $330.00 per share',
+    '$320.00 per share in cash plus an unvalued CVR','$320.00 per share with an unvalued right',
+    'All-cash consideration was meaningfully above the Initial Party A Proposal but below $330.00 per share.']){
+    assert.equal(statedTotal(offer('bound','2023-12-21',text)),null,text);
+  }
+  const a=report([offer('a-first','2023-12-11','Initial cash price was not disclosed','Party A'),
+    offer('a-last','2023-12-21','All-cash consideration was meaningfully above the Initial Party A Proposal but below $330.00 per share.','Party A')],['Party A'])[0];
+  assert.equal(a.bids,2);assert.equal(a.first,null);assert.equal(a.latest,null);assert.equal(a.change,null);assert.equal(a.increases.length,0);
+  const b=report([offer('b-first','2023-12-12','$320.00 per share in cash plus an unvalued CVR'),
+    offer('b-revised','2023-12-19','$320.00 per share in cash plus a moderately extended unvalued CVR'),
+    offer('b-last','2023-12-21','All-cash consideration of $330.00 per share, with no contingent value rights or other contingent consideration.')])[0];
+  assert.equal(b.bids,3);assert.equal(b.first,null);assert.equal(b.latest.value,330);assert.equal(b.change,null);assert.equal(b.increases.length,0);
+});
+test('cash per Share prices do not confuse acquired capital stock, ownership or premiums with payment',()=>{
+  for(const text of ['$40.00 cash per Share for all RayzeBio capital stock.',
+    '$48.00 in cash per Share for 100% of RayzeBio’s capital stock, representing a 72% premium.',
+    '$62.50 cash per Share for all RayzeBio capital stock; reported 104% premium.']){
+    const value=statedTotal(offer('cash','2023-12-24',text));
+    assert.equal(value.value,Number(text.match(/\$([\d.]+)/)[1]));assert.equal(value.form,'cash');
+  }
+  for(const text of ['Acquire 100% of the capital stock','A 104% premium to the market price',
+    '$40.00 cash per Share plus Buyer stock','A maximum $40.00 cash per Share',
+    '$40.00 cash per Share with unvalued contingent consideration']){
+    assert.equal(statedTotal(offer('not-total','2023-12-24',text)),null,text);
+  }
+});
 test('chart comparison never uses a cash component as total or silently changes price basis',()=>{
   const cash={metric:'OFFERED_PRICE',range_role:'POINT',amount_source:{kind:'INPUT'},value:66};
   assert.equal(primaryPoint({scoped:[cash]}),null);
@@ -122,6 +153,15 @@ test('exact cash-before-per-share wording retains cash and rejects mixed or cont
     offer('c','2020-08-08','$52.00 in cash per Share'),offer('d','2020-08-08','$52.50 in cash per Share')];
   const row=report(events)[0];assert.deepEqual(row.steps.map(x=>x.value.value),[50,54,52,52.5]);
   assert.deepEqual(row.increases.map(x=>x.change.delta),[4,.5]);assert.equal(row.change.delta,2.5);assert.equal(row.change.percent,5);
+});
+test('express absence of contingent consideration permits a cash price, without ignoring an actual contingency',()=>{
+  const ending=', with no contingent value rights or other contingent consideration.';
+  assert.equal(statedTotal(offer('cash','2023-12-21','All-cash consideration of $330.00 per share'+ending)).value,330);
+  for(const text of ['$330.00 per share plus a CVR'+ending,
+    '$330.00 per share contingent on approval'+ending,
+    'All-cash consideration of $330.00 per share, with no contingent value rights or other contingent consideration unless the parties agree otherwise.']) {
+    assert.equal(statedTotal(offer('uncertain','2023-12-21',text)),null,text);
+  }
 });
 test('missing dates do not silently become an opening or final proposal',()=>{
   const undated=offer('unknown',null,80);undated.date.precision='UNKNOWN';
@@ -146,4 +186,40 @@ test('process overview includes evidence-linked prices when no chart rows were s
   const events=[offer('a','2025-01-01',100),offer('b','2025-01-02',110)];
   const overview=processOverview(events,[{party:'Bidder',event_ids:['a','b']}],{targetName:'Target'});
   assert.equal(overview.bidderStats[0].increases.length,1);assert.equal(overview.bidderStats[0].delta,10);
+});
+
+function ownedCash(id,date,amount){
+  const event=offer(id,date,`$${amount} cash per share plus an unvalued CVR`);
+  const reference={owner_event_id:id,record_ref:{concept_id:'bid.proposal',record_id:`bid:${id}`},
+    source_indices:[1],evidence_span_ids:[`span:${id}`]};
+  event.preparedDetail={schema:'combined-event-detail/1',event:{event_id:id},binding:{reading_revision:'saved'},
+    proposal:{origin:{status:'STATED',is_bidder_proposal:true,actor:'Bidder',target:'Target',references:[reference]},
+      current:{consideration:{status:'STATED',value:event.card.terms[0].text,references:[structuredClone(reference)]}}}};
+  return event;
+}
+test('upfront movement requires the owned offer field, not card wording or another record',()=>{
+  const first=ownedCash('first','2025-01-01',64),last=ownedCash('last','2025-01-02',58);
+  const row=report([first,last])[0];
+  assert.equal(row.upfront.change.delta,-6);assert.equal(row.upfront.decreaseCount,1);
+  assert.equal(row.change,null);assert.equal(row.increases.length,0);
+  const html=renderToStaticMarkup(React.createElement(ProcessBidderMovement,{rows:[row]}));
+  assert.match(html,/0 increases and 1 decrease\./);assert.doesNotMatch(html,/1 decreases/);
+  for(const mutate of [event=>{event.preparedDetail.proposal.current.consideration.references[0].owner_event_id='foreign';},
+    event=>{event.preparedDetail.proposal.current.consideration.references[0].record_ref.record_id='foreign';},
+    event=>{event.preparedDetail.proposal.current.consideration.references[0].source_indices=[2];},
+    event=>{event.preparedDetail.proposal.current.consideration.references[0].evidence_span_ids=['foreign'];},
+    event=>{delete event.preparedDetail;}]){
+    const changed=structuredClone(last);mutate(changed);
+    const result=report([first,changed])[0];assert.equal(result.steps[1].upfront,null);
+    assert.equal(result.upfront.change,null);assert.equal(result.upfront.decreaseCount,0);
+  }
+});
+test('upfront rise counts do not bridge a missing value or an incompatible share basis',()=>{
+  const first=ownedCash('first','2025-01-01',64),middle=ownedCash('middle','2025-01-02',66),last=ownedCash('last','2025-01-03',68);
+  middle.preparedDetail.proposal.current.consideration.value='Revised cash amount not disclosed';
+  const row=report([first,middle,last])[0];assert.equal(row.upfront.increaseCount,0);
+  assert.equal(row.upfront.uncomparedCount,2);assert.equal(row.upfront.change.delta,4);
+  last.preparedDetail.proposal.current.consideration.value='$68 cash per Buyer share';
+  const different=report([first,last])[0];assert.equal(different.upfront.change,null);
+  assert.equal(different.upfront.increaseCount,0);
 });

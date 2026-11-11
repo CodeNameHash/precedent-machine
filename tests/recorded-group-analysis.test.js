@@ -388,6 +388,62 @@ test('the imported snapshot reads as a stable chronological account', async () =
   }
 });
 
+test('structural exclusions remain excluded in saved reads and source audit, with exact evidence', async () => {
+  const f = await fixture();
+  const call = f.input.recorded_calls[0];
+  call.normalisation_input.group_outputs[0].output.candidates[0].value.contact_form = 123;
+  call.response.output = structuredClone(call.normalisation_input);
+  const result = importRecordedGroupAnalysis(f.input);
+  const snapshot = f.input.store.getSnapshot(result.analysis_snapshot_id);
+  const exclusion = snapshot.candidate_exclusions[0];
+  const { assertRecordedCandidateExclusion, candidateExclusionEvidenceSpanIds }
+    = require('../lib/storylines/recorded-candidate-exclusion');
+  const { assertCandidateSourceAuditSnapshot }
+    = require('../lib/storylines/phase1c-candidate-source-audit');
+  const reader = createStorylineReadScopeReader({ analysisStore: f.input.store,
+    reviewStore: { readByStorylineReleaseId: async () => null },
+    loadCanonicalSource: async () => ({ document: f.source.document, canonicalBytes: f.source.canonicalBytes }) });
+  const readScope = { analysis_run_id: result.analysis_run_id };
+  const view = await reader.read(readScope);
+  assert.equal(view.proposals.length, snapshot.candidates.length);
+  assert.equal(view.candidate_exclusions.length, 1);
+  assert.equal(view.candidate_exclusions[0].candidate_identity_state, 'NOT_MINTED');
+  assert.equal(view.candidate_exclusions[0].occurrence_identity_state, 'NOT_MINTED');
+  assert.equal(view.candidate_exclusions[0].source_audit_scope, 'NOT_AUDITED');
+  assert.equal(view.semantic_coverage.state, 'PARTIAL');
+  assert(!view.proposals.some(row => row.value.contact_form === 123));
+  assert.doesNotThrow(() => assertCandidateSourceAuditSnapshot(snapshot));
+  for (const id of candidateExclusionEvidenceSpanIds(exclusion, snapshot)) {
+    const evidence = await reader.readEvidence(readScope, id);
+    assert.equal(evidence.evidence_span_id, id);
+  }
+  const rewrite = (mutate, { rehashRaw = true } = {}) => {
+    const changed = structuredClone(snapshot);
+    const row = changed.candidate_exclusions[0];
+    mutate(row, changed);
+    if (rehashRaw) row.raw_candidate_digest = contentId('structural-group-raw-candidate', row.raw_candidate);
+    const { candidate_exclusion_id: oldId, ...body } = row;
+    row.candidate_exclusion_id = contentId('structural-group-candidate-exclusion', body);
+    return { exclusion: row, snapshot: changed };
+  };
+  for (const mutation of [
+    row => { row.raw_candidate.value.contact_form = null; },
+    row => { row.raw_candidate.quotation = 'Absent words'; },
+    row => { row.primary_evidence.start_byte += 1; },
+    row => { row.extraction_profile_version = '1.0.0'; },
+    row => { row.producer_model_run_id = 'model-run:missing'; },
+    row => { row.validation_error = 'PROCESS_VALUE_INVALID:contact.event'; },
+    row => { row.raw_candidate.field_evidence.contact_form.support[0].origin = 'CURRENT_GROUP'; },
+    row => { row.raw_candidate.field_evidence.contact_form.support = [
+      { origin: 'PRIOR_CONTEXT', evidence_span_ids: ['evidence-span:missing'] }]; },
+    row => { row.raw_candidate.field_evidence.contact_form.support[0].citations[0].quotation = 'Absent'; },
+    (row, changed) => { changed.recorded_group_import.diagnostic_model_run_map[0].owned_source_unit_ids = []; }
+  ]) assert.throws(() => assertRecordedCandidateExclusion(rewrite(mutation)), /STRUCTURAL_CANDIDATE_EXCLUSION_INVALID/);
+  assert.throws(() => assertRecordedCandidateExclusion(rewrite(row => {
+    row.raw_candidate.value.contact_form = 124;
+  }, { rehashRaw: false })), /STRUCTURAL_CANDIDATE_EXCLUSION_INVALID/);
+});
+
 test('refuses wrong, missing and duplicate ownership before storing any run', async t => {
   for (const [name, mutate, code] of [
     ['wrong', f => {

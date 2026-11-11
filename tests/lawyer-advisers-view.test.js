@@ -49,6 +49,53 @@ test('advisers collapse generic company, board, parent and parent affiliate labe
   assert.deepEqual(matrix.rows[0].values.get('Momenta'),['Latham & Watkins']);
   assert.deepEqual(matrix.rows[0].values.get('Johnson & Johnson'),['Cravath']);
 });
+test('BMS and Karuna source aliases use the existing named company columns',()=>{
+  const selections=[{adviser:'Goldman Sachs',client:'Karuna',role:'financial adviser'},
+    {adviser:'Covington & Burling LLP',client:'Bristol-Myers Squibb',role:'outside legal counsel'},
+    {adviser:'Committee Counsel',client:'Karuna special committee',role:'legal adviser'}];
+  const before=structuredClone(selections);
+  const matrix=adviserMatrix(selections,'Karuna Therapeutics',['Bristol Myers Squibb'],
+    'Karuna Therapeutics / Bristol Myers Squibb');
+  assert.deepEqual(matrix.parties,['Karuna Therapeutics','Bristol Myers Squibb','Karuna special committee']);
+  assert.deepEqual(matrix.rows[0].values.get('Karuna Therapeutics'),['Goldman Sachs']);
+  assert.deepEqual(matrix.rows[1].values.get('Bristol Myers Squibb'),['Covington & Burling LLP']);
+  assert.deepEqual(selections,before);
+});
+test('known target abbreviations cannot create extra adviser columns or cross-deal client merges',()=>{
+  for(const [target,short] of [['Mirati Therapeutics','Mirati'],['Cougar Biotechnology','Cougar'],['Intra-Cellular Therapies','ITI']]){
+    const selections=[{adviser:'Jefferies',client:short,role:'financial adviser'},
+      {adviser:'Jefferies LLC',client:target,role:'financial advisor'},
+      {adviser:'Committee Counsel',client:`${short} special committee`,role:'legal counsel'}];
+    const original=structuredClone(selections),matrix=adviserMatrix(selections,target,['Buyer'],`${target} / Buyer`);
+    assert.deepEqual(matrix.parties,[target,'Buyer',`${short} special committee`]);
+    assert.deepEqual(matrix.rows[0].values.get(target),['Jefferies LLC']);
+    assert.deepEqual(selections,original);
+    const other=adviserMatrix([{adviser:'Firm',client:short,role:'legal counsel'}],'Other Target',['Buyer'],'Other Target / Buyer');
+    assert.deepEqual(other.parties,['Other Target','Buyer',short]);
+  }
+});
+test('short adviser names reuse only an expressly stated role for the same adviser and client',()=>{
+  const selections=[{adviser:'Goodwin Procter LLP',client:'Target',role:'outside legal counsel'},
+    {adviser:'Goodwin',client:'Target',role:'finalised open agreement items'},
+    {adviser:'Goldman Sachs & Co. LLC',client:'Target',role:'financial advisor'},
+    {adviser:'Goldman Sachs',client:'Target',role:'financial adviser'},
+    {adviser:'Goodwin',client:'Buyer',role:'participating in discussions'},
+    {adviser:'Firm Z',client:'Target',role:'participating in discussions'},
+    {adviser:'Goodwin',client:'Target',role:'legal adviser',kind:'ATTENDANCE_ONLY'}];
+  const before=structuredClone(selections),matrix=adviserMatrix(selections,'Target',['Buyer']);
+  assert.deepEqual(matrix.rows.find(row=>row.type==='Legal adviser').values.get('Target'),['Goodwin Procter LLP']);
+  assert.deepEqual(matrix.rows.find(row=>row.type==='Financial adviser').values.get('Target'),['Goldman Sachs & Co. LLC']);
+  assert.deepEqual(matrix.rows.find(row=>row.type==='Other adviser').values.get('Target'),['Firm Z']);
+  assert.deepEqual(matrix.rows.find(row=>row.type==='Other adviser').values.get('Buyer'),['Goodwin']);
+  assert.deepEqual(selections,before);
+});
+test('unnamed bank groups do not become a second named Centerview adviser',()=>{
+  const matrix=adviserMatrix([{adviser:'Centerview',client:'RayzeBio',role:'financial adviser'},
+    {adviser:'certain investment banks, including Centerview Partners LLC (“Centerview”)',client:'RayzeBio',role:'provided insights'}],
+    'RayzeBio',['Bristol Myers Squibb']);
+  assert.deepEqual(matrix.rows.map(row=>row.type),['Financial adviser']);
+  assert.deepEqual(matrix.rows[0].values.get('RayzeBio'),['Centerview']);
+});
 test('missing selections do not infer advisers',()=>{assert.match(renderToStaticMarkup(React.createElement(LawyerAdvisersView,{selections:[]})),/unavailable/);});
 const inphi='.extract-runs/inphi-reviewed-connected-private-20261028-v1/f968922dd8625da134a5ed1d63e3b8473e917777a5b7fa0d272e9c0120f0098b.json';
 test('Inphi matrix aligns Qatalyst and J.P. Morgan without appointment rationale',{skip:!fs.existsSync(inphi)},()=>{

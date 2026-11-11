@@ -29,7 +29,8 @@ test('consideration breakdown keeps upfront, CVR, conditions and total at equal 
     cvrDetail:'on timely milestones',
     full:'$34 cash/share plus non-tradeable CVR, a conditional payment right, for up to $5 cash on timely milestones.'});
   const party2=considerationBreakdown({label:'Consideration',text:'$45/share plus non-tradeable CVR for up to $45 on clinical milestones without deadlines; each component an unspecified stock/cash mix.'});
-  assert.equal(party2.upfront,'$45/share');assert.equal(party2.cvr,'up to $45');assert.equal(party2.total,'Up to $90 per share');
+  assert.equal(party2.upfront,'$45 per share');assert.equal(party2.cvr,'up to $45');assert.equal(party2.total,'Up to $90 per share');
+  assert.match(party2.full,/^\$45\/share plus/);
   assert.match(party2.cvrDetail,/clinical milestones without deadlines/);
 });
 test('proposal history separates price and non-price review with changes inside term cells',()=>{

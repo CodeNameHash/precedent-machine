@@ -20,6 +20,21 @@ test('bundle check requires real build traces and counts data once with runtime 
   const result = await checkBundleSize({ repositoryRoot });
   assert.equal(result.data_bytes, 3); assert.equal(result.routes.length, 8);
   assert(result.routes.every(row => row.bytes === 24 && row.headroom_bytes === 225000000 - 24));
+  const hosted = path.join(repositoryRoot, 'server-data/secureworks-hosted/.extract-runs/test');
+  fs.mkdirSync(hosted, { recursive: true });
+  const hostedFile = path.join(hosted, 'reading.json'); fs.writeFileSync(hostedFile, '{}');
+  await assert.rejects(checkBundleSize({ repositoryRoot }), /BUNDLE_READING_FILE_MISSING/);
+  fs.unlinkSync(hostedFile);
   fs.truncateSync(data, 225000000);
   await assert.rejects(checkBundleSize({ repositoryRoot }), /BUNDLE_SIZE_LIMIT_EXCEEDED/);
+});
+
+test('deployment upload rules reopen hosted extraction directories without reopening the root archive', () => {
+  const rules = fs.readFileSync(path.join(__dirname, '../.vercelignore'), 'utf8').split(/\r?\n/);
+  assert(rules.includes('.extract-runs'));
+  for (const directory of ['server-data/completed-readings/**/.extract-runs', 'server-data/secureworks-hosted/.extract-runs']) {
+    assert(rules.includes('!' + directory), 'Vercel checks directory names without a trailing slash');
+    assert(rules.includes('!' + directory + '/**'));
+  }
+  assert(!rules.includes('!.extract-runs') && !rules.includes('!.extract-runs/**'));
 });

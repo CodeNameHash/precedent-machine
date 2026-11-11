@@ -17,13 +17,16 @@ async function checkBundleSize({ repositoryRoot = process.cwd(), additionalPacka
   repositoryRoot = fs.realpathSync(repositoryRoot);
   assert(Number.isSafeInteger(additionalPackages) && additionalPackages >= 0, 'BUNDLE_PROJECTION_INVALID');
   const descriptors = loadCompletedPackageDescriptors({ repositoryRoot });
-  const packages = [];
+  const packages = [], requiredReadingFiles = new Set();
   for (const descriptor of descriptors) {
     await verifyCompletedReadingPackage({ repositoryRoot, descriptor });
     const files = filesUnder(path.join(repositoryRoot, descriptor.directory));
+    for (const file of files) requiredReadingFiles.add(file);
     packages.push({ key: descriptor.key, bytes: files.reduce((sum, file) => sum + fs.statSync(file).size, 0) });
   }
   const dataFiles = filesUnder(path.join(repositoryRoot, 'server-data'));
+  const hosted = path.join(repositoryRoot, 'server-data/secureworks-hosted');
+  if (fs.existsSync(hosted)) for (const file of filesUnder(hosted)) requiredReadingFiles.add(file);
   const dataBytes = dataFiles.reduce((sum, file) => sum + fs.statSync(file).size, 0);
   const traces = [
     'pages/storylines/deals.js.nft.json', 'pages/storylines/deals/[dealId].js.nft.json',
@@ -40,6 +43,9 @@ async function checkBundleSize({ repositoryRoot = process.cwd(), additionalPacka
     assert(fs.existsSync(tracePath), 'BUNDLE_BUILD_TRACE_REQUIRED: ' + relative);
     const trace = JSON.parse(fs.readFileSync(tracePath)), files = new Set(dataFiles);
     assert(Array.isArray(trace.files), 'BUNDLE_TRACE_INVALID');
+    const tracedFiles = new Set(trace.files.map(file => path.resolve(path.dirname(tracePath), file)));
+    for (const file of requiredReadingFiles) assert(tracedFiles.has(file),
+      'BUNDLE_READING_FILE_MISSING: ' + relative + ': ' + path.relative(repositoryRoot, file));
     files.add(tracePath.slice(0, -9));
     for (const relativeFile of trace.files) files.add(path.resolve(path.dirname(tracePath), relativeFile));
     const bytes = [...files].reduce((sum, file) => sum + fs.statSync(file).size, 0);

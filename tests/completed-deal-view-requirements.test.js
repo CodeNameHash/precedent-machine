@@ -17,7 +17,8 @@ test('installed deals render named adviser matrices, source-linked document hist
     const documents = await demand('documents'), process = await demand('process');
     const merge = rows => ({...preview.draft,events:preview.draft.events.map(event=>rows.find(row=>row.id===event.id)||event)});
     const adviserHtml = cheerio.load(renderToStaticMarkup(React.createElement(LawyerAdvisersView,{
-      selections:preview.viewSelections.advisers,targetName})));
+      selections:preview.viewSelections.advisers,targetName,dealName:descriptor.label,
+      partyNames:descriptor.label.split(' / ')})));
     assert.equal(adviserHtml('table[role]').length,0);
     assert.equal(adviserHtml('.matrix').length,1,descriptor.key);
     const legal = adviserHtml('.matrix tbody tr').filter((_i,row)=>adviserHtml(row).find('th').text()==='Legal adviser');
@@ -28,13 +29,18 @@ test('installed deals render named adviser matrices, source-linked document hist
     assert(documentHtml('[data-document-family]').length>0,descriptor.key);
     assert(documentHtml('[data-document-family] button').length>0,descriptor.key);
     const events = merge(process.events).events, proposals = events.filter(event=>event.card.kind==='proposal');
-    for (const mode of ['price','non-price','both']) {
+    for (const mode of ['price','non-price']) {
       const html = cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{
         events:proposals,contextEvents:events,initialMode:mode})));
-      assert.equal(html('[aria-pressed=true]').length,1);
+      assert.equal(html('[role=tab][aria-selected=true]').length,1);
+      assert.equal(html('[role=tab]').length,2);
       assert.equal(html('[data-proposal-section=price]').length,mode==='non-price'?0:1);
       assert.equal(html('[data-proposal-section=non-price]').length,mode==='price'?0:1);
     }
+    const fallback=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{
+      events:proposals,contextEvents:events,initialMode:'both'})));
+    assert.equal(fallback('[data-proposal-section=price]').length,1);
+    assert.equal(fallback('[data-proposal-section=non-price]').length,0);
     if (descriptor.key==='momenta') {
       const overview=processOverview(events,preview.viewSelections.process,{targetName,readingRevision:preview.revision,
         typedDataRequired:true,typedDataReady:true});

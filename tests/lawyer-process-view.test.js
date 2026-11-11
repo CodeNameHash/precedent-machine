@@ -18,6 +18,16 @@ test('process layout shrinks beside the detail panel and confines table overflow
 test('process overview keeps groups, NDAs and bidder offers as separate measures',()=>{
   const overview=processOverview(events,selections,{targetName:'Target'});assert.equal(overview.participants.length,1);assert.equal(overview.ndas.length,1);assert.equal(overview.proposalCount,1);
 });
+test('Process pending figures are loading, while a completed unavailable read stays unavailable',()=>{
+  const props={draft:{events},selections,targetName:'Target',typedDataRequired:true,typedDataReady:false};
+  const pending=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProcessView,{...props,typedDataLoading:true})));
+  assert.equal(pending('.processHero dd').length,4);
+  assert(pending('.processHero dd').toArray().every(node=>pending(node).text()==='Loading…'));
+  assert.match(pending('.processHero').text(),/Parties with recorded offers/);
+  const unavailable=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProcessView,props)));
+  assert(unavailable('.processHero dd').slice(0,3).toArray().every(node=>unavailable(node).text()==='Not available'));
+  assert.equal(unavailable('.processHero dd').last().text(),'1');
+});
 test('process view merges parent and parent affiliate under the named buyer',()=>{
   const duplicate=[{party:'Parent',event_ids:['bid']},{party:'Affiliate of Parent',event_ids:['talk']}];
   const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProcessView,{draft:{events},selections:duplicate,
@@ -45,6 +55,21 @@ test('standalone activity helpers keep reading bindings and source order',()=>{
     {record_id:'a',text:'Earlier',period:'Earlier',reported_count:null,count_qualifier:'UNKNOWN',conditions:[],source_units:[1]}];
   assert.deepEqual(groupStandaloneActivities(rows).map(group=>group.row.record_id),['a','b']);
   assert.equal(checkedStandaloneActivities(rows,'current','current').length,2);assert.equal(checkedStandaloneActivities(rows,'old','current').length,0);
+});
+test('installed Process headlines retain Rayze cash rises and show complete Mirati and Karuna upfront tracks',async t=>{
+  const {loadCompletedDealCatalogue}=require('../lib/server/completed-deal-catalogue');
+  const {readingRuntimeForSelection}=require('../lib/server/registered-combined-reading-page');
+  const deals=(await loadCompletedDealCatalogue()).deals;
+  for(const [key,label,count] of [['rayzebio','Price increases','3'],['mirati','Upfront increases','3'],['karuna','Upfront increases','1']]){
+    const deal=deals.find(row=>row.key===key);if(!deal){t.diagnostic(key+' is not installed');continue;}
+    const runtime=await readingRuntimeForSelection(deal.selection),page=await runtime.readPage(deal.selection);
+    const detail=await runtime.demand(deal.selection,{mode:'view',view:'process',revision:deal.revision,preview_id:page.preview.previewId});
+    const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProcessView,{draft:{events:detail.events},
+      selections:page.preview.viewSelections.process,readingRevision:deal.revision,typedDataRequired:true,typedDataReady:true,
+      chartRows:page.preview.viewSelections.proposal_chart,targetName:deal.label.split(' / ')[0],dealName:deal.label})));
+    const metric=$('.processHero dl>div').eq(2);assert.equal(metric.find('dt').text(),label,key);
+    assert.equal(metric.find('dd').text(),count,key);
+  }
 });
 const inphi='.extract-runs/inphi-reviewed-connected-private-20261028-v1/f968922dd8625da134a5ed1d63e3b8473e917777a5b7fa0d272e9c0120f0098b.json';
 test('current Inphi process renders its saved chronology in one table',{skip:!fs.existsSync(inphi)},()=>{

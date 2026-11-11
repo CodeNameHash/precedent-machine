@@ -4,7 +4,7 @@ const {contentId}=require('../../lib/storylines/phase0-analysis');
 const {validateCombinedReadingGeneration,readingOutputWords}=require('../../lib/server/combined-reading-generation');
 const {saveExclusive}=require('./run-metsera-output-pilot.cjs');
 const ROOT=path.resolve(__dirname,'../..'),sha=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
-const APPROVED={
+const LEGACY={
   "request": "combined-reading-generation-request:def98f779dd4f16875cb9599aae8f668a933ba995aa6a1a676ad7d3b4405796b",
   "parent": "55bc97423976b9bce1000ce8c8ef1d225c619c8beaa800dd25bbc51392c707fc",
   "successor": "6934bff1b8fe07f89e3c3518f24208e5056fc7dee3e4ca295df27fc728d3c5e4",
@@ -59,38 +59,62 @@ const APPROVED={
     }
   ]
 };
+const APPROVED=[{...LEGACY,validation_error:'COMBINED_READING_GENERATION_ACCOUNT_WORD_BUDGET_EXCEEDED',
+  before_words:{card_words:200,title_words:48,summary_words:141,detail_words:389},
+  after_words:{card_words:170,title_words:40,summary_words:119,detail_words:359}},
+  ...require('./approved-bms-reading-text-recoveries.json')];
+function approvedFor(request){
+  const rows=APPROVED.filter(row=>row.request===request.request_id);
+  assert.equal(rows.length,1,'UNAPPROVED_EXACT_TEXT_RECOVERY');return rows[0];
+}
+function detailTarget(event,change,approved){
+  assert.equal(approved.request,'combined-reading-generation-request:e4441aa373550721b74cf16a5277fceac569af0ebf6f48ae2305a473d02ccd09');
+  assert.equal(approved.parent,'178b17b048ff6266da4c5d126a63de74cef3cc9cea0334a4743b3b8092334419');
+  assert.deepEqual(change,{
+    event_id:'occurrence:98ddd6a472ec3b97a5ce98c7d17926ff60d1ddc98775270f447c075d679b346c',
+    section:'detail',detail_section:'decisions',detail_index:0,
+    before:'The Board instructed Mirati management to tell BMS that Mirati would engage only if BMS improved its offer to $82.00 per share.',
+    after:'The Board instructed Mirati management to tell BMS that Mirati would be willing to engage if BMS improved its offer to $82.00 per share.'
+  },'UNAPPROVED_DETAIL_TEXT_RECOVERY');
+  return event.detail.decisions[0];
+}
 function successor(raw,request){
-  assert.equal(request.request_id,APPROVED.request);assert.equal(sha(raw),APPROVED.parent);
-  assert.throws(()=>validateCombinedReadingGeneration(raw,request),e=>e.message==='COMBINED_READING_GENERATION_ACCOUNT_WORD_BUDGET_EXCEEDED');
-  assert.deepEqual(readingOutputWords(raw,request),{card_words:200,title_words:48,summary_words:141,detail_words:389});
+  const approved=approvedFor(request);assert.equal(sha(raw),approved.parent);
+  assert.throws(()=>validateCombinedReadingGeneration(raw,request),e=>e.message===approved.validation_error);
+  assert.deepEqual(readingOutputWords(raw,request),approved.before_words);
   const output=structuredClone(raw);
-  for(const change of APPROVED.changes){
+  for(const change of approved.changes){
     const event=output.proposed_claims.find(row=>row.event_id===change.event_id);assert(event);
-    const item=change.section==='title'?event.title:event.summary[0];
+    assert(['title','summary','detail'].includes(change.section));
+    const item=change.section==='title'?event.title:change.section==='detail'
+      ?detailTarget(event,change,approved):event.summary[change.summary_index??0];
     assert.equal(item.text,change.before);item.text=change.after;
   }
-  assert.equal(sha(output),APPROVED.successor);
-  assert.deepEqual(readingOutputWords(output,request),{card_words:170,title_words:40,summary_words:119,detail_words:359});
+  assert.equal(sha(output),approved.successor);
+  assert.deepEqual(readingOutputWords(output,request),approved.after_words);
   validateCombinedReadingGeneration(output,request);return output;
 }
 function verifyTextSet(raw,output,request,receipt){
+  const approved=approvedFor(request);
   const {recovery_id,...body}=receipt;assert.equal(recovery_id,contentId('combined-reading-exact-text-set-recovery',body));
-  assert.equal(receipt.schema,'combined-reading-exact-text-set-recovery/1');assert.equal(receipt.request_id,APPROVED.request);
+  assert.equal(receipt.schema,'combined-reading-exact-text-set-recovery/1');assert.equal(receipt.request_id,approved.request);
   assert.equal(receipt.parent_output_sha256,sha(raw));assert.equal(receipt.successor_output_sha256,sha(output));
   assert.equal(receipt.human_review,'NOT_REVIEWED');assert.equal(receipt.fact_acceptance,false);assert.equal(receipt.provider_calls,0);
   assert.equal(receipt.source_semantics,'AGENT_SOURCE_REVIEWED');
-  assert.deepEqual(output,successor(raw,request),'Only the eight approved text changes are permitted');
-  assert.deepEqual(receipt.changes,APPROVED.changes);
+  assert.deepEqual(output,successor(raw,request),'Only the exact approved text changes are permitted');
+  assert.deepEqual(receipt.changes,approved.changes);
   assert.deepEqual(receipt.word_counts,{before:readingOutputWords(raw,request),after:readingOutputWords(output,request),budget:request.reading_budget.batch});
 }
 function recover(directory){
   directory=path.resolve(ROOT,directory);assert(directory.startsWith(path.join(ROOT,'.extract-runs')+path.sep));assert.equal(fs.realpathSync(directory),directory);
   const read=name=>JSON.parse(fs.readFileSync(path.join(directory,name))),request=read('request.json'),raw=read('generation.decoded.json').output,failure=read('generation.failure.json');
-  assert.equal(failure.error,'COMBINED_READING_GENERATION_ACCOUNT_WORD_BUDGET_EXCEEDED');
+  const approved=approvedFor(request);assert.equal(failure.error,approved.validation_error);
   const output=successor(raw,request),body={schema:'combined-reading-exact-text-set-recovery/1',request_id:request.request_id,generation_id:failure.generation_id,
-    parent_output_sha256:sha(raw),successor_output_sha256:sha(output),changes:APPROVED.changes,
+    parent_output_sha256:sha(raw),successor_output_sha256:sha(output),changes:approved.changes,
     word_counts:{before:readingOutputWords(raw,request),after:readingOutputWords(output,request),budget:request.reading_budget.batch},
-    rationale:'Exact source-reviewed compression of four titles and four summaries. All detail, references, selected facts, parties and conditions are unchanged. Per-share price remains explicit. The conditional price and third-request details remain explicit in unchanged source-bound detail.',
+    rationale:approved.changes.some(change=>change.section==='detail')
+      ?'Exact independently source-reviewed text compression and one pinned source-qualification correction. The source states willingness to engage if BMS improves its offer, not an exclusive prerequisite. All references, selected facts, ownership, roles, economic amounts and other detail remain unchanged.'
+      :approved.request===LEGACY.request?'Exact source-reviewed compression of four titles and four summaries. All detail, references, selected facts, parties and conditions are unchanged. Per-share price remains explicit. The conditional price and third-request details remain explicit in unchanged source-bound detail.':'Exact independently source-reviewed title and summary compression. All references, selected facts, ownership, roles and full detail remain unchanged. Each economic amount, form, per-share basis, deadline and controlling condition remains explicit.',
     source_semantics:'AGENT_SOURCE_REVIEWED',human_review:'NOT_REVIEWED',fact_acceptance:false,provider_calls:0};
   const receipt={...body,recovery_id:contentId('combined-reading-exact-text-set-recovery',body)};verifyTextSet(raw,output,request,receipt);
   saveExclusive(path.join(directory,'generation.successor.json'),output);saveExclusive(path.join(directory,'generation.text-set-recovery.json'),receipt);

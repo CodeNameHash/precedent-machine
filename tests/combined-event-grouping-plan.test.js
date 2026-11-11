@@ -41,6 +41,14 @@ test('all records and Background passages receive exactly one review packet with
   assert.equal(p.coverage.owned_record_count,4);assert.equal(p.coverage.unassigned_record_count,1);
   assert(p.packets.every(p=>p.state==='PREPARED_NOT_AUTHORISED'));assert.equal(p.provider_calls,0);
 });
+test('larger bounded packets preserve every source and selected record exactly once',()=>{
+  const f=fixture(),p=prepareCombinedGroupingPlan({...f,limits:{max_owned_source_units:24,max_owned_records:64,max_model_request_bytes:120000}});
+  assert.equal(p.packets.length,1);
+  assert.deepEqual(p.packets[0].owned_source_indices,[0,1,2,3]);
+  assert.equal(new Set(p.packets[0].input.owned_record_ids).size,5);
+  assert(p.packets.every(row=>row.model_input_bytes<=120000&&row.owned_record_count<=64&&row.owned_source_indices.length<=24));
+  assert.equal(p.coverage.blocked_packet_count,0);
+});
 test('outline spans expand full source context but their prose and suggested grouping never enter a packet',()=>{
   const p=prepareCombinedGroupingPlan(fixture());
   assert(p.packets[0].input.source_units.some(u=>u.index===2));

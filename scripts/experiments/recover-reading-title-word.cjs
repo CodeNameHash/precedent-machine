@@ -5,10 +5,18 @@ const {contentId}=require('../../lib/storylines/phase0-analysis');
 const {validateCombinedReadingGeneration,readingOutputWords}=require('../../lib/server/combined-reading-generation');
 const {saveExclusive}=require('./run-metsera-output-pilot.cjs');
 const ROOT=path.resolve(__dirname,'../..'),sha=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
-const APPROVED={request_id:'combined-reading-generation-request:9bfcdeff66f4769bd5060dfb66db44fa74064138d3a38429d3f035a84b6213c0',
+const APPROVED=[{request_id:'combined-reading-generation-request:9bfcdeff66f4769bd5060dfb66db44fa74064138d3a38429d3f035a84b6213c0',
   event_id:'occurrence:5f582e0e76090e840d0a68ac9372ea6d12233a0e3d90e8ab105b5c836370f4c8',
   before:'Second potential buyer indicates interest',after:'Second buyer indicates interest',
-  parent:'ea9bd4166ecee305cff088ba2ee7ccc3a85a62c2c96fba8a050ac6c1ef6e200b',successor:'a39fc031c2303bab6ff0085a686e508f59839c00a4bf6c78cd546b4e3cb70372'};
+  parent:'ea9bd4166ecee305cff088ba2ee7ccc3a85a62c2c96fba8a050ac6c1ef6e200b',successor:'a39fc031c2303bab6ff0085a686e508f59839c00a4bf6c78cd546b4e3cb70372'},
+  {request_id:'combined-reading-generation-request:6ccdde6e3f95f1b03f03a959d7504b3d1dd5827956a3b2939b75a2729988868f',
+    event_id:'occurrence:2af583f140e75183901638ba4fef6363ec757b83887e7813a9d80c1d3443b1ca',
+    before:'Bristol-Myers Squibb meets RayzeBio senior management',after:'Bristol-Myers Squibb meets RayzeBio management',
+    parent:'5c58d86dbbe403bc42f69a739bd6e1e47f2470d64ea5db06ab382d2e30fccfc5',successor:'b050a7e65e3bd676bd0192973ab3659fa391e17f10e9ec80f2cbcc3fe9c0092b'},
+  {request_id:'combined-reading-generation-request:d1a2428bda8000d45386cc19c218857c6501db1419bb33f56f2066ae49980ba7',
+    event_id:'occurrence:6bd942e20a75fb3c597561e31af2b028a179187d791c4c65af837459d5c24142',
+    before:'Meury and Coughlin update Karuna Board',after:'Meury and Coughlin update Board',
+    parent:'d1ab86d817aa6639370735fcaa1cff3189318a3a83644cd6c53ac6a7cc5e040e',successor:'15b4be159daa68145eaba8f5b15fa1cdf448309b35bb43f9a76218d66d479bf7'}];
 function assertTitleOverrun(output,request,error){
   assert.equal(error,'COMBINED_READING_GENERATION_ACCOUNT_WORD_BUDGET_EXCEEDED');
   assert.throws(()=>validateCombinedReadingGeneration(output,request),value=>value.message===error);
@@ -17,10 +25,11 @@ function assertTitleOverrun(output,request,error){
   assert(words.summary_words<=budget.summary_words&&words.detail_words<=budget.detail_words,'Other excess is not recoverable');
 }
 function verifyTitleRepair(raw,output,request,receipt){
-  assert.equal(request.request_id,APPROVED.request_id,'Unapproved title recovery request');
-  assert.equal(receipt.event_id,APPROVED.event_id,'Unapproved title recovery event');
-  assert.equal(receipt.before.text,APPROVED.before);assert.equal(receipt.after.text,APPROVED.after);
-  assert.equal(sha(raw),APPROVED.parent);assert.equal(sha(output),APPROVED.successor);
+  const cases=APPROVED.filter(row=>row.request_id===request.request_id);assert.equal(cases.length,1,'Unapproved title recovery request');
+  const approved=cases[0];
+  assert.equal(receipt.event_id,approved.event_id,'Unapproved title recovery event');
+  assert.equal(receipt.before.text,approved.before);assert.equal(receipt.after.text,approved.after);
+  assert.equal(sha(raw),approved.parent);assert.equal(sha(output),approved.successor);
   const {recovery_id,...body}=receipt;assert.equal(recovery_id,contentId('combined-reading-title-word-recovery',body));
   assert.equal(receipt.schema,'combined-reading-title-word-recovery/1');
   assertTitleOverrun(raw,request,receipt.validation_error);

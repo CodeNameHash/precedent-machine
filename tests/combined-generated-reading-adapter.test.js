@@ -9,8 +9,7 @@ const {inspectLawyerReadingDraft}=require('../lib/storylines/lawyer-reading-draf
 const sha=value=>createHash('sha256').update(value).digest('hex');
 const readJson=file=>JSON.parse(fs.readFileSync(file,'utf8'));
 const seal=(value,key,kind)=>({...value,[key]:contentId(kind,value)});
-function synthetic(concept,value,role='EVENT_POINT') {
-  const text='Synthetic source for an interface test, not a legal source assessment.';
+function synthetic(concept,value,role='EVENT_POINT',text='Synthetic source for an interface test, not a legal source assessment.') {
   const bytes=Buffer.from(text),source_unit_id=contentId('source-unit',{text}),evidence_span_id=contentId('evidence-span',{text});
   const record_ref={occurrence_id:contentId('occurrence',{concept}),concept_id:concept,record_kind:'DRAFT_PROPOSAL',
     record_id:contentId('candidate',{concept}),selected_revision_id:contentId('revision',{concept})};
@@ -80,6 +79,101 @@ function bindSemanticReview(input,review) {
   const output=structuredClone(input.generations[0].output);output.schema=request.output_contract.schema;output.request_id=request.request_id;
   return {...input,semantic_review:review,generations:[{request,output}]};
 }
+function unnamedMeetingWithDecision({context=false,body='Board of Directors'}={}) {
+  const input=synthetic('meeting.occurrence',{meeting_label:null,meeting_date:'2025-01-01'});
+  const anchor=input.fact_account.records[0],reference=input.event_account.events[0].anchor;
+  const record_ref={...anchor.record_ref,concept_id:'governance.decision',record_id:contentId('candidate',{decision:true}),
+    occurrence_id:contentId('occurrence',{decision:true}),selected_revision_id:contentId('revision',{decision:true})};
+  const record={...record_ref,value:{decision_body:body,decision_action:'Authorised further discussion.',decision_date:'2025-01-01',
+    related_event_references:context?[]:[{kind:'CANDIDATE',candidate_id:anchor.record_ref.record_id,
+      concept_id:'meeting.occurrence',evidence_span_id:anchor.selected_evidence_span_ids[0]}]},evidence_span_ids:[...anchor.selected_evidence_span_ids]};
+  input.fact_account.records.push({record_ref,record,selected_evidence_span_ids:[...anchor.selected_evidence_span_ids],checks:structuredClone(anchor.checks)});
+  input.source_account.dated_occurrences.push({occurrence_id:record_ref.occurrence_id,date:'2025-01-01',
+    timing:{state:'EXACT_DATE',label:'2025-01-01',sort_key:'2025-01-01'},records:[record]});
+  input.source_account.record_count=2;input.source_account.occurrence_count=2;
+  input.fact_account.source_account_id=contentId('ordinary-chronological-account',input.source_account);
+  delete input.fact_account.account_id;input.fact_account=seal(input.fact_account,'account_id','combined-fact-account');
+  const decision={record_ref,evidence_span_ids:[...anchor.selected_evidence_span_ids]};
+  input.event_account=createCombinedEventAccount({source_account:input.source_account,fact_account:input.fact_account,
+    event_draft:{fact_account_id:input.fact_account.account_id,events:[{anchor:reference,members:context?[]:[decision],context:context?[decision]:[],claims:[]}]}});
+  const request=buildCombinedReadingGenerationRequest({...input,event_ids:[reference.record_ref.occurrence_id]});
+  const output=input.generations[0].output;output.request_id=request.request_id;
+  input.generations=[{request,output}];return input;
+}
+test('an unnamed meeting uses only its owned source-backed board decision for final card type',()=>{
+  const input=unnamedMeetingWithDecision(),before=structuredClone(input),result=createCombinedGeneratedReading(input);
+  assert.deepEqual(structuredClone(input),before);assert.equal(result.draft.events[0].card.kind,'board');
+  assert.equal(result.draft.events[0].card.summary_label,'Key points');
+  assert.deepEqual(input.generations[0].request.events[0].allowed_card_roles,['EVENT_POINT']);
+  assert.equal(result.draft.events[0].card.determinations[0].text,input.generations[0].output.proposed_claims[0].summary[0].text);
+});
+test('context-only and regulatory decisions cannot turn an unnamed meeting into a company board card',()=>{
+  assert.equal(createCombinedGeneratedReading(unnamedMeetingWithDecision({context:true})).draft.events[0].card.kind,'event');
+  assert.equal(createCombinedGeneratedReading(unnamedMeetingWithDecision({body:'FDA Oncologic Drugs Advisory Committee'})).draft.events[0].card.kind,'event');
+});
+test('a held decision body cannot establish the unnamed meeting card type',()=>{
+  const input=unnamedMeetingWithDecision(),record=input.fact_account.records[1];
+  const body={source_account_id:input.fact_account.source_account_id,fact_account_id:input.fact_account.account_id,
+    record_ref:record.record_ref,field:'decision_body',state:'UNRESOLVED',observed_value:record.record.value.decision_body,
+    selected_value_id:contentId('combined-semantic-selected-value',record.record.value),
+    evidence:[{source_index:0,source_unit_id:input.source_units[0].source_unit_id,quotation:input.source_units[0].text}],
+    issue:'Synthetic hold for a card-type test.',scope:'FIELD_INTERPRETATION_ONLY'};
+  input.semantic_review=seal({schema:'storylines-combined-semantic-review/1.0.0',fact_account_id:input.fact_account.account_id,
+    source_account_id:input.fact_account.source_account_id,assessments:[{...body,assessment_id:contentId('combined-recorded-semantic-assessment',body)}],
+    human_review_state:'NOT_REVIEWED',fact_acceptance:false,provider_calls:0},'review_id','combined-semantic-review');
+  assert.equal(createCombinedGeneratedReading(input).draft.events[0].card.kind,'event');
+});
+test('exact meeting-anchor source wording supplies Board presentation without altering the frozen generic request',()=>{
+  const text='On March 23, 2023, the Board of Directors held a meeting, attended by management.';
+  const input=synthetic('meeting.occurrence',{meeting_label:null,meeting_date:'2023-03-23'},'EVENT_POINT',text);
+  const before=structuredClone(input),result=createCombinedGeneratedReading(input);
+  assert.deepEqual(structuredClone(input),before);assert.deepEqual(input.generations[0].request.events[0].allowed_card_roles,['EVENT_POINT']);
+  assert.equal(result.draft.events[0].card.kind,'board');
+  const request=buildCombinedReadingGenerationRequest({...input,event_ids:[input.event_account.events[0].event_id],
+    whole_account_budget:'LAWYER_READING_2400_15000_V1',owned_proposal_card_policy:'CURRENT_CONTACT_OWNED_PROPOSAL_V1'});
+  assert.deepEqual(request.events[0].allowed_card_roles,['BOARD_POINT','BOARD_DETERMINATION']);
+  const output=structuredClone(input.generations[0].output);output.request_id=request.request_id;output.schema=request.output_contract.schema;
+  output.proposed_claims[0].summary[0].card_role='BOARD_POINT';output.proposed_claims[0].title.text='Board discusses transaction';
+  assert.equal(createCombinedGeneratedReading({...input,generations:[{request,output}]}).draft.events[0].card.kind,'board');
+});
+function ownedContactInput(counter=false){
+  const input=synthetic('contact.event',{contact_date:'2025-01-01',actors:['Financial adviser'],subject:'Offer transmitted'});
+  const contact=input.fact_account.records[0],reference=input.event_account.events[0].anchor;
+  const record_ref={...contact.record_ref,record_id:contentId('candidate',{ownedOffer:counter}),
+    occurrence_id:contentId('occurrence',{ownedOffer:counter}),concept_id:counter?'negotiation.event':'bid.proposal'};
+  const value=counter?{position_owner:'Target',negotiation_date:'2025-01-01',subject:'Counteroffer',disclosed_position:'$5.50 per share cash'}:
+    {bidder:'Buyer',proposal_date:'2025-01-01',consideration:'$4.75 per share cash'};
+  contact.record.value.related_event_references=[{kind:'CANDIDATE',candidate_id:record_ref.record_id,
+    concept_id:record_ref.concept_id,evidence_span_id:reference.evidence_span_ids[0]}];
+  const record={...record_ref,value,evidence_span_ids:reference.evidence_span_ids};
+  input.fact_account.records.push({record_ref,record,selected_evidence_span_ids:reference.evidence_span_ids,checks:structuredClone(contact.checks)});
+  input.source_account.dated_occurrences.push({occurrence_id:record_ref.occurrence_id,date:'2025-01-01',
+    timing:{state:'EXACT_DATE',label:'2025-01-01',sort_key:'2025-01-01'},records:[record]});
+  input.source_account.record_count=2;input.source_account.occurrence_count=2;
+  input.fact_account.source_account_id=contentId('ordinary-chronological-account',input.source_account);
+  delete input.fact_account.account_id;input.fact_account=seal(input.fact_account,'account_id','combined-fact-account');
+  const owned={record_ref,evidence_span_ids:reference.evidence_span_ids};
+  const link={fact_account_id:input.fact_account.account_id,anchor:reference,member:owned,relation:'EVENT_COMPONENT'};
+  input.event_account=createCombinedEventAccount({source_account:input.source_account,fact_account:input.fact_account,
+    membership_links:[link],assessments:[{target_id:contentId('combined-event-membership-link',link),state:'SUPPORTED',assessment_id:'synthetic-source-check'}],
+    event_draft:{fact_account_id:input.fact_account.account_id,events:[{anchor:reference,members:[owned],context:[],claims:[]}]}});
+  const request=buildCombinedReadingGenerationRequest({...input,event_ids:[reference.record_ref.occurrence_id],
+    whole_account_budget:'LAWYER_READING_2400_15000_V1',owned_proposal_card_policy:'CURRENT_CONTACT_OWNED_PROPOSAL_V1'});
+  const output=input.generations[0].output;output.request_id=request.request_id;output.schema=request.output_contract.schema;
+  output.proposed_claims[0].title={text:'Cash offer communicated',references:[reference]};
+  output.proposed_claims[0].summary=[{text:counter?'$5.50 per share cash.':'$4.75 per share cash.',references:[owned],detail_section:'terms',card_role:'PROPOSAL_TERM',term_label:'CONSIDERATION'}];
+  input.generations=[{request,output}];return input;
+}
+test('source-owned contact offers retain true proposer, amount and unchanged ownership through the final adapter',()=>{
+  for(const counter of [false,true]){
+    const input=ownedContactInput(counter),before=structuredClone(input),result=createCombinedGeneratedReading(input);
+    assert.deepEqual(structuredClone(input),before);assert.equal(result.draft.events[0].card.kind,'proposal');
+    assert.equal(result.draft.events[0].card.party,counter?'Target':'Buyer');
+    assert.equal(result.layout.events[0].identity_record_ids[0],input.fact_account.records[1].record_ref.record_id);
+    assert.deepEqual(result.event_account.events[0].members,input.event_account.events[0].members);
+    assert.equal(result.draft.events[0].card.terms[0].text,counter?'$5.50 per share cash.':'$4.75 per share cash.');
+  }
+});
 test('counterproposal identity comes from position_owner, not bidder inference',()=>{
   const input=synthetic('negotiation.event',{position_owner:'Target',actors:['Target','Bidder'],subject:'Requested terms',
     disclosed_position:'Conditional counterproposal',negotiation_date:'2025-01-01'},'PROPOSAL_TERM');

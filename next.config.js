@@ -13,6 +13,8 @@ const inphiReaderFiles = [
   'server-data/completed-readings/**',
   'server-data/secureworks-hosted/**',
 ];
+const companySummaryFiles=[...inphiReaderFiles,'server-data/compiled-company-profiles.json',
+  ...require('./lib/server/compiled-company-profiles').SOURCE_FILES];
 
 /** @type {import('next').NextConfig} */
 module.exports = {
@@ -63,8 +65,8 @@ module.exports = {
       '/storylines/deals/[dealId]': inphiReaderFiles,
       '/storylines/deals': inphiReaderFiles,
       '/storylines/explore': inphiReaderFiles,
-      '/storylines/companies': inphiReaderFiles,
-      '/storylines/companies/[companyId]': inphiReaderFiles,
+      '/storylines/companies': companySummaryFiles,
+      '/storylines/companies/[companyId]': companySummaryFiles,
       '/api/storylines/registered-combined-reading-demand': inphiReaderFiles,
       '/api/storylines/registered-combined-reading-search': inphiReaderFiles,
       '/api/storylines/registered-combined-reading-notes': inphiReaderFiles,

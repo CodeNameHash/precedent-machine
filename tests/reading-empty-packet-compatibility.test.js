@@ -1,14 +1,16 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const compat=require('../scripts/experiments/replay-reading-empty-packet-compatibility.cjs');
-const {prepare}=require('../scripts/experiments/prepare-existing-deal-reading.cjs');
+const {retainedBytes,retainedRuntime}=require('./helpers/retained-reading-runtime');
+const historical=retainedRuntime();
+const compat=historical('scripts/experiments/replay-reading-empty-packet-compatibility.cjs');
+const {prepare}=historical('scripts/experiments/prepare-existing-deal-reading.cjs');
 const {bindingOptions}=require('../scripts/experiments/run-existing-deal-reading.cjs');
 const root=path.resolve(__dirname,'..');
 const directory=path.join(root,'.extract-runs/jnj-momenta-reading-sol-batch-00-20261101');
 const available=fs.existsSync(path.join(directory,'generation.result.json'));
 test('exact empty-packet inverse rejects changed source bytes',()=>{
   const file=path.join(root,compat.FILE);
-  const bytes=require('../lib/server/retained-context-execution-bytes').executionBytes(file,{},fs.readFileSync(file));
+  const bytes=require('../lib/server/retained-context-execution-bytes').executionBytes(file,{},retainedBytes(compat.FILE));
   assert(compat.historicalSource(bytes).length>0);
   assert.throws(()=>compat.historicalSource(Buffer.concat([bytes,Buffer.from('\n')])));
 });
@@ -16,7 +18,7 @@ test('saved Momenta batch replays unchanged and refuses any semantic or binding 
   const binding=JSON.parse(fs.readFileSync(path.join(directory,'reviewed-grouping-binding.json')));
   const prepared=await prepare(bindingOptions(binding));
   const plan=JSON.parse(fs.readFileSync(path.join(prepared.binding.existing_deal_inputs.config.output_directory,'plan.json')));
-  const source_bytes=require('../lib/server/retained-context-execution-bytes').executionBytes(compat.FILE,{},fs.readFileSync(path.join(root,compat.FILE)));
+  const source_bytes=require('../lib/server/retained-context-execution-bytes').executionBytes(compat.FILE,{},retainedBytes(compat.FILE));
   const before=JSON.stringify(prepared),result=compat.replay({directory,prepared});
   assert.equal(result.receipt.provider_calls,0);assert.equal(result.receipt.fact_acceptance,false);
   assert.equal(result.receipt.historical_source_sha256,compat.BEFORE);

@@ -14,6 +14,8 @@ async function assemble(config){
     const directory=path.resolve(ROOT,relative);
     assert(directory.startsWith(path.join(ROOT,'.extract-runs')+path.sep));assert.equal(fs.realpathSync(directory),directory);
     const frozen=JSON.parse(fs.readFileSync(path.join(directory,'frozen.json')));assert.equal(frozen.approval,APPROVAL);
+    if(fs.existsSync(path.join(directory,'generation.owned-consideration-reference-recovery.json')))
+      return require('./recover-reading-owned-consideration-reference.cjs').recoveredGeneration(directory,prepared);
     if(['generation.summary-limit-recovery.json','generation.title-word-recovery.json','generation.title-set-recovery.json','generation.text-set-recovery.json']
       .some(name=>fs.existsSync(path.join(directory,name)))){
       return require('./assemble-existing-deal-reading-with-summary-recovery.cjs').recoveredGeneration(directory,prepared);

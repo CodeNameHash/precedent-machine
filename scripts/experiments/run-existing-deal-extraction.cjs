@@ -9,6 +9,7 @@ const { createCodexCliTransport, parseCodexJsonLines } = require('../../lib/stor
 const { prepareRecordedComparison, readRecordedCall } = require('./read-existing-deal-extraction.cjs');
 const { validateSourceDetailComparison, expandComparisonIssues } = require('./source-detail-comparison.cjs');
 const { buildTargetedSourceRepairRequest, applyTargetedSourceRepair } = require('./targeted-source-repair.cjs');
+const { buildRepairModelContext } = require('./targeted-source-repair-model-context.cjs');
 const { validateCombinedOutput } = require('./metsera-combined-extraction.cjs');
 const { batchRequest, validateBatchOutput } = require('./run-metsera-batch-diagnostic.cjs');
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -49,7 +50,9 @@ async function run({ sourceDirectory, sourceLayout, baseline, outputDirectory, r
     if (fs.existsSync(current) && (!fs.lstatSync(current).isDirectory() || fs.lstatSync(current).isSymbolicLink())) throw Error('OUTPUT_DIRECTORY_INVALID');
   }
   const request = prepareRequest(input,role,comparison,repair);
-  const prompt = JSON.stringify(request);
+  const compact=repair?.compact_context===true;
+  const modelRequest=compact?buildRepairModelContext(request):request;
+  const prompt = JSON.stringify(modelRequest);
   if (Buffer.byteLength(prompt) > EXTRACTION_SETTINGS.max_input_bytes) throw Error('EXTRACTION_INPUT_LIMIT');
   fs.mkdirSync(outputDirectory, { recursive: true, mode: 0o700 });
   const inputFile = path.join(outputDirectory, 'inputs.json');
@@ -58,9 +61,11 @@ async function run({ sourceDirectory, sourceLayout, baseline, outputDirectory, r
   } else saveExclusive(inputFile, input);
   const file = suffix => path.join(outputDirectory, role + suffix);
   saveExclusive(file('.reservation.json'), { authority: 'Approved combined product plan, existing-deal reuse test',
-    request_sha256: hash(prompt), source_inputs_sha256: hash(JSON.stringify(input)),
+    request_sha256: hash(JSON.stringify(request)), source_inputs_sha256: hash(JSON.stringify(input)),
+    ...(compact?{model_request_sha256:hash(prompt),model_input_scope:modelRequest.model_input_scope}:{}),
     started_at: new Date().toISOString(), fact_acceptance: false });
   saveExclusive(file('.request.json'), request);
+  if(compact)saveExclusive(file('.model-request.json'),modelRequest);
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'existing-deal-extraction-'));
   const finalFile = path.join(work, 'final-response.json');
   const command = path.resolve('.extract-runs/codex-cli/node_modules/.bin/codex');

@@ -27,10 +27,14 @@ function readRecordedCall({directory,role,input}) {
     ?require('./recover-extraction-closing-braces.cjs').verifyRecovery({directory,role}):null;
   const quotationRecovered=fs.existsSync(path.join(directory,role+'.quotation-recovery.json'))
     ?require('./recover-extraction-quotation.cjs').verifyRecovery({directory,role}):null;
-  assert(!(recovered&&quotationRecovered),'Mixed extraction recoveries require a separately bound successor');
-  const parsed=recovered?recovered.parsed:quotationRecovered?quotationRecovered.parsed:parseCodexJsonLines(transport.stdout,{nativeFinalState:'PRESENT',
+  const linkRecovered=fs.existsSync(path.join(directory,role+'.link-recovery.json'))
+    ?require('./recover-extraction-unresolved-links.cjs').verifyRecovery({directory,role}):null;
+  const formatRecovered=fs.existsSync(path.join(directory,role+'.format-recovery.json'))
+    ?require('./recover-extraction-format.cjs').verifyRecovery({directory,role}):null;
+  assert([recovered,quotationRecovered,linkRecovered,formatRecovered].filter(Boolean).length<=1,'Mixed extraction recoveries require a separately bound successor');
+  const parsed=recovered?recovered.parsed:quotationRecovered?quotationRecovered.parsed:linkRecovered?linkRecovered.parsed:formatRecovered?formatRecovered.parsed:parseCodexJsonLines(transport.stdout,{nativeFinalState:'PRESENT',
     nativeFinalResponse:bytes('.final.txt').toString('utf8'),nativeFinalRequired:true});
-  assert.deepEqual(parsed,JSON.parse(bytes(recovered?'.recovered-parsed.json':quotationRecovered?'.quotation-recovered-parsed.json':'.parsed.json')),'Recorded parsed output changed');
+  assert.deepEqual(parsed,JSON.parse(bytes(recovered?'.recovered-parsed.json':quotationRecovered?'.quotation-recovered-parsed.json':linkRecovered?'.link-recovered-parsed.json':formatRecovered?'.format-recovered-parsed.json':'.parsed.json')),'Recorded parsed output changed');
   const resultBytes=bytes('.result.json'),result=JSON.parse(resultBytes);
   const checked=role==='source-outline'
     ?{outline:validateSourceEventSkeleton(parsed.output,input.source_units.length).outline,fact_acceptance:false}
@@ -38,7 +42,9 @@ function readRecordedCall({directory,role,input}) {
   for(const [key,value] of Object.entries({...parsed,...checked}))assert.deepEqual(result[key],value,`Recorded ${key} changed`);
   return {role,result_sha256:hash(resultBytes),request,...checked,
     ...(recovered?{syntax_recovery:recovered.receipt,recovered_parsed:parsed}:{}),
-    ...(quotationRecovered?{quotation_recovery:quotationRecovered.receipt,recovered_parsed:parsed}:{})};
+    ...(quotationRecovered?{quotation_recovery:quotationRecovered.receipt,recovered_parsed:parsed}:{}),
+    ...(linkRecovered?{link_recovery:linkRecovered.receipt,recovered_parsed:parsed}:{}),
+    ...(formatRecovered?{format_recovery:formatRecovered.receipt,recovered_parsed:parsed}:{})};
 }
 
 function prepareRecordedComparison({input,outlineCall,detailCalls,owned_indices,includeOutlineScope=false,includeUnresolvedReferences=false}) {

@@ -42,7 +42,7 @@ function recoveredGeneration(directory,prepared){
   assert.equal(failure.generation_id,frozen.generation_id);
   const output=read(directory,'generation.successor.json');
   if(textSetRecovery){
-    assert.equal(receipt.generation_id,frozen.generation_id);assert.equal(failure.error,'COMBINED_READING_GENERATION_ACCOUNT_WORD_BUDGET_EXCEEDED');
+    assert.equal(receipt.generation_id,frozen.generation_id);assert(['COMBINED_READING_GENERATION_ACCOUNT_WORD_BUDGET_EXCEEDED','COMBINED_READING_GENERATION_SUMMARY_LIMIT'].includes(failure.error));
     require('./recover-reading-text-set.cjs').verifyTextSet(raw,output,request,receipt);
     return {request,output,batch_index:binding.batch_index,recorded_run:{directory:path.relative(ROOT,directory),
       generation_id:frozen.generation_id,request_sha256:frozen.request_sha256,

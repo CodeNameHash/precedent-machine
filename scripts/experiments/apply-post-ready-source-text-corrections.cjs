@@ -8,9 +8,26 @@ const {saveExclusive}=require('./run-metsera-output-pilot.cjs');
 const ROOT=path.resolve(__dirname,'../..'),BASE=path.join(ROOT,'.extract-runs');
 const sha=value=>createHash('sha256').update(typeof value==='string'||Buffer.isBuffer(value)?value:JSON.stringify(value)).digest('hex');
 const read=file=>JSON.parse(fs.readFileSync(file));
-function rebindClaimPlacement(layout,originalId,successorId){
+const APPROVED_TERM_TEXT=[
+  {event_id:'occurrence:cf46d510698de46fe7d365faa31be84c3268553554d1684211ee52dc7e780889',
+    card_role:'PROPOSAL_TERM',term_label:'CONSIDERATION',source_indices:[8],
+    original_text:'The proposed consideration was a potential partnership with RayzeBio on a global basis, specifically involving RYZ101.',
+    safe_replacement:'Potential global partnership involving RYZ101; financial consideration is not stated in the cited passage.'},
+  {event_id:'occurrence:e9f13ab9392b7eb632beadc5263d9fff242cff0bce0d5884c6999546575de177',
+    card_role:'NDA_STANDSTILL',term_label:null,source_indices:[30],
+    original_text:'Standstill ended upon announcement of a proposed transaction.',
+    safe_replacement:'Standstill falls away upon proposed-transaction announcement.'}
+];
+function permittedPlacement(placement,layout,finding){
+  if(['NONE','EVENT_POINT','BOARD_POINT','BOARD_DETERMINATION'].includes(placement.card_role))return true;
+  return !!finding&&finding.event_id===layout.event_id&&finding.section==='detail.terms'
+    &&APPROVED_TERM_TEXT.some(row=>row.event_id===finding.event_id&&row.card_role===placement.card_role
+      &&row.term_label===(placement.term_label??null)&&row.original_text===finding.original_text
+      &&row.safe_replacement===finding.safe_replacement&&equal(row.source_indices,finding.source_indices));
+}
+function rebindClaimPlacement(layout,originalId,successorId,finding=null){
   const placements=layout.claims.filter(row=>row.claim_id===originalId);
-  assert.equal(placements.length,1);assert(['NONE','EVENT_POINT','BOARD_POINT','BOARD_DETERMINATION'].includes(placements[0].card_role));
+  assert.equal(placements.length,1);assert(permittedPlacement(placements[0],layout,finding));
   placements[0].claim_id=successorId;
   if(layout.title_claim_id===originalId)layout.title_claim_id=successorId;
 }
@@ -29,7 +46,7 @@ function apply(config){
     if(finding.section.startsWith('detail.')){
       const claims=event.claims.filter(claim=>claim.text===finding.original_text);assert.equal(claims.length,1);
       const original=claims[0],placements=layout.claims.filter(row=>row.claim_id===original.claim_id);
-      assert.equal(placements.length,1);assert(['NONE','EVENT_POINT','BOARD_POINT','BOARD_DETERMINATION'].includes(placements[0].card_role));
+      assert.equal(placements.length,1);assert(permittedPlacement(placements[0],layout,finding));
       const sources=new Set(original.references.flatMap(reference=>reference.evidence_span_ids).map(id=>{
         const span=basis.fact_account.evidence_catalog.find(row=>row.evidence_span_id===id);assert(span);return units.find(unit=>unit.source_unit_id===span.source_unit_id)?.index;
       }));
@@ -40,7 +57,7 @@ function apply(config){
       assert(!event.claims.some(claim=>claim.claim_id===successor.claim_id));
       event.claims[event.claims.indexOf(original)]=successor;
       event.presentation.displayable_claim_ids=event.presentation.displayable_claim_ids.map(id=>id===original.claim_id?successor.claim_id:id);
-      rebindClaimPlacement(layout,original.claim_id,successor.claim_id);
+      rebindClaimPlacement(layout,original.claim_id,successor.claim_id,finding);
       changed.push({finding,original,successor});
     }else{
       assert.match(finding.section,/^reading_limitations\[\d+\]$/);const index=Number(finding.section.match(/\d+/)[0]);

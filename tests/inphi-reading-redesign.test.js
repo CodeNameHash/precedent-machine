@@ -23,7 +23,7 @@ test('NDA and board cards use concise identity and inline detail controls',()=>{
   const nda=cheerio.load(renderToStaticMarkup(React.createElement(LawyerEventBody,{styles,card:{kind:'nda',title:'Marvell and Inphi enter mutual non-disclosure agreement',parties:['Marvell','Inphi'],standstill:'No standstill'}})));
   assert.equal(nda('.identityHeading').text(),'NDA signed');
   assert.equal(nda('.ndaBodyB h3').text(),'Marvell ↔ Inphi');
-  const board=cheerio.load(renderToStaticMarkup(React.createElement(LawyerEventBody,{styles,card:{kind:'board',title:'Board meeting',attendees:[],determinations:[]},boardExpanded:false})));
+  const board=cheerio.load(renderToStaticMarkup(React.createElement(LawyerEventBody,{styles,card:{kind:'board',title:'Board meeting',attendees:[],subject:'Discussed strategic alternatives',determinations:[]},boardExpanded:false})));
   assert.equal(board('.boardMoreCue').text(),'See more detail');
   assert.equal(board('.boardMore').attr('open'),undefined);
 });
@@ -32,11 +32,14 @@ test('Inphi proposals separate consideration and non-price comparison',{skip:!sa
   const events=saved.draft.events.filter(event=>event.card.kind==='proposal');
   const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events})));
   assert.equal($('.priceTable tbody tr').length,6);
-  assert.equal($('.feeTable tbody tr').length,4);
+  assert.equal($('.feeTable tbody tr').length,0);
   assert.deepEqual($('.priceTable thead th').map((_index,node)=>$(node).text()).get(),
-    ['Date','From','Party','Upfront consideration','CVR consideration','Total consideration']);
+    ['Date','From','Total consideration','Upfront / form','CVR','Conditions']);
   assert.equal($('section.group').length,0);
   assert.match($('.priceTable tbody tr').first().text(),/September 29, 2020.*Marvell.*\$145\.00 per share.*25% cash and 75% stock/);
+  const nonPrice=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events,initialMode:'non-price'})));
+  assert.equal(nonPrice('.priceTable').length,0);
+  assert.equal(nonPrice('.feeTable tbody tr').length,4);
 });
 
 test('Inphi advisers render as a role-by-party matrix',{skip:!saved},()=>{

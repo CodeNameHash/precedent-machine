@@ -19,6 +19,33 @@ test('coverage requires its exact frozen review, every selected revision, zero p
     const changed = structuredClone(input); mutate(changed); assert.throws(() => groupingSearchEligibility(changed));
   }
 });
+test('historical Metsera coverage keeps its exact schema namespace and all source guards', () => {
+  const ref = { record_id: 'historical', selected_revision_id: 'r1' };
+  const coverage = { schema: 'metsera-cumulative-grouping-coverage/1', fact_account_id: 'f1', source_account_id: 's1',
+    preparation_id: 'p1', event_account_id: 'e1', records: [{ record_ref: ref, state: 'UNRESOLVED_HELD' }],
+    counts: { OWNED: 0, CONTEXT_ONLY: 0, UNRESOLVED_HELD: 1, PENDING: 0 }, human_review: 'NOT_REVIEWED', fact_acceptance: false };
+  const reseal = (input, namespace = 'metsera-cumulative-grouping-coverage') => {
+    const body = { fact_account_id: 'f1', source_account_id: 's1', grouping_preparation_id: 'p1', event_account_id: 'e1',
+      coverage_audit_id: contentId(namespace, input.grouping_coverage) };
+    input.reviewed_grouping_binding = { ...body, binding_id: contentId('reviewed-grouping-reading-basis', body) };
+    return input;
+  };
+  const input = reseal({ fact_account: { account_id: 'f1', records: [{ record_ref: ref }] }, grouping_coverage: coverage });
+  assert.deepEqual(groupingSearchEligibility(input).held_record_refs, [ref]);
+  const wrongNamespace = reseal(structuredClone(input), 'existing-deal-grouping-coverage');
+  assert.throws(() => groupingSearchEligibility(wrongNamespace), /COVERAGE_CHANGED/);
+  const unknown = structuredClone(input); unknown.grouping_coverage.schema = 'other-grouping-coverage/1';
+  assert.throws(() => groupingSearchEligibility(reseal(unknown, 'other-grouping-coverage')), /SCHEMA_INVALID/);
+  const altered = structuredClone(input); altered.grouping_coverage.records[0].state = 'OWNED';
+  assert.throws(() => groupingSearchEligibility(altered), /COVERAGE_CHANGED/);
+  const revision = structuredClone(input); revision.fact_account.records[0].record_ref = { ...ref, selected_revision_id: 'r2' };
+  assert.throws(() => groupingSearchEligibility(revision), /RECORD_CHANGED/);
+  const pending = structuredClone(input); pending.grouping_coverage.records[0].state = 'PENDING';
+  pending.grouping_coverage.counts = { OWNED: 0, CONTEXT_ONLY: 0, UNRESOLVED_HELD: 0, PENDING: 1 };
+  assert.throws(() => groupingSearchEligibility(reseal(pending)), /PENDING/);
+  const source = structuredClone(input); source.grouping_coverage.source_account_id = 'different';
+  assert.throws(() => groupingSearchEligibility(reseal(source)));
+});
 test('real reviewed Momenta retains originals but excludes held Latham advice from coded literal and every pattern search', async t => {
   const root = path.resolve(__dirname, '..'), file = path.join(root, 'server-data/completed-reading-packages.json');
   const descriptor = JSON.parse(fs.readFileSync(file)).packages.find(row => row.key === 'momenta');

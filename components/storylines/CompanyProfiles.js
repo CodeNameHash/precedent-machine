@@ -15,9 +15,10 @@ function EntityLink({ company }) {
 
 function ScopeNote() {
   return <details className={styles.scope}><summary>How these comparisons work</summary>
-    <p>Counts cover the saved source events, not every approach made in a transaction. A bid event is a disclosed proposal by a bidder. Target proposals and explicit asset purchases are excluded.</p>
+    <p>Counts cover the saved source events, not every approach made in a transaction. A bid event is a disclosed proposal by a bidder. Target proposals, asset purchases and collaboration proposals are excluded.</p>
     <p>An increase compares consecutive offers by the same bidder, on the same value basis and in the same currency. It does not establish that the bidder topped a rival. Missing prices and different value bases are not compared.</p>
-    <p>Opening and latest prices refer to the latest disclosed process. Earlier processes separated by at least a year are shown separately. Dates or source order must support the sequence. “Latest” does not mean signed consideration.</p>
+    <p>Upfront increases are shown separately when contingent payments prevent a total-price comparison. They exclude CVR payments and are not added to total-price increases.</p>
+    <p>Opening and latest prices refer to the latest disclosed process. A source-reported withdrawal or pause followed by a later offer from that bidder, or a gap of at least a year, separates earlier proposals. Dates or source order must support the sequence. “Latest” does not mean signed consideration.</p>
     <p>Unnamed parties stay within their own deal. These extracted readings have not been human-reviewed. Check the linked source before relying on a figure.</p>
   </details>;
 }
@@ -61,17 +62,20 @@ function Change({ change }) {
 
 function ComparisonTable({ rows, targetView = false }) {
   return <><p className={styles.scrollHint}>Scroll the table sideways to compare offers.</p><div className={styles.tableScroll} tabIndex={0} role="region" aria-label={targetView ? 'Bidder comparison' : 'Company bid history'}>
-    <table className={styles.comparison}><thead><tr><th>{targetView ? 'Bidder' : 'Target'}</th><th>Bid events</th><th>Comparable increases</th>
+    <table className={styles.comparison}><thead><tr><th>{targetView ? 'Bidder' : 'Target'}</th><th>Recent-process bids</th><th>Comparable increases</th>
       <th>Opening offer</th><th>Latest offer</th><th>Opening to latest</th></tr></thead><tbody>
       {rows.map(({ deal, bidder }) => <tr key={`${deal.key}-${bidder?.company.id || 'unavailable'}`}>
         <th scope="row">{targetView ? <><EntityLink company={bidder.company} />{bidder.company.anonymous && <span className={styles.subtle}>Unnamed in this deal</span>}</>
           : <><EntityLink company={deal.target} /><Link className={styles.source} href={deal.processHref || deal.href} prefetch={false}>Open process</Link></>}</th>
-        <td className={styles.numeric}>{bidder ? bidder.bidCount : 'Not established'}</td>
-        <td className={styles.numeric}>{bidder ? bidder.increaseCount : 'Not established'}
+        <td className={styles.numeric}>{bidder ? bidder.orderedBidCount || (bidder.unorderedCount ? 'Order not established' : 0) : 'Not established'}
+          {!!bidder?.earlierCount && <span className={styles.subtle}>{bidder.earlierCount} earlier, excluded</span>}
+          {!!bidder?.unorderedCount && <span className={styles.subtle}>{bidder.unorderedCount} with order not established</span>}</td>
+        <td className={styles.numeric}>{bidder?.upfront?.separate ? `${bidder.upfront.increaseCount} upfront` : bidder ? bidder.increaseCount : 'Not established'}
+          {bidder?.upfront?.separate && <span className={styles.subtle}>{bidder.steps.some(step=>step.change) ? `${bidder.increaseCount} comparable total increases` : 'Total increases not comparable'}</span>}
           {!!bidder?.unquantifiedIncreaseCount && <span className={styles.subtle}>Plus {bidder.unquantifiedIncreaseCount} without a stated amount</span>}</td>
-        <td><Price value={bidder?.first} event={bidder?.firstEvent} /></td>
-        <td><Price value={bidder?.latest} event={bidder?.lastEvent} /></td>
-        <td><Change change={bidder?.change} /></td></tr>)}
+        <td><Price value={bidder?.first} event={bidder?.firstEvent} />{bidder?.upfront?.separate && <span className={styles.subtle}>Upfront: {bidder.upfront.first?.label || 'Not established'}</span>}</td>
+        <td><Price value={bidder?.latest} event={bidder?.lastEvent} />{bidder?.upfront?.separate && <span className={styles.subtle}>Upfront: {bidder.upfront.latest?.label || 'Not established'}</span>}</td>
+        <td><Change change={bidder?.change} />{bidder?.upfront?.separate && <div className={styles.subtle}>Upfront: <Change change={bidder.upfront.change} /></div>}</td></tr>)}
     </tbody></table></div></>;
 }
 
@@ -79,13 +83,15 @@ function BidEvidence({ bidder }) {
   return <details className={styles.bidEvidence}><summary>{bidder.company.name}: {bidder.bidCount} disclosed bid {bidder.bidCount === 1 ? 'event' : 'events'}</summary>
     <ol>{bidder.steps.map(step => <li key={step.event.id}>
       <div><Link href={step.event.href} prefetch={false}>{step.event.date}</Link>{step.sourceOrderOnly && <span className={styles.subtle}>Source order, exact date not stated</span>}</div>
-      <div><strong>{step.value?.label || 'Amount not established'}</strong><p>{step.event.title}</p>
+      <div><strong>{step.ownershipTerms ? 'Ownership terms, not a cash price' : step.value?.label || 'Amount not established'}</strong><p>{step.ownershipTerms || step.event.title}</p>
+        {bidder.upfront?.separate && step.upfront && <p>Upfront: {step.upfront.label}{step.upfrontChange && <>. Change: {step.upfrontChange.label}</>}</p>}
         {step.change && <p className={styles.change}>{step.change.delta > 0 ? 'Increase' : step.change.delta < 0 ? 'Decrease' : 'No price change'}
           {' '}from its previous comparable offer: {step.change.label}.
           {step.priorEvent && <> <Link href={step.priorEvent.href} prefetch={false}>Previous offer source</Link></>}</p>}</div>
     </li>)}</ol>
     {bidder.earlier.length > 0 && <><h4>Earlier process, excluded from this price comparison</h4><ul className={styles.additional}>{bidder.earlier.map(step =>
       <li key={step.event.id}><Link href={step.event.href} prefetch={false}>{step.event.date}</Link>: {step.value?.label || step.event.title}</li>)}</ul></>}
+    {bidder.boundaries?.map(boundary=><p key={`${boundary.event.id}-${boundary.recordId}`}>{boundary.text}{' '}<Link href={boundary.event.href} prefetch={false}>Source</Link></p>)}
     {bidder.unordered.length > 0 && <><h4>Order not established, excluded from this price comparison</h4><ul className={styles.additional}>{bidder.unordered.map(event =>
       <li key={event.id}><Link href={event.href} prefetch={false}>{event.date}: {event.title}</Link></li>)}</ul></>}
   </details>;
@@ -109,7 +115,8 @@ export function CompanyDetail({ company }) {
         {company.counts.buyer > 0 && <> Buyer in {company.counts.buyer}.</>}{company.counts.target > 0 && <> Target in {company.counts.target}.</>}</p></header>
     <dl className={styles.metrics}><div><dt>Available readings</dt><dd>{company.counts.available}<span>of {company.counts.deals} linked deals</span></dd></div>
       {bidRelations.length > 0 ? <><div><dt>Disclosed bid events</dt><dd>{canCount ? company.counts.bidEvents : 'Unavailable'}<span>in {company.counts.bidder} linked bidder histories</span></dd></div>
-        <div><dt>Comparable increases</dt><dd>{canCount ? company.counts.increases : 'Unavailable'}<span>in its own offer, not rival bids</span></dd></div>
+        <div><dt>Comparable increases</dt><dd>{canCount ? company.counts.increases : 'Unavailable'}<span>in its own offer, not rival bids</span>
+          {company.counts.separateUpfrontHistories > 0 && <span>{company.counts.upfrontIncreases} upfront increases in mixed-consideration histories, not added to this total</span>}</dd></div>
         <div><dt>Rival bids topped</dt><dd className={styles.unknown}>Not established<span>Not inferred from own-offer increases</span></dd></div></>
         : <div><dt>Deals as target</dt><dd>{company.counts.target}<span>Bidder comparisons below</span></dd></div>}
     </dl>
@@ -131,7 +138,7 @@ export function CompanyDetail({ company }) {
         {deal.state === 'ready' && deal.bidders.filter(bidder => roles.includes('target') || bidder.company.id === company.id).map(bidder =>
           <BidEvidence key={bidder.company.id} bidder={bidder} />)}
         {deal.excludedAssetProposals?.length > 0 && <details className={styles.bidEvidence}>
-          <summary>{deal.excludedAssetProposals.length} asset {deal.excludedAssetProposals.length === 1 ? 'proposal' : 'proposals'} excluded from company-acquisition counts</summary>
+          <summary>{deal.excludedAssetProposals.length} {deal.excludedAssetProposals.some(event=>event.scope==='COLLABORATION')?'asset or collaboration':'asset'} {deal.excludedAssetProposals.length === 1 ? 'proposal' : 'proposals'} excluded from company-acquisition counts</summary>
           <ul className={styles.additional}>{deal.excludedAssetProposals.map(event => <li key={event.id}>
             <Link href={event.href} prefetch={false}>{event.date}: {event.title}</Link></li>)}</ul></details>}
         {deal.state === 'ready' && roles.includes('buyer') && !deal.bidders.some(bidder => bidder.company.id === company.id)

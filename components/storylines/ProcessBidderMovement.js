@@ -1,4 +1,5 @@
 'use strict';
+const {acquisitionProposalScope}=require('../../lib/storylines/acquisition-proposal-scope');
 
 const React=require('react');
 const styles=require('./LawyerProcessView.module.css');
@@ -73,11 +74,13 @@ class BidderReview extends React.Component {
             return h('tr',{key:row.party,'data-selected':row.party===active||undefined},
               h('th',{scope:'row'},h('button',{type:'button','aria-pressed':row.party===active,'aria-controls':'bidder-review-detail',onClick:()=>choose(row.party)},row.party)),
               h('td',{className:styles.comparisonCount},row.bids),
-              h('td',{className:styles.comparisonCount},row.increases.length,
+              h('td',{className:styles.comparisonCount},row.upfront?.separate?`${row.upfront.increaseCount} upfront`:row.increases.length,
+                row.upfront?.separate&&h('small',null,row.steps.some(step=>step.change)?`${row.increases.length} comparable total increases`:'Total increases not comparable'),
                 row.uncompared>0&&h('small',null,`${row.uncompared} steps not comparable`)),
               h('td',null,endpoint(row.steps[0])),h('td',null,endpoint(row.steps.at(-1))),
               h('td',{className:styles.comparisonChange},changeLabel(net),
                 net?.percent!=null&&h('small',null,`${net.percent>=0?'+':''}${net.percent.toFixed(1)}%`),
+                row.upfront?.separate&&row.upfront.change&&h('small',null,`Upfront ${changeLabel(row.upfront.change)}`),
                 !headline&&h('small',null,'No like-for-like total for these endpoints')));
           })))),
       h('div',{className:styles.bidderDetailHeading},h('h4',null,'Proposal-by-proposal review'),
@@ -97,8 +100,11 @@ function ProcessBidderMovement({rows,onOpen,onSource}){
   const value=amount=>amount?`${{UPFRONT:'Upfront: ',MAXIMUM:'Maximum: ',SOURCE_ADJUSTED_PRICE:'Source-adjusted: '}[amount.metric]||''}${amount.label}`:'Total not stated';
   const changeLabel=change=>change?change.delta===0?'No change':change.label:'Not comparable';
   const components=step=>{
+    if(step?.event&&acquisitionProposalScope(step.event,step.event.preparedDetail?.binding?.reading_revision).kind==='OWNERSHIP_ONLY') {
+      return {upfront:null,cvr:null,total:null};
+    }
     const stated=statedComponents(step);
-    return {upfront:componentValue(step?.point,'upfront')||(step?.value?.metric==='UPFRONT'?step.value:null)||stated.upfront,
+    return {upfront:step?.upfront||componentValue(step?.point,'upfront')||(step?.value?.metric==='UPFRONT'?step.value:null)||stated.upfront,
       cvr:componentValue(step?.point,'cvr')||stated.cvr,
       total:componentValue(step?.point,'total')||(step?.value?.metric!=='UPFRONT'?step?.value:null)||stated.total};
   };
@@ -116,22 +122,25 @@ function ProcessBidderMovement({rows,onOpen,onSource}){
           row.unquantifiedIncreases?.length>0&&h('p',{className:styles.bidderCaution},
             `${row.unquantifiedIncreases.length} further source-stated ${row.unquantifiedIncreases.length===1?'increase':'increases'}, amount not stated. This is separate from the quantified increase count.`),
           row.orderingUncertain&&h('p',{className:styles.bidderCaution},'Overlapping date ranges prevent a complete proposal order. Opening-to-final change is not calculated.'),
+          row.upfront?.separate&&h('p',{className:styles.bidderCaution},
+            `Upfront amounts: ${row.upfront.first?.label||'not stated'} to ${row.upfront.latest?.label||'not stated'}. ${row.upfront.increaseCount} increase${row.upfront.increaseCount===1?'':'s'} and ${row.upfront.decreaseCount} decrease${row.upfront.decreaseCount===1?'':'s'}. CVR payments are excluded from this comparison.`),
           h('div',{className:styles.freshTableWrap,tabIndex:0,'aria-label':`${row.party} proposal movements`},
             h('table',{className:styles.bidSteps},h('thead',null,h('tr',null,
               ['Date','Upfront','CVR','Total','Change from previous proposal','Evidence'].map(label=>h('th',{scope:'col',key:label},label)))),
               h('tbody',null,row.steps.map((step,index)=>{
                 const componentsNow=components(step);
-                const prior={upfront:componentValue(step.priorPoint,'upfront')||(step.prior?.metric==='UPFRONT'?step.prior:null),
+                const scope=acquisitionProposalScope(step.event,step.event.preparedDetail?.binding?.reading_revision);
+                const prior={upfront:step.priorUpfront||componentValue(step.priorPoint,'upfront')||(step.prior?.metric==='UPFRONT'?step.prior:null),
                   cvr:componentValue(step.priorPoint,'cvr'),total:componentValue(step.priorPoint,'total')||(step.prior?.metric!=='UPFRONT'?step.prior:null)};
                 const changes=(row.orderingUncertain?[]:Object.entries(componentsNow)).map(([kind,current])=>{
-                  const change=componentChange(current,prior[kind]);
+                  const change=kind==='upfront'&&step.upfront?step.upfrontChange?.label:componentChange(current,prior[kind]);
                   return change&&`${kind==='cvr'?'CVR':kind[0].toUpperCase()+kind.slice(1)} ${change}`;
                 }).filter(Boolean);
                 const cell=amount=>amount?h('strong',null,amount.label):h('span',{className:styles.notStated},'Not stated');
                 return h('tr',{key:step.event.id,'data-bid-event':step.event.id},
                   h('th',{scope:'row'},open(step.event),step.sourceOrderOnly&&h('small',null,'Source order; complete date not stated')),
                   h('td',null,cell(componentsNow.upfront)),h('td',null,cell(componentsNow.cvr)),
-                  h('td',null,cell(componentsNow.total)),
+                  h('td',null,scope.kind==='OWNERSHIP_ONLY'?h('details',null,h('summary',null,'Ownership terms, not a cash price'),h('p',null,scope.text)):cell(componentsNow.total)),
                   h('td',{'data-movement':!index?'opening':step.change?.delta>0?'increase':step.change?.delta<0?'decrease':step.change?'unchanged':'unavailable'},
                     !index?(row.orderingUncertain?'First ordered proposal':'Opening proposal'):
                       row.unquantifiedIncreases?.includes(step)?'Source-stated increase; amount not stated':
@@ -141,13 +150,15 @@ function ProcessBidderMovement({rows,onOpen,onSource}){
           row.uncompared>0&&h('p',{className:styles.bidderNote},'The increase count includes only consecutive proposals with comparable stated amounts. Missing values, price ranges, uncertain order and different price bases are not counted.')),
         row.earlier.length>0&&h('details',{className:styles.earlierBids},
           h('summary',null,`${row.earlier.length} earlier ${row.earlier.length===1?'proposal':'proposals'} outside the main comparison`),
-          h('p',null,'These proposals precede the latest sequence by a gap of at least 365 days. They are background to the main comparison.'),
+          h('p',null,row.boundaries?.length?'A source-reported withdrawal or pause separates these earlier proposals from the later sequence. This does not establish a formal restart.':'These proposals precede the latest sequence by a gap of at least 365 days. They are background to the main comparison.'),
+          (row.boundaries||[]).map(boundary=>h('p',{key:`${boundary.event.id}:${boundary.record_id}`},boundary.description,' ',
+            h('button',{type:'button',onClick:()=>onSource?.(boundary.event.id,boundary.source_units)},'Source'))),
           h('ul',null,row.earlier.map(item=>h('li',{key:item.event.id},open(item.event),h('span',null,value(item.value)))))),
         row.undated.length>0&&h('p',{className:styles.bidderNote},`${row.undated.length} proposals cannot be placed in a dated sequence and are outside the comparison.`,
           row.undated.map(event=>h(React.Fragment,{key:event.id},' ',open(event,event.card.title)))));
     })}),
     h('details',{className:styles.bidMovementMethod},h('summary',null,'How the comparison works'),
-      h('p',null,'The main comparison uses the latest recorded proposal sequence. A provable gap of at least 365 days starts a new sequence, across the process or within one bidder’s history. A disclosed date range is included only when it can be ordered against the bidder’s other proposals. The range remains displayed; no exact day is inferred. This date rule does not establish a formal restart or a closing date.'),
+      h('p',null,'The main comparison uses the latest recorded proposal sequence. A source-reported withdrawal or pause, or a provable gap of at least 365 days, separates earlier proposals. Dates or non-overlapping source passages must support that order. A disclosed date range remains displayed; no exact day, formal restart or closing date is inferred.'),
       h('p',null,'Price increases compare each bidder’s consecutive proposals. The opening-to-final change uses the same currency, price basis and stated qualification. Maximum values include contingent payments. Cash components and source-adjusted values are not treated as total bid prices. No missing amount is estimated.')));
 }
 

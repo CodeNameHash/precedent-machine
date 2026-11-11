@@ -9,6 +9,7 @@ const {appendAutomatedSourceCorrections,createAutomatedDraftRevisionSelections,
 const {parseCodexJsonLines}=require('../../lib/storylines/codex-cli-model-provider');
 const {prepareRequest}=require('./run-existing-deal-extraction.cjs');
 const {applyTargetedSourceRepair}=require('./targeted-source-repair.cjs');
+const {verifyRepairModelContext}=require('./targeted-source-repair-model-context.cjs');
 const {groupRequest}=require('./prepare-metsera-extraction-diagnostic.cjs');
 const {validateCombinedOutput}=require('./metsera-combined-extraction.cjs');
 const {batchRequest,validateBatchOutput}=require('./run-metsera-batch-diagnostic.cjs');
@@ -23,6 +24,9 @@ function prepareExistingDealRepair({input,directory,role,repair,base_snapshot,cu
   assert.equal(hash(bytes('.request.json')),reservation.request_sha256);
   assert.equal(hash(fs.readFileSync(path.join(directory,'inputs.json'))),reservation.source_inputs_sha256);
   assert.deepEqual(request,prepareRequest(input,role,null,repair));
+  const compact=repair.compact_context===true;
+  verifyRepairModelContext({request,reservation,compact_context:compact,
+    model_request_bytes:compact?bytes('.model-request.json'):undefined});
   assert.equal(transport.exitCode,0);
   const parsed=parseCodexJsonLines(transport.stdout,{nativeFinalState:'PRESENT',
     nativeFinalResponse:bytes('.final.txt').toString('utf8'),nativeFinalRequired:true});
@@ -43,6 +47,7 @@ function prepareExistingDealRepair({input,directory,role,repair,base_snapshot,cu
     response:{provider:'codex-cli',model:invocation.settings.model,
       parameters:{reasoning_effort:invocation.settings.reasoning,recorded_import:true,actual_model:null,
         actual_model_basis:'NOT_REPORTED_BY_CLI',original_request_sha256:reservation.request_sha256,
+        ...(compact?{model_request_sha256:reservation.model_request_sha256,model_input_scope:reservation.model_input_scope}:{}),
         original_final_sha256:hash(bytes('.final.txt')),original_result_sha256:hash(bytes('.result.json'))},
       output:parsed.output,usage:parsed.usage,diagnostics:parsed.diagnostics},
     prompt_template_digest:contentId('recorded-repair-prompt',request.instructions),

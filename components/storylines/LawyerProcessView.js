@@ -8,6 +8,12 @@ const {priorProposalEvent}=require('../../lib/storylines/lawyer-proposal-compari
 const {bidderMovement}=require('../../lib/storylines/process-bid-movement');
 const {ProcessBidderMovement}=require('./ProcessBidderMovement');
 const {presentationPartyName}=require('../../lib/storylines/presentation-party-name');
+const {acquisitionProposalScope}=require('../../lib/storylines/acquisition-proposal-scope');
+const {companyIdentity}=require('../../lib/storylines/company-identity');
+
+function displayPartyName(value,dealName) {
+  return companyIdentity(value,{dealName})?.name||presentationPartyName(value,dealName);
+}
 
 function words(...parts) {
   return parts.filter(value => typeof value === 'string' && value).join(' ');
@@ -142,7 +148,7 @@ function processStages(events,selections,{readingRevision,typedDataRequired=fals
 }
 
 function processOverview(events,selections,{chartRows,targetName,dealName=targetName,readingRevision,typedDataRequired=false,typedDataReady=false}={}) {
-  const partyName=value=>presentationPartyName(value,dealName);
+  const partyName=value=>displayPartyName(value,dealName);
   const ids=new Set(selections.flatMap(lane=>lane.event_ids||[]));
   const selected=events.filter(event=>ids.has(event.id));
   const participants=[...new Set(selections.map(lane=>lane.party).filter(Boolean))];
@@ -160,19 +166,27 @@ function processOverview(events,selections,{chartRows,targetName,dealName=target
     &&(!origin.is_bidder_proposal||(typeof origin.actor==='string'&&origin.actor.trim()
       &&(origin.target===null||(typeof origin.target==='string'&&origin.target.trim()&&origin.actor!==origin.target))
       &&origin.references.every(ref=>ref.record_ref?.concept_id==='bid.proposal'))));
-  const bidders=useTyped?(completeOrigins?[...new Set(origins.filter(origin=>origin.is_bidder_proposal).map(origin=>partyName(origin.actor)))]:null)
-    :targetName?[...new Set(proposals.filter(event=>event.card.partyLabel==='FROM'&&event.card.party&&event.card.party!==targetName)
+  const excludedAssetProposals=(!useTyped||completeOrigins)?proposals.flatMap(event=>{
+    const scope=acquisitionProposalScope(event,readingRevision);
+    return ['ASSET_PURCHASE','COLLABORATION'].includes(scope.kind)?[{event,...scope}]:[];
+  }):[];
+  const excludedIds=new Set(excludedAssetProposals.map(row=>row.event.id));
+  const eligibleOrigin=(origin,index)=>origin?.is_bidder_proposal&&!excludedIds.has(proposals[index].id)
+    &&partyName(origin.actor)!==partyName(targetName);
+  const bidders=useTyped?(completeOrigins?[...new Set(origins.filter(eligibleOrigin).map(origin=>partyName(origin.actor)))]:null)
+    :targetName?[...new Set(proposals.filter(event=>!excludedIds.has(event.id)&&event.card.partyLabel==='FROM'&&event.card.party&&partyName(event.card.party)!==partyName(targetName))
       .map(event=>partyName(event.card.party)))]:null;
-  const proposalCount=useTyped?(completeOrigins?origins.filter(origin=>origin.is_bidder_proposal).length:null)
-    :targetName?proposals.filter(event=>event.card.partyLabel==='FROM'&&event.card.party&&event.card.party!==targetName).length:null;
+  const proposalCount=useTyped?(completeOrigins?origins.filter(eligibleOrigin).length:null)
+    :targetName?proposals.filter(event=>!excludedIds.has(event.id)&&event.card.partyLabel==='FROM'&&event.card.party&&partyName(event.card.party)!==partyName(targetName)).length:null;
   let increases=null,uncompared=0,compared=0;
   if(Array.isArray(chartRows)&&targetName&&(!useTyped||completeOrigins)
     &&!chartRows.some(row=>['OFFERED_PRICE','SOURCE_ADJUSTED_PRICE'].includes(row.metric))) {
     const {points}=proposalChart(events,targetName,chartRows),byId=new Map(points.map(point=>[point.eventId,point]));
-    const comparisonEvents=useTyped?proposals.filter((event,index)=>origins[index].is_bidder_proposal):events;
+    const comparisonEvents=useTyped?proposals.filter((event,index)=>eligibleOrigin(origins[index],index)):events.filter(event=>!excludedIds.has(event.id));
     increases=[];
-    for(const event of selected.filter(event=>event.card?.kind==='proposal'&&event.card.partyLabel==='FROM'&&event.card.party!==targetName
-      &&(!useTyped||comparisonEvents.includes(event)))) {
+    for(const event of selected.filter(event=>event.card?.kind==='proposal'&&event.card.partyLabel==='FROM'
+      &&partyName(event.card.party)!==partyName(targetName)&&!excludedIds.has(event.id)
+      &&acquisitionProposalScope(event,readingRevision).kind!=='OWNERSHIP_ONLY'&&(!useTyped||comparisonEvents.includes(event)))) {
       const previous=priorProposalEvent(event,comparisonEvents);
       if(previous.status==='NO_PRIOR')continue;
       const prior=previous.prior_event,currentPoint=byId.get(event.id),priorPoint=byId.get(prior?.id);
@@ -219,9 +233,9 @@ function processOverview(events,selections,{chartRows,targetName,dealName=target
   const participantRows=participants.map(party=>({party,
     events:selected.filter(event=>selections.some(lane=>lane.party===party&&lane.event_ids?.includes(event.id))),
     ndas:ndas.filter(event=>event.card.parties.some(name=>partyName(name)===party)),
-    offers:useTyped&&completeOrigins?proposals.filter((event,index)=>origins[index].is_bidder_proposal&&partyName(origins[index].actor)===party):null}));
-  const bidderEvents=useTyped?(completeOrigins?proposals.filter((event,index)=>origins[index].is_bidder_proposal):[])
-    :proposals.filter(event=>event.card.partyLabel==='FROM'&&event.card.party!==targetName);
+    offers:useTyped&&completeOrigins?proposals.filter((event,index)=>eligibleOrigin(origins[index],index)&&partyName(origins[index].actor)===party):null}));
+  const bidderEvents=useTyped?(completeOrigins?proposals.filter((event,index)=>eligibleOrigin(origins[index],index)):[])
+    :proposals.filter(event=>!excludedIds.has(event.id)&&event.card.partyLabel==='FROM'&&partyName(event.card.party)!==partyName(targetName));
   const bidderStats=targetName?bidderMovement({events,bidderEvents,parties:bidders||[],targetName,chartRows,partyName}):[];
   if(Array.isArray(chartRows)){
     const chartPoints=new Map(proposalChart(events,targetName,chartRows).points.map(point=>[point.eventId,point]));
@@ -231,7 +245,7 @@ function processOverview(events,selections,{chartRows,targetName,dealName=target
     }
   }
   return {participants,participantRows,ndas,bidders,proposalCount,increases,uncompared,compared,exclusivity,
-    bidderStats,
+    bidderStats,excludedAssetProposals,
     bidderState:useTyped?(completeOrigins?'TYPED':'UNAVAILABLE'):'SAVED_CARD_WORDING',
     exclusivityState:useTyped?(typedComplete&&preparedEvents.length?'TYPED':'UNAVAILABLE'):'SAVED_CARD_WORDING'};
 }
@@ -429,18 +443,28 @@ const PartyHistory=React.forwardRef(function PartyHistory({lanes,onOpen},_ref){
           h('div',null,h('dt',null,'Latest recorded activity'),h('dd',null,eventLink(last)||'None recorded')))));
 });
 
-function FreshProcess({overview,lanes,onOpen,onSource,activityPeriods=[]}) {
+function FreshProcess({overview,lanes,onOpen,onSource,activityPeriods=[],loading=false}) {
   const seen=new Map();
   for(const lane of lanes)for(const event of lane.events)if(!seen.has(event.id))seen.set(event.id,{event,parties:[]});
   for(const lane of lanes)for(const event of lane.events){const row=seen.get(event.id);if(!row.parties.includes(lane.label))row.parties.push(lane.label);}
   const chronology=[...seen.values()].sort((left,right)=>(left.event.processOrder??0)-(right.event.processOrder??0));
-  const metric=(label,value,detail)=>h('div',{key:label},h('dt',null,label),h('dd',null,value??'Not available'),detail&&h('small',null,detail));
+  const separateUpfront=overview.bidderStats.some(row=>row.upfront?.separate&&row.steps.length>1)
+    &&overview.bidderStats.every(row=>(!row.upfront?.separate||row.steps.length<2||row.upfront.uncomparedCount===0)
+      &&row.increases.every(step=>step.upfrontChange?.delta>0));
+  const metric=(label,value,detail)=>h('div',{key:label},h('dt',null,label),h('dd',null,loading?'Loading…':value??'Not available'),detail&&h('small',null,detail));
   const hero=h('section',{className:styles.processHero,'aria-label':'Recorded competition'},
-      h('dl',null,metric('Bidders with proposals',overview.bidders?.length??null,'Named bidders with recorded offers'),
+      h('dl',null,metric('Bidders with proposals',overview.bidders?.length??null,'Parties with recorded offers'),
         metric('Proposals in recent process',overview.bidderStats.length?overview.bidderStats.reduce((sum,row)=>sum+row.bids,0):overview.proposalCount),
-        metric('Price increases',overview.bidderStats.length?overview.bidderStats.reduce((sum,row)=>sum+row.increases.length,0):null,'Same bidder, comparable consecutive values'),
+        metric(separateUpfront?'Upfront increases':'Price increases',overview.bidderStats.length?overview.bidderStats.reduce((sum,row)=>sum+(separateUpfront?row.upfront?.increaseCount||0:row.increases.length),0):null,
+          separateUpfront?'CVR payments excluded. Total changes shown separately.':'Same bidder, comparable consecutive values'),
         metric('NDA signing records',overview.ndas.length,'Not a count of all parties contacted')));
   const bidder=overview.bidderStats.length>0&&h('div',{id:'process-price'},h(ProcessBidderMovement,{rows:overview.bidderStats,onOpen,onSource}));
+  const excluded=overview.excludedAssetProposals.length>0&&h('details',{className:styles.earlierBids},
+    h('summary',null,`${overview.excludedAssetProposals.length} ${overview.excludedAssetProposals.some(row=>row.kind==='COLLABORATION')?'asset or collaboration':'asset'} ${overview.excludedAssetProposals.length===1?'proposal':'proposals'} excluded from company-acquisition metrics`),
+    h('p',null,'These proposals concern assets, product rights or collaborations with a minority investment. They are not counted as bids for the company, regardless of their dates. They remain in the event history.'),
+    h('ul',null,overview.excludedAssetProposals.map(row=>h('li',{key:row.event.id},
+      h('button',{type:'button',onClick:()=>onOpen?.(row.event.id)},`${row.event.date.label}: ${row.event.card.title}`),
+      h('p',null,row.text),h('button',{type:'button',onClick:()=>onSource?.(row.event.id,row.source_units)},'Source')))));
   const exclusivity=overview.exclusivity.length>0&&h('section',{id:'process-exclusivity',className:styles.freshSection},h('header',null,h('h3',null,'Exclusivity: request to agreement')),
       h('ol',{className:styles.exclusivityStrip},overview.exclusivity.map(row=>h('li',{key:row.event.id},
         h('time',null,row.event.date.label),h('strong',null,row.claims[0]?.text?.split('. ')[0]||row.event.card.title),
@@ -459,10 +483,10 @@ function FreshProcess({overview,lanes,onOpen,onSource,activityPeriods=[]}) {
     h('a',{href:'#process-parties'},'Party history'),
     overview.exclusivity.length>0&&h('a',{href:'#process-exclusivity'},'Exclusivity'),
     h('a',{href:'#process-events'},'All recorded events'));
-  return h('div',{className:styles.freshProcess},hero,navigation,bidder,participation,exclusivity,chronologySection,
+  return h('div',{className:styles.freshProcess},hero,navigation,bidder,excluded,participation,exclusivity,chronologySection,
     activityPeriods.length>0&&h(ActivityPeriods,{rows:activityPeriods,onSource}));
 }
-function LawyerProcessView({draft,selections,onOpen,onSource,chartRows,targetName,dealName=targetName,readingRevision,typedDataRequired,typedDataReady,processSummaryReading,activityPeriods,activityPeriodRevision,standaloneActivities,standaloneActivityRevision,onStandaloneSource}) {
+function LawyerProcessView({draft,selections,onOpen,onSource,chartRows,targetName,dealName=targetName,readingRevision,typedDataRequired,typedDataReady,typedDataLoading=false,processSummaryReading,activityPeriods,activityPeriodRevision,standaloneActivities,standaloneActivityRevision,onStandaloneSource}) {
   const standalone=(!typedDataRequired||typedDataReady)?checkedStandaloneActivities(standaloneActivities,standaloneActivityRevision,readingRevision):[];
   const events = Array.isArray(draft?.events) ? draft.events.map((event,index)=>({...event,processOrder:index,
     processDetailRows:typedDataRequired&&!typedDataReady?[]:checkedProcessRows(event,readingRevision)})) : [];
@@ -475,7 +499,7 @@ function LawyerProcessView({draft,selections,onOpen,onSource,chartRows,targetNam
   if (!Array.isArray(selections) || selections.length === 0) return h('section',{
     className:styles.empty,role:'status'
   },'Process selections are unavailable for this draft.');
-  const presentedSelections=selections.map(lane=>({...lane,party:presentationPartyName(lane.party,dealName)}));
+  const presentedSelections=selections.map(lane=>({...lane,party:displayPartyName(lane.party,dealName)}));
   const overview=processOverview(events,presentedSelections,{chartRows,targetName,dealName,readingRevision,typedDataRequired,typedDataReady});
   const lanes=new Map();
   for(const lane of presentedSelections){
@@ -493,7 +517,7 @@ function LawyerProcessView({draft,selections,onOpen,onSource,chartRows,targetNam
       &&typeof row.text==='string'&&row.text.trim()&&byId.has(row.event_id)&&Array.isArray(row.source_units)
       &&row.source_units.length&&row.source_units.every(Number.isSafeInteger))?activityPeriods:[];
   return h('div',{className:styles.root},h(ReportedProcessTotals,{reading:processSummaryReading,readingRevision}),
-    h(FreshProcess,{overview,lanes:partyLanes,onOpen,onSource,activityPeriods:periods}),
+    h(FreshProcess,{overview,lanes:partyLanes,onOpen,onSource,activityPeriods:periods,loading:typedDataLoading}),
     h(StandaloneActivities,{rows:standalone,onSourceIndex:onStandaloneSource}));
 }
 

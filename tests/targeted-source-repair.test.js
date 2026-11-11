@@ -5,6 +5,7 @@ const assert=require('node:assert/strict');
 const {createHash}=require('node:crypto');
 const {buildTargetedSourceRepairRequest,validateTargetedSourceRepair,applyTargetedSourceRepair}
   =require('../scripts/experiments/targeted-source-repair.cjs');
+const {buildRepairModelContext,verifyRepairModelContext}=require('../scripts/experiments/targeted-source-repair-model-context.cjs');
 
 function fixture() {
   const candidate=(candidate_ref,source_unit_id,value)=>({candidate_ref,source_unit_id,
@@ -58,6 +59,29 @@ test('repair request carries exact original values and sources without changing 
   assert.match(request.instructions,/does not prove/);
   request.original_output.group_outputs[0].output.candidates[0].value.actors=[];
   assert.deepEqual(input,before);
+});
+
+test('compact repair context keeps each target group and its earlier source evidence unchanged',()=>{
+  const input=fixture();input.allowed_targets=input.allowed_targets.slice(0,1);
+  input.source_request.groups[0].available_earlier_source_evidence=[{evidence:{source_unit_id:'prior',quotation:'Earlier exact source.'}}];
+  const request=buildTargetedSourceRepairRequest(input),before=structuredClone(request),model=buildRepairModelContext(request);
+  assert.deepEqual(model.original_output.group_outputs,[request.original_output.group_outputs[0]]);
+  assert.deepEqual(model.source_request.groups,[request.source_request.groups[0]]);
+  assert.equal(model.original_sha256,request.original_sha256);
+  assert.deepEqual(model.allowed_targets,request.allowed_targets);
+  assert.deepEqual(request,before);
+  const bytes=Buffer.from(JSON.stringify(model)),reservation={model_input_scope:model.model_input_scope,
+    model_request_sha256:createHash('sha256').update(bytes).digest('hex')};
+  assert.deepEqual(verifyRepairModelContext({request,reservation,model_request_bytes:bytes,compact_context:true}),model);
+  assert.throws(()=>verifyRepairModelContext({request,reservation,model_request_bytes:bytes}),/explicitly selected/);
+  assert.throws(()=>verifyRepairModelContext({request,reservation,compact_context:true}),/required/);
+  assert.throws(()=>verifyRepairModelContext({request,reservation:{...reservation,model_request_sha256:'0'.repeat(64)},
+    model_request_bytes:bytes,compact_context:true}),/hash changed/);
+  model.source_request.groups[0].available_earlier_source_evidence=[];
+  assert.throws(()=>verifyRepairModelContext({request,reservation,model_request_bytes:Buffer.from(JSON.stringify(model)),compact_context:true}),/context changed/);
+  assert.equal(verifyRepairModelContext({request,reservation:{}}),null);
+  const applied=applyTargetedSourceRepair(input,operations(input));
+  assert.deepEqual(applied.expanded,input.original_output);
 });
 
 test('applies only checked direct-field changes and retains original identity, evidence and audit',()=>{

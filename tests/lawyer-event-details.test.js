@@ -313,7 +313,7 @@ test('proposal sidebar uses the main card row classes and the verified party sou
   assert.equal(card.children('[data-detail-section="terms-and-conditions"]').length,1);
   assert.equal(card.children('[data-detail-section="proposal-consideration"]').next().attr('data-detail-section'),'terms-and-conditions');
   assert.equal(card.find('dd [data-detail-section="proposal-consideration"]').length,0);
-  assert.deepEqual(card.find('dt').map((_,row)=>$(row).text()).get(),['Prior proposalSeptember 1']);
+  assert.deepEqual(card.find('dt').map((_,row)=>$(row).text()).get(),['Total','Upfront','CVR','Prior proposalSeptember 1']);
   assert.equal(card.find('[data-detail-section="prior-consideration"][open]').length,0);
   assert.doesNotMatch(card.text(),/Stated by|Consideration and earlier proposals|Current consideration/);
 });
@@ -326,7 +326,7 @@ test('primary claims appear once while exact typed conditions remain expandable'
   assert.match($('[data-detail-section="all-proposal-terms"]').text(),/Financing condition\./);
   assert.match($('body').text(),/Non-binding/);
   $('details').remove();
-  assert.equal(($('body').text().match(/\$50 cash plus a CVR\./g)||[]).length,1);
+  assert.equal($('[data-detail-section="proposal-consideration"] dl dd').map((_,row)=>$(row).text()).get().join('|'),'Not separately stated|$50 cash|Amount not stated');
   assert.equal(($('body').text().match(/Subject to diligence\./g)||[]).length,1);
   assert.equal(JSON.stringify(detail),before);
 });

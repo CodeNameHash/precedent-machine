@@ -515,6 +515,29 @@ test('aggregate activity requires checked component links without weakening date
   assert.throws(()=>buildLinked(dated,explicitLink(dated,'EVENT_COMPONENT')),/MEMBERSHIP_DATE_CONFLICT/);
 });
 
+test('exclusivity requests and proposed changes retain checked event ownership without implying entry',()=>{
+  for(const anchor of ['exclusivity.request','exclusivity.proposed_term_change']) {
+    const make=()=>nonMeetingFixture(anchor,'process.consideration_calculation',{});
+    const f=make(),before=structuredClone(f.facts);
+    assert.throws(()=>build(f),/MEMBERSHIP_PROOF_REQUIRED/);
+    const account=buildLinked(f,explicitLink(f,'EVENT_COMPONENT'));
+    assert.equal(account.events[0].anchor.record_ref.concept_id,anchor);
+    assert.equal(account.events[0].members.length,2);
+    assert.equal(account.events[0].membership_checks.human,'NOT_REVIEWED');
+    assert.deepEqual(f.facts,before);
+    assert.throws(()=>buildLinked(f,explicitLink(f,'AGREEMENT_TERM')),/MEMBERSHIP_PROOF_REQUIRED/);
+    const held=explicitLink(f,'EVENT_COMPONENT');held.assessments[0].state='UNRESOLVED';
+    assert.throws(()=>buildLinked(f,held),/MEMBERSHIP_LINK_NOT_SUPPORTED/);
+    const dated=make();dated.source.dated_occurrences[2].timing.sort_key='2025-06-04';rebind(dated);
+    assert.throws(()=>buildLinked(dated,explicitLink(dated,'EVENT_COMPONENT')),/MEMBERSHIP_DATE_CONFLICT/);
+    const meeting=nonMeetingFixture(anchor,'meeting.attendance',{});
+    assert.throws(()=>buildLinked(meeting,explicitLink(meeting,'EVENT_COMPONENT')),/NON_MEETING_MEMBER_INVALID/);
+    const typed=nonMeetingFixture(anchor,'governance.decision',{
+      related_event_references:[exactReference('meeting.occurrence',2)]});
+    assert.throws(()=>buildLinked(typed,explicitLink(typed,'EVENT_COMPONENT')),/MEMBERSHIP_TYPED_TARGET_INVALID/);
+  }
+});
+
 test('explicit source-checked links support proposal, counterproposal, agreement and material-event components',()=>{
   for(const [anchor,relation] of [['bid.proposal','PROPOSAL_COMPONENT'],['negotiation.event','PROPOSAL_COMPONENT'],
     ['process.signing','AGREEMENT_TERM'],['process.material_event','EVENT_COMPONENT']]) {
