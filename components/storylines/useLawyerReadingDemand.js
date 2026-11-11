@@ -1,41 +1,56 @@
 'use strict';
 
 const React=require('react');
-const {createLawyerReadingDemandClient}=require('../../lib/client/lawyer-reading-demand-client');
+const {createLawyerReadingDemandClient,initialProcessSummary}=require('../../lib/client/lawyer-reading-demand-client');
 const {READING_DEMAND_EVENT_BATCH_SIZE,READING_DEMAND_SOURCE_BATCH_SIZE,READING_DEMAND_DETAIL_VIEWS,
   READING_DEMAND_PROCESS_SUMMARY_SCOPE,chunks}=require('../../lib/storylines/lawyer-reading-demand-contract');
 
 function useLawyerReadingDemand({demand,revision,sourceUnits,view,kind,query}) {
   const clientKey=demand?revision+':'+demand.preview_id+':'+(demand.binding_id||'local'):null;
+  const viewKey=JSON.stringify({view,clientKey});
+  const seedState=React.useRef({key:null,input:null,value:null});
+  if(seedState.current.key!==clientKey||seedState.current.input!==demand?.initial_process_view){
+    seedState.current={key:clientKey,input:demand?.initial_process_view,value:initialProcessSummary(demand?.initial_process_view,
+      {revision,previewId:demand?.preview_id,registrationId:demand?.registration_id,bindingId:demand?.binding_id})};
+  }
+  const initialProcess=seedState.current.value;
+  const initialProcessRows=initialProcess?Object.fromEntries(initialProcess.events.map(event=>[event.id,event])):{};
+  const initialViewLoad=view==='process'&&initialProcess
+    ?{key:viewKey,loading:false,error:null,loaded:true}:{loading:false,error:null};
   const sourceCacheKey=clientKey||'historical:'+revision;
   const initialSources=Object.fromEntries(sourceUnits.map(unit=>[unit.index,unit]));
   const [detailState,setDetailState]=React.useState({key:clientKey,rows:{}});
   const eventDetails=detailState.key===clientKey?detailState.rows:{};
-  const [viewDetailState,setViewDetailState]=React.useState({key:clientKey,rows:{}});
-  const viewEventDetails=view==='process'&&viewDetailState.key===clientKey?viewDetailState.rows:{};
+  const [viewDetailState,setViewDetailState]=React.useState({key:clientKey,rows:initialProcessRows});
+  const viewEventDetails=view==='process'?(initialProcess?initialProcessRows:
+    viewDetailState.key===clientKey?viewDetailState.rows:{}):{};
   const [sourceCache,setSourceCache]=React.useState({key:sourceCacheKey,rows:initialSources});
   const loadedSources=sourceCache.key===sourceCacheKey?sourceCache.rows:initialSources;
   const sourceData=React.useRef({key:sourceCacheKey,rows:initialSources});
   if(sourceData.current.key!==sourceCacheKey)sourceData.current={key:sourceCacheKey,rows:initialSources};
   const [panelLoad,setPanelLoad]=React.useState({loading:false,error:null});
   const [sourceLoad,setSourceLoad]=React.useState({pending:new Set(),errors:new Map()});
-  const [viewLoad,setViewLoad]=React.useState({loading:false,error:null});
+  const [viewLoad,setViewLoad]=React.useState(initialViewLoad);
   const [searchLoad,setSearchLoad]=React.useState({key:null,loading:false,error:null,eventIds:[],detailMatches:new Map()});
   const panelRequest=React.useRef({generation:0,controller:null});
   const sourceRequests=React.useRef({generation:0,controllers:new Set(),pending:new Set()});
   const viewRequest=React.useRef({generation:0,controller:null});
   const searchRequest=React.useRef({generation:0,controller:null});
   const clientState=React.useRef({key:null,client:null});
-  const newDetailCache=()=>({key:clientKey,events:{},views:new Map(),pending:new Map(),queue:[],active:0});
+  const newDetailCache=()=>({key:clientKey,seed:initialProcess,events:{},views:new Map(initialProcess?[['process',initialProcess]]:[]),pending:new Map(),queue:[],active:0});
   const detailCache=React.useRef(newDetailCache());
   if(detailCache.current.key!==clientKey)detailCache.current=newDetailCache();
+  if(detailCache.current.seed!==initialProcess){
+    if(detailCache.current.views.get('process')===detailCache.current.seed)detailCache.current.views.delete('process');
+    detailCache.current.seed=initialProcess;
+    if(initialProcess)detailCache.current.views.set('process',initialProcess);
+  }
   if(clientState.current.key!==clientKey)clientState.current={key:clientKey,
     client:demand?createLawyerReadingDemandClient({revision,previewId:demand.preview_id,
       endpoint:demand.endpoint,requestContext:demand.request_context||null,
       registrationId:demand.registration_id||null,bindingId:demand.binding_id||null}):null};
   const demandClient=clientState.current.client;
   const searchKey=JSON.stringify({view,kind,q:query});
-  const viewKey=JSON.stringify({view,clientKey});
 
   function mergeEvents(events) {
     if(detailCache.current.key!==clientKey)return;
@@ -195,10 +210,10 @@ function useLawyerReadingDemand({demand,revision,sourceUnits,view,kind,query}) {
   React.useEffect(()=>{
     cancelPanelLoad();cancelSourceLoads();viewRequest.current.controller?.abort();viewRequest.current.generation++;
     searchRequest.current.controller?.abort();searchRequest.current.generation++;
-    setDetailState({key:clientKey,rows:{}});setViewDetailState({key:clientKey,rows:{}});
+    setDetailState({key:clientKey,rows:{}});setViewDetailState({key:clientKey,rows:initialProcessRows});
     setSourceCache({key:sourceCacheKey,rows:initialSources});
     setSourceLoad({pending:new Set(),errors:new Map()});
-    setViewLoad({loading:false,error:null});
+    setViewLoad(initialViewLoad);
     setSearchLoad({key:null,loading:false,error:null,eventIds:[],detailMatches:new Map()});
   },[sourceCacheKey]);
   React.useEffect(()=>{
@@ -216,8 +231,14 @@ function useLawyerReadingDemand({demand,revision,sourceUnits,view,kind,query}) {
   React.useEffect(()=>{
     if(!demandClient||!READING_DEMAND_DETAIL_VIEWS.includes(view)||view==='advisers')return undefined;
     viewRequest.current.controller?.abort();const controller=new AbortController(),generation=++viewRequest.current.generation;
-    viewRequest.current.controller=controller;setViewLoad({key:viewKey,loading:true,error:null,loaded:false});
+    viewRequest.current.controller=controller;
     const cached=detailCache.current.views.get(view);
+    if(cached?.detailScope===READING_DEMAND_PROCESS_SUMMARY_SCOPE){
+      setViewDetailState({key:clientKey,rows:Object.fromEntries(cached.events.map(event=>[event.id,event]))});
+      setViewLoad({key:viewKey,loading:false,error:null,loaded:true});
+      return()=>controller.abort();
+    }
+    setViewLoad({key:viewKey,loading:true,error:null,loaded:false});
     Promise.resolve(cached||demandClient.viewDetails(view,{signal:controller.signal})).then(async result=>{
       requireActive(controller.signal);
       if(viewRequest.current.generation!==generation||clientState.current.key!==clientKey)return;
@@ -238,7 +259,7 @@ function useLawyerReadingDemand({demand,revision,sourceUnits,view,kind,query}) {
       setViewLoad({key:viewKey,loading:false,error:error.message||'Detailed view could not be loaded.',loaded:false});
     }});
     return()=>{controller.abort();if(viewRequest.current.generation===generation)viewRequest.current.generation++;};
-  },[view,clientKey]);
+  },[view,clientKey,initialProcess]);
   React.useEffect(()=>()=>{
     panelRequest.current.generation++;viewRequest.current.generation++;searchRequest.current.generation++;
     sourceRequests.current.generation++;
@@ -257,7 +278,8 @@ function useLawyerReadingDemand({demand,revision,sourceUnits,view,kind,query}) {
   }
 
   return {demandClient,eventDetails,viewEventDetails,loadedSources,panelLoad,sourceStatus,
-    viewLoad:viewLoad.key===viewKey?viewLoad:{loading:false,error:null,loaded:false},searchLoad,searchKey,
+    viewLoad:view==='process'&&initialProcess?initialViewLoad:
+      viewLoad.key===viewKey?viewLoad:{loading:false,error:null,loaded:false},searchLoad,searchKey,
     loadPanelEvents,loadSourceRows,resetPanelRequests};
 }
 

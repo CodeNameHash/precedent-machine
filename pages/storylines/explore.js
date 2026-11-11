@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import Router from 'next/router';
@@ -8,6 +8,8 @@ import queries from '../../lib/client/completed-deal-queries';
 import patternCatalogue from '../../lib/storylines/ordered-query-patterns';
 import vocabulary from '../../lib/storylines/completed-search-vocabulary';
 import wording from '../../lib/storylines/search-wording';
+import searchResults from '../../lib/client/completed-search-results';
+const EMPTY_FILTERS = Object.freeze({});
 
 export async function getServerSideProps(context) {
   return require('../../lib/server/completed-deal-search').loadCompletedDealSearchPage(context);
@@ -20,7 +22,7 @@ function visible(value) {
   return value == null ? '' : String(value);
 }
 
-function SavedSearches({ filters, result, catalogue }) {
+function SavedSearches({ filters, result, catalogue, children }) {
   const [saved, setSaved] = useState([]), [notice, setNotice] = useState('');
   useEffect(() => {
     try { setSaved(queries.readSavedQueries(window.localStorage)); } catch { /* Storage may be disabled by the browser. */ }
@@ -43,14 +45,16 @@ function SavedSearches({ filters, result, catalogue }) {
     try { await navigator.clipboard.writeText(window.location.origin + queries.searchHref(filters)); setNotice('Search link copied.'); }
     catch { setNotice('Copy this page’s address to keep the search.'); }
   }
-  return <div className={styles.saved}>
-    {result && <div className={styles.actions}><button className={styles.button} type="button" onClick={save}>Save search</button>
-      <button className={styles.button} type="button" onClick={copy}>Copy search link</button></div>}
+  if (!result && !saved.length) return null;
+  return <div className={styles.searchSaved}>
+    {result && <div className={styles.resultsToolbar}>{children}<div className={styles.actions}>
+      <button className={styles.button} type="button" onClick={save}>Save search</button>
+      <button className={styles.button} type="button" onClick={copy}>Copy link</button></div></div>}
     {notice && <p className={styles.notice} role="status">{notice}</p>}
-    {saved.length > 0 && <><p className={styles.meta}>Saved in this browser</p><ul>{saved.map(row => <li key={queries.searchHref(row.filters)}>
+    {saved.length > 0 && <details className={styles.savedSearches}><summary>Saved searches ({saved.length})</summary><ul>{saved.map(row => <li key={queries.searchHref(row.filters)}>
       <Link href={queries.searchHref(row.filters)}>{row.label}</Link>
       <button className={styles.remove} type="button" onClick={() => remove(row.filters)} aria-label={`Remove saved search: ${row.label}`}>Remove</button>
-    </li>)}</ul></>}
+    </li>)}</ul><p className={styles.meta}>Saved in this browser.</p></details>}
   </div>;
 }
 
@@ -61,12 +65,14 @@ function PatternMatches({ deal }) {
       : deal.matches.map(match => <article className={styles.sequence} key={match.id}>
         <h3>{match.subject || `${match.target} / ${match.party}`}</h3>
         {match.subject && <p className={styles.meta}>{match.target} / {match.party}</p>}
-        <p className={styles.duration}>{match.elapsedDays} {deal.pattern.elapsedLabel}</p>
+        <p className={styles.duration}>{Number.isFinite(match.elapsedDays)
+          ? `${match.elapsedDays} ${deal.pattern.elapsedLabel}` : 'Order established by the source; elapsed days not stated.'}</p>
         {match.comparisonNote && <p className={styles.notice}>{match.comparisonNote}</p>}
         <ol>{match.steps.map(step => {
           const disclosedValue = queries.distinctDisclosedValue(step);
           return <li key={step.record_id}>
-          <div className={styles.stepHeading}><time dateTime={step.date}>{step.date}</time><strong>{step.label}</strong></div>
+          <div className={styles.stepHeading}>{step.date ? <time dateTime={step.date}>{step.date}</time>
+            : <span>{step.dateLabel || 'Date not stated'}</span>}<strong>{step.label}</strong></div>
           {disclosedValue && <p><strong>Disclosed value: </strong>{disclosedValue}</p>}
           {step.evidence.map(source => <SourceQuotation key={source.evidence_span_id} text={source.quotation} />)}
           <p className={styles.meta}>{step.participants.length ? step.participants.join(' · ') : `${match.target} · ${match.party}`}</p>
@@ -99,10 +105,16 @@ function SourceQuotation({ text, label = 'Source wording', query = '' }) {
   </div>;
 }
 
+function Attribution({ items = [] }) {
+  const labels = [...new Set(items.map(item => `${item.label}: ${item.actor}`))];
+  return labels.length ? <p className={styles.attribution}>{labels.join(' · ')}</p> : null;
+}
+
 function WordingResult({ group, query }) {
   return <article className={styles.result}>
     <h3>{group.events[0]?.href ? <Link href={group.events[0].href} prefetch={false}>{group.events[0].title}</Link>
       : group.events[0]?.title || 'Matching source wording'}</h3>
+    <Attribution items={group.attributions} />
     <SourceQuotation text={group.text} query={query} />
     <div className={styles.resultEvents}>{group.events.map((event, index) => <div key={event.id}>
       <span>{event.types.map(key => wording.RESULT_TYPES.find(type => type.key === key)?.label).filter(Boolean).join(' · ')}</span>
@@ -116,28 +128,81 @@ function WordingResult({ group, query }) {
   </article>;
 }
 
-export default function ExplorePage({ authenticationRequired = false, catalogue, filters = {}, result }) {
+function SubmittedSearch({ filters, catalogue, onEdit }) {
+  const mode = vocabulary.MODES.find(item => item.key === vocabulary.searchMode(filters));
+  const subject = patternCatalogue.getOrderedPattern(filters.pattern)?.label
+    || (filters.event1 ? `${vocabulary.eventLabel(filters.event1)} then ${vocabulary.eventLabel(filters.event2)}`
+      : filters.concept ? vocabulary.eventLabel(filters.concept) : '');
+  const scope = catalogue.deals.find(deal => deal.key === filters.deal)?.label || 'All available deals';
+  const criteria = [subject, filters.q && `“${filters.q}”`, filters.party && `Party: ${filters.party}`,
+    filters.from && `From ${filters.from}`, filters.to && `To ${filters.to}`].filter(Boolean);
+  return <section className={styles.submittedSearch} aria-label="Current search">
+    <div><span className={styles.submittedMode}>{mode.label}</span><strong>{criteria.join(' · ') || 'All matching events'}</strong>
+      <span className={styles.submittedScope}>{scope}</span></div>
+    <button type="button" onClick={onEdit} aria-expanded="false" aria-controls="search-controls">Edit search</button>
+  </section>;
+}
+
+export default function ExplorePage({ authenticationRequired = false, catalogue, filters = EMPTY_FILTERS, result: completeResult }) {
   const [mode, setMode] = useState(vocabulary.searchMode(filters));
   const [events, setEvents] = useState([filters.event1 || '', filters.event2 || '']);
   const [patternKey, setPatternKey] = useState(filters.pattern || '');
   const [dealQuery, setDealQuery] = useState('');
+  const [dealNavigationOpen, setDealNavigationOpen] = useState(false);
   const [pending, setPending] = useState(false), [searchError, setSearchError] = useState('');
+  const [editing, setEditing] = useState(!completeResult);
+  const [typeSelection, setTypeSelection] = useState({ result: completeResult, type: filters.type || '' });
+  const formRef = useRef(null);
+  const filterNavigation = useRef(null);
+  const selectedType = typeSelection.result === completeResult ? typeSelection.type : filters.type || '';
+  const result = useMemo(() => searchResults.selectSearchResults(completeResult, selectedType, filters.q),
+    [completeResult, selectedType, filters.q]);
+  const resultFilters = { ...filters, type: selectedType };
   useEffect(() => {
     setMode(vocabulary.searchMode(filters)); setEvents([filters.event1 || '', filters.event2 || '']);
     setPatternKey(filters.pattern || ''); setPending(false); setSearchError('');
-  }, [filters]);
+    setEditing(!completeResult); setTypeSelection({ result: completeResult, type: filters.type || '' });
+  }, [filters, completeResult]);
   useEffect(() => {
-    const start = url => { if (url.startsWith('/storylines/explore')) { setPending(true); setSearchError(''); } };
-    const complete = () => setPending(false);
+    if (editing && completeResult) formRef.current?.querySelector('input[type="search"], select')?.focus();
+  }, [editing]);
+  useEffect(() => {
+    const start = (url, options = {}) => {
+      if (url.startsWith('/storylines/explore') && !(options.shallow && searchResults.localTypeFromHref(url, filters) !== null)) {
+        setPending(true); setSearchError('');
+      }
+    };
+    const complete = url => {
+      setPending(false);
+      const type = searchResults.localTypeFromHref(url, filters);
+      if (type !== null && filterNavigation.current === null) setTypeSelection({ result: completeResult, type });
+    };
     const failed = error => { setPending(false); if (!error.cancelled) setSearchError('Search could not finish. Please try again.'); };
     Router.events.on('routeChangeStart', start); Router.events.on('routeChangeComplete', complete); Router.events.on('routeChangeError', failed);
     return () => { Router.events.off('routeChangeStart', start); Router.events.off('routeChangeComplete', complete); Router.events.off('routeChangeError', failed); };
-  }, []);
+  }, [filters, completeResult]);
+  async function selectType(type) {
+    if (pending || filterNavigation.current !== null || type === selectedType) return;
+    const previous = selectedType;
+    filterNavigation.current = type;
+    setTypeSelection({ result: completeResult, type }); setSearchError('');
+    try { await searchResults.changeResultType(Router, resultFilters, type); }
+    catch (error) { if (!error.cancelled) { setTypeSelection({ result: completeResult, type: previous }); setSearchError('The filter link could not be updated. Please try again.'); } }
+    finally { filterNavigation.current = null; }
+  }
   async function submit(event) {
     event.preventDefault(); setPending(true); setSearchError('');
-    const next = Object.fromEntries(new FormData(event.currentTarget));
+    const next = searchResults.newSearchFilters(Object.fromEntries(new FormData(event.currentTarget)));
     try { await Router.push(queries.searchHref(next)); } catch { setSearchError('Search could not finish. Please try again.'); }
     finally { setPending(false); }
+  }
+  function moveMode(event, index) {
+    const count = vocabulary.MODES.length;
+    const next = event.key === 'ArrowRight' ? (index + 1) % count : event.key === 'ArrowLeft'
+      ? (index + count - 1) % count : event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 : null;
+    if (next === null) return;
+    event.preventDefault(); setMode(vocabulary.MODES[next].key);
+    event.currentTarget.parentElement.querySelectorAll('[role="tab"]')[next]?.focus();
   }
   const activeMode = vocabulary.MODES.find(item => item.key === mode);
   const pattern = patternCatalogue.getOrderedPattern(patternKey);
@@ -147,6 +212,9 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
   return <><Head><title>General search | Deal Storylines</title><meta name="robots" content="noindex,nofollow" /></Head>
     <ProductNavigation pathname="/storylines/explore" privateTools />
     <div className={styles.searchLayout}><aside className={styles.searchSidebar} aria-label="Deal navigation">
+      <button className={styles.browseDeals} type="button" aria-label="Browse deals" aria-expanded={dealNavigationOpen} aria-controls="search-deal-navigation"
+        onClick={() => setDealNavigationOpen(previous => !previous)}>Browse deals</button>
+      <div id="search-deal-navigation" className={styles.dealNavigationPanel} data-open={dealNavigationOpen}>
       <p className={styles.sidebarTitle}>Deal library</p>
       <Link className={styles.sidebarAll} href="/storylines/deals">All deals</Link>
       <label className={styles.dealFinder}>Find a deal<input type="search" value={dealQuery}
@@ -154,16 +222,20 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
       <nav aria-label="Saved deals">{visibleDeals.map(deal =>
         <Link key={deal.key} href={deal.href} prefetch={false}>{deal.label}</Link>)}</nav>
       {!visibleDeals.length && <p className={styles.sidebarEmpty}>No deals match that name.</p>}
+      </div>
     </aside><main className={`${styles.shell} ${styles.exploreShell}`}>
       <div className={styles.heading}><h1>{authenticationRequired ? 'Reviewer access required' : 'General search'}</h1></div>
       {authenticationRequired ? <p>Reload this page with the saved review credentials.</p> : <>
-        <div className={styles.searchModes} role="tablist" aria-label="Search type">{vocabulary.MODES.map(item =>
+        {!editing && completeResult && <SubmittedSearch filters={filters} catalogue={catalogue} onEdit={() => setEditing(true)} />}
+        <div hidden={!editing}>
+        <div className={styles.searchModes} role="tablist" aria-label="Search type">{vocabulary.MODES.map((item, index) =>
           <button type="button" role="tab" id={`tab-${item.key}`} aria-selected={mode === item.key}
+            tabIndex={mode === item.key ? 0 : -1} onKeyDown={event => moveMode(event, index)}
             aria-controls="search-controls" key={item.key} onClick={() => setMode(item.key)}>{item.label}</button>)}</div>
-        <form action="/storylines/explore" method="get" className={styles.form} onSubmit={submit}
+        <form ref={formRef} key={queries.searchHref(searchResults.newSearchFilters(filters))}
+          action="/storylines/explore" method="get" className={styles.form} onSubmit={submit}
           role="tabpanel" id="search-controls" aria-labelledby={`tab-${mode}`}>
           <input type="hidden" name="mode" value={mode} />
-          {filters.type && <input type="hidden" name="type" value={filters.type} />}
           <p className={styles.modeDescription}>{activeMode.description}</p>
           {mode === 'patterns' && <label className={styles.primaryField}>Fact pattern
             <select name="pattern" value={patternKey} onChange={event => setPatternKey(event.target.value)}>
@@ -182,7 +254,7 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
                 <option value="">Choose an event type</option>{vocabulary.EVENTS.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}
               </select></label>
             </React.Fragment>)}</div>
-            <p className={styles.fieldHelp}>Both events need an exact date and the same named bidder. Use Fact patterns for rejection, increases and other changes in position.</p>
+            <p className={styles.fieldHelp}>Both events need the same named bidder and source-supported order. Use Fact patterns for rejection, increases and other changes in position.</p>
           </div>}
           <div className={styles.filters}>
             <label>{mode === 'language' ? 'Words or exact phrase' : 'Words or phrase (optional)'}<input name="q" type="search" defaultValue={filters.q} maxLength={300}
@@ -197,32 +269,37 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
           </div></details>
           <div className={styles.searchActions}><button className={styles.searchButton} type="submit" disabled={!canSearch || pending}>
             {pending && <span className={styles.spinner} aria-hidden="true" />}{pending ? 'Searching…' : 'Search'}</button>
+            {completeResult && <button className={styles.cancelEdit} type="button" onClick={() => setEditing(false)} disabled={pending}>Close search controls</button>}
             <span className={styles.fieldHelp}>All entered words must match. Use quotation marks for an exact phrase.</span></div>
         </form>
+        </div>
         {searchError && <p role="alert" className={styles.emptyResult}>{searchError}</p>}
         {pending && <div className={styles.searching} role="status" aria-live="polite"><span className={styles.spinner} aria-hidden="true" />
-          <div><strong>Searching the selected deals…</strong><p>Checking saved events and source wording. Results will appear here.</p></div></div>}
-        {!pending && <>
-        <SavedSearches filters={filters} result={result} catalogue={catalogue} />
-        {!result && <div className={styles.searchEmpty}><h2>Find language for the facts in front of you.</h2>
+          <div><strong>Searching the selected deals…</strong><p>{completeResult
+            ? 'Previous results remain below until the new search finishes.' : 'Checking saved events and source wording.'}</p></div></div>}
+        <SavedSearches filters={resultFilters} result={result} catalogue={catalogue}>
+          {result && <p className={styles.count} role="status">{result.matchedCount} matching {result.matchedCount === 1 ? 'deal' : 'deals'} from {result.searchedCount} searched{result.unavailableCount ? ` · ${result.unavailableCount} unavailable` : ''}.</p>}
+        </SavedSearches>
+        {!result && !pending && <div className={styles.searchEmpty}><h2>Find language for the facts in front of you.</h2>
           <p>Choose a search type above, then select Search. Nothing runs automatically.</p>
           <div className={styles.examples}><div><strong>Language</strong><p>“clinical milestones” or “best and final”</p></div>
             <div><strong>Fact patterns</strong><p>Exclusivity resisted, then granted</p></div>
             <div><strong>Event sequences</strong><p>Exclusivity request, then a proposal</p></div></div></div>}
         {result && <>
-          <p className={styles.count} role="status">{result.matchedCount} matching {result.matchedCount === 1 ? 'deal' : 'deals'} from {result.searchedCount} searched{result.unavailableCount ? ` · ${result.unavailableCount} unavailable` : ''}.
-            {' '}{result.mode === 'pattern' ? 'Every saved fact is checked for the selected sequence.'
-              : 'Repeated wording is shown once, with links to the related events.'}</p>
           {result.unavailableDeals?.length > 0 && <p role="alert" className={styles.notice}>Not searched: {result.unavailableDeals.map(deal => deal.label).join(', ')}. These readings could not be verified.</p>}
           {result.mode !== 'pattern' && <nav className={styles.resultFilters} aria-label="Filter search results">
-            <span>Event filter</span>
-            <Link href={queries.searchHref({ ...filters, type: '' })} aria-current={!filters.type ? 'true' : undefined}>All events</Link>
-            {wording.RESULT_TYPES.map(type => <Link key={type.key} href={queries.searchHref({ ...filters, type: type.key })}
-              aria-current={filters.type === type.key ? 'true' : undefined}>{type.label} ({result.typeCounts?.[type.key] || 0})</Link>)}
+            <span>Events</span>
+            <button type="button" onClick={() => selectType('')} aria-pressed={!selectedType} disabled={pending}>All events</button>
+            {wording.RESULT_TYPES.filter(type => result.typeCounts?.[type.key] > 0).map(type =>
+              <button key={type.key} type="button" onClick={() => selectType(type.key)} disabled={pending}
+                aria-pressed={selectedType === type.key}>{type.label} ({result.typeCounts[type.key]})</button>)}
           </nav>}
           {result.mode === 'pattern' && result.pattern && <details className={styles.scope}><summary>How this search matches events</summary><p>{result.pattern.limitation}</p></details>}
           {catalogue.unavailableCount > 0 && <p className={styles.notice}>{catalogue.unavailableCount} saved readings could not be verified and are outside the available search scope.</p>}
-          {result.deals.length === 0 && <div className={styles.emptyResult}><h2>No matches found</h2><p>Try fewer words, a different event type or a wider date range.</p></div>}
+          {result.deals.length === 0 && <div className={styles.emptyResult}><h2>No matches found</h2>
+            {selectedType && completeResult.matchedCount > 0
+              ? <p>No matches in {wording.RESULT_TYPES.find(type => type.key === selectedType)?.label.toLowerCase()}. <button type="button" onClick={() => selectType('')} disabled={pending}>Show all events</button></p>
+              : <p>Try fewer words, a different event type or a wider date range.</p>}</div>}
           {result.deals.map(deal => <section className={styles.group} key={deal.key}>
             <h2>{deal.label}</h2>
             {deal.unavailable ? <p role="status">This saved reading could not be searched.</p> : <>
@@ -232,6 +309,7 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
               {deal.wordingGroups?.map(group => <WordingResult key={group.id} group={group} query={filters.q} />)}
               {(!deal.wordingGroups || !filters.q && !deal.wordingGroups.length) && deal.results.map(row => <article className={styles.result} key={row.id}>
                 <h3>{row.preview_link ? <Link href={row.preview_link} prefetch={false}>{row.title}</Link> : row.title}</h3>
+                <Attribution items={row.matched_records.flatMap(record => record.attributions || [])} />
                 {[...new Map(row.matched_records.flatMap(record => record.source || [])
                   .map(source => [source.evidence_span_id || source.quotation, source])).values()]
                   .map(source => <SourceQuotation key={source.evidence_span_id} text={source.quotation} />)}
@@ -250,7 +328,6 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
               <details className={styles.meta}><summary>Reading version</summary><code>{deal.revision}</code></details>
             </>}
           </section>)}
-        </>}
         </>}
       </>}
     </main></div></>;

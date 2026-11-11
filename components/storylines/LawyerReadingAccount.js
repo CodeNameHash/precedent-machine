@@ -161,11 +161,6 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
   const panelSourceLoad=sourceStatus(fullSource?'all':(citation||selectionSources));
   React.useEffect(()=>{if(!routeEventId||!byId.has(routeEventId)){setSelected(null);resetPanelRequests();}},[view]);
   React.useEffect(()=>{if(view==='background')loadSourceRows('all');},[view,demandClient]);
-  React.useEffect(()=>{
-    if(!demandClient||!Number.isSafeInteger(demand?.source_count)||demand.source_count>512)return undefined;
-    const timer=setTimeout(()=>loadSourceRows('all'),120);
-    return()=>clearTimeout(timer);
-  },[demandClient,demand?.source_count]);
   function focusPanel() {requestAnimationFrame(()=>{panel.current?.focus({preventScroll:true});panel.current?.scrollTo({top:0});});}
   function openParagraph(index){
     recordRequest.current++;setRecordTarget(null);
@@ -296,7 +291,7 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
     const topics=boardTopics.filter(row=>row.event_id===event.id);
     return h(React.Fragment,null,topics.length>0&&h('section',{'aria-label':'Meeting topics'},
       h('h3',null,'Topics'),topics.map(row=>h('div',{key:row.assignment_id},row.label,' ',inlineSource(row.source_units,row.label)))),
-      renderLawyerEventDetails({event,events:hydratedDraft.events,preparedDetail:event.preparedDetail||null,
+      renderLawyerEventDetails({event,events:hydratedDraft.events,preparedDetail:event.preparedDetail||null,dealName,
         styles:s,detailStyles,inlineSource,onJump:jump,createElement:h,
         considerationAffordance:()=>h(require('./ReviewedTopicHistory').ReviewedTopicHistory,{history:valueHistory,eventId:event.id,
           revision,onPin:value=>{setPinnedHistory(value);panel.current?.focus({preventScroll:true});}}),

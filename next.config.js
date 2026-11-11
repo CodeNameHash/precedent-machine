@@ -15,6 +15,8 @@ const inphiReaderFiles = [
 ];
 const companySummaryFiles=[...inphiReaderFiles,'server-data/compiled-company-profiles.json',
   ...require('./lib/server/compiled-company-profiles').SOURCE_FILES];
+const processSummaryFiles=[...inphiReaderFiles,'server-data/prepared-process-summaries/**',
+  'lib/server/**','lib/storylines/**','server-data/*.json'];
 
 /** @type {import('next').NextConfig} */
 module.exports = {
@@ -62,12 +64,12 @@ module.exports = {
       '/api/storylines/review': processSourceFiles,
       '/storylines/compare': [comparisonPackageFile],
       '/storylines/summary': ['server-data/saved-narrative/**'],
-      '/storylines/deals/[dealId]': inphiReaderFiles,
+      '/storylines/deals/[dealId]': processSummaryFiles,
       '/storylines/deals': inphiReaderFiles,
       '/storylines/explore': inphiReaderFiles,
       '/storylines/companies': companySummaryFiles,
       '/storylines/companies/[companyId]': companySummaryFiles,
-      '/api/storylines/registered-combined-reading-demand': inphiReaderFiles,
+      '/api/storylines/registered-combined-reading-demand': processSummaryFiles,
       '/api/storylines/registered-combined-reading-search': inphiReaderFiles,
       '/api/storylines/registered-combined-reading-notes': inphiReaderFiles,
       '/api/storylines/analysis-comparison': [comparisonPackageFile],

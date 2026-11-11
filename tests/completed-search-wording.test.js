@@ -2,6 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { matchesWording, groupResultWording, resultTypes } = require('../lib/storylines/search-wording');
 const { parseFilters, searchCompletedDeals } = require('../lib/server/completed-deal-search');
+const { selectSearchResults } = require('../lib/client/completed-search-results');
 test('quoted phrases remain contiguous and unquoted words match together', () => {
   assert(matchesWording('Closing was delayed; certainty was limited.', 'closing certainty'));
   assert(!matchesWording('Closing was delayed; certainty was limited.', '"closing certainty"'));
@@ -46,7 +47,8 @@ test('result filters inspect later pages and preserve full facet counts', async 
       next_cursor:index?null:'next',background_passages:{state:'AVAILABLE',results:[]}};}};
   const output=await searchCompletedDeals({catalogue:{deals:[{key:'test',label:'Target / Buyer',state:'ready',selection,revision:selection.reading_revision}]},
     filters:parseFilters({q:'closing certainty',type:'response'}),runtimeProvider:()=>runtime});
-  assert.equal(calls.length,2);assert.equal(output.deals[0].results[0].id,'1');
+  assert.equal(calls.length,2);assert.deepEqual(output.deals[0].results.map(row=>row.id),['0','1']);
+  assert.equal(selectSearchResults(output,'response','closing certainty').deals[0].results[0].id,'1');
   assert.equal(output.typeCounts.proposal,1);assert.equal(output.typeCounts.response,1);
 });
 test('Metsera closing certainty has one wording result with board and communication context', async () => {
@@ -84,7 +86,7 @@ test('real language results exclude substring matches and Board filtering follow
   const board=await searchCompletedDeals({catalogue,filters:parseFilters({q:'certainty of closing',deal:'secureworks',type:'board'})});
   assert(board.deals.length>0);
   assert(board.deals[0].wordingGroups.some(group=>group.events.some(event=>/Board meeting/.test(event.title))));
-  assert(board.deals[0].results.every(row=>row.result_types.includes('board')));
+  assert(selectSearchResults(board,'board','certainty of closing').deals[0].results.every(row=>row.result_types.includes('board')));
 });
 test('source passage matches continue beyond the first page and paraphrases do not inflate event filters', async () => {
   const selection = {transaction_id:'a'.repeat(64),registration_key:'test',reading_revision:'b'.repeat(64),selection_kind:'COMBINED_READING'};

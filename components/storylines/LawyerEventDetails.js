@@ -4,6 +4,7 @@ const React=require('react');
 const {compareProposalConsideration}=require('../../lib/storylines/lawyer-proposal-comparison');
 const {attendeeLabel,ConsiderationSummary,proposalSummary}=require('./LawyerEventBody');
 const {communicatedCounterproposal}=require('../../lib/storylines/negotiation-display');
+const {claimAttributions}=require('../../lib/storylines/statement-attribution');
 let h=React.createElement;
 const GENERIC_TOPICS=new Set(['Discussion','Advice or opinion','Decision or direction','Term','Follow-up','After the event']);
 
@@ -62,9 +63,12 @@ function relatedEventLabel(event,target,link) {
   return {CHANGES:'Changes',FOLLOWS:'Follows',SAME_SUBJECT:'Concerns the same subject as',RESPONDS_TO:'Responds to'}[link.relationship];
 }
 
-function DetailSection({group,styles:s,inlineSource,adviceList}) {
+function DetailSection({group,styles:s,detailStyles:d={},inlineSource,adviceList,preparedDetail,dealName}) {
   return h('section',{key:group.key,'data-detail-section':group.key,className:group.emphasis?s.decisionsDetail:undefined},h('h3',null,group.title),
     ...group.rows.map(row=>h('div',{key:row.id,id:'lawyer-record-'+row.id,className:s.topicDetail},
+      ...claimAttributions(preparedDetail,row.id,{dealLabel:dealName}).map(attribution=>h('p',{
+        key:`${attribution.kind}:${attribution.actor}`,className:d.statementAttribution,'data-statement-attribution':attribution.kind},
+        h('strong',null,attribution.label+': '),attribution.actor)),
       row.display_label&&h('h4',null,row.display_label),
       adviceList?.claim.claim_id===row.id&&adviceList.claim.text===row.text
         ?h(React.Fragment,null,h('h4',null,adviceList.heading),h('p',null,adviceList.introduction),
@@ -472,7 +476,7 @@ function ReportedValuations({rows,eventId,events,styles:s,inlineSource}) {
         .sort((a,b)=>a-b),'this reported valuation'))));
 }
 
-function renderLawyerEventDetails({event,events,preparedDetail=null,styles:s,detailStyles:d={},inlineSource,onJump,topicAffordance,considerationAffordance,createElement=React.createElement}) {
+function renderLawyerEventDetails({event,events,preparedDetail=null,dealName='',styles:s,detailStyles:d={},inlineSource,onJump,topicAffordance,considerationAffordance,createElement=React.createElement}) {
   const previous=h;h=createElement;
   try {
     const prepared=preparedDetail?adaptCombinedEventDetail(preparedDetail,event.id):null;
@@ -527,7 +531,7 @@ function renderLawyerEventDetails({event,events,preparedDetail=null,styles:s,det
         h('summary',null,'Source-stated changes'),...prepared.proposal.explicit_changes.map((row,index)=>h('div',{key:index},
           h('p',null,row.value?.description),inlineSource(referenceSources(row),'this change')))),
       ContingentSchedule({reviewed:schedule,styles:s,inlineSource}),
-      ...plan.sections.filter(group=>!prepared?.proposal||group.key!=='terms-and-conditions').map(group=>DetailSection({group,styles:s,inlineSource,adviceList})),
+      ...plan.sections.filter(group=>!prepared?.proposal||group.key!=='terms-and-conditions').map(group=>DetailSection({group,styles:s,detailStyles:d,inlineSource,adviceList,preparedDetail,dealName})),
       ...(prepared?.proposal?.reported_source_context||[]).map((row,index)=>h('section',{key:index,'data-detail-section':'reported-financing-context'},h('h3',null,row.heading),h('p',null,row.text),inlineSource(row.source_indices,'reported financing context'))),
       prepared?.proposal&&PreparedCalculations({rows:prepared.proposal.calculations.filter(isVisiblePremium),
         title:'Premia and valuation comparisons',styles:s,detailStyles:d,inlineSource}),

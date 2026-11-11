@@ -37,6 +37,13 @@
   line-height: 1.65;
 }
 
+.root.root .statementAttribution {
+  margin: 0 0 0.35rem;
+  color: #0b3d71;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
 .root.root [data-detail-section="discussion"] > div,
 .root.root [data-detail-section="advice"] > div,
 .root.root [data-detail-section="decisions"] > div {

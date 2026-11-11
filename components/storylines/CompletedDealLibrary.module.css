@@ -73,7 +73,7 @@
 .heading{padding-bottom:22px;border-bottom:10px solid #b9c8da}.heading h1{font-size:clamp(44px,6vw,72px);font-weight:750;letter-spacing:-.05em;line-height:1;text-wrap:balance}
 .actions a,.button,.search,.filters input,.filters select,.extra input,.eventChain select{color:#03203d;border-color:#b9c8da}.actions a:hover,.button:hover{background:#d5dfea;color:#0b3d71}
 .count,.meta,.notice,.remove,.fields dt{color:#6b7785}.form{background:#f1f4f8;border-color:#b9c8da}.table th,.group{border-top-color:#03203d}.table th,.table td,.saved,.result{border-bottom-color:#dce3e1}
-.passage blockquote,.sequence li{border-left-color:#b9c8da}.passage blockquote,.sequence li p:not(.meta),.notice{font-family:'Source Serif 4',Georgia,serif;color:#33475e}
+.passage blockquote,.sequence li{border-left-color:#b9c8da}.passage blockquote,.sequence li p:not(.meta),.notice{font-family:inherit;color:#33475e}
 .shell a:hover{color:#0b3d71}.shell a:focus-visible,.shell button:focus-visible,.shell summary:focus-visible,.shell input:focus-visible,.shell select:focus-visible{outline:3px solid #5d7da3;outline-offset:3px}
 .searchSidebar{background:#03203d;color:#fff;border:0;padding:36px 22px}
 .searchSidebar nav a,.sidebarAll{border-color:#35506c;font-size:16px;padding:13px 0}
@@ -117,10 +117,12 @@
 @media(max-width:860px){.searchLayout{grid-template-columns:1fr}.searchSidebar{padding:16px;border-right:0;border-bottom:1px solid #dce3e1}.searchSidebar nav{display:flex;gap:8px;overflow-x:auto}.searchSidebar nav a{flex:0 0 auto;padding:8px 10px;border:1px solid #dce3e1;background:#fff}.sidebarAll{display:inline-block;padding:0 0 8px;border:0}}
 @media(max-width:860px){.searchSidebar nav a{background:#14314f;border-color:#69819c}.dealFinder{max-width:420px;margin:12px 0}.exploreShell{padding:28px 22px 56px}.exploreShell .heading h1{font-size:36px}.searchSidebar nav{max-height:180px;overflow:auto;flex-wrap:wrap}}
 @media(max-width:660px){.exploreShell .filters,.examples{grid-template-columns:1fr}.exploreShell .form{padding:20px 16px}.searchModes button{padding:13px 12px;font-size:14px}.quotation{padding:15px}.quotation blockquote{font-size:16px}.exploreShell .fields{grid-template-columns:1fr}.exploreShell .fields dd{margin-bottom:10px}}
-.resultFilters { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:22px 0; }
-.resultFilters > span { font-weight:700; margin-right:8px; }
-.resultFilters a { border:1px solid #b9c8da; padding:9px 12px; color:#03203d; font-size:15px; text-decoration:none; }
-.resultFilters a[aria-current] { background:#03203d; color:white; border-color:#03203d; }
+.resultFilters { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:12px 0; }
+.resultFilters > span { font-size:13px; font-weight:700; margin-right:4px; }
+.resultFilters button { border:1px solid #b9c8da; padding:6px 9px; color:#03203d; background:white; font:inherit; font-size:13px; cursor:pointer; }
+.resultFilters button[aria-pressed=true] { background:#03203d; color:white; border-color:#03203d; }
+.resultFilters button:hover { background:#d5dfea; color:#03203d; }
+.resultFilters button:disabled { cursor:default; opacity:.6; }
 .resultEvents { display:grid; gap:12px; margin:18px 0; }
 .resultEvents div { display:grid; gap:4px; }
 .resultEvents span { font-size:13px; color:#5d7da3; }
@@ -129,3 +131,36 @@
 .searchLayout { max-width:100%; }
 .searchLayout input, .searchLayout select { min-width:0; max-width:100%; box-sizing:border-box; }
 @media(max-width:860px) { .searchLayout { grid-template-columns:minmax(0,1fr); } }
+.submittedSearch { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 16px; background:#f1f4f8; border-top:3px solid #b9c8da; }
+.submittedSearch > div { display:flex; flex-wrap:wrap; align-items:baseline; gap:5px 10px; min-width:0; }
+.submittedSearch strong { font-size:17px; line-height:1.4; overflow-wrap:anywhere; }
+.submittedMode { color:#5d7da3; font-size:13px; }
+.submittedScope { flex-basis:100%; font-size:14px; color:#33475e; }
+.submittedSearch button,.cancelEdit { flex-shrink:0; border:0; padding:8px 0; background:none; color:#0b3d71; font:inherit; font-size:14px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.resultsToolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 18px; padding:13px 0 2px; }
+.exploreShell .resultsToolbar .count { font-size:15px; line-height:1.4; margin:0; }
+.resultsToolbar .actions { gap:14px; }
+.resultsToolbar .button { border:0; padding:5px 0; text-decoration:underline; text-underline-offset:3px; font-size:13px; }
+.savedSearches { margin:9px 0; color:#5d7da3; font-size:13px; }
+.savedSearches summary { cursor:pointer; }
+.savedSearches ul { list-style:none; padding:0; display:grid; gap:10px; }
+.savedSearches li { display:flex; align-items:baseline; gap:12px; }
+.exploreShell .searching { gap:12px; margin:16px 0; padding:12px 16px; background:#f1f4f8; border-color:#b9c8da; font-size:15px; }
+.exploreShell .searching p { font-size:14px; margin:4px 0 0; }
+.exploreShell .heading { margin-bottom:20px; }
+.exploreShell .group { margin-top:20px; padding-top:14px; border-top-width:2px; }
+.exploreShell .group h2 { font-size:25px; }
+.exploreShell .result h3 { margin-bottom:8px; }
+.attribution { margin:0 0 10px; font-size:13px; line-height:1.5; color:#5d7da3; }
+.browseDeals { display:none; }
+.dealNavigationPanel { min-width:0; }
+.emptyResult button { padding:0; border:0; background:none; color:#0b3d71; font:inherit; text-decoration:underline; cursor:pointer; }
+@media(max-width:860px) {
+  .browseDeals { display:flex; align-items:center; justify-content:space-between; width:100%; padding:4px 0; border:0; background:none; color:#fff; font:inherit; font-size:15px; font-weight:650; text-align:left; cursor:pointer; }
+  .browseDeals::after { content:'+'; font-size:20px; font-weight:400; }
+  .browseDeals[aria-expanded=true]::after { content:'−'; }
+  .browseDeals:focus-visible { outline:3px solid #b9c8da; outline-offset:3px; }
+  .dealNavigationPanel[data-open=false] { display:none; }
+  .dealNavigationPanel[data-open=true] { padding-top:18px; }
+}
+@media(max-width:660px) { .submittedSearch { align-items:flex-start; padding:12px; gap:12px; }.submittedSearch strong { font-size:16px; }.resultsToolbar { align-items:flex-start; }.resultFilters { gap:6px; }.resultFilters > span { flex-basis:100%; } }

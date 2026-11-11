@@ -143,6 +143,40 @@ test('Process summaries use one view request but never fill the full sidebar cac
   assert.equal(ui.render().viewLoad.loaded,true);assert.equal(requests.length,2);
 }));
 
+const processSeed=()=>({...common('view'),view:'process',event_ids:ids,
+  events:summaries.map(event=>({...event,detail_scope:'PROCESS_VIEW'})),detail_scope:'PROCESS_VIEW'});
+
+test('initial Process renders ready without a detail or source request and still loads either on click',()=>demandHookScenario(async({requests,mount,answer})=>{
+  const seed=processSeed(),ui=mount({view:'process',demand:{...props.demand,initial_process_view:seed}});
+  assert.equal(ui.render().viewLoad.loaded,true);assert.equal(requests.length,0);
+  assert.deepEqual(Object.values(ui.render().viewEventDetails),seed.events);assert.deepEqual(ui.render().eventDetails,{});
+  const panel=ui.render().loadPanelEvents([ids[0]]);assert.equal(requests.length,1);
+  await answer(0,{events:[full[0]]});await panel;assert.deepEqual(ui.render().eventDetails[ids[0]],full[0]);
+  const source=ui.render().loadSourceRows([0]);assert.equal(requests.length,2);
+  await answer(1,{all:false,source_units:[{index:0,text:'Exact source'}]});await source;
+  assert.equal(ui.render().loadedSources[0].text,'Exact source');
+}));
+
+test('same-reading route change accepts a newly supplied Process seed without losing loaded full detail',()=>demandHookScenario(async({requests,mount,answer})=>{
+  const ui=mount(),panel=ui.render().loadPanelEvents([ids[0]]);
+  await answer(0,{events:[full[0]]});await panel;
+  const next={...props,view:'process',kind:'all',query:'',demand:{...props.demand,initial_process_view:processSeed()}};
+  ui.setProps(next);let state=ui.render();assert.equal(state.viewLoad.loaded,true);
+  assert.deepEqual(Object.values(state.viewEventDetails),next.demand.initial_process_view.events);
+  ui.flush();await tick();assert.equal(requests.length,1);assert.deepEqual(ui.render().eventDetails[ids[0]],full[0]);
+  await ui.render().loadPanelEvents([ids[0]]);assert.equal(requests.length,1);
+  ui.setProps({...next,view:'timeline'});ui.render();ui.flush();
+  ui.setProps(next);ui.render();ui.flush();assert.equal(requests.length,1);assert.equal(ui.render().viewLoad.loaded,true);
+}));
+
+test('wrong revision or invalid initial Process scope is ignored and fetched through the checked client',()=>demandHookScenario(async({requests,mount,answer})=>{
+  const invalid=processSeed();invalid.revision='9'.repeat(64);
+  const ui=mount({view:'process',demand:{...props.demand,initial_process_view:invalid}});
+  assert.equal(requests.length,1);assert.equal(ui.render().viewLoad.loaded,false);
+  assert.deepEqual(ui.render().viewEventDetails,{});
+  await answer(0,processSeed());assert.equal(ui.render().viewLoad.loaded,true);
+}));
+
 test('an abandoned Process summary cannot populate either event cache',()=>demandHookScenario(async({requests,mount,answer})=>{
   const ui=mount({view:'process'});
   ui.setProps({...props,kind:'all',query:'',view:'timeline'});ui.render();ui.flush();
