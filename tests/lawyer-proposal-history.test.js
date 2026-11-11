@@ -4,6 +4,7 @@ const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),
 require.extensions['.css']=module=>{module.exports=new Proxy({},{get:(_target,key)=>key});};
 const {LawyerProposalHistory,proposalHistoryGroups,proposalHistoryPresentation,orderedConsiderationTerm,considerationBreakdown}=require('../components/storylines/LawyerProposalHistory');
 const {proposalTermReview}=require('../lib/storylines/proposal-term-review');
+const {separateProposalConditions}=require('../lib/storylines/proposal-price-display');
 const fixture=()=>[
   {id:'one',date:{label:'1 May'},card:{kind:'proposal',party:'Party A',terms:[{label:'Consideration',prefix:'Up to',emphasis:'$20',text:'per share in stock.',previous:'Previously $18',record_ids:['one'],source_units:[1]},{label:'Exclusivity',text:'Requested.'}],note:null}},
   {id:'two',date:{label:'2 May'},card:{kind:'proposal',party:'Party B',terms:[{label:'Consideration',text:'$21 per share in cash.'},{label:'Condition',text:'Subject to diligence.'}],note:null}}
@@ -41,6 +42,65 @@ test('proposal history separates price and non-price review with changes inside 
   assert.match($('.priceTable tbody tr').first().text(),/Up to \$20 per share.*Previously \$18.*in stock/);
   assert.equal($('[data-term-history="Exclusivity"]').length,0);
   assert.deepEqual($('.mode button').map((_index,node)=>[$(node).text(),$(node).attr('aria-selected')]).get(),['Price terms','true','Non-price terms','false']);
+});
+
+test('offer conditions retain negation and do not absorb payment triggers',()=>{
+  const term=text=>({label:'Consideration',text,record_ids:['source-claim'],source_units:[84]});
+  for(const condition of ['not subject to financing','not contingent on diligence','no longer subject to financing',
+    'conditional upon confirmatory diligence','dependent on Finance Committee approval']){
+    const input=term(`The offer was $43.00 per share, ${condition}.`),before=JSON.stringify(input);
+    const split=separateProposalConditions(input);
+    assert.equal(split.consideration.text,'The offer was $43.00 per share');
+    assert.equal(split.conditions[0].text,`${condition}.`);
+    assert.deepEqual(split.conditions[0].record_ids,input.record_ids);assert.deepEqual(split.conditions[0].source_units,input.source_units);
+    assert.equal(JSON.stringify(input),before);
+  }
+  for(const text of ['$41 cash per share plus a $4 CVR contingent on Phase 3 initiation.',
+    '$38.50 per share plus $7.50 per share payable upon FDA acceptance.']){
+    const input=term(text);assert.equal(separateProposalConditions(input).consideration,input);
+    assert.deepEqual(separateProposalConditions(input).conditions,[]);
+  }
+  const mixed=term('$41 cash per share plus a $4 CVR contingent on Phase 3 initiation, subject to confirmatory diligence.');
+  const split=separateProposalConditions(mixed);
+  assert.equal(split.consideration.text,'$41 cash per share plus a $4 CVR contingent on Phase 3 initiation');
+  assert.equal(split.conditions[0].text,'subject to confirmatory diligence.');
+  const cash=separateProposalConditions(term('$43 per share payable in cash, contingent on due diligence.'));
+  assert.equal(cash.conditions[0].text,'contingent on due diligence.');
+  const explicitOffer=separateProposalConditions(term('$41 cash plus a $4 CVR contingent on Phase 3 initiation; the offer remains contingent on diligence.'));
+  assert.equal(explicitOffer.consideration.text,'$41 cash plus a $4 CVR contingent on Phase 3 initiation; the offer remains');
+  assert.equal(explicitOffer.conditions[0].text,'contingent on diligence.');
+  const ambiguous=term('$41 cash plus a $4 CVR contingent on Phase 3 initiation, contingent on diligence.');
+  assert.equal(separateProposalConditions(ambiguous).consideration,ambiguous);
+  assert.deepEqual(separateProposalConditions(ambiguous).conditions,[]);
+});
+
+test('installed Cougar offer condition is separate while RayzeBio CVR trigger remains with price',async()=>{
+  const {loadCompletedDealCatalogue}=require('../lib/server/completed-deal-catalogue');
+  const {readingRuntimeForSelection}=require('../lib/server/registered-combined-reading-page');
+  const {LawyerEventBody}=require('../components/storylines/LawyerEventBody');
+  for(const [key,id] of [['cougar','occurrence:441af2163c9e019de974870281f4f2fbe5f68ffd91761de18156a21d38ecfb39'],
+    ['rayzebio','occurrence:8e7f7f4d69fd42a4c3be7bf3321afee60853992926f28e73254235bf7fccc7be']]){
+    const deal=(await loadCompletedDealCatalogue()).deals.find(row=>row.key===key);assert(deal);
+    const runtime=await readingRuntimeForSelection(deal.selection),page=await runtime.readPage(deal.selection);
+    const event=page.preview.draft.events.find(row=>row.id===id);assert(event);
+    const before=JSON.stringify(event),term=event.card.terms.find(row=>row.label==='Consideration');assert(term);
+    const split=separateProposalConditions(term);
+    const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events:[event],dealName:deal.label})));
+    const timeline=cheerio.load(renderToStaticMarkup(React.createElement(LawyerEventBody,{card:event.card,dealName:deal.label,styles:new Proxy({},{get:(_target,name)=>name})})));
+    if(key==='cougar'){
+      assert.deepEqual(term.source_units,[84]);
+      assert.equal(split.conditions[0].text,'contingent on additional diligence and Finance Committee approval.');
+      assert.deepEqual(split.conditions[0].record_ids,term.record_ids);assert.deepEqual(split.conditions[0].source_units,term.source_units);
+      assert.equal($('.conditions').text(),'contingent on additional diligence and Finance Committee approval.');
+      assert.match(timeline.text(),/Conditionscontingent on additional diligence and Finance Committee approval/);
+    }else{
+      assert.equal(split.consideration,term);assert.deepEqual(split.conditions,[]);
+      assert.equal($('.conditions').text(),'Not stated');
+      assert.match($.text(),/contingent on initiation of a Phase 3 first-line small-cell lung cancer study/);
+      assert.match(timeline.text(),/contingent on initiation of a Phase 3 first-line small-cell lung cancer study/);
+    }
+    assert.equal(JSON.stringify(event),before);
+  }
 });
 
 test('installed conditional payment and holder-specific prices keep every source component',async()=>{

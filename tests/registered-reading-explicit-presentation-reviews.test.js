@@ -46,8 +46,11 @@ test('all five explicit review types reject stale, foreign and changed source va
 test('renderer refuses explicit stale detail reviews rather than falling back to the old default',async()=>{
  const rs=reviews(),{runtime,registration}=setup(rs),page=(await runtime.readPage(R.selectionOf(registration))).preview;
  for(const key of ['contingentScheduleReview','adviceListReview','proposalTermCollapseReview']){
-  const event=await eventOf(runtime,registration,rs[key].event_id);event.presentation.detail_reviews[key].detail_id='changed';
+  const original=await eventOf(runtime,registration,rs[key].event_id),before=structuredClone(original),event=structuredClone(original);
+  assert(Object.isFrozen(original.presentation.detail_reviews[key]));
+  event.presentation.detail_reviews[key].detail_id='changed';
   assert.throws(()=>html(event,page.draft.events),/EXPLICIT_DETAIL_PRESENTATION_REVIEW_INVALID/);
+  assert.deepEqual(original,before);
  }
 });
 test('explicit cash review cannot disappear when its history selection is absent',async()=>{

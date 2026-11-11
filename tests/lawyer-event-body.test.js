@@ -87,8 +87,15 @@ test('proposal cards separate conditions embedded in consideration wording',()=>
     {label:'Consideration',text:'$50 per share in cash for all outstanding shares, subject, among other things, to due diligence and a mutually acceptable definitive agreement.'}
   ]},{dealName:'Momenta / Johnson & Johnson'});
   assert.match($.text(),/Total consideration\$50 per share in cash/);
-  assert.match($.text(),/Conditionsdue diligence and a mutually acceptable definitive agreement/);
+  assert.match($.text(),/Conditionssubject, among other things, to due diligence and a mutually acceptable definitive agreement/);
   assert.equal(($('.proposalHero').text().match(/due diligence/g)||[]).length,0);
+});
+test('proposal cards preserve negated condition language',()=>{
+  for(const condition of ['not subject to financing','not contingent on diligence','no longer subject to financing']){
+    const $=render({kind:'proposal',title:'Offer',party:'Buyer',terms:[{label:'Consideration',text:`$43.00 per share, ${condition}.`} ]});
+    assert($.text().includes(`Conditions${condition}.`));
+    assert.doesNotMatch($('.proposalHero').text(),/not$/);
+  }
 });
 test('proposal cards give cash, CVR, total and milestones equal structure',()=>{
   const $=render({kind:'proposal',title:'Proposal',partyLabel:'FROM',party:'Pfizer',terms:[

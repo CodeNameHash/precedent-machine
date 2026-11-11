@@ -111,7 +111,9 @@ test('document sending parties require a source-bound sending actor, not a categ
   assert.equal(documentSendingParty(event),'Buyer counsel');
   for(const invalid of [{...event,card_sources:{}},{...event,source_units:[5]},
     {...event,card:{kind:'nda',parties:['Buyer','Target']}},
-    {card:{title:'Voting Agreement executed'},source_units:[4]}])assert.equal(documentSendingParty(invalid),'Not stated');
+    {card:{title:'Voting Agreement executed'},source_units:[4]},
+    {card:{title:'Counsel sent a draft'},source_units:[4],preparedDetail:{process:{contacts:[{fields:{actors:{value:['Counsel','Recipient']}}}]}}}
+  ])assert.equal(documentSendingParty(invalid),'Not separately recorded');
 });
 
 test('NDA event terms supply standstill text only with exact owned source support',()=>{
@@ -151,7 +153,7 @@ test('installed Mirati has one voting tab and never compares unrelated confident
     readingRevision:deal.revision,targetName:'Mirati'})));
   assert.equal($('[role="tab"]').filter((_i,node)=>/Voting/i.test($(node).text())).length,1);
   const votingTable=$('[data-document-family="Voting agreement"]');
-  assert.deepEqual(votingTable.find('tbody tr').map((_i,node)=>$(node).find('td').eq(1).text()).get(),['Not stated','Not stated']);
+  assert.deepEqual(votingTable.find('tbody tr').map((_i,node)=>$(node).find('td').eq(1).text()).get(),['Not separately recorded','Not separately recorded']);
   const nda=$('[data-document-family="Non-disclosure agreement"]');assert.equal(nda.find('.priorPosition').length,0);
   assert.match(nda.text(),/BMS.*Party A.*Party D/);assert.match(nda.text(),/ex-U.S. partnership counterparties/);assert.match(nda.text(),/Party B/);
   const {LawyerEventBody}=require('../components/storylines/LawyerEventBody');
@@ -169,5 +171,11 @@ test('installed Mirati has one voting tab and never compares unrelated confident
   assert.equal(amendmentRow.find('dl>div').first().find('dd').text(),'Added a standstill provision.');
   assert.match(amendmentRow.text(),/ceased to be effective upon both execution of the Merger Agreement and announcement/);
   assert.doesNotMatch(amendmentRow.text(),/Not stated in this summary/);
+  const byId=new Map(demand.events.map(event=>[event.id,event]));
+  const hydrated=page.preview.draft.events.map(event=>byId.get(event.id)||event);
+  const draftRow=documentFamilies(hydrated,selections,deal.revision,'Mirati').find(family=>family.name==='Merger agreement').rows
+    .find(row=>row.event.id==='occurrence:5dd4e67060c6a4e53c142feb95486b79c5262a14d28f722231e00eed33f3c19b');
+  assert(draftRow);assert.equal(draftRow.sender,'Not separately recorded');
+  assert.equal(draftRow.text,'Kirkland sends revised merger draft');assert.deepEqual(draftRow.sourceUnits,draftRow.event.source_units);
   assert.equal(JSON.stringify({events:demand.events,selections}),before);
 });

@@ -7,7 +7,7 @@ const {structuredTerms}=require('../../lib/storylines/negotiation-display');
 const {informativePoints}=require('../../lib/storylines/event-card-copy');
 const {presentationPartyName}=require('../../lib/storylines/presentation-party-name');
 const {considerationBreakdown}=require('../../lib/storylines/consideration-breakdown');
-const {proposalTotalChange}=require('../../lib/storylines/proposal-price-display');
+const {proposalTotalChange,separateProposalConditions}=require('../../lib/storylines/proposal-price-display');
 const {ndaSummaryDisplay}=require('../../lib/storylines/nda-summary-display');
 
 function fragmentSpace(left,right) {
@@ -114,9 +114,11 @@ function comparableProposalDelta(card,priorCard) {
   return proposalTotalChange((card.terms||[]).find(considerationTerm),(priorCard?.terms||[]).find(considerationTerm),'offer')?.replace('offer proposal','offer')||null;
 }
 function embeddedCondition(term){
+  const condition=separateProposalConditions(term).conditions[0];
+  if(condition)return condition.text;
   const value=[term?.prefix,term?.emphasis,term?.text].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
-  const match=value.match(/\b(?:subject(?:, among other things,)? to|conditioned on|required)\s+(.+?)(?:\.|$)/i);
-  return match?.[1]?.trim()||null;
+  const match=value.match(/\b(?:not\s+)?required\s+.+?(?:\.|$)/i);
+  return match?.[0]?.trim()||null;
 }
 function ConsiderationPart({text,original,badge,eventId,revision}) {
   if(!text)return null;

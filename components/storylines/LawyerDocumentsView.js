@@ -242,7 +242,7 @@ function documentFamilyName(title='') {
 function documentSendingParty(event) {
   const party=event.card?.party,proof=event.card_sources?.party;
   return typeof party==='string'&&party.trim()&&Array.isArray(proof)&&proof.length
-    &&proof.every(index=>event.source_units?.includes(index))?party:'Not stated';
+    &&proof.every(index=>event.source_units?.includes(index))?party:'Not separately recorded';
 }
 function documentFamilies(events,selections,readingRevision,targetName) {
   const families=new Map(),add=(name,row)=>{
@@ -273,7 +273,7 @@ function documentFamilies(events,selections,readingRevision,targetName) {
   }
   for(const event of events.filter(event=>/merger agreement.*draft|draft.*merger agreement|revised merger draft|termination fee/i.test(event.card.title))){
     const terms=(event.card.terms||[]).map(term=>[term.label,term.prefix,term.emphasis,term.text].filter(Boolean).join(' '));
-    add('Merger agreement',{event,date:event.date.label,sender:event.card.party||'Not stated',text:terms.join(' · ')||event.card.title,
+    add('Merger agreement',{event,date:event.date.label,sender:event.card.party||'Not separately recorded',text:terms.join(' · ')||event.card.title,
       sourceUnits:event.source_units});
   }
   for(const event of events){
