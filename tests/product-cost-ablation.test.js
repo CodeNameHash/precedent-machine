@@ -323,3 +323,36 @@ test('a rung that replays the extraction while its routing ran live is marked as
   assert.match(table, /\| routing_haiku \| 1\.1 \|.*\| routing agreement only, facts replayed; replayed routing and residual 2 live/);
   assert.doesNotMatch(table.split('\n').find((line) => line.startsWith('| baseline | 1.1')), /routing agreement only/);
 });
+
+test('exact-span ablation sends one copy of duplicate text and preserves the citation for each occurrence', async () => {
+  const long = 'Parent may terminate the agreement on notice. '.repeat(22);
+  const operative = {span_id:'s1', start_byte:5, end_byte:5 + Buffer.byteLength(long), exact_text:long};
+  const repeated = {...operative, span_id:'s2', start_byte:2001, end_byte:2001 + Buffer.byteLength(long)};
+  const different = {...repeated, span_id:'s3', exact_text:long.replace('may terminate','may not terminate')};
+  const input = {call_kind:'EXTRACTION', prompt_version:'fixture', request:{
+    source_closure:{section_reference:'7.1', operative:[operative], cross_references:[repeated, different]},
+  }};
+  const variant = ABLATION_VARIANTS.exact_span_references;
+  const recorder = createRecorder();
+  const result = {provider_id:'FIXTURE',model_id:'M',raw_response:{ok:true},response:{ok:true},
+    input_tokens:0,output_tokens:0,cost_microusd:0,duration_ms:0};
+  const build = (profile, liveModel) => createVariantModel({
+    variant, profile, recorder, liveModel, nodeByReference:new Map(), replayIndex:{exact:new Map(),loose:new Map()},
+  });
+  let sent;
+  const liveModel = {async complete(call) { sent = call.request; return {...result, raw_request:call.request}; }};
+  await build(variant.profile, liveModel).complete(input);
+  const [alias, nearMiss] = sent.source_closure.cross_references;
+  assert.deepEqual(alias, {span_id:'s2', start_byte:repeated.start_byte,end_byte:repeated.end_byte,same_text_as:'operative[0]'});
+  assert.equal(nearMiss.exact_text, different.exact_text);
+  assert.equal(sent.source_closure.operative[0].exact_text, long);
+  assert.ok(sent.span_text_instruction);
+  assert.equal(input.request.source_closure.cross_references[0].exact_text, long);
+  // The packed request is the recording identity and replays without a client.
+  assert.deepEqual((await build(variant.profile, null).complete(input)).response, {ok:true});
+  await build(ABLATION_VARIANTS.default.profile, liveModel).complete(input);
+  assert.equal(sent, input.request);
+  const tiny = {...input,request:{source_closure:{operative:[{exact_text:'no'}],chapeau:[{exact_text:'no'}]}}};
+  await build(variant.profile, liveModel).complete(tiny);
+  assert.equal(sent, tiny.request, 'instruction overhead would exceed savings');
+});

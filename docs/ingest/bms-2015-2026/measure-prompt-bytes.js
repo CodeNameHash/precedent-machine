@@ -20,6 +20,34 @@ const samples = [
   ['karuna-therapeutics', '7.1', 'CLOSING_CONDITIONS', ['Company Requisite Vote', 'Section 6.4', 'reasonable best efforts', 'June 23, 2025', '$600,000,000']],
 ];
 
+const heldOut = [
+  ['celgene', '2.03', 'CONSIDERATION', ['$50.00 in cash without interest', 'one contingent value right', 'Section 2.08']],
+  ['2seventy-bio', '3.5', 'CONSIDERATION', ['Appraisal Shares', 'irrevocably accepted for payment', 'without interest']],
+  ['myokardia', '6.01', 'CLOSING_CONDITIONS', ['if permissible under applicable Law', 'validly tendered and not properly withdrawn']],
+  ['turning-point-therapeutics', '2.5', 'CONSIDERATION', ['Dissenting Shares', 'subject to any applicable withholding of Taxes']],
+];
+
+// Exact affirmative and near-miss pairs fixed for the new deals. Each check
+// binds to the owned section, independently of transitive references.
+const wordingControls = {
+  celgene: [
+    ['$50.00 in cash without interest', '$55.00 in cash without interest'],
+    ['one contingent value right', 'two contingent value rights'],
+    ['Section 2.08 with respect to fractional shares', 'Section 2.09 with respect to fractional shares'],
+  ],
+  '2seventy-bio': [
+    ['irrevocably accepted for payment in the Offer', 'revocably accepted for payment in the Offer and later withdrawn'],
+  ],
+  myokardia: [
+    ['if permissible under applicable Law', 'regardless of applicable Law'],
+    ['validly tendered and not properly withdrawn', 'validly tendered and properly withdrawn'],
+  ],
+  'turning-point-therapeutics': [
+    ['other than any Dissenting Shares', 'including any Dissenting Shares'],
+    ['subject to any applicable withholding of Taxes', 'exempt from any applicable withholding of Taxes'],
+  ],
+};
+
 const profiles = {
   default: REQUEST_PROFILES.DEFAULT_CLI,
   trimmed: ABLATION_VARIANTS.trimmed.profile,
@@ -82,6 +110,9 @@ function miratiCommonShareSupplement(sourceDocument, closure) {
   // the strike. They are a different holder class and add no common-share evidence.
   assert.match(slice(26662, 27425), /each Company Option.*excess of.*Closing Consideration over.*Per Share Exercise Price/);
 
+  assert.deepEqual(closure.definitions.map(span => span.exact_text), [pointer, introduction],
+    'conversion receives the named definition without the award or CVR instrument provisions');
+
   const bytes = Buffer.byteLength(pointer) + Buffer.byteLength(introduction);
   assert.equal(bytes, 502);
   return bytes;
@@ -102,6 +133,9 @@ function offlineTransport(family, checks, measurement, stop, sourceDocument) {
       if (measurement.deal === 'mirati-therapeutics' && measurement.section === '1.5') {
         measurement.common_share_definition_supplement_bytes = miratiCommonShareSupplement(sourceDocument, closure);
       }
+      if (measurement.cohort) {
+        measurement.encoding_trials = require('./compare-span-encodings').compareEncodings(message, request.system, sourceDocument, wordingControls[measurement.deal]);
+      }
       measurement.full_references = closure.cross_references.filter(span => span.exact_text).length;
       measurement.all_references = closure.cross_references.length;
       measurement.duplicate_text_experiment = sizeWithDuplicateTextReferences(message, request.system);
@@ -120,27 +154,39 @@ function offlineTransport(family, checks, measurement, stop, sourceDocument) {
   } } };
 }
 
-async function main(directory) {
+async function main(directory, encodingsOnly = false) {
   if (!directory) throw Error('Usage: node measure-prompt-bytes.js <prepared-deal-directory>');
   const results = [];
-  for (const [deal, section, family, checks] of samples) {
+  for (const [deal, section, family, checks] of (encodingsOnly ? [...samples, ...heldOut] : samples)) {
     const read = name => JSON.parse(gunzipSync(fs.readFileSync(path.join(directory, deal, name + '.json.gz'))));
     const sourceDocument = read('source'), agreementStructure = read('structure');
     const node = agreementStructure.nodes.find(item => item.kind === 'SECTION' && item.reference === section);
     assert.ok(node, 'missing ' + deal + ' section ' + section);
-    for (const [variant, requestProfile] of Object.entries(profiles)) {
+    for (const [variant, requestProfile] of Object.entries(encodingsOnly ? {default: profiles.default} : profiles)) {
       const measurement = {deal, section, family, variant, raw_sha256:sourceDocument.raw_sha256, bytes:{}};
+      if (encodingsOnly) measurement.cohort = heldOut.some(([key]) => key === deal) ? 'held_out' : 'initial';
       const stop = Error('Measured extraction input');
       const model = createClaudeCliProductModel({ modelConfig: CLAUDE_CLI_SONNET_MODEL_CONFIG,
         client: offlineTransport(family, checks, measurement, stop, sourceDocument) });
-      await assert.rejects(buildAgreementSectionDraft({
+      const draft = buildAgreementSectionDraft({
         sourceDocument, agreementStructure, legalSchema, tableShapes, node, model,
         requestProfile, longSectionSplit: LONG_SECTION_SPLIT,
-      }), error => error === stop);
+      });
+      if (encodingsOnly) {
+        try {
+          const result = await draft;
+          measurement.held = result.issues.map(issue => ({code:issue.code, detail:issue.message}));
+          assert.ok(measurement.held.length, 'missing extraction without a recorded hold: ' + deal);
+        } catch (error) {
+          if (error !== stop) throw error;
+        }
+      } else {
+        await assert.rejects(draft, error => error === stop);
+      }
       results.push(measurement);
     }
   }
   console.log(JSON.stringify(results, null, 2));
 }
 
-main(process.argv[2]).catch(error => { console.error(error); process.exitCode = 1; });
+main(process.argv[2], process.argv[3] === '--encodings').catch(error => { console.error(error); process.exitCode = 1; });
