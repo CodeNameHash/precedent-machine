@@ -10,16 +10,9 @@ const path = require('node:path');
 const test = require('node:test');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
-const { transformSync } = require('next/dist/build/swc');
+const { registerJsxLoader } = require('./helpers/jsx-loader');
 
-require.extensions['.jsx'] = function compileJsx(module, filename) {
-  const transformed = transformSync(fs.readFileSync(filename, 'utf8'), {
-    filename,
-    jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } },
-    module: { type: 'commonjs' },
-  });
-  module._compile(transformed.code, filename);
-};
+registerJsxLoader();
 
 const { buildTableView } = require('../lib/product/table-view');
 const tableShapes = require('../contracts/product/table-shapes.v3.json');

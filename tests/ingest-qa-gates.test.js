@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 
 test('duplicate gate ignores instrument- and code-differentiated sibling rows', () => {
-  const { computeDuplicateCount } = require('../scripts/ingest-qa');
+  const { computeDuplicateCount } = require('../lib/ingest-qa-gates');
   const text = 'SECTION 2.03. Treatment of Company Equity Awards. ' + 'x'.repeat(80);
   const sib = (inst) => ({ full_text: text, ai_metadata: { code: 'CONSID-EQUITY', features: { instrumentType: { code: inst } } } });
   assert.strictEqual(computeDuplicateCount([sib('STOCK_OPTIONS'), sib('ESPP'), sib('RESTRICTED_STOCK')]), 0);
@@ -20,7 +20,7 @@ test('duplicate gate ignores instrument- and code-differentiated sibling rows', 
 // those legitimate siblings as duplicates. instrumentType.text carries the
 // specific instrument reference and must break the tie.
 test('duplicate gate distinguishes same-family-code siblings by instrumentType.text', () => {
-  const { computeDuplicateCount } = require('../scripts/ingest-qa');
+  const { computeDuplicateCount } = require('../lib/ingest-qa-gates');
   const text = 'SECTION 3.2 Treatment of Equity Compensation Awards. ' + 'x'.repeat(80);
   const row = (instText) => ({
     full_text: text,

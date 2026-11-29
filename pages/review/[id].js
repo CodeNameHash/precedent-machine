@@ -54,11 +54,8 @@ import {
 } from '../../components/review-v2/compareData';
 import { UnifiedCompareSection, UnifiedDefinitionsSection, CompareMasthead, collectOffMarketEntries } from '../../components/review-v2/CompareColumn';
 import { OffMarketSection } from '../../components/review-v2/MarketColumn';
-import {
-  buildMarketMetricBatchRequest,
-  enumerateMarketSectionRows,
-  resolveMarketSectionRows,
-} from '../../lib/market-metrics';
+import { buildMarketMetricBatchRequest } from '../../lib/market-metrics';
+import { enumerateMarketSectionRows, resolveMarketSectionRows } from '../../components/review/table-configs/market-section-rows';
 import reviewRowBinding from '../../lib/canonical-v2/review-row-binding';
 
 const {

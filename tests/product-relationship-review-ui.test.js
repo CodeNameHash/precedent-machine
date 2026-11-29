@@ -1,20 +1,12 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const test = require('node:test');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
-const { transformSync } = require('next/dist/build/swc');
+const { registerJsxLoader } = require('./helpers/jsx-loader');
 
-require.extensions['.jsx'] = function compileJsx(module, filename) {
-  const transformed = transformSync(fs.readFileSync(filename, 'utf8'), {
-    filename,
-    jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } },
-    module: { type: 'commonjs' },
-  });
-  module._compile(transformed.code, filename);
-};
+registerJsxLoader();
 
 const {
   RelationshipEditor, RelationshipReviewCard,

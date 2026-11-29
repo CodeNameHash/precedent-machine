@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import ProposalCard from './ProposalCard';
 import { PublishedFact } from './PublishedSummary';
 import ProvisionTables from './ProvisionTables';
-import { Requirement } from './ReviewWorkspace';
+import Requirement from './ReviewRequirement';
 import { displayReviewLabel } from '../../lib/product/review-labels';
 import { displaySectionReference } from '../../lib/product/section-reference-display';
 import { byteRangesToParts, firstCitedByte } from '../../lib/product/section-highlight';

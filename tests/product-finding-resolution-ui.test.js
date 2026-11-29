@@ -1,22 +1,16 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const test = require('node:test');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
-const { transformSync } = require('next/dist/build/swc');
+const { registerJsxLoader } = require('./helpers/jsx-loader');
 
-require.extensions['.jsx'] = function compileJsx(module, filename) {
-  const result = transformSync(fs.readFileSync(filename, 'utf8'), {
-    filename, jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } },
-    module: { type: 'commonjs' },
-  });
-  module._compile(result.code, filename);
-};
+registerJsxLoader();
 
 const { default: Fields, findingResolutionCommand } = require('../components/product/FindingResolutionFields.jsx');
-const { ReleaseEvaluation, Requirement } = require('../components/product/ReviewWorkspace.jsx');
+const { ReleaseEvaluation } = require('../components/product/ReviewWorkspace.jsx');
+const { default: Requirement } = require('../components/product/ReviewRequirement.jsx');
 const finding = { item_id: 'finding', kind: 'COVERAGE', source_id: 'coverage', decision: 'ACCEPTED',
   structure_node_id: 'section', family_key: 'TERMINATION', original: { state: 'UNRESOLVED', subject_kind: 'FACT_TYPE', subject_id: 'section:TERMINATION:OUTSIDE_DATE' } };
 const fact = { review_item_id: 'fact', structure_node_id: 'section', family_key: 'TERMINATION', fact_type: 'OUTSIDE_DATE', statement: 'The outside date is 1 January.' };

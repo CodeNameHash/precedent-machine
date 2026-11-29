@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ComponentLayer } from './PublishedSummary';
+import { ComponentLayer } from './ComponentLayer';
 import { walk, validateFactComponents } from '../../lib/product/fact-components';
 import { displaySectionReference } from '../../lib/product/section-reference-display';
 import { byteRangesToLayeredParts, partsToLines } from '../../lib/product/section-highlight';

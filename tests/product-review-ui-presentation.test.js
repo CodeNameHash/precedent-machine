@@ -1,28 +1,21 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const test = require('node:test');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
-const { transformSync } = require('next/dist/build/swc');
+const { registerJsxLoader } = require('./helpers/jsx-loader');
 
-require.extensions['.jsx'] = function compileJsx(module, filename) {
-  const transformed = transformSync(fs.readFileSync(filename, 'utf8'), {
-    filename,
-    jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } },
-    module: { type: 'commonjs' },
-  });
-  module._compile(transformed.code, filename);
-};
+registerJsxLoader();
 
 const ProposalCard = require('../components/product/ProposalCard.jsx').default;
 const sourceContextModule = require('../components/product/SourceContextPanel.jsx');
 const SourceContextPanel = sourceContextModule.default;
 const { surroundingSourceSpan } = sourceContextModule;
 const {
-  AcceptedSummary, AddFact, DraftReview, ReleaseEvaluation, Requirement, ReviewSectionHeading, missingFactCommand, toggleSourceSpanId,
+  AcceptedSummary, AddFact, DraftReview, ReleaseEvaluation, ReviewSectionHeading, missingFactCommand, toggleSourceSpanId,
 } = require('../components/product/ReviewWorkspace.jsx');
+const { default: Requirement } = require('../components/product/ReviewRequirement.jsx');
 
 const nodes = [
   { node_id: 'section', reference: '6.3', title: 'No solicitation' },

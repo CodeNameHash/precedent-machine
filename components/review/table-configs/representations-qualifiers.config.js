@@ -143,7 +143,7 @@ function selectDarkRepCards(reviewDeal, partyPrefix) {
 // Mirrors material-contracts.config.js's darkPreviewRows() decorator:
 // relabels for the reviewer, flags marketSkip/DARK_REVIEW_ONLY so the row
 // never enters market-coverage counts or cross-deal comparison (see
-// lib/market-metrics/section-rows.js's enumerateMarketSectionRows and
+// components/review/table-configs/market-section-rows.js's enumerateMarketSectionRows and
 // lib/query/dark-authority-fence.js), and gives the row a distinct id so it
 // can never collide with a live rep row built from a different card.
 function darkPreviewRepRow(row) {

@@ -43,36 +43,13 @@ function withPreviewEnabled(reviewDeal) {
   return { ...reviewDeal, canonical_v2_preview_enabled: true };
 }
 
-// -- ESM/JSX loader (mirrors the loadEsmModule helper already used by all
-// four existing dark-bridge suites) --------------------------------------
+// -- ES-module and JSX project files load through the shared test loader --
 
-function loadEsmModule(relativePath) {
-  const swc = require('next/dist/build/swc');
-  const transform = ({ source, filename }) => {
-    try {
-      const result = swc.transformSync(source, {
-        filename,
-        jsc: {
-          parser: { syntax: 'ecmascript', jsx: true, dynamicImport: true },
-          transform: { react: { runtime: 'automatic' } },
-        },
-        module: { type: 'commonjs' },
-      });
-      return { code: result.code };
-    } catch (error) {
-      return { code: '', error };
-    }
-  };
-  const jiti = require('jiti')(__filename, {
-    interopDefault: true,
-    extensions: ['.js', '.jsx', '.json'],
-    transform,
-    cache: false,
-  });
-  return jiti(relativePath);
-}
+const { registerJsxLoader } = require('./helpers/jsx-loader');
 
-const previewLaneMod = loadEsmModule('../components/review/table-configs/canonical-v2-preview-lane.js');
+registerJsxLoader({ projectEsm: true });
+
+const previewLaneMod = require('../components/review/table-configs/canonical-v2-preview-lane.js');
 const {
   CANONICAL_V2_PREVIEW_LANE_LABEL,
   DARK_PREVIEW_MARKET_STATE,
@@ -82,9 +59,9 @@ const {
   partitionCanonicalV2PreviewRows,
 } = previewLaneMod;
 
-const { enumerateMarketSectionRows } = loadEsmModule('../lib/market-metrics/section-rows.js');
-const { safeRows } = loadEsmModule('../components/review-v2/CompareColumn.jsx');
-const primitivesMod = loadEsmModule('../components/review/primitives/ProvisionTablePrimitives.jsx');
+const { enumerateMarketSectionRows } = require('../components/review/table-configs/market-section-rows.js');
+const { safeRows } = require('../components/review-v2/CompareColumn.jsx');
+const primitivesMod = require('../components/review/primitives/ProvisionTablePrimitives.jsx');
 
 const DEAL_ID = 'preview-lane-fixture-deal';
 
@@ -307,7 +284,7 @@ const AREAS = [
 ];
 
 function loadAreaConfig(area) {
-  const configModule = loadEsmModule(area.configPath);
+  const configModule = require(area.configPath);
   return configModule[area.configExport];
 }
 
@@ -504,7 +481,7 @@ test('the lane exposes no mutation affordance, even when handed a fully interact
 // =============================================================================
 
 test('ProvisionTable renders exactly one Canonical V2 Preview lane per area, and never duplicates a preview row inside the legacy table body', () => {
-  const { default: ProvisionTable } = loadEsmModule('../components/review/ProvisionTable.jsx');
+  const { default: ProvisionTable } = require('../components/review/ProvisionTable.jsx');
 
   for (const area of AREAS) {
     const config = loadAreaConfig(area);
@@ -583,7 +560,7 @@ for (const area of AREAS) {
       'flag true with no dark cards must render no lane',
     );
 
-    const { default: ProvisionTable } = loadEsmModule('../components/review/ProvisionTable.jsx');
+    const { default: ProvisionTable } = require('../components/review/ProvisionTable.jsx');
     assert.doesNotThrow(() => renderToStaticMarkup(
       React.createElement(ProvisionTable, { config, reviewDeal: legacyDealWithPreview, isEdit: false }),
     ), `${area.name}: rendering with the flag on but no dark cards must never throw`);

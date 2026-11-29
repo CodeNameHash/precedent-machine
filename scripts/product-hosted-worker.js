@@ -3,7 +3,7 @@
 const { createClient } = require('@supabase/supabase-js');
 const { legalSchemaForVersion } = require('../lib/product/legal-schema-selection');
 const { advanceAgreementDraftAnalysis } = require('../lib/product/analysis-runner');
-const { createHostedProductModel } = require('../lib/product/claude-cli-model');
+const { createHostedProductModel } = require('../lib/product/hosted-product-model');
 const { ProductPhase3Store } = require('../lib/product/phase-3-store');
 const {
   ANTHROPIC_API_PROVIDER_ID, CLAUDE_CLI_PROVIDER_ID, DEEPSEEK_API_PROVIDER_ID, assertConfiguredRunModelConfig, hostedModelConfigFor, isHostedProvider,

@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { evaluateDealMetadataGates, hasAdvisorsFound, hasLawFirmsFound } = require('../scripts/ingest-qa');
+const { evaluateDealMetadataGates, hasAdvisorsFound, hasLawFirmsFound } = require('../lib/ingest-qa-gates');
 
 function cleanDeal(overrides = {}) {
   const { metadata: metadataOverrides, ...rest } = overrides;

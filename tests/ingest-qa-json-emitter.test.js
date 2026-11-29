@@ -12,9 +12,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
+const { evaluateGates, evaluateDealMetadataGates } = require('../lib/ingest-qa-gates');
 const {
-  evaluateGates,
-  evaluateDealMetadataGates,
   printScorecard,
   printDealMetadataScorecard,
   buildDealResult,

@@ -59,3 +59,31 @@ test('the health route is public at the gate and reports the commit, the databas
     Object.assign(process.env, previous);
   }
 });
+
+test('the product database is chosen by one rule: product variables, then the server URL, then the public URL', () => {
+  const { productDatabaseUrl, productServiceRoleKey } = require('../lib/product/product-database-env');
+  assert.equal(productDatabaseUrl({ PRODUCT_SUPABASE_URL: 'p', SUPABASE_URL: 's', NEXT_PUBLIC_SUPABASE_URL: 'n' }), 'p');
+  assert.equal(productDatabaseUrl({ SUPABASE_URL: 's', NEXT_PUBLIC_SUPABASE_URL: 'n' }), 's');
+  assert.equal(productDatabaseUrl({ NEXT_PUBLIC_SUPABASE_URL: 'n' }), 'n');
+  assert.equal(productDatabaseUrl({}), null);
+  assert.equal(productServiceRoleKey({ PRODUCT_SUPABASE_SERVICE_ROLE_KEY: 'pk', SUPABASE_SERVICE_ROLE_KEY: 'sk' }), 'pk');
+  assert.equal(productServiceRoleKey({ SUPABASE_SERVICE_ROLE_KEY: 'sk' }), 'sk');
+  assert.equal(productServiceRoleKey({}), null);
+
+  // The health route reports the project that rule selects, beside the V1 one.
+  const previous = { ...process.env };
+  process.env.PRODUCT_SUPABASE_URL = 'https://productrefaaaaaaaaaaa.supabase.co';
+  process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://v1refbbbbbbbbbbbbbbbb.supabase.co';
+  delete process.env.NEXT_PUBLIC_PRODUCT_LEGAL_SCHEMA_VERSION;
+  delete process.env.PRODUCT_LEGAL_SCHEMA_VERSION;
+  try {
+    const res = responseDouble();
+    handleHealth({ method: 'GET' }, res);
+    assert.equal(res.body.supabase_ref, 'productrefaaaaaaaaaaa');
+    assert.equal(res.body.schema, 'LEGAL_SCHEMA/V1', 'with no schema variable the route reports the selection default');
+    assert.equal(res.body.v1_ref, 'v1refbbbbbbbbbbbbbbbb');
+  } finally {
+    for (const key of Object.keys(process.env)) if (!(key in previous)) delete process.env[key];
+    Object.assign(process.env, previous);
+  }
+});

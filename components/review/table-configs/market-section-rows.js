@@ -1,4 +1,9 @@
-import { conditionGroups } from '../../components/review/table-configs/conditions.config.js';
+// The market-metric row enumeration of each V1 review section: it walks the
+// section's table config (conditions, IOC exceptions, no-shop groups) and
+// assigns each rendered row its market-metric key. It lives beside the table
+// configs it reads. It was lib/market-metrics/section-rows.js, which made
+// lib/ import components/ (docs/governance/PROGRESS.md, round 4).
+import { conditionGroups } from './conditions.config.js';
 import {
   affirmativeRows,
   buildIocExceptionsRows,
@@ -7,10 +12,10 @@ import {
   iocCardsForParty,
   negativeCovenantGroups,
   renderNegativeRow,
-} from '../../components/review/table-configs/ioc-exceptions.config.js';
-import { buildGroups as buildNosolGroups } from '../../components/review/table-configs/nosol-section.config.js';
-import { isFragmentDefinedTerm } from '../../components/review-v2/provisionIndexHelpers.js';
-import { createMarketRowKeyAssigner, resolveMarketMetricRow } from './adapter.js';
+} from './ioc-exceptions.config.js';
+import { buildGroups as buildNosolGroups } from './nosol-section.config.js';
+import { isFragmentDefinedTerm } from '../../review-v2/provisionIndexHelpers.js';
+import { createMarketRowKeyAssigner, resolveMarketMetricRow } from '../../../lib/market-metrics/adapter.js';
 
 const SECTION_FAMILIES = Object.freeze({
   'antitrust-regulatory': 'ANTI',
