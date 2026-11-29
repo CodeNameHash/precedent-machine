@@ -438,6 +438,9 @@ test('a held extraction retains its reason through the compact lawyer preview', 
   const ws = noFactsWorkspace();
   ws.analysis.issues.push({ issue_id: 'missing-context', structure_node_id: 'node-3-30',
     kind: 'COVERAGE', code: 'SOURCE_CLOSURE_INCOMPLETE', message: 'Missing section 1.56' });
+  // A short lead-in can reference another section. Its unresolved reference
+  // matters even when the usual empty-heading heuristic would omit it.
+  ws.analysis.spans.find(span => span.structure_node_id === 'node-3-30').exact_text = 'ARTICLE VI';
   ws.analysis = require('../lib/product/preview-handler').projectPreviewAnalysis(ws.analysis);
   const preview = previewFactsFromWorkspace(ws);
   assert.equal(preview.sections_without_facts.find(entry => entry.section_reference === '3.30').reason, 'SOURCE_CLOSURE_INCOMPLETE');
