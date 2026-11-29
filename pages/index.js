@@ -29,6 +29,7 @@ export async function getStaticProps() {
     props: {
       ...result.props,
       releasedRows,
+      seedResearchEnabled: Boolean(process.env.SEED_RESEARCH_DATABASE),
       processPilotUiEnabled: isCanonicalV2ProcessPilotUiEnabled(),
     },
   };
@@ -186,7 +187,7 @@ function ColumnHeaderPopover({ col, sort, onSort, activeFilters, options, onTogg
   );
 }
 
-export default function HomePage({ releasedRows = [], initialData, processPilotUiEnabled = false }) {
+export default function HomePage({ releasedRows = [], initialData, processPilotUiEnabled = false, seedResearchEnabled = false }) {
   const { admin: sessionAdmin } = useSessionUser();
   const router = useRouter();
   // F3: seed from the ISR snapshot (getStaticProps) so first paint already
@@ -494,7 +495,7 @@ export default function HomePage({ releasedRows = [], initialData, processPilotU
               <Link key={section.key} href={section.href} className={section.key === 'index' ? 'on' : undefined}>{section.label}</Link>
             ))}
           </nav>
-          <div className="pw-tools" />
+          <div className="pw-tools">{seedResearchEnabled && <Link href="/research/seed" prefetch={false}>Seed research</Link>}</div>
         </header>
 
         {/* F3: a failed client refresh should never blank a table that
