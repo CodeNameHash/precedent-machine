@@ -7,7 +7,8 @@ const { registerJsxLoader } = require('./helpers/jsx-loader');
 
 registerJsxLoader();
 
-const { Requirement, ReleaseEvaluation } = require('../components/product/ReviewWorkspace.jsx');
+const { ReleaseEvaluation } = require('../components/product/ReviewWorkspace.jsx');
+const { default: Requirement } = require('../components/product/ReviewRequirement.jsx');
 const { default: FindingResolutionFields } = require('../components/product/FindingResolutionFields.jsx');
 
 function renderBoth(item, analysis) {

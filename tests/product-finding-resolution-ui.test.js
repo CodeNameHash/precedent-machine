@@ -9,7 +9,8 @@ const { registerJsxLoader } = require('./helpers/jsx-loader');
 registerJsxLoader();
 
 const { default: Fields, findingResolutionCommand } = require('../components/product/FindingResolutionFields.jsx');
-const { ReleaseEvaluation, Requirement } = require('../components/product/ReviewWorkspace.jsx');
+const { ReleaseEvaluation } = require('../components/product/ReviewWorkspace.jsx');
+const { default: Requirement } = require('../components/product/ReviewRequirement.jsx');
 const finding = { item_id: 'finding', kind: 'COVERAGE', source_id: 'coverage', decision: 'ACCEPTED',
   structure_node_id: 'section', family_key: 'TERMINATION', original: { state: 'UNRESOLVED', subject_kind: 'FACT_TYPE', subject_id: 'section:TERMINATION:OUTSIDE_DATE' } };
 const fact = { review_item_id: 'fact', structure_node_id: 'section', family_key: 'TERMINATION', fact_type: 'OUTSIDE_DATE', statement: 'The outside date is 1 January.' };

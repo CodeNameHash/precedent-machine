@@ -5,7 +5,7 @@ const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const { registerJsxLoader } = require('./helpers/jsx-loader');
 registerJsxLoader();
-const { Requirement } = require('../components/product/ReviewWorkspace.jsx');
+const { default: Requirement } = require('../components/product/ReviewRequirement.jsx');
 const { default: FindingResolutionFields } = require('../components/product/FindingResolutionFields.jsx');
 
 function renderBoth(code, message) {

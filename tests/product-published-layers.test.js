@@ -115,7 +115,7 @@ test('onComponentSelect and selectedComponentId are optional and only change out
 // much...just smae stuff again? Also, we should better indent the (i) and
 // (ii) for the right to receive that is shown".
 test('a parent covered by its children is shown as its children, indented; a parent with its own words keeps them above its children; no toggles', () => {
-  const { ComponentLayer, childrenCoverParent } = require('../components/product/PublishedSummary.jsx');
+  const { ComponentLayer, childrenCoverParent } = require('../components/product/ComponentLayer.jsx');
   const child = (id, text, start, end, kind = 'LIST_ELEMENT') => ({ component_id: id, kind, label: id, text, origin: 'OWN', source_span_id: 's', start_byte: start, end_byte: end, gap_before: false, children: [] });
   const covered = { component_id: 'pkg', kind: 'LIST', label: 'consideration', text: '(i) $47.50 in cash and (ii) one CVR', origin: 'OWN', source_span_id: 's', start_byte: 100, end_byte: 136, gap_before: false, children: [
     child('i', '(i) $47.50 in cash', 100, 118), child('ii', '(ii) one CVR', 123, 136),

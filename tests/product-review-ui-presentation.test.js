@@ -13,8 +13,9 @@ const sourceContextModule = require('../components/product/SourceContextPanel.js
 const SourceContextPanel = sourceContextModule.default;
 const { surroundingSourceSpan } = sourceContextModule;
 const {
-  AcceptedSummary, AddFact, DraftReview, ReleaseEvaluation, Requirement, ReviewSectionHeading, missingFactCommand, toggleSourceSpanId,
+  AcceptedSummary, AddFact, DraftReview, ReleaseEvaluation, ReviewSectionHeading, missingFactCommand, toggleSourceSpanId,
 } = require('../components/product/ReviewWorkspace.jsx');
+const { default: Requirement } = require('../components/product/ReviewRequirement.jsx');
 
 const nodes = [
   { node_id: 'section', reference: '6.3', title: 'No solicitation' },

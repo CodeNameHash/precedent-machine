@@ -5,7 +5,7 @@ const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const { registerJsxLoader } = require('./helpers/jsx-loader');
 registerJsxLoader();
-const { Requirement } = require('../components/product/ReviewWorkspace.jsx');
+const { default: Requirement } = require('../components/product/ReviewRequirement.jsx');
 
 test('review diagnostics show readable text and keep raw JSON behind recorded detail', () => {
   const render = (message) => renderToStaticMarkup(React.createElement(Requirement, {
