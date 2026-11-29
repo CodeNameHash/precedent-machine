@@ -53,7 +53,12 @@ listed separately and were not done.
 8. **Lint covers only Next's default directories.** `next lint` skips
    `scripts/` and `tests/`. Extending it is a config change (`.eslintrc.json`)
    and will surface existing warnings.
-9. **`checkJs: false`**: `pnpm typecheck` checks syntax only. Turning on
+9. **64 `lib/` and `components/` modules are imported only by tests or
+   experiment scripts** (no page or top-level script reaches them), e.g.
+   `components/storylines/phrasebook/VocabularyChips.js`, whose header says it
+   is retired and kept only for a historical test. Each needs a per-module
+   keep-or-delete call with its test owner.
+10. **`checkJs: false`**: `pnpm typecheck` checks syntax only. Turning on
    `checkJs` per directory is a later, larger programme.
 
 ## Pending owner confirmation
@@ -79,10 +84,10 @@ listed separately and were not done.
   fails at base with `INPHI_PRIVATE_PACKAGE_UNAVAILABLE` because the private
   packages are absent. Run `pnpm build` with the private packages and commit
   the three compiled outputs if they change.
-- **P4. 208 experiment scripts have no reference anywhere in the tracked tree**
-  (no importer and no mention of the file name or stem in any tracked text
-  file; compressed `.gz` artefacts were not searched).
-  List: produced by the command in PROGRESS round 5. They may be the only
+- **P4. 207 experiment scripts have no reference anywhere in the tracked tree**
+  (their name without extension appears in no other tracked text file;
+  compressed `.gz` artefacts were not searched). The list is
+  `docs/governance/unreferenced-experiments.txt`. They may be the only
   runnable record of how private readings were made; deleting them loses
   nothing from Git history but removes them from the working tree. Owner to
   confirm whether experiment scripts are provenance to keep.

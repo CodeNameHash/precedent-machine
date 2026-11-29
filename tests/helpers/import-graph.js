@@ -2,11 +2,12 @@
 // Static import graph of the application source (lib/, components/, pages/ and
 // the top-level scripts/ files). Used by tests/architecture-boundaries.test.js.
 //
-// Edges come from literal `require('…')`, `import … from '…'`, `export … from
-// '…'`, bare `import '…'` and literal `import('…')` specifiers. Specifiers built
-// at run time (template literals, string concatenation, path.join) are not
-// edges; nor are file reads by path. Only relative ('./', '../') and '@/'
-// specifiers are resolved; anything else is a package import.
+// Edges come from literal `require('…')`, `require.resolve('…')`, `import … from
+// '…'`, `export … from '…'`, bare `import '…'` and literal `import('…')`
+// specifiers. Specifiers built at run time (template literals, string
+// concatenation, path.join) are not edges; nor are file reads by path. Only
+// relative ('./', '../') and '@/' specifiers are resolved; anything else is a
+// package import.
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -15,7 +16,7 @@ const SOURCE_DIRECTORIES = ['lib', 'components', 'pages'];
 const SOURCE_FILE = /\.(c|m)?jsx?$|\.tsx?$/;
 const RESOLVE_SUFFIXES = ['', '.js', '.jsx', '.cjs', '.mjs', '.ts', '.tsx', '.json',
   '/index.js', '/index.jsx', '/index.ts', '/index.tsx'];
-const SPECIFIER = /(?:\brequire\s*\(\s*|\bimport\s*\(\s*|\bfrom\s+|\bimport\s+)(['"])([^'"\n]+)\1/g;
+const SPECIFIER = /(?:\brequire(?:\.resolve)?\s*\(\s*|\bimport\s*\(\s*|\bfrom\s+|\bimport\s+)(['"])([^'"\n]+)\1/g;
 
 function walk(relative, files) {
   const absolute = path.join(ROOT, relative);

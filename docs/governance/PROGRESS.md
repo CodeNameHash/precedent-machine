@@ -118,3 +118,22 @@ Live check (built tree, `next start -p 3999` on localhost, stopped after):
 `generated_at` matches the export; `?id=4f015417-…` returns the export entry;
 `POST` returns 405; `GET /` returns 200 and its props carry the new fields.
 `E pnpm exec next build` on the staged tree: exit 0.
+
+Commit: `abb7d4c`.
+
+## Round 5: truthful headers, reference graph, unreferenced experiments
+
+Why: two module headers claimed a mirror that the code did not provide; the
+orphan check missed references made with `require.resolve`.
+
+What:
+
+- `components/CorrectEvent.js` header said its list mirrors
+  `lib/extract/constants.js`; it lags by four values. Comment corrected; the
+  list itself is TASK-POOL P1.
+- `tests/helpers/import-graph.js` counts literal `require.resolve('…')` as an
+  edge (test harnesses load experiment scripts that way). No application file
+  uses a relative `require.resolve`, so layer results are unchanged.
+- `docs/governance/unreferenced-experiments.txt`: the 207 experiment scripts
+  whose stem appears in no other tracked text file, for the owner decision in
+  TASK-POOL P4. Nothing deleted.
