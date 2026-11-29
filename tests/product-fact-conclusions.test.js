@@ -793,11 +793,11 @@ test('fee readouts keep the recorded payer on its own row and the amount in its 
       const payer = { column_id: 'payer', code: company ? 'COMPANY' : 'PARENT', component_ids: ['actor'] };
       const amount = { column_id: 'amount', value: { canonical: amounts[index], unit: 'USD' }, component_ids: ['amount'] };
       const row = company ? 'Company termination fee' : 'Reverse termination fee';
-      function problems(rowLabel, cells, subtype = 'FEE_AMOUNT') {
+      function problems(rowLabel, cells, subtype = 'FEE_AMOUNT', actor = assertion.payer_party) {
         return validateFactConclusions({
           family_key: 'TERMINATION_FEE', subtype_key: subtype,
           components: [
-            { component_id: 'actor', kind: 'ACTOR', text: assertion.payer_party },
+            { component_id: 'actor', kind: 'ACTOR', text: actor },
             { component_id: 'amount', kind: 'AMOUNT', text: assertion.quote },
           ],
           conclusions: { table_key: 'termination-fees-table', row_label: rowLabel, cells },
@@ -812,6 +812,11 @@ test('fee readouts keep the recorded payer on its own row and the amount in its 
       // Either party may owe reimbursement. These fee-specific row rules
       // must not determine the payer of a different obligation.
       assert.deepEqual(problems('Expense reimbursement', [payer], 'EXPENSE_REIMBURSEMENT'), [], directory);
+      // With no explicit payer role the side-specific ACTOR check abstains.
+      const reversedPayer = { ...payer, code: company ? 'PARENT' : 'COMPANY' };
+      for (const ambiguous of ['Parent and the Company', 'Parent shall pay to Company', 'Merger Sub']) {
+        assert.deepEqual(problems(reversed, [reversedPayer], 'FEE_AMOUNT', ambiguous), [], directory);
+      }
     }
   }
 });
