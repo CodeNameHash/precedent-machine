@@ -156,6 +156,7 @@ function firstClientCreation(source) {
   const calls = [
     source.search(/\bgetServiceSupabase\s*\(\s*\)/),
     source.search(/\bgetSupabase\s*\(\s*\)/),
+    source.search(/await\s+resolveSeedDatabase\s*\(/),
   ].filter((index) => index >= 0);
   return calls.length ? Math.min(...calls) : -1;
 }
@@ -279,7 +280,7 @@ function exactHardGuardFailure(descriptor) {
 
 test('the route-action inventory is closed, sorted and internally fail-closed', () => {
   assert.deepEqual(SERVICE_CLIENT_MODES, ['DIRECT', 'TRANSITIVE', 'ZERO_IMPORT']);
-  assert.deepEqual(ROUTE_ACTION_AUTH, ['PUBLIC', 'CRON_SECRET', 'EDITOR_KEY']);
+  assert.deepEqual(ROUTE_ACTION_AUTH, ['PUBLIC', 'CRON_SECRET', 'EDITOR_KEY', 'OWNER_SESSION']);
   assert.deepEqual(ROUTE_ACTION_KINDS, ['BOUNDED_READ', 'BROAD_READ', 'MUTATION']);
   assert.deepEqual(ROUTE_ACTION_DISPOSITIONS, ['ALLOW', 'HARD_CONTAIN']);
   assert.equal(assertServiceClientRouteActionInventory(), true);
@@ -292,7 +293,16 @@ test('recursive import discovery finds no unregistered or misclassified service-
     .filter(([, mode]) => mode !== 'ZERO_IMPORT')
     .map(([file]) => file)
     .sort(compareText);
-  const unregistered = discovered.filter((file) => !inventoryByFile.has(file));
+  // Next's live page extension is a routing alias. Only an exact re-export
+  // of its inventoried handler may inherit that handler's capability class.
+  const unregistered = discovered.filter(file => {
+    if (inventoryByFile.has(file)) return false;
+    if (!file.endsWith('.live.js')) return true;
+    const target = file.replace(/\.live\.js$/, '.js');
+    const source = read(file).trim().replace(/\nexport const config = \{ maxDuration: \d+ \};$/, '');
+    return !inventoryByFile.has(target) || (modes.get(target) === 'ZERO_IMPORT' || modes.get(file) !== 'TRANSITIVE')
+      || source !== `export { default } from './${path.basename(target)}';`;
+  });
   assert.deepEqual(unregistered, []);
 
   const modeFailures = [];
@@ -464,6 +474,7 @@ test('allowed authenticated actions prove authentication before client creation'
   const markers = {
     CRON_SECRET: /\bauthorised\(\s*req\b/,
     EDITOR_KEY: /\bresolveEditorKey\(/,
+    OWNER_SESSION: /await\s+seedAccessStatus\(req\);\s*if\s*\(access\s*!==\s*200\)\s*return\s+res\.status\(access\)/,
   };
 
   for (const descriptor of SERVICE_CLIENT_ROUTE_ACTIONS) {
