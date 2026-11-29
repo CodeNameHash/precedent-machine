@@ -772,3 +772,44 @@ test('side_rows places no-other-reps facts by subtype and by the party whose rep
   assert.equal(row('NON_RELIANCE_ACKNOWLEDGMENT', 'Parent, Titanium Merger Sub and Forward Merger Sub are not relying on any representation or warranty except those in Section 3.1.'), 'Buyer non-reliance');
   assert.equal(row('INDEPENDENT_INVESTIGATION_ACKNOWLEDGMENT', 'Each of Parent and Merger Sub has conducted its own independent review and analysis of the Company.'), 'Buyer independent investigation');
 });
+
+test('fee readouts keep the recorded payer on its own row and the amount in its stated currency', () => {
+  // Signed-deal excerpts from historical extraction recordings, adapted only
+  // to the current fact-table input. TopBuild's two fees have the same amount.
+  const cases = [
+    ['topbuild-termination-fee-20260809-2xk-r1-final', '6.5', [600000000, 600000000]],
+    ['skechers-termination-fee-20260809-2xk-final', '8.3', [339883891, 534103258]],
+    ['metsera-termination-fee-20260809-2xk-final', '8.02', [190000000]],
+    ['redhat-termination-fee-20260809-2xk-final', '5.06', [975000000]],
+    ['skywater-termination-fee-20260809-2xk-final', '10.5', [51573958.07]],
+  ];
+  for (const [directory, section, amounts] of cases) {
+    const file = path.join(__dirname, '../evidence/canonical-v2', directory, `native-producer-recorded-response-${section}.json`);
+    const recording = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const assertions = JSON.parse(recording.raw_response_text).fee_amount_assertions;
+    assert.equal(assertions.length, amounts.length);
+    for (const [index, assertion] of assertions.entries()) {
+      const company = assertion.fee_side === 'SELLER';
+      const payer = { column_id: 'payer', code: company ? 'COMPANY' : 'PARENT', component_ids: ['actor'] };
+      const amount = { column_id: 'amount', value: { canonical: amounts[index], unit: 'USD' }, component_ids: ['amount'] };
+      const row = company ? 'Company termination fee' : 'Reverse termination fee';
+      function problems(rowLabel, cells, subtype = 'FEE_AMOUNT') {
+        return validateFactConclusions({
+          family_key: 'TERMINATION_FEE', subtype_key: subtype,
+          components: [
+            { component_id: 'actor', kind: 'ACTOR', text: assertion.payer_party },
+            { component_id: 'amount', kind: 'AMOUNT', text: assertion.quote },
+          ],
+          conclusions: { table_key: 'termination-fees-table', row_label: rowLabel, cells },
+        }, { tableShapes });
+      }
+      assert.deepEqual(problems(row, [payer, amount]), [], directory);
+      assert.match(problems(row, [{ ...payer, code: company ? 'PARENT' : 'COMPANY' }, amount]).join(), /payer codes for row/, directory);
+      assert.match(problems(row, [payer, { ...amount, value: { ...amount.value, unit: 'EUR' } }]).join(), /value does not match/, directory);
+      assert.match(problems(row, [payer, { ...amount, component_ids: ['actor'] }]).join(), /value does not match/, directory);
+      // Either party may owe reimbursement. These fee-specific row rules
+      // must not determine the payer of a different obligation.
+      assert.deepEqual(problems('Expense reimbursement', [payer], 'EXPENSE_REIMBURSEMENT'), [], directory);
+    }
+  }
+});
