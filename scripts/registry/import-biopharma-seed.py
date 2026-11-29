@@ -33,7 +33,8 @@ CREATE TABLE facts(id INTEGER PRIMARY KEY, deal_id TEXT NOT NULL REFERENCES deal
 CREATE INDEX facts_deal ON facts(deal_id,status);
 CREATE INDEX facts_source ON facts(source_id);
 CREATE TABLE evidence(id INTEGER PRIMARY KEY, fact_id INTEGER NOT NULL REFERENCES facts,
-  label TEXT NOT NULL,value TEXT NOT NULL,url TEXT NOT NULL,location TEXT NOT NULL,kind TEXT NOT NULL);
+  label TEXT NOT NULL,value TEXT NOT NULL,url TEXT NOT NULL,location TEXT NOT NULL,kind TEXT NOT NULL,
+  quote TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '');
 CREATE INDEX evidence_fact ON evidence(fact_id);
 """
 SOURCE_LABELS = {
@@ -99,9 +100,9 @@ def add_fact(db, deal, label, value, category, source, location, origin='', defi
     return cursor.lastrowid
 
 
-def attach(db, fid, label, value, location, kind='supplied', url=''):
-    db.execute('INSERT INTO evidence(fact_id,label,value,url,location,kind) VALUES(?,?,?,?,?,?)',
-               (fid, label, value, url, location, kind))
+def attach(db, fid, label, value, location, kind='supplied', url='', quote='', note=''):
+    db.execute('INSERT INTO evidence(fact_id,label,value,url,location,kind,quote,note) VALUES(?,?,?,?,?,?,?,?)',
+               (fid, label, value, url, location, kind, quote, note))
 
 
 def imported_file(db, role, path):
@@ -267,7 +268,10 @@ def enrich(db, by_label, evidence_paths, links_path):
                 raise ValueError('Unknown comparison')
             fid = by_label.get((did, label))
             if result == 'supplement':
-                fid = add_fact(db, did, label, value, 'Independent research', 'independent', where,
+                category = item.get('category', 'Independent research')
+                if category not in ('Independent research', 'Process chronology'):
+                    raise ValueError('Unknown research category')
+                fid = add_fact(db, did, label, value, category, 'independent', where,
                                item['sourceName'], status='supplemented')
             else:
                 if not fid:
@@ -277,7 +281,14 @@ def enrich(db, by_label, evidence_paths, links_path):
                 db.execute("UPDATE facts SET status=CASE WHEN status='conflict' OR ?='different' THEN 'conflict' ELSE 'corroborated' END WHERE id=?",
                            (result, fid))
             context = '\n'.join(str(s) for s in (item.get('quote'), item.get('note')) if s)
-            attach(db, fid, item['sourceName'], '\n'.join(filter(None,(value, context))), where, 'independent', url)
+            attach(db, fid, item['sourceName'], '\n'.join(filter(None,(value, context))), where, 'independent', url,
+                   item.get('verbatim', ''), item.get('note', ''))
+            for source in item.get('additionalPassages', []):
+                uri = urlsplit(source['url'])
+                if uri.scheme != 'https' or not uri.hostname or not source['location'] or not source['verbatim']:
+                    raise ValueError('A supporting passage requires an HTTPS source, locator and transcription')
+                attach(db, fid, item['sourceName'], source['verbatim'], source['location'], 'independent',
+                       source['url'], source['verbatim'])
     if links_path:
         for row in research_input(db, 'links', links_path):
             check_identity(db, row)

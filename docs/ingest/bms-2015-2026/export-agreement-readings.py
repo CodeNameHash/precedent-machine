@@ -67,8 +67,10 @@ def observations(db, prep):
             records.append(dict(dealId=matches[0][0], target=target, buyer=BUYER, announced=date,
                                 label="Agreement wording · " + topic, value=findings[topic],
                                 comparison="supplement", sourceName="Signed SEC agreement · draft legal reading",
-                                url=indexed["url"], quote="\n".join(q for q, _ in citations),
-                                location="; ".join(location for _, location in citations),
+                                url=indexed["url"], quote=citations[0][0], verbatim=citations[0][0],
+                                location=citations[0][1],
+                                additionalPassages=[dict(url=indexed["url"], verbatim=q, location=loc)
+                                                    for q, loc in citations[1:]],
                                 note=f"Draft for lawyer review. Quoted spans checked against canonical SHA-256 {digest}."))
     return records
 
