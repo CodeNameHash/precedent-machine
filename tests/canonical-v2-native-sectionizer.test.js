@@ -1010,22 +1010,22 @@ test('the tripwire fires on a title too long for even the raised cap: an over-lo
 });
 
 test('the tripwire does not double-report a LONE_CANDIDATE rejection that is already recorded', () => {
-  // A single valid-length inline heading with no sibling in its article:
+  // A sole second section without a first section or a sibling is uncorroborated.
   // applySequenceGate rejects it as LONE_CANDIDATE (recorded, not silent).
-  // The tripwire must not ALSO report "2.1" as a residual -- a recorded
+  // The tripwire must not ALSO report "2.2" as a residual -- a recorded
   // rejection is, by the tripwire's own contract, not what it exists to
   // surface.
   const source = [
     'ARTICLE II',
     'THE MERGER',
-    '2.1 The Merger. Upon the terms and subject to the conditions set forth in this Agreement, and subject to Section 3.1, Section 3.2, Section 3.3, Section 3.4 and Section 3.5 hereof, Merger Sub shall merge with and into the Company.',
+    '2.2 The Merger. Upon the terms and subject to the conditions set forth in this Agreement, and subject to Section 3.1, Section 3.2, Section 3.3, Section 3.4 and Section 3.5 hereof, Merger Sub shall merge with and into the Company.',
   ].join('\n');
   const tree = sectionizeAdmittedSource({ source_text: source, document_hash: DOC_HASH });
 
-  assert.equal(findSectionByReference(tree, '2.1'), null, 'fixture premise: a lone candidate with no sibling must not resolve');
+  assert.equal(findSectionByReference(tree, '2.2'), null, 'a lone 2.2 without 2.1 or a sibling must not resolve');
   assert.deepEqual(
     tree.rejected_inline_heading_candidates.map((r) => ({ reference: r.reference, reason: r.reason })),
-    [{ reference: '2.1', reason: 'LONE_CANDIDATE' }],
+    [{ reference: '2.2', reason: 'LONE_CANDIDATE' }],
   );
   assert.deepEqual(tree.swallowed_heading_residuals, [], 'an already-recorded rejection must not also be reported as a residual');
 });
