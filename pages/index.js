@@ -173,6 +173,15 @@ export default function HomePage({ initialData, processPilotUiEnabled = false })
   // client-side /api/home fetch below. The fetch effect only replaces
   // `data` on success — a slower/failing client fetch never blanks a table
   // that's already showing snapshot data.
+  const [seedResearchEnabled, setSeedResearchEnabled] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/research/seed?view=availability', { cache: 'no-store', signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(result => { if (!controller.signal.aborted) setSeedResearchEnabled(result?.available === true); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
   const [data, setData] = useState(() => initialData || null);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
@@ -434,7 +443,10 @@ export default function HomePage({ initialData, processPilotUiEnabled = false })
               </div>
             )}
           </form>
-          <Link href="/library" className="nav">Library</Link>
+          <nav aria-label="Research and library" style={{ display: 'flex', gap: 16 }}>
+            {seedResearchEnabled && <Link href="/research/seed" className="nav" prefetch={false}>Seed research</Link>}
+            <Link href="/library" className="nav">Library</Link>
+          </nav>
           <span className="login">Login</span>
         </header>
 
