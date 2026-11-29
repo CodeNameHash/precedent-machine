@@ -137,3 +137,25 @@ What:
 - `docs/governance/unreferenced-experiments.txt`: the 207 experiment scripts
   whose stem appears in no other tracked text file, for the owner decision in
   TASK-POOL P4. Nothing deleted.
+
+Commit: `c094d9c`.
+
+## Round 6: service command logic out of `scripts/`
+
+Why: `lib/server/ordinary-analysis-service-supervisor.js` lazily required
+`scripts/run-ordinary-analysis-service.js` for `main()`, so library code
+depended on a CLI file.
+
+What: the file's logic moved unchanged to
+`lib/server/ordinary-analysis-service-cli.js` (only the runtime require path,
+the shebang, the `require.main` launch line and a header changed);
+`scripts/run-ordinary-analysis-service.js` is now a five-line entry point.
+Callers migrated: the supervisor, `tests/run-ordinary-analysis-service-cli.test.js`,
+`tests/ordinary-analysis-service-supervisor.test.js` and the in-process half
+of `tests/ordinary-analysis-service-process.test.js` (its spawn half still runs
+the script). The layer exception was deleted from the boundary test.
+
+Verification: the 14 service test files from the active runner plus
+`tests/ordinary-analysis-supervisor-launch-agent.test.js`: base 148 tests,
+147 pass, 1 skip; branch 155 tests (the same plus 7 boundary tests), 154 pass,
+1 skip, 0 fail.

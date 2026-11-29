@@ -8,7 +8,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { runOrdinaryAnalysisServiceSupervisor, runServiceThroughMain, settingsIdentity }
   = require('../lib/server/ordinary-analysis-service-supervisor');
-const { main: serviceMain } = require('../scripts/run-ordinary-analysis-service');
+const { main: serviceMain } = require('../lib/server/ordinary-analysis-service-cli');
 const { runOrdinaryAnalysisService } = require('../lib/server/ordinary-analysis-service');
 const { createOrdinaryAnalysisWorker, LOCAL_ANALYSIS_RUNNER_VERSION,
   ordinaryAnalysisProfileIdentity, ordinaryAnalysisProviderSettingsDigest }

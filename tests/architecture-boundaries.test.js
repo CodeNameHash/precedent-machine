@@ -37,7 +37,6 @@ const LAYER_EXCEPTIONS = new Set([
   'lib/server/combined-question-jobs.js -> scripts/experiments/run-metsera-output-pilot.cjs',
   'lib/server/combined-reading-search.js -> scripts/experiments/prepare-metsera-combined-search.cjs',
   'lib/server/registered-combined-meaning-answer.js -> scripts/experiments/prepare-current-metsera-meaning-answer.cjs',
-  'lib/server/ordinary-analysis-service-supervisor.js -> scripts/run-ordinary-analysis-service.js',
   // Pure deal-page view-model kept under components/ (also imported by components/chrome).
   'lib/server/deal-page-data.js -> components/storylines/deal/lib.js',
   'lib/server/merger-brief-adapter.js -> components/storylines/deal/lib.js',

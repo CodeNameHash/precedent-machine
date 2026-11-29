@@ -13,6 +13,7 @@ listed separately and were not done.
 | D3 | Actor-role vocabulary has one JavaScript source; vocabulary test rebuilds enums from migrations | 2 |
 | D4 | Every environment variable the app reads is in `.env.local.template`; credential variables have owner files | 3 |
 | D5 | One Deal Repo summary row; committed deal-object artefacts contract-checked in `pnpm test` | 4 |
+| D6 | Service command logic moved from `scripts/run-ordinary-analysis-service.js` to `lib/server/ordinary-analysis-service-cli.js`; the script is an entry point only, removing a lib → scripts import | 6 |
 
 ## Open, ranked
 
@@ -32,12 +33,15 @@ listed separately and were not done.
    (`scripts/validate-programme-registers.js`) into `lib/admin`, leaving the CLI
    a thin entry. The validator binds command strings and digests inside W0A
    evidence; do it only with the W0A evidence owner.
-4. **Move the four saved-run loaders** that `lib/server` imports from
-   `scripts/experiments/` (`run-metsera-output-pilot.cjs`,
-   `prepare-metsera-combined-search.cjs`,
-   `prepare-current-metsera-meaning-answer.cjs`) into `lib/server`. The
-   experiment scripts are code-hash pinned by tests and saved basis files;
-   moving changes those pins.
+4. **Move what `lib/server` imports from `scripts/experiments/`** into
+   `lib/`: `saveExclusive` and the Codex `buildArgs` model-invocation builder
+   from `run-metsera-output-pilot.cjs` (used by the hosted question CLI and
+   jobs), `loadSavedPreparation` from `prepare-metsera-combined-search.cjs`,
+   `loadCheckedInputs` from `prepare-current-metsera-meaning-answer.cjs`. The
+   pilot script is frozen by hash (`tests/inphi-narrow-audit-freeze.test.js`)
+   and imported by dozens of experiments, so it cannot be edited; the lib copy
+   would have to be new code with the experiment left as is, which is a second
+   implementation until the experiments retire (TASK-POOL P4).
 5. **`lib/ui/data.js` is a database loader filed under `lib/ui`.** Its callers
    are legacy pages (`/classic`, `/deals/[dealId]/background`, `/query`) and
    `scripts/export-deal-objects.js`; `lib/export` also imports `lib/ui`

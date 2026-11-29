@@ -45,9 +45,11 @@ Recorded deviations (each is an allowlist entry in that test):
 - `lib/server/deal-page-data.js`, `lib/server/merger-brief-adapter.js` import
   `components/storylines/deal/lib.js`, a pure view-model that
   `components/chrome/fidelity/TrustStrip.js` also imports (design-owned).
-- `lib/server` imports four `scripts/experiments` modules (saved-run loaders)
-  and `scripts/run-ordinary-analysis-service.js`; `lib/admin` imports
-  `scripts/validate-programme-registers.js` (6,000 lines).
+- `lib/server` imports three `scripts/experiments` modules from four files
+  (saved-run loaders, a model-invocation argument builder); `lib/admin`
+  imports `scripts/validate-programme-registers.js` (6,000 lines). The
+  service supervisor's import of `scripts/run-ordinary-analysis-service.js`
+  was removed in round 6.
 - `lib/server/lawyer-reading-preview.js` imports a test fixture for the admin
   prototype's example mode.
 - Two components import a CSS module filed under `pages/admin/`.
