@@ -10,45 +10,21 @@
 // `Requirement` directly).
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
-const { transformSync } = require('next/dist/build/swc');
+const { registerJsxLoader } = require('./helpers/jsx-loader');
 
 const { ProductPhase3Store } = require('../lib/product/phase-3-store');
 
 // Compiles ESM + JSX .jsx files (e.g. components/product/PublishedSummary.jsx).
-require.extensions['.jsx'] = function compileJsx(module, filename) {
-  const transformed = transformSync(fs.readFileSync(filename, 'utf8'), {
-    filename,
-    jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } },
-    module: { type: 'commonjs' },
-  });
-  module._compile(transformed.code, filename);
-};
+registerJsxLoader({ projectEsm: true });
 
 // Repo .js files are a mix: lib/product/* is plain CommonJS (fast-pathed
 // through Node's normal loader), while pages/* and some lib/component
 // helpers (lib/useUser.js, components/UI.js) use ESM import/export the way
 // every Next.js page does. Only the latter need the SWC transform, and only
 // inside this repo, never node_modules.
-const projectRoot = path.join(__dirname, '..');
-const originalJsLoader = require.extensions['.js'];
-require.extensions['.js'] = function compileProjectEsm(module, filename) {
-  if (!filename.startsWith(projectRoot) || filename.includes(`${path.sep}node_modules${path.sep}`)) {
-    return originalJsLoader(module, filename);
-  }
-  const source = fs.readFileSync(filename, 'utf8');
-  if (!/(^|\n)\s*(import\s|export\s)/.test(source)) return originalJsLoader(module, filename);
-  const transformed = transformSync(source, {
-    filename,
-    jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } },
-    module: { type: 'commonjs' },
-  });
-  module._compile(transformed.code, filename);
-};
 
 const { QueryProvisionsBody, QUERYABLE_FAMILIES, NO_FACTS_MESSAGE } = require('../pages/query/provisions.js');
 

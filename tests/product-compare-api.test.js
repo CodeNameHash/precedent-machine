@@ -7,12 +7,10 @@
 // own answer.
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
-const { transformSync } = require('next/dist/build/swc');
+const { registerJsxLoader } = require('./helpers/jsx-loader');
 
 const {
   agreementLabelFromParties, agreementLabelFromUrl, isAnalysedRun, parseRunIdList, runPhase, statusLabel,
@@ -27,31 +25,9 @@ const {
 } = require('../lib/product/comparison-handlers');
 const { ProductRequestAuthError } = require('../lib/product/request-auth');
 
-require.extensions['.jsx'] = function compileJsx(module, filename) {
-  const transformed = transformSync(fs.readFileSync(filename, 'utf8'), {
-    filename,
-    jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } },
-    module: { type: 'commonjs' },
-  });
-  module._compile(transformed.code, filename);
-};
+registerJsxLoader({ projectEsm: true });
 const HowCommon = require('../components/product/HowCommon').default || require('../components/product/HowCommon');
 
-const projectRoot = path.join(__dirname, '..');
-const originalJsLoader = require.extensions['.js'];
-require.extensions['.js'] = function compileProjectEsm(module, filename) {
-  if (!filename.startsWith(projectRoot) || filename.includes(`${path.sep}node_modules${path.sep}`)) {
-    return originalJsLoader(module, filename);
-  }
-  const source = fs.readFileSync(filename, 'utf8');
-  if (!/(^|\n)\s*(import\s|export\s)/.test(source)) return originalJsLoader(module, filename);
-  const transformed = transformSync(source, {
-    filename,
-    jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } },
-    module: { type: 'commonjs' },
-  });
-  module._compile(transformed.code, filename);
-};
 
 const tableShapes = require('../contracts/product/table-shapes.v3.json');
 const legalSchema = require('../contracts/product/legal-schema.v2.json');

@@ -328,34 +328,12 @@ function listFiles(directory) {
   });
 }
 
-function loadEsmModule(relativePath) {
-  const swc = require('next/dist/build/swc');
-  const transform = ({ source, filename }) => {
-    try {
-      const result = swc.transformSync(source, {
-        filename,
-        jsc: {
-          parser: { syntax: 'ecmascript', jsx: true, dynamicImport: true },
-          transform: { react: { runtime: 'automatic' } },
-        },
-        module: { type: 'commonjs' },
-      });
-      return { code: result.code };
-    } catch (error) {
-      return { code: '', error };
-    }
-  };
-  const jiti = require('jiti')(__filename, {
-    interopDefault: true,
-    extensions: ['.js', '.jsx', '.json'],
-    transform,
-    cache: false,
-  });
-  return jiti(relativePath);
-}
+const { registerJsxLoader } = require('./helpers/jsx-loader');
+
+registerJsxLoader({ projectEsm: true });
 
 function loadReviewV2Sections() {
-  return loadEsmModule('../components/review-v2/sectionList.js');
+  return require('../components/review-v2/sectionList.js');
 }
 
 test('a real Material Contracts V2 result joins a legacy reviewDeal and reaches the real review sections', async () => {
@@ -414,7 +392,7 @@ test('a real Material Contracts V2 result joins a legacy reviewDeal and reaches 
   function CoverageFooter() { return null; }
   const footer = materialContractsConfig.renderFooter(rows, { primitives: { CoverageFooter } });
   assert.equal(footer.props.presentCount, 0);
-  const { enumerateMarketSectionRows } = loadEsmModule('../lib/market-metrics/section-rows.js');
+  const { enumerateMarketSectionRows } = require('../lib/market-metrics/section-rows.js');
   assert.deepEqual(enumerateMarketSectionRows({
     id: 'material-contracts',
     config: materialContractsConfig,
@@ -429,11 +407,11 @@ test('a real Material Contracts V2 result joins a legacy reviewDeal and reaches 
   ));
   const representationRows = representationsConfig.selectRows(merged);
   assert.equal(representationRows.some((row) => row.card?.id === bridge.cards[0].id), false);
-  const { safeRows } = loadEsmModule('../components/review-v2/CompareColumn.jsx');
+  const { safeRows } = require('../components/review-v2/CompareColumn.jsx');
   const safeRepresentationRows = safeRows(representationsConfig, merged);
   assert.equal(safeRepresentationRows
     .some((row) => row.card?.id === bridge.cards[0].id), false);
-  const { unionRows } = loadEsmModule('../components/review-v2/compareRowUnion.js');
+  const { unionRows } = require('../components/review-v2/compareRowUnion.js');
   const unioned = unionRows([safeRepresentationRows, safeRepresentationRows]);
   assert.equal(unioned.some((entry) => entry.rows.some((row) => (
     row?.card?.source_authentication_state === SOURCE_AUTHENTICATION_STATE
@@ -634,17 +612,17 @@ test('open-world Material Contracts evidence stays reasoned, feature-empty and d
   assert.equal(evidenceRow.comparisonState, 'NOT_ADMITTED');
   assert.equal(evidenceRow.marketState, 'DARK_REVIEW_ONLY');
   assert.equal(evidenceRow.marketSkip, true);
-  const { safeRows } = loadEsmModule('../components/review-v2/CompareColumn.jsx');
+  const { safeRows } = require('../components/review-v2/CompareColumn.jsx');
   const compareRows = safeRows(materialContractsConfig, mergedWithPreview);
   assert.equal(compareRows.some((row) => row.sourceCard?.id === bridgedEvidence.id), false);
-  const { unionRows } = loadEsmModule('../components/review-v2/compareRowUnion.js');
+  const { unionRows } = require('../components/review-v2/compareRowUnion.js');
   assert.equal(unionRows([compareRows]).some(({ rows: unionedRows }) => (
     unionedRows.some((row) => row?.sourceCard?.id === bridgedEvidence.id)
   )), false);
   const {
     enumerateMarketSectionRows,
     resolveMarketSectionRows,
-  } = loadEsmModule('../lib/market-metrics/section-rows.js');
+  } = require('../lib/market-metrics/section-rows.js');
   const materialContractsSection = {
     id: 'material-contracts',
     config: materialContractsConfig,
@@ -861,11 +839,11 @@ test('the bridge rejects identity drift, hostile review inputs and numeric byte-
     row.sourceCard?.source_authentication_state === SOURCE_AUTHENTICATION_STATE
   ));
   assert.ok(unauthenticatedRow);
-  const { safeRows } = loadEsmModule('../components/review-v2/CompareColumn.jsx');
+  const { safeRows } = require('../components/review-v2/CompareColumn.jsx');
   assert.equal(safeRows(materialContractsConfig, unauthenticatedMergedWithPreview).some((row) => (
     row?.sourceCard?.id === unauthenticatedRow.sourceCard?.id
   )), false);
-  const { resolveMarketMetricSpecs } = loadEsmModule('../lib/market-metrics/adapter.js');
+  const { resolveMarketMetricSpecs } = require('../lib/market-metrics/adapter.js');
   assert.throws(
     () => resolveMarketMetricSpecs(unauthenticatedRow, { configId: 'material-contracts' }),
     (error) => error?.code === 'DARK_AUTHORITY_NOT_SERVABLE',

@@ -1,14 +1,10 @@
 'use strict';
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const fs = require('node:fs');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
-const { transformSync } = require('next/dist/build/swc');
-require.extensions['.jsx'] = function compileJsx(module, filename) {
-  const result = transformSync(fs.readFileSync(filename, 'utf8'), { filename, jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } }, module: { type: 'commonjs' } });
-  module._compile(result.code, filename);
-};
+const { registerJsxLoader } = require('./helpers/jsx-loader');
+registerJsxLoader();
 const { Requirement } = require('../components/product/ReviewWorkspace.jsx');
 
 test('review diagnostics show readable text and keep raw JSON behind recorded detail', () => {

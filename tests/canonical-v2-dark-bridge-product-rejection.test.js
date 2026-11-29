@@ -17,37 +17,13 @@ const { executeDealCompare } = require('../lib/query/executors/deal-compare');
 const { calculateMarketStats } = require('../lib/row-market-stats/service');
 const { MarketStatsError } = require('../lib/row-market-stats/errors');
 
-// lib/market-metrics/adapter.js and lib/market-metrics/section-rows.js are ES
-// modules — load them the same way tests/canonical-v2-legacy-card-bridge.test.js
-// does, so this file has no dependency on any CommonJS/ESM bridging change.
-function loadEsmModule(relativePath) {
-  const swc = require('next/dist/build/swc');
-  const transform = ({ source, filename }) => {
-    try {
-      const result = swc.transformSync(source, {
-        filename,
-        jsc: {
-          parser: { syntax: 'ecmascript', jsx: true, dynamicImport: true },
-          transform: { react: { runtime: 'automatic' } },
-        },
-        module: { type: 'commonjs' },
-      });
-      return { code: result.code };
-    } catch (error) {
-      return { code: '', error };
-    }
-  };
-  const jiti = require('jiti')(__filename, {
-    interopDefault: true,
-    extensions: ['.js', '.jsx', '.json'],
-    transform,
-    cache: false,
-  });
-  return jiti(relativePath);
-}
+// ES-module and JSX project files load through the shared test loader.
+const { registerJsxLoader } = require('./helpers/jsx-loader');
 
-const { resolveMarketMetricRow } = loadEsmModule('../lib/market-metrics/adapter.js');
-const { enumerateMarketSectionRows } = loadEsmModule('../lib/market-metrics/section-rows.js');
+registerJsxLoader({ projectEsm: true });
+
+const { resolveMarketMetricRow } = require('../lib/market-metrics/adapter.js');
+const { enumerateMarketSectionRows } = require('../lib/market-metrics/section-rows.js');
 
 // The fence's own error class is the single source of truth for its code —
 // derive it rather than duplicating the literal string.
@@ -55,7 +31,7 @@ const DARK_CODE = new DarkAuthorityNotServableError().code;
 
 // dark-authority-fence.js, lib/query/engine.js, lib/query/executors/deal-compare.js
 // and lib/row-market-stats/{service,errors}.js are all plain CommonJS,
-// required directly (no jiti) — `instanceof` is meaningful for these.
+// loaded by Node's own loader — `instanceof` is meaningful for these.
 function isDarkError(error) {
   return error instanceof DarkAuthorityNotServableError && error.code === DARK_CODE;
 }
@@ -64,9 +40,9 @@ function isMarketStatsDarkError(error) {
   return error instanceof MarketStatsError && error.code === DARK_CODE;
 }
 
-// lib/market-metrics/adapter.js is loaded through the jiti ESM shim above, so
-// an error it throws is not guaranteed to share class identity with the
-// DarkAuthorityNotServableError required directly in this file. Check the
+// lib/market-metrics/adapter.js is an ES module compiled by the shared test
+// loader, so an error it throws is not guaranteed to share class identity with
+// the DarkAuthorityNotServableError required directly in this file. Check the
 // `.code` contract only — the same way the legacy-card-bridge test's
 // bridgeError()-style checks stay code-only for anything crossing that
 // boundary.

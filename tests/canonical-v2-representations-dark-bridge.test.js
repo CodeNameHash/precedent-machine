@@ -250,34 +250,12 @@ function resealBridge(bridge) {
 
 // -- ESM/JSX loader (mirrors tests/canonical-v2-legacy-card-bridge.test.js) --
 
-function loadEsmModule(relativePath) {
-  const swc = require('next/dist/build/swc');
-  const transform = ({ source, filename }) => {
-    try {
-      const result = swc.transformSync(source, {
-        filename,
-        jsc: {
-          parser: { syntax: 'ecmascript', jsx: true, dynamicImport: true },
-          transform: { react: { runtime: 'automatic' } },
-        },
-        module: { type: 'commonjs' },
-      });
-      return { code: result.code };
-    } catch (error) {
-      return { code: '', error };
-    }
-  };
-  const jiti = require('jiti')(__filename, {
-    interopDefault: true,
-    extensions: ['.js', '.jsx', '.json'],
-    transform,
-    cache: false,
-  });
-  return jiti(relativePath);
-}
+const { registerJsxLoader } = require('./helpers/jsx-loader');
+
+registerJsxLoader({ projectEsm: true });
 
 function loadRepresentationsConfigModule() {
-  return loadEsmModule('../components/review/table-configs/representations-qualifiers.config.js');
+  return require('../components/review/table-configs/representations-qualifiers.config.js');
 }
 
 // Canonical V2 preview gate (components/review/table-configs/canonical-v2-
@@ -419,8 +397,8 @@ test('gate on: the bridge groups sibling claims onto one card per provision, res
   const mergedWithPreview = withPreviewEnabled(merged);
 
   const { representationsQualifiersConfig, parentRepresentationsConfig } = loadRepresentationsConfigModule();
-  const { enumerateMarketSectionRows } = loadEsmModule('../lib/market-metrics/section-rows.js');
-  const { safeRows } = loadEsmModule('../components/review-v2/CompareColumn.jsx');
+  const { enumerateMarketSectionRows } = require('../lib/market-metrics/section-rows.js');
+  const { safeRows } = require('../components/review-v2/CompareColumn.jsx');
 
   {
     const companyRows = representationsQualifiersConfig.selectRows(mergedWithPreview).filter((row) => row.kind === 'rep');

@@ -11,16 +11,9 @@ const path = require('node:path');
 const test = require('node:test');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
-const { transformSync } = require('next/dist/build/swc');
+const { registerJsxLoader } = require('./helpers/jsx-loader');
 
-require.extensions['.jsx'] = function compileJsx(module, filename) {
-  const transformed = transformSync(fs.readFileSync(filename, 'utf8'), {
-    filename,
-    jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } },
-    module: { type: 'commonjs' },
-  });
-  module._compile(transformed.code, filename);
-};
+registerJsxLoader({ projectEsm: true });
 
 const { buildTableView, factSummaryText } = require('../lib/product/table-view');
 const tableShapes = require('../contracts/product/table-shapes.v3.json');
@@ -972,21 +965,6 @@ test('held facts render under their section with the reason in words, collapsed 
 
 // The review page fixes: row keys, the disagreed list and its Undo, the
 // published state, the pressed decision, the feedback context and gating.
-const projectRoot = path.join(__dirname, '..');
-const plainJsLoader = require.extensions['.js'];
-require.extensions['.js'] = function compileProjectEsm(module, filename) {
-  if (!filename.startsWith(projectRoot) || filename.includes(`${path.sep}node_modules${path.sep}`)) {
-    return plainJsLoader(module, filename);
-  }
-  const source = fs.readFileSync(filename, 'utf8');
-  if (!/(^|\n)\s*(import\s|export\s)/.test(source)) return plainJsLoader(module, filename);
-  const transformed = transformSync(source, {
-    filename,
-    jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } },
-    module: { type: 'commonjs' },
-  });
-  module._compile(transformed.code, filename);
-};
 const { ReviewReasonPanel, rowKeys, feedbackForSelection } = require('../components/product/ProvisionTables.jsx');
 const { ProvisionReviewBody } = require('../components/product/ProvisionReview.jsx');
 const layersFixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/product/published-layers-fixture.v2.json'), 'utf8'));

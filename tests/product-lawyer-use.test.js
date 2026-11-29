@@ -10,32 +10,10 @@ const path = require('node:path');
 const test = require('node:test');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
-const { transformSync } = require('next/dist/build/swc');
+const { registerJsxLoader } = require('./helpers/jsx-loader');
 
-require.extensions['.jsx'] = function compileJsx(module, filename) {
-  const transformed = transformSync(fs.readFileSync(filename, 'utf8'), {
-    filename,
-    jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } },
-    module: { type: 'commonjs' },
-  });
-  module._compile(transformed.code, filename);
-};
+registerJsxLoader({ projectEsm: true });
 
-const projectRoot = path.join(__dirname, '..');
-const originalJsLoader = require.extensions['.js'];
-require.extensions['.js'] = function compileProjectEsm(module, filename) {
-  if (!filename.startsWith(projectRoot) || filename.includes(`${path.sep}node_modules${path.sep}`)) {
-    return originalJsLoader(module, filename);
-  }
-  const source = fs.readFileSync(filename, 'utf8');
-  if (!/(^|\n)\s*(import\s|export\s)/.test(source)) return originalJsLoader(module, filename);
-  const transformed = transformSync(source, {
-    filename,
-    jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } },
-    module: { type: 'commonjs' },
-  });
-  module._compile(transformed.code, filename);
-};
 
 const ProvisionTables = require('../components/product/ProvisionTables.jsx').default;
 const { ReviewReasonPanel } = require('../components/product/ProvisionTables.jsx');

@@ -46,50 +46,25 @@ const { BRIDGE_SCHEMA: GENERAL_COVENANTS_BRIDGE_SCHEMA } = require('../lib/canon
 const { BRIDGE_SCHEMA: NO_OTHER_REPS_FRAUD_BRIDGE_SCHEMA } = require('../lib/canonical-v2/no-other-reps-fraud-dark-bridge');
 const { BRIDGE_SCHEMA: REPRESENTATIONS_BRIDGE_SCHEMA } = require('../lib/canonical-v2/representations-dark-bridge');
 
-// -- ESM/JSX loader -- copied verbatim from tests/canonical-v2-review-
-// preview-lane.test.js (its own header calls this "the loadEsmModule helper
-// already used by all four existing dark-bridge suites"). Reused exactly,
-// per this task's brief, rather than inventing a second loading mechanism.
-function loadEsmModule(relativePath) {
-  const swc = require('next/dist/build/swc');
-  const transform = ({ source, filename }) => {
-    try {
-      const result = swc.transformSync(source, {
-        filename,
-        jsc: {
-          parser: { syntax: 'ecmascript', jsx: true, dynamicImport: true },
-          transform: { react: { runtime: 'automatic' } },
-        },
-        module: { type: 'commonjs' },
-      });
-      return { code: result.code };
-    } catch (error) {
-      return { code: '', error };
-    }
-  };
-  const jiti = require('jiti')(__filename, {
-    interopDefault: true,
-    extensions: ['.js', '.jsx', '.json'],
-    transform,
-    cache: false,
-  });
-  return jiti(relativePath);
-}
+// ES-module and JSX project files load through the shared test loader.
+const { registerJsxLoader } = require('./helpers/jsx-loader');
+
+registerJsxLoader({ projectEsm: true });
 
 const {
   CANONICAL_V2_PREVIEW_LANE_LABEL,
   DARK_PREVIEW_MARKET_STATE,
   isCanonicalV2PreviewRow,
   partitionCanonicalV2PreviewRows,
-} = loadEsmModule('../components/review/table-configs/canonical-v2-preview-lane.js');
+} = require('../components/review/table-configs/canonical-v2-preview-lane.js');
 
-const { materialContractsConfig } = loadEsmModule('../components/review/table-configs/material-contracts.config.js');
-const { generalCovenantsConfig } = loadEsmModule('../components/review/table-configs/general-covenants.config.js');
-const { noOtherRepsFraudConfig } = loadEsmModule('../components/review/table-configs/no-other-reps-fraud.config.js');
-const { representationsQualifiersConfig, EXCLUDED_CONCEPTS } = loadEsmModule('../components/review/table-configs/representations-qualifiers.config.js');
-const { default: ProvisionTable } = loadEsmModule('../components/review/ProvisionTable.jsx');
-const { enumerateMarketSectionRows } = loadEsmModule('../lib/market-metrics/section-rows.js');
-const { safeRows } = loadEsmModule('../components/review-v2/CompareColumn.jsx');
+const { materialContractsConfig } = require('../components/review/table-configs/material-contracts.config.js');
+const { generalCovenantsConfig } = require('../components/review/table-configs/general-covenants.config.js');
+const { noOtherRepsFraudConfig } = require('../components/review/table-configs/no-other-reps-fraud.config.js');
+const { representationsQualifiersConfig, EXCLUDED_CONCEPTS } = require('../components/review/table-configs/representations-qualifiers.config.js');
+const { default: ProvisionTable } = require('../components/review/ProvisionTable.jsx');
+const { enumerateMarketSectionRows } = require('../lib/market-metrics/section-rows.js');
+const { safeRows } = require('../components/review-v2/CompareColumn.jsx');
 
 // Explicit env objects only -- never ambient process.env -- so this suite is
 // unaffected by concurrent edits to the four *-dark-bridge.js modules and

@@ -127,31 +127,9 @@ function withPreviewEnabled(reviewDeal) {
   return { ...reviewDeal, canonical_v2_preview_enabled: true };
 }
 
-function loadEsmModule(relativePath) {
-  const swc = require('next/dist/build/swc');
-  const transform = ({ source, filename }) => {
-    try {
-      const result = swc.transformSync(source, {
-        filename,
-        jsc: {
-          parser: { syntax: 'ecmascript', jsx: true, dynamicImport: true },
-          transform: { react: { runtime: 'automatic' } },
-        },
-        module: { type: 'commonjs' },
-      });
-      return { code: result.code };
-    } catch (error) {
-      return { code: '', error };
-    }
-  };
-  const jiti = require('jiti')(__filename, {
-    interopDefault: true,
-    extensions: ['.js', '.jsx', '.json'],
-    transform,
-    cache: false,
-  });
-  return jiti(relativePath);
-}
+const { registerJsxLoader } = require('./helpers/jsx-loader');
+
+registerJsxLoader({ projectEsm: true });
 
 function listFiles(directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -233,7 +211,7 @@ test('gate off (default): the config output is unchanged and both bridge entry p
   const legacyReviewDeal = buildLegacyReviewDeal();
   const before = structuredClone(legacyReviewDeal);
 
-  const configModule = loadEsmModule('../components/review/table-configs/no-other-reps-fraud.config.js');
+  const configModule = require('../components/review/table-configs/no-other-reps-fraud.config.js');
   const { noOtherRepsFraudConfig } = configModule;
 
   // This fixture's legacy cards carry no No Other Reps / Fraud signal, so
@@ -287,7 +265,7 @@ test('gate on: the bridge builds six dark cards, the config previews them labell
   assert.equal(merged.cardCount, legacyReviewDeal.cardCount + 6);
   assert.deepEqual(merged.cards.filter((card) => originalCardIds.includes(card.id)).map((card) => card.id).sort(), originalCardIds.sort());
 
-  const configModule = loadEsmModule('../components/review/table-configs/no-other-reps-fraud.config.js');
+  const configModule = require('../components/review/table-configs/no-other-reps-fraud.config.js');
   const { noOtherRepsFraudConfig } = configModule;
   const mergedWithPreview = withPreviewEnabled(merged);
   const rows = noOtherRepsFraudConfig.selectRows(mergedWithPreview);
@@ -310,7 +288,7 @@ test('gate on: the bridge builds six dark cards, the config previews them labell
   // (lib/market-metrics/section-rows.js) is the real "covered count"
   // mechanism this app uses app-wide -- exactly what the Material Contracts
   // dark bridge test itself checks. Dark rows must contribute zero.
-  const sectionRowsModule = loadEsmModule('../lib/market-metrics/section-rows.js');
+  const sectionRowsModule = require('../lib/market-metrics/section-rows.js');
   const section = { id: 'no-other-reps-fraud', config: noOtherRepsFraudConfig };
   const enumerated = sectionRowsModule.enumerateMarketSectionRows(section, mergedWithPreview);
   assert.deepEqual(enumerated, []);
