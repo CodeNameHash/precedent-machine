@@ -122,3 +122,9 @@ corrected here rather than rewritten above.
 
 The build and the full active suite were re-run after this branch was merged
 with the Sale Process integration; see the merge commit.
+
+## Review parity loader follow-up
+
+`Share the SWC loader with review parity` closes O3. The parity harness, eleven
+rendered-row and grouping preview suites, and the product review UI suite passed.
+All six architecture checks passed.

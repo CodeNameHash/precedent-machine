@@ -19,12 +19,12 @@ tree (`governance/entropy-reduction-v2`), not from the abandoned earlier attempt
 | D9 | Product database selection rule in five places, three fallback orders → `lib/product/product-database-env.js`, plus a rule that only it reads the variables | 8, 9 |
 | D10 | `scripts/lint/component-reuse.js`, a no-op invariant (PASS on every path) | 9 |
 | D11 | Duplicate `provisionCode` in the ingest gates → `lib/expected-sets.js` | 10 |
+| O3 | Review parity and tests load JSX and project ES modules through the same Next SWC helper in `lib/review-parity/jsx-loader.js`. | Follow-up |
 
 ## Open (safe, independent)
 
 | # | Item | Evidence | Next step |
 |---|---|---|---|
-| O3 | `lib/review-parity/views.js` loads table configs through `jiti`, a package not in `package.json` | `require('jiti')` at the loader | Reuse the shared SWC loader logic, or declare the dependency (package.json is out of scope here) |
 | O4 | The three historical import cycles in the ratchet | `tests/architecture-boundaries.test.js` `HISTORICAL_CYCLES` | Break each with a leaf module; `lib/canonical-v2` modules are digest-pinned by their own tests, so check those first |
 | O6 | `components/DealsTable.js`, `components/review/ElectionCard.jsx`: no importer; both are listed as field sources in the generated `lib/query/serving-registry-v1.json`, and `tests/admin/delete-ingest.spec.js` reads DealsTable's text | the generated registry | Regenerate the registry (`npm run generate:query-registry`) after deleting and diff it |
 | O7 | Six more `provisionCode` readers with different precedence (`components/review/Sidebar.js`, `lib/employee-benefits.js`, `lib/schema/coverage.js`, `lib/sec-meeting.js`, `scripts/backfill-deal-display.js`, `scripts/eval.js`); some read `code` before `canonicalCode`, some parse string metadata | the functions named | Not one concept until the V1 owner says which precedence is right; V1 is retiring |

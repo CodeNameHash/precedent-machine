@@ -76,7 +76,6 @@ test('no import cycle beyond the shrinking list of historical ones', async () =>
 test('tests install module loaders only through tests/helpers/jsx-loader.js', async () => {
   // Prevents the 22 hand-copied SWC loaders this replaced from returning:
   // one loader means one compiler configuration for every rendered component.
-  const allowed = new Set(['tests/helpers/jsx-loader.js']);
   const offenders = [];
   const visit = (node, file) => {
     if (!node || typeof node !== 'object') return;
@@ -98,7 +97,6 @@ test('tests install module loaders only through tests/helpers/jsx-loader.js', as
     }
   };
   for (const file of trackedSourceFiles(['tests'])) {
-    if (allowed.has(file)) continue;
     const source = fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
     if (!source.includes('extensions')) continue;
     visit(await parseFile(file), file);
