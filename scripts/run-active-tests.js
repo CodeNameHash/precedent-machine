@@ -5,9 +5,10 @@ const { spawnSync } = require('node:child_process');
 const groups = [
   {
     name: 'Architecture and contract constraints',
-    prevents: 'new cross-layer imports, import cycles or orphan modules',
+    prevents: 'new cross-layer imports, import cycles, orphan modules or vocabulary drift',
     files: [
-      'tests/architecture-boundaries.test.js'
+      'tests/architecture-boundaries.test.js',
+      'tests/vocabulary-single-source.test.js'
     ]
   },
   {

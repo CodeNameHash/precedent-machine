@@ -74,7 +74,9 @@ const LIB_PACKAGE_EDGES = new Set([
   'lib/server -> lib/storylines', 'lib/server -> lib/ui', 'lib/server -> scripts', 'lib/server -> server-data',
   'lib/server -> tests',
   'lib/storylines -> db', 'lib/storylines -> lib/query-ir', 'lib/storylines -> lib/server', 'lib/storylines -> server-data',
-  'lib/ui -> exports', 'lib/ui -> lib/db.js', 'lib/ui -> lib/pm.js', 'lib/ui -> lib/storage.js'
+  'lib/ui -> exports', 'lib/ui -> lib/db.js', 'lib/ui -> lib/pm.js', 'lib/ui -> lib/storage.js',
+  // lib/ui reads the canonical vocabulary.
+  'lib/ui -> lib/extract'
 ]);
 
 // Existing import cycles. Each entry is a strongly connected component as it

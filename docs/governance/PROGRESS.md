@@ -58,3 +58,22 @@ What:
   whole-`lib/` hash list, not a caller; see TASK-POOL P2/P3).
 - Mutation check: a temporary `lib/zz-tmp.js` importing `pages/index.js` and a
   missing file made the resolve, layer and package tests fail; removed.
+
+Commit: `e9fb8eb`. Verification on the staged tree exported with
+`git checkout-index -a`: `node --test tests/architecture-boundaries.test.js`
+exit 0 (7 tests), `node --test tests/active-reader-test-catalog.test.js` exit 0,
+`E pnpm typecheck` exit 0, `E pnpm lint` exit 0 with the same 27 warnings as
+base. Full suite and Next build: see the final verification section.
+
+## Round 2: vocabulary single source
+
+Why: three JavaScript copies of the event vocabulary, one fed to a prompt.
+
+What (ADR 0002): `lib/ui/constants.js` re-exports `ACTOR_ROLES` from
+`lib/extract/constants.js`; its header no longer claims to mirror the DDL.
+`tests/vocabulary-single-source.test.js` added to the first test group.
+Event-type alignment is pending the owner (TASK-POOL P1).
+
+Behavioural baseline: SHA-256 of `JSON.stringify` of the whole
+`lib/ui/constants.js` export plus both lists is
+`0c6e2a2c…b3e135` on base and on the branch.
