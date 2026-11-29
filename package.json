@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node storylines/scripts/compile-for-build.cjs && next build",
     "generate:home-snapshots": "node scripts/generate-home-snapshots.js",
     "generate:query-registry": "node scripts/generate-query-serving-registry.js",
     "generate:codebase-inventory": "node scripts/generate-codebase-inventory.js",
@@ -19,7 +19,8 @@
     "eval": "node scripts/eval.js",
     "storylines:link": "node -e \"const fs=require('fs');try{fs.symlinkSync('../node_modules','storylines/node_modules')}catch(e){if(e.code!=='EEXIST')throw e}\"",
     "storylines:test": "npm run storylines:link && cd storylines && NODE_OPTIONS=--require=./tests/helpers/ci-no-network-guard.cjs node scripts/run-active-tests.js",
-    "storylines:validate": "cd storylines && node scripts/validate-programme-registers.js"
+    "storylines:validate": "cd storylines && node scripts/validate-programme-registers.js",
+    "storylines:compile": "node storylines/scripts/compile-for-build.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.78.0",

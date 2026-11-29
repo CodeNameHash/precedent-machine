@@ -108,13 +108,31 @@ with a message naming the missing variables.
 From the repository root:
 
 ```text
-npm run build                 # one build for both modules
+npm run build                 # recompiles the prepared artefacts, then one build for both modules
+npm run storylines:compile    # the recompile step on its own
 npm run storylines:test       # the Sale Process active test groups
 npm run storylines:validate   # the Sale Process programme registers
 ```
 
 Sale Process tests and scripts run with `storylines/` as the working
 directory, as they did when it was a repository root.
+
+## Prepared artefacts and where a build can run
+
+Each prepared artefact under `server-data/` (company profiles, process
+summaries, search inputs) records the hash of every `lib/` file it was
+compiled from, and the server re-checks those hashes when it reads the
+artefact. Any change under `storylines/lib` makes the committed artefacts
+stale, and a stale artefact is refused at request time. So `npm run build`
+first runs `scripts/compile-for-build.cjs`, as the standalone build did.
+
+Two of the three compilers read a private reading package that is installed on
+the owner's machine and is not in the repository. On a clean clone they cannot
+run. `compile-for-build.cjs` reports that and lets the build continue; the
+pages that need those two artefacts then refuse them. This integration changed
+`lib/` files, so until a build runs where the private package is installed,
+company profiles and prepared search inputs are stale. Process summaries were
+recompiled here and are current.
 
 ## Open, for the owner
 
@@ -125,20 +143,31 @@ directory, as they did when it was a repository root.
    authenticated reviewer. Making a host session satisfy the Sale Process
    check means choosing one identity model for both. That is a decision about
    who is recorded as having reviewed what, so it was not made here.
-2. **External readers.** Anything that fetched the standalone deployment's
+2. **Where the application is built.** Deal Terms deploys from git. The
+   standalone Sale Process deployment was uploaded from the owner's machine,
+   where the private reading package and the local extraction runs exist
+   (`.vercelignore` re-admits the hosted ones). A git build of the merged
+   application serves Sale Process without the two artefacts described above.
+   Either the merged application is also uploaded from that machine, or the
+   private package moves somewhere a git build can read it.
+3. **External readers.** Anything that fetched the standalone deployment's
    routes without a host session now gets a redirect or a 401. The standalone
    deployment is untouched and keeps serving them until it is retired.
-3. **The standalone repository.** Nothing here changes it. Until it is
+4. **The standalone repository.** Nothing here changes it. Until it is
    retired, later commits there are brought in with
    `git subtree pull --prefix=storylines`.
-4. **One deal page.** The two modules share a masthead and a section list.
+5. **One deal page.** The two modules share a masthead and a section list.
    They do not yet share a deal page: a deal's agreement review and its sale
    process are separate pages, and Sale Process still renders Deal Terms
    through its own release-contract pages (`/storylines/terms`).
-5. **Design.** Sale Process pages sit under the host masthead but keep their
+6. **Design.** Sale Process pages sit under the host masthead but keep their
    own palette inside the page (`styles/tokens.css`, the older Corpus blue
    and rounded corners). The host has moved to the Paul, Weiss system. Moving
    Sale Process onto it touches every one of its stylesheets and the token
    parity test.
-6. **Database merge.** Not done and not proposed. It is a production data
+7. **Database merge.** Not done and not proposed. It is a production data
    migration.
+8. **Tests in CI.** `npm run storylines:test` is not a CI step. On a clean
+   clone about a hundred of its tests fail for want of the same private
+   package and local extraction runs, in the standalone repository as much as
+   here. The host's `test:active` does run `tests/sale-process-integration.test.js`.
