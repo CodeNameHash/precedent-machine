@@ -4,6 +4,7 @@
 // source.json.gz and structure.json.gz files. Output contains metrics only.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { createHash } = require('node:crypto');
 const path = require('node:path');
 const { gunzipSync } = require('node:zlib');
 const { buildAgreementSectionDraft, LONG_SECTION_SPLIT } = require('../../../lib/product/agreement-draft');
@@ -56,10 +57,40 @@ function sizeWithDuplicateTextReferences(message, system) {
   return { bytes, duplicate_spans: spans.length };
 }
 
+// This check is specific to the common shares in one executed agreement. The
+// byte ranges use its canonical UTF-8, with an exclusive end offset.
+function miratiCommonShareSupplement(sourceDocument, closure) {
+  const source = Buffer.from(sourceDocument.canonical_text, 'utf8');
+  assert.equal(createHash('sha256').update(source).digest('hex'),
+    'b8b95e9330a3392a163e6ce8178b4555a9b9c1536e4b5208db1df2d9e05e7f14');
+  const slice = (start, end) => source.subarray(start, end).toString('utf8');
+  const conversion = slice(12908, 13338).trim();
+  assert.match(conversion, /each Share outstanding.*other than any Dissenting Shares.*receive the Merger Consideration/);
+  assert.ok(closure.operative.some(span => span.exact_text?.includes(conversion)),
+    'sample must carry the eligible common-share clause in §1.5(a)(iv)');
+
+  const pointer = slice(269232, 269329);
+  const introduction = slice(4554, 4959);
+  assert.equal(pointer, 'Merger Consideration. “Merger Consideration” is defined in the Introduction to the Agreement.');
+  assert.match(introduction, /\$58\.00 per Share, in cash.*one \(1\) contingent value right.*subject to the terms and conditions set forth in the CVR Agreement.*“Merger Consideration”/);
+
+  // Distinguish the condition on the payout from receipt of the CVR. Both
+  // clauses below belong to the separate form of CVR agreement in Exhibit B.
+  assert.match(slice(291036, 291116), /“Milestone Payment” means twelve dollars \(\$12\.00\) per CVR/);
+  assert.match(slice(321447, 322795), /^If the Milestone has been achieved prior to the earlier of .*Milestone Expiration.*Termination, Parent shall/);
+  // Options also mention cash and a CVR, but their cash component deducts
+  // the strike. They are a different holder class and add no common-share evidence.
+  assert.match(slice(26662, 27425), /each Company Option.*excess of.*Closing Consideration over.*Per Share Exercise Price/);
+
+  const bytes = Buffer.byteLength(pointer) + Buffer.byteLength(introduction);
+  assert.equal(bytes, 502);
+  return bytes;
+}
+
 // These fixed answers make each profile assemble the same routed family.
 // Stop the real adapter at the extraction transport boundary before any answer
 // or legal fact is generated. No credentials, client initialization or writes.
-function offlineTransport(family, checks, measurement, stop) {
+function offlineTransport(family, checks, measurement, stop, sourceDocument) {
   return { messages: { async create(request) {
     const content = request.messages[0].content;
     const message = JSON.parse(content);
@@ -68,6 +99,9 @@ function offlineTransport(family, checks, measurement, stop) {
       const closure = message.source_closure;
       assert.ok(!closure.extraction_part, 'sample must fit one extraction request');
       measurement.literal_present = Object.fromEntries(checks.map(text => [text, JSON.stringify(closure).includes(text)]));
+      if (measurement.deal === 'mirati-therapeutics' && measurement.section === '1.5') {
+        measurement.common_share_definition_supplement_bytes = miratiCommonShareSupplement(sourceDocument, closure);
+      }
       measurement.full_references = closure.cross_references.filter(span => span.exact_text).length;
       measurement.all_references = closure.cross_references.length;
       measurement.duplicate_text_experiment = sizeWithDuplicateTextReferences(message, request.system);
@@ -98,7 +132,7 @@ async function main(directory) {
       const measurement = {deal, section, family, variant, raw_sha256:sourceDocument.raw_sha256, bytes:{}};
       const stop = Error('Measured extraction input');
       const model = createClaudeCliProductModel({ modelConfig: CLAUDE_CLI_SONNET_MODEL_CONFIG,
-        client: offlineTransport(family, checks, measurement, stop) });
+        client: offlineTransport(family, checks, measurement, stop, sourceDocument) });
       await assert.rejects(buildAgreementSectionDraft({
         sourceDocument, agreementStructure, legalSchema, tableShapes, node, model,
         requestProfile, longSectionSplit: LONG_SECTION_SPLIT,
