@@ -16,15 +16,19 @@ tree (`governance/entropy-reduction-v2`), not from the abandoned earlier attempt
 | D6 | Require cycle `claude-cli-model` ↔ `anthropic-api-model` (provider dispatch inside one adapter) → `lib/product/hosted-product-model.js` | 5 |
 | D7 | Cycles `ReviewWorkspace` ↔ `FocusedReview` and `EvidenceSidebar` → `PublishedSummary` → `ProvisionTables` → `EvidenceSidebar` → `ReviewRequirement.jsx`, `ComponentLayer.jsx` | 6 |
 | D8 | Enforcement: `tests/architecture-boundaries.test.js` in `test:active` (layer direction, dangling imports, cycle ratchet, single test loader) | 7 |
+| D9 | Product database selection rule in five places, three fallback orders → `lib/product/product-database-env.js`, plus a rule that only it reads the variables | 8, 9 |
+| D10 | `scripts/lint/component-reuse.js`, a no-op invariant (PASS on every path) | 9 |
+| D11 | Duplicate `provisionCode` in the ingest gates → `lib/expected-sets.js` | 10 |
 
 ## Open (safe, independent)
 
 | # | Item | Evidence | Next step |
 |---|---|---|---|
-| O1 | Product database selection rule in five places with three fallback orders | `lib/supabase.js` `getProductSupabase` and `lib/product/released-index.js` (`PRODUCT_SUPABASE_URL` → `SUPABASE_URL` → `NEXT_PUBLIC_SUPABASE_URL`); `lib/product/run-handler.js` and `lib/product/ablation-handler.js` resolvers (no `NEXT_PUBLIC_` fallback); `pages/api/health.js` (`NEXT_PUBLIC_` before `SUPABASE_URL`) | see round 8 |
-| O2 | `scripts/lint/component-reuse.js` prints `INVARIANT-6: PASS` on every path (a no-op invariant, plan section 9) | the file's two branches print the same line | Delete with its entries in `scripts/ci/run-all-invariants.sh` and `tests/lint/phase-minus-one.spec.js` (that spec is itself phase machinery; see P3) |
 | O3 | `lib/review-parity/views.js` loads table configs through `jiti`, a package not in `package.json` | `require('jiti')` at the loader | Reuse the shared SWC loader logic, or declare the dependency (package.json is out of scope here) |
 | O4 | The three historical import cycles in the ratchet | `tests/architecture-boundaries.test.js` `HISTORICAL_CYCLES` | Break each with a leaf module; `lib/canonical-v2` modules are digest-pinned by their own tests, so check those first |
+| O6 | `components/DealsTable.js`, `components/review/ElectionCard.jsx`: no importer; both are listed as field sources in the generated `lib/query/serving-registry-v1.json`, and `tests/admin/delete-ingest.spec.js` reads DealsTable's text | the generated registry | Regenerate the registry (`npm run generate:query-registry`) after deleting and diff it |
+| O7 | Six more `provisionCode` readers with different precedence (`components/review/Sidebar.js`, `lib/employee-benefits.js`, `lib/schema/coverage.js`, `lib/sec-meeting.js`, `scripts/backfill-deal-display.js`, `scripts/eval.js`); some read `code` before `canonicalCode`, some parse string metadata | the functions named | Not one concept until the V1 owner says which precedence is right; V1 is retiring |
+| O8 | About 130 exported names in `lib/product/` are referenced nowhere outside their module (error classes, version constants, helpers) | static scan of `module.exports` keys | Trim only where a name also misleads; several are named in CODEBASE-GUIDE |
 | O5 | ~60 scripts build their own Supabase client and parse env by hand | `git grep -l "createClient(" -- scripts` = 63 files | Only after O1; each script touches a live database, so migrate in batches with a dry-run path |
 
 ## Pending owner confirmation
