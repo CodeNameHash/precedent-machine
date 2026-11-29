@@ -159,3 +159,18 @@ Verification: the 14 service test files from the active runner plus
 `tests/ordinary-analysis-supervisor-launch-agent.test.js`: base 148 tests,
 147 pass, 1 skip; branch 155 tests (the same plus 7 boundary tests), 154 pass,
 1 skip, 0 fail.
+
+Commit: `d69671b`.
+
+## Finding recorded: prepared search cache pins all of `lib/`
+
+Measured with `createPreparedSearchLoader()` from the worktree root: base
+loads the committed cache for 12 of 12 deals, the branch for 0 of 12; the
+Process loader accepts 12 of 12 on both. See ADR 0005 (proposed) and
+TASK-POOL P2/P3. The eight search test files that use the default provider
+(`completed-deal-catalogue`, `completed-search-client`,
+`completed-search-research`, `completed-search-wording`,
+`general-agreement-search`, `ordered-pattern-query`, `prepared-search-inputs`,
+`public-combined-preview-read-access`) give the same result on base and
+branch: 69 tests, 68 pass, 1 fail (`all installed deals give identical …
+through prepared search`, which needs the private Inphi package).

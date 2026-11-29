@@ -110,7 +110,24 @@ computation until the index is recompiled with the private packages.
 - Tests: `node:test`, a network-denying preload, no framework.
 - Lint: `next lint` (`next/core-web-vitals`) only.
 
-## 6. Deviations from the standards in this programme
+## 6. Cross-cutting concerns
+
+- Errors: server modules fail with typed codes (`fail('CODE')`,
+  `Error('NAME_CODE')`) and routes map them to fixed messages; only five
+  `console.*` calls exist in `lib/server` and none in `lib/storylines`,
+  `lib/client`, `components` or `pages`. There is no logger module.
+- Retries: model calls retry in `lib/extract/llm.js` (`DS_LLM_RETRIES`);
+  current Codex runs are single-attempt by configuration
+  (`request_max_retries=0` in `scripts/experiments/run-metsera-output-pilot.cjs`
+  `buildArgs`); workers use leases (`STORYLINES_ANALYSIS_WORKER_LEASE_MS`).
+- Authentication: reviewer credentials parsed in
+  `lib/server/phase1b-review-route.js` (`authenticateReviewer`), feature gates
+  per route (see §4). Not changed by this programme.
+- Caching: committed prepared caches under `server-data/`, an in-process LRU in
+  `lib/server/prepared-search-inputs.js`, HTTP `Cache-Control` on
+  `/api/deal-objects`.
+
+## 7. Deviations from the standards in this programme
 
 See `TASK-POOL.md`. The enforcement tests list each remaining deviation by
 name, so the code and this map cannot silently diverge.

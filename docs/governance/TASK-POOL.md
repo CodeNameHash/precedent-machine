@@ -81,13 +81,20 @@ listed separately and were not done.
   search falls back to live computation until it is recompiled. The Process
   cache pins only loaded modules. Narrowing the search pin to loaded modules
   restores locality of change, but changes a cache-validity rule: needs the
-  owner and an adversarial review.
-- **P3. Recompile the prepared caches for this branch.** This branch changes
-  `lib/` files, so `server-data/prepared-search-inputs/index.json` no longer
-  matches. It cannot be recompiled here: `pnpm build`'s first compile step
-  fails at base with `INPHI_PRIVATE_PACKAGE_UNAVAILABLE` because the private
-  packages are absent. Run `pnpm build` with the private packages and commit
-  the three compiled outputs if they change.
+  owner and an adversarial review. Proposal: ADR 0005.
+- **P3. Recompile the prepared search cache before this branch is deployed.**
+  Measured: on base `createPreparedSearchLoader()` loads the committed cache
+  for all 12 deals; on this branch it loads for none, because the branch
+  changes `lib/`. Search then falls back to building each runtime from the
+  reading packages, which for Inphi needs the private package. The cache
+  cannot be recompiled here (`pnpm build` stops at base with
+  `INPHI_PRIVATE_PACKAGE_UNAVAILABLE`), and committed artefacts may not be
+  regenerated on this branch. Before merging: run `pnpm build` on a machine
+  with the private packages and commit the changed
+  `server-data/prepared-search-inputs/index.json` (only `code_hashes` should
+  differ; check that the entries are byte-identical). The Process cache is
+  unaffected (its loader accepts all 12 deals on base and on this branch) and
+  no input pinned by `server-data/compiled-company-profiles.json` changed.
 - **P4. 207 experiment scripts have no reference anywhere in the tracked tree**
   (their name without extension appears in no other tracked text file;
   compressed `.gz` artefacts were not searched). The list is
