@@ -37,8 +37,10 @@ Because `pnpm build` cannot reach `next build` here, the build gate for every
 round is `pnpm exec next build` plus a check that no tracked file changed.
 The three compile steps were not executed on this branch.
 
-Test baseline detail is in the per-group table below (filled when the full
-per-group run finished).
+`pnpm test` stops at the first failing group, so it cannot show whether a
+later group regressed. Every group was therefore also run on its own (same
+files, same no-network preload) on base and on the final tree; see "Final
+verification".
 
 ## Round 1: architecture boundaries and dead modules
 
@@ -174,3 +176,48 @@ TASK-POOL P2/P3. The eight search test files that use the default provider
 `public-combined-preview-read-access`) give the same result on base and
 branch: 69 tests, 68 pass, 1 fail (`all installed deals give identical …
 through prepared search`, which needs the private Inphi package).
+
+
+## Final verification (tree at `11f1bc4`; later commits are documentation only)
+
+Both trees were byte copies (`git archive`) with `node_modules` linked and no
+`.extract-runs/` directory at start. Every group of `scripts/run-active-tests.js`
+was run separately with `E NODE_OPTIONS='--require=./tests/helpers/ci-no-network-guard.cjs' node --test <group files>`.
+
+| | groups | tests | pass | fail |
+|---|---:|---:|---:|---:|
+| base `6d43566` | 19 | 6,220 | 5,569 | 151 |
+| branch | 20 | 6,238 | 5,588 | 150 |
+
+The branch adds group 1 "Architecture and contract constraints" (4 files, 18
+tests, all pass). The failing-test names are identical in both runs except one
+base-only failure, `manifest cleanup preserves a foreign replacement inode`
+(`tests/inphi-reviewed-connected-manifest.test.js`). Run alone twice on each
+tree it fails every time on both (`ENOENT … chmod …/saved`), so it is a
+pre-existing environment-dependent failure that passed once under load, not a
+fix. All 150 remaining failures are pre-existing; the large majority report
+missing private packages (`INPHI_PRIVATE_PACKAGE_UNAVAILABLE`, `ENOENT` under
+`.extract-runs/`).
+
+Other gates on the final tree:
+
+| Gate | Command | Base | Branch |
+|---|---|---|---|
+| tests | `E pnpm test` | exit 1 (stops in "Source-checked reader presentation") | exit 1, same group (now third); the new first group and "Retained extraction diagnostics" passed first |
+| typecheck | `E pnpm typecheck` | 0 | 0 |
+| lint | `E pnpm lint` | 0, 27 warnings | 0, 27 warnings |
+| programme | `E pnpm validate:programme` | 1, W0A route inventory keys | 1, identical message |
+| build | `E pnpm build` | 1 at `compile-company-profiles.cjs` (Inphi package) | 1, identical; no tracked file changed |
+| Next build | `E NEXT_TELEMETRY_DISABLED=1 pnpm exec next build` | 0 | 0 |
+
+Not verified here: anything needing Supabase, EDGAR, a model, or the private
+packages; the three compile steps of `pnpm build`; the deployed site.
+
+## Review
+
+No separate reviewer could be started in this run, so there was no
+independent review. The author's own adversarial pass over the diff found and
+fixed: `require.resolve` references being missed by the orphan rule,
+down-migration directories being read as enum sources, and three wrong counts
+in these documents. Before merge, an independent reviewer should check at
+least ADR 0004's API row change and the deletion list in round 1.
