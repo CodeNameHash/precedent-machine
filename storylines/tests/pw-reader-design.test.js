@@ -10,13 +10,15 @@ const reader='components/storylines/prototype/EventConcepts.module.css';
 const library='components/storylines/CompletedDealLibrary.module.css';
 
 test('PW structural and reading fonts are local WOFF2 assets with their licence',()=>{
-  const css=read('styles/mtx-fonts.css');
-  for(const name of ['inter-tight-latin-variable','source-serif-4-latin-variable']){
-    const bytes=fs.readFileSync(`public/fonts/${name}.woff2`);
+  // The host application owns the font faces and binaries for both modules.
+  const css=read('../styles/pw-fonts.css');
+  for(const name of ['inter-tight','source-serif-4']){
+    const bytes=fs.readFileSync(`../public/fonts/pw/${name}.woff2`);
     assert.equal(bytes.subarray(0,4).toString(),'wOF2');
-    assert(css.includes(`url('/fonts/${name}.woff2')`));
+    assert(css.includes(`url('/fonts/pw/${name}.woff2')`));
   }
-  const licence=read('public/fonts/pw-fonts-OFL.txt');
+  assert(!/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(css));
+  const licence=read('../public/fonts/pw/OFL.txt');
   assert.match(licence,/Inter Project Authors/);assert.match(licence,/Source Serif 4 Project Authors/);
   assert.match(licence,/SIL OPEN FONT LICENSE Version 1\.1/);
 });
@@ -53,7 +55,7 @@ test('keyboard focus and reduced motion remain visible and bounded',()=>{
 });
 
 test('all desktop sidebar tracks share one width, including the open detail panel',()=>{
-  assert.equal(declaration('styles/globals.css',':root','--storylines-sidebar-width'),'224px');
+  assert.equal(declaration('styles/globals.css','.sale-process','--storylines-sidebar-width'),'224px');
   const selectors=[
     [reader,['.root','.withPanel']],
     [library,['.searchLayout']],

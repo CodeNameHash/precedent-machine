@@ -8,9 +8,9 @@
 // asserted before anything else runs. (As a standalone route it skipped the
 // check whenever the secret was unset.)
 import { authorised } from './edgar-watch';
-import { getPmClient } from '@storylines/lib/pm';
-import { getLocalClient } from '@storylines/lib/db';
-import { createResolver } from '@storylines/lib/resolve-deal';
+import { getPmClient } from '../../../storylines/lib/pm';
+import { getLocalClient } from '../../../storylines/lib/db';
+import { createResolver } from '../../../storylines/lib/resolve-deal';
 
 export default async function handler(req, res) {
   if (!authorised(req)) {

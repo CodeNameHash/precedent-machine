@@ -16,22 +16,22 @@
 import Head from 'next/head';
 import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
-import Shell from '@storylines/components/chrome/Shell';
-import EmptyState from '@storylines/components/chrome/EmptyState';
-import { TrustStrip } from '@storylines/components/chrome/fidelity/TrustStrip';
-import { TypedNumber } from '@storylines/components/chrome/fidelity/TypedNumber';
-import { StatsStrip } from '@storylines/components/storylines/library/StatsStrip';
-import { DealTable } from '@storylines/components/legacy/DealTable';
-import { loadLibraryPage } from '@storylines/lib/server/library-data';
-import ProductNavigation from '@storylines/components/chrome/ProductNavigation';
-import { savedDealHref } from '@storylines/components/chrome/ProductNavigation';
-import CompletedDealLibrary from '@storylines/components/storylines/CompletedDealLibrary';
+import Shell from '../../../storylines/components/chrome/Shell';
+import EmptyState from '../../../storylines/components/chrome/EmptyState';
+import { TrustStrip } from '../../../storylines/components/chrome/fidelity/TrustStrip';
+import { TypedNumber } from '../../../storylines/components/chrome/fidelity/TypedNumber';
+import { StatsStrip } from '../../../storylines/components/storylines/library/StatsStrip';
+import { DealTable } from '../../../storylines/components/legacy/DealTable';
+import { loadLibraryPage } from '../../../storylines/lib/server/library-data';
+import ProductNavigation from '../../../storylines/components/chrome/ProductNavigation';
+import { savedDealHref } from '../../../storylines/components/chrome/ProductNavigation';
+import CompletedDealLibrary from '../../../storylines/components/storylines/CompletedDealLibrary';
 
 export async function getServerSideProps(context) {
-  const { resolveDealsPage } = require('@storylines/lib/admin/deals-page');
-  const { loadOrdinaryAnalysisSearchPage } = require('@storylines/lib/server/ordinary-analysis-search-route');
+  const { resolveDealsPage } = require('../../../storylines/lib/admin/deals-page');
+  const { loadOrdinaryAnalysisSearchPage } = require('../../../storylines/lib/server/ordinary-analysis-search-route');
   return resolveDealsPage({ context, env: process.env,
-    completedLoader: require('@storylines/lib/server/deal-terms-product').loadUnifiedDealCatalogue,
+    completedLoader: require('../../../storylines/lib/server/deal-terms-product').loadUnifiedDealCatalogue,
     searchLoader: loadOrdinaryAnalysisSearchPage, libraryLoader: loadLibraryPage });
 }
 

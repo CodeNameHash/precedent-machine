@@ -6,12 +6,12 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import Layout from '@storylines/components/Layout';
-import { eventTypeLabel } from '@storylines/lib/ui/constants';
+import Layout from '../../../storylines/components/Layout';
+import { eventTypeLabel } from '../../../storylines/lib/ui/constants';
 
 export async function getServerSideProps({ query }) {
-  const { loadEnvLocal } = require('@storylines/lib/env');
-  const { hasDbCredentials, connectPg } = require('@storylines/lib/pg');
+  const { loadEnvLocal } = require('../../../storylines/lib/env');
+  const { hasDbCredentials, connectPg } = require('../../../storylines/lib/pg');
   loadEnvLocal();
   if (!hasDbCredentials()) return { props: { deals: [], preload: null, dbDown: true } };
 
@@ -24,7 +24,7 @@ export async function getServerSideProps({ query }) {
     );
     let preload = null;
     if (typeof query.deal_id === 'string' && dealsRes.rows.some((d) => d.deal_id === query.deal_id)) {
-      const { loadDealAsDraft } = require('@storylines/lib/review/load');
+      const { loadDealAsDraft } = require('../../../storylines/lib/review/load');
       const { deal, items } = await loadDealAsDraft(client, query.deal_id);
       preload = { dealFacts: deal, draftText: JSON.stringify(items, null, 1) };
     }

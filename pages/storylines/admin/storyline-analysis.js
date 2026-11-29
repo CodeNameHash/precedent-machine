@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Head from 'next/head';
 import styles from './storyline-analysis.module.css';
-import pageServer from '@storylines/lib/server/ordinary-analysis-page.js';
-import { OrdinaryDraftView } from '@storylines/components/storylines/OrdinaryDraftView.js';
-import { OrdinaryProgressiveDraftView } from '@storylines/components/storylines/OrdinaryProgressiveDraftView.js';
+import pageServer from '../../../storylines/lib/server/ordinary-analysis-page.js';
+import { OrdinaryDraftView } from '../../../storylines/components/storylines/OrdinaryDraftView.js';
+import { OrdinaryProgressiveDraftView } from '../../../storylines/components/storylines/OrdinaryProgressiveDraftView.js';
 import Link from 'next/link';
-import analysisClient from '@storylines/lib/client/ordinary-analysis-client.js';
-import progressiveDraft from '@storylines/lib/client/ordinary-progressive-draft.js';
-import ProductNavigation from '@storylines/components/chrome/ProductNavigation.js';
-import { InitialRunReview } from '@storylines/components/storylines/InitialRunReview.js';
+import analysisClient from '../../../storylines/lib/client/ordinary-analysis-client.js';
+import progressiveDraft from '../../../storylines/lib/client/ordinary-progressive-draft.js';
+import ProductNavigation from '../../../storylines/components/chrome/ProductNavigation.js';
+import { InitialRunReview } from '../../../storylines/components/storylines/InitialRunReview.js';
 
 const { selectionResponse, jobResponse, loadLinkedAnalysis, loadOrdinaryDraftPage,
   assertOrdinaryDraftPageMatchesJob, loadOrdinaryLinkedProposals,
@@ -212,7 +212,7 @@ export async function getServerSideProps(context) {
 
 export function analysisSelectionLabel({ linkedJobId, selections, job, saved, selectedSelectionKey }) {
   if (linkedJobId) return selections.find(row => row.selection_key === job?.selection_key)?.label
-    || require('@storylines/lib/client/saved-analysis-labels').savedAnalysisLabel(job)
+    || require('../../../storylines/lib/client/saved-analysis-labels').savedAnalysisLabel(job)
     || 'Saved analysis';
   return selections.find(row => row.selection_key === saved?.selection_key)?.label
     || selections.find(row => row.selection_key === selectedSelectionKey)?.label

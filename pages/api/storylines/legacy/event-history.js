@@ -3,7 +3,7 @@
 // rows carry superseded_at / superseded_by_id / superseded_reason so the UI
 // can render the chain next to the current row.
 
-import { getLocalClient } from '@storylines/lib/db';
+import { getLocalClient } from '../../../../storylines/lib/db';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {

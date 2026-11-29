@@ -1,8 +1,8 @@
 import Head from 'next/head';
-import comparison from '@storylines/components/storylines/OrdinaryAnalysisComparison.js';
-import styles from '@storylines/components/storylines/OrdinaryAnalysisSearch.module.css';
-import route from '@storylines/lib/server/ordinary-analysis-comparison-route.js';
-import ProductNavigation from '@storylines/components/chrome/ProductNavigation.js';
+import comparison from '../../storylines/components/storylines/OrdinaryAnalysisComparison.js';
+import styles from '../../storylines/components/storylines/OrdinaryAnalysisSearch.module.css';
+import route from '../../storylines/lib/server/ordinary-analysis-comparison-route.js';
+import ProductNavigation from '../../storylines/components/chrome/ProductNavigation.js';
 
 export default function StorylineComparisonPage({ initialAvailability, authenticationRequired }) {
   return <>

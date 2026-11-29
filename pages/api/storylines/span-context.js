@@ -37,9 +37,9 @@ export default async function handler(req, res) {
   const after = clamp(req.query.after);
 
   try {
-    const { getServerClient } = require('@storylines/lib/server/data-layer');
-    const { loadServerEnv } = require('@storylines/lib/server/env');
-    const { loadSpanContext } = require('@storylines/lib/server/filing-text');
+    const { getServerClient } = require('../../../storylines/lib/server/data-layer');
+    const { loadServerEnv } = require('../../../storylines/lib/server/env');
+    const { loadSpanContext } = require('../../../storylines/lib/server/filing-text');
 
     const client = getServerClient();
     const rows = await client.selectAll(

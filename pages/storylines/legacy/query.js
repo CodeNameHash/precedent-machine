@@ -1,10 +1,11 @@
 import Link from 'next/link';
-import Layout from '@storylines/components/Layout';
-import { EVENT_TYPES, ACTOR_ROLES, eventTypeLabel, roleLabel } from '@storylines/lib/ui/constants';
+import Layout from '../../../storylines/components/Layout';
+import { EVENT_TYPES, ACTOR_ROLES, eventTypeLabel, roleLabel } from '../../../storylines/lib/ui/constants';
+import { storylinesRoot } from '../../../storylines/lib/root.js';
 
 export async function getServerSideProps({ query }) {
-  const { runCrossDealQuery } = require('@storylines/lib/ui/data');
-  const { getLocalClient } = require('@storylines/lib/db');
+  const { runCrossDealQuery } = require('../../../storylines/lib/ui/data');
+  const { getLocalClient } = require('../../../storylines/lib/db');
 
   // Rule options come from what has actually fired plus the rule pack on disk.
   const c = getLocalClient();
@@ -12,7 +13,7 @@ export async function getServerSideProps({ query }) {
   const fs = require('fs');
   const path = require('path');
   const packRules = fs
-    .readdirSync(path.join(require('@storylines/lib/root').storylinesRoot(), 'rules'))
+    .readdirSync(path.join(storylinesRoot(), 'rules'))
     .filter((f) => f.endsWith('.yaml'))
     .map((f) => f.replace(/\.yaml$/, ''));
   const rules = [...new Set([...packRules, ...(firedRules || []).map((r) => r.rule_name)])].sort();

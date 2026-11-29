@@ -1,11 +1,11 @@
 import React from 'react';
 import Head from 'next/head';
-import ProductNavigation from '@storylines/components/chrome/ProductNavigation';
-import { CompanyAccessRequired } from '@storylines/components/storylines/CompanyProfiles';
-import { DealTermsReader } from '@storylines/components/storylines/DealTerms';
+import ProductNavigation from '../../../storylines/components/chrome/ProductNavigation';
+import { CompanyAccessRequired } from '../../../storylines/components/storylines/CompanyProfiles';
+import { DealTermsReader } from '../../../storylines/components/storylines/DealTerms';
 
 export async function getServerSideProps(context) {
-  return require('@storylines/lib/server/deal-terms-product').loadTermsPage(context);
+  return require('../../../storylines/lib/server/deal-terms-product').loadTermsPage(context);
 }
 
 export default function TermsPage({ authenticationRequired = false, deal }) {

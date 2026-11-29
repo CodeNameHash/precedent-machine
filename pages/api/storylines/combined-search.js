@@ -1,2 +1,2 @@
-const {createLocalSearchHandler}=require('@storylines/lib/server/combined-reading-search');
+const {createLocalSearchHandler}=require('../../../storylines/lib/server/combined-reading-search');
 export default createLocalSearchHandler();

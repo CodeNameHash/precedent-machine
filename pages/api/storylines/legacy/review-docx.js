@@ -2,8 +2,8 @@
 // ENTERPRISE-CLAUDE §8). Deterministic transform of the markdown the
 // client already holds — no recompute, no DB.
 
-const { reviewMarkdownToDocx } = require('@storylines/lib/review/docx');
-const { WATERMARK } = require('@storylines/lib/review/review');
+const { reviewMarkdownToDocx } = require('../../../../storylines/lib/review/docx');
+const { WATERMARK } = require('../../../../storylines/lib/review/review');
 
 export const config = { api: { bodyParser: { sizeLimit: '2mb' } } };
 

@@ -1,6 +1,7 @@
 export const config = { api: { bodyParser: false } };
 
-import proposalHelpers from '@storylines/lib/admin/programme-proposal.js';
+import proposalHelpers from '../../../../storylines/lib/admin/programme-proposal.js';
+import { storylinesRoot } from '../../../../storylines/lib/root.js';
 
 const {
   MAX_PROPOSAL_BYTES,
@@ -87,7 +88,7 @@ export default async function handler(req, res) {
     if (process.env.NODE_ENV !== 'development') return reject(res, 404, 'not_found');
     assertLoopback(req);
 
-    const rootDir = require('@storylines/lib/root').storylinesRoot();
+    const rootDir = storylinesRoot();
     const currentRoadmapDigest = getCurrentRoadmapDigest(rootDir);
     const proposalPath = resolveProposalPath(rootDir);
     const currentSavedDigest = getSavedProposalDigest(rootDir);

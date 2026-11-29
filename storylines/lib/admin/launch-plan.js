@@ -5,6 +5,11 @@ const { authenticateReviewer } = require('../server/phase1b-review-route');
 const PLAN_PATH = 'docs/core/PLAN.md';
 const PREVIEW_ORIGIN = 'https://deal-storylines-phase-0-codenamehashs-projects.vercel.app';
 const RESULT_PATH = '/storylines/admin/storyline-analysis';
+// docs/core/PLAN.md records saved results as links to the standalone preview
+// deployment, where this page was served at /admin/storyline-analysis. Both
+// spellings are accepted when read; the href handed to the page is always
+// this application's own route.
+const RECORDED_RESULT_PATHS = [RESULT_PATH, '/admin/storyline-analysis'];
 
 function valueAfter(label, source) {
   const lines = source.split('\n');
@@ -115,17 +120,17 @@ function parseProductWorkOrder(source) {
 
 function savedResultHref(raw) {
   const absolute = /^https:/i.test(raw);
-  if (!absolute && !raw.startsWith(`${RESULT_PATH}?`)) throw new Error('LAUNCH_PLAN_SAVED_RESULT_INVALID');
+  if (!absolute && !RECORDED_RESULT_PATHS.some((recorded) => raw.startsWith(`${recorded}?`))) throw new Error('LAUNCH_PLAN_SAVED_RESULT_INVALID');
   let url;
   try { url = new URL(raw, PREVIEW_ORIGIN); } catch { throw new Error('LAUNCH_PLAN_SAVED_RESULT_INVALID'); }
   const keys = [...url.searchParams.keys()];
   const jobId = url.searchParams.get('job_id');
-  if (url.origin !== PREVIEW_ORIGIN || url.pathname !== RESULT_PATH || url.hash
+  if (url.origin !== PREVIEW_ORIGIN || !RECORDED_RESULT_PATHS.includes(url.pathname) || url.hash
     || url.username || url.password || keys.length !== 1 || keys[0] !== 'job_id'
     || !/^ordinary-analysis-job:[a-f0-9]{64}$/.test(jobId || '')) {
     throw new Error('LAUNCH_PLAN_SAVED_RESULT_INVALID');
   }
-  return `${url.pathname}?job_id=${encodeURIComponent(jobId)}`;
+  return `${RESULT_PATH}?job_id=${encodeURIComponent(jobId)}`;
 }
 
 function parseSavedEvaluationResults(source) {

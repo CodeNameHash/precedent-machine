@@ -1,10 +1,10 @@
 import Head from 'next/head';
 import Link from 'next/link';
-import {LawyerReadingAccount} from '@storylines/components/storylines/LawyerReadingAccount';
-import {VIEW_NAMES} from '@storylines/lib/storylines/lawyer-reading-views';
-import {GeneratedReadingNotice} from '@storylines/components/storylines/GeneratedReadingNotice';
-import styles from '@storylines/components/storylines/prototype/EventConcepts.module.css';
-import detailStyles from '@storylines/components/storylines/LawyerEventDetails.module.css';
+import {LawyerReadingAccount} from '../../../../storylines/components/storylines/LawyerReadingAccount';
+import {VIEW_NAMES} from '../../../../storylines/lib/storylines/lawyer-reading-views';
+import {GeneratedReadingNotice} from '../../../../storylines/components/storylines/GeneratedReadingNotice';
+import styles from '../../../../storylines/components/storylines/prototype/EventConcepts.module.css';
+import detailStyles from '../../../../storylines/components/storylines/LawyerEventDetails.module.css';
 
 export default function LawyerTimeline({draft,sourceUnits,revision,fixture,issues,viewSelections,viewIssues,
   sourceMode='historical',view='timeline',initialEventId=null,demand=null,previewStatus=null}) {
@@ -26,6 +26,6 @@ export default function LawyerTimeline({draft,sourceUnits,revision,fixture,issue
 }
 
 export async function getServerSideProps(context) {
-  const {getLawyerReadingPageProps}=await import('@storylines/lib/server/lawyer-reading-page');
+  const {getLawyerReadingPageProps}=await import('../../../../storylines/lib/server/lawyer-reading-page');
   return getLawyerReadingPageProps(context);
 }

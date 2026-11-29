@@ -37,3 +37,11 @@
 # route reads from disk (storylines/next-file-tracing.js), so it is re-admitted.
 /storylines/tests/
 !/storylines/docs/core/PLAN.md
+# Local extraction runs are never uploaded, except the hosted reading
+# packages that are committed on purpose and read at request time.
+/storylines/.extract-runs
+!storylines/server-data/completed-readings/**/.extract-runs
+!storylines/server-data/completed-readings/**/.extract-runs/**
+!storylines/server-data/secureworks-hosted/.extract-runs
+!storylines/server-data/secureworks-hosted/.extract-runs/**
+/storylines/tmp

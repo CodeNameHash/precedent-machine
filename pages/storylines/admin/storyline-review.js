@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import ProductNavigation from '@storylines/components/chrome/ProductNavigation.js';
+import ProductNavigation from '../../../storylines/components/chrome/ProductNavigation.js';
 import styles from './storyline-review.module.css';
-import route from '@storylines/lib/server/phase1b-review-route.js';
-import runtime from '@storylines/lib/server/phase1b-review-store.js';
-import { PROCESS_EXTRACTION_PROFILE } from '@storylines/lib/storylines/phase1c-process-profile.js';
-import { PHASE2_PROCESS_PROFILE } from '@storylines/lib/storylines/phase2-process-profile.js';
-import transport from '@storylines/lib/storylines/phase1c-review-transport.js';
+import route from '../../../storylines/lib/server/phase1b-review-route.js';
+import runtime from '../../../storylines/lib/server/phase1b-review-store.js';
+import { PROCESS_EXTRACTION_PROFILE } from '../../../storylines/lib/storylines/phase1c-process-profile.js';
+import { PHASE2_PROCESS_PROFILE } from '../../../storylines/lib/storylines/phase2-process-profile.js';
+import transport from '../../../storylines/lib/storylines/phase1c-review-transport.js';
 import { CONCEPT_TITLES, DISPLAY_VALUES, FIELD_LABELS, ProcessReferenceValue,
   ProcessValueEditor, ProcessValueList, ReadScopeNavigation, ReadScopeView, SelectedSourceScope,
   ReferenceFollowupStatus,
   addStructuredArrayItem, createStructuredArrayItem, fieldLabel, loadScopedEvidence,
   parseProcessFieldValue, processConceptTitle, removeStructuredArrayItem,
-  updateStructuredArrayItem } from '@storylines/components/storylines/ReadScopeView.js';
+  updateStructuredArrayItem } from '../../../storylines/components/storylines/ReadScopeView.js';
 
 export { ReadScopeView, SelectedSourceScope, addStructuredArrayItem, createStructuredArrayItem,
   loadScopedEvidence, parseProcessFieldValue, removeStructuredArrayItem,

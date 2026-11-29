@@ -1,9 +1,10 @@
 import Head from 'next/head';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import styles from './programme.module.css';
-const { buildAgentPrompt } = require('@storylines/lib/admin/programme-agent-prompt');
-const { getProgrammeViewCapabilities } = require('@storylines/lib/admin/programme-view-mode');
-const { getPlainEnglishDescription } = require('@storylines/lib/admin/programme-description');
+import { storylinesRoot } from '../../../storylines/lib/root.js';
+const { buildAgentPrompt } = require('../../../storylines/lib/admin/programme-agent-prompt');
+const { getProgrammeViewCapabilities } = require('../../../storylines/lib/admin/programme-view-mode');
+const { getPlainEnglishDescription } = require('../../../storylines/lib/admin/programme-description');
 const {
   countDerivedBlockedExecutables,
   countDerivedBlockedGroups,
@@ -13,7 +14,7 @@ const {
   getWorkstreamDecisionBlockers,
   isExternalWorkstream,
   splitDependencies
-} = require('@storylines/lib/admin/programme-derivation');
+} = require('../../../storylines/lib/admin/programme-derivation');
 
 const GATES = ['M0', 'M1', 'M2', 'M3', 'M4'];
 
@@ -1666,6 +1667,6 @@ export default function ProgrammeAdmin({ roadmap: suppliedRoadmap, featureSummar
 }
 
 export async function getServerSideProps() {
-  const { getProgrammeServerSideProps } = require('@storylines/lib/admin/programme-server-props');
-  return getProgrammeServerSideProps(require('@storylines/lib/root').storylinesRoot(), process.env);
+  const { getProgrammeServerSideProps } = require('../../../storylines/lib/admin/programme-server-props');
+  return getProgrammeServerSideProps(storylinesRoot(), process.env);
 }

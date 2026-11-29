@@ -76,8 +76,9 @@ test('tokens.js and styles/tokens.css stay in parity', () => {
   assert.ok(!/border-radius:\s*0\s*!important/.test(css), 'styles/tokens.css must not force sharp corners anymore');
 });
 
+// The font faces and binaries are the host application's (repository root).
 test('styles/mtx-fonts.css self-hosts all three type families, no Google Fonts @import', () => {
-  const raw = fs.readFileSync(path.join(__dirname, '..', '..', 'styles', 'mtx-fonts.css'), 'utf8');
+  const raw = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'styles', 'mtx-fonts.css'), 'utf8');
   // Strip comments before checking for a live @import rule / remote URL — the
   // file's own header comment explains the ban in prose, which would
   // otherwise false-positive a naive substring check.
@@ -90,11 +91,11 @@ test('styles/mtx-fonts.css self-hosts all three type families, no Google Fonts @
 });
 
 test('font binaries referenced by mtx-fonts.css exist under public/fonts', () => {
-  const css = fs.readFileSync(path.join(__dirname, '..', '..', 'styles', 'mtx-fonts.css'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'styles', 'mtx-fonts.css'), 'utf8');
   const files = [...css.matchAll(/url\('\/fonts\/([^']+)'\)/g)].map((m) => m[1]);
   assert.ok(files.length > 0);
   for (const f of new Set(files)) {
-    const p = path.join(__dirname, '..', '..', 'public', 'fonts', f);
+    const p = path.join(__dirname, '..', '..', '..', 'public', 'fonts', f);
     assert.ok(fs.existsSync(p), `missing font binary ${p}`);
     assert.ok(fs.statSync(p).size > 0, `font binary ${p} is empty`);
   }

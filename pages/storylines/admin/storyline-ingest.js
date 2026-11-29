@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import styles from './storyline-analysis.module.css';
-import pageServer from '@storylines/lib/server/ordinary-analysis-page.js';
-import { OrdinaryDraftView } from '@storylines/components/storylines/OrdinaryDraftView.js';
-import { OrdinaryProgressiveDraftView } from '@storylines/components/storylines/OrdinaryProgressiveDraftView.js';
-import analysisClient from '@storylines/lib/client/ordinary-analysis-client.js';
-import intakeClient from '@storylines/lib/client/ordinary-source-intake-client.js';
-import progressiveDraft from '@storylines/lib/client/ordinary-progressive-draft.js';
-import ProductNavigation from '@storylines/components/chrome/ProductNavigation.js';
+import pageServer from '../../../storylines/lib/server/ordinary-analysis-page.js';
+import { OrdinaryDraftView } from '../../../storylines/components/storylines/OrdinaryDraftView.js';
+import { OrdinaryProgressiveDraftView } from '../../../storylines/components/storylines/OrdinaryProgressiveDraftView.js';
+import analysisClient from '../../../storylines/lib/client/ordinary-analysis-client.js';
+import intakeClient from '../../../storylines/lib/client/ordinary-source-intake-client.js';
+import progressiveDraft from '../../../storylines/lib/client/ordinary-progressive-draft.js';
+import ProductNavigation from '../../../storylines/components/chrome/ProductNavigation.js';
 import Head from 'next/head';
 
 const { pollDelay, loadOrdinaryEvidence, retryFailedJob, loadOrdinaryAnalysisWorkerHealth }

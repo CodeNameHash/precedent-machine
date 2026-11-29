@@ -1,11 +1,11 @@
 import React from 'react';
 import Head from 'next/head';
-import ProductNavigation from '@storylines/components/chrome/ProductNavigation';
-import { CompanyDetail, CompanyAccessRequired } from '@storylines/components/storylines/CompanyProfiles';
+import ProductNavigation from '../../../storylines/components/chrome/ProductNavigation';
+import { CompanyDetail, CompanyAccessRequired } from '../../../storylines/components/storylines/CompanyProfiles';
 
 export async function getServerSideProps(context) {
-  return require('@storylines/lib/server/completed-company-profiles').loadCompaniesPage(context, {
-    profilesLoader: require('@storylines/lib/server/deal-terms-product').loadUnifiedCompanyProfiles });
+  return require('../../../storylines/lib/server/completed-company-profiles').loadCompaniesPage(context, {
+    profilesLoader: require('../../../storylines/lib/server/deal-terms-product').loadUnifiedCompanyProfiles });
 }
 
 export default function CompanyPage({ company, authenticationRequired = false }) {

@@ -1,7 +1,8 @@
 import Head from 'next/head';
 import { useState } from 'react';
 import styles from './launch-plan.module.css';
-import ProductNavigation from '@storylines/components/chrome/ProductNavigation.js';
+import ProductNavigation from '../../../storylines/components/chrome/ProductNavigation.js';
+import { storylinesRoot } from '../../../storylines/lib/root.js';
 
 const STATE_LABEL = {
   complete: 'Complete',
@@ -190,6 +191,6 @@ export default function LaunchPlan({ plan, authenticationRequired = false }) {
 }
 
 export async function getServerSideProps(context) {
-  const { getLaunchPlanServerSideProps } = require('@storylines/lib/admin/launch-plan');
-  return getLaunchPlanServerSideProps(require('@storylines/lib/root').storylinesRoot(), process.env, context.req.method, context);
+  const { getLaunchPlanServerSideProps } = require('../../../storylines/lib/admin/launch-plan');
+  return getLaunchPlanServerSideProps(storylinesRoot(), process.env, context.req.method, context);
 }

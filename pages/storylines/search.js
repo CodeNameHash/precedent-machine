@@ -1,8 +1,8 @@
 import Head from 'next/head';
-import search from '@storylines/components/storylines/OrdinaryAnalysisSearch.js';
-import styles from '@storylines/components/storylines/OrdinaryAnalysisSearch.module.css';
-import route from '@storylines/lib/server/ordinary-analysis-search-route.js';
-import ProductNavigation from '@storylines/components/chrome/ProductNavigation.js';
+import search from '../../storylines/components/storylines/OrdinaryAnalysisSearch.js';
+import styles from '../../storylines/components/storylines/OrdinaryAnalysisSearch.module.css';
+import route from '../../storylines/lib/server/ordinary-analysis-search-route.js';
+import ProductNavigation from '../../storylines/components/chrome/ProductNavigation.js';
 
 export default function StorylineSearchPage({ initialCatalogue, authenticationRequired }) {
   return <>

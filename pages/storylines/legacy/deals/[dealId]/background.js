@@ -7,9 +7,9 @@ import { Maximize2, Minimize2, X, Sparkles, ArrowLeft } from "lucide-react";
 import DealHeader from "@/components/merger/DealHeader";
 
 export async function getServerSideProps({ params }) {
-  const { getDealObject } = require("@storylines/lib/ui/deal-objects");
-  const { getDealBundle, getSectionView } = require("@storylines/lib/ui/data");
-  const { sectionMarks } = require("@storylines/lib/ui/timeline");
+  const { getDealObject } = require("../../../../../storylines/lib/ui/deal-objects");
+  const { getDealBundle, getSectionView } = require("../../../../../storylines/lib/ui/data");
+  const { sectionMarks } = require("../../../../../storylines/lib/ui/timeline");
 
   const deal = getDealObject(params.dealId);
   const bundle = await getDealBundle(params.dealId);

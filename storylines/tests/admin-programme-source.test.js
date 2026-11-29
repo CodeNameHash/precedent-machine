@@ -40,12 +40,12 @@ test('admin programme treats every unapproved decision state as a milestone bloc
 
 test('admin programme distinguishes local save from download export and keeps canonical roadmap unchanged', () => {
   assert.match(source, /async function saveProposal\(\)/);
-  assert.match(source, /fetch\('\/api\/admin\/programme-proposal'/);
-  assert.match(source, /fetch\(`\/api\/admin\/programme-brief\?id=\$\{encodeURIComponent\(briefId\)\}`\)/);
-  assert.match(source, /fetch\('\/api\/admin\/programme-features'/);
+  assert.match(source, /fetch\('\/api\/storylines\/admin\/programme-proposal'/);
+  assert.match(source, /fetch\(`\/api\/storylines\/admin\/programme-brief\?id=\$\{encodeURIComponent\(briefId\)\}`\)/);
+  assert.match(source, /fetch\('\/api\/storylines\/admin\/programme-features'/);
   assert.match(source, /Download export/);
   assert.match(source, /Canonical roadmap remains unchanged until agent review/);
-  assert.match(source, /getProgrammeServerSideProps\(process\.cwd\(\), process\.env\)/);
+  assert.match(source, /getProgrammeServerSideProps\(storylinesRoot\(\), process\.env\)/);
 });
 
 test('admin programme flow view renders milestone section headers inside gate cells for stacked narrow layouts', () => {

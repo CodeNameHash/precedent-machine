@@ -10,8 +10,8 @@ test('bundle check requires real build traces and counts data once with runtime 
   const data = path.join(repositoryRoot, 'server-data/sample.json');
   fs.writeFileSync(data, '{}\n');
   await assert.rejects(checkBundleSize({ repositoryRoot }), /BUNDLE_BUILD_TRACE_REQUIRED/);
-  for (const route of ['pages/storylines/deals.js', '../pages/storylines/deals/[dealId].js', '../pages/storylines/explore.js',
-    'pages/storylines/companies.js', '../pages/storylines/companies/[companyId].js',
+  for (const route of ['pages/storylines/deals.js', 'pages/storylines/deals/[dealId].js', 'pages/storylines/explore.js',
+    'pages/storylines/companies.js', 'pages/storylines/companies/[companyId].js',
     ...['demand', 'search', 'notes'].map(name => `pages/api/storylines/registered-combined-reading-${name}.js`)]) {
     const file = path.join(repositoryRoot, '.next/server', route);
     fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, 'module.exports = {};\n');
@@ -30,11 +30,13 @@ test('bundle check requires real build traces and counts data once with runtime 
 });
 
 test('deployment upload rules reopen hosted extraction directories without reopening the root archive', () => {
-  const rules = fs.readFileSync(path.join(__dirname, '../.vercelignore'), 'utf8').split(/\r?\n/);
-  assert(rules.includes('.extract-runs'));
-  for (const directory of ['server-data/completed-readings/**/.extract-runs', 'server-data/secureworks-hosted/.extract-runs']) {
+  // The upload rules are the host application's: one .vercelignore at the
+  // repository root, with this module's paths under storylines/.
+  const rules = fs.readFileSync(path.join(__dirname, '../../.vercelignore'), 'utf8').split(/\r?\n/);
+  assert(rules.includes('/storylines/.extract-runs'));
+  for (const directory of ['storylines/server-data/completed-readings/**/.extract-runs', 'storylines/server-data/secureworks-hosted/.extract-runs']) {
     assert(rules.includes('!' + directory), 'Vercel checks directory names without a trailing slash');
     assert(rules.includes('!' + directory + '/**'));
   }
-  assert(!rules.includes('!.extract-runs') && !rules.includes('!.extract-runs/**'));
+  assert(!rules.includes('!/storylines/.extract-runs') && !rules.includes('!storylines/.extract-runs/**'));
 });

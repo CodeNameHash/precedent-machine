@@ -8,9 +8,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { DealTable } from "@/components/legacy/DealTable";
 
 export async function getServerSideProps({ query = {} } = {}) {
-  const entry = require('@storylines/lib/server/current-private-readings').privateReadingEntryRedirect({ query, env: process.env });
+  const entry = require('../../../storylines/lib/server/current-private-readings').privateReadingEntryRedirect({ query, env: process.env });
   if (entry) return entry;
-  const { listDealObjects } = require("@storylines/lib/ui/deal-objects");
+  const { listDealObjects } = require("../../../storylines/lib/ui/deal-objects");
   return { props: { deals: listDealObjects() } };
 }
 

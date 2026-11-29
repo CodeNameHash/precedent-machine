@@ -82,17 +82,17 @@
 
 import React from 'react';
 import Head from 'next/head';
-import BriefMasthead from '@storylines/components/chrome/brief/BriefMasthead';
-import { releaseSentence, corpusSentence } from '@storylines/components/chrome/brief/BriefBanner';
-import { TrustStrip } from '@storylines/components/chrome/fidelity/TrustStrip';
-import { Reading } from '@storylines/components/storylines/phrasebook/Reading';
-import { Refusal } from '@storylines/components/storylines/phrasebook/Refusal';
-import { ResultsList } from '@storylines/components/storylines/phrasebook/ResultsList';
-import { DetailedFilters } from '@storylines/components/storylines/phrasebook/DetailedFilters';
-import { DealIndex, indexRow } from '@storylines/components/storylines/library/DealIndex';
-import ExportPanel from '@storylines/components/storylines/phrasebook/ExportPanel';
-import SavedQueries from '@storylines/components/storylines/phrasebook/SavedQueries';
-import { decodeIrFromUrl, buildShareUrl } from '@storylines/lib/storylines/ir-url';
+import BriefMasthead from '../../storylines/components/chrome/brief/BriefMasthead';
+import { releaseSentence, corpusSentence } from '../../storylines/components/chrome/brief/BriefBanner';
+import { TrustStrip } from '../../storylines/components/chrome/fidelity/TrustStrip';
+import { Reading } from '../../storylines/components/storylines/phrasebook/Reading';
+import { Refusal } from '../../storylines/components/storylines/phrasebook/Refusal';
+import { ResultsList } from '../../storylines/components/storylines/phrasebook/ResultsList';
+import { DetailedFilters } from '../../storylines/components/storylines/phrasebook/DetailedFilters';
+import { DealIndex, indexRow } from '../../storylines/components/storylines/library/DealIndex';
+import ExportPanel from '../../storylines/components/storylines/phrasebook/ExportPanel';
+import SavedQueries from '../../storylines/components/storylines/phrasebook/SavedQueries';
+import { decodeIrFromUrl, buildShareUrl } from '../../storylines/lib/storylines/ir-url';
 
 const EXAMPLES = [
   'How do people phrase turning down exclusivity?',
@@ -115,7 +115,7 @@ const EXAMPLES = [
  */
 async function loadDealIndex() {
   try {
-    const { loadLibraryPage } = require('@storylines/lib/server/library-data');
+    const { loadLibraryPage } = require('../../storylines/lib/server/library-data');
     const { deals } = await loadLibraryPage({ include_stats: false, include_columns: true });
     return { deals: (deals || []).map(indexRow), unavailable: false };
   } catch (_) {
@@ -124,11 +124,11 @@ async function loadDealIndex() {
 }
 
 export async function getServerSideProps({ query }) {
-  const entry=require('@storylines/lib/server/current-private-readings').privateReadingEntryRedirect({query,env:process.env});
+  const entry=require('../../storylines/lib/server/current-private-readings').privateReadingEntryRedirect({query,env:process.env});
   if(entry)return entry;
-  const { loadPhrasebookResult } = require('@storylines/lib/server/phrasebook-data');
-  const catalog = require('@storylines/components/storylines/phrasebook/concept-catalog');
-  const vocab = require('@storylines/components/storylines/phrasebook/vocabulary-catalog');
+  const { loadPhrasebookResult } = require('../../storylines/lib/server/phrasebook-data');
+  const catalog = require('../../storylines/components/storylines/phrasebook/concept-catalog');
+  const vocab = require('../../storylines/components/storylines/phrasebook/vocabulary-catalog');
   const nl = typeof query.nl === 'string' && query.nl.trim() ? query.nl.trim() : null;
   const q = typeof query.q === 'string' && query.q.trim() ? query.q.trim() : null;
   const conceptKey = typeof query.concept === 'string' && query.concept.trim() ? query.concept.trim() : null;
@@ -139,7 +139,7 @@ export async function getServerSideProps({ query }) {
   // as finished strings — the browser never sees a concept or action-type key
   // except inside an option value, which is a machine surface exactly as an
   // href is.
-  const cascade = require('@storylines/components/storylines/phrasebook/cascade-catalog');
+  const cascade = require('../../storylines/components/storylines/phrasebook/cascade-catalog');
   const cascadeModel = cascade.buildCascadeModel({ typeKey, attr, conceptKey });
   const dealIndex = await loadDealIndex();
   const shared = { cascadeModel, dealIndex };
@@ -148,8 +148,8 @@ export async function getServerSideProps({ query }) {
     let release = null;
     let dealCount = null;
     try {
-      const { getServerClient } = require('@storylines/lib/server/data-layer');
-      const { resolveLatestReleaseStamp } = require('@storylines/lib/storylines/release-stamp');
+      const { getServerClient } = require('../../storylines/lib/server/data-layer');
+      const { resolveLatestReleaseStamp } = require('../../storylines/lib/storylines/release-stamp');
       const client = getServerClient();
       release = await resolveLatestReleaseStamp(client);
       dealCount = (await client.selectAll('deals_local', 'select=deal_id')).length;
@@ -209,7 +209,7 @@ export async function getServerSideProps({ query }) {
     let dealCount = result.dealCount ?? null;
     if (dealCount === null) {
       try {
-        const { getServerClient } = require('@storylines/lib/server/data-layer');
+        const { getServerClient } = require('../../storylines/lib/server/data-layer');
         dealCount = (await getServerClient().selectAll('deals_local', 'select=deal_id')).length;
       } catch (_) {
         dealCount = null;

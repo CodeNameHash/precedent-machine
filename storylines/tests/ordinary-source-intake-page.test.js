@@ -54,7 +54,7 @@ test('filing page shows the exact source set to freeze with one submission actio
   assert.match(html, /No configured expected source role is missing/);
   assert.match(html, /do not confirm legal completeness/i);
   assert.match(html, /admitted only after source capture succeeds/);
-  assert.match(html, /href="\/admin\/storyline-analysis"/);
+  assert.match(html, /href="\/storylines\/admin\/storyline-analysis"/);
   assert.match(html, />Freeze source set and analyse</);
   assert.equal((html.match(/<button/g) || []).length, 1);
   for (const phrase of ['Accept', 'Reject', 'Review each fact', 'claim_token', 'source_policy', 'model']) {

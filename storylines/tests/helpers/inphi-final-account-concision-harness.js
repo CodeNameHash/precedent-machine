@@ -21,8 +21,8 @@ const runner={packCombinedAccountSummaryRequest(request,scope){const prompt='PRO
  return {request,scope,model_input:{scope},encoded:{model_request:{request_id:request.request_id},reference_binding:{dictionary:[]}},prompt,sizes,
   within_byte_limit:!state.oversize,within_native_character_limit:!state.oversize};}};
 Module._load=function(request,parent,isMain){if(parent?.filename===filename){
- if(request==='../../lib/server/combined-reading-account-summary')return accountSummary;
- if(request==='../../lib/server/combined-summary-concision-plan')return planApi;
+ if(request==='../../storylines/lib/server/combined-reading-account-summary')return accountSummary;
+ if(request==='../../storylines/lib/server/combined-summary-concision-plan')return planApi;
  if(request==='./run-combined-account-summary.cjs')return runner;
 }return originalLoad(request,parent,isMain);};
 const source=fs.readFileSync(filename,'utf8')+'\nmodule.exports.__concisionTest={loadFixedSourceOutline,concisionFiles,setState(value){readCommittedFinalInput=()=>value.committed;finalInput=()=>({});prepareAppliedReading=async()=>value.stage;loadFixedSourceOutline=()=>value.outline;}};\n',

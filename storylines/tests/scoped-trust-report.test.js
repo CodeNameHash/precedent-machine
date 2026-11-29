@@ -75,15 +75,15 @@ function loadPage(serverOverride = null) {
   loaded.paths = Module._nodeModulePaths(path.dirname(filename));
   const originalRequire = loaded.require.bind(loaded);
   loaded.require = request => {
-    if (request === '../../components/chrome/Shell') {
+    if (request === '../../storylines/components/chrome/Shell') {
       return function Shell({ children }) { return React.createElement('main', null, children); };
     }
-    if (request === '../../components/chrome/EmptyState') {
+    if (request === '../../storylines/components/chrome/EmptyState') {
       return function EmptyState({ title, reason }) {
         return React.createElement('div', null, `${title}: ${reason}`);
       };
     }
-    if (request === '../../lib/server/scoped-trust-report.js' && serverOverride) {
+    if (request === '../../storylines/lib/server/scoped-trust-report.js' && serverOverride) {
       return serverOverride;
     }
     return originalRequire(request);

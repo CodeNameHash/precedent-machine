@@ -1,6 +1,7 @@
 export const config = { api: { bodyParser: false } };
 
-import briefHelpers from '@storylines/lib/admin/programme-briefs.js';
+import briefHelpers from '../../../../storylines/lib/admin/programme-briefs.js';
+import { storylinesRoot } from '../../../../storylines/lib/root.js';
 
 const {
   assertExactRequestOrigin,
@@ -27,8 +28,8 @@ export default async function handler(req, res) {
     assertExactRequestOrigin(req, { allowRefererFallback: true, requireTrustedFetchMetadata: true });
     const briefId = typeof req.query?.id === 'string' ? req.query.id : '';
     if (!/^[A-Z0-9-]+$/.test(briefId)) return reject(res, 400, 'invalid_brief_id');
-    const roadmap = readRoadmap(require('@storylines/lib/root').storylinesRoot());
-    const { brief, brief_path, digest } = readBriefById(require('@storylines/lib/root').storylinesRoot(), briefId, roadmap);
+    const roadmap = readRoadmap(storylinesRoot());
+    const { brief, brief_path, digest } = readBriefById(storylinesRoot(), briefId, roadmap);
     return res.status(200).json({
       id: briefId,
       brief_path,

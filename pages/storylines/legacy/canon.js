@@ -11,16 +11,16 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import Layout from '@storylines/components/Layout';
+import Layout from '../../../storylines/components/Layout';
 
 const ERAS = [2015, 2020, 2022, 2024];
 
 export async function getServerSideProps({ query }) {
-  const { getLocalClient } = require('@storylines/lib/db');
-  const { getPmClient } = require('@storylines/lib/pm');
-  const { loadNarrativeCorpus, loadProvisionCorpus } = require('@storylines/lib/canon/load');
-  const { retrieveExemplars } = require('@storylines/lib/canon/pipeline');
-  const { fallbackParse } = require('@storylines/lib/canon/parse');
+  const { getLocalClient } = require('../../../storylines/lib/db');
+  const { getPmClient } = require('../../../storylines/lib/pm');
+  const { loadNarrativeCorpus, loadProvisionCorpus } = require('../../../storylines/lib/canon/load');
+  const { retrieveExemplars } = require('../../../storylines/lib/canon/pipeline');
+  const { fallbackParse } = require('../../../storylines/lib/canon/parse');
 
   const q = typeof query.q === 'string' ? query.q.slice(0, 300) : '';
   const mode = query.mode === 'provision' ? 'provision' : 'narrative';

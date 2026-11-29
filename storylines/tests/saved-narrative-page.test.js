@@ -133,7 +133,7 @@ test('summary page delegates server loading and shows authentication or fail-clo
   const loaded = new Module(filename, module); loaded.filename = filename;
   loaded.paths = Module._nodeModulePaths(path.dirname(filename));
   let received;
-  loaded.require = name => name === '../../lib/server/saved-narrative-page.js'
+  loaded.require = name => name === '../../storylines/lib/server/saved-narrative-page.js'
     ? { loadSavedNarrativePage: async input => { received = input; return { notFound: true }; } }
     : name === 'next/head' || name.includes('ProductNavigation') ? () => null
       : name.endsWith('.css') ? {} : module.require(name.startsWith('.') ? path.resolve(path.dirname(filename), name) : name);

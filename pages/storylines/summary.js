@@ -1,7 +1,7 @@
 import Head from 'next/head';
-import ProductNavigation from '@storylines/components/chrome/ProductNavigation.js';
-import view from '@storylines/components/storylines/SavedNarrative.js';
-import route from '@storylines/lib/server/saved-narrative-page.js';
+import ProductNavigation from '../../storylines/components/chrome/ProductNavigation.js';
+import view from '../../storylines/components/storylines/SavedNarrative.js';
+import route from '../../storylines/lib/server/saved-narrative-page.js';
 import styles from './summary.module.css';
 
 export default function SavedSummaryPage({ narrative, authenticationRequired }) {

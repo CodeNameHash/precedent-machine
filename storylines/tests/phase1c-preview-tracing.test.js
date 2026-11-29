@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const config = require('../next.config');
+const config = { experimental: { outputFileTracingIncludes: require('../next-file-tracing').includes } };
 
 const EXPECTED_PRIVATE_FILES = [
   'server-data/metsera-phase1c-process/local-source-bundle.json',

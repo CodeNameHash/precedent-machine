@@ -40,7 +40,7 @@ test('W0A classifies every route once', () => {
 
 test('W0A marks /admin/programme as preview-visible, not loopback-closed', () => {
   const inventory = require('../docs/reports/w0a-route-inventory.json');
-  const route = inventory.routes.find((item) => item.source === '../pages/storylines/admin/programme.js');
+  const route = inventory.routes.find((item) => item.source === 'pages/admin/programme.js');
   assert(route);
   assert.equal(route.classification, 'preview or development admin surface');
   assert.equal(route.production_disable, 'production disabled, preview read-only remains enabled');

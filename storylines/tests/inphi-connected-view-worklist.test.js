@@ -117,7 +117,7 @@ test('a derived Process lane that does not bind its exact identity is refused',(
   const Module=require('node:module'),target=require.resolve('../scripts/experiments/prepare-inphi-connected-view-worklist.cjs');
   const views=require('../lib/server/combined-reading-views'),load=Module._load;delete require.cache[target];
   Module._load=function(request,parent,isMain){
-    if(parent?.filename===target&&request==='../../lib/server/combined-reading-views')return {deriveCombinedReadingViews(input){
+    if(parent?.filename===target&&request==='../../storylines/lib/server/combined-reading-views')return {deriveCombinedReadingViews(input){
       const result=views.deriveCombinedReadingViews(input);result.layout.views.process[0].party_record_id='candidate:'+'f'.repeat(64);return result;}};
     return load.call(this,request,parent,isMain);
   };

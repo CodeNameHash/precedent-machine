@@ -1,8 +1,9 @@
 import Head from 'next/head';
 import Link from 'next/link';
 import {useEffect, useRef, useState} from 'react';
-import s from '@storylines/components/storylines/prototype/EventConcepts.module.css';
+import s from '../../../../storylines/components/storylines/prototype/EventConcepts.module.css';
 import p from './output-comparison.module.css';
+import { storylinesRoot } from '../../../../storylines/lib/root.js';
 
 const methods = {A:'Source-led', B:'Existing extraction', 'C-initial':'Source-led, repeat', 'C-reconcile':'Source-led + extraction check'};
 const types = {BOARD_MEETING:'Board meeting', PROPOSAL:'Proposal', NDA:'NDA', PROCESS:'Process', DOCUMENT:'Document', OTHER:'Other event'};
@@ -97,7 +98,7 @@ export async function getServerSideProps({query,res}) {
   res.setHeader('Cache-Control','private, no-store');
   const fs=await import('node:fs/promises');
   const path=await import('node:path');
-  const directory=path.join(require('@storylines/lib/root').storylinesRoot(),'.extract-runs/output-method-pilot-20260913');
+  const directory=path.join(storylinesRoot(),'.extract-runs/output-method-pilot-20260913');
   const method=typeof query.method==='string'&&Object.hasOwn(methods,query.method)?query.method:'A';
   const inputs=JSON.parse(await fs.readFile(path.join(directory,'inputs.json'),'utf8'));
   const available=[];

@@ -3,8 +3,8 @@
 //       owns the supersede/flag semantics — events are never mutated in place).
 // GET:  ?dealId= — corrections audit trail for a deal.
 
-import { connectPg } from '@storylines/lib/pg';
-import { captureAndApplyCorrection, CorrectionError } from '@storylines/lib/feedback/corrections';
+import { connectPg } from '../../../../storylines/lib/pg';
+import { captureAndApplyCorrection, CorrectionError } from '../../../../storylines/lib/feedback/corrections';
 
 export default async function handler(req, res) {
   if (req.method === 'POST') {

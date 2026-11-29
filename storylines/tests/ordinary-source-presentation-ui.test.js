@@ -350,7 +350,7 @@ function loadScopedComponent(sourceCalls) {
   componentModule.paths = Module._nodeModulePaths(path.dirname(componentPath));
   componentModule.require = function requireForHarness(requestPath) {
     if (requestPath === 'react') return fakeReact;
-    if (requestPath === '../../lib/client/ordinary-inspection-issue-detail-client') {
+    if (requestPath === '../../storylines/lib/client/ordinary-inspection-issue-detail-client') {
       const client = originalRequire.call(this, requestPath);
       return { ...client, async loadOrdinarySourceMetadata(input) {
         sourceCalls.push(input); return metadata('Counsel exchanged drafts.', 100);

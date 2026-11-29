@@ -29,17 +29,21 @@ async function checkBundleSize({ repositoryRoot = process.cwd(), additionalPacka
   if (fs.existsSync(hosted)) for (const file of filesUnder(hosted)) requiredReadingFiles.add(file);
   const dataBytes = dataFiles.reduce((sum, file) => sum + fs.statSync(file).size, 0);
   const traces = [
-    'pages/storylines/deals.js.nft.json', '../pages/storylines/deals/[dealId].js.nft.json',
-    '../pages/storylines/explore.js.nft.json', '../pages/api/storylines/registered-combined-reading-demand.js.nft.json',
-    'pages/storylines/companies.js.nft.json', '../pages/storylines/companies/[companyId].js.nft.json',
-    '../pages/api/storylines/registered-combined-reading-search.js.nft.json',
-    '../pages/api/storylines/registered-combined-reading-notes.js.nft.json'
+    'pages/storylines/deals.js.nft.json', 'pages/storylines/deals/[dealId].js.nft.json',
+    'pages/storylines/explore.js.nft.json', 'pages/api/storylines/registered-combined-reading-demand.js.nft.json',
+    'pages/storylines/companies.js.nft.json', 'pages/storylines/companies/[companyId].js.nft.json',
+    'pages/api/storylines/registered-combined-reading-search.js.nft.json',
+    'pages/api/storylines/registered-combined-reading-notes.js.nft.json'
   ];
   const limitBytes = 250000000, reservedRuntimeBytes = 25000000;
   const projectedDataBytes = dataBytes + additionalPackages * Math.max(0, ...packages.map(row => row.bytes));
   const routes = [];
   for (const relative of traces) {
-    const tracePath = path.join(repositoryRoot, '.next/server', relative);
+    // The build output belongs to the host application. When this module is
+    // checked from inside the Precedent Machine repository, .next/ is one
+    // level above the process-side root.
+    const buildRoot = fs.existsSync(path.join(repositoryRoot, '.next')) ? repositoryRoot : path.dirname(repositoryRoot);
+    const tracePath = path.join(buildRoot, '.next/server', relative);
     assert(fs.existsSync(tracePath), 'BUNDLE_BUILD_TRACE_REQUIRED: ' + relative);
     const trace = JSON.parse(fs.readFileSync(tracePath)), files = new Set(dataFiles);
     assert(Array.isArray(trace.files), 'BUNDLE_TRACE_INVALID');

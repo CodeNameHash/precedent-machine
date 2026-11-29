@@ -1,4 +1,4 @@
-import route from '@storylines/lib/server/ordinary-narrative-route.js';
+import route from '../../../storylines/lib/server/ordinary-narrative-route.js';
 
 export const config = { api: { bodyParser: { sizeLimit: '128kb' } } };
 

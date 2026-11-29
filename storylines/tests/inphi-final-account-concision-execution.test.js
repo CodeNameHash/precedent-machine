@@ -96,7 +96,7 @@ function load(root,{changeProjection=false,runFailure=false,mutateAfterReplay=fa
   const source=fs.readFileSync(FILE,'utf8').replace("const ROOT=path.resolve(__dirname,'../..');",'const ROOT=globalThis.__root;');
   const module={exports:{}},sandbox={__root:root,Buffer,console,process,setTimeout,clearTimeout,structuredClone};
   const customRequire=id=>id==='./run-combined-account-summary.cjs'?api:id==='./run-metsera-output-pilot.cjs'?{SETTINGS}:
-    id==='../../lib/server/combined-reading-account-summary'?{createCombinedReadingAccountSummaryScope:()=>prepared.scope}:
+    id==='../../storylines/lib/server/combined-reading-account-summary'?{createCombinedReadingAccountSummaryScope:()=>prepared.scope}:
       id==='./assemble-inphi-reviewed-connected-reading.cjs'?{reconstructFixedInphiReviewedConnectedReadingForConcision:async()=>reconstructed}:
       id==='node:util'?{isDeepStrictEqual:(left,right)=>JSON.stringify(left)===JSON.stringify(right)}:realRequire(id);
   vm.runInNewContext(`(function(exports,require,module,__filename,__dirname){${source}\n})`,sandbox)(module.exports,customRequire,module,FILE,path.dirname(FILE));

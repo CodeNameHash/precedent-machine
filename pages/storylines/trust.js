@@ -1,10 +1,10 @@
-import Shell from '@storylines/components/chrome/Shell';
-import EmptyState from '@storylines/components/chrome/EmptyState';
+import Shell from '../../storylines/components/chrome/Shell';
+import EmptyState from '../../storylines/components/chrome/EmptyState';
 
 let scopedTrustPageLoader;
 
 export async function getServerSideProps(context) {
-  const scopedTrust = require('@storylines/lib/server/scoped-trust-report.js');
+  const scopedTrust = require('../../storylines/lib/server/scoped-trust-report.js');
   scopedTrustPageLoader ??= scopedTrust.createScopedTrustPageLoader();
   return scopedTrustPageLoader(context);
 }

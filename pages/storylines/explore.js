@@ -2,20 +2,20 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import Router from 'next/router';
-import ProductNavigation from '@storylines/components/chrome/ProductNavigation';
-import styles from '@storylines/components/storylines/CompletedDealLibrary.module.css';
-import queries from '@storylines/lib/client/completed-deal-queries';
-import patternCatalogue from '@storylines/lib/storylines/ordered-query-patterns';
-import vocabulary from '@storylines/lib/storylines/completed-search-vocabulary';
-import wording from '@storylines/lib/storylines/search-wording';
-import searchResults from '@storylines/lib/client/completed-search-results';
-import SearchSourceQuotation from '@storylines/components/storylines/SearchSourceQuotation';
-import termsPresentation from '@storylines/lib/storylines/deal-terms-presentation';
+import ProductNavigation from '../../storylines/components/chrome/ProductNavigation';
+import styles from '../../storylines/components/storylines/CompletedDealLibrary.module.css';
+import queries from '../../storylines/lib/client/completed-deal-queries';
+import patternCatalogue from '../../storylines/lib/storylines/ordered-query-patterns';
+import vocabulary from '../../storylines/lib/storylines/completed-search-vocabulary';
+import wording from '../../storylines/lib/storylines/search-wording';
+import searchResults from '../../storylines/lib/client/completed-search-results';
+import SearchSourceQuotation from '../../storylines/components/storylines/SearchSourceQuotation';
+import termsPresentation from '../../storylines/lib/storylines/deal-terms-presentation';
 const EMPTY_FILTERS = Object.freeze({});
 const COLLECTION_LABELS = { negotiations: 'Negotiation history', agreements: 'Agreement wording', both: 'Negotiations and agreements' };
 
 export async function getServerSideProps(context) {
-  return require('@storylines/lib/server/completed-deal-search').loadCompletedDealSearchPage(context);
+  return require('../../storylines/lib/server/completed-deal-search').loadCompletedDealSearchPage(context);
 }
 
 function humanLabel(value) { return value.replace(/[_.]/g, ' ').replace(/^./, letter => letter.toUpperCase()); }

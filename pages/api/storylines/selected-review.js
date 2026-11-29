@@ -1,4 +1,4 @@
-import route from '@storylines/lib/server/ordinary-selected-review-route.js';
+import route from '../../../storylines/lib/server/ordinary-selected-review-route.js';
 
 export const config = { api: { bodyParser: { sizeLimit: '128kb' } } };
 

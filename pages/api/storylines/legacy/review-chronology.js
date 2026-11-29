@@ -4,12 +4,12 @@
 // live matter data this endpoint is gated by ENTERPRISE-CLAUDE.md §12 —
 // until those gates pass it must only see public or synthetic drafts.
 
-const { connectPg, hasDbCredentials } = require('@storylines/lib/pg');
-const { loadEnvLocal } = require('@storylines/lib/env');
-const { loadReviewInputs } = require('@storylines/lib/review/load');
-const { reviewChronology, renderMarkdown } = require('@storylines/lib/review/review');
-const { parseStructured } = require('@storylines/lib/review/parse');
-const { createLlmBackend } = require('@storylines/lib/extract/llm');
+const { connectPg, hasDbCredentials } = require('../../../../storylines/lib/pg');
+const { loadEnvLocal } = require('../../../../storylines/lib/env');
+const { loadReviewInputs } = require('../../../../storylines/lib/review/load');
+const { reviewChronology, renderMarkdown } = require('../../../../storylines/lib/review/review');
+const { parseStructured } = require('../../../../storylines/lib/review/parse');
+const { createLlmBackend } = require('../../../../storylines/lib/extract/llm');
 
 export const config = { api: { bodyParser: { sizeLimit: '2mb' } } };
 

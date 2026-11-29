@@ -73,6 +73,6 @@ test('the isolated legacy component still renders its initial HTML on the server
   const Legacy=compile('components/merger/LegacyStorylinesDealPage.jsx',aliases).default;
   const html=renderToStaticMarkup(h(Legacy,{deal:{deal_id:'saved-deal',target:'Target',acquirer:'Buyer'},plumbing:null,release:null}));
   assert.match(html,/<h1>Target \/ Buyer<\/h1>/);
-  assert.match(html,/href="\/deals\/saved-deal\/background"/);
+  assert.match(html,/href="\/storylines\/legacy\/deals\/saved-deal\/background"/);
   assert.match(html,/No background events extracted for this deal yet/);
 });

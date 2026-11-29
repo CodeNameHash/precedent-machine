@@ -12,7 +12,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'chronology (string) is required' });
   }
   try {
-    const { draftBackground } = require('@storylines/lib/draft/pipeline');
+    const { draftBackground } = require('../../../../storylines/lib/draft/pipeline');
     const result = await draftBackground({
       chronologyText: chronology,
       dealFacts: dealFacts && typeof dealFacts === 'object' ? dealFacts : {},

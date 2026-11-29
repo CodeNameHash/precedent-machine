@@ -22,7 +22,7 @@ export async function getServerSideProps({ params, query }) {
     const event = typeof query.event === "string" ? `?event=${encodeURIComponent(query.event)}` : "";
     return { redirect: { destination: `/storylines/legacy/deals/${params.dealId}/background${event}`, permanent: false } };
   }
-  const { getDealObject } = require("@storylines/lib/ui/deal-objects");
+  const { getDealObject } = require("../../../../../storylines/lib/ui/deal-objects");
   const deal = getDealObject(params.dealId);
   if (!deal) return { notFound: true };
   return { props: { deal } };

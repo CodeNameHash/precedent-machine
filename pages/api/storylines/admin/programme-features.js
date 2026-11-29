@@ -1,7 +1,8 @@
 export const config = { api: { bodyParser: false } };
 
-import featureHelpers from '@storylines/lib/admin/programme-features.js';
-import briefHelpers from '@storylines/lib/admin/programme-briefs.js';
+import featureHelpers from '../../../../storylines/lib/admin/programme-features.js';
+import briefHelpers from '../../../../storylines/lib/admin/programme-briefs.js';
+import { storylinesRoot } from '../../../../storylines/lib/root.js';
 
 const { readFeaturesWithDigest } = featureHelpers;
 const { assertExactRequestOrigin } = briefHelpers;
@@ -23,7 +24,7 @@ export default async function handler(req, res) {
     }
     if (!isLoopbackAddress(req.socket?.remoteAddress || '')) return reject(res, 403, 'loopback_only');
     assertExactRequestOrigin(req, { allowRefererFallback: true, requireTrustedFetchMetadata: true });
-    const { digest, features } = readFeaturesWithDigest(require('@storylines/lib/root').storylinesRoot());
+    const { digest, features } = readFeaturesWithDigest(storylinesRoot());
     return res.status(200).json({ digest, ...features });
   } catch (error) {
     if (error?.message === 'missing_origin_header' || error?.message === 'cross_origin_forbidden' || error?.message === 'missing_same_origin_fetch_metadata' || error?.message === 'missing_host_header' || error?.message === 'invalid_host_header' || error?.message === 'untrusted_host_header') {

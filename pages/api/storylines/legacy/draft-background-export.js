@@ -9,7 +9,7 @@ export default async function handler(req, res) {
   const { markdown, filename } = req.body || {};
   if (!markdown || typeof markdown !== 'string') return res.status(400).json({ error: 'markdown (string) is required' });
   try {
-    const { markdownToDocx } = require('@storylines/lib/draft/docx');
+    const { markdownToDocx } = require('../../../../storylines/lib/draft/docx');
     const buf = markdownToDocx(markdown);
     const safeName = String(filename || 'background-draft').replace(/[^a-zA-Z0-9._-]/g, '_');
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');

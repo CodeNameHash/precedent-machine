@@ -1,5 +1,5 @@
 const path=require('node:path');
-const {createDraftNoteStore,knownDraftEvent,localNoteRequest}=require('@storylines/lib/server/lawyer-reading-notes');
+const {createDraftNoteStore,knownDraftEvent,localNoteRequest}=require('../../../storylines/lib/server/lawyer-reading-notes');
 
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','private, no-store');
@@ -14,8 +14,8 @@ export default async function handler(req,res) {
   try {
     if(!await knownDraftEvent({revision,eventId,fixture,source}))return res.status(404).json({error:'Unknown draft event'});
     const store=createDraftNoteStore(source==='shared'
-      ?path.join(require('@storylines/lib/root').storylinesRoot(),'.extract-runs/combined-product-metsera-20260913/lawyer-reading-notes')
-      :path.join(require('@storylines/lib/root').storylinesRoot(),'.extract-runs/lawyer-reading-20260913',fixture?'test-notes':'notes'));
+      ?path.join(require('../../../storylines/lib/root').storylinesRoot(),'.extract-runs/combined-product-metsera-20260913/lawyer-reading-notes')
+      :path.join(require('../../../storylines/lib/root').storylinesRoot(),'.extract-runs/lawyer-reading-20260913',fixture?'test-notes':'notes'));
     const result=req.method==='GET'?await store.load({revision,eventId}):await store.save({revision,eventId,text:input.text,version:input.version});
     return res.status(result.conflict?409:200).json(result);
   } catch(error) {

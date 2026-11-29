@@ -2,7 +2,7 @@
 // POST { storyline_id, verdict: correct|wrong|partial|boring, feedback_note?, submitted_by? }
 // GET  ?dealId= — feedback rows for a deal's storylines.
 
-import { getLocalClient } from '@storylines/lib/db';
+import { getLocalClient } from '../../../../storylines/lib/db';
 
 const VERDICTS = ['correct', 'wrong', 'partial', 'boring'];
 

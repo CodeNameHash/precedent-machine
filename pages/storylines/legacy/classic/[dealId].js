@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import Layout from '@storylines/components/Layout';
-import ProcessChart from '@storylines/components/ProcessChart';
-import EventCite from '@storylines/components/EventCite';
-import StorylineFeedback from '@storylines/components/StorylineFeedback';
+import Layout from '../../../../storylines/components/Layout';
+import ProcessChart from '../../../../storylines/components/ProcessChart';
+import EventCite from '../../../../storylines/components/EventCite';
+import StorylineFeedback from '../../../../storylines/components/StorylineFeedback';
 
 const TABS = [
   ['overview', 'Overview'],
@@ -16,7 +16,7 @@ const TABS = [
 ];
 
 export async function getServerSideProps({ params, query }) {
-  const { getDealBundle, getSectionView } = require('@storylines/lib/ui/data');
+  const { getDealBundle, getSectionView } = require('../../../../storylines/lib/ui/data');
   const {
     buildDealView,
     headerStats,
@@ -26,8 +26,8 @@ export async function getServerSideProps({ params, query }) {
     buildKeyTermsRows,
     buildPartiesMatrix,
     storylinesFreshness,
-  } = require('@storylines/lib/ui/deal-view');
-  const { sectionMarks } = require('@storylines/lib/ui/timeline');
+  } = require('../../../../storylines/lib/ui/deal-view');
+  const { sectionMarks } = require('../../../../storylines/lib/ui/timeline');
 
   const bundle = await getDealBundle(params.dealId);
   if (!bundle) return { notFound: true };

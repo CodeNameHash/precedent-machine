@@ -18,7 +18,7 @@ const DIRECTORY = 'server-data/inphi-compiled-reader-20261031';
 const ORIGINAL = 'server-data/inphi-reviewed-connected-private-20261028-v1';
 
 test('all Inphi HTTP entrypoints bundle the original data, compiled data and trust pin', () => {
-  const includes = require('../next.config').experimental.outputFileTracingIncludes;
+  const includes = require('../next-file-tracing').includes;
   for (const route of ['/storylines/deals/[dealId]', '/api/storylines/registered-combined-reading-demand',
     '/api/storylines/registered-combined-reading-search', '/api/storylines/registered-combined-reading-notes']) {
     assert(includes[route].includes(ORIGINAL + '/**'));

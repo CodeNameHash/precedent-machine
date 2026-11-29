@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
 import s from './lawyer-reading.module.css';
-import EventConcepts from '@storylines/components/storylines/prototype/EventConcepts';
+import EventConcepts from '../../../../storylines/components/storylines/prototype/EventConcepts';
+import { storylinesRoot } from '../../../../storylines/lib/root.js';
 
 export default EventConcepts;
 
@@ -126,7 +127,7 @@ export async function getServerSideProps() {
   if(process.env.NODE_ENV==='production') return {notFound:true};
   const fs = await import('node:fs/promises');
   const path = await import('node:path');
-  const bundle=JSON.parse(await fs.readFile(path.join(require('@storylines/lib/root').storylinesRoot(),'.extract-runs/metsera-phase1c-process/local-source-bundle.json'),'utf8'));
+  const bundle=JSON.parse(await fs.readFile(path.join(storylinesRoot(),'.extract-runs/metsera-phase1c-process/local-source-bundle.json'),'utf8'));
   const attachSources=e=>({...e,sources:(e.id==='aug-revision'?[18,19,27,28,30,35]:e.units).map(i=>({text:bundle.source_units[i].text,id:bundle.source_units[i].source_unit_id}))});
   return {props:{events:examples.map(attachSources),turns:documentTurns.map(attachSources)}};
 }

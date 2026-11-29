@@ -6,7 +6,7 @@
 // CORS open: the base44 frontend fetches this cross-origin.
 
 // Static require so Vercel bundles the committed export with the function.
-const combined = require('@storylines/exports/deal-objects.json');
+const combined = require('../../../../storylines/exports/deal-objects.json');
 
 function summaryRow(d) {
   return {

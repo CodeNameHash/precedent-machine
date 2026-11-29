@@ -72,8 +72,8 @@ test('private Deals renders both current links and a non-prefetched explicit ear
   loaded.require=request=>{
     if(request==='next/link')return ({href,children,prefetch,...props})=>React.createElement('a',{...props,href,'data-prefetch':String(prefetch)},children);
     if(request==='next/head')return empty;
-    if(request.startsWith('../../../components/'))return Object.assign(empty,{savedDealHref:()=>'/old-explicit'});
-    if(request==='../../../lib/server/library-data')return {};
+    if(request.startsWith('../../../storylines/components/'))return Object.assign(empty,{savedDealHref:()=>'/old-explicit'});
+    if(request==='../../../storylines/lib/server/library-data')return {};
     return nativeRequire(request);
   };
   loaded._compile(code,filename);

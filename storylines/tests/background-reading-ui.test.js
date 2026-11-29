@@ -164,7 +164,7 @@ function loadReadingComponent(controller) {
   componentModule.paths = Module._nodeModulePaths(path.dirname(componentPath));
   componentModule.require = function requireForHarness(requestPath) {
     if (requestPath === 'react') return React;
-    if (requestPath === '../../lib/client/ordinary-reading-client') {
+    if (requestPath === '../../storylines/lib/client/ordinary-reading-client') {
       return { loadAllReadingPages: controller.loadAllReadingPages,
         loadReadingPage: controller.loadReadingPage };
     }

@@ -5,7 +5,7 @@
 // ENTERPRISE-CLAUDE.md §12 rollout gates are green.
 
 import { useState } from 'react';
-import Layout from '@storylines/components/Layout';
+import Layout from '../../../storylines/components/Layout';
 
 const CONF_COLOR = { HIGH: 'var(--buyer)', MEDIUM: 'var(--warn)', LOW: 'var(--seller)' };
 

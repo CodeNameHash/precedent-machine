@@ -62,7 +62,7 @@ test('local development keeps the existing editor capabilities and proposal stat
 });
 
 test('Vercel traces the files needed by the programme preview only for that route', () => {
-  const config = require('../next.config');
+  const config = { experimental: { outputFileTracingIncludes: require('../next-file-tracing').includes } };
   const includes = config.experimental?.outputFileTracingIncludes;
 
   assert.deepEqual(includes['/storylines/admin/programme'], [

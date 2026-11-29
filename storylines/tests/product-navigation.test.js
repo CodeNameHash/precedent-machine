@@ -54,10 +54,10 @@ test('both review entry paths use the shared navigation without inventing a curr
   const navigation = () => null;
   const scopeView = () => null;
   Module._load = function load(request, parent, isMain) {
-    if (request === '../../components/chrome/ProductNavigation.js') return navigation;
-    if (request === '../../components/storylines/ReadScopeView.js') return { ReadScopeView: scopeView };
-    if (request.endsWith('.css') || request.startsWith('../../lib/server/')) return {};
-    if (request === '../../lib/storylines/phase1c-review-transport.js') {
+    if (request === '../../../storylines/components/chrome/ProductNavigation.js') return navigation;
+    if (request === '../../../storylines/components/storylines/ReadScopeView.js') return { ReadScopeView: scopeView };
+    if (request.endsWith('.css') || request.startsWith('../../../storylines/lib/server/')) return {};
+    if (request === '../../../storylines/lib/storylines/phase1c-review-transport.js') {
       return { decodePhase1CReviewTransport: value => value };
     }
     return originalLoad.call(this, request, parent, isMain);

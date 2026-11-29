@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const config = require('../next.config');
+const config = { experimental: { outputFileTracingIncludes: require('../next-file-tracing').includes } };
 const { COMPARISON_PACKAGE_RELATIVE_PATH }
   = require('../lib/server/ordinary-analysis-comparison-runtime');
 
