@@ -121,6 +121,15 @@ async function runHostedWorkerLoops(options, output, dependencies, stop) {
   });
   if (released.length > 0) output.write(`${JSON.stringify({ event: 'DEAD_CLAIMS_RELEASED', run_id: options.runId, sections: released.length })}\n`);
 
+  // Every loop can observe the last section commit. Share its graph load,
+  // finalization and reply read for this invocation of this run. A new wake
+  // gets a fresh promise, including after a failure here.
+  let completion;
+  const finishOnce = (finish) => {
+    completion ??= finish();
+    return completion;
+  };
+
   let lastReportedMarker = '';
   let stopped = false;
   const worker = async (number) => {
@@ -132,7 +141,7 @@ async function runHostedWorkerLoops(options, output, dependencies, stop) {
         await workerStore.recoverExpiredSections({ runId: options.runId });
         if (stopped || stop.requested) break;
         const analysis = await advance({
-          runId: options.runId, store: workerStore, legalSchema, model,
+          runId: options.runId, store: workerStore, legalSchema, model, finishOnce,
           workerId: hostedWorkerId({ sandbox, pid: process.pid, loop: number }), leaseSeconds: 900,
           stopRequested: () => stop.requested,
           // Every lease renewal outcome on the worker's output (tee'd to
