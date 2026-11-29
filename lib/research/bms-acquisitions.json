@@ -1,0 +1,603 @@
+[
+  {
+    "slug": "flexus",
+    "target": "Flexus Biosciences, Inc.",
+    "announced": "2015-02-23",
+    "agreementDate": null,
+    "closed": "2015-04-08",
+    "targetType": "private",
+    "structure": "All outstanding capital stock. Non-IDO/TDO programs, personnel and facilities separated into a new entity.",
+    "consideration": "$800 million upfront plus up to $450 million in development milestones.",
+    "sources": {
+      "announcement": {
+        "label": "BMS transaction announcement",
+        "url": "https://news.bms.com/news/details/2015/Bristol-Myers-Squibb-To-Expand-Its-Immuno-Oncology-Pipeline-with-Agreement-to-Acquire-Flexus-Biosciences-Inc/default.aspx"
+      },
+      "filing": {
+        "label": "SEC corroborating filing",
+        "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427217000047/R10.htm"
+      },
+      "flexspin": {
+        "label": "RAPT registration statement · asset contribution",
+        "url": "https://www.sec.gov/Archives/edgar/data/1673772/000119312519201355/d723949ds1a.htm"
+      },
+      "flexus-ann": {
+        "label": "BMS announcement filed with the SEC",
+        "url": "https://www.sec.gov/Archives/edgar/data/14272/000119312515070065/d879683dex991.htm"
+      },
+      "flex8k": {
+        "label": "BMS announcement Form 8-K · Item 9.01",
+        "url": "https://www.sec.gov/Archives/edgar/data/14272/000119312515070065/d879683d8k.htm"
+      },
+      "closing": {
+        "label": "BMS completion announcement",
+        "url": "https://news.bms.com/news/r-and-d/2015/Bristol-Myers-Squibb-Completes-Previously-Announced-Acquisition-of-Flexus-Biosciences-Inc/default.aspx"
+      }
+    },
+    "notes": [
+      {
+        "label": "Company and asset perimeter",
+        "text": "BMS acquired all outstanding Flexus stock and retained the IDO/TDO programs. Existing holders retained the other assets, personnel and facilities through a new entity. FLX Bio, later RAPT, described an asset transfer for preferred shares distributed to Flexus preferred holders.",
+        "sourceKeys": [
+          "announcement",
+          "flexspin"
+        ]
+      },
+      {
+        "label": "Upfront payment and accounting costs",
+        "text": "BMS announced $800 million upfront and up to $450 million in development milestones. Its acquisition note lists $814 million in the upfront column, including $14 million of acquisition costs.",
+        "sourceKeys": [
+          "flexus-ann",
+          "filing"
+        ]
+      },
+      {
+        "label": "Agreement research",
+        "text": "The announcement Form 8-K lists the press release as its sole exhibit. The purchase agreement and separation schedules would establish liability allocation, milestone definitions and former holders’ rights.",
+        "sourceKeys": [
+          "flex8k",
+          "flexspin"
+        ]
+      },
+      {
+        "label": "Completion report",
+        "text": "BMS reported completion on 2015-04-08. The signing date remains unverified in the available materials.",
+        "sourceKeys": [
+          "closing"
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "cardioxyl",
+    "target": "Cardioxyl Pharmaceuticals, Inc.",
+    "announced": "2015-11-02",
+    "agreementDate": null,
+    "closed": "2015-12-08",
+    "targetType": "private",
+    "structure": "All outstanding shares, including cardiovascular program CXL-1427.",
+    "consideration": "$200 million upfront plus up to $1.875 billion contingent in the acquisition note.",
+    "sources": {
+      "announcement": {
+        "label": "BMS transaction announcement",
+        "url": "https://news.bms.com/news/details/2015/Bristol-Myers-Squibb-to-Acquire-Cardioxyl-Pharmaceuticals-Inc/default.aspx"
+      },
+      "filing": {
+        "label": "SEC corroborating filing",
+        "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427217000047/R10.htm"
+      },
+      "closing": {
+        "label": "BMS completion announcement",
+        "url": "https://news.bms.com/news/details/2015/Bristol-Myers-Squibb-Completes-Previously-Announced-Acquisition-of-Cardioxyl-Pharmaceuticals-Inc/default.aspx"
+      }
+    },
+    "notes": [
+      {
+        "label": "Announcement presentation",
+        "text": "The announcement groups upfront and near-term milestones together at up to $300 million. Subsequent development, regulatory and sales milestones could add up to $1.775 billion.",
+        "sourceKeys": [
+          "announcement"
+        ]
+      },
+      {
+        "label": "Acquisition accounting",
+        "text": "The SEC acquisition note records $200 million upfront and up to $1.875 billion in contingent consideration. The near-term milestones are included in different groups in the two presentations.",
+        "sourceKeys": [
+          "filing",
+          "announcement"
+        ]
+      },
+      {
+        "label": "Program and agreement research",
+        "text": "BMS acquired all outstanding shares, including rights to the investigational cardiovascular program CXL-1427. The milestone schedule would identify each payment’s obligor, trigger and timing.",
+        "sourceKeys": [
+          "announcement",
+          "filing"
+        ]
+      },
+      {
+        "label": "Completion report",
+        "text": "BMS reported completion on 2015-12-08. The signing date remains unverified in the available materials.",
+        "sourceKeys": [
+          "closing"
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "padlock",
+    "target": "Padlock Therapeutics, Inc.",
+    "announced": "2016-03-23",
+    "agreementDate": null,
+    "closed": "2016-04-01",
+    "targetType": "private",
+    "structure": "All outstanding shares, including PAD inhibitor program.",
+    "consideration": "$150 million at closing and up to $450 million in milestones in the court’s account.",
+    "sources": {
+      "announcement": {
+        "label": "BMS transaction announcement",
+        "url": "https://news.bms.com/news/details/2016/Bristol-Myers-Squibb-to-Acquire-Padlock-Therapeutics-Inc/default.aspx"
+      },
+      "filing": {
+        "label": "SEC corroborating filing",
+        "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427217000047/R10.htm"
+      },
+      "court": {
+        "label": "Delaware Chancery opinion · September 29, 2025, pp. 3–6 and disposition",
+        "url": "https://courts.delaware.gov/Opinions/Download.aspx?id=386310"
+      },
+      "closing": {
+        "label": "BMS completion announcement",
+        "url": "https://news.bms.com/news/details/2016/Bristol-Myers-Squibb-Completes-Previously-Announced-Acquisition-of-Padlock-Therapeutics-Inc/default.aspx"
+      }
+    },
+    "notes": [
+      {
+        "label": "Announcement presentation",
+        "text": "BMS announced up to $225 million of upfront and near-term milestone payments combined, plus up to $375 million in additional contingent payments. The disclosed acquisition covered all shares and the PAD inhibitor program.",
+        "sourceKeys": [
+          "announcement"
+        ]
+      },
+      {
+        "label": "Court and accounting presentations",
+        "text": "The court described $150 million at closing and up to $450 million in milestones. The buyer’s acquisition accounting table separately lists $150 million upfront and $453 million contingent. The court and announcement presentations each reach $600 million. The sources here do not reconcile the additional $3 million in the accounting table.",
+        "sourceKeys": [
+          "court",
+          "filing",
+          "announcement"
+        ]
+      },
+      {
+        "label": "Milestone proceedings",
+        "text": "The holders’ representative alleged a $50 million first Phase 1 milestone and manipulation of the patent process. On September 29, 2025, the Delaware Court of Chancery construed §1.16(d) as an arbitration provision, dismissed the first two counts in favor of arbitration and stayed the third. Milestone entitlement remained for arbitration.",
+        "sourceKeys": [
+          "court"
+        ]
+      },
+      {
+        "label": "Agreement research",
+        "text": "The court identifies the agreement as Exhibit A to the verified complaint, D.I. 1, C.A. 2024-1246-PAW. The redacted opinion discusses §1.16(b) on milestone events, §1.16(d) on dispute resolution, and §9.1 and Exhibit H on the product definition.",
+        "sourceKeys": [
+          "court"
+        ]
+      },
+      {
+        "label": "Completion report",
+        "text": "BMS reported completion on 2016-04-01. The signing date remains unverified in the available materials.",
+        "sourceKeys": [
+          "closing"
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "cormorant",
+    "target": "Cormorant Pharmaceuticals",
+    "announced": "2016-07-05",
+    "agreementDate": null,
+    "closed": "2016-07-05",
+    "targetType": "private",
+    "structure": "All outstanding shares. BMS disclosed completion in its first announcement.",
+    "consideration": "$35 million upfront plus up to $485 million contingent in the acquisition note.",
+    "sources": {
+      "announcement": {
+        "label": "BMS transaction announcement",
+        "url": "https://news.bms.com/news/details/2016/Bristol-Myers-Squibb-Acquires-Cormorant-Pharmaceuticals/default.aspx"
+      },
+      "filing": {
+        "label": "SEC corroborating filing",
+        "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427217000047/R10.htm"
+      }
+    },
+    "notes": [
+      {
+        "label": "Announcement and completion",
+        "text": "BMS announced the completed acquisition on July 5, 2016. It acquired the Stockholm company’s entire outstanding share capital and rights to the investigational HuMax-IL8 program. July 5 is the public completion-report date.",
+        "sourceKeys": [
+          "announcement"
+        ]
+      },
+      {
+        "label": "Announcement presentation",
+        "text": "BMS grouped upfront and near-term contingent payments together at up to $95 million, with up to $425 million more for development and regulatory milestones.",
+        "sourceKeys": [
+          "announcement"
+        ]
+      },
+      {
+        "label": "Acquisition accounting",
+        "text": "The acquisition note lists $35 million upfront and up to $485 million contingent. The two presentations each allow up to $520 million in total.",
+        "sourceKeys": [
+          "filing",
+          "announcement"
+        ]
+      },
+      {
+        "label": "Agreement research",
+        "text": "The share acquisition and milestone schedules would establish holder allocations and any retained or licensed rights.",
+        "sourceKeys": [
+          "announcement",
+          "filing"
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "ifm",
+    "target": "IFM Therapeutics, Inc.",
+    "announced": "2017-08-03",
+    "agreementDate": null,
+    "closed": "2017-09-07",
+    "targetType": "private",
+    "structure": "All outstanding shares. Oncology agonist programs acquired, other programs transferred to a new entity.",
+    "consideration": "$300 million at closing, plus up to $1.01 billion for each of two first products. Separate program rights and subsequent-product milestones also apply.",
+    "sources": {
+      "announcement": {
+        "label": "BMS transaction announcement",
+        "url": "https://news.bms.com/news/details/2017/Bristol-Myers-Squibb-to-Acquire-IFM-Therapeutics-to-Strengthen-Oncology-Pipeline-Focus-on-Innate-Immunity/default.aspx"
+      },
+      "filing": {
+        "label": "SEC corroborating filing",
+        "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427218000055/bmy-20171231x10xk.htm"
+      },
+      "ifm-sec": {
+        "label": "BMS quarterly acquisition note · IFM",
+        "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427217000195/R9.htm"
+      },
+      "closing": {
+        "label": "BMS completion announcement",
+        "url": "https://news.bms.com/news/details/2017/Bristol-Myers-Squibb-Completes-Previously-Announced-Acquisition-of-IFM-Therapeutics/default.aspx"
+      }
+    },
+    "notes": [
+      {
+        "label": "Initial products",
+        "text": "BMS announced $300 million at closing. The first product from each of two acquired oncology programs could earn up to $1.01 billion in development, regulatory and sales milestones. The disclosed initial-product cap applies separately to each program.",
+        "sourceKeys": [
+          "announcement",
+          "ifm-sec"
+        ]
+      },
+      {
+        "label": "Separate rights and subsequent products",
+        "text": "The 2017 Form 10-K lists $325 million upfront, including $25 million for separate negotiation rights. The table includes $2.02 billion of contingent consideration on initial products. Its note separately describes up to $555 million in additional milestones for subsequent products.",
+        "sourceKeys": [
+          "filing",
+          "ifm-sec"
+        ]
+      },
+      {
+        "label": "Transferred programs",
+        "text": "Existing shareholders retained other programs, personnel and facilities in IFM Therapeutics LLC. BMS obtained rights concerning the new entity’s NLRP3 antagonist program, including a right of first refusal, for additional consideration and a future investment.",
+        "sourceKeys": [
+          "announcement",
+          "ifm-sec"
+        ]
+      },
+      {
+        "label": "Agreement research",
+        "text": "The purchase agreement and separate rights instrument would establish product definitions, subsequent-product terms and how BMS could exercise the rights.",
+        "sourceKeys": [
+          "announcement",
+          "ifm-sec"
+        ]
+      },
+      {
+        "label": "Completion report",
+        "text": "BMS reported completion on 2017-09-07. The signing date remains unverified in the available materials.",
+        "sourceKeys": [
+          "closing"
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "celgene",
+    "target": "Celgene Corporation",
+    "announced": "2019-01-03",
+    "agreementDate": "2019-01-02",
+    "closed": "2019-11-20",
+    "targetType": "public",
+    "structure": "Public-company acquisition by reverse triangular merger.",
+    "consideration": "$50 cash, one BMS share and one contingent value right per eligible common share.",
+    "sources": {
+      "announcement": {
+        "label": "BMS transaction announcement",
+        "url": "https://news.bms.com/news/details/2019/Bristol-Myers-Squibb-to-Acquire-Celgene-to-Create-a-Premier-Innovative-Biopharma-Company/default.aspx"
+      },
+      "filing": {
+        "label": "SEC corroborating filing",
+        "url": "https://www.sec.gov/Archives/edgar/data/14272/000114036119000360/s002621x1_8k.htm"
+      },
+      "agreement": {
+        "label": "Executed merger agreement filed with the SEC",
+        "url": "https://www.sec.gov/Archives/edgar/data/14272/000114036119000360/s002621x1_ex2-1.htm"
+      },
+      "closing": {
+        "label": "Target closing Form 8-K",
+        "url": "https://www.sec.gov/Archives/edgar/data/14272/000114036119021048/form8k.htm"
+      }
+    },
+    "notes": []
+  },
+  {
+    "slug": "forbius",
+    "target": "Forbius",
+    "announced": "2020-08-24",
+    "agreementDate": null,
+    "closed": "2020-09-21",
+    "targetType": "private",
+    "structure": "All outstanding shares after non-TGF-beta assets spun out to existing shareholders",
+    "consideration": "$185 million upfront plus up to $815 million in milestones.",
+    "sources": {
+      "announcement": {
+        "label": "BMS transaction announcement",
+        "url": "https://news.bms.com/news/details/2020/Bristol-Myers-Squibb-Enters-Agreement-to-Acquire-Forbius-Adding-Lead-TGF-beta-Asset-to-Portfolio/default.aspx"
+      },
+      "filing": {
+        "label": "SEC corroborating filing",
+        "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427223000046/R11.htm"
+      },
+      "forbius-sec": {
+        "label": "BMS quarterly acquisition note · Forbius",
+        "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427220000279/R9.htm"
+      },
+      "closing": {
+        "label": "BMS completion announcement",
+        "url": "https://news.bms.com/news/corporate-financial/2020/Bristol-Myers-Squibb-Completes-Acquisition-of-Forbius/default.aspx"
+      }
+    },
+    "notes": [
+      {
+        "label": "Consideration",
+        "text": "BMS paid $185 million upfront. Additional development, regulatory and sales milestones could total up to $815 million.",
+        "sourceKeys": [
+          "forbius-sec",
+          "filing"
+        ]
+      },
+      {
+        "label": "Scope and separation",
+        "text": "BMS acquired all shares and rights to the TGF-beta program, including investigational AVID200. The announcement provided for other programs to move to a separate private company owned by the existing shareholders before closing.",
+        "sourceKeys": [
+          "announcement",
+          "forbius-sec"
+        ]
+      },
+      {
+        "label": "Agreement research",
+        "text": "The acquisition and transfer instruments would establish the asset perimeter, closing sequence and contingent-payment provisions.",
+        "sourceKeys": [
+          "announcement",
+          "forbius-sec"
+        ]
+      },
+      {
+        "label": "Completion report",
+        "text": "BMS reported completion on 2020-09-21. The signing date remains unverified in the available materials.",
+        "sourceKeys": [
+          "closing"
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "myokardia",
+    "target": "MyoKardia, Inc.",
+    "announced": "2020-10-05",
+    "agreementDate": "2020-10-03",
+    "closed": "2020-11-17",
+    "targetType": "public",
+    "structure": "Cash tender offer and second-step merger through Gotham Merger Sub Inc.",
+    "consideration": "$225 per share. $13.1bn including equity award settlements",
+    "sources": {
+      "announcement": {
+        "label": "SEC announcement filing",
+        "url": "https://www.sec.gov/Archives/edgar/data/1552451/000119312520263220/d13246d8k.htm"
+      },
+      "filing": {
+        "label": "SEC corroborating filing",
+        "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427221000066/bmy-20201231.htm"
+      },
+      "agreement": {
+        "label": "Executed merger agreement filed with the SEC",
+        "url": "https://www.sec.gov/Archives/edgar/data/1552451/000119312520263220/d13246dex21.htm"
+      }
+    },
+    "notes": []
+  },
+  {
+    "slug": "turning-point",
+    "target": "Turning Point Therapeutics, Inc.",
+    "announced": "2022-06-03",
+    "agreementDate": "2022-06-02",
+    "closed": "2022-08-17",
+    "targetType": "public",
+    "structure": "Cash tender offer and second-step merger through Rhumba Merger Sub Inc.",
+    "consideration": "$76 per share. $4.1bn including equity award settlements",
+    "sources": {
+      "announcement": {
+        "label": "BMS transaction announcement",
+        "url": "https://news.bms.com/news/details/2022/Bristol-Myers-Squibb-to-Acquire-Turning-Point-Therapeutics-a-Leading-Precision-Oncology-Company/default.aspx"
+      },
+      "filing": {
+        "label": "SEC corroborating filing",
+        "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427223000046/R11.htm"
+      },
+      "agreement": {
+        "label": "Executed merger agreement filed with the SEC",
+        "url": "https://www.sec.gov/Archives/edgar/data/1595893/000119312522167430/d525291dex21.htm"
+      }
+    },
+    "notes": []
+  },
+  {
+    "slug": "mirati",
+    "target": "Mirati Therapeutics, Inc.",
+    "announced": "2023-10-08",
+    "agreementDate": "2023-10-08",
+    "closed": "2024-01-23",
+    "targetType": "public",
+    "structure": "One-step merger",
+    "consideration": "$58.00 per share in cash plus a contingent value right of up to $12.00 per share",
+    "sources": {
+      "announcement": {
+        "label": "BMS transaction announcement",
+        "url": "https://www.bms.com/assets/bms/us/en-us/pdf/investor-info/2023/BMS-MRTX-Press-Release.pdf"
+      },
+      "filing": {
+        "label": "SEC corroborating filing",
+        "url": "https://www.sec.gov/Archives/edgar/data/1576263/000114036124003287/n70019397x1_8k.htm"
+      },
+      "agreement": {
+        "label": "Executed merger agreement filed with the SEC",
+        "url": "https://www.sec.gov/Archives/edgar/data/1576263/000119312523253090/d558787dex21.htm"
+      }
+    },
+    "notes": []
+  },
+  {
+    "slug": "karuna",
+    "target": "Karuna Therapeutics, Inc.",
+    "announced": "2023-12-22",
+    "agreementDate": "2023-12-22",
+    "closed": "2024-03-18",
+    "targetType": "public",
+    "structure": "One-step merger",
+    "consideration": "$330.00 per share in cash",
+    "sources": {
+      "announcement": {
+        "label": "SEC announcement filing",
+        "url": "https://www.sec.gov/Archives/edgar/data/1771917/000095017023072752/2023.12.22_defa14a.htm"
+      },
+      "filing": {
+        "label": "SEC corroborating filing",
+        "url": "https://www.sec.gov/Archives/edgar/data/1771917/000114036124013728/ef20024330_8k.htm"
+      },
+      "agreement": {
+        "label": "Executed merger agreement filed with the SEC",
+        "url": "https://www.sec.gov/Archives/edgar/data/1771917/000119312523302210/d630414dex21.htm"
+      }
+    },
+    "notes": []
+  },
+  {
+    "slug": "rayzebio",
+    "target": "RayzeBio, Inc.",
+    "announced": "2023-12-26",
+    "agreementDate": "2023-12-25",
+    "closed": "2024-02-26",
+    "targetType": "public",
+    "structure": "Tender offer and back-end merger",
+    "consideration": "$62.50 per share in cash",
+    "sources": {
+      "announcement": {
+        "label": "BMS transaction announcement",
+        "url": "https://news.bms.com/news/details/2023/Bristol-Myers-Squibb-Adds-Premier-Radiopharmaceutical-Platform-with-Acquisition-of-RayzeBio/default.aspx"
+      },
+      "filing": {
+        "label": "SEC corroborating filing",
+        "url": "https://www.sec.gov/Archives/edgar/data/1825367/000114036124009377/ef20022333_8k.htm"
+      },
+      "agreement": {
+        "label": "Executed merger agreement filed with the SEC",
+        "url": "https://www.sec.gov/Archives/edgar/data/1825367/000119312523302491/d653926dex21.htm"
+      }
+    },
+    "notes": []
+  },
+  {
+    "slug": "2seventy",
+    "target": "2seventy bio, Inc.",
+    "announced": "2025-03-10",
+    "agreementDate": "2025-03-10",
+    "closed": "2025-05-13",
+    "targetType": "public",
+    "structure": "Public whole-company tender offer followed by merger",
+    "consideration": "$5.00 per share. approx. $286m equity value at announcement",
+    "sources": {
+      "announcement": {
+        "label": "SEC announcement filing",
+        "url": "https://www.sec.gov/Archives/edgar/data/1860782/000119312525051427/d905827dex991.htm"
+      },
+      "filing": {
+        "label": "SEC corroborating filing",
+        "url": "https://www.sec.gov/Archives/edgar/data/1860782/000114036125018514/ny20048433x3_8k.htm"
+      },
+      "agreement": {
+        "label": "Executed merger agreement filed with the SEC",
+        "url": "https://www.sec.gov/Archives/edgar/data/1860782/000119312525051427/d905827dex21.htm"
+      }
+    },
+    "notes": []
+  },
+  {
+    "slug": "orbital",
+    "target": "Orbital Therapeutics, Inc.",
+    "announced": "2025-10-10",
+    "agreementDate": "2025-10-10",
+    "closed": "2025-12-08",
+    "targetType": "private",
+    "structure": "Private whole-company acquisition",
+    "consideration": "$1.7 billion in total consideration, or $1.5 billion net of cash acquired.",
+    "sources": {
+      "announcement": {
+        "label": "BMS transaction announcement",
+        "url": "https://investors.bms.com/iframes/press-releases/press-release-details/2025/Bristol-Myers-Squibb-Strengthens-and-Diversifies-Cell-Therapy-Portfolio-with-Acquisition-of-Orbital-Therapeutics/default.aspx"
+      },
+      "filing": {
+        "label": "Beam closing Form 8-K · Item 2.01",
+        "url": "https://www.sec.gov/Archives/edgar/data/1745999/000119312525316043/beam-20251208.htm"
+      },
+      "orbital-sec": {
+        "label": "BMS 2025 Form 10-K · Orbital total consideration",
+        "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427226000004/bmy-20251231.htm"
+      }
+    },
+    "notes": [
+      {
+        "label": "Announcement and accounting bases",
+        "text": "The announcement describes $1.5 billion in cash at closing. BMS’s 2025 Form 10-K reports $1.7 billion in total consideration, or $1.5 billion net of acquired cash.",
+        "sourceKeys": [
+          "announcement",
+          "orbital-sec"
+        ]
+      },
+      {
+        "label": "Shareholder-specific proceeds",
+        "text": "Beam reported an approximately 17% fully diluted holding. It received $255.1 million at closing and rights to up to approximately $26.3 million upon potential escrow releases. The figures describe Beam’s shares.",
+        "sourceKeys": [
+          "filing"
+        ]
+      },
+      {
+        "label": "Signing, closing and agreement research",
+        "text": "Beam’s Form 8-K dates the merger agreement October 10, 2025 and completion December 8, 2025. The merger agreement and escrow instrument would establish release dates, purposes, reserves and allocations to other holders.",
+        "sourceKeys": [
+          "filing"
+        ]
+      }
+    ]
+  }
+]
