@@ -49,8 +49,27 @@ function validate(snapshot,{catalogue,intake,hashes=sourceHashes()}){
   try{if(!isDeepStrictEqual(compile({catalogue,intake,profiles:snapshot.profiles,hashes}),snapshot))return null;}catch{return null;}
   return structuredClone(snapshot.profiles);
 }
-function load({catalogue,intake}){
-  try{return validate(JSON.parse(fs.readFileSync(path.join(require('../root').storylinesRoot(),'server-data/compiled-company-profiles.json'),'utf8')),
-    {catalogue,intake});}catch{return null;}
+// The parsed snapshot stays private. Re-read the bytes and source hashes so a
+// long-lived worker also detects edits and replacements between requests.
+let cachedSnapshot = null;
+
+function load({ catalogue, intake }) {
+  try {
+    const root = require('../root').storylinesRoot();
+    const bytes = fs.readFileSync(path.join(root, 'server-data/compiled-company-profiles.json'));
+    const hashes = sourceHashes(root);
+    if (cachedSnapshot && bytes.equals(cachedSnapshot.bytes)
+      && isDeepStrictEqual(cachedSnapshot.inputs, inputs(catalogue, intake, hashes))) {
+      return structuredClone(cachedSnapshot.profiles);
+    }
+    cachedSnapshot = null;
+    const snapshot = JSON.parse(bytes.toString('utf8'));
+    const result = validate(snapshot, { catalogue, intake, hashes });
+    if (result) cachedSnapshot = { bytes, inputs: snapshot.inputs, profiles: snapshot.profiles };
+    return result;
+  } catch {
+    cachedSnapshot = null;
+    return null;
+  }
 }
 module.exports={SOURCE_FILES,sourceHashes,compile,validate,load};

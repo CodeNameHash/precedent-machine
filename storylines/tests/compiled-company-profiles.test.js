@@ -25,3 +25,43 @@ test('malformed or altered summaries fail closed and unavailable ready deals can
  }
  const unavailable=structuredClone(f);unavailable.profiles.availableDeals=0;assert.throws(()=>compile(unavailable),/READY_DEAL_UNAVAILABLE/);
 });
+
+test('warm reads notice independent file and input changes and isolate profile edits', t => {
+  const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
+  const { load, SOURCE_FILES, sourceHashes } = require('../lib/server/compiled-company-profiles');
+  const previous = process.cwd(), root = fs.mkdtempSync(path.join(os.tmpdir(), 'company-profiles-'));
+  t.after(() => { process.chdir(previous); fs.rmSync(root, { recursive: true, force: true }); });
+  process.chdir(root);
+  for (const name of SOURCE_FILES) {
+    fs.mkdirSync(path.dirname(name), { recursive: true });
+    fs.writeFileSync(name, 'source');
+  }
+  const args = fixture(), file = 'server-data/compiled-company-profiles.json';
+  function save() {
+    fs.writeFileSync(file, JSON.stringify(compile({ ...args, hashes: sourceHashes(root) })));
+  }
+  save();
+  assert.deepEqual(load(args), args.profiles);
+  load(args).companies[0].name = 'Edited';
+  assert.equal(load(args).companies[0].name, 'Buyer');
+
+  const changed = structuredClone(args);
+  changed.intake.deals.push({ key: 'new' });
+  assert.equal(load(changed), null);
+  assert.deepEqual(load(args), args.profiles);
+  changed.intake = args.intake;
+  changed.catalogue.deals[0].revision = 'c'.repeat(64);
+  assert.equal(load(changed), null);
+  assert.deepEqual(load(args), args.profiles);
+  fs.writeFileSync(SOURCE_FILES[0], 'edited');
+  assert.equal(load(args), null);
+
+  args.profiles.companies[0].name = 'Other';
+  save();
+  assert.equal(load(args).companies[0].name, 'Other');
+  const forged = fs.readFileSync(file, 'utf8').replace('"Other"', '"Wrong"');
+  fs.writeFileSync(file, forged);
+  assert.equal(load(args), null);
+  fs.unlinkSync(file);
+  assert.equal(load(args), null);
+});
