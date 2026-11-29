@@ -8,11 +8,11 @@ const {
   computeCounts,
   normalizeForDupe,
   computeDuplicateCount,
-  provisionCode,
   computeCanonicalRate,
   evaluateGates,
   DEFAULT_GATES,
 } = require('../lib/ingest-qa-gates');
+const { provisionCode } = require('../lib/expected-sets');
 
 function prov(type, overrides = {}) {
   return { id: overrides.id || Math.random().toString(36).slice(2), type, full_text: '', ai_metadata: {}, ...overrides };
