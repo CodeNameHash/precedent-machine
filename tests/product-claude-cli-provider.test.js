@@ -12,7 +12,8 @@ const {
   CLAUDE_CLI_CALL_KIND_MODELS, CLAUDE_CLI_DEFAULT_MODEL_CONFIG, CLAUDE_CLI_MODEL_CONFIG, CLAUDE_CLI_PROVIDER_ID, CLAUDE_CLI_SONNET_MODEL_CONFIG, CODEX_MODEL_CONFIG, CODEX_PROVIDER_ID,
   configuredProductModelConfig, hostedModelConfigFor, isHostedProvider, resolveClaudeCliCallModel,
 } = require('../lib/product/product-model-config');
-const { createClaudeCliProductModel, createHostedProductModel, SYSTEM_PROMPT, unfenced } = require('../lib/product/claude-cli-model');
+const { createClaudeCliProductModel, SYSTEM_PROMPT, unfenced } = require('../lib/product/claude-cli-model');
+const { createHostedProductModel } = require('../lib/product/hosted-product-model');
 const { receivedProviderFailure } = require('../lib/product/model-adapter');
 const {
   buildClaudeExecArgs, claudeChildEnv, claudeJsonResult, createClaudeCliProductClient, isUsageLimitError,

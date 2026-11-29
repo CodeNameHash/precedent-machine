@@ -21,7 +21,7 @@ const {
 const {
   clientOptions, createAnthropicApiProductModel, PROVIDER_ID,
 } = require('../lib/product/anthropic-api-model');
-const { createHostedProductModel } = require('../lib/product/claude-cli-model');
+const { createHostedProductModel } = require('../lib/product/hosted-product-model');
 const { createProductRunHandler } = require('../lib/product/run-handler');
 const { SANDBOX_LAUNCHER, wakeSandboxProductRun } = require('../lib/product/sandbox-wake');
 const { receivedProviderFailure } = require('../lib/product/model-adapter');

@@ -2,7 +2,7 @@
 
 const { createClient } = require('@supabase/supabase-js');
 const { advanceAgreementDraftAnalysis } = require('../lib/product/analysis-runner');
-const { createHostedProductModel } = require('../lib/product/claude-cli-model');
+const { createHostedProductModel } = require('../lib/product/hosted-product-model');
 const { ProductPhase3Store } = require('../lib/product/phase-3-store');
 const {
   CODEX_MODEL_CONFIG, assertConfiguredRunModelConfig,
