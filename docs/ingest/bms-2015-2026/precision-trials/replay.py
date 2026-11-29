@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[3]
+ROOT = Path(os.environ.get('PRECISION_CHECKOUT', HERE.parents[3])).resolve()
 
 
 def run_fixture(trial, alternative):

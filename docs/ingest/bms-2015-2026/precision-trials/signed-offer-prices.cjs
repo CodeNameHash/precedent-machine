@@ -7,10 +7,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { gunzipSync } = require('node:zlib');
 const evidence = require('../evidence-index.json');
-const active = require('../../../../lib/product/source-context');
+const root = path.resolve(process.env.PRECISION_CHECKOUT || path.join(__dirname, '../../../..'));
+const resolver = path.join(root, 'lib/product/source-context');
+const active = require(resolver);
 process.env.PRECISION_INTERVENTION = 'offer-price-recital';
 require('./intervention.cjs');
-const withoutOfferRecital = require('../../../../lib/product/source-context');
+const withoutOfferRecital = require(resolver);
 
 const sections = [
   ['2seventy-bio', '3.5', '$5.00', [4837, 5324]],

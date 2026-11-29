@@ -22,7 +22,7 @@ The comparisons measure deterministic behavior against existing assertions, incl
 
 ## Reproduction
 
-From the repository root, run the following commands. The second reads the original admitted source and structure files under a supplied intake directory, with one subdirectory per deal.
+From the repository root, run the following commands. Set the optional PRECISION_CHECKOUT environment variable to replay the same hypotheses against a separate engine checkout. The second reads the original admitted source and structure files under a supplied intake directory, with one subdirectory per deal.
 
 ```sh
 python docs/ingest/bms-2015-2026/precision-trials/replay.py
@@ -31,4 +31,4 @@ node --test --test-isolation=none tests/product-phase-1.test.js tests/product-fa
 node --test --test-isolation=none --test-name-pattern='actual provider responses for all 25' tests/product-phase-4.test.js
 ```
 
-The source resolver builds context before the extraction request. The payer check runs through the normal extraction compiler's conclusion validator before a coded row can be accepted. The static seed research import has a separate role. This experiment made no deployment or database write.
+The source resolver builds context before the extraction request. The payer check runs through the normal extraction compiler's conclusion validator before a coded row can be accepted. The static seed research import has a separate role. The local integration on the active preview engine base 2ace6129 carries these changes in commit 7828194b. Running the 50 paired experiments against that checkout produced identical results. This experiment made no deployment or database write.

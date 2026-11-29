@@ -6,7 +6,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const Module = require('node:module');
-const root = path.resolve(__dirname, '../../../..');
+const root = path.resolve(process.env.PRECISION_CHECKOUT || path.join(__dirname, '../../../..'));
 const trials = require('./hypotheses.json');
 
 function inject(id) {
