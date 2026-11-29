@@ -142,6 +142,32 @@ test('callUsage reads the cache split, the part and the failure from a stored ca
   assert.equal(failed.started_at, failed.ended_at - 290000);
 });
 
+test('a compact request counts only inline agreement bytes, across retries and source roles', () => {
+  const { withExactSpanReferences } = require('../lib/product/span-text-references');
+  const phrase = 'The Company shall obtain Parent’s written consent. '.repeat(9);
+  const bytes = Buffer.byteLength(phrase);
+  const entry = (id, start = 0) => ({
+    span_id: id, start_byte: start, end_byte: start + bytes, exact_text: phrase,
+  });
+  const original = { source_closure: {
+    operative: [entry('owned')], full_section: entry('full'), definitions: [entry('definition', bytes)],
+    chapeau: [entry('intro')], cross_references: [entry('xref', 2 * bytes)],
+  } };
+  const compact = withExactSpanReferences(original);
+  assert.ok(compact.span_text_instruction);
+  function ledger(request) {
+    const record = { ...calls[2], request: { messages: [{ role: 'user', content:
+      JSON.stringify({ call_kind: 'EXTRACTION', prompt_version: 'P/V1', ...request }) }] } };
+    return ledgerFromRows({ run_id: RUN, tables: { product_model_calls: [
+      record, { ...record, model_call_id: 'retry' },
+    ] } });
+  }
+  assert.equal(ledger(original).sent.histogram.byte_sends, 10 * bytes);
+  const actual = ledger(compact);
+  assert.equal(actual.sent.histogram.byte_sends, 2 * bytes);
+  assert.deepEqual(actual.sent.by_role, { operative: { spans: 2, bytes: 2 * bytes } });
+});
+
 test('bytesSentHistogram counts how many times each byte went', () => {
   const histogram = bytesSentHistogram([{ start: 0, end: 10 }, { start: 0, end: 10 }, { start: 5, end: 20 }, { start: 100, end: 101 }]);
   assert.equal(histogram.bytes_covered, 21);
