@@ -27,7 +27,7 @@ export default function CompareDeals({ deals }) {
   const statuses = [...new Set(deals.map(r => r.status).filter(Boolean))].sort();
   const roles = filters.role ? [filters.role] : advisorLabels;
   const pageSize = 20;
-  return <main className={styles.explorer}>
+  return <div className={styles.explorer}>
     <Head><title>Compare terms · Corpus</title><meta name="robots" content="noindex,nofollow" /></Head>
     <Link href="/research/seed" className={styles.back}>Seed research</Link>
     <h1>Compare deal terms</h1>
@@ -54,5 +54,5 @@ export default function CompareDeals({ deals }) {
       <span>Page {page} of {Math.ceil(selected.length/pageSize)}</span>
       <button className={styles.secondary} disabled={page*pageSize>=selected.length} onClick={()=>setPage(page+1)}>Next</button>
     </nav>}
-  </main>;
+  </div>;
 }
