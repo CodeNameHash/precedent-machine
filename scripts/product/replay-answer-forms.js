@@ -9,6 +9,8 @@
 // counts the proposals whose status, words, bytes, headline and readout
 // are identical. Nothing is submitted, woken or written to a branch.
 //
+// One stored call (prints results to stdout):
+//   node scripts/product/replay-answer-forms.js --fixture tests/fixtures/product/ncs-generation-5-6-4-extraction-call.json --aliases letters
 // Inputs, in --dir (default: the folder this script is run from), read
 // from the preview branch's tables by SQL (the queries the ledger note
 // documents; implementer A read them through the Supabase MCP):
@@ -29,15 +31,36 @@ const { compileExtraction } = require(path.join(repo, 'lib/product/agreement-dra
 const { spanAliases } = require(path.join(repo, 'lib/product/agreement-draft'));
 const legalSchema = require(path.join(repo, 'contracts/product/legal-schema.v2.json'));
 const tableShapes = require(path.join(repo, 'contracts/product/table-shapes.v3.json'));
-const canonical = fs.readFileSync(path.join(dir, 'ncs-canonical.txt'), 'utf8');
-const bytes = Buffer.from(canonical, 'utf8');
-const calls = JSON.parse(fs.readFileSync(path.join(dir, 'calls-index.json'), 'utf8'));
-const closures = JSON.parse(fs.readFileSync(path.join(dir, 'closures.json'), 'utf8'));
-const spansMeta = JSON.parse(fs.readFileSync(path.join(dir, 'spans-meta.json'), 'utf8'));
-const structure = JSON.parse(fs.readFileSync(path.join(dir, 'structure.json'), 'utf8'));
-const answers = JSON.parse(fs.readFileSync(path.join(dir, 'answers.json'), 'utf8'));
-const sourceDocument = { source_document_id: spansMeta[0].d, canonical_text: canonical };
-const spanById = new Map(spansMeta.map((s) => [s.i, { span_id: s.i, source_document_id: s.d, structure_node_id: s.n, kind: s.k, start_byte: s.s, end_byte: s.e, text_sha256: s.h, exact_text: bytes.subarray(s.s, s.e).toString('utf8') }]));
+// A recorded single-section fixture already carries its answer, structure
+// and exact source window. This mode needs no run export or credentials.
+function readFixture(file) {
+  const f = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const c = f.closure;
+  return {
+    sourceDocument: f.source_document,
+    calls: [{ model_call_id: f.model_call_id, structure_node_id: c.structure_node_id, section_reference: f.section_reference }],
+    closures: [{ c, r: f.routed_families }],
+    structure: f.structure,
+    answers: { [f.model_call_id]: JSON.stringify(f.answer) },
+    spans: c.spans,
+  };
+}
+function readExport(dir) {
+  const canonical = fs.readFileSync(path.join(dir, 'ncs-canonical.txt'), 'utf8');
+  const bytes = Buffer.from(canonical, 'utf8');
+  const calls = JSON.parse(fs.readFileSync(path.join(dir, 'calls-index.json'), 'utf8'));
+  const closures = JSON.parse(fs.readFileSync(path.join(dir, 'closures.json'), 'utf8'));
+  const spansMeta = JSON.parse(fs.readFileSync(path.join(dir, 'spans-meta.json'), 'utf8'));
+  const structure = JSON.parse(fs.readFileSync(path.join(dir, 'structure.json'), 'utf8'));
+  const answers = JSON.parse(fs.readFileSync(path.join(dir, 'answers.json'), 'utf8'));
+  const sourceDocument = { source_document_id: spansMeta[0].d, canonical_text: canonical };
+  const spans = spansMeta.map((s) => ({ span_id: s.i, source_document_id: s.d, structure_node_id: s.n, kind: s.k, start_byte: s.s, end_byte: s.e, text_sha256: s.h, exact_text: bytes.subarray(s.s, s.e).toString('utf8') }));
+  return { sourceDocument, calls, closures, structure, answers, spans };
+}
+const fixturePath = argValue('--fixture', null);
+const { sourceDocument, calls, closures, structure, answers, spans } = fixturePath ? readFixture(fixturePath) : readExport(dir);
+const canonical = sourceDocument.canonical_text;
+const spanById = new Map(spans.map((span) => [span.span_id, span]));
 const nodesById = new Map(structure.nodes.map((n) => [n.node_id, n]));
 const closureByNode = new Map(closures.map((row) => [row.c.structure_node_id, row]));
 function ownedNodeIds(nodeId) {
@@ -142,4 +165,5 @@ for (const call of calls) {
   }
 }
 console.log(JSON.stringify({ ...totals, differ: Object.fromEntries(MODES.map((m) => [m, totals.differ[m].length])) }, null, 1));
-fs.writeFileSync(path.join(dir, 'replay-differences.json'), JSON.stringify(totals.differ, null, 1));
+if (!fixturePath) fs.writeFileSync(path.join(dir, 'replay-differences.json'), JSON.stringify(totals.differ, null, 1));
+else if (totals.skipped || totals.countMismatch || MODES.some(mode => totals.failed[mode] || totals.differ[mode].length)) process.exitCode = 2;
