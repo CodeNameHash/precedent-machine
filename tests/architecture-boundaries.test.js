@@ -62,7 +62,6 @@ test('every relative import in lib, components, pages and scripts resolves to a 
 const HISTORICAL_CYCLES = Object.freeze([
   'components/review-v2/configDecorations.js | components/review-v2/sectionList.js',
   'lib/canonical-v2/candidate-metric-definition-policy.js | lib/canonical-v2/serving-projection.js',
-  'lib/canonical-v2/metsera-exclusivity-process-phrasebook-admission.js | lib/canonical-v2/metsera-exclusivity-product-admission.js | lib/canonical-v2/metsera-exclusivity-product-row.js',
 ]);
 
 test('no import cycle beyond the shrinking list of historical ones', async () => {

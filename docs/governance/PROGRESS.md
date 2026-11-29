@@ -128,3 +128,11 @@ with the Sale Process integration; see the merge commit.
 `Share the SWC loader with review parity` closes O3. The parity harness, eleven
 rendered-row and grouping preview suites, and the product review UI suite passed.
 All six architecture checks passed.
+
+## Metsera import cycle follow-up
+
+`Extract the Metsera checked-evidence query compiler` removes one of the
+three O4 cycles. Both the phrasebook admission and the row builder use the
+same query compiler. The row builder still validates full product admission.
+All six architecture checks and 15 Metsera behaviour checks passed. Four
+historical checks require absent files under `.github/phase-allowlists/`.
