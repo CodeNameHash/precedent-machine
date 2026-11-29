@@ -1,0 +1,121 @@
+'use strict';
+
+// Architecture rules that are enforced, each with the failure it prevents.
+// They read the real import graph from the syntax tree
+// (tests/helpers/import-graph.js); no rule reads comments or string text.
+// Decisions: docs/governance/adr/0001-governance-scope-and-enforcement.md.
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const { REPO_ROOT, buildImportGraph, collectSpecifiers, importCycles, parseFile, trackedSourceFiles } = require('./helpers/import-graph');
+
+const SOURCE_ROOTS = ['lib', 'components', 'pages', 'scripts'];
+const layerOf = (file) => file.split('/')[0];
+
+let graphPromise;
+const graph = () => { graphPromise ||= buildImportGraph(SOURCE_ROOTS); return graphPromise; };
+
+// lib/ is the domain and infrastructure layer. It must not reach into the
+// UI (components/, pages/) or into command-line entry points (scripts/):
+// an API route importing lib/ would otherwise bundle a script's top-level
+// side effects or React tables into the server build, and a change to a CLI
+// or a component would silently change a domain rule.
+// components/ may use lib/ but never pages/ or scripts/; pages/ never scripts/.
+const FORBIDDEN_LAYER_EDGES = Object.freeze({
+  lib: ['components', 'pages', 'scripts'],
+  components: ['pages', 'scripts'],
+  pages: ['scripts'],
+});
+
+test('dependency direction: lib never imports components, pages or scripts; components never pages or scripts; pages never scripts', async () => {
+  const { edges } = await graph();
+  const violations = [];
+  for (const [file, list] of edges) {
+    const forbidden = FORBIDDEN_LAYER_EDGES[layerOf(file)] || [];
+    for (const edge of list) {
+      if (edge.target && forbidden.includes(layerOf(edge.target))) violations.push(`${file} -> ${edge.target}`);
+    }
+  }
+  assert.deepEqual(violations.sort(), [], 'Move the shared logic down into lib/ instead of importing upward.');
+});
+
+test('every relative import in lib, components, pages and scripts resolves to a tracked or present file', async () => {
+  // Prevents a deletion or rename that leaves an importer behind: the build
+  // only sees pages' import closure, so a dangling import in a script or an
+  // unrouted module would otherwise surface only when someone runs it.
+  const { edges } = await graph();
+  const dangling = [];
+  for (const [file, list] of edges) {
+    for (const edge of list) if (edge.target === null) dangling.push(`${file} -> ${edge.specifier}`);
+  }
+  assert.deepEqual(dangling.sort(), []);
+});
+
+// The import cycles that existed when this rule was introduced, all in
+// historical surfaces outside the active product path (lib/canonical-v2 is
+// digest-pinned by its own tests; components/review-v2 is the retired V1
+// review). Each is a lazy require or a function-only reference today. The
+// list may only shrink: a new cycle anywhere fails, and removing one of
+// these requires deleting its line. Tracked in docs/governance/TASK-POOL.md.
+const HISTORICAL_CYCLES = Object.freeze([
+  'components/review-v2/configDecorations.js | components/review-v2/sectionList.js',
+  'lib/canonical-v2/candidate-metric-definition-policy.js | lib/canonical-v2/serving-projection.js',
+  'lib/canonical-v2/metsera-exclusivity-process-phrasebook-admission.js | lib/canonical-v2/metsera-exclusivity-product-admission.js | lib/canonical-v2/metsera-exclusivity-product-row.js',
+]);
+
+test('no import cycle beyond the shrinking list of historical ones', async () => {
+  // A cycle makes module initialisation order decide whether a binding is
+  // defined, forces lazy requires to break it, and means neither module can
+  // be understood or changed alone.
+  const cycles = importCycles(await graph(), () => true).map((component) => component.join(' | ')).sort();
+  assert.deepEqual(cycles, [...HISTORICAL_CYCLES].sort());
+});
+
+test('tests install module loaders only through tests/helpers/jsx-loader.js', async () => {
+  // Prevents the 22 hand-copied SWC loaders this replaced from returning:
+  // one loader means one compiler configuration for every rendered component.
+  const allowed = new Set(['tests/helpers/jsx-loader.js']);
+  const offenders = [];
+  const visit = (node, file) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { for (const child of node) visit(child, file); return; }
+    if (node.type === 'AssignmentExpression') {
+      let target = node.left;
+      while (target && target.type === 'MemberExpression') {
+        const object = target.object;
+        if (object?.type === 'MemberExpression' && object.object?.type === 'Identifier' && object.object.value === 'require'
+          && object.property?.value === 'extensions') { offenders.push(file); return; }
+        if (object?.type === 'Identifier' && object.value === 'require' && target.property?.value === 'extensions') { offenders.push(file); return; }
+        target = object;
+      }
+    }
+    for (const key of Object.keys(node)) {
+      if (key === 'span') continue;
+      const value = node[key];
+      if (value && typeof value === 'object') visit(value, file);
+    }
+  };
+  for (const file of trackedSourceFiles(['tests'])) {
+    if (allowed.has(file)) continue;
+    const source = fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
+    if (!source.includes('extensions')) continue;
+    visit(await parseFile(file), file);
+  }
+  assert.deepEqual([...new Set(offenders)].sort(), []);
+});
+
+test('the import-graph reader sees real edges and ignores comments and strings', async () => {
+  const { parse } = require('next/dist/build/swc');
+  const ast = await parse([
+    "import a from './a';",
+    "export { b } from './b';",
+    "export * from './c';",
+    "const d = require('./d');",
+    "const e = () => import('./e');",
+    "// require('./not-a-comment-edge')",
+    "const s = \"require('./not-a-string-edge')\";",
+  ].join('\n'), { filename: 'fixture.js', isModule: 'unknown', syntax: 'ecmascript', jsx: true });
+  assert.deepEqual(collectSpecifiers(ast).sort(), ['./a', './b', './c', './d', './e']);
+});

@@ -131,6 +131,7 @@ These files are development data. Their authorities, receipts and programme gate
 - `tests/product-phase-3-calibration.test.js`: real Modiv source through the current runner and review state, with measured run cost, proposal corrections, omissions and review time.
 - `tests/product-phase-3-db.test.js`: Concho review save, restore, retry, idempotency, stale-write rejection, tamper rejection, publish, reopen, second release, permissions and rollback on inactive Postgres.
 - `npm run test:active`: current product behaviour checks.
+- `tests/architecture-boundaries.test.js` (in `npm run test:active`): the dependency direction (`lib/` never imports `components/`, `pages/` or `scripts/`; `components/` never `pages/` or `scripts/`; `pages/` never `scripts/`), every relative import resolves, no import cycle beyond three historical ones it lists, and tests load JSX only through `tests/helpers/jsx-loader.js`; read from the syntax tree by `tests/helpers/import-graph.js`.
 - `npm run test:auth`: authentication checks.
 - `.github/workflows/ci.yml`: one pull-request workflow. It runs active behaviour, authentication, Phase 1 to Phase 3 database rollback tests, tracked-secret scanning and the production build.
 
