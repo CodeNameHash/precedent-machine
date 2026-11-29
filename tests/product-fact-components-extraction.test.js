@@ -2047,3 +2047,32 @@ test('a sentence stating an obligation that no fact cites is a coverage issue on
   // A non-operative sentence (a heading) is not reported.
   assert.equal(sectionUncitedIssue({ closure, proposals: [{ components: [notice] }], node: { node_id: 'n', reference: '5.4' } }).message.includes('Section 5.4 Written Consent.'), false, 'a heading states no obligation');
 });
+
+test('a flipped fee row and payer code lose the readout while the signed fee fact remains', () => {
+  const words = 'The Company shall pay to Parent a fee equal to $975,000,000.';
+  const sectionClosure = { ...closure, spans: [{ ...closure.spans[0], end_byte: bytes(words), exact_text: words }] };
+  const family = { family_key: 'TERMINATION_FEE', subtype_key: 'FEE_AMOUNT' };
+  const body = {
+    proposals: [{
+      ...family, fact_type: 'FEE_AMOUNT', client_ref: 'fee', group_ref: 'group',
+      statement: words, roles: { payer: 'The Company', payee: 'Parent', amount: '$975,000,000', currency: '$' }, value: null,
+      components: [component('actor', 'ACTOR', 'payer', 'The Company'),
+        component('operation', 'OPERATION', 'payment', 'shall pay to Parent'),
+        component('amount', 'AMOUNT', 'fee amount', '$975,000,000')],
+      evidence_quotes: [{ source_span_id: fullSpanId, occurrence: 0, quote: words }],
+      headline: { label: 'Termination fee', distinguishing_refs: ['actor', 'amount'] },
+      conclusions: { table_key: 'termination-fees-table', row_label: 'Reverse termination fee', cells: [
+        { column_id: 'payer', code: 'PARENT', component_refs: ['actor'] },
+        { column_id: 'amount', value: { canonical: 975000000, unit: 'USD' }, component_refs: ['amount'] },
+      ] },
+    }],
+    groups: [{ ...family, client_ref: 'group' }], links: [],
+  };
+  const compiled = compileExtraction({
+    sourceDocument: { ...sourceDocument, canonical_text: words }, legalSchema: legalSchemaV2,
+    node, closure: sectionClosure, call, response: body, routedFamilies: ['TERMINATION_FEE'], ownedNodeIds: new Set([nodeId]), tableShapes,
+  });
+  assert.equal(compiled.proposals[0]?.validation_status, 'VALID', JSON.stringify(compiled.issues));
+  assert.equal(compiled.proposals[0].conclusions, undefined);
+  assert.ok(compiled.issues.some(issue => issue.code === 'CONCLUSIONS_DROPPED' && issue.message.includes('contradicts cited ACTOR')));
+});

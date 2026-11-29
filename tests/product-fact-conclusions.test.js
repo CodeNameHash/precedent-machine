@@ -651,7 +651,7 @@ test('defaultConclusions places the no-shop savings clause on its row by words_r
     components: [component('c1', 'ACTOR', 'Parent and Merger Sub'), component('c2', 'OPERATION', 'acknowledge and agree'), component('c3', 'OBJECT', 'any determination or action by the Company or the Company Board'), component('c4', 'CONDITION', 'in accordance with Section 5.2(c)'), component('c5', 'TERM', 'shall not be deemed to be a breach or violation of this Section 5.2(a)')],
   };
   const readout = defaultConclusions(savings, tableShapes);
-  assert.equal(readout.table_key, 'nosol-fiduciary-table');
+  assert.equal(readout?.table_key, 'nosol-fiduciary-table');
   assert.equal(readout.row_label, 'Fiduciary actions are not a breach');
   assert.equal(readout.rule, 'words_rows');
   assert.deepEqual(readout.cells.find((cell) => cell.column_id === 'provision'), { column_id: 'provision', code: 'YES', component_ids: ['c5'] }, 'Yes, citing the words that say so');
@@ -723,7 +723,7 @@ test('refineCodesByWords sharpens REQUIRED to REQUIRED_IMMEDIATELY on "immediate
     components: [component('d1', 'ACTOR', 'the Company'), component('d2', 'OPERATION', 'shall immediately discontinue access'), component('d3', 'OBJECT', 'any physical or electronic data room')],
   };
   const refined = refineCodesByWords(dataRoom, core, { table_key: core.table_key, row_label: 'Data-room access terminated', cells: [{ column_id: 'provision', code: 'REQUIRED', component_ids: ['d2'] }] });
-  assert.deepEqual(refined.refined, [{ column_id: 'provision', from: 'REQUIRED', to: 'REQUIRED_IMMEDIATELY' }]);
+  assert.deepEqual(refined?.refined, [{ column_id: 'provision', from: 'REQUIRED', to: 'REQUIRED_IMMEDIATELY' }]);
   assert.deepEqual(refined.cells[0], { column_id: 'provision', code: 'REQUIRED_IMMEDIATELY', component_ids: ['d2'] });
   // The row's own list must allow the refined code (REQUIRED_IMMEDIATELY is on both rows since (311)).
   assert.ok(core.columns.find((column) => column.column_id === 'provision').vocabulary_by_row['Data-room access terminated'].includes('REQUIRED_IMMEDIATELY'));
@@ -804,6 +804,8 @@ test('fee readouts keep the recorded payer on its own row and the amount in its 
         }, { tableShapes });
       }
       assert.deepEqual(problems(row, [payer, amount]), [], directory);
+      const reversed = company ? 'Reverse termination fee' : 'Company termination fee';
+      assert.match(problems(reversed, [{ ...payer, code: company ? 'PARENT' : 'COMPANY' }, amount]).join(), /contradicts cited ACTOR/, directory);
       assert.match(problems(row, [{ ...payer, code: company ? 'PARENT' : 'COMPANY' }, amount]).join(), /payer codes for row/, directory);
       assert.match(problems(row, [payer, { ...amount, value: { ...amount.value, unit: 'EUR' } }]).join(), /value does not match/, directory);
       assert.match(problems(row, [payer, { ...amount, component_ids: ['actor'] }]).join(), /value does not match/, directory);

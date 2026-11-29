@@ -305,6 +305,31 @@ test('agreement structure excludes sections qualified by a separately defined ag
   assert.deepEqual(closure.context_diagnostics.unresolved_section_references, ['4.2', '5.5', '6.6', '8.8', '9.9']);
 });
 
+function getDefinitions(text, reference) {
+  const hash = sha256ForTest(text);
+  const sourceDocument = { ...sourceFixture(), source_document_id: hash, agreement_id: hash,
+    final_url: SEC_URL, filing_accession: '0001193125-19-299997', exhibit_filename: 'fixture.htm', source_map_id: hash,
+    canonical_text: text, canonical_text_sha256: hash };
+  const agreementStructure = buildAgreementStructure(sourceDocument);
+  const nodeId = agreementStructure.nodes.find(node => node.reference === reference).node_id;
+  const closure = buildSourceClosure({ sourceDocument, agreementStructure, nodeId });
+  return closure.spans.filter(span => span.kind === 'DEFINITION').map(span => span.exact_text);
+}
+
+test('tender merger common-share conversion finds a unique operative cash offer definition', () => {
+  const price = 'A. Parent shall cause Purchaser to commence a cash tender offer to acquire all of the outstanding shares of Company Common Stock (the “Shares”) for $42.00 per Share (such amount or any higher amount paid pursuant to the offer, the “Offer Price”), in cash without interest.';
+  const clause = 'Each Share outstanding immediately prior to the Effective Time shall be converted into the right to receive the Offer Price.';
+  const text = ['AGREEMENT AND PLAN OF MERGER', 'RECITALS', price, 'AGREEMENT', 'ARTICLE I', 'THE MERGER',
+    'Section 1.1. Conversion of Shares.', clause, 'Section 1.2. Equity Awards.',
+    'Each Share subject to such option shall be converted into the right to receive the Offer Price.',
+    '[Signature Page Follows]', 'EXHIBIT B', 'FORM OF OPTION AGREEMENT', 'RECITALS', price.replace('$42.00', '$99.00')].join('\n');
+  assert.deepEqual(getDefinitions(text, '1.1'), [price]);
+  assert.deepEqual(getDefinitions(text.replace(' (the “Shares”)', ''), '1.1'), []);
+  assert.deepEqual(getDefinitions(text, '1.2'), []);
+  assert.deepEqual(getDefinitions(text.replace(price, price + '\n' + price), '1.1'), []);
+  assert.deepEqual(getDefinitions(text.replace(price, price.replace('“Offer Price”', '“Exercise Price”')), '1.1'), []);
+});
+
 test('common-share conversion follows its unique glossary pointer to the agreement introduction', () => {
   const pointer = 'Merger Consideration. “Merger Consideration” is defined in the Introduction to the Agreement.';
   const terms = '(A) $31.75 per share and (B) one CVR (the consideration contemplated by (A) and (B), together, the “Merger Consideration”),';
@@ -318,16 +343,6 @@ test('common-share conversion follows its unique glossary pointer to the agreeme
     '[Signature Page Follows]', 'EXHIBIT A', 'CERTAIN DEFINITIONS', 'For purposes of the Agreement (including this Exhibit A):', pointer,
     'EXHIBIT B', 'FORM OF CVR AGREEMENT', 'INTRODUCTION', opening + terms.replace('$31.75', '$99.00'),
   ];
-  const getDefinitions = (text, reference) => {
-    const hash = sha256ForTest(text);
-    const sourceDocument = { ...sourceFixture(), source_document_id: hash, agreement_id: hash,
-      final_url: SEC_URL, filing_accession: '0001193125-19-299997', exhibit_filename: 'fixture.htm', source_map_id: hash,
-      canonical_text: text, canonical_text_sha256: hash };
-    const agreementStructure = buildAgreementStructure(sourceDocument);
-    const nodeId = agreementStructure.nodes.find(node => node.reference === reference).node_id;
-    const closure = buildSourceClosure({ sourceDocument, agreementStructure, nodeId });
-    return closure.spans.filter(span => span.kind === 'DEFINITION').map(span => span.exact_text);
-  };
   const text = lines.join('\n');
   assert.deepEqual(getDefinitions(text, '1.1'), [pointer, terms]);
   assert.deepEqual(getDefinitions(text, '1.2'), []);
