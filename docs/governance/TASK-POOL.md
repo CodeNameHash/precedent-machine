@@ -12,6 +12,7 @@ listed separately and were not done.
 | D2 | Delete three unreachable modules: `components/storylines/deal/DealBannerConnected.jsx`, `components/storylines/library/DealsGrid.js`, `lib/server/inphi-preview-read-access.js` | 1 |
 | D3 | Actor-role vocabulary has one JavaScript source; vocabulary test rebuilds enums from migrations | 2 |
 | D4 | Every environment variable the app reads is in `.env.local.template`; credential variables have owner files | 3 |
+| D5 | One Deal Repo summary row; committed deal-object artefacts contract-checked in `pnpm test` | 4 |
 
 ## Open, ranked
 

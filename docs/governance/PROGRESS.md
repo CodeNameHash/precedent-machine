@@ -91,3 +91,30 @@ undocumented; nothing recorded which files may read credentials.
 What (ADR 0003): template completed with owner files;
 `tests/config-ownership.test.js` added to the first group. No runtime code
 changed.
+
+Commit: `c16cb9e`. Verification on the staged tree:
+`node --test tests/config-ownership.test.js` exit 0 (4 tests); architecture,
+vocabulary and runner-catalogue tests exit 0.
+
+## Round 4: one deal summary row and artefact contract checks
+
+Why: the same served row was defined three times with different fields; the
+committed export was never checked in CI.
+
+What (ADR 0004): `lib/export/deal-summary.js` added; `pages/api/deal-objects.js`,
+`scripts/export-deal-objects.js` and `lib/ui/deal-objects.js` use it and their
+local copies are deleted. `tests/deal-object-artefacts.test.js` added to the
+first group. `docs/governance/ARCHITECTURE-MAP.md` added.
+
+Behavioural baseline: base `lib/ui/deal-objects.js` loaded beside the new one;
+every one of its 13 fields equals the new row's value for all 12 deals; the new
+rows add `cvrs` and `storylinesDealUrl`. The API handler could not be imported
+under plain Node (its ES-module syntax mixed with `require` only works under
+Next's bundler), so the API change is verified by inspection plus the
+`dealSummaryRow` equality with the committed `public/deal-objects/index.json`.
+
+Live check (built tree, `next start -p 3999` on localhost, stopped after):
+`GET /api/deal-objects` rows equal `public/deal-objects/index.json` rows and
+`generated_at` matches the export; `?id=4f015417-…` returns the export entry;
+`POST` returns 405; `GET /` returns 200 and its props carry the new fields.
+`E pnpm exec next build` on the staged tree: exit 0.
