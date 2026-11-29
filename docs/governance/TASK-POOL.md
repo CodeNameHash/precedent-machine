@@ -102,6 +102,15 @@ listed separately and were not done.
   runnable record of how private readings were made; deleting them loses
   nothing from Git history but removes them from the working tree. Owner to
   confirm whether experiment scripts are provenance to keep.
+- **P7. Eleven operator scripts are named nowhere** (no importer, no package
+  script, no mention of their stem in any tracked text file):
+  `scripts/build-inphi-compiled-reader.cjs`, `build-sample-chronology.js`,
+  `enrich/find-span.js`, `enrich/verify-flagship.js`,
+  `import-corpus-published.cjs`, `prepare-sec-background-source.js`,
+  `rebuild-completed-reading-search-eligibility.cjs`, `reextract-status.js`,
+  `resolver-validation-stats.js`, `wp3-report.js`, `wp9-gate8.js`. Some are
+  probably run by hand (`import-corpus-published.cjs`). Owner to say which are
+  still used; the rest can go.
 - **P5. `docs/core/CODEBASE-GUIDE.md` is SHA-256 pinned** by
   `docs/reports/w0a-baseline-closeout.json`, and it still describes the
   2026-09-04 snapshot (no `lib/server`, `lib/storylines`, readings, search).
