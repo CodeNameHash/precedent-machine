@@ -110,3 +110,92 @@ test('the replay refuses rows without context or calls', async () => {
   await assert.rejects(() => replayRun({ run: { run_id: RUN_ID, tables: rows.tables } }), (error) => error instanceof RunReplayError && error.code === 'RUN_CONTEXT_REQUIRED');
   await assert.rejects(() => replayRun({ run: { run_id: RUN_ID, tables: { ...rows.tables, product_model_calls: [] }, context: rows.context } }), (error) => error.code === 'NO_STORED_CALLS');
 });
+
+test('strict full-run replay uses the pinned CLI profile, wire spelling and exact source qualifications', async () => {
+  const { buildAgreementSectionDraft, assembleAgreementDraft, LONG_SECTION_SPLIT, splitForAttempt } = require('../lib/product/agreement-draft');
+  const { createClaudeCliProductModel } = require('../lib/product/claude-cli-model');
+  const { CLAUDE_CLI_COMPACT_MODEL_CONFIG, CLAUDE_CLI_SONNET_MODEL_CONFIG, requestProfileFor } = require('../lib/product/product-model-config');
+  const { pipelineRequestOf } = require('../lib/product/extraction-cost-ledger');
+  const { createReplayModel, indexStoredCalls } = require('../lib/product/run-replay');
+  const { substantiveSections } = require('../lib/product/source-context');
+  const { tableShapesForRun } = require('../lib/product/analysis-runner');
+  const { sourceDocumentFixture } = require('./product-phase-2.test.js');
+  const legalSchema = require('../contracts/product/legal-schema.v2.json');
+  const historical = require('./fixtures/product/ncs-v8-extraction-call.v1.json');
+  const original = pipelineRequestOf(historical).request.source_closure;
+  const sourceDocument = sourceDocumentFixture('replayed-ncs-excerpt', 'ARTICLE I\nTHE MERGER\n' + original.full_section.exact_text);
+  const agreementStructure = buildAgreementStructure(sourceDocument);
+  const nodes = substantiveSections(agreementStructure);
+  assert.deepEqual(nodes.map(node => node.reference), ['1.6']);
+  const config = CLAUDE_CLI_COMPACT_MODEL_CONFIG;
+  const pin = { run_id:RUN_ID, schema_version:legalSchema.schema_version, prompt_bundle_version:'PRODUCT_LAYERED_COMPONENTS/V9', model_config:config };
+  const family = 'MERGER_STRUCTURE_CLOSING';
+  // NCS's actual section and historical extraction answer, rebased to the
+  // alias in this one-section fixture. No provider SDK, subprocess or network.
+  const client = { messages: { create: async wire => {
+    const { call_kind, source_closure, paragraphs } = JSON.parse(wire.messages[0].content);
+    let reply;
+    if (call_kind === 'ROUTING') {
+      reply = { families:[family], disposition:'FAMILY_ASSIGNED', rationale:'Director succession.', rejected_deterministic_candidates:[] };
+    } else if (call_kind === 'RESIDUAL') {
+      reply = { paragraphs:paragraphs.map(p=>({source_span_id:p.source_span_id,disposition:'KNOWN_FAMILY',family_keys:[family],rationale:'Covered by the governance reading.'})) };
+    } else {
+      assert.equal(call_kind,'EXTRACTION');
+      const stored = historical.response.content[0].text.replaceAll(original.operative[0].span_id,source_closure.operative[0].span_id)
+        .replaceAll(original.full_section.span_id,source_closure.full_section.span_id);
+      reply = JSON.parse(stored);
+    }
+    return { content:[{type:'text',text:JSON.stringify(reply)}],usage:{input_tokens:2,output_tokens:3},
+      claude_completion:{status:'COMPLETE',subtype:'success',stop_reason:'end_turn'} };
+  } } };
+  const provider = createClaudeCliProductModel({ modelConfig:config, client });
+  const logical = new Map();
+  const model = { async complete(input) { logical.set(input.call_kind,input); return provider.complete(input); } };
+  const item = await buildAgreementSectionDraft({ sourceDocument, agreementStructure,legalSchema,node:nodes[0],model,
+    tableShapes:tableShapesForRun(pin),requestProfile:requestProfileFor(config),attemptToken:'committed-attempt',
+    longSectionSplit:splitForAttempt(LONG_SECTION_SPLIT,{error_history:[]}) });
+  const draft = assembleAgreementDraft({sourceDocument,agreementStructure,legalSchema,results:[item]});
+  const calls = draft.model_calls;
+  const recorded = calls.find(x=>x.call_kind==='EXTRACTION');
+  const input = logical.get('EXTRACTION');
+  assert.equal(input.request.span_text_instruction,undefined);
+  assert.ok(pipelineRequestOf(recorded).request.span_text_instruction);
+  const prepared = provider.prepareInput(input);
+  assert.deepEqual(provider.prepareInput(prepared),prepared);
+  assert.deepEqual(pipelineRequestOf(recorded).request,prepared.request);
+  const run = {run_id:RUN_ID, context:{run:pin,sourceDocument,agreementStructure}, tables:{
+    product_analysis_runs:[pin], product_model_calls:calls, product_proposals:draft.proposals,
+    product_section_work:[{node_id:nodes[0].node_id,attempt_token:'committed-attempt',error_history:[]}],
+  }};
+  const replay = await replayRun({run,legalSchema});
+  assert.deepEqual(replay.sections_failed,[]);
+  assert.equal(replay.draft_error,null);
+  assert.equal(replay.draft.draft_analysis_id,draft.draft_analysis_id);
+  assert.ok(draft.coverage_assertions.length);
+  assert.deepEqual(replay.draft_body.coverage_assertions,draft.coverage_assertions);
+  assert.deepEqual(replay.draft_body.model_calls,draft.model_calls);
+  assert.ok(replay.draft_body.coverage_assertions.some(assertion => assertion.family_key === family && assertion.state === 'FOUND'));
+  assert.equal(replay.model_calls.answered,calls.length);
+  assert.equal(replay.model_calls.live_calls,0);
+  assert.equal(replay.model_calls.unused.length,0);
+  assert.equal(replay.proposals.identical,true);
+  assert.ok(draft.proposals.length);
+  const index = indexStoredCalls(calls,{referenceByNode:new Map()});
+  const strict = modelConfig => createReplayModel({index,nodeByReference:new Map(),modelConfig});
+  assert.deepEqual((await strict(config).complete(prepared)).raw_request,recorded.request);
+  const contextWithoutConfig = { ...run.context, run:{run_id:RUN_ID} };
+  const fromRunRow = await replayRun({run,context:contextWithoutConfig,legalSchema});
+  assert.equal(fromRunRow.draft?.draft_analysis_id,draft.draft_analysis_id);
+  const changed = structuredClone(input);
+  changed.request.source_closure.operative[0].exact_text += ' except with the prior written consent of the surviving corporation.';
+  await assert.rejects(strict(config).complete(changed),{code:'REPLAY_MISS'});
+  changed.request.source_closure.full_section.exact_text = changed.request.source_closure.operative[0].exact_text;
+  await assert.rejects(strict(config).complete(changed),{code:'REPLAY_MISS'});
+  await assert.rejects(strict(CLAUDE_CLI_SONNET_MODEL_CONFIG).complete(input),{code:'REPLAY_MISS'});
+  const inline = await createClaudeCliProductModel({modelConfig:CLAUDE_CLI_SONNET_MODEL_CONFIG,client}).complete(input);
+  const oldRow = { ...recorded, request:inline.raw_request, response:inline.raw_response };
+  const oldIndex = indexStoredCalls([oldRow],{referenceByNode:new Map()});
+  const oldModel = createReplayModel({index:oldIndex,nodeByReference:new Map(),modelConfig:CLAUDE_CLI_SONNET_MODEL_CONFIG});
+  assert.deepEqual((await oldModel.complete(input)).raw_request,inline.raw_request);
+  assert.equal(pipelineRequestOf(oldRow).request.span_text_instruction,undefined);
+});
