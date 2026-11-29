@@ -61,7 +61,7 @@ test('historic bookmarks return to the directory and retired data interfaces can
     '/admin/candidates','/query/whats-market/adhoc','/provisions/example','/demo/four-deal']) {
     assert.equal(siteRouteAction(p),'redirect',p);
   }
-  for (const p of ['/generated/home-search-index-v1.json','/archive/public/generated/old.json',
+  for (const p of ['/.DS_Store','/generated/home-search-index-v1.json','/archive/public/generated/old.json',
     '/api/search','/api/market-stats','/api/canonical-v2/query','/api/admin/store-agreement','/api/research/unknown']) {
     assert.equal(siteRouteAction(p),'gone',p);
   }
