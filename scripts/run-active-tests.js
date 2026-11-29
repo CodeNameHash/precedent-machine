@@ -4,6 +4,13 @@ const { spawnSync } = require('node:child_process');
 
 const groups = [
   {
+    name: 'Architecture and contract constraints',
+    prevents: 'new cross-layer imports, import cycles or orphan modules',
+    files: [
+      'tests/architecture-boundaries.test.js'
+    ]
+  },
+  {
     name: 'Retained extraction diagnostics',
     prevents: 'saved failures or unknown measurement denominators being presented as successful evaluation',
     files: [
