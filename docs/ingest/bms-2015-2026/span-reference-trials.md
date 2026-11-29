@@ -2,6 +2,27 @@
 
 The reference encoding sends one copy of each identical passage in the same extraction request. Every occurrence keeps its source span ID, role and UTF-8 range. On four held-out deals this cut the serialized input by **17.9%**. Reconstructing each request from the references produced the original fields and text exactly. A model's ability to follow the references and produce correct facts still needs a paired extraction trial.
 
+## One complete historical ingest
+
+The Pfizer–Metsera ingest stored **309 calls across 85 agreement sections** under run `07922e92-a778-483a-b843-96f230050e9c`. Reapplying the exact-text encoder to those recorded prompts cut **5,027,259 UTF-8 bytes (19.644%)** across the entire run. The denominator includes every recorded invocation, including split or repeated calls to the same section. Sizes include the original system prompt and serialized user message sent to the CLI.
+
+| Stage | Calls measured | Calls shortened | Recorded bytes | Encoded bytes | Reduction |
+|---|---:|---:|---:|---:|---:|
+| Routing | 87 | 0 | 1,490,974 | 1,490,974 | 0% |
+| Extraction | 135 | 128 | 23,511,608 | 18,484,349 | 21.382% |
+| Residual | 87 | 0 | 588,714 | 588,714 | 0% |
+| **Whole ingest** | **309** | **128** | **25,591,296** | **20,564,037** | **19.644%** |
+
+The 128 shorter requests replaced 388 repeated passages with exact references. Seven extraction calls stayed inline under the encoder's size check. Routing and residual calls also stayed inline under the CLI's extraction-only rule. After decoding the changed requests, the full serialized system and user inputs matched the recorded bytes for all 309 calls. Independent database counts, byte totals and SHA-256 fingerprints agreed with the local replay for each stage and the whole run.
+
+This offline measurement uses one historical agreement. It measures prompt size and reconstruction. Provider token usage, extraction accuracy, retries, wall time and subscription consumption under the alternative encoding require model runs.
+
+The probe accepts a standard product run snapshot or reads recorded requests with sequential 12-row database pages. It emits only aggregate results and SHA-256 fingerprints. The optional final argument checks the historical set of call IDs and their original system and user message bytes.
+
+```sh
+node docs/ingest/bms-2015-2026/measure-stored-span-references.js --run 07922e92-a778-483a-b843-96f230050e9c 877b542caba5c1bf0aa59edd33a2691245cdf829633e59c6221f174c9668fa5e
+```
+
 ## Evidence and alternatives
 
 The first three rows are the sections used to develop the approach. The remaining cases were chosen from four other BMS targets before measuring their payloads. Sizes count UTF-8 bytes of the CLI adapter's system and user inputs for one unsplit extraction. The local transport supplied the same section family throughout. All seven sections reached extraction on rerun.
