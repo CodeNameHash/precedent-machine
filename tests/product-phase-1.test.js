@@ -305,6 +305,38 @@ test('agreement structure excludes sections qualified by a separately defined ag
   assert.deepEqual(closure.context_diagnostics.unresolved_section_references, ['4.2', '5.5', '6.6', '8.8', '9.9']);
 });
 
+test('common-share conversion follows its unique glossary pointer to the agreement introduction', () => {
+  const pointer = 'Merger Consideration. “Merger Consideration” is defined in the Introduction to the Agreement.';
+  const terms = '(A) $31.75 per share and (B) one CVR (the consideration contemplated by (A) and (B), together, the “Merger Consideration”),';
+  const conversion = 'Each Share outstanding shall be converted into the right to receive the Merger Consideration.';
+  const opening = 'Each outstanding share of Company Common Stock shall be converted into the right to receive ';
+  const lines = [
+    'AGREEMENT AND PLAN OF MERGER', 'Dated as of January 3, 2024', 'INTRODUCTION',
+    opening + terms + ' subject to tax withholding.', 'AGREEMENT',
+    'ARTICLE I', 'THE MERGER', 'Section 1.1. Conversion of Shares.', conversion,
+    'Section 1.2. Equity Awards.', 'Each Company Option shall be converted into the right to receive the Merger Consideration less its exercise price.',
+    '[Signature Page Follows]', 'EXHIBIT A', 'CERTAIN DEFINITIONS', 'For purposes of the Agreement (including this Exhibit A):', pointer,
+    'EXHIBIT B', 'FORM OF CVR AGREEMENT', 'INTRODUCTION', opening + terms.replace('$31.75', '$99.00'),
+  ];
+  const getDefinitions = (text, reference) => {
+    const hash = sha256ForTest(text);
+    const sourceDocument = { ...sourceFixture(), source_document_id: hash, agreement_id: hash,
+      final_url: SEC_URL, filing_accession: '0001193125-19-299997', exhibit_filename: 'fixture.htm', source_map_id: hash,
+      canonical_text: text, canonical_text_sha256: hash };
+    const agreementStructure = buildAgreementStructure(sourceDocument);
+    const nodeId = agreementStructure.nodes.find(node => node.reference === reference).node_id;
+    const closure = buildSourceClosure({ sourceDocument, agreementStructure, nodeId });
+    return closure.spans.filter(span => span.kind === 'DEFINITION').map(span => span.exact_text);
+  };
+  const text = lines.join('\n');
+  assert.deepEqual(getDefinitions(text, '1.1'), [pointer, terms]);
+  assert.deepEqual(getDefinitions(text, '1.2'), []);
+  assert.deepEqual(getDefinitions(text.replace(conversion, 'Each Share subject to such option shall be converted into the right to receive the Merger Consideration.'), '1.1'), []);
+  assert.deepEqual(getDefinitions(text.replace(pointer, pointer + '\n' + pointer), '1.1'), []);
+  assert.deepEqual(getDefinitions(text.replace(pointer, 'Merger Consideration. See the CVR Agreement.'), '1.1'), []);
+  assert.deepEqual(getDefinitions(text.replace(terms, 'different consideration.'), '1.1'), []);
+});
+
 test('sectioniser retains a bare heading that directly opens a lettered clause', () => {
   const text = [
     'ARTICLE V',
