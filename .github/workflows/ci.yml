@@ -41,6 +41,10 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Active product behaviour
         run: npm run test:active
+      - name: Private seed import and read API
+        run: |
+          python3 -m pip install --target "$RUNNER_TEMP/seed-research-python" openpyxl==3.1.5
+          PYTHONPATH="$RUNNER_TEMP/seed-research-python" node --test tests/research-seed.test.js
       - name: Authentication behaviour
         run: npm run test:auth
       - name: Database migration and rollback
