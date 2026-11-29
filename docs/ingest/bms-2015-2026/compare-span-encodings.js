@@ -3,7 +3,7 @@
 // Apply alternative encodings to the serialized CLI input. Only the exact-text
 // option is available in cost-ablation. The other two are arithmetic controls.
 const assert = require('node:assert/strict');
-const { withExactSpanReferences } = require('../../../lib/product/ablation-span-references');
+const { withExactSpanReferences } = require('../../../lib/product/span-text-references');
 
 function entries(closure) {
   return Object.entries(closure).flatMap(([role, value]) => (Array.isArray(value) ? value : [value])
@@ -101,4 +101,4 @@ function compareEncodings(message, system, sourceDocument, wordingChecks = []) {
     range_references:entries(range.source_closure).filter(([,s]) => s.range_in).length };
 }
 
-module.exports = {compareEncodings};
+module.exports = {compareEncodings, decode, ranges};

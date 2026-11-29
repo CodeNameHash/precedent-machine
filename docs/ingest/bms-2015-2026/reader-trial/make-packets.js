@@ -7,7 +7,7 @@ const { gunzipSync } = require('node:zlib');
 const { createHash } = require('node:crypto');
 const { buildSourceClosure, sourceClosureForModel } = require('../../../../lib/product/source-context');
 const { leanClosureForModel, spanAliases } = require('../../../../lib/product/agreement-draft');
-const { withExactSpanReferences } = require('../../../../lib/product/ablation-span-references');
+const { withExactSpanReferences } = require('../../../../lib/product/span-text-references');
 
 const questions = [
  'For amounts other than PSU payments under the payment section, identify who must pay, payment channel, and latest timing. Cite the operative span of the payment section.',

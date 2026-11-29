@@ -1,6 +1,6 @@
 # Can the extractor read less while keeping the evidence?
 
-An opt-in experiment sends one copy of each identical passage in the same extraction request. Every occurrence keeps its source span ID, role and UTF-8 range. On four held-out deals this cut the serialized input by **17.9%**. Reconstructing each request from the references produced the original fields and text exactly. A model's ability to follow the references and produce correct facts still needs a paired extraction trial.
+The reference encoding sends one copy of each identical passage in the same extraction request. Every occurrence keeps its source span ID, role and UTF-8 range. On four held-out deals this cut the serialized input by **17.9%**. Reconstructing each request from the references produced the original fields and text exactly. A model's ability to follow the references and produce correct facts still needs a paired extraction trial.
 
 ## Evidence and alternatives
 
@@ -33,7 +33,7 @@ node docs/ingest/bms-2015-2026/measure-prompt-bytes.js /workspace/bms-prep --enc
 node --test tests/product-cost-ablation.test.js
 ```
 
-The cost-ablation CLI exposes the paired variants `span_reference_control` and `exact_span_references`. Both use the same stored routing and residual answers and the same high-effort Sonnet extraction model. A paired evaluation on an existing snapshot can therefore compare legal facts, span attribution, retries and recorded token counts. Both variants are opt-in. The estimates budget a full extraction until provider measurements are available.
+The cost-ablation CLI exposes the paired variants `span_reference_control` and `exact_span_references`. Both use the same stored routing and residual answers and the same high-effort Sonnet extraction model. A paired evaluation on an existing snapshot can therefore compare legal facts, span attribution, retries and recorded token counts. Both ablation variants are opt-in. New Claude subscription runs on the research branch use version 4 of the provider configuration, which applies this encoding only to profitable extraction requests. Set `PRODUCT_REQUEST_PROFILE=INLINE` for new runs requiring the earlier inline Sonnet configuration. Historical runs retain their recorded configuration and API providers keep their own profiles. The estimates budget a full extraction until provider measurements are available.
 
 ## Two independent readers of the same provisions
 

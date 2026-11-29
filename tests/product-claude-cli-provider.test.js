@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 
 const {
-  CLAUDE_CLI_CALL_KIND_MODELS, CLAUDE_CLI_DEFAULT_MODEL_CONFIG, CLAUDE_CLI_MODEL_CONFIG, CLAUDE_CLI_PROVIDER_ID, CLAUDE_CLI_SONNET_MODEL_CONFIG, CODEX_MODEL_CONFIG, CODEX_PROVIDER_ID,
+  CLAUDE_CLI_CALL_KIND_MODELS, CLAUDE_CLI_DEFAULT_MODEL_CONFIG, CLAUDE_CLI_MODEL_CONFIG, CLAUDE_CLI_PROVIDER_ID, CLAUDE_CLI_COMPACT_MODEL_CONFIG, CLAUDE_CLI_SONNET_MODEL_CONFIG, CODEX_MODEL_CONFIG, CODEX_PROVIDER_ID,
   configuredProductModelConfig, hostedModelConfigFor, isHostedProvider, resolveClaudeCliCallModel,
 } = require('../lib/product/product-model-config');
 const { createClaudeCliProductModel, SYSTEM_PROMPT, unfenced } = require('../lib/product/claude-cli-model');
@@ -39,13 +39,13 @@ test('the Claude CLI provider is a hosted provider with a frozen call-kind map',
   // Work package E3: a new run takes the default config (Haiku routing and
   // residual, the DEFAULT request profile); V9 by PRODUCT_REQUEST_PROFILE.
   // Work package E6 (plan findings (195), (212); Ben: "Sonnet makes sense"): the default is the Sonnet config; OPUS names E3's.
-  assert.equal(configuredProductModelConfig({ PRODUCT_MODEL_PROVIDER: CLAUDE_CLI_PROVIDER_ID }), CLAUDE_CLI_SONNET_MODEL_CONFIG);
+  assert.equal(configuredProductModelConfig({ PRODUCT_MODEL_PROVIDER: CLAUDE_CLI_PROVIDER_ID }), CLAUDE_CLI_COMPACT_MODEL_CONFIG);
   assert.equal(configuredProductModelConfig({ PRODUCT_MODEL_PROVIDER: CLAUDE_CLI_PROVIDER_ID, PRODUCT_REQUEST_PROFILE: 'OPUS' }), CLAUDE_CLI_DEFAULT_MODEL_CONFIG);
   assert.equal(configuredProductModelConfig({ PRODUCT_MODEL_PROVIDER: CLAUDE_CLI_PROVIDER_ID, PRODUCT_REQUEST_PROFILE: 'V9' }), CLAUDE_CLI_MODEL_CONFIG);
   assert.equal(isHostedProvider(CLAUDE_CLI_PROVIDER_ID), true);
   assert.equal(isHostedProvider(CODEX_PROVIDER_ID), true);
   assert.equal(isHostedProvider('ANTHROPIC'), false);
-  assert.equal(hostedModelConfigFor(CLAUDE_CLI_PROVIDER_ID, null, {}), CLAUDE_CLI_SONNET_MODEL_CONFIG);
+  assert.equal(hostedModelConfigFor(CLAUDE_CLI_PROVIDER_ID, null, {}), CLAUDE_CLI_COMPACT_MODEL_CONFIG);
   assert.equal(hostedModelConfigFor(CLAUDE_CLI_PROVIDER_ID, { model_config: CLAUDE_CLI_DEFAULT_MODEL_CONFIG }, {}), CLAUDE_CLI_DEFAULT_MODEL_CONFIG, 'a run under V2 keeps V2');
   assert.equal(hostedModelConfigFor(CLAUDE_CLI_PROVIDER_ID, { model_config: CLAUDE_CLI_MODEL_CONFIG }, {}), CLAUDE_CLI_MODEL_CONFIG, 'a run created under V1 keeps it');
   assert.deepEqual(resolveClaudeCliCallModel(CLAUDE_CLI_DEFAULT_MODEL_CONFIG, 'ROUTING'), { model: 'claude-haiku-5-5', effort: 'low' });
@@ -264,4 +264,29 @@ test('the product model names the section and its size in a failure reason', asy
   const { attachReceivedClaudeOutput: attach } = require('../lib/llm-cli-client');
   const failing = createClaudeCliProductModel({ clientFactory: () => ({ messages: { create: async () => { throw attach(new Error('claude timed out after 1800000ms'), '{"type":"system"}'); } } }) });
   await assert.rejects(failing.complete({ call_kind: 'EXTRACTION', prompt_version: 'E1', request }), /claude timed out after 1800000ms \[section 9\.03: 61,042 bytes, 0 operative spans, part 2 of 5\]/);
+});
+
+test('compact CLI extraction references repeated text only when economical; inline keeps old bytes', async () => {
+  const text = 'Payment following vesting. '.repeat(70);
+  const ask = async (config, kind, wording) => {
+    let sent;
+    const model = createClaudeCliProductModel({modelConfig: config, client: {messages: {async create(wire) {
+      sent = JSON.parse(wire.messages[0].content);
+      return completed();
+    }}}});
+    const closure = {operative: [{span_id:'s1', exact_text:wording}], chapeau: [],
+      full_section: {span_id:'s2', exact_text:wording}};
+    await model.complete({call_kind:kind, prompt_version:'test', request:{source_closure:closure}});
+    assert.equal(closure.full_section.exact_text, wording);
+    return sent;
+  };
+  const inline = configuredProductModelConfig({PRODUCT_MODEL_PROVIDER:CLAUDE_CLI_PROVIDER_ID, PRODUCT_REQUEST_PROFILE:'INLINE'});
+  assert.equal(inline, CLAUDE_CLI_SONNET_MODEL_CONFIG);
+  assert.equal((await ask(inline, 'EXTRACTION', text)).source_closure.full_section.exact_text, text);
+  const compact = await ask(CLAUDE_CLI_COMPACT_MODEL_CONFIG, 'EXTRACTION', text);
+  assert.deepEqual(compact.source_closure.full_section, {span_id:'s2', same_text_as:'operative[0]'});
+  assert.equal(compact.source_closure.operative[0].exact_text, text);
+  assert.ok(compact.span_text_instruction);
+  assert.equal((await ask(CLAUDE_CLI_COMPACT_MODEL_CONFIG, 'EXTRACTION', 'short')).span_text_instruction, undefined);
+  assert.equal((await ask(CLAUDE_CLI_COMPACT_MODEL_CONFIG, 'ROUTING', text)).span_text_instruction, undefined);
 });
