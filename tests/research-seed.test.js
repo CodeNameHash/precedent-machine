@@ -12,7 +12,7 @@ registerJsxLoader({ projectEsm: true });
 const serve = require('../pages/api/research/seed').default;
 const root = path.join(__dirname, '..');
 
-test('import and API preserve rival bids, zero, missing values and unresolved evidence across retries', t => {
+test('import and API preserve rival bids, zero, missing values and unresolved evidence across retries', async t => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'seed-research-'));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const file = name => path.join(tmp, name);
@@ -40,30 +40,30 @@ test('import and API preserve rival bids, zero, missing values and unresolved ev
       '--workbook', file('workbook.xlsx'), '--backup', file('backup.json'), '--snapshot', file('snapshot.html'),
       '--evidence', file('research.json'), '--evidence', file('research.json'));
   }
-  function request(query, method = 'GET') {
+  async function request(query, method = 'GET') {
     const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; },
       status(code) { this.code = code; return this; }, json(body) { this.body = body; return this; } };
-    serve({ method, query }, res);
+    await serve({ method, query }, res);
     assert.equal(res.headers['Cache-Control'], 'private, no-store');
     return res;
   }
   const imported = build([agreed, fee]);
   assert.equal(imported.status, 0, imported.stderr);
   const before = fs.readFileSync(output);
-  const dispute = request({ deal: agreed.dealId, field: agreed.label }).body.rows[0];
+  const dispute = (await request({ deal: agreed.dealId, field: agreed.label })).body.rows[0];
   assert.equal(dispute.value, '15%');
   assert.equal(dispute.status, 'conflict');
   assert.deepEqual(dispute.evidence.map(item => item.kind), ['supplied', 'independent']);
   assert.match(dispute.evidence[0].value, /17%/);
-  const corrected = request({ deal: fee.dealId, field: fee.label }).body.rows[0];
+  const corrected = (await request({ deal: fee.dealId, field: fee.label })).body.rows[0];
   assert.equal(corrected.value, '0');
   assert.equal(corrected.status, 'corroborated');
   assert.equal(corrected.evidence.length, 3);
   assert.match(corrected.evidence[1].value, /Corrected/);
-  assert.equal(request({ deal: 'offer-b', field: fee.label }).body.total, 0);
-  assert.deepEqual(request({ view: 'deals', review: 'conflict' }).body.rows.map(row => row.id), ['offer-a']);
-  assert.equal(request({ deal: 'missing' }).code, 404);
-  assert.equal(request({}, 'POST').code, 405);
+  assert.equal((await request({ deal: 'offer-b', field: fee.label })).body.total, 0);
+  assert.deepEqual((await request({ view: 'deals', review: 'conflict' })).body.rows.map(row => row.id), ['offer-a']);
+  assert.equal((await request({ deal: 'missing' })).code, 404);
+  assert.equal((await request({}, 'POST')).code, 405);
 
   for (const invalid of [
     { ...agreed, buyer: 'Rival Buyer' },

@@ -1,18 +1,20 @@
 const { search } = require('../../../lib/research/seed-store');
 
-function handler(req, res) {
+const { seedDatabaseConfigured, resolveSeedDatabase } = require('../../../lib/research/seed-database');
+
+async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ error: 'Use GET.' });
   }
-  const filename = process.env.SEED_RESEARCH_DATABASE;
-  if (!filename) return res.status(404).json({ error: 'Seed research is unavailable.' });
+  if (!seedDatabaseConfigured()) return res.status(404).json({ error: 'Seed research is unavailable.' });
   const entries = Object.entries(req.query || {});
   if (entries.some(([, value]) => typeof value !== 'string' || value.length > 1000)) {
     return res.status(400).json({ error: 'Invalid filter.' });
   }
   try {
+    const filename = await resolveSeedDatabase();
     const result = search(filename, req.query || {});
     if (req.query?.deal && !result.deal && req.query?.view !== 'deals') {
       return res.status(404).json({ error: 'Deal not found.' });

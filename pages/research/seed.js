@@ -2,6 +2,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
+import { seedDatabaseConfigured } from '../../lib/research/seed-database';
 import styles from './seed.module.css';
 
 const path = '/research/seed';
@@ -14,7 +15,7 @@ const evidenceStatuses = {
 
 export function getServerSideProps({ res }) {
   res.setHeader('Cache-Control', 'private, no-store');
-  if (!process.env.SEED_RESEARCH_DATABASE) return { notFound: true };
+  if (!seedDatabaseConfigured()) return { notFound: true };
   return { props: {} };
 }
 

@@ -2,13 +2,14 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useState } from 'react';
 import { premiumLabels, advisorLabels, compareRows } from '../../lib/research/compare-seed';
+import { seedDatabaseConfigured, resolveSeedDatabase } from '../../lib/research/seed-database';
 import loadSeedComparison from '../../lib/research/load-seed-comparison';
 import styles from './seed.module.css';
 
-export function getServerSideProps({ res }) {
+export async function getServerSideProps({ res }) {
   res.setHeader('Cache-Control', 'private, no-store');
-  if (!process.env.SEED_RESEARCH_DATABASE) return { notFound: true };
-  return { props: { deals: loadSeedComparison(process.env.SEED_RESEARCH_DATABASE) } };
+  if (!seedDatabaseConfigured()) return { notFound: true };
+  return { props: { deals: loadSeedComparison(await resolveSeedDatabase()) } };
 }
 
 function Choice({ label, values, value, onChange, all }) {

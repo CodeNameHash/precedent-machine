@@ -46,3 +46,11 @@ python3 scripts/registry/export-seed-explorer.py \
 ```
 
 For the seven BMS agreements, the [agreement reader](bms-2015-2026/export-agreement-readings.py) emits draft observations for matched seed deals. It verifies the canonical document hash and each cited UTF-8 byte range before emitting the wording, summary and source location. Pass the resulting JSON as an additional evidence input.
+
+## Serve an owner-only production copy
+
+Use the product project's `public.seed_research_parts` table. Each snapshot is a single gzip stream of the SQLite bytes. Split that stream into chunks of at most 262,144 bytes, in order from part 0 through 127 at most. Give every part the lowercase SHA-256 of the uncompressed file. Use the administrative connection to insert each part once. For a retry, compare any existing part with the same key and skip it only if its bytes match.
+
+Configure `SEED_RESEARCH_SNAPSHOT_SHA256`, `SEED_RESEARCH_PROJECT_REF` and `SEED_RESEARCH_OWNER_SUB` on the intended deployment. The deployment needs its existing explicit server-only product URL and secret key. The reader checks that URL against the selected project, reads its pinned snapshot with the service role, verifies the reconstructed SQLite bytes and caches them in a private temporary directory. The limit is 32 MiB compressed and 96 MiB uncompressed. A failed read remains retryable. The service role can only read this table. The signed application session must match the owner subject. A local SQLite path continues to support private development.
+
+Rollback selects a previously verified snapshot hash. Leave historical rows in place for consumers still pinned to those hashes.
