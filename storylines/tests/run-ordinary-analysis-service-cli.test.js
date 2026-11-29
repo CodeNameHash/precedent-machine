@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
 const { argumentsFrom, main, runCli }
-  = require('../scripts/run-ordinary-analysis-service');
+  = require('../lib/server/ordinary-analysis-service-cli');
 
 const stopped = { status: 'STOPPED', reason: 'ITERATION_LIMIT', iterations: 2,
   total_durable_reserved_calls: 1, last_job_id: null };

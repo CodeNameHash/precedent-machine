@@ -26,6 +26,7 @@ const { loadPositions } = require('../lib/export/positions-source');
 const { buildDealObject } = require('../lib/export/deal-object');
 const { finalizeBases } = require('../lib/export/basis');
 const { enrichDealObject } = require('../lib/export/enrich');
+const { dealSummaryRow } = require('../lib/export/deal-summary');
 const { fetchTickerTable, resolveTickers } = require('../lib/export/sec-tickers');
 const { createLlmBackend, makeLimiter } = require('../lib/extract/llm');
 
@@ -46,26 +47,6 @@ function parseArgs(argv) {
     process.exit(1);
   }
   return args;
-}
-
-function summaryRow(d) {
-  return {
-    deal_id: d.deal_id,
-    target: d.target,
-    targetTicker: d.targetTicker,
-    acquirer: d.acquirer,
-    sector: d.sector,
-    announcementDate: d.announcementDate,
-    signingDate: d.signingDate,
-    perSharePrice: d.perSharePrice,
-    enterpriseValue: d.enterpriseValue,
-    premium: d.premium,
-    status: d.status,
-    eventCount: d.events.length,
-    cvrs: d.cvrs && d.cvrs.present ? d.cvrs : null,
-    pmDealUrl: d.pmDealUrl,
-    storylinesDealUrl: d.storylinesDealUrl,
-  };
 }
 
 async function main() {
@@ -160,7 +141,7 @@ async function main() {
     .map((f) => JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, f), 'utf8')))
     .sort((a, b) => (a.announcementDate || '').localeCompare(b.announcementDate || ''));
 
-  fs.writeFileSync(path.join(PUBLIC_DIR, 'index.json'), JSON.stringify({ generated_at: new Date().toISOString(), deals: onDisk.map(summaryRow) }, null, 1));
+  fs.writeFileSync(path.join(PUBLIC_DIR, 'index.json'), JSON.stringify({ generated_at: new Date().toISOString(), deals: onDisk.map(dealSummaryRow) }, null, 1));
   fs.writeFileSync(EXPORTS_FILE, JSON.stringify({ generated_at: new Date().toISOString(), deals: onDisk }, null, 1));
 
   const combinedBytes = fs.statSync(EXPORTS_FILE).size;

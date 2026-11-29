@@ -7,26 +7,7 @@
 
 // Static require so Vercel bundles the committed export with the function.
 const combined = require('../../../../storylines/exports/deal-objects.json');
-
-function summaryRow(d) {
-  return {
-    deal_id: d.deal_id,
-    target: d.target,
-    targetTicker: d.targetTicker,
-    acquirer: d.acquirer,
-    sector: d.sector,
-    announcementDate: d.announcementDate,
-    signingDate: d.signingDate,
-    perSharePrice: d.perSharePrice,
-    enterpriseValue: d.enterpriseValue,
-    premium: d.premium,
-    status: d.status,
-    eventCount: Array.isArray(d.events) ? d.events.length : 0,
-    cvrs: d.cvrs && d.cvrs.present ? d.cvrs : null,
-    pmDealUrl: d.pmDealUrl,
-    storylinesDealUrl: d.storylinesDealUrl,
-  };
-}
+const { dealSummaryRow } = require('../../../../storylines/lib/export/deal-summary');
 
 export default function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -48,6 +29,6 @@ export default function handler(req, res) {
   }
   return res.status(200).json({
     generated_at: combined.generated_at,
-    deals: combined.deals.map(summaryRow),
+    deals: combined.deals.map(dealSummaryRow),
   });
 }

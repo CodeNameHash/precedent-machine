@@ -8,7 +8,7 @@
 // page, just with the data added at the top." The deals list is the legacy
 // Deal Repo table (pages/index.js), reused wholesale through
 // components/legacy/DealTable.jsx rather than the card grid this page used
-// to render (DealsGrid.js, still on disk but no longer wired here). Above
+// to render (DealsGrid.js, since deleted). Above
 // the table: the release stamp (TrustStrip) and the market stats as a
 // condensed strip (StatsStrip.js) — not a card grid — so the "data at the
 // top" reads in the same legacy typographic language as the table below it.

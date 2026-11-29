@@ -4,28 +4,16 @@
 // scripts/export-deal-objects.js.
 
 const combined = require('../../exports/deal-objects.json');
-
-/** Summary row for the Deal Repo table (mirrors /api/deal-objects). */
-function summaryRow(d) {
-  return {
-    deal_id: d.deal_id,
-    target: d.target,
-    targetTicker: d.targetTicker,
-    acquirer: d.acquirer,
-    sector: d.sector,
-    announcementDate: d.announcementDate,
-    signingDate: d.signingDate,
-    perSharePrice: d.perSharePrice,
-    enterpriseValue: d.enterpriseValue,
-    premium: d.premium,
-    status: d.status,
-    eventCount: Array.isArray(d.events) ? d.events.length : 0,
-    pmDealUrl: d.pmDealUrl || null,
-  };
-}
+const { dealSummaryRow } = require('../export/deal-summary');
 
 function listDealObjects() {
-  return combined.deals.map(summaryRow);
+  // Page props must be JSON-serialisable, so a missing optional field becomes
+  // null here rather than undefined (which Next refuses to serialise).
+  return combined.deals.map((deal) => {
+    const row = dealSummaryRow(deal);
+    for (const key of Object.keys(row)) if (row[key] === undefined) row[key] = null;
+    return row;
+  });
 }
 
 function getDealObject(dealId) {

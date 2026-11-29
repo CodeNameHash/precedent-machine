@@ -4,6 +4,16 @@ const { spawnSync } = require('node:child_process');
 
 const groups = [
   {
+    name: 'Architecture and contract constraints',
+    prevents: 'new cross-layer imports, import cycles, orphan modules, vocabulary drift, unowned configuration or unchecked served artefacts',
+    files: [
+      'tests/architecture-boundaries.test.js',
+      'tests/vocabulary-single-source.test.js',
+      'tests/config-ownership.test.js',
+      'tests/deal-object-artefacts.test.js'
+    ]
+  },
+  {
     name: 'Retained extraction diagnostics',
     prevents: 'saved failures or unknown measurement denominators being presented as successful evaluation',
     files: [

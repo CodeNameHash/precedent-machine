@@ -12,8 +12,10 @@ const TYPES = [
   ['other', 'other (note only)'],
 ];
 
-// Mirrors lib/extract/constants.js EVENT_TYPES; kept as data for the client
-// bundle (the DB enum is the source of truth).
+// A client-bundle copy of the event_type enum. It lags lib/extract/constants.js
+// by four values (exclusivity_extended, draft_shared, comments_shared,
+// document_agreed); tests/vocabulary-single-source.test.js pins that gap until
+// the owner approves aligning it (docs/governance/TASK-POOL.md P1).
 export const EVENT_TYPE_OPTIONS = [
   'outreach_by_bidder', 'outreach_by_target', 'nda_signed', 'indication_received',
   'exclusivity_requested', 'exclusivity_granted', 'exclusivity_terminated',

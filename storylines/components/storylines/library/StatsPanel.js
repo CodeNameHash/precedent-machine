@@ -1,7 +1,7 @@
 // WP-V5-018c-front-door/019 — the market-stats panel: the 14 agg_stats rows,
 // TypedNumber values, six-count denominators disclosed TrustStrip-style, and
 // a drill link that opens the phrasebook pre-loaded with the stored
-// drill_query IR. Plain React.createElement, matching DealsGrid.js.
+// drill_query IR. Plain React.createElement (no JSX), so node --test can require it.
 //
 // Design-polish pass (Ben, 2026-07-25): four fixes over the raw-envelope
 // rendering a screenshot review caught —

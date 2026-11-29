@@ -6,11 +6,12 @@ const { spawn, spawnSync } = require('node:child_process');
 const path = require('node:path');
 
 const command = path.resolve(__dirname, '../scripts/run-ordinary-analysis-service.js');
+const serviceModule = path.resolve(__dirname, '../lib/server/ordinary-analysis-service-cli.js');
 
 test('real foreground process drains after repeated stop signals and then exits cleanly',
   { timeout: 10000 }, async t => {
     const code = `
-      const { main } = require(${JSON.stringify(command)});
+      const { main } = require(${JSON.stringify(serviceModule)});
       const result = {status:'STOPPED',reason:'SIGNAL',iterations:1,
         total_durable_reserved_calls:0,last_job_id:null};
       main(['--serve'], {runtimeFactory: () => ({checkConfig: () => ({status:'CONFIG_OK'}),

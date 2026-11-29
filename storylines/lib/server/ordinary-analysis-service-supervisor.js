@@ -191,7 +191,7 @@ function waitForRestart(ms, signal) {
   });
 }
 async function runServiceThroughMain({ env, signal, mainImpl, health_lifecycle: healthLifecycle } = {}) {
-  const selectedMain = mainImpl || require('../../scripts/run-ordinary-analysis-service').main;
+  const selectedMain = mainImpl || require('./ordinary-analysis-service-cli').main;
   const signals = new EventEmitter();
   let output = '';
   const abort = () => signals.emit('SIGTERM');
