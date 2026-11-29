@@ -10,6 +10,7 @@ const { registerJsxLoader } = require('./helpers/jsx-loader');
 
 registerJsxLoader({ projectEsm: true });
 const serve = require('../pages/api/research/seed').default;
+const { createSessionToken } = require('../lib/auth/session');
 const root = path.join(__dirname, '..');
 
 test('import and API preserve rival bids, zero, missing values and unresolved evidence across retries', async t => {
@@ -22,6 +23,14 @@ test('import and API preserve rival bids, zero, missing values and unresolved ev
   const fixture = python('tests/helpers/create-research-seed-fixture.py', tmp);
   assert.equal(fixture.status, 0, fixture.stderr);
   const output = file('private.sqlite');
+  const owner = 'test-owner';
+  const secret = 'research-seed-fixture';
+  for (const [key, value] of Object.entries({ SEED_RESEARCH_OWNER_SUB: owner, SESSION_SECRET: secret })) {
+    const previous = process.env[key];
+    process.env[key] = value;
+    t.after(() => { if (previous === undefined) delete process.env[key]; else process.env[key] = previous; });
+  }
+  const cookie = 'pm_session=' + await createSessionToken({ sub: owner, secret });
   const prevDatabase = process.env.SEED_RESEARCH_DATABASE;
   process.env.SEED_RESEARCH_DATABASE = output;
   t.after(() => {
@@ -40,13 +49,17 @@ test('import and API preserve rival bids, zero, missing values and unresolved ev
       '--workbook', file('workbook.xlsx'), '--backup', file('backup.json'), '--snapshot', file('snapshot.html'),
       '--evidence', file('research.json'), '--evidence', file('research.json'));
   }
-  async function request(query, method = 'GET') {
+  async function request(query, method = 'GET', headers = { cookie }) {
     const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; },
       status(code) { this.code = code; return this; }, json(body) { this.body = body; return this; } };
-    await serve({ method, query }, res);
+    await serve({ method, query, headers }, res);
     assert.equal(res.headers['Cache-Control'], 'private, no-store');
     return res;
   }
+  assert.equal((await request({ view: 'availability' }, 'GET', {})).code, 401);
+  const other = 'pm_session=' + await createSessionToken({ sub: 'another-member', secret });
+  assert.equal((await request({ view: 'availability' }, 'GET', { cookie: other })).code, 403);
+  assert.deepEqual((await request({ view: 'availability' })).body, { available: true });
   const imported = build([agreed, fee]);
   assert.equal(imported.status, 0, imported.stderr);
   const before = fs.readFileSync(output);

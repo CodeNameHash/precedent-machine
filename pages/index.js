@@ -29,7 +29,6 @@ export async function getStaticProps() {
     props: {
       ...result.props,
       releasedRows,
-      seedResearchEnabled: Boolean(process.env.SEED_RESEARCH_DATABASE),
       processPilotUiEnabled: isCanonicalV2ProcessPilotUiEnabled(),
     },
   };
@@ -187,7 +186,7 @@ function ColumnHeaderPopover({ col, sort, onSort, activeFilters, options, onTogg
   );
 }
 
-export default function HomePage({ releasedRows = [], initialData, processPilotUiEnabled = false, seedResearchEnabled = false }) {
+export default function HomePage({ releasedRows = [], initialData, processPilotUiEnabled = false }) {
   const { admin: sessionAdmin } = useSessionUser();
   const router = useRouter();
   // F3: seed from the ISR snapshot (getStaticProps) so first paint already
@@ -195,6 +194,15 @@ export default function HomePage({ releasedRows = [], initialData, processPilotU
   // client-side /api/home fetch below. The fetch effect only replaces
   // `data` on success — a slower/failing client fetch never blanks a table
   // that's already showing snapshot data.
+  const [seedResearchEnabled, setSeedResearchEnabled] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/research/seed?view=availability', { cache: 'no-store', signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(result => { if (!controller.signal.aborted) setSeedResearchEnabled(result?.available === true); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
   const [data, setData] = useState(() => initialData || null);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');

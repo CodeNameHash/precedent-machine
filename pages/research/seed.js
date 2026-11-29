@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { seedDatabaseConfigured } from '../../lib/research/seed-database';
+import { seedAccessStatus } from '../../lib/research/seed-access';
 import styles from './seed.module.css';
 
 const path = '/research/seed';
@@ -13,9 +14,9 @@ const evidenceStatuses = {
   supplemented: 'Supplemented',
 };
 
-export function getServerSideProps({ res }) {
+export async function getServerSideProps({ req, res }) {
   res.setHeader('Cache-Control', 'private, no-store');
-  if (!seedDatabaseConfigured()) return { notFound: true };
+  if (await seedAccessStatus(req) !== 200 || !seedDatabaseConfigured()) return { notFound: true };
   return { props: {} };
 }
 

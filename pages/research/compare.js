@@ -4,11 +4,12 @@ import { useState } from 'react';
 import { premiumLabels, advisorLabels, compareRows } from '../../lib/research/compare-seed';
 import { seedDatabaseConfigured, resolveSeedDatabase } from '../../lib/research/seed-database';
 import loadSeedComparison from '../../lib/research/load-seed-comparison';
+import { seedAccessStatus } from '../../lib/research/seed-access';
 import styles from './seed.module.css';
 
-export async function getServerSideProps({ res }) {
+export async function getServerSideProps({ req, res }) {
   res.setHeader('Cache-Control', 'private, no-store');
-  if (!seedDatabaseConfigured()) return { notFound: true };
+  if (await seedAccessStatus(req) !== 200 || !seedDatabaseConfigured()) return { notFound: true };
   return { props: { deals: loadSeedComparison(await resolveSeedDatabase()) } };
 }
 
