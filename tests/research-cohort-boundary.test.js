@@ -65,7 +65,7 @@ test('historic bookmarks return to the directory and retired data interfaces can
     '/api/search','/api/market-stats','/api/canonical-v2/query','/api/admin/store-agreement','/api/research/unknown']) {
     assert.equal(siteRouteAction(p),'gone',p);
   }
-  for (const p of ['/','/login','/research/seed','/research/compare','/research/agreement',
+  for (const p of ['/','/login','/research/seed','/research/compare','/research/agreement','/research/bms',
     '/api/research/seed','/api/research/agreement','/api/auth/session','/api/cron/edgar-watch']) {
     assert.equal(siteRouteAction(p),'continue',p);
   }
