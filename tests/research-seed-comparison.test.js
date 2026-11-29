@@ -23,3 +23,24 @@ test('premium cohorts preserve bids, zeroes, benchmark, advisor side and missing
   assert.equal(compareRows(sample, { query:'same', year:'2020', status:'Closed' }).median, 0);
   assert.equal(compareRows(sample, { year:'2019' }).median, null);
 });
+
+test('fee units, direction, partial cover, review and ranked ties stay distinct', () => {
+  const { feeLabels } = require('../lib/research/compare-seed');
+  const [dollars, equity, reverse] = feeLabels;
+  const field = (value,status='reported') => ({ value,status });
+  const sample = [
+    { id:'a', target:'A', buyer:'P', fields:{[dollars]:field('0'), [equity]:field('2.1%'), [reverse]:field('9.1','corroborated')} },
+    { id:'b', target:'B', buyer:'Q', fields:{[dollars]:field('47.25','supplemented'), [equity]:field('8%','conflict'), [reverse]:field('3%')} },
+    { id:'c', target:'C', buyer:'R', fields:{[dollars]:field('3%'), [equity]:field('0.5')} },
+    { id:'d', target:'D', buyer:'R', fields:{} },
+  ];
+  const ranked = compareRows(sample,{basis:dollars,order:'high'});
+  assert.deepEqual(ranked.selected.map(r=>r.id),['b','a','c','d']);
+  assert.deepEqual([ranked.numericCount,ranked.median,ranked.missing,ranked.evidenced],[2,23.625,2,1]);
+  const pct = compareRows(sample,{basis:equity});
+  assert.deepEqual([pct.numericCount,pct.conflicts,pct.missing,pct.median],[1,1,2,2.1]);
+  assert.equal(compareRows(sample,{basis:reverse}).median,9.1);
+  assert.equal(compareRows(sample,{basis:equity,review:'conflict'}).median,null);
+  assert.deepEqual(compareRows(sample,{basis:dollars,order:'low'}).selected.map(r=>r.id),['a','b','c','d']);
+  assert.deepEqual(sample.map(r=>r.id),['a','b','c','d']);
+});

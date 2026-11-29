@@ -1,60 +1,113 @@
 import Head from 'next/head';
 import Link from 'next/link';
-import { useState } from 'react';
-import { premiumLabels, advisorLabels, compareRows } from '../../lib/research/compare-seed';
+import { useRouter } from 'next/router';
+import ResearchShell from '../../components/research/ResearchShell';
+import { premiumLabels, feeLabels, advisorLabels, shortLabels, compareRows } from '../../lib/research/compare-seed';
 import { seedDatabaseConfigured, resolveSeedDatabase } from '../../lib/research/seed-database';
 import loadSeedComparison from '../../lib/research/load-seed-comparison';
 import { seedAccessStatus } from '../../lib/research/seed-access';
-import styles from './seed.module.css';
+import css from './research-tools.module.css';
 
-export async function getServerSideProps({ req, res }) {
+export async function getServerSideProps({ req, res, query = {} }) {
   res.setHeader('Cache-Control', 'private, no-store');
   if (await seedAccessStatus(req) !== 200 || !seedDatabaseConfigured()) return { notFound: true };
-  return { props: { deals: loadSeedComparison(await resolveSeedDatabase()) } };
+  try {
+    const deals = loadSeedComparison(await resolveSeedDatabase());
+    const filters = Object.fromEntries(Object.entries(query).map(([key,value]) => [key,str(value).slice(0,1000)]));
+    const view = Object.hasOwn(views,filters.view) ? filters.view : 'premiums';
+    const basis = labels[view].includes(filters.basis) ? filters.basis : labels[view][0];
+    if (view==='advisers') { filters.review=''; filters.order=''; }
+    const { selected, ...stats } = compareRows(deals, { ...filters, basis });
+    const count = selected.length, size = 20, pages = Math.max(1,Math.ceil(count / size));
+    const page = Math.min(pages, Math.max(1,Number.parseInt(filters.page,10) || 1));
+    const rows = selected.slice((page-1)*size,page*size).map(({id,target,buyer,announced,fields}) => ({
+      id,target,buyer,announced, fields:Object.fromEntries(labels[view].filter(name=>fields[name]).map(name=>[name,fields[name]])),
+    }));
+    const years = [...new Set(deals.map(d=>d.announced?.slice(0,4)).filter(Boolean))].sort().reverse();
+    const statuses = [...new Set(deals.map(d=>d.status).filter(Boolean))].sort();
+    return { props: { result:{...stats,view,basis,count,page,pages,size,rows,years,statuses} } };
+  } catch {
+    res.statusCode = 503;
+    return { props: { result: null } };
+  }
 }
 
-function Choice({ label, values, value, onChange, all }) {
-  return <label>{label}<select value={value} onChange={e => onChange(e.target.value)}>
-    {all && <option value="">{all}</option>}
-    {values.map(name => <option key={name}>{name}</option>)}
+const path = '/research/compare';
+const views = { premiums: 'Premiums', fees: 'Termination fees', advisers: 'Advisers' };
+const labels = { premiums: premiumLabels, fees: feeLabels, advisers: advisorLabels };
+const reviewLabels = { reported: 'Reported', corroborated: 'Corroborated', supplemented: 'Supplemented', conflict: 'Conflicting' };
+const str = value => typeof value === 'string' ? value : '';
+function href(query, changes) {
+  return { pathname: path, query: Object.fromEntries(Object.entries({ ...query, ...changes }).filter(([,value]) => typeof value === 'string' && value)) };
+}
+function fieldLink(deal, label, id) {
+  return { pathname: '/research/seed', query: { deal: deal.id, ...(label ? { field: label, fact: id } : {}) } };
+}
+function Choice({ name, title, options, value, defaultText }) {
+  const choices = Array.isArray(options) ? options.map(option => [option, shortLabels[option] || option]) : Object.entries(options);
+  return <label>{title}<select name={name} defaultValue={value} key={value} onChange={e => e.currentTarget.form.requestSubmit()}>
+    {defaultText && <option value="">{defaultText}</option>}
+    {choices.map(([id,text]) => <option key={id} value={id}>{text}</option>)}
   </select></label>;
 }
 
-export default function CompareDeals({ deals }) {
-  const [filters, setFilters] = useState({ basis: premiumLabels[0], query: '', year: '', role: '', advisor: '', status: '' });
-  const [page, setPage] = useState(1);
-  const change = key => value => { setFilters(previous => ({ ...previous, [key]: value })); setPage(1); };
-  const { selected, median, numericCount } = compareRows(deals, filters);
-  const years = [...new Set(deals.map(r => r.announced?.slice(0,4)).filter(Boolean))].sort().reverse();
-  const statuses = [...new Set(deals.map(r => r.status).filter(Boolean))].sort();
-  const roles = filters.role ? [filters.role] : advisorLabels;
-  const pageSize = 20;
-  return <div className={styles.explorer}>
-    <Head><title>Compare terms · Corpus</title><meta name="robots" content="noindex,nofollow" /></Head>
-    <Link href="/research/seed" className={styles.back}>Seed research</Link>
-    <h1>Compare deal terms</h1>
-    <div className={styles.filters}>
-      <label>Buyer or target<input type="search" value={filters.query} onChange={e => change('query')(e.target.value)} /></label>
-      <Choice label="Announcement year" all="All years" values={years} value={filters.year} onChange={change('year')} />
-      <Choice label="Deal status" all="All statuses" values={statuses} value={filters.status} onChange={change('status')} />
-      <Choice label="Premium benchmark" values={premiumLabels} value={filters.basis} onChange={change('basis')} />
-      <Choice label="Advisor role" all="All advisor roles" values={advisorLabels} value={filters.role} onChange={change('role')} />
-      <label>Advisor firm<input type="search" value={filters.advisor} onChange={e => change('advisor')(e.target.value)} /></label>
-    </div>
-    <p role="status" className={styles.count}><strong>{selected.length} deal records</strong> · {filters.basis} · Median {median === null ? 'unavailable' : median.toFixed(2) + '%'} across {numericCount} numeric values. Missing and disputed values are excluded from the median. Competing bids count separately.</p>
-    <div className={styles.tableWrap}><table className={styles.table}>
-      <caption className={styles.srOnly}>Deal terms and advisors by side</caption>
-      <thead><tr>{['Target / buyer', 'Announced', filters.basis, ...roles].map(item => <th scope="col" key={item}>{item}</th>)}</tr></thead>
-      <tbody>{selected.slice((page-1)*pageSize,page*pageSize).map(deal => <tr key={deal.id}>
-        <th scope="row"><Link prefetch={false} href={{pathname:'/research/seed',query:{deal:deal.id}}}>{deal.target}</Link><span className={styles.buyer}>{deal.buyer}</span></th>
-        <td>{deal.announced}</td>{[filters.basis,...roles].map(label => <td key={label}>{deal.fields[label] ? <Link prefetch={false} href={{pathname:'/research/seed',query:{deal:deal.id,field:label}}}>{deal.fields[label].value}</Link> : '—'}
-          {deal.fields[label]?.status === 'supplemented' && <span className={styles.buyer}>Independent source</span>}{deal.fields[label]?.status === 'conflict' && <span className={styles.conflict}> · Disputed</span>}</td>)}
-      </tr>)}</tbody>
-    </table></div>
-    {selected.length > pageSize && <nav aria-label="Result pages" className={styles.pagination}>
-      <button className={styles.secondary} disabled={page===1} onClick={()=>setPage(page-1)}>Previous</button>
-      <span>Page {page} of {Math.ceil(selected.length/pageSize)}</span>
-      <button className={styles.secondary} disabled={page*pageSize>=selected.length} onClick={()=>setPage(page+1)}>Next</button>
-    </nav>}
-  </div>;
+export default function CompareDeals({ result }) {
+  const router = useRouter();
+  const query = Object.fromEntries(Object.entries(router.query).map(([k,v]) => [k,str(v)]));
+  const { view='premiums', basis=premiumLabels[0], count:qtd=0, rows=[], median=null, numericCount=0,
+    conflicts=0, evidenced=0, missing=0, page=1, pages=1, size:pageSize=20, years=[], statuses=[] } = result || {};
+  const fields = labels[view];
+  const numeric = view !== 'advisers';
+  const displayMedian = median === null ? '—' : basis.endsWith('($M)') ? '$' + median.toLocaleString('en-US',{maximumFractionDigits:4}) + 'M' : median.toFixed(2) + '%';
+  const update = event => {
+    event.preventDefault();
+    const params = Object.fromEntries(new FormData(event.currentTarget));
+    router.push(href({}, { ...params, view }), undefined, { scroll:false });
+  };
+  const adviserFields = <>
+          <Choice name="role" title="Adviser role" options={advisorLabels} value={query.role || ''} defaultText="All four roles"/>
+          <label className={css.wide}>Adviser firm<input name="advisor" type="search" placeholder="Search firms" defaultValue={query.advisor || ''} key={query.advisor} maxLength={250}/></label>
+  </>;
+  return <ResearchShell active="compare"><Head><title>Compare transactions · Biopharma precedents</title><meta name="robots" content="noindex,nofollow" /></Head>
+    <div className={css.page}>
+      <header className={css.header}><h1>Compare transactions</h1><p>Benchmark acquisition premiums, termination fees and advisers across biopharma transactions.</p></header>
+      {!result ? <p role="alert">The comparison data is unavailable. <a href={router.asPath}>Retry</a></p> : <>
+        <nav className={css.tabs} aria-label="Comparison measures">{Object.entries(views).map(([id,name]) =>
+          <Link scroll={false} prefetch={false} key={id} href={href(query,{view:id,basis:'',review:'',order:'',page:''})} aria-current={view === id ? 'page' : undefined}>{name}</Link>)}</nav>
+        <section className={css.summary} aria-label="Cohort summary">
+          {numeric && <div className={css.metric}><span>Median · {shortLabels[basis]}</span><strong>{displayMedian}</strong></div>}
+          <div><span>Transactions</span><strong>{qtd.toLocaleString()}</strong></div>
+          {numeric && <><div><span>Numeric values</span><strong>{numericCount.toLocaleString()}</strong></div>
+            <div><span>Source-checked values</span><strong>{evidenced.toLocaleString()}</strong></div></>}
+        </section>
+        <p className={css.note}>{numeric ? `${missing} missing or nonnumeric · ${conflicts} disputed. The median uses numeric, undisputed observations. Source-checked values are corroborated or supplemented. ` : 'Advisers are grouped by the side they represented. '}Competing bids count separately.</p>
+        <form className={css.filters} onSubmit={update}>
+          <label className={css.wide}>Buyer or target<input type="search" placeholder="Search companies" name="query" defaultValue={query.query || ''} key={query.query} maxLength={250}/></label>
+          <Choice name="year" title="Announcement year" options={years} value={query.year || ''} defaultText="All years"/>
+          <Choice name="status" title="Deal status" options={statuses} value={query.status || ''} defaultText="All statuses"/>
+          {numeric && <><Choice name="basis" title={view==='fees'?'Fee benchmark':'Premium benchmark'} options={fields} value={basis}/>
+            <Choice name="review" title="Benchmark evidence" options={reviewLabels} value={query.review || ''} defaultText="All evidence"/>
+            <Choice name="order" title="Sort by" options={{high:'Highest value',low:'Lowest value'}} value={query.order || ''} defaultText="Latest announcement"/></>}
+          {!numeric && adviserFields}
+          <button type="submit" className={css.primary}>Apply filters</button>
+          {Object.keys(query).some(k=>!['view','page'].includes(k) && query[k]) && <Link prefetch={false} scroll={false} href={href({},{view})}>Reset</Link>}
+          {numeric && <details className={css.optional} open={Boolean(query.role || query.advisor)}>
+            <summary>Filter by adviser</summary><div>{adviserFields}<button className={css.primary}>Apply adviser filter</button></div>
+          </details>}
+        </form>
+        {!qtd ? <div className={css.empty}><h2>No matching transactions</h2><Link prefetch={false} href={href({},{view})}>Clear filters</Link></div> :
+          <><div className={css.tableBox} role="region" aria-label="Scrollable comparison results" tabIndex="0"><table className={css.table}>
+            <caption className={css.sr}>Transaction comparison with links to supporting evidence</caption>
+            <thead><tr><th scope="col">Target / buyer</th><th scope="col">Announced</th>{fields.map(l=><th scope="col" className={numeric && l===basis?css.focusCol:''} key={l}>{shortLabels[l] || l}</th>)}</tr></thead>
+            <tbody>{rows.map(deal=><tr key={deal.id}><th scope="row"><Link prefetch={false} href={fieldLink(deal)}>{deal.target}</Link><small>{deal.buyer}</small></th><td className={css.date}>{deal.announced || '—'}</td>
+              {fields.map(label=>{const field=deal.fields[label];return <td key={label} className={numeric && label===basis?css.focusCol:''}>{field ? <>
+                <Link prefetch={false} href={fieldLink(deal,label,field.id)} aria-label={deal.target+' · '+label+' · '+field.value}>{field.value}</Link>
+                {field.status !== 'reported' && <small className={field.status==='conflict'?css.warning:''}>{reviewLabels[field.status]}</small>}</> : <span aria-label="Value unavailable">—</span>}</td>;})}
+            </tr>)}</tbody></table></div>
+            <nav className={css.pager} aria-label="Comparison pages"><span>{(page-1)*pageSize+1}–{Math.min(page*pageSize,qtd)} of {qtd} transactions</span>
+              {page>1 && <Link prefetch={false} scroll={false} href={href(query,{page:String(page-1)})}>Previous</Link>}
+              {page<pages && <Link prefetch={false} scroll={false} href={href(query,{page:String(page+1)})}>Next</Link>}</nav></>}
+      </>}
+    </div></ResearchShell>;
 }
+CompareDeals.noLayout = true;
