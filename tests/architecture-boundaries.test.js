@@ -106,6 +106,37 @@ test('tests install module loaders only through tests/helpers/jsx-loader.js', as
   assert.deepEqual([...new Set(offenders)].sort(), []);
 });
 
+test('only lib/product/product-database-env.js reads the product database variables', async () => {
+  // Prevents the product database rule drifting again: it was written five
+  // times with three fallback orders, so the worker could be handed a
+  // different database from the one the route read.
+  const OWNED = new Set(['PRODUCT_SUPABASE_URL', 'PRODUCT_SUPABASE_SERVICE_ROLE_KEY']);
+  const owner = 'lib/product/product-database-env.js';
+  const readers = [];
+  const visit = (node, file) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { for (const child of node) visit(child, file); return; }
+    if (node.type === 'MemberExpression') {
+      const property = node.property || {};
+      const name = property.type === 'Identifier' ? property.value
+        : property.type === 'Computed' && property.expression?.type === 'StringLiteral' ? property.expression.value : null;
+      if (OWNED.has(name)) readers.push(`${file}: ${name}`);
+    }
+    for (const key of Object.keys(node)) {
+      if (key === 'span') continue;
+      const value = node[key];
+      if (value && typeof value === 'object') visit(value, file);
+    }
+  };
+  for (const file of trackedSourceFiles(SOURCE_ROOTS)) {
+    if (file === owner) continue;
+    const source = fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
+    if (!source.includes('PRODUCT_SUPABASE_')) continue;
+    visit(await parseFile(file), file);
+  }
+  assert.deepEqual([...new Set(readers)].sort(), []);
+});
+
 test('the import-graph reader sees real edges and ignores comments and strings', async () => {
   const { parse } = require('next/dist/build/swc');
   const ast = await parse([
