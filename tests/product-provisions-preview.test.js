@@ -434,6 +434,17 @@ function noFactsWorkspace() {
   };
 }
 
+test('a held extraction retains its reason through the compact lawyer preview', () => {
+  const ws = noFactsWorkspace();
+  ws.analysis.issues.push({ issue_id: 'missing-context', structure_node_id: 'node-3-30',
+    kind: 'COVERAGE', code: 'SOURCE_CLOSURE_INCOMPLETE', message: 'Missing section 1.56' });
+  ws.analysis = require('../lib/product/preview-handler').projectPreviewAnalysis(ws.analysis);
+  const preview = previewFactsFromWorkspace(ws);
+  assert.equal(preview.sections_without_facts.find(entry => entry.section_reference === '3.30').reason, 'SOURCE_CLOSURE_INCOMPLETE');
+  const html = renderToStaticMarkup(React.createElement(ProvisionsPreviewBody, { workspace: ws, runId: 'run-1' }));
+  assert.match(html, /extraction was held because the supporting agreement text could not be fully resolved/);
+});
+
 test('a section that returned no facts is named under the title with its reason, and never reads as an absence', () => {
   const ws = noFactsWorkspace();
   const preview = previewFactsFromWorkspace(ws);

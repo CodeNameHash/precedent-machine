@@ -121,6 +121,7 @@ function UnplacedHeldFacts({ entries }) {
 // mean. Quiet, in the same 9.5px registry as the drift and out-of-scope
 // lines. Nothing when every section produced a fact.
 const NO_FACTS_REASONS = {
+  SOURCE_CLOSURE_INCOMPLETE: 'extraction was held because the supporting agreement text could not be fully resolved',
   READ_AS_IMMATERIAL: 'the analysis read this section as having no provision of the catalogued families',
   RETURNED_NOTHING: 'the families routed to this section produced no fact',
   UNCLASSIFIED_PROVISION: 'the analysis flagged words here it could not classify',
