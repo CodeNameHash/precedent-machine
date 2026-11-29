@@ -209,7 +209,7 @@ done
 cat >/dev/null
 printf '%s\n' '{"ok":true}' > "$final"
 printf '%s\n' "$final" > ${JSON.stringify(capture)}
-stat -f '%Lp' "$(dirname "$final")" >> ${JSON.stringify(capture)}
+node -p '(require("node:fs").statSync(process.argv[1]).mode & 0o7777).toString(8)' "$(dirname "$final")" >> ${JSON.stringify(capture)}
 printf '%s\n' '{"type":"thread.started","thread_id":"thread-final"}'
 printf '%s\n' '{"type":"turn.started"}'
 printf '%s\n' '{"type":"item.completed","item":{"type":"agent_message","text":"Working."}}'
