@@ -63,7 +63,7 @@ const { generalCovenantsConfig } = require('../components/review/table-configs/g
 const { noOtherRepsFraudConfig } = require('../components/review/table-configs/no-other-reps-fraud.config.js');
 const { representationsQualifiersConfig, EXCLUDED_CONCEPTS } = require('../components/review/table-configs/representations-qualifiers.config.js');
 const { default: ProvisionTable } = require('../components/review/ProvisionTable.jsx');
-const { enumerateMarketSectionRows } = require('../lib/market-metrics/section-rows.js');
+const { enumerateMarketSectionRows } = require('../components/review/table-configs/market-section-rows.js');
 const { safeRows } = require('../components/review-v2/CompareColumn.jsx');
 
 // Explicit env objects only -- never ambient process.env -- so this suite is

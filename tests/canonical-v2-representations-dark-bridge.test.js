@@ -397,7 +397,7 @@ test('gate on: the bridge groups sibling claims onto one card per provision, res
   const mergedWithPreview = withPreviewEnabled(merged);
 
   const { representationsQualifiersConfig, parentRepresentationsConfig } = loadRepresentationsConfigModule();
-  const { enumerateMarketSectionRows } = require('../lib/market-metrics/section-rows.js');
+  const { enumerateMarketSectionRows } = require('../components/review/table-configs/market-section-rows.js');
   const { safeRows } = require('../components/review-v2/CompareColumn.jsx');
 
   {
@@ -442,7 +442,7 @@ test('gate on: the bridge groups sibling claims onto one card per provision, res
     assert.equal(parentRows.some((row) => row.card?.id === openWorldCard.id), false);
 
     // marketSkip + DARK_REVIEW_ONLY takes the row out of market coverage
-    // entirely (lib/market-metrics/section-rows.js's generic mechanism --
+    // entirely (components/review/table-configs/market-section-rows.js's generic mechanism --
     // the same one material-contracts.config.js relies on).
     const companySection = { id: 'representations-qualifiers', config: representationsQualifiersConfig };
     const marketRows = enumerateMarketSectionRows(companySection, mergedWithPreview);

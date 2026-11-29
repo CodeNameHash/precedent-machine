@@ -23,7 +23,7 @@ const { registerJsxLoader } = require('./helpers/jsx-loader');
 registerJsxLoader({ projectEsm: true });
 
 const { resolveMarketMetricRow } = require('../lib/market-metrics/adapter.js');
-const { enumerateMarketSectionRows } = require('../lib/market-metrics/section-rows.js');
+const { enumerateMarketSectionRows } = require('../components/review/table-configs/market-section-rows.js');
 
 // The fence's own error class is the single source of truth for its code —
 // derive it rather than duplicating the literal string.

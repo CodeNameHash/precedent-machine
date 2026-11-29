@@ -392,7 +392,7 @@ test('a real Material Contracts V2 result joins a legacy reviewDeal and reaches 
   function CoverageFooter() { return null; }
   const footer = materialContractsConfig.renderFooter(rows, { primitives: { CoverageFooter } });
   assert.equal(footer.props.presentCount, 0);
-  const { enumerateMarketSectionRows } = require('../lib/market-metrics/section-rows.js');
+  const { enumerateMarketSectionRows } = require('../components/review/table-configs/market-section-rows.js');
   assert.deepEqual(enumerateMarketSectionRows({
     id: 'material-contracts',
     config: materialContractsConfig,
@@ -622,7 +622,7 @@ test('open-world Material Contracts evidence stays reasoned, feature-empty and d
   const {
     enumerateMarketSectionRows,
     resolveMarketSectionRows,
-  } = require('../lib/market-metrics/section-rows.js');
+  } = require('../components/review/table-configs/market-section-rows.js');
   const materialContractsSection = {
     id: 'material-contracts',
     config: materialContractsConfig,

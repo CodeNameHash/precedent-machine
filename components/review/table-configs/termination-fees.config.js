@@ -546,8 +546,9 @@ function deferredEvidenceRows(cards) {
    ─────────────────────────────────────────────────────────────────────────
    The switch lives here, at selectRows(), because every consumer of this
    table routes through config.selectRows -- ProvisionTable.jsx, pages/
-   review-v1/[id].js, components/review-v2/CompareColumn.jsx, lib/market-
-   metrics/section-rows.js -- so one seam covers all of them, and the row
+   review-v1/[id].js, components/review-v2/CompareColumn.jsx, components/
+   review/table-configs/market-section-rows.js -- so one seam covers all of
+   them, and the row
    builders below (feeTableRows/scalarRows/deferredEvidenceRows) stay
    completely unaware of which source fed them.
 

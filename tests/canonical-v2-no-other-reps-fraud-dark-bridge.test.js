@@ -285,10 +285,10 @@ test('gate on: the bridge builds six dark cards, the config previews them labell
 
   // "Excluded from the covered count": no-other-reps-fraud.config.js has no
   // renderFooter of its own, so the generic market-coverage layer
-  // (lib/market-metrics/section-rows.js) is the real "covered count"
+  // (components/review/table-configs/market-section-rows.js) is the real "covered count"
   // mechanism this app uses app-wide -- exactly what the Material Contracts
   // dark bridge test itself checks. Dark rows must contribute zero.
-  const sectionRowsModule = require('../lib/market-metrics/section-rows.js');
+  const sectionRowsModule = require('../components/review/table-configs/market-section-rows.js');
   const section = { id: 'no-other-reps-fraud', config: noOtherRepsFraudConfig };
   const enumerated = sectionRowsModule.enumerateMarketSectionRows(section, mergedWithPreview);
   assert.deepEqual(enumerated, []);

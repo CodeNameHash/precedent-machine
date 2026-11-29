@@ -59,7 +59,7 @@ const {
   partitionCanonicalV2PreviewRows,
 } = previewLaneMod;
 
-const { enumerateMarketSectionRows } = require('../lib/market-metrics/section-rows.js');
+const { enumerateMarketSectionRows } = require('../components/review/table-configs/market-section-rows.js');
 const { safeRows } = require('../components/review-v2/CompareColumn.jsx');
 const primitivesMod = require('../components/review/primitives/ProvisionTablePrimitives.jsx');
 
