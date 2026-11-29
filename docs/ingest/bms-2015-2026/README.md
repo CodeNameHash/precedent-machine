@@ -29,3 +29,30 @@ The inventory distinguishes the agreement's as-of date, announcement date and cl
 Three agreements exposed a false success in the structural check. The parser treated numbered divisions in the main contract as ordinary text and in two cases picked up articles in an ancillary agreement instead. Its revised heading recognition recovered all 81 Mirati, 83 Turning Point and 83 RayzeBio provisions listed in the respective tables of contents. Each original exhibit was rerun locally. The source-verification file records counts before and after and the canonical-text hash for replay.
 
 Building residual paragraphs repeatedly allocated a buffer for the section and measured prefixes already traversed. Reusing the buffer and tracking byte offsets as each paragraph is visited reduced median runtime for this operation from 8.352 seconds to 0.692 seconds on the seven agreements, three passes per implementation. All 4,969 paragraph records across 792 sections produced identical serialized output. This measures local CPU work. Hosted extraction latency, token usage and review accuracy require separate measurements.
+
+## Previewing an external database export
+
+From the repository root, the local preview can use the BMS acquisition intake as its reference. For another buyer or the full corpus, pass a reference catalogue with `--catalog`. Supply a UTF-8 CSV for large exports. The JSON array reader loads its input into memory.
+
+```sh
+node scripts/registry/preview-external-deals.js --input vendor.csv --columns columns.json > preview.jsonl
+```
+
+Map the actual headers once the file is available. For example, a feed with one row per transaction and separate buyer and seller advisor columns could use the following configuration.
+
+```json
+{
+  "target": "Target",
+  "acquirer": "Buyer",
+  "announced_on": "Announcement date",
+  "external_id": "Deal ID",
+  "facts": {
+    "premium_one_day": "One-day premium",
+    "premium_reference_date": "Reference date",
+    "buyer_financial_advisor": "Buyer financial advisor",
+    "target_financial_advisor": "Target financial advisor"
+  }
+}
+```
+
+Use the final summary to confirm successful completion, source file SHA-256, row counts and exceptions. A possible match is a review candidate. A different buyer, a rival offer or an inconsistent supplied transaction ID needs reconciliation. For a mixed feed, map `deal_type` and `eligible_types` to its own transaction classifications. The BMS test used 100,000 synthetic CSV records with distinct external IDs across the 14 catalogue targets, consumed the full JSONL output and finished in 9.05 seconds with zero model calls. This test measures local throughput on repetitive data. The vendor's actual row count, match rate, premium definitions and coverage remain unknown.
