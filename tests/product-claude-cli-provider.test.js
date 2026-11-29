@@ -290,3 +290,25 @@ test('compact CLI extraction references repeated text only when economical; inli
   assert.equal((await ask(CLAUDE_CLI_COMPACT_MODEL_CONFIG, 'EXTRACTION', 'short')).span_text_instruction, undefined);
   assert.equal((await ask(CLAUDE_CLI_COMPACT_MODEL_CONFIG, 'ROUTING', text)).span_text_instruction, undefined);
 });
+
+test('a resumed compact CLI request reuses its real wire record and misses changed evidence', async () => {
+  const {resumingModel, callIdentity} = require('../lib/product/attempt-resume');
+  const calls = [];
+  const provider = createClaudeCliProductModel({modelConfig:CLAUDE_CLI_COMPACT_MODEL_CONFIG, client:{messages:{
+    create: async wire => { calls.push(wire); return completed(); },
+  }}});
+  const text = 'Earlier of payment and the second payroll date. '.repeat(30);
+  const input = {call_kind:'EXTRACTION',prompt_version:'E',request:{source_closure:{
+    operative:[{span_id:'s1',exact_text:text}],full_section:{span_id:'s2',exact_text:text},
+  }}};
+  await provider.complete(input);
+  const stored = {model_call_id:'previous',request:calls[0],response:completed(),provider_id:'cli',model_id:'v4'};
+  const identity = callIdentity({callKind:'EXTRACTION',promptVersion:'E',request:stored.request});
+  const resume = resumingModel(provider,{calls:new Map([[identity,stored]])});
+  assert.equal((await resume.complete(input)).resumed_from_model_call_id,'previous');
+  assert.equal(calls.length,1);
+  const changed = structuredClone(input);
+  changed.request.source_closure.operative[0].exact_text += ' Different exception.';
+  assert.equal((await resume.complete(changed)).resumed_from_model_call_id,undefined);
+  assert.equal(calls.length,2);
+});
