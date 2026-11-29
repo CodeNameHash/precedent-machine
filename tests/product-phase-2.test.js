@@ -1450,4 +1450,4 @@ test('Review read handler is GET-only, private and bounded', async () => {
 });
 }
 
-module.exports = { CONCHO_URL, conchoSource, createSyntheticConchoModel, extractionResponse, schema };
+module.exports = { CONCHO_URL, conchoSource, createSyntheticConchoModel, extractionResponse, schema, sourceDocumentFixture };
