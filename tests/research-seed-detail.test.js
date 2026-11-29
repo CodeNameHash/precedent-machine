@@ -39,7 +39,9 @@ test('detail retains individual bids, narrower source text and cases lacking quo
     assert.equal(current.deal.hasAgreement,true);
     assert.deepEqual(current.rows[1].evidence[0],{label:'Bank memo',value:'Proposal',url:'https://example.org/file',
       location:'§1 · UTF-8 bytes 6–20',kind:'supplied',quote:'exact sentence',note:'review note',clauseOffset:6});
-    db.exec("UPDATE evidence SET quote='wrong sentence'");
+    db.exec("UPDATE evidence SET location='UTF-8 bytes 0–1 · UTF-8 bytes 6–20'");
+    assert.equal(readSeedDeal(db,'d').rows[1].evidence[0].clauseOffset,undefined);
+    db.exec("UPDATE evidence SET quote='wrong sentence',location='UTF-8 bytes 6–20'");
     assert.equal(readSeedDeal(db,'d').rows[1].evidence[0].clauseOffset,undefined);
     db.exec("UPDATE evidence SET quote='exact sentence',url='https://example.org/different-filing'");
     assert.equal(readSeedDeal(db,'d').rows[1].evidence[0].clauseOffset,undefined);
