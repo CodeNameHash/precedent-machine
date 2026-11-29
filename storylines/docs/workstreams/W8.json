@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W8",
+  "title": "Five-deal combined gate",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w8-five-deal-combined-gate",
+  "owner": "integration owner",
+  "goal": "Run the five-deal combined gate over one varied five-deal set, prove every approved proof workflow across released modules, record a module-by-deal readiness matrix, measure the real throughput and review-demand inputs for the 50-deal plan, and close only after adversarial repair clears every critical, high and medium defect.",
+  "user_visible_result": "The programme has one evidence-backed five-deal gate record that proves evidence, corrections, legal review, timelines, search, comparison, security and module readiness work together on a varied five-deal set, with measured inputs that replace W9 guesswork.",
+  "in_scope": [
+    "Choose and record the five varied gate deals that together cover a one-step merger, tender path, stock deal, CVR, deal jump, amendment path and older filing path.",
+    "Run every accepted internal-proof workflow across those five deals, including deal review, document-set and amendment-history inspection, direct evidence, corrections, Closing Status, the full Deal Terms module and its submenu destinations, Sale Process, Opinions and Projections, Management and Interests, Overview, search and comparison.",
+    "For corrections and review, prove one local producer path for each W6A document, W3B Sale Process, W6B Closing Status, W6C Opinions and Projections, W6D Management and Interests and W6E Overview class, plus the external W4 Deal Terms handoff. A correction must hide or block the stale derived release until its successor release is verified.",
+    "Record a sealed module-by-deal readiness matrix with explicit terminal states and blockers for every required module on every gate deal.",
+    "Run the independent adversarial review over the combined five-deal gate package, repair every critical, high and medium finding in the owned gate records, and record any accepted low-risk remainder with evidence.",
+    "Measure the honest W9 forecast inputs from the gate run. This includes accepted deals per agent day, review items per deal, accepted reviewer items per day, review-start lag, pipeline tail and measured repair time."
+  ],
+  "out_of_scope": [
+    "Processing all 50 deals, which belongs to W9.",
+    "Releasing the final internal-proof revision and data digests, which belongs to W10.",
+    "Public-scale automation, public alerts, public accounts or any post-W10 discovery work.",
+    "Deferring missing evidence, corrections, legal review, timelines, search or comparison to public launch.",
+    "Treating a named repair owner or future date as a substitute for clearing a critical, high or medium gate defect.",
+    "Executing the gate directly from the parent brief instead of through the named W8 child tasks."
+  ],
+  "files_owned": [
+    "docs/workstreams/W8.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W8-1.json",
+    "docs/workstreams/W8-2A.json",
+    "docs/workstreams/W8-2B.json",
+    "docs/workstreams/W8-3A.json",
+    "docs/workstreams/W8-3B.json",
+    "docs/workstreams/W8-4A.json",
+    "docs/workstreams/W8-4B.json",
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/W3B.json",
+    "docs/workstreams/W3C.json",
+    "docs/workstreams/W3D.json",
+    "docs/workstreams/W4.json",
+    "docs/workstreams/W5B.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6B.json",
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/W6E.json",
+    "docs/workstreams/W6H.json",
+    "docs/workstreams/W7.json",
+    "docs/PLAN.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/OPERATING-RULES.md",
+    "scripts/validate-programme-registers.js",
+    "tests/programme-registers.test.js"
+  ],
+  "pinned_inputs": [
+    "PLAN dated 2026-09-03, W8 section: five varied deals must pass every required module and lawyer workflow before W9 can start.",
+    "PLAN dated 2026-09-03, W8 technical thresholds: 100% displayed legal facts have admitted evidence, 100% accepted corrections survive replay or enter explicit conflict review, 100% protected routes deny anonymous and wrong-role access, zero applicable critical or high dependency advisories, zero unexplained deal-identity duplicates or substitutions, zero required workflow failures and zero unowned critical or high defects.",
+    "PLAN dated 2026-09-03: W8 must measure accepted deals per agent day, review items per deal, accepted reviewer items per day and measured repair time, and these measurements replace the W9 planning range.",
+    "PRODUCT dated 2026-09-03: the internal proof is feature-complete on the fixed 50 and does not defer evidence, corrections, legal review, timelines, search or comparison to public launch.",
+    "Natural-language query semantics receive an adversarial review before Gate W8."
+  ],
+  "interfaces": [
+    "W8 is a non-executable programme parent. W8-1 binds the five-deal workflow matrix, W8-2A and W8-2B record execution, readiness and measured gate results, W8-3A and W8-3B own adversarial findings and repair closeout, and W8-4A and W8-4B own approval-candidate assembly and direct approval verification.",
+    "A readiness matrix is the sealed module-by-deal record for the five gate deals. It names each required module, its readiness state, blocker class, release identity and evidence status.",
+    "A required workflow is one user-path or reviewer-path approved in the proof scope. Example: open the reviewed document set and inspect an amendment chain, open evidence from Overview, use a Deal Terms submenu destination, inspect Closing Status, review a chronology issue, run a search query, compare deals and inspect a management-interest conflict.",
+    "A correction-review matrix is complete only when it names W6A document, W3B Sale Process, W6B Closing Status, W6C Opinions and Projections, W6D Management and Interests, W6E Overview and external W4 Deal Terms classes, with old-release hide or block evidence and successor-release evidence where applicable.",
+    "A measured gate input is a dated observed number from the gate run, not a plan estimate. Example: reviewer items per day comes from actual completed review items over actual reviewer time.",
+    "A workflow case is one named demonstration row over one gate deal and one module or cross-module path. Case classes are normal, difficult and refusal. Difficult means a supported non-happy-path result, such as conflict, ambiguity, stale evidence, multiple versions or review required. Refusal means a typed refusal or unavailable state instead of an invented answer.",
+    "Ben approval state is stored separately from readiness, measurements, automated tests, AI evaluations and adversarial findings.",
+    "A recorded AI evaluation may test a deterministic output against a fixed rubric. It names the provider, model, prompt version, input and output identities, and remains readiness evidence rather than approval.",
+    "A critical, high or medium gate defect blocks W9 until the defect is repaired in the owned gate closeout records. A promised later fix is not a pass.",
+    "W8 is an integration and gate branch. It consumes released module outputs and existing proof flows, but it must not re-own module extraction, module correction semantics or producer release logic.",
+    "Every derived published manifest consumed by W8, including W3B and W6H manifests where applicable, must bind `active_w6a_document_release_digest` to the exact active W6A document-release digest. A missing, stale or mismatched digest blocks readiness and gate closeout."
+    ,"The security workflow uses the actual configured reviewer sign-in and live provider readiness handoff. Missing or stale provider configuration is typed blocked and cannot be replaced by an anonymous or fixture-only success."
+  ],
+  "start_after": [
+    "W5A"
+  ],
+  "completion_requires": [
+    "W3A",
+    "W3B",
+    "W3C",
+    "W3D",
+    "W4",
+    "W5B",
+    "W6A",
+    "W6H",
+    "W6B",
+    "W6C",
+    "W6D",
+    "W6E",
+    "W7",
+    "DA-R5G"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A child-coordinated five-deal gate package with exact gate-deal selection, workflow receipts, module-by-deal readiness states, adversarial-review disposition, a candidate-binding approval package and a separately recorded direct Ben approval input.",
+    "W8-1, W8-2A, W8-2B, W8-3A, W8-3B, W8-4A and W8-4B allocate the workflow matrix, run receipts, readiness, measurements, adversarial closeout, AI-eval evidence, approval candidate and direct-approval verification exactly once across non-overlapping owned files.",
+    "A machine-readable measurement and forecast chain that carries the named W8 values into the governed W9 planning inputs without reinterpretation.",
+    "A child-owned gate closeout record that states pass or fail on every hard threshold and names any remaining non-blocking lower-risk item explicitly.",
+    "A child-owned approval-candidate record that binds the exact W8 artefacts and identities by digest before approval, plus a direct Ben approval record that no execution child owns or writes."
+  ],
+  "acceptance_criteria": [
+    "The brief states that evidence, corrections, legal review, timelines, search and comparison are all required at W8 and are not deferred to public launch.",
+    "The parent brief is non-executable: it owns only `docs/workstreams/W8.json`, and the executable runtime, report, review, AI-eval and approval-verification files are allocated exactly once across its seven children.",
+    "The parent brief preserves the existing W8 approval-gate semantics, hard thresholds, required workflows, normal, difficult and refusal cases, AI-eval separation and no-open-critical-high-or-medium-finding rule.",
+    "The parent brief names Closing Status throughout the gate package and requires correction and review proof for every local producer class and the external W4 Deal Terms handoff, including stale-release blocking and successor-release visibility.",
+    "The parent brief requires the live configured reviewer sign-in -> authorised SSR page -> authorised API -> logout proof and the matching denial and configuration-blocked cases.",
+    "The parent brief coordinates a conservative sequential child critical path of 13-22 focused agent days.",
+    "The parent acceptance commands are limited to parent schema validation and the programme validator."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W8.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name and head commit SHA; the five selected gate deals and why they cover the required paths; the readiness matrix states by module and deal; the exact measured values for accepted deals per agent day, review items per deal, accepted reviewer items per day, review-start lag, pipeline tail and measured repair time; the adversarial findings by severity; every acceptance command with pass or fail status; and one exact blocker only if a substantive legal judgement is the sole remaining blocker. Do not claim pass while any critical, high or medium defect or required workflow failure remains open.",
+  "review_state": "drafted"
+}

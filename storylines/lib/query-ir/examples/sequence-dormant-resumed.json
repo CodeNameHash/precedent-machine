@@ -1,0 +1,32 @@
+{
+  "kind": "SEQUENCE",
+  "level": "deal",
+  "note": "NL golden suite #3: 'Find a process that paused for months then restarted.' Fuzzy-date sequence, dormant -> resumed with min_days 60, evaluated under the III.0 three-valued interval algorithm.",
+  "sequence": {
+    "steps": [
+      {
+        "source": "track_phases",
+        "where": [
+          { "field": "phase", "op": "eq", "value": "dormant" }
+        ],
+        "anchor": "start",
+        "note": "Step 0: a dormant phase; anchor=start feeds [start_lo, start_hi] into gap arithmetic, so the gap measures how long the process sat dormant before resuming."
+      },
+      {
+        "source": "actions",
+        "where": [
+          { "field": "action_type", "op": "eq", "value": "discussions_resumed" }
+        ],
+        "note": "Step 1: the resumption action; uses its [date_lo, date_hi]."
+      }
+    ],
+    "gaps": [
+      {
+        "between": [0, 1],
+        "min_days": 60,
+        "note": "min_days evaluates as later.lo - earlier.hi >= 60 for MATCH (every consistent assignment); later.hi - earlier.lo >= 60 for POSSIBLE (some assignment). Fixture illustration: (A) dormant start firm [2019-03-01,2019-03-01], resumed firm [2019-06-15,2019-06-15]: 2019-06-15 - 2019-03-01 = 106 >= 60 -> MATCH. (B) dormant start fuzzy [2020-01-05,2020-01-31], resumed [2020-03-10,2020-03-20]: worst case 2020-03-10 - 2020-01-31 = 39 < 60, best case 2020-03-20 - 2020-01-05 = 75 >= 60 -> POSSIBLE (counted in the coverage footer as date_fuzzy). (C) dormant start firm [2021-05-01], resumed firm [2021-06-10]: 40 < 60 under every assignment -> NO. (D) resumed with unresolved date: always POSSIBLE, never MATCH."
+      }
+    ]
+  },
+  "limit_contract": { "page_size": 20, "per_deal_cap": 1 }
+}

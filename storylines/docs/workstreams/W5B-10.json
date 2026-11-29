@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5B-10",
+  "title": "Sale Process module surface",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5b-10-sale-process-route",
+  "owner": "sale process route agent",
+  "goal": "Build the full Sale Process module surface so W5B-13 can mount it in the canonical proof route with exact disclosure, linked facts and workings, comparable situations, evidence, review and correction entry.",
+  "user_visible_result": "The Sale Process surface provides source-order disclosure, structured timeline, exact wording comparison, derived workings and evidence or review entry, ready for final route composition.",
+  "in_scope": [
+    "Build the full Sale Process module component and submenu destinations.",
+    "Render the text-first disclosure reader from released disclosure-sequence outputs.",
+    "Render the structured timeline, process parties, bid price progression, bid and bidder counts, exclusivity, no-shop, go-shop, match-right, deal jumps and other released structured outputs.",
+    "Render precedent situations, exact wording comparisons and bid, meeting, participant, attendance and conflict workings.",
+    "Open evidence and owner-routed review or correction flows from released handles and route metadata.",
+    "Preserve typed unavailable, ambiguous, residual, conflict, denied and unsupported states."
+  ],
+  "out_of_scope": [
+    "Sale Process extraction, occurrence creation, publication, correction storage or review adjudication.",
+    "Natural-language query parsing, cross-module ranking or authentication policy.",
+    "Chronology-to-disclosure generation, rewriting or an Add to draft action."
+  ],
+  "files_owned": [
+    "docs/workstreams/W5B-10.json",
+    "components/product/sale-process/SaleProcessModulePage.jsx",
+    "components/product/sale-process/SaleProcessSubnav.jsx",
+    "components/product/sale-process/DisclosureReaderPanel.jsx",
+    "components/product/sale-process/StructuredTimelinePanel.jsx",
+    "components/product/sale-process/PrecedentSituationsPanel.jsx",
+    "components/product/sale-process/ExactWordingComparisonPanel.jsx",
+    "components/product/sale-process/ProcessWorkingsPanel.jsx",
+    "tests/w5b-10-sale-process-route/*.test.js",
+    "tests/fixtures/w5b/sale-process-route/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W5B.json",
+    "docs/workstreams/W5B-2.json",
+    "docs/workstreams/W5B-3.json",
+    "docs/workstreams/W5B-4.json",
+    "docs/workstreams/W5B-5.json",
+    "docs/workstreams/W5B-8.json",
+    "docs/workstreams/W3B.json",
+    "docs/workstreams/W3B-6.json",
+    "docs/workstreams/W3B-7.json",
+    "docs/workstreams/W3B-8.json",
+    "docs/workstreams/W3B-9.json",
+    "docs/workstreams/W7.json",
+    "docs/workstreams/W7-4.json",
+    "docs/workstreams/W7-6.json",
+    "docs/workstreams/W3C-4.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "lib/server/deal-page-data.js",
+    "lib/server/merger-brief-adapter.js",
+    "components/storylines/deal/ActionList.js",
+    "components/storylines/deal/ActionInspector.js",
+    "pages/storylines/deals/[dealId].js",
+    "pages/api/storylines/span-context.js",
+    "pages/deals/[dealId].js",
+    "pages/classic/[dealId].js"
+  ],
+  "pinned_inputs": [
+    "PRODUCT requires a text-first Sale Process module that preserves exact wording and does not collapse the disclosure into a loose summary.",
+    "W3B-7, W3B-8 and W3B-9 publish process parties, disclosure sequence, concept occurrences, precedent situations and derived workings.",
+    "W7 owns query meaning and comparison routing. W3C owns authentication and bounded-serving policy."
+  ],
+  "interfaces": [
+    "The module component consumes released Sale Process outputs only.",
+    "The disclosure reader preserves source order and exact wording. Structured facts and workings link back to disclosure units and evidence handles.",
+    "Precedent situations and wording comparisons display actual cited passages, not free-form summaries, and keep materially different phrasing visible when the approved concept is the same.",
+    "Correction and review entry use owner-routed metadata only. Generation is not part of this child.",
+    "This child depends on the live shell seam from W5A and on the released evidence-open, correction-routing, readiness-conflict and permission interfaces from W5B-2, W5B-3, W5B-4 and W5B-5. It must not recreate those boundaries locally."
+  ],
+  "start_after": ["W3B", "W5B-8", "W7"],
+  "completion_requires": ["W3C"],
+  "decision_requires": [],
+  "required_outputs": [
+    "Full Sale Process module surface with disclosure, timeline, precedent, comparison and workings destinations, ready for W5B-13 to mount.",
+    "Released evidence, review and correction entry from every supported result type.",
+    "Behavioural route proof for exact wording, typed states, bounds and access denial."
+  ],
+  "acceptance_criteria": [
+    "The module entry component exposes the full Sale Process page contract that W5B-13 will mount from left navigation, rather than an Overview summary.",
+    "The exact disclosure sequence and wording remain visible beside structured facts and workings.",
+    "Precedent and comparison results retain deal, release, source-order and evidence identity.",
+    "The page renders bid price progression, bid counts, bidder counts, board-meeting counts, attendance counts and exclusivity-state workings exactly as released, including no-shop, go-shop and match-right where present.",
+    "The page never infers attendance, counts, conflicts, exclusivity states or legal classifications when released outputs refuse them.",
+    "No drafting or restatement generation is added."
+  ],
+  "acceptance_commands": [
+    "node --test tests/w5b-10-sale-process-route/*.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": ["docs/core/CODEBASE-GUIDE.md"],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch and head commit, the submenu destinations implemented, the module entry component for W5B-13, the released W3B and W7 seams consumed, every typed state rendered, all acceptance commands with results, and one exact blocker only if an approved user workflow cannot be represented by the released interfaces.",
+  "review_state": "drafted"
+}

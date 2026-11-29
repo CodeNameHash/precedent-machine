@@ -1,0 +1,72 @@
+QTS HISTORICAL VERIFICATION: BOUNDED FIX AND TEST PLAN
+27 October 2026. Implemented and verified locally. No model calls, frozen changes, acceptance or publication.
+
+Verified result
+The authorised retained QTS test passed once on 27 October: 1 test, 0 failures, 0 skips, 85.8 seconds. Log: /tmp/qts-historical-verification-20261027.log.
+Command: node --test --test-name-pattern='actual refused grouping remains refused while a separate conversion retains every decision' tests/package-bound-grouping-conversion.test.js
+The exact saved receipt 47e196cb18d59c5e0ae07ea3ecf7b320072101a2cbafe27454857e23770ae6be reconstructed 26 decisions, seven UNRESOLVED records and one context edge. The only conversion was REMOVE_DUPLICATE_EDGE_CITATION. The original failure bytes were unchanged and the original result.json remained absent. The old live derive path refused and created no output directory. The historical verifier reported zero provider calls. No retry or packet-5 execution occurred.
+
+Implemented boundary
+measure-local-ordinary-development.cjs now exports readRetainedOrdinaryDevelopmentInputs. Measurement and the immutable observation reopener use this same read-only check. Its return contains only directory, config, receipt, job and selectionDirectory, not an execution catalogue or transport. It verifies the enclosing frozen-file hash before using the recorded policy, runtime inventory, source lineage, committed batch and exact job history. Source and file checks are repeated before returning.
+reopen-immutable-observation-grouping.cjs uses that result instead of frozen harness.verify. It retains the exact READY report/job/package comparisons and normal package, fact, source-hold and observation reconstruction.
+reopen-immutable-grouping-conversion.cjs checks the historical executable paths and byte hashes through safe current file reads before and after reconstruction. It no longer requires the current environment, node path or executable permission bits to equal historical execution state. The pinned historical environment remains recorded evidence. Live runner and provider permission checks are unchanged. Current verifier code hashes are reported separately from the unchanged historical receipt.
+Portable tests cover real synthetic READY reconstruction after launcher inode and environment changes, live-path refusal, changed launcher bytes, symlinks, stale READY reports, forbidden transport inputs, repeated reads, historical executable bytes and exact conversion restrictions. These tests do not establish source-semantic correctness or acceptance.
+
+Final bounded regression checks
+- node --test tests/local-ordinary-measurement.test.js tests/retained-run-call-measurement.test.js: 42 passed, 0 failed, 0 skipped, 29.4 seconds. Log: /tmp/qts-historical-measurement-regression-20261027.log.
+- node --test --test-name-pattern='portable|historical executable|interface refuses' tests/package-bound-grouping-conversion.test.js: 4 passed, 0 failed, 0 skipped. Log: /tmp/qts-historical-conversion-portable-20261027.log.
+- pnpm exec tsc --noEmit: exit 0. Log: /tmp/qts-historical-typecheck-20261027.log.
+These final checks did not repeat the actual QTS reconstruction or the long continuation suite. No remaining blocker was found within this historical-verification scope.
+
+Observed problem
+The captured case in tests/package-bound-grouping-conversion.test.js:71 first calls the old live derive API and expects OBSERVATION_VALIDATOR_CHANGED. The current environment instead reaches ENVIRONMENT_CHANGED first. Root's separate replay with the exact pinned environment passed that comparison, then reached ORDINARY_SOURCE_EXECUTION_REGISTRY_POLICY_INVALID after the saved device identity changed. These are root-observed results, not new runs by this review.
+The expected first error is not stable across machines. The deeper fault is that historical proof verification invokes current permission checks for a new execution.
+
+Exact code boundaries
+1. run-package-bound-lawyer-reading.cjs:83 compares current and frozen environment. Leave this live execution check strict.
+2. reopen-immutable-grouping-conversion.cjs, verifyOriginalParent, compares current environment and executable state before historical reconstruction. Its inspectParent function already checks the saved reservation, request, arguments, single journal attempt, native final response, parser result, original failure, and exact duplicate-only conversion. Reuse those checks.
+3. reopen-immutable-observation-grouping.cjs, checkedInput, calls the frozen harness.verify. That function constructs a live provider and resolves the execution registry. This is the main shared boundary to replace for read-only replay, not a reason to omit the surrounding checks.
+4. The rest of that reopener already uses normal read-only paths: reopenOrdinaryAnalysisResultPackageWithArtifact; createSavedStorylineReadScopeReader; readSavedCombinedFactAccount; prepareSavedSourceAuditHolds; and the pinned observation validator. These reconstruct package, selected facts and holds. Keep them.
+
+Existing reusable APIs
+- lib/server/ordinary-source-execution-registry.js:563 readPinnedOrdinarySourceSelection. Requires a caller-verified enclosing frozen artifact and the exact canonical policy hash. Checks recorded policy identity, intake, bundle and binding. Returns record, binding and source_directory only. It deliberately returns no execution permission or dispatch method (historical branch at 794).
+- lib/storylines/codex-cli-model-provider.js:1088 checkedHistoricalInvocationBase and :1105 describeCodexCliRequest. Reconstruct the saved request identity from recorded invocation data without creating a live provider. They do not authorise a call. Authentication-directory identity remains a checked historical input, not an excuse to substitute current settings.
+- lib/storylines/retained-run-call-measurement.js:103 historicalInvocationBase option. Checks records against retained journals and request descriptions. This is useful for extraction/audit provenance, not a replacement for grouping-specific conversion checks.
+- scripts/experiments/measure-local-ordinary-development.cjs:47 measureLocalOrdinaryDevelopment already verifies pinned retained run inputs, source lineage, batches and journals without live execution identity. Its check and verifyGovernedSource sections contain the reusable checks. Do not rerun all measurement work merely to obtain a source binding.
+
+Minimum implementation scope after the freeze
+Factor the existing retained-input checks from measure-local-ordinary-development.cjs into a named read-only function in that existing file. Have measurement and the immutable observation reopener use that same function. The function takes exact run/config and committed-result pins, validates the recorded policy with readPinnedOrdinarySourceSelection, and returns verified retained inputs, not an execution catalogue. It must support the saved QTS schema without changing old artifacts. No generic skipValidation flag or caller callback.
+Change checkedInput in reopen-immutable-observation-grouping.cjs to use that read-only result instead of frozen harness.verify, while keeping the complete READY-package comparison and normal package reconstruction.
+Change verifyOriginalParent in reopen-immutable-grouping-conversion.cjs so the pinned historical environment and executable identities remain evidence, not a requirement that today's machine has the same device/environment. Keep executable byte hashes and recorded invocation equality. Require current safe file access checks during this read; dropping historical device equality does not permit symlinks or file changes during verification.
+Update tests/package-bound-grouping-conversion.test.js and portable retained-input coverage in tests/local-ordinary-measurement.test.js or the existing portable conversion test. No new wrapper chain or profile. Leave old live runner, old converter, frozen snapshots and historical receipt bytes untouched. Any current read-only verifier code identity must be reported separately, not relabelled as the old verifier identity.
+
+Test plan, positives
+A. Portable retained fixture with changed current device/inode and environment, but exact frozen bytes, source lineage, requests and journals: historical verification succeeds. Saved historical identities remain byte-identical. The live execution path still refuses.
+B. Read-only source-selection return contains only record, binding and source_directory; no execution, complete, transport or install capability.
+C. Existing saved QTS conversion, after portable tests pass: exact receipt SHA 47e196cb18d59c5e0ae07ea3ecf7b320072101a2cbafe27454857e23770ae6be reconstructs 26 decisions, seven unresolved records, one context edge and exactly REMOVE_DUPLICATE_EDGE_CITATION. Original failure is unchanged and original result.json remains absent. Run this expensive check once, separately from the portable tests.
+D. An independent second read verifies files again. No persistent successful-verification cache.
+
+Test plan, negatives
+- Changed runtime, utility, importer, validator-snapshot or executable bytes, despite matching current device metadata.
+- Missing/extra inventory files, symlink substitution, path escape, or a file changed between initial and final checks.
+- Changed frozen policy pin, unknown policy schema, mismatched policy identity, false intake/transaction/source-role lineage or changed canonical source bytes. Use internally sealed mutations where appropriate so the test reaches the intended binding check.
+- Changed or resealed request/prompt/output-contract identity with unchanged saved journal; mismatched reservation, native final, parsed response or invocation arguments.
+- Added/retried journal attempt, fabricated result for the failed parent, changed original failure or missing retained evidence.
+- Conversion changes any value, owner, hold, reference, rationale or quotation beyond the one permitted duplicate removal; changed source-review/observation binding.
+- Stale READY job, changed package receipt, unmatched committed state or advancing batch during the read.
+- Attempt to supply a transport or obtain execution permission through the historical API. Use an offline executable/transport tripwire at the boundary; no live model call is needed.
+
+Existing test evidence to reuse, not rerun here
+tests/retained-run-call-measurement.test.js already covers changed historical device/inode without stat/dispatch, malformed identity, altered options, prompt/source changes and pure request-description capabilities.
+tests/ordinary-source-execution-registry.test.js around 492 checks the read-only return and bad policy pins/identities/schemas.
+tests/local-ordinary-measurement.test.js includes governed-source lineage, historical launcher identity, cold read, stale/changed inputs and advancing state.
+The missing test is their integration at historical grouping/package reconstruction. Existing isolated successes do not prove that complete path works.
+
+Correct the captured test boundary
+Do not assert that OBSERVATION_VALIDATOR_CHANGED must be the first failure of a live derive call in an arbitrary current environment. Keep deterministic code-inventory mismatch testing in a portable fixture. Separately assert that the old live call refuses without writing an accepted result, and that the read-only historical path reconstructs the saved conversion with all pins checked. Do not replace the test with a broad accepted-error list and call historical verification complete.
+
+Separate packet-5 issue
+.extract-runs/qts-pending-grouping-20261020-v1/grouping-5-v7 is a later quota failure with one call and zero retries. It has no successful result. This historical packet-0 conversion-test fix neither repairs packet 5 nor authorises another attempt. Preserve packet 5's failure, journal and no-retry boundary. Any later intentional attempt needs its own authority and unchanged-input checks.
+
+Status
+The historical verification boundary is locally implemented and the retained QTS conversion has passed. This does not repair packet 5, recover quota, authorise another attempt, accept any facts or complete the QTS reading. The earlier design and test plan above remain the explanation of the bounded change, not claims that every listed adversarial case received a new dedicated test.

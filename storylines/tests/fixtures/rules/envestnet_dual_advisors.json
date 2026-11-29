@@ -1,0 +1,303 @@
+{
+  "_source": "Live corpus rows from Envestnet DEFM14A: D&A Business Financial Advisor plus Morgan Stanley engaged target-side.",
+  "deal": {
+    "deal_id": "fixture:envestnet",
+    "target": "Envestnet, Inc.",
+    "acquirer": "BCPE Pequod Buyer, Inc.",
+    "announce_date": "2024-07-11"
+  },
+  "events": [
+    {
+      "id": "1bded6f5-487e-4159-ada0-9461cdd48f70",
+      "event_type": "financial_advisor_engaged",
+      "date_start": "2023-10-01",
+      "date_end": "2023-12-31",
+      "date_expression": "In the fourth quarter of 2023",
+      "verbatim_span": "In the fourth quarter of 2023, as part of its cost reduction initiatives and annual strategic planning review, the Board engaged a financial advisor (the “D&A Business Financial Advisor”) in connection with its consideration of a possible sale process of the D&A Business.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "ec16aafb-e9e6-4724-b7b1-3c6ecf2a6584",
+          "name": "Board (Envestnet)",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "5d96275f-134c-45ae-8e10-a1eecfcd8fe3",
+          "name": "D&A Business Financial Advisor",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": "the “D&A Business Financial Advisor”"
+        }
+      ]
+    },
+    {
+      "id": "4e280572-d952-4d44-98ad-e79b496ba829",
+      "event_type": "financial_advisor_engaged",
+      "date_start": "2024-02-01",
+      "date_end": "2024-02-29",
+      "date_expression": "February 2024",
+      "verbatim_span": "In February 2024, the Board directed the D&A Business Financial Advisor to commence a sale process for the D&A Business.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "5d96275f-134c-45ae-8e10-a1eecfcd8fe3",
+          "name": "D&A Business Financial Advisor",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": "D&A Business Financial Advisor"
+        }
+      ]
+    },
+    {
+      "id": "f26d7dc8-c237-4827-bded-53dafe2c6e2a",
+      "event_type": "financial_advisor_engaged",
+      "date_start": "2024-03-28",
+      "date_end": "2024-03-28",
+      "date_expression": "March 28, 2024",
+      "verbatim_span": "before the Board met again, Mr. Fox would contact Morgan Stanley with whom the Company had a pre-existing and unrelated engagement to ask them to also advise on the March Bain Proposal and the Board’s review of other strategic alternatives (which he did on March 28, 2024)",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "6399cf68-9502-4b32-8edd-0cce44c28418",
+          "name": "Morgan Stanley",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": "pre-existing and unrelated engagement"
+        },
+        {
+          "actor_id": "0c02aa4e-4c49-498e-a759-3d16d20f1f0c",
+          "name": "Mr. Fox",
+          "role": "management",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "971ed090-b053-4259-9d45-d01ae5604bee",
+      "event_type": "financial_advisor_engaged",
+      "date_start": "2024-04-14",
+      "date_end": "2024-04-14",
+      "date_expression": "April 14, 2024",
+      "verbatim_span": "On April 14, 2024, with the approval of the Board, the Company entered into an engagement letter with Morgan Stanley to act as financial advisor to the Company in connection with its evaluation of the March Bain Proposal and its review of other strategic alternatives.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "ec16aafb-e9e6-4724-b7b1-3c6ecf2a6584",
+          "name": "Board (Envestnet)",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "6399cf68-9502-4b32-8edd-0cce44c28418",
+          "name": "Morgan Stanley",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "525c48e2-7c54-4e64-b70e-f415cac46dc2",
+          "name": "Envestnet",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "371ae5c0-814d-462a-bf9b-fd3420b3eb0d",
+      "event_type": "financial_advisor_disclosure_letter_delivered",
+      "date_start": "2024-04-02",
+      "date_end": "2024-04-02",
+      "date_expression": "April 2, 2024",
+      "verbatim_span": "On April 2, 2024, Morgan Stanley delivered its initial relationship disclosure letter to the Board describing its relationships with the Company, Bain and its majority-owned affiliates.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "6399cf68-9502-4b32-8edd-0cce44c28418",
+          "name": "Morgan Stanley",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "ec16aafb-e9e6-4724-b7b1-3c6ecf2a6584",
+          "name": "Board (Envestnet)",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "048096ad-7837-4283-b313-47bf8069424b",
+          "name": "Bain",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "013ebfd7-5781-4c07-9e25-c8b87c391d41",
+      "event_type": "financial_advisor_disclosure_letter_delivered",
+      "date_start": "2024-04-03",
+      "date_end": "2024-04-03",
+      "date_expression": "April 3, 2024",
+      "verbatim_span": "On April 3, 2024, the Board held a meeting with representatives of Paul, Weiss and Morgan Stanley in attendance to discuss the March Bain Proposal. Prior to the meeting, representatives of Morgan Stanley delivered an updated relationship disclosure letter to the Board describing its relationships with the Company, Bain and their majority-owned affiliates.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "048096ad-7837-4283-b313-47bf8069424b",
+          "name": "Bain",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "6399cf68-9502-4b32-8edd-0cce44c28418",
+          "name": "Morgan Stanley",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "ec16aafb-e9e6-4724-b7b1-3c6ecf2a6584",
+          "name": "Board (Envestnet)",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "8163afa0-e926-4be2-9939-c5279814f983",
+      "event_type": "financial_advisor_disclosure_letter_delivered",
+      "date_start": "2024-05-30",
+      "date_end": "2024-05-30",
+      "date_expression": "May 30, 2024",
+      "verbatim_span": "On May 30, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance. Prior to the meeting, representatives of Morgan Stanley delivered an updated relationship disclosure letter to the Board describing its relationships with the Company, each of the three Bidders and their majority-owned affiliates.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "ec16aafb-e9e6-4724-b7b1-3c6ecf2a6584",
+          "name": "Board (Envestnet)",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "6399cf68-9502-4b32-8edd-0cce44c28418",
+          "name": "Morgan Stanley",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "dd3df4d2-ad84-45a8-96ee-3b90ffaac2f8",
+      "event_type": "financial_advisor_disclosure_letter_delivered",
+      "date_start": "2024-06-18",
+      "date_end": "2024-06-18",
+      "date_expression": "June 18, 2024",
+      "verbatim_span": "On June 18, 2024, representatives of Morgan Stanley delivered an updated relationship disclosure letter to the Board describing its relationships with the Company, each of the three Bidders and their majority-owned affiliates.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "6399cf68-9502-4b32-8edd-0cce44c28418",
+          "name": "Morgan Stanley",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "ec16aafb-e9e6-4724-b7b1-3c6ecf2a6584",
+          "name": "Board (Envestnet)",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "559d1d36-3f6d-4d41-b001-df7cefd83ba9",
+      "event_type": "financial_advisor_disclosure_letter_delivered",
+      "date_start": "2024-06-20",
+      "date_end": "2024-06-20",
+      "date_expression": "June 20, 2024",
+      "verbatim_span": "Prior to the meeting, representatives of Morgan Stanley delivered a written update to its relationship disclosure letter to the Board describing its relationships with the Company, each of the Bidders and their majority-owned affiliates.",
+      "hallucination_check_passed": false,
+      "actors": [
+        {
+          "actor_id": "6399cf68-9502-4b32-8edd-0cce44c28418",
+          "name": "Morgan Stanley",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "ec16aafb-e9e6-4724-b7b1-3c6ecf2a6584",
+          "name": "Board (Envestnet)",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "1bdd4513-9983-471d-b548-3498600cb8fe",
+      "event_type": "financial_advisor_disclosure_letter_delivered",
+      "date_start": "2024-07-10",
+      "date_end": "2024-07-10",
+      "date_expression": "July 10, 2024",
+      "verbatim_span": "On July 10, 2024, representatives of Morgan Stanley delivered an updated relationship disclosure letter to the Board describing its relationships with the Company, Bain, the other Parent Financing Sources and their majority-owned affiliates.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "ec16aafb-e9e6-4724-b7b1-3c6ecf2a6584",
+          "name": "Board (Envestnet)",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "6399cf68-9502-4b32-8edd-0cce44c28418",
+          "name": "Morgan Stanley",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

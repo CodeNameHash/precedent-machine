@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deal-storylines.local/schemas/workstream-brief-v1.json",
+  "title": "Deal Storylines workstream brief",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workstream_id",
+    "title",
+    "base_repository",
+    "base_commit",
+    "branch",
+    "owner",
+    "goal",
+    "user_visible_result",
+    "in_scope",
+    "out_of_scope",
+    "files_owned",
+    "files_read_only",
+    "pinned_inputs",
+    "interfaces",
+    "start_after",
+    "completion_requires",
+    "decision_requires",
+    "required_outputs",
+    "acceptance_criteria",
+    "acceptance_commands",
+    "core_documents_to_update",
+    "adversarial_review_required",
+    "return_contract",
+    "review_state"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "workstream_id": {"type": "string", "minLength": 1},
+    "title": {"type": "string", "minLength": 1},
+    "base_repository": {"type": "string", "minLength": 1},
+    "base_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "branch": {"type": "string", "pattern": "^workstream/[a-z0-9-]+$"},
+    "owner": {"type": "string", "minLength": 1},
+    "goal": {"type": "string", "minLength": 1},
+    "user_visible_result": {"type": "string", "minLength": 1},
+    "in_scope": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "out_of_scope": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "files_owned": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "files_read_only": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "pinned_inputs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "interfaces": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "start_after": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "completion_requires": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "decision_requires": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "required_outputs": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "acceptance_criteria": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "acceptance_commands": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "core_documents_to_update": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "adversarial_review_required": {"type": "boolean"},
+    "return_contract": {"type": "string", "minLength": 1},
+    "review_state": {"enum": ["drafted", "checked", "changes_requested"]},
+    "reviewed_by": {"type": ["string", "null"]},
+    "reviewed_commit": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40}$"},
+    "high_consequence_verifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verifier_owner", "task_id", "exact_check", "hostile_fixture"],
+      "properties": {
+        "verifier_owner": {"type": "string", "minLength": 1},
+        "task_id": {"type": "string", "minLength": 1},
+        "exact_check": {"type": "string", "minLength": 1},
+        "hostile_fixture": {"type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?(?:/|$)).+"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"review_state": {"const": "checked"}}, "required": ["review_state"]},
+      "then": {
+        "required": ["reviewed_by", "reviewed_commit"],
+        "properties": {
+          "reviewed_by": {"type": "string", "minLength": 1},
+          "reviewed_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"}
+        }
+      }
+    }
+  ]
+}

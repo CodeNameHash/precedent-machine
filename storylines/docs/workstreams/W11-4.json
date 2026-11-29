@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W11-4",
+  "title": "Released intake consumers, monitoring and rollback",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w11-4-intake-consumers-monitoring-rollback",
+  "owner": "public operations consumer agent",
+  "goal": "Create the fourth W11 child by wiring released discovery, amendment and live-update outputs into bounded public consumers, then add monitoring, external-role operations view and rollback controls.",
+  "user_visible_result": "Public operations can inspect released intake state, see bounded monitoring summaries and execute one bounded rollback path without recreating discovery or amendment logic.",
+  "in_scope": [
+    "Add released intake consumer helpers for W6F, W6G and W6I outputs.",
+    "Add monitoring, rollback and external-role helpers for the public operating layer.",
+    "Add one operations API surface for bounded admin inspection and control.",
+    "Prove intake-consumer state, monitoring summary and rollback boundary with focused tests."
+  ],
+  "out_of_scope": [
+    "Public account boundary, which belongs to W11-1.",
+    "Subscription state, which belongs to W11-2.",
+    "Delivery ledger, retry policy and idempotency, which belong to W11-3.",
+    "Hostile proof, which belongs to W11-5."
+  ],
+  "files_owned": [
+    "docs/workstreams/W11-4.json",
+    "lib/public-ops/monitoring.js",
+    "lib/public-ops/rollback.js",
+    "lib/public-ops/intake-consumers.js",
+    "lib/public-ops/external-roles.js",
+    "pages/api/public/admin/ops.js",
+    "tests/w11-public-ops/intake-consumer-state.test.js",
+    "tests/w11-public-ops/monitoring-summary.test.js",
+    "tests/w11-public-ops/rollback-boundary.test.js",
+    "tests/fixtures/public-ops/ops/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W11-3.json",
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W6G.json",
+    "docs/workstreams/W6I.json",
+    "docs/workstreams/W3C.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "scripts/edgar-watch.js"
+  ],
+  "pinned_inputs": [
+    "W6F owns automated filing discovery and transaction binding. W6G owns amendment and supersession graph. W6I owns automated filing completeness and live monitor outputs.",
+    "W11-4 consumes released outputs only. It must not recreate discovery, amendment resolution or live monitor producer logic.",
+    "Operations actions are bounded. Monitoring and rollback expose operational state without rewriting source history."
+  ],
+  "interfaces": [
+    "A released intake consumer reads one released producer output and maps it into public alert or operations state.",
+    "Monitoring is a bounded operational summary. Example: failed deliveries by type, stale intake age and current consumer cursor identity.",
+    "Rollback restores one previously verified public operating state without mutating source filing history.",
+    "W11-4 owns the operations API surface. Hostile proof of that surface belongs to W11-5."
+  ],
+  "start_after": [
+    "W11-3"
+  ],
+  "completion_requires": [
+    "W6F",
+    "W6G",
+    "W6I"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "Released intake consumer helpers for W6F, W6G and W6I outputs.",
+    "Monitoring, rollback and external-role helpers.",
+    "One bounded public operations API route.",
+    "Focused intake-consumer, monitoring and rollback tests."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed helper, route, test and fixture paths because they do not yet exist in the repository.",
+    "The consumer layer reads released W6F, W6G and W6I outputs only and does not recreate those producer decisions.",
+    "The operations API exposes bounded monitoring and rollback controls rather than open-ended mutation power.",
+    "The rollback path restores one last verified public operating state without rewriting history.",
+    "The task uses exact non-overlapping ownership relative to W11-1 through W11-3 and W11-5 through W11-6."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W11-4.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w11-public-ops/intake-consumer-state.test.js tests/w11-public-ops/monitoring-summary.test.js tests/w11-public-ops/rollback-boundary.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the released producer outputs consumed, the monitoring and rollback surfaces added, the exact tests run and one exact blocker only if repository evidence is insufficient to consume W6F, W6G and W6I releases without widening their contracts.",
+  "review_state": "drafted"
+}

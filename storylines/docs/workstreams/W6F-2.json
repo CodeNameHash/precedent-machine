@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6F-2",
+  "title": "Transaction candidate generation",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6f-2-transaction-candidates",
+  "owner": "document intake automation agent",
+  "goal": "Build the second post-proof SEC discovery child by generating deterministic transaction candidates from discovered filing identities, issuer and target identities, aliases and approved source fields, while staying separate from final binding and any legal document-role decision.",
+  "user_visible_result": "After the internal proof, the system can take a discovered SEC filing or filing document and produce one or more possible transaction candidates with an explicit basis across target-filed, issuer-filed and tender-path cases, ready for later binding or typed refusal when the candidate set is ambiguous or empty.",
+  "in_scope": [
+    "Consume the W6F-1 candidate ledger, including newly observed and unbound filers, and generate possible transaction candidates from discovered SEC filing identity, discovered document identity, issuer CIK, target CIK, registrant, issuer aliases and approved transaction alias inputs.",
+    "Make candidate generation deterministic. The same discovered record and the same alias inputs must always produce the same candidate set in the same order.",
+    "Record the basis for each generated candidate, such as exact issuer CIK match, exact target CIK match, canonical deal alias match, accession-linked prior transaction, registrant match, or approved path-specific issuer-and-date proximity rule.",
+    "Return typed candidate-generation outcomes for one candidate, many candidates or no candidate, without choosing the final bound transaction.",
+    "Add replayable fixture coverage for target-filed proxy, bidder-filed registration, tender-offer target recommendation, at least one ambiguous case and one no-candidate case."
+  ],
+  "out_of_scope": [
+    "Discovery receipt capture and candidate-ledger recording, which remain in W6F-1.",
+    "Final candidate binding or refusal choice, which belongs to W6F-3.",
+    "Legal document-role decisions or legal review of discovered documents.",
+    "Amendment, supersession, supplement, duplicate-byte or completeness logic, which belong to W6G and W6I.",
+    "Any probabilistic, model-driven or non-deterministic candidate-generation step."
+  ],
+  "files_owned": [
+    "lib/discovery/transaction-candidates.js",
+    "lib/discovery/candidate-basis.js",
+    "tests/discovery/transaction-candidates.test.js",
+    "tests/discovery/transaction-candidate-ambiguity.test.js",
+    "tests/fixtures/discovery/transaction-candidates/**",
+    "docs/workstreams/W6F-2.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W6F-1.json",
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/PUBLIC-INCLUSION-POLICY.json",
+    "docs/core/PUBLIC-INCLUSION-POLICY.schema.json",
+    "lib/discovery/sec-discovery-ledger.js",
+    "lib/discovery/sec-discovery-state.js",
+    "lib/resolve-deal.js",
+    "scripts/resolve-deal.js",
+    "scripts/pm-resolve-deal.js"
+  ],
+  "pinned_inputs": [
+    "W6F parent brief dated 2026-09-03: W6F automates post-proof discovery and transaction binding, but final legal admission and document-role judgement remain outside the workstream.",
+    "W6F-1 brief dated 2026-09-03: discovered SEC filings and filing documents are recorded as machine candidates with receipt identity and terminal discovery state before any transaction binding step.",
+    "TECHNICAL-SPEC dated 2026-09-03: the canonical deal identity and source aliases are governed shared identities. Candidate generation may use those identities and aliases, but it must not silently remint a different deal when an alias changes.",
+    "Existing resolver utilities in `lib/resolve-deal.js` and related scripts are implementation evidence only. W6F-2 may adapt deterministic alias and identity ideas from them, but it must not rely on producer internals or perform final binding."
+    ,"D-PUBLIC-INCLUSION is a separate direct core policy derived after W6F-1. W6F-2 must pin its policy_id, version, path and recomputed file digest before candidate generation."
+  ],
+  "interfaces": [
+    "W6F-2 consumes discovered records from W6F-1 and returns an ordered candidate set with explicit basis. It does not choose the winning candidate.",
+    "Candidate generation must be deterministic and explainable. Example: exact issuer CIK, exact target CIK or accession-linked prior binding may outrank registrant and date proximity, but the rule order must be fixed in code and tests.",
+    "A zero-candidate or many-candidate result is valid output. W6F-2 must not collapse ambiguity into a silent final binding.",
+    "Candidate generation may use governed deal aliases and transaction identity fields only. It must not infer a legal document role from the discovered filing or exhibit text.",
+    "W6F-3 consumes the ordered candidate set and decides final binding or typed refusal. W6F-2 must stop before that decision point.",
+    "Path-specific structures must stay explicit. A bidder-filed S-4 or similar registration path can bind through issuer-side evidence even when the target name alone would not identify the deal safely."
+  ],
+  "start_after": [
+    "W6F-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [
+    "D-PUBLIC-INCLUSION"
+  ],
+  "required_outputs": [
+    "A checked W6F-2 brief that defines deterministic transaction candidate generation, ordered candidate basis and typed many-candidate or no-candidate outcomes.",
+    "A replayable candidate-generation contract for discovered SEC filings and filing documents across the approved transaction paths.",
+    "Behavioural fixture coverage that proves candidate generation stays separate from final binding and legal role classification across issuer-side, target-side and tender-path cases."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6F-2 is a post-proof child that starts after W6F-1 and stays separate from final binding.",
+    "The brief requires deterministic candidate generation with fixed rule order and explicit candidate basis.",
+    "The brief requires typed one-candidate, many-candidate and no-candidate outcomes.",
+    "The brief forbids legal document-role decisions and non-deterministic candidate generation inside W6F-2.",
+    "The brief leaves final binding and refusal to W6F-3.",
+    "The brief requires issuer-side, target-side and path-specific binding fixtures so registration and tender paths do not depend on target-name substring matching."
+    ,"The candidate verifier rejects an open inclusion policy, stale evidence or policy digest, wrong version or machine-authored approval fields."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6F-2.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/discovery/transaction-candidates.test.js tests/discovery/transaction-candidate-ambiguity.test.js",
+    "node scripts/validate-programme-registers.js",
+    "CI=true pnpm test",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact candidate-generation and behavioural tests run with outcomes, the deterministic rule order and candidate-basis fields implemented, and one exact blocker only if repository evidence is insufficient to define a deterministic alias or identity rule.",
+  "review_state": "drafted"
+}

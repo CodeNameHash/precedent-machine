@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W13-2",
+  "title": "Corpus expansion engine safety",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w13-2-corpus-expansion-engine-safety",
+  "owner": "corpus execution agent",
+  "goal": "Prove that the corpus-expansion runner and progress-state mechanics are restart-safe, replay-safe and fail closed, so generated tranche execution cannot duplicate, skip or silently degrade work.",
+  "user_visible_result": "The programme gets a tested execution engine that preserves stable tranche identity across restart, records typed failure and repair-pending state and never counts incomplete or drifted tranche work as a success.",
+  "in_scope": [
+    "Implement and test restart, replay and repair-state mechanics for generated tranche execution.",
+    "Write generated results under `docs/reports/w13-tranches/**`, with one state and safe evidence path plus recomputed digest for every planned member.",
+    "Record typed blocking states for missing required inputs, review, repair, exclusion-at-runtime, source missing, replay drift and failure.",
+    "Prove that restarts preserve stable tranche identity and exact-once transaction accounting within the tranche runtime.",
+    "Keep the execution mechanics separate from universe planning and final reconciliation."
+  ],
+  "out_of_scope": [
+    "Freezing the public universe or assigning tranche membership.",
+    "Final cross-tranche reconciliation or parent completion reduction.",
+    "Changing the governed inclusion rule or DA-RU contract.",
+    "Hand-authoring tranche briefs."
+  ],
+  "files_owned": [
+    "lib/corpus-expansion/batch-runner.js",
+    "lib/corpus-expansion/progress-state.js",
+    "scripts/corpus/expand-2010-present.js",
+    "docs/reports/w13-tranches/**",
+    "evidence/corpus-expansion/tranches/**",
+    "tests/w13-corpus-expansion/w13-2-restart-repair.test.js",
+    "tests/fixtures/corpus-expansion/restart-repair/**",
+    "docs/workstreams/W13-2.json"
+  ],
+  "files_read_only": [
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/workstreams/W13.json",
+    "docs/workstreams/W13-1.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/reports/w13-frozen-universe.json",
+    "docs/reports/w13-tranche-plan.json",
+    "docs/reports/w13-deal-terms-package-request.json",
+    "docs/reports/external-delivery-receipts/DA-RP/**",
+    "docs/reports/external-delivery-receipts/DA-RU/**",
+    "lib/corpus-expansion/planner.js",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "TECHNICAL-SPEC dated 2026-09-03: replayable typed state, package identity and explicit failure recording are required.",
+    "W13-1 defines the frozen universe and stable tranche identifiers that this engine must respect.",
+    "The frozen-universe digest and tranche-plan digest pinned by W13-1 are execution preconditions and must match every generated result.",
+    "W13-1 emits the exact DA-RU placeholder package request, but no adopted DA-RU package exists yet while W13-2 runs.",
+    "DA-RP is only the shared 50 and is insufficient for final Deal Terms coverage of the frozen public universe."
+  ],
+  "interfaces": [
+    "Restart-safe means a stopped tranche can resume without duplicate credit, silent skip or overwrite of earlier accepted source state.",
+    "Replay-safe means rerunning the same tranche inputs reproduces the same state transitions or records a typed drift failure.",
+    "Only per-member `accepted` is ready for parent completion. Missing, review, repair, rule-excluded-at-runtime, source-missing and failure states block completion.",
+    "The execution engine consumes generated tranche metadata from W13-1 and produces one evidence-backed state for every planned member. It does not decide parent completion.",
+    "W13-2 may run Deal Storylines tranche work before DA-RU is ready, but any member that lacks required Deal Terms coverage must stay in a blocking state."
+  ],
+  "start_after": [
+    "W13-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A tested tranche runner that respects stable tranche identity and the exact DA-RU package-request boundary from W13-1.",
+    "Machine-readable per-member progress-state behaviour for restart, replay, review, failure and repair-pending outcomes.",
+    "Generated per-tranche result files bound to the universe, plan, placeholder request boundary and per-member evidence digests.",
+    "Fixture-backed proof that incomplete or drifted tranche runs fail closed."
+  ],
+  "acceptance_criteria": [
+    "A restarted tranche cannot duplicate a transaction, overwrite earlier accepted source state or silently skip a failed module.",
+    "Replaying the same tranche inputs reproduces the same state transitions or records a typed drift failure.",
+    "Missing required Deal Terms package coverage, including absent or mismatched DA-RU coverage, fails closed with typed blocking state.",
+    "Only `accepted` can count toward parent completion. Missing, review, repair, exclusion-at-runtime, source-missing, typed failure and failed states remain blocking until corrected and rerun.",
+    "Every planned member has exactly one state and validated evidence reference; a missing, duplicate or out-of-universe member fails closed."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W13-2.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w13-corpus-expansion/w13-2-restart-repair.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact restart and replay protections proved and one exact blocker only if repository evidence is insufficient to define fail-closed tranche mechanics around the DA-RU request boundary and repair-pending state.",
+  "review_state": "drafted"
+}

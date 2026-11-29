@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6E-5",
+  "title": "Board reasons and review",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6e-5-board-reasons-review",
+  "owner": "board reasons agent",
+  "goal": "Extract the disclosed board reasons for Overview without paraphrase or invented synthesis, so the deal page can show evidence-backed reason facts with typed states and preserve ambiguity or absence where the proxy or tender materials do not support a cleaner answer.",
+  "user_visible_result": "A proof deal can show disclosed board reasons tied to direct evidence, and uncertain or missing reasons stay explicit instead of turning into a generic lawyer summary.",
+  "in_scope": [
+    "Implement extraction for disclosed board reasons from the curated proof documents and shared source units under the W6E ownership boundary.",
+    "Preserve reason identity, direct evidence, typed state and any review metadata needed when a reason passage is ambiguous, repeated or too broad to certify into one approved fact.",
+    "Handle board-recommendation and reasons-for-the-merger style disclosures across standard merger, tender or registration proof paths where the W6H section layer exposes them.",
+    "Add targeted behavioural tests for positive reason extraction, multiple disclosed reasons, ambiguous reason passages and typed absence or not-applicable cases.",
+    "Keep the module limited to disclosed reasons. It must not invent strategic summaries, Sale Process narrative or generic commentary."
+  ],
+  "out_of_scope": [
+    "The W6E fact contract, structure facts, identity facts, governance facts, and final resolution or publication. Those belong to W6E-1 through W6E-4 and W6E-6.",
+    "Sale Process narrative metrics, adviser opinions, management interests, closing-status meaning or Deal Terms legal term ownership.",
+    "Independent parser work, source admission, UI rendering or free-text summarisation."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6E-5.json",
+    "lib/core-deal-facts/extract-board-reasons.js",
+    "tests/core-deal-facts/extract-board-reasons.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6E-1.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6H-2.json",
+    "docs/workstreams/W3B.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/source-units/index.js",
+    "lib/locate-sections.js",
+    "lib/classify-paragraphs.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W6E-1.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6H-2.json",
+    "docs/workstreams/W3B.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/source-units/index.js"
+  ],
+  "interfaces": [
+    "This child consumes the W6E-1 contract and must not redefine it.",
+    "A board-reason fact is one disclosed reason text or a structured reason occurrence directly grounded in the admitted disclosure. Example: the board considered regulatory certainty or standalone risks because the proxy says so.",
+    "Board reasons are disclosed reasons, not a rewritten lawyer summary. The module must preserve the source-backed wording or a typed non-result.",
+    "Where the record gives many reasons, the module may emit many facts. It must not flatten them into one generic sentence.",
+    "A broad or ambiguous passage must stay explicit for review. The module must not silently certify a reason that the evidence does not clearly support."
+  ],
+  "start_after": [
+    "W6E-1"
+  ],
+  "completion_requires": [
+    "W6A",
+    "W6H"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A board-reasons extraction module for W6E-owned Overview facts.",
+    "Targeted tests for positive, repeated, ambiguous and typed non-result board-reason cases across representative proof paths.",
+    "A short handoff note naming the board-reason fact shapes that W6E-6 may resolve and publish."
+  ],
+  "acceptance_criteria": [
+    "Board reasons resolve to typed states with direct evidence on representative proof deals without rewriting them into generic summaries.",
+    "Multiple disclosed reasons can be preserved as separate facts where the evidence supports that split.",
+    "Ambiguous or overly broad reason passages return typed reviewable outcomes rather than silent certification.",
+    "The extractor does not duplicate Sale Process narrative ownership or any other deeper module meaning.",
+    "The child does not edit fact-contract, structure, identity, governance, resolution or fixture-pack files."
+  ],
+  "acceptance_commands": [
+    "node --test tests/core-deal-facts/extract-board-reasons.test.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact board-reason fact shapes extracted, the commands run with pass or fail status, and any ambiguity pattern that later W6E branches must preserve for review rather than flatten. Name exact files only.",
+  "review_state": "drafted"
+}

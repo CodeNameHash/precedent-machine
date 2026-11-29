@@ -1,0 +1,194 @@
+{
+  "schema": "storylines-recorded-human-reclassification-fixture/1.0.0",
+  "fixture_use": "RECORDED_CANDIDATE_AND_HUMAN_CONFIRMATION_WITH_SYNTHETIC_REVIEW_HARNESS",
+  "recorded_analysis_snapshot_id": "analysis-snapshot:d84611f30a07f757028dcb60976819ee0d235c86726f80fbe0f085df9e7d02a0",
+  "analysis_run_id": "analysis-run:1b94a630a4c0accdca59c92a1a82a56fcb67e4ed5db55cbc3f54c8e6705706fb",
+  "transaction_id": "ff042ff69423e017686ef6fa9503e72dcf17c32a03fd93ce01dd9e1d8a9ac14c",
+  "admission_set_id": "24d168e1bdbcfa6f016ba769a5de54993e215acff3d8568d9c1f66be37bb7f36",
+  "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+  "confirmed_record": {
+    "ordinary_analysis_job_id": "ordinary-analysis-job:11c2f5c678917284e2fa9f6655c178e7169fbf23af68ce5dd0f2246f37b95fc4",
+    "selected_review_batch_id": "ordinary-selected-review-batch:59de0bbcceefa6fa0fc274c40abb0ce3a58cf3f4945e6bc349ab4a7035f5fd06",
+    "lawyer_fact_id": "lawyer-authored-fact:bd886008993afb09b22531762ef7bc346cc24e7be52bcfab17ff8f6c2a7d3a52",
+    "authored_revision_id": "lawyer-authored-revision:376aa3d56edf91b13308ff9144f839cdef6256e56ffb8aabbcde642aefcb21bd",
+    "reviewed_at": "2026-09-10T00:12:26.213Z"
+  },
+  "model_candidate": {
+    "candidate_id": "candidate:8a69f786ed90644e2c5f425a7e6c0576d1a13ef9c456cd1782a6dc0866881f5e",
+    "concept_id": "process.material_event",
+    "value": {
+      "event_date": "October 8, 2024",
+      "relative_time": "Later that day",
+      "actors": [
+        "representatives of the Company",
+        "Morgan Stanley"
+      ],
+      "subject": "Previously undisclosed seller note affecting the potential preferred equity financing proposed by Party A",
+      "description": "While analysing the proposed financing terms, representatives of the Company and Morgan Stanley first identified a previously undisclosed significant seller note by Party A in favor of Party A’s parent company that could significantly and negatively affect the value of the preferred equity shares.",
+      "conditions": [],
+      "related_event_references": [
+        {
+          "kind": "CANDIDATE",
+          "candidate_id": "candidate:d6c7da54cc05729f3e552b3c9310d077c82734b3fed168c7420bb7fec1bc3bf0",
+          "concept_id": "contact.event",
+          "evidence_span_id": "evidence-span:63b8b9de5d8409cad6d5e426b6fca772488f631e664725b902b99c4ecfec4be8"
+        }
+      ]
+    },
+    "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+    "source_unit_id": "source-unit:32a01058e7285fefedd874d05611c3d7c34ec3939b395882083a61099678a524",
+    "evidence": {
+      "evidence_span_id": "evidence-span:30733c83858afa563a1e7ee836aec2200486bf51ad9a82775fa5d8ec31977c39",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:32a01058e7285fefedd874d05611c3d7c34ec3939b395882083a61099678a524",
+      "start_byte": 140098,
+      "end_byte": 140476,
+      "quotation": "Later that day, on October 8, 2024, in analyzing the terms of the potential preferred equity financing proposed by Party A, representatives of the Company and Morgan Stanley first identified a previously undisclosed significant seller note by Party A in favor of Party A’s parent company that could significantly and negatively affect the value of the preferred equity shares.",
+      "quotation_sha256": "06f3ef6656bd700ef768f2e9ea561e03fc6f23ef7ce406f3d195e2d98d84291c",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    "producer_model_run_id": "model-run:a9889b6bb34e8fa96014d893cbdd01d823b2ffa8c31766925a61a0d197d69d5b",
+    "extraction_profile_id": "storylines-process-extraction",
+    "extraction_profile_version": "2.1.0",
+    "field_evidence": {
+      "event_date": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+      "relative_time": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+      "actors": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+      "subject": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+      "description": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+      "conditions": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+      "related_event_references": {
+        "origin": "PRIOR_CONTEXT",
+        "evidence_span_ids": [
+          "evidence-span:63b8b9de5d8409cad6d5e426b6fca772488f631e664725b902b99c4ecfec4be8"
+        ]
+      }
+    },
+    "review_state": "PROPOSED",
+    "disposition": "resolved",
+    "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+    "route_provenance": {
+      "router": "BOUNDED_SOURCE_UNIT/V1",
+      "source_unit_id": "source-unit:32a01058e7285fefedd874d05611c3d7c34ec3939b395882083a61099678a524",
+      "model_run_id": "model-run:a9889b6bb34e8fa96014d893cbdd01d823b2ffa8c31766925a61a0d197d69d5b",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0"
+    },
+    "context_field_support": {
+      "related_event_references": [
+        "evidence-span:63b8b9de5d8409cad6d5e426b6fca772488f631e664725b902b99c4ecfec4be8"
+      ]
+    },
+    "supporting_evidence": [
+      {
+        "evidence_span_id": "evidence-span:63b8b9de5d8409cad6d5e426b6fca772488f631e664725b902b99c4ecfec4be8",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:e7ef94419a938ee33ebd2d4eef1a31bd8e0ccdb20ef7cdf96e18b8f64d12cb48",
+        "start_byte": 139678,
+        "end_byte": 139848,
+        "quotation": "On October 8, 2024, Party A provided the Company with a revised term sheet contemplating a preferred equity financing provided by Dell to support a Strategic Transaction.",
+        "quotation_sha256": "59bc872d1942d773b71eaebcb738645476e2223c0a3f7fce8f61a3d9c7207b28",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      }
+    ],
+    "supporting_evidence_span_ids": [
+      "evidence-span:63b8b9de5d8409cad6d5e426b6fca772488f631e664725b902b99c4ecfec4be8"
+    ]
+  },
+  "reference_candidate_projection": {
+    "candidate_id": "candidate:d6c7da54cc05729f3e552b3c9310d077c82734b3fed168c7420bb7fec1bc3bf0",
+    "concept_id": "contact.event",
+    "source_unit_id": "source-unit:e7ef94419a938ee33ebd2d4eef1a31bd8e0ccdb20ef7cdf96e18b8f64d12cb48",
+    "evidence": {
+      "evidence_span_id": "evidence-span:63b8b9de5d8409cad6d5e426b6fca772488f631e664725b902b99c4ecfec4be8",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:e7ef94419a938ee33ebd2d4eef1a31bd8e0ccdb20ef7cdf96e18b8f64d12cb48",
+      "start_byte": 139678,
+      "end_byte": 139848,
+      "quotation": "On October 8, 2024, Party A provided the Company with a revised term sheet contemplating a preferred equity financing provided by Dell to support a Strategic Transaction.",
+      "quotation_sha256": "59bc872d1942d773b71eaebcb738645476e2223c0a3f7fce8f61a3d9c7207b28",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    }
+  },
+  "revisions": [
+    {
+      "revision_id": "revision:386ac80e1cc8b3b2b9644a74d8a53ee24f02eddf6520a090069331a1fdf65fa5",
+      "occurrence_id": "occurrence:7cc0c457f32c2d8b3c66a1e7a874cfd3b0defbc302cd9049f65dbd8e2e298c54",
+      "candidate_id": "candidate:8a69f786ed90644e2c5f425a7e6c0576d1a13ef9c456cd1782a6dc0866881f5e",
+      "proposed_value": {
+        "event_date": "October 8, 2024",
+        "relative_time": "Later that day",
+        "actors": ["representatives of the Company", "Morgan Stanley"],
+        "subject": "Previously undisclosed seller note affecting the potential preferred equity financing proposed by Party A",
+        "description": "While analysing the proposed financing terms, representatives of the Company and Morgan Stanley first identified a previously undisclosed significant seller note by Party A in favor of Party A’s parent company that could significantly and negatively affect the value of the preferred equity shares.",
+        "conditions": [],
+        "related_event_references": [
+          {
+            "kind": "CANDIDATE",
+            "candidate_id": "candidate:d6c7da54cc05729f3e552b3c9310d077c82734b3fed168c7420bb7fec1bc3bf0",
+            "concept_id": "contact.event",
+            "evidence_span_id": "evidence-span:63b8b9de5d8409cad6d5e426b6fca772488f631e664725b902b99c4ecfec4be8"
+          }
+        ]
+      },
+      "evidence_span_id": "evidence-span:30733c83858afa563a1e7ee836aec2200486bf51ad9a82775fa5d8ec31977c39",
+      "producer_model_run_id": "model-run:a9889b6bb34e8fa96014d893cbdd01d823b2ffa8c31766925a61a0d197d69d5b",
+      "disposition": "resolved",
+      "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+      "review_state": "PROPOSED"
+    }
+  ],
+  "occurrences": [
+    {
+      "occurrence_id": "occurrence:7cc0c457f32c2d8b3c66a1e7a874cfd3b0defbc302cd9049f65dbd8e2e298c54",
+      "concept_id": "process.material_event",
+      "relevant_actors": { "actors": ["representatives of the Company", "Morgan Stanley"] },
+      "event_anchor": "October 8, 2024",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:32a01058e7285fefedd874d05611c3d7c34ec3939b395882083a61099678a524",
+      "review_state": "PROPOSED"
+    }
+  ],
+  "source_units": [
+    {
+      "source_unit_id": "source-unit:e7ef94419a938ee33ebd2d4eef1a31bd8e0ccdb20ef7cdf96e18b8f64d12cb48",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 139678,
+      "end_byte": 140097,
+      "text_sha256": "36466b66fd05f56e70e698760b7ca5601b3386672821d800284c05e6ff6543fe",
+      "text": "On October 8, 2024, Party A provided the Company with a revised term sheet contemplating a preferred equity financing provided by Dell to support a Strategic Transaction. In consultation with the Company, representatives of Morgan Stanley reiterated to Party A that Dell was unwilling to pursue a Strategic Transaction that would not provide all of the Company’s stockholders with the same opportunity to participate."
+    },
+    {
+      "source_unit_id": "source-unit:32a01058e7285fefedd874d05611c3d7c34ec3939b395882083a61099678a524",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 140098,
+      "end_byte": 140476,
+      "text_sha256": "06f3ef6656bd700ef768f2e9ea561e03fc6f23ef7ce406f3d195e2d98d84291c",
+      "text": "Later that day, on October 8, 2024, in analyzing the terms of the potential preferred equity financing proposed by Party A, representatives of the Company and Morgan Stanley first identified a previously undisclosed significant seller note by Party A in favor of Party A’s parent company that could significantly and negatively affect the value of the preferred equity shares."
+    }
+  ],
+  "human_confirmation": {
+    "authoring_request_id": "940ac831-f83c-4d75-b4ac-c3f99059b452",
+    "reviewer_id": "ben-goodchild",
+    "effect": "RECLASSIFY_FINDING",
+    "concept_id": "process.important_event",
+    "value": {
+      "event_date": "October 8, 2024",
+      "relative_time": "Later that day",
+      "actors": ["representatives of the Company", "Morgan Stanley"],
+      "subject": "Previously undisclosed seller note affecting the potential preferred equity financing proposed by Party A",
+      "description": "While analysing the proposed financing terms, representatives of the Company and Morgan Stanley first identified a previously undisclosed significant seller note by Party A in favor of Party A’s parent company that could significantly and negatively affect the value of the preferred equity shares.",
+      "importance_reason": "The newly identified seller note was potentially important because the filing says it could significantly and negatively affect the value of Party A’s proposed preferred equity shares.",
+      "conditions": [],
+      "related_event_references": [
+        {
+          "kind": "CANDIDATE",
+          "candidate_id": "candidate:d6c7da54cc05729f3e552b3c9310d077c82734b3fed168c7420bb7fec1bc3bf0",
+          "concept_id": "contact.event",
+          "evidence_span_id": "evidence-span:63b8b9de5d8409cad6d5e426b6fca772488f631e664725b902b99c4ecfec4be8"
+        }
+      ]
+    },
+    "reason": "Ben confirmed on 9 September 2026 that this debt discovery should be highlighted as important because it could significantly affect the proposed preferred equity’s value. This records potential importance, not an actual loss, an unusual-event classification or publication."
+  }
+}

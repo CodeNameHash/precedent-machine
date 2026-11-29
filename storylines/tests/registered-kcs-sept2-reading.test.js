@@ -1,0 +1,18 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {registration,artifact}=require('../lib/server/registered-kcs-sept2-reading');
+const {registeredReadingForRevision,createRegisteredCombinedReadingRuntime,selectionOf}=require('../lib/server/registered-combined-reading-runtime');
+test('September2 KCS registration is additive with exact current and prior search mappings',()=>{
+ const versions=['registered-kcs-reading','registered-kcs-may8-reading','registered-kcs-next-reading','registered-kcs-sept2-reading'].map(n=>require('../lib/server/'+n).registration);
+ assert.equal(new Set(versions.map(r=>r.reading_revision)).size,4);const mappings=require('../lib/server/registered-combined-reading-search').DEFAULT_SEARCH_BINDINGS;
+ for(const row of versions){assert.deepEqual(registeredReadingForRevision(row.reading_revision),row);assert.equal(mappings.filter(x=>x.registration_id===row.registration_id&&x.reading_revision===row.reading_revision).length,1);}
+});
+test('September2 reader preserves180 events and exposes exact separate views within budget',{skip:!fs.existsSync(path.join(__dirname,'..',artifact.compiled.path))},async()=>{
+ const runtime=createRegisteredCombinedReadingRuntime({directory:path.resolve(__dirname,'..')}),selection=selectionOf(registration),page=await runtime.readPage(selection);
+ assert.equal(page.preview.draft.events.length,180);const {cardWords}=require('../lib/storylines/lawyer-reading-draft');assert.equal(page.preview.draft.events.reduce((n,e)=>n+cardWords(e.card),0),2398);
+ for(const [view,count]of Object.entries({documents:9,process:3,advisers:17})){assert.equal(page.preview.viewSelections[view].length,count);await runtime.demand(selection,{mode:'view',revision:registration.reading_revision,preview_id:registration.preview_id,view});}
+ const event=page.preview.draft.events.find(e=>e.id.includes('53cf238'));assert(JSON.stringify(event).includes('Board favoured CPRL discussions about mutually beneficial commercial opportunities.'));assert(JSON.stringify(event).includes('long-range plan'));
+ const search=require('../lib/server/registered-combined-reading-search').createRegisteredCombinedReadingSearchRuntime(),metadata=await search.metadata(selection);assert.equal(metadata.recordCount,490);assert.equal(metadata.passageCount,99);
+ const {index}=await search.questionInput(selection);assert.equal(index.events.length,180);assert(!index.records.some(r=>JSON.stringify(r.record_ref).includes('759724a0')));
+ const basis=require('../.extract-runs/kcs-sept2-discussion-preview-20261019-v3/basis.json'),reading=require('../.extract-runs/kcs-sept2-discussion-preview-20261019-v3/reading.json');assert.deepEqual(reading.layout,basis.layout);assert.equal(reading.layout.layout_id,reading.layout_id);
+});

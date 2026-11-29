@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 980" font-family="system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1F1F1F"/>
+    </marker>
+    <marker id="arrblue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1B3FA0"/>
+    </marker>
+  </defs>
+  <rect width="1480" height="980" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <rect x="60" y="46" width="10" height="10" fill="#1B3FA0"/>
+  <text x="82" y="56" font-size="21" font-weight="700" fill="#1F1F1F" letter-spacing="-0.01em">Deal Storylines v5 — Extraction &amp; Processing Pipeline</text>
+  <text x="82" y="78" font-size="12.5" fill="#6B6B6B">Every hop is keyed. Any rendered value walks back to raw EDGAR bytes — invariant-tested, release cannot publish with a broken chain.</text>
+
+  <!-- Registries bar -->
+  <rect x="60" y="104" width="1360" height="44" fill="#F6F6F6" stroke="#E0E0E0"/>
+  <text x="76" y="122" font-size="9.5" font-weight="700" fill="#6B6B6B" letter-spacing="0.12em">VERSIONED REGISTRIES (DATA, NOT DDL — BEN-SIGNED)</text>
+  <text x="76" y="138" font-size="11.5" fill="#1F1F1F">action_types (76, 16 families) · attributes (12 dims) · link_types (13) · concepts (20, Query-IR predicates) · stat_registry (per-stat specs) · vocab_versions stamp every build</text>
+
+  <!-- ROW 1 -->
+  <!-- Box style: white, 1px #1F1F1F border, sharp -->
+  <g font-size="11">
+    <!-- 1 RAW -->
+    <rect x="60" y="188" width="212" height="118" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="1.2"/>
+    <text x="74" y="210" font-size="9.5" font-weight="700" fill="#6B6B6B" letter-spacing="0.12em">L0 · SOURCE</text>
+    <text x="74" y="230" font-size="13.5" font-weight="700" fill="#1F1F1F">Raw EDGAR filing</text>
+    <text x="74" y="248" fill="#1F1F1F">DEFM14A · DEFM14C · S-4 · SC 14D9</text>
+    <text x="74" y="266" fill="#6B6B6B">bytes stored once, immutable</text>
+    <text x="74" y="288" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#1B3FA0">sha256(bytes)</text>
+
+    <!-- 2 FILING VERSION -->
+    <rect x="332" y="188" width="212" height="118" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="1.2"/>
+    <text x="346" y="210" font-size="9.5" font-weight="700" fill="#6B6B6B" letter-spacing="0.12em">L0 · IMMUTABLE VERSION</text>
+    <text x="346" y="230" font-size="13.5" font-weight="700" fill="#1F1F1F">filing_version</text>
+    <text x="346" y="248" fill="#1F1F1F">re-fetch ⇒ new version, never overwrite</text>
+    <text x="346" y="270" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#1B3FA0">content_hash</text>
+    <text x="346" y="286" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#1B3FA0">normalized_text_hash + normalizer_v</text>
+
+    <!-- 3 NORMALIZE/LOCATE -->
+    <rect x="604" y="188" width="212" height="118" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="1.2"/>
+    <text x="618" y="210" font-size="9.5" font-weight="700" fill="#6B6B6B" letter-spacing="0.12em">DETERMINISTIC PREP</text>
+    <text x="618" y="230" font-size="13.5" font-weight="700" fill="#1F1F1F">Normalize · Locate · Classify</text>
+    <text x="618" y="248" fill="#1F1F1F">Background section → paragraphs</text>
+    <text x="618" y="264" fill="#6B6B6B">only event/context paras reach the LLM</text>
+    <text x="618" y="288" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#1B3FA0">char offsets · locator_v · classifier_v</text>
+
+    <!-- 4 EXTRACT -->
+    <rect x="876" y="188" width="240" height="118" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="1.2"/>
+    <text x="890" y="210" font-size="9.5" font-weight="700" fill="#6B6B6B" letter-spacing="0.12em">L1 · GENERATIVE (GUARDED)</text>
+    <text x="890" y="230" font-size="13.5" font-weight="700" fill="#1F1F1F">LLM extraction → mentions</text>
+    <text x="890" y="248" fill="#1F1F1F">3-part guard: date-in-span · actor-in-span · ≤800c</text>
+    <text x="890" y="264" fill="#6B6B6B">offsets never trusted; quotes verified at write;</text>
+    <text x="890" y="278" fill="#6B6B6B">fail ⇒ stored flagged, never dropped</text>
+    <text x="890" y="296" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#1B3FA0">model_id · prompt_hash · consumed_paras</text>
+
+    <!-- 5 OPEN WORLD (small, above resolver) -->
+    <rect x="1176" y="188" width="244" height="118" fill="#F6F6F6" stroke="#E0E0E0"/>
+    <text x="1190" y="210" font-size="9.5" font-weight="700" fill="#6B6B6B" letter-spacing="0.12em">OPEN-WORLD QUEUE (~10–15%)</text>
+    <text x="1190" y="230" font-size="12.5" font-weight="700" fill="#1F1F1F">Unmapped candidates</text>
+    <text x="1190" y="248" fill="#1F1F1F">clustered · triaged · batch-adjudicated</text>
+    <text x="1190" y="264" fill="#6B6B6B">promotion = relabel, no re-extraction;</text>
+    <text x="1190" y="278" fill="#6B6B6B">counted in every coverage footer</text>
+    <text x="1190" y="296" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#1B3FA0">action_type_history · vocab_version</text>
+  </g>
+
+  <!-- Row1 arrows -->
+  <g stroke="#1F1F1F" stroke-width="1.4" fill="none">
+    <line x1="272" y1="247" x2="326" y2="247" marker-end="url(#arr)"/>
+    <line x1="544" y1="247" x2="598" y2="247" marker-end="url(#arr)"/>
+    <line x1="816" y1="247" x2="870" y2="247" marker-end="url(#arr)"/>
+  </g>
+  <line x1="1116" y1="247" x2="1170" y2="247" stroke="#6B6B6B" stroke-width="1.2" stroke-dasharray="4 3" fill="none" marker-end="url(#arr)"/>
+  <text x="276" y="238" font-size="9" fill="#6B6B6B">fetch run</text>
+  <text x="548" y="238" font-size="9" fill="#6B6B6B">normalize run</text>
+  <text x="820" y="238" font-size="9" fill="#6B6B6B">extract run</text>
+  <text x="1120" y="238" font-size="9" fill="#6B6B6B">unmappable</text>
+
+  <!-- Down arrow from extract to resolver -->
+  <line x1="996" y1="306" x2="996" y2="360" stroke="#1F1F1F" stroke-width="1.4" fill="none" marker-end="url(#arr)"/>
+  <text x="1004" y="338" font-size="9" fill="#6B6B6B">resolve run · source_mention_ids[]</text>
+  <line x1="1298" y1="306" x2="1298" y2="336" stroke="#6B6B6B" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <line x1="1298" y1="336" x2="1132" y2="392" stroke="#6B6B6B" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+  <text x="1180" y="332" font-size="9" fill="#6B6B6B">Ben promotes ↴</text>
+
+  <!-- ROW 2: L2 LEDGER (big box) -->
+  <rect x="60" y="360" width="1064" height="150" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="1.6"/>
+  <text x="76" y="382" font-size="9.5" font-weight="700" fill="#6B6B6B" letter-spacing="0.12em">L2 · THE ACTIONS LEDGER (DETERMINISTIC RESOLVER, ADAPTED v2 — REPLAYABLE)</text>
+  <text x="76" y="404" font-size="14" font-weight="700" fill="#1F1F1F">Actions</text>
+  <text x="140" y="404" font-size="11.5" fill="#1F1F1F">who → did what → to whom · date_kind (stated/contained/interval/unresolved) · valence · postures · channel</text>
+  <text x="76" y="424" font-size="11.5" fill="#1F1F1F"><tspan font-weight="700">own</tspan> positions (all economics) + postures · <tspan font-weight="700">typed links</tspan> responds_to · supersedes · matches · conditioned_on · part_of · retells</text>
+  <text x="76" y="444" font-size="11.5" fill="#1F1F1F"><tspan font-weight="700">derived:</tspan> per-counterparty tracks &amp; phases · consideration packages (from positions, _basis = row ids) · deal_facts + comparability (per stat_registry specs)</text>
+  <text x="76" y="470" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#1B3FA0">lineage_key (stable id across replays) · l2_revisions (append-only full-row history: resolver | overlay | promotion) · produced_by_run_id</text>
+  <text x="76" y="492" font-size="10.5" fill="#6B6B6B">per-deal write = ONE transaction · mention→action dedup via retells (no double-count) · supersede-never-delete</text>
+
+  <!-- OVERLAYS box -->
+  <rect x="1176" y="360" width="244" height="150" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="1.2"/>
+  <text x="1190" y="382" font-size="9.5" font-weight="700" fill="#6B6B6B" letter-spacing="0.12em">HUMAN EDITS · R9 (LAST PASS)</text>
+  <text x="1190" y="402" font-size="13" font-weight="700" fill="#1F1F1F">edit_overlays</text>
+  <text x="1190" y="420" font-size="11" fill="#1F1F1F">per-person keys · never-guess-a-write</text>
+  <text x="1190" y="436" font-size="11" fill="#1F1F1F">survive every re-run (re-applied by R9)</text>
+  <text x="1190" y="452" font-size="11" fill="#6B6B6B">contradiction ⇒ conflict queue, never lost</text>
+  <text x="1190" y="468" font-size="11" fill="#6B6B6B">before/after recoverable via revisions</text>
+  <text x="1190" y="492" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#1B3FA0">base_row_version · cause=overlay</text>
+  <line x1="1176" y1="435" x2="1130" y2="435" stroke="#1F1F1F" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <!-- Down arrow L2 to publish -->
+  <line x1="592" y1="510" x2="592" y2="564" stroke="#1F1F1F" stroke-width="1.4" marker-end="url(#arr)"/>
+  <text x="600" y="542" font-size="9" fill="#6B6B6B">publish run (per-deal incremental; receipts BEGIN→COMPLETE)</text>
+
+  <!-- ROW 3: L3 PUBLISH -->
+  <rect x="60" y="564" width="1064" height="146" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="1.6"/>
+  <text x="76" y="586" font-size="9.5" font-weight="700" fill="#6B6B6B" letter-spacing="0.12em">L3 · PUBLISHED SERVING PROJECTIONS (PRECOMPUTED — NOTHING CORPUS-PROPORTIONAL AT REQUEST TIME)</text>
+  <text x="76" y="608" font-size="12" fill="#1F1F1F"><tspan font-weight="700">phrase_index</tspan> — MinHash phrasing clusters, stable ids, span_hash freshness check</text>
+  <text x="76" y="628" font-size="12" fill="#1F1F1F"><tspan font-weight="700">agg_stats</tspan> — six-count honest denominators (eligible/applicable/examined/present/comparable/excluded) · drill reproduces published n exactly</text>
+  <text x="76" y="648" font-size="12" fill="#1F1F1F"><tspan font-weight="700">deal_summaries</tspan> — storylines from rules+templates+quotes only · values as {value, unit, basis_ref{table,id}} · <tspan font-weight="700">coverage_index</tspan> · <tspan font-weight="700">trust report</tspan></text>
+  <text x="76" y="672" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#1B3FA0">releases(release_id, deal_watermarks) — executors read L2 as-of watermark; post-publish runs invisible until next release</text>
+  <text x="76" y="694" font-size="10.5" fill="#6B6B6B">comparability gate: only COMPLETE ∧ COMPARABLE deals enter cohorts · null never coerced to zero · MISSING vs NOT_APPLICABLE by fill-rate</text>
+
+  <!-- Comparability gate chip -->
+  <rect x="1176" y="564" width="244" height="146" fill="#F6F6F6" stroke="#E0E0E0"/>
+  <text x="1190" y="586" font-size="9.5" font-weight="700" fill="#6B6B6B" letter-spacing="0.12em">TRUST REPORT (PER DEAL + CORPUS)</text>
+  <text x="1190" y="606" font-size="11" fill="#1F1F1F">% quotes verified (+ failure triage)</text>
+  <text x="1190" y="622" font-size="11" fill="#1F1F1F">% narrative covered (examined vs untouched)</text>
+  <text x="1190" y="638" font-size="11" fill="#1F1F1F">open-world · flagged · chain exceptions</text>
+  <text x="1190" y="654" font-size="11" fill="#6B6B6B">release gate metric — a release with</text>
+  <text x="1190" y="668" font-size="11" fill="#6B6B6B">broken chains cannot publish</text>
+  <text x="1190" y="692" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#1B3FA0">/api/trust/report</text>
+  <line x1="1176" y1="637" x2="1130" y2="637" stroke="#6B6B6B" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+
+  <!-- Down arrow publish to serve -->
+  <line x1="592" y1="710" x2="592" y2="762" stroke="#1F1F1F" stroke-width="1.4" marker-end="url(#arr)"/>
+  <text x="600" y="740" font-size="9" fill="#6B6B6B">bounded indexed reads · release-stamped</text>
+
+  <!-- ROW 4: SERVE -->
+  <rect x="60" y="762" width="1360" height="110" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="1.6"/>
+  <text x="76" y="784" font-size="9.5" font-weight="700" fill="#6B6B6B" letter-spacing="0.12em">SERVE · QUERY · EXPORT (PM DESIGN LANGUAGE)</text>
+  <text x="76" y="806" font-size="12" fill="#1F1F1F"><tspan font-weight="700">NL front door</tspan> → concept compile (Query IR, 3-outcome: concept hit / echoed literal / honest refusal + text search) → <tspan font-weight="700">phrasebook · sequence · aggregates · deal storyline</tspan></text>
+  <text x="76" y="826" font-size="12" fill="#1F1F1F">every result: <tspan font-weight="700">coverage footer</tspan> (open-world · guard-failed · date-fuzzy excluded counts) + compiled-query echo + low-recall banner where uncertified</text>
+  <text x="76" y="846" font-size="12" fill="#1F1F1F">every fact: <tspan font-weight="700">inspector</tspan> — raw record · provenance · revision history · verbatim span in context · numbers format at the edge, full precision in exports</text>
+  <text x="76" y="864" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#1B3FA0">saved queries (compiled IR, alias-resolved deal ids) · copy-with-citations · CSV · PDF reports · release_id on everything</text>
+
+  <!-- Walk-back arrow -->
+  <path d="M 1420 872 L 1448 872 L 1448 247 L 1426 247" stroke="#1B3FA0" stroke-width="1.6" fill="none" stroke-dasharray="6 4" marker-end="url(#arrblue)"/>
+  <text x="1462 " y="560" font-size="10.5" font-weight="700" fill="#1B3FA0" transform="rotate(90 1462 560)" text-anchor="middle">WALK-BACK GUARANTEE — rendered value → run → … → raw bytes (invariant-tested)</text>
+
+  <!-- Runs ledger bar -->
+  <rect x="60" y="900" width="1360" height="44" fill="#F6F6F6" stroke="#E0E0E0"/>
+  <text x="76" y="918" font-size="9.5" font-weight="700" fill="#6B6B6B" letter-spacing="0.12em">PIPELINE_RUNS — EVERY ARROW ABOVE IS A RECORDED RUN IN AN EXPLICIT DAG</text>
+  <text x="76" y="934" font-size="11.5" fill="#1F1F1F">run_id · stage · git_ref · code + vocab versions · model_id + prompt_hash (extract) · inputs · outputs · BEGIN→COMPLETE receipts · legacy runs backfilled for the 12-deal corpus</text>
+</svg>

@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6A-5",
+  "title": "Downstream manifest handshake",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6a-5-downstream-manifest-handshake",
+  "owner": "proof-interface agent",
+  "goal": "Build the fifth W6A child by sealing the downstream proof-manifest handshake for W6B, W6C, W6D, W6E and W6H, so every extraction module consumes the same reviewed document inventory, gap states and document-role vocabulary without re-picking sources.",
+  "user_visible_result": "All proof-stage extraction modules read one shared reviewed manifest contract, with named consumer fixtures that prove Closing, Opinions and Projections, Management and Interests, Overview and section-and-table parsing all use the same approved document set.",
+  "in_scope": [
+    "Define the downstream consumer contract for the reviewed proof-source manifest and review audit outputs from W6A-1 through W6A-4.",
+    "Define which fields each downstream module may rely on directly. Example: W6H may rely on exact admitted document identity and reviewed role, while W6B may also rely on known relationship labels and source-missing states for status evidence paths.",
+    "Add consumer fixtures or handshake tests that prove W6B, W6C, W6D, W6E and W6H can all load the same manifest shape without local remapping.",
+    "Record one explicit handshake row for each of W6B, W6C, W6D, W6E and W6H. Each row binds the exact approved 50-member set, current source-closeout identity, consumer contract version, accepted or refused state and evidence.",
+    "Define refusal behaviour for downstream modules when a required document role is absent, pending or source-missing in the reviewed proof manifest.",
+    "Seal the proof-era boundary that no downstream module may perform fresh SEC search or local source substitution when the shared manifest is incomplete."
+  ],
+  "out_of_scope": [
+    "Changing transaction scope, proof-source rows or review outcomes owned by W6A-2 through W6A-4.",
+    "Changing the manifest schema or proof validator owned by W6A-1.",
+    "Implementing module-specific fact extraction, section parsing, review UI or public-scale automation.",
+    "Any automated discovery, machine binding, machine amendment classification or live completeness monitoring."
+  ],
+  "files_owned": [
+    "lib/proof/manifest-consumer.js",
+    "docs/reports/w6a-proof-source-closeout.schema.json",
+    "docs/reports/w6a-proof-source-closeout.json",
+    "docs/reports/proof-corpus-50-closeout.schema.json",
+    "docs/reports/proof-corpus-50-closeout.json",
+    "scripts/verify-w6a-proof-source-closeout.js",
+    "tests/proof/w6a-proof-source-closeout.test.js",
+    "tests/proof/manifest-consumer-handshake.test.js",
+    "tests/fixtures/proof/manifest-consumers/**",
+    "docs/workstreams/W6A-5.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6A-1.json",
+    "docs/workstreams/W6A-2.json",
+    "docs/workstreams/W6A-3A.json",
+    "docs/workstreams/W6A-3.json",
+    "docs/workstreams/W6A-4.json",
+    "docs/workstreams/W6B.json",
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/W6E.json",
+    "docs/workstreams/W6H.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "db/crosswalk/proof-corpus-selection.json",
+    "db/crosswalk/proof-source-admission.json",
+    "db/crosswalk/proof-source-admission-closure.json",
+    "db/crosswalk/proof-source-active-view.json",
+    "db/crosswalk/proof-source-manifest.json",
+    "db/crosswalk/proof-source-review.json",
+    "docs/reports/proof-corpus-50-candidate.json",
+    "docs/reports/proof-corpus-50-approval.json"
+  ],
+  "pinned_inputs": [
+    "W6B, W6C, W6D, W6E and W6H briefs dated 2026-09-03 all consume W6A as the source-of-truth proof manifest and must not re-pick documents.",
+    "W6A parent brief dated 2026-09-03 says W6A must state the handoff outputs that W6B, W6C, W6D, W6E and W6H rely on.",
+    "The first 50 deals use manual reviewed source selection. W6A-5 must preserve that proof-era boundary for all downstream consumers.",
+    "If a required document role is absent or still pending, downstream modules must return typed source-missing or not-disclosed states rather than searching for a replacement."
+  ],
+  "interfaces": [
+    "W6A-5 seals the shared consumer seam. Downstream proof modules load reviewed source rows, reviewed admission state and review audit rows through one helper or one fixed contract.",
+    "W6A-5 verifies that D-PROOF-CORPUS-50 is backed by the current W6A-4A candidate and a separate direct Ben approval, then writes a technical closeout. It never owns or writes the approval record.",
+    "A consumer handshake fixture proves each named module can ask for a reviewed role set and receive typed rows, typed gaps and exact source identity without local field invention.",
+    "Refusal behaviour must be typed. Example: no approved fairness opinion document found is a source-missing input state for W6C, not a reason for W6C to search EDGAR.",
+    "W6H consumes the same reviewed document inventory as the fact modules. It may parse only approved proof documents, not raw nearby filings.",
+    "W6A-5 owns the downstream handshake only. It must not take ownership of the module-specific extraction files in W6B, W6C, W6D, W6E or W6H."
+  ],
+  "start_after": [
+    "W6A-4A"
+  ],
+  "completion_requires": [],
+  "decision_requires": [
+    "D-PROOF-CORPUS-50"
+  ],
+  "required_outputs": [
+    "A checked W6A-5 brief that defines the shared downstream manifest consumer contract for proof-stage modules.",
+    "A consumer helper or fixed contract that W6B, W6C, W6D, W6E and W6H can all use without local remapping or fresh document search.",
+    "Handshake tests or fixtures that prove the reviewed manifest, reviewed admission state and review audit outputs are enough to drive typed downstream refusal and input-loading behaviour.",
+    "The final cross-child proof gate for the W6A family: one programme validator run, one full-suite command and one typecheck command that consume the reviewed admission state as well as the downstream handshake.",
+    "A content-addressed source closeout record that binds the exact 50-deal ledger, final manifest, terminal admission closure and independent review ledger, with recomputed member and state counts.",
+    "A separate proof-corpus decision closeout that binds the current W6A-4A candidate and direct Ben approval and reports ready_for_downstream only when all three fixed approval cases are ben_approved."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6A-5 seals the downstream handshake for W6B, W6C, W6D, W6E and W6H without implementing their extraction logic.",
+    "The brief requires typed refusal behaviour when required reviewed documents are absent, refused, pending or source-missing.",
+    "The brief forbids fresh SEC search or local source substitution by downstream modules.",
+    "The brief names all five downstream consumers and requires one shared contract rather than five local manifest variants.",
+    "The closeout has exactly one handshake row for each of W6B, W6C, W6D, W6E and W6H. Every accepted row binds the same exact 50-member set and current source-closeout identity. A missing, stale, mismatched or refused row blocks ready_for_downstream.",
+    "The brief consumes terminal admission closure from W6A-3B before any downstream module treats a reviewed source as loadable proof input.",
+    "The closeout verifier rejects 49 or 51 transactions, stale input digests, unresolved admission repairs, missing or duplicate review keys, hidden blocking gaps and summary counts that do not recompute from member rows.",
+    "The source closeout is the sealed proof-truth package consumed by W6F-6 and W6I-8. It binds the immutable selected manifest and the derived terminal active view separately.",
+    "The proof-corpus decision closeout rejects stale candidate or approval bytes, pending or machine approval, and any candidate membership that differs from the reviewed exact 50.",
+    "The owned files do not overlap W6A-1 through W6A-4 owned files or the owned implementation files named in W6B, W6C, W6D, W6E or W6H."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6A-5.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/proof/manifest-consumer-handshake.test.js",
+    "node scripts/verify-w6a-proof-source-closeout.js docs/reports/w6a-proof-source-closeout.json",
+    "node scripts/validate-programme-registers.js",
+    "CI=true pnpm test",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact shared consumer fields and refusal states implemented, the handshake commands run with outcomes, and one exact blocker only if repository evidence is insufficient to define one shared manifest-consumer contract across W6B, W6C, W6D, W6E and W6H.",
+  "review_state": "drafted"
+}

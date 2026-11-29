@@ -1,0 +1,82 @@
+{
+  "fixture": "topbuild",
+  "deal_id": "topbuild-qxo",
+  "source": "docs/spec/research/corpus-mapping-report.md — TopBuild per-deal highlight (two pause/restart cycles: Jul 2025 reject -> dormant 5mo -> Jan 2026 re-engage; Mar 2026 'not to proceed…due to market volatility' -> 'terminating discussions' -> CEO back-channel -> 24-hour take-it-or-leave-it; anonymous market check DURING live negotiation).",
+  "notes": [
+    "HAND-WRITTEN expectation per WP-V5-012 step 1 — from the report's narrative facts, not builder output.",
+    "Deal overlay under test: TWO dormant cycles — paused [Jul 2025 -> Jan 2026] and paused [Mar 5 -> Mar 10 2026]. The deal enters 'paused' when a pause/termination leaves NO track in an active phase; the anonymous market-check cohort must first reach a terminal phase (declined) or it would (correctly) block the second pause.",
+    "The March 2026 exit is discussions_terminated WITHOUT scope=process (bilateral walk-away, not a formal process conclusion) — so the deal goes 'paused', NOT 'concluded_standalone' (contrast Forest City). The report's F10 note that terminated tracks are reopened by discussions_resumed is exercised twice.",
+    "conditional_on_row: BOTH resumption rows (a-resume1 Jan re-engage, a-resume2 CEO back-channel) are step-7 recovered rows — discussions_resumed is systematically under-extracted (≈2 vs 22 pauses). Every expectation bounded by them carries requires_rows so a missing row skips-with-note instead of false-failing.",
+    "Dates: Jul 2025 and Jan/Mar 2026 anchors from the report; day-level values are approximations consistent with the sequence (the 24-hour ultimatum sits between the Mar 10 back-channel and the Mar 14 signing)."
+  ],
+  "parties": {
+    "p-topbuild": "TopBuild (target)",
+    "p-qxo": "QXO",
+    "p-mkt": "Anonymous market-check parties (aggregate cohort actor)"
+  },
+  "input_actions": [
+    { "id": "a-approach", "action_type": "approach_made", "attrs": { "first_contact": true }, "date_kind": "stated", "occurred_on": "2025-06-15",
+      "participants": [ { "party_id": "p-qxo", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-topbuild", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-ioi1", "action_type": "ioi_submitted", "attrs": { "revision": "initial", "solicited": "unsolicited" }, "date_kind": "stated", "occurred_on": "2025-07-01",
+      "participants": [ { "party_id": "p-qxo", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-topbuild", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-reject", "action_type": "proposal_response_given", "attrs": { "response_valence": "reject" }, "date_kind": "stated", "occurred_on": "2025-07-10",
+      "participants": [ { "party_id": "p-topbuild", "role": "actor", "side": "target", "cardinality": 1 }, { "party_id": "p-qxo", "role": "counterparty", "side": "bidder", "cardinality": 1 } ] },
+    { "id": "a-pause1", "action_type": "discussions_paused", "attrs": {}, "date_kind": "stated", "occurred_on": "2025-07-10",
+      "participants": [ { "party_id": "p-topbuild", "role": "actor", "side": "target", "cardinality": 1 }, { "party_id": "p-qxo", "role": "counterparty", "side": "bidder", "cardinality": 1 } ] },
+    { "id": "a-resume1", "action_type": "discussions_resumed", "attrs": {}, "date_kind": "stated", "occurred_on": "2026-01-08",
+      "participants": [ { "party_id": "p-qxo", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-topbuild", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-ioi2", "action_type": "ioi_submitted", "attrs": { "revision": "revised" }, "date_kind": "stated", "occurred_on": "2026-01-20",
+      "participants": [ { "party_id": "p-qxo", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-topbuild", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-mktcheck", "action_type": "market_check_outreach_made", "attrs": { "check_type": "soft" }, "date_kind": "stated", "occurred_on": "2026-02-01",
+      "participants": [ { "party_id": "p-topbuild", "role": "actor", "side": "target", "cardinality": 1 }, { "party_id": "p-mkt", "role": "counterparty", "side": "bidder", "cardinality": 6, "cohort_note": "anonymous market check during live negotiation" } ] },
+    { "id": "a-mkt-declined", "action_type": "interest_declined_at_outreach", "attrs": {}, "date_kind": "stated", "occurred_on": "2026-02-20",
+      "participants": [ { "party_id": "p-mkt", "role": "actor", "side": "bidder", "cardinality": 6, "cohort_note": "no interest at outreach" }, { "party_id": "p-topbuild", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-term", "action_type": "discussions_terminated", "attrs": { "cause": "not to proceed due to market volatility" }, "date_kind": "stated", "occurred_on": "2026-03-05",
+      "participants": [ { "party_id": "p-qxo", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-topbuild", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-resume2", "action_type": "discussions_resumed", "attrs": { "channel": "in_person" }, "date_kind": "stated", "occurred_on": "2026-03-10",
+      "participants": [ { "party_id": "p-qxo", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-topbuild", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-deadline", "action_type": "deadline_imposed", "attrs": {}, "date_kind": "stated", "occurred_on": "2026-03-12",
+      "participants": [ { "party_id": "p-qxo", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-topbuild", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-ioi3", "action_type": "ioi_submitted", "attrs": { "revision": "revised" }, "date_kind": "stated", "occurred_on": "2026-03-12",
+      "participants": [ { "party_id": "p-qxo", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-topbuild", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-sign", "action_type": "document_executed", "attrs": {}, "agreement_type": "merger_agreement", "date_kind": "stated", "occurred_on": "2026-03-14",
+      "participants": [ { "party_id": "p-qxo", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-topbuild", "role": "actor", "side": "target", "cardinality": 1 } ] }
+  ],
+  "input_retells": [],
+  "expected": {
+    "tracks": [
+      { "key": "party:p-qxo", "counterparty_party_id": "p-qxo", "is_cohort": false, "cardinality": null, "parent_key": null },
+      { "key": "cohort:p-mkt", "counterparty_party_id": "p-mkt", "is_cohort": true, "cardinality": 6, "parent_key": null }
+    ],
+    "track_phases": {
+      "party:p-qxo": [
+        { "phase": "contacted", "round": null, "start": { "lo": "2025-06-15", "hi": "2025-06-15", "action": "a-approach" }, "end": { "lo": "2025-07-01", "hi": "2025-07-01", "action": "a-ioi1" }, "certainty": "firm" },
+        { "phase": "bidding", "round": 1, "start": { "lo": "2025-07-01", "hi": "2025-07-01", "action": "a-ioi1" }, "end": { "lo": "2025-07-10", "hi": "2025-07-10", "action": "a-pause1" }, "certainty": "firm" },
+        { "phase": "dormant", "round": null, "start": { "lo": "2025-07-10", "hi": "2025-07-10", "action": "a-pause1" }, "end": { "lo": "2026-01-08", "hi": "2026-01-08", "action": "a-resume1" }, "certainty": "firm", "conditional_on_row": true, "requires_rows": [ "a-resume1" ] },
+        { "phase": "contacted", "round": null, "start": { "lo": "2026-01-08", "hi": "2026-01-08", "action": "a-resume1" }, "end": { "lo": "2026-01-20", "hi": "2026-01-20", "action": "a-ioi2" }, "certainty": "firm", "conditional_on_row": true, "requires_rows": [ "a-resume1" ] },
+        { "phase": "bidding", "round": 2, "start": { "lo": "2026-01-20", "hi": "2026-01-20", "action": "a-ioi2" }, "end": { "lo": "2026-03-05", "hi": "2026-03-05", "action": "a-term" }, "certainty": "firm" },
+        { "phase": "terminated", "round": null, "start": { "lo": "2026-03-05", "hi": "2026-03-05", "action": "a-term" }, "end": { "lo": "2026-03-10", "hi": "2026-03-10", "action": "a-resume2" }, "certainty": "firm", "conditional_on_row": true, "requires_rows": [ "a-resume2" ] },
+        { "phase": "contacted", "round": null, "start": { "lo": "2026-03-10", "hi": "2026-03-10", "action": "a-resume2" }, "end": { "lo": "2026-03-12", "hi": "2026-03-12", "action": "a-ioi3" }, "certainty": "firm", "conditional_on_row": true, "requires_rows": [ "a-resume2" ] },
+        { "phase": "bidding", "round": 3, "start": { "lo": "2026-03-12", "hi": "2026-03-12", "action": "a-ioi3" }, "end": { "lo": "2026-03-14", "hi": "2026-03-14", "action": "a-sign" }, "certainty": "firm" },
+        { "phase": "signed", "round": null, "start": { "lo": "2026-03-14", "hi": "2026-03-14", "action": "a-sign" }, "end": null, "certainty": "firm" }
+      ],
+      "cohort:p-mkt": [
+        { "phase": "contacted", "round": null, "start": { "lo": "2026-02-01", "hi": "2026-02-01", "action": "a-mktcheck" }, "end": { "lo": "2026-02-20", "hi": "2026-02-20", "action": "a-mkt-declined" }, "certainty": "firm" },
+        { "phase": "declined", "round": null, "start": { "lo": "2026-02-20", "hi": "2026-02-20", "action": "a-mkt-declined" }, "end": null, "certainty": "firm" }
+      ]
+    },
+    "deal_phases": [
+      { "phase": "quiet_exploration", "start": { "lo": "2025-06-15", "hi": "2025-06-15" }, "end": { "lo": "2025-07-10", "hi": "2025-07-10" }, "certainty": "firm" },
+      { "phase": "paused", "start": { "lo": "2025-07-10", "hi": "2025-07-10" }, "end": { "lo": "2026-01-08", "hi": "2026-01-08" }, "certainty": "firm", "conditional_on_row": true, "requires_rows": [ "a-resume1" ] },
+      { "phase": "quiet_exploration", "start": { "lo": "2026-01-08", "hi": "2026-01-08" }, "end": { "lo": "2026-03-05", "hi": "2026-03-05" }, "certainty": "firm", "conditional_on_row": true, "requires_rows": [ "a-resume1" ] },
+      { "phase": "paused", "start": { "lo": "2026-03-05", "hi": "2026-03-05" }, "end": { "lo": "2026-03-10", "hi": "2026-03-10" }, "certainty": "firm", "conditional_on_row": true, "requires_rows": [ "a-resume2" ] },
+      { "phase": "quiet_exploration", "start": { "lo": "2026-03-10", "hi": "2026-03-10" }, "end": { "lo": "2026-03-14", "hi": "2026-03-14" }, "certainty": "firm", "conditional_on_row": true, "requires_rows": [ "a-resume2" ] },
+      { "phase": "signed", "start": { "lo": "2026-03-14", "hi": "2026-03-14" }, "end": null, "certainty": "firm" }
+    ],
+    "links": [
+      { "from": "a-reject", "type": "responds_to", "to": "a-ioi1", "why": "the July rejection answers the July proposal" },
+      { "from": "a-ioi2", "type": "supersedes", "to": "a-ioi1", "why": "January re-engagement bid supersedes the July proposal (round 2 via chain length)" },
+      { "from": "a-ioi3", "type": "supersedes", "to": "a-ioi2", "why": "24-hour take-it-or-leave-it supersedes the January bid (round 3)" }
+    ]
+  }
+}

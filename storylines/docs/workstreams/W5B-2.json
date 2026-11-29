@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5B-2",
+  "title": "Exact evidence opening",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5b-2-exact-evidence-opening",
+  "owner": "evidence-open integration agent",
+  "goal": "Build the live evidence-open seam that takes released owner metadata from rendered facts and opens the owning module's admitted source location exactly, without deriving evidence from raw text, editing facts or changing permission policy.",
+  "user_visible_result": "A proof user can open evidence from any rendered Overview or module-backed fact and land on the exact admitted source location supplied by the owning module, with typed refusal when a fact has no released evidence or the handle is unsupported.",
+  "in_scope": [
+    "Define the common evidence-open request shape that takes owner module, release identity, fact path and exact evidence handle from rendered facts.",
+    "Resolve released evidence handles into the existing proof evidence viewer or span-context entry point without reading raw source text directly from the UI layer.",
+    "Preserve typed outcomes for supported evidence, missing evidence, unsupported handle kind, stale release reference and owner-release mismatch.",
+    "Wire Overview and integrated module surfaces to call the common evidence-open seam from released fact metadata only.",
+    "Add read-only fixtures and tests for at least one byte-range evidence case, one section-level evidence case and one refusal case."
+  ],
+  "out_of_scope": [
+    "Overview field composition and owner mapping, which remain in W5B-1.",
+    "Correction route submission or review mutations, which remain in W5B-3.",
+    "Readiness, hide and conflict gating, which remain in W5B-4.",
+    "Permission policy and auth checks, which remain in W5B-5.",
+    "Any module-side evidence generation, source admission, byte-coordinate derivation or source discovery owned by W3A and producing modules."
+  ],
+  "files_owned": [
+    "lib/evidence/**",
+    "components/product/deal/evidence/**",
+    "tests/w5b-2-evidence/*.test.js",
+    "tests/fixtures/w5b/evidence-open/**",
+    "docs/workstreams/W5B-2.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W5B.json",
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/W3C.json",
+    "docs/workstreams/W4.json",
+    "docs/workstreams/W6B.json",
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/W6E.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/server/filing-text.js",
+    "lib/server/deal-page-data.js",
+    "components/product/deal/EvidencePreview.jsx",
+    "pages/api/trust/report.js"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W5B-2 entry dated 2026-09-03: open the owning module's admitted source location from every rendered fact.",
+    "W5B parent brief dated 2026-09-03: open exact evidence using admitted immutable document versions and precise evidence handles supplied by the owning module.",
+    "FEATURES CORE-003 dated 2026-09-03: every sampled fact links exactly and every accepted correction survives replay.",
+    "W3A owns admitted immutable bytes and UTF-8 byte evidence. W5B-2 consumes released evidence handles only and must not create substitute coordinates.",
+    "W3C owns the permission boundary for evidence access. W5B-2 may surface typed refusal states but must not redefine who may open evidence."
+  ],
+  "interfaces": [
+    "An evidence handle is the owner module's exact locator for one admitted source location. Example: a byte range in one admitted filing exhibit, or one sealed section or table unit identity.",
+    "W5B-2 must accept rendered fact metadata only. It must not inspect raw source text to guess a better span or repair a bad handle.",
+    "If an owner module returns no released evidence handle, W5B-2 returns a typed no-evidence state. It must not fabricate a source link from neighbouring facts.",
+    "Evidence-open is a consumer seam, not a permission seam. W5B-5 and W3C decide whether the user may access the evidence route.",
+    "The evidence-open request shape must be stable across Overview and full-module surfaces so later routes can reuse one exact entry point."
+  ],
+  "start_after": [
+    "W3B",
+    "W5A"
+  ],
+  "completion_requires": [
+    "W3A"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A common exact-evidence-open contract for released facts across Overview and module surfaces.",
+    "Resolver logic that maps released evidence handles into existing proof evidence-viewer routes without inventing new evidence.",
+    "Fixture-backed refusal and success cases that prove exactness and typed failure states."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W5B-2 consumes released evidence handles only and depends on W3A for admitted byte or unit identity.",
+    "The brief forbids deriving evidence from raw source text, editing facts or changing permission policy.",
+    "The evidence-open seam preserves typed refusal states for missing, unsupported, stale or mismatched evidence references.",
+    "The owned files do not overlap W5B-1, W5B-3, W5B-4, W5B-5 or W5B-6 ownership."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W5B-2.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w5b-2-evidence/*.test.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact evidence-handle kinds supported, the refusal states implemented, and any remaining blocker only if one released module evidence handle cannot be mapped to an admitted source route without redefining the sealed W3A contract.",
+  "review_state": "drafted"
+}

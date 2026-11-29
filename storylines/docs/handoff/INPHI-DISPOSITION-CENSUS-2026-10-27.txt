@@ -1,0 +1,101 @@
+INPHI: FINAL ORIGINAL-CANDIDATE DISPOSITION CENSUS
+27 October 2026
+
+SCOPE
+Read-only census of all341 original candidates in final snapshot
+analysis-snapshot:c5580ffdd48b151df97ecf5bb45184f55bbe609daa29366401b9039c66636365.
+Audit: candidate-source-audit:9673e2dafd5d02bd35ca156391fca18e81537c31f0207e784df184220a077b80.
+No model calls, source changes, correction application, acceptance or publication.
+The companion JSON contains all341 identities exactly once, exact input/code hashes,
+selected revision and producer identities, findings, proposals and computed states.
+JSON SHA256:0c3dc19a5ea60aaf50839b79e6ebd77f145b87bb933232fe1b181958fc3fb349.
+
+RESULTS, DISTINCT POPULATIONS
+341 original candidates equal341 audit assessments and341 normal selected records.
+306 original candidates are resolved;35 are in extraction review_queue.
+All341 selected values and producer identities remain original. Four records retain
+later unselected revisions. The eight audit proposals remain unselected.
+
+The audit reports334 evidence SUPPORTED and7 PARTIAL findings;338 concept SUPPORTED,
+2 UNCERTAIN and1 UNSUPPORTED. These are machine findings, not accuracy measures.
+Eleven original candidates have direct audit issues. Five also have extraction
+holds;30 extraction-held originals have no direct audit issue.
+
+The normal combined-account projection contains337 records and4 structural held
+records. All four structural holds are calculation proof failures: three comparison
+failures at sources25/33/37 and one parenthesis-depth failure at source41.
+These four are NOT the whole extraction review queue.
+
+The existing negative-audit importer produces10 UNRESOLVED and1 CONFLICTING model
+checks.330 remain NOT_CHECKED, not positively accepted. This11-record negative
+population differs from the11 direct-issue candidates: it excludes the first
+opinion's proposal-only failure and includes the dependent candidate
+candidate:daa33b4d46d20e4d8e5c1994dcd120801dcf31300b38c8df0cd9fc5aa8fe604d.
+That dependent record retains the source-audit issue of Cavium candidate0f17ee4b...
+A proposal validation failure alone does not make an otherwise supported original
+fact unsupported. Extraction diagnostics still retain the first opinion's hold.
+
+The existing ordinary READY diagnostics flag44 candidates;297 have NONE_RECORDED.
+All341 are UNQUALIFIED. The existing automation policy excludes all341 and returns
+zero eligible revision IDs. Every human state is NOT_REVIEWED.
+No issue recorded does not mean independent source review or automatic eligibility.
+
+FAMILY COUNTS
+Columns: total; extraction review_queue; ordinary diagnostic FLAGGED;
+structural held records; negative model checks. Columns overlap, do not add them.
+adviser.advice: 19; 18; 18; 0; 0
+adviser.engagement: 2; 0; 0; 0; 0
+adviser.opinion: 3; 2; 2; 0; 1
+bid.proposal: 6; 0; 0; 0; 0
+contact.event: 43; 2; 4; 0; 2
+entity.alias: 1; 0; 0; 0; 0
+exclusivity.conditional_authorisation: 1; 0; 0; 0; 0
+exclusivity.entered: 1; 0; 0; 0; 0
+exclusivity.request: 2; 0; 0; 0; 0
+governance.decision: 26; 0; 0; 0; 0
+meeting.attendance: 90; 0; 0; 0; 0
+meeting.occurrence: 31; 1; 1; 0; 0
+negotiation.event: 35; 6; 11; 0; 5
+process.aggregate_activity: 13; 0; 0; 0; 0
+process.consideration_calculation: 5; 5; 5; 4; 0
+process.disclosed_interest: 4; 0; 0; 0; 0
+process.material_event: 53; 1; 2; 0; 2
+process.signing: 6; 0; 1; 0; 1
+
+REPORTED ADVICE IS NOT SUBSTANTIVE ADVICE
+All18 held reported-only advice values produce the existing ordinary event account
+wording 'Advice was reported...' with 'its substance is not stated'.
+The JSON saves those exact generated account objects. This is measured renderer
+capability, not proof every row appears in a completed final reading. The substantive
+advice hold remains. Do not demand a new representation for all18 or infer that
+their existence, date, speaker or topic is necessarily undisclosed.
+
+PROJECTION AND ELIGIBILITY LIMITS
+The low-level saved source reader does not attach ordinary READY audit diagnostics;
+its qualification, exception and automation fields are null. Null is not a clean
+result. The separate checked ordinary diagnostic and automation helpers supply
+the44 flags,341 UNQUALIFIED states and341 EXCLUDED outcomes recorded here.
+The automation helper binds the final READY job version414, exact snapshot, audit,
+profile and original revision. No browser session or published eligibility path
+was exercised. Combined record inclusion is not acceptance.
+
+REPRODUCTION
+The companion JSON's derivation.script1 is the exact normal read/negative-audit
+projection script. Run it in the existing operation-scoped proof verification
+session named in derivation.execution. It reads the saved source, verifies proof
+processing, projects the normal account and checks pinned inputs before/after.
+derivation.script2 uses the exact final READY job and snapshot to call the existing
+ordinary diagnostics and automation functions. It supplies the original draft
+fields these functions check, without external corrections or review selections.
+Join their rows by candidate_id and assert selected revision equality, as recorded
+in derivation.execution. Source input and direct module byte hashes are retained.
+Hashes identify the current main-tree projection used here, not a claim that all
+current code equals the old frozen execution runtime.
+The preliminary inspection was interrupted before output. An output-size limit
+required gzip transport of the completed derivation. No model request was repeated.
+
+NOT MEASURED
+Independent semantic accuracy, source omissions against a complete lawyer inventory,
+lawyer review time, final generated-reading inclusion and dollars billed remain
+unmeasured. This census measures the exception denominator and preserved states.
+It does not complete Phase4/5 or qualify any family for automation.

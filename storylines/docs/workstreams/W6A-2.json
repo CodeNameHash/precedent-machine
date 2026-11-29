@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6A-2",
+  "title": "Fixed 50-deal selection ledger",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6a-2-fixed-selection-ledger",
+  "owner": "proof-corpus ledger agent",
+  "goal": "Build the second W6A child by recording the fixed 50 proof transactions in one stable ledger, including proposal versus approved provenance, pending producer-row states and exact transaction-level coverage notes, without selecting filings or exhibits.",
+  "user_visible_result": "The proof corpus has one governed 50-transaction ledger that later manual document review can consume without re-deciding which deals belong in scope or inventing missing producer rows.",
+  "in_scope": [
+    "Define and populate the stable 50-transaction selection ledger that W6A-3 must consume before choosing filings or exhibits.",
+    "Preserve transaction-level provenance for each row. Example: existing deal object, A-0007 fixed transaction, repo-referenced proposal or proposed extra coverage case.",
+    "Record proposal and approval status explicitly. The current state is proposed_not_approved, so the ledger must preserve that state and any later approved row mapping without rewriting history.",
+    "Record typed unresolved selection-detail states where A-0008 delivered a producer row but Deal Storylines still must fill target_cik, transaction_anchor or ordinal. Amendment status remains NOT_EXAMINED until Deal Storylines examines it.",
+    "Add validation tests that prove the ledger has exactly 50 rows, no duplicate transaction slug, and no silently approved pending row."
+  ],
+  "out_of_scope": [
+    "Manifest row schema or proof-source validator mechanics, which belong to W6A-1.",
+    "Manual filing, exhibit or document-role selection, which belongs to W6A-3.",
+    "Per-document review outcomes, exclusions or source-gap notes, which belong to W6A-4.",
+    "Downstream module consumer contracts, which belong to W6A-5.",
+    "Any substitution of a different transaction because a proposed row is inconvenient or incomplete."
+  ],
+  "files_owned": [
+    "db/crosswalk/proof-corpus-selection.json",
+    "scripts/validate-proof-corpus-selection.js",
+    "tests/proof-corpus-selection.test.js",
+    "docs/workstreams/W6A-2.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/PROOF-CORPUS-PROPOSAL.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/FEATURES.json"
+  ],
+  "pinned_inputs": [
+    "PROOF-CORPUS-PROPOSAL dated 2026-09-03 is proposed_not_approved. W6A-2 must carry that state forward rather than pretending the 50 are already fully approved.",
+    "The first 50 deals use manually selected exact filings after the selection ledger is fixed. W6A-2 owns transaction scope only, not filing scope.",
+    "A-0008 delivered ten producer selection rows. W6A-2 must preserve their delivered state without upgrading them into admission, shared-50 selection approval or Ben approval. Deal Storylines still must fill target_cik, transaction_anchor and ordinal, and amendment_status remains NOT_EXAMINED until examined here.",
+    "DECISIONS dated 2026-09-03 say the proof corpus is fixed before extraction and does not wait for automated SEC discovery."
+  ],
+  "interfaces": [
+    "A selection ledger row is the governed transaction-level input for later document review. It is not yet a filing or document row.",
+    "Selection status and approval status stay separate. A transaction may be selected for the proposed 50 while its exact legal row remains pending approval evidence.",
+    "Pending producer identity must be explicit. Example: a reserved Modiv row may keep a pending placeholder state, but later W6A children must not turn that into a guessed company name.",
+    "W6A-3 must consume the exact 50 ledger rows and may not substitute or drop a row without an explicit approved update to this ledger.",
+    "Coverage tags and source provenance are review aids. They do not create legal approval by themselves."
+  ],
+  "start_after": [
+    "W2R",
+    "W0P"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W6A-2 brief that defines the fixed 50-transaction ledger, provenance fields and pending-row states.",
+    "A stable 50-row selection ledger that later W6A children can use as the only transaction-scope input.",
+    "Validation coverage that proves row count, uniqueness and pending-state handling."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6A-2 owns transaction selection scope only and does not select filings or exhibits.",
+    "The brief preserves proposed_not_approved state and does not silently upgrade the corpus to approved.",
+    "The brief preserves unresolved Deal Storylines-owned fields for any delivered A-0008 row where target_cik, transaction_anchor or ordinal is still missing, and it preserves amendment_status as NOT_EXAMINED until examined.",
+    "The brief requires exactly 50 rows with unique transaction identifiers.",
+    "The owned files do not overlap W6A-1 or W6A-3 through W6A-5 owned files."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6A-2.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-proof-corpus-selection.js db/crosswalk/proof-corpus-selection.json",
+    "node --test tests/proof-corpus-selection.test.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact 50 transaction rows and pending states implemented, the validation commands run with outcomes, and one exact blocker only if repository evidence is insufficient to preserve a selected row without inventing producer identity.",
+  "review_state": "drafted"
+}

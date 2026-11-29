@@ -1,0 +1,429 @@
+'use strict';
+const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), crypto = require('node:crypto');
+const assert = require('node:assert/strict');
+const adapter = require('./prepare-local-ordinary-package-grouping.cjs');
+const ROOT = path.resolve(__dirname, '../..');
+const SCHEMA = 'package-bound-lawyer-reading-call/2';
+const conversionAdapter = require('./package-bound-grouping-conversion.cjs');
+const PARSER = 'storylines-codex-cli-jsonl/1.2.0';
+const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+const read = file => JSON.parse(fs.readFileSync(file));
+const hashFile = file => sha(fs.readFileSync(file));
+const pinned = descriptor => {
+  assert(descriptor && path.isAbsolute(descriptor.file) && fs.realpathSync(descriptor.file) === descriptor.file);
+  assert(fs.lstatSync(descriptor.file).isFile() && /^[a-f0-9]{64}$/.test(descriptor.sha256 || ''));
+  assert.equal(hashFile(descriptor.file), descriptor.sha256, 'PIN_CHANGED');
+  return read(descriptor.file);
+};
+function save(file, value, raw = false) {
+  const fd = fs.openSync(file, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_NOFOLLOW, 0o600);
+  try { fs.writeFileSync(fd, raw ? value : JSON.stringify(value) + '\n'); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+  const parent = fs.openSync(path.dirname(file), fs.constants.O_RDONLY);
+  try { fs.fsyncSync(parent); } finally { fs.closeSync(parent); }
+}
+function local(directory, fresh = false) {
+  assert(path.isAbsolute(directory) && path.resolve(directory) === directory
+    && directory.startsWith(path.join(ROOT, '.extract-runs') + path.sep), 'LOCAL_PATH_REQUIRED');
+  assert.equal(fs.realpathSync(fresh ? path.dirname(directory) : directory), fresh ? path.dirname(directory) : directory);
+  if (fresh) assert(!fs.existsSync(directory), 'OUTPUT_EXISTS');
+  return directory;
+}
+const modules = context => relative => require(path.join(context.runtime, relative));
+const codePins = downstream => Object.fromEntries([__filename, require.resolve('./package-bound-grouping-conversion.cjs'),
+  require.resolve('./run-package-bound-lawyer-reading.cjs'), require.resolve('./prepare-local-ordinary-package-grouping.cjs'),
+  ...(downstream ? [require.resolve('./local-observation-reading-runtime.cjs')] : [])]
+  .map(file => [file, hashFile(file)]));
+function downstreamForGrouping(grouping) {
+  const receipt = pinned({ file: path.join(grouping.directory, 'receipt.json'), sha256: grouping.receiptSha256 });
+  return receipt.downstreamRuntime || null;
+}
+function executable(value) {
+  assert.deepEqual(Object.keys(value || {}).sort(), ['path', 'sha256']);
+  assert(path.isAbsolute(value.path) && fs.realpathSync(value.path) === value.path
+    && fs.lstatSync(value.path).isFile() && (fs.statSync(value.path).mode & 0o111), 'EXECUTABLE_INVALID');
+  assert.equal(hashFile(value.path), value.sha256, 'EXECUTABLE_CHANGED');
+}
+function environment() {
+  return Object.fromEntries(['HOME', 'CODEX_HOME', 'PATH', 'TMPDIR', 'LANG', 'LC_ALL', 'USER', 'LOGNAME',
+    'SSL_CERT_FILE', 'SSL_CERT_DIR'].filter(key => process.env[key] !== undefined).map(key => [key, process.env[key]]));
+}
+async function contextFor(grouping) {
+  assert.deepEqual(Object.keys(grouping || {}).sort(), ['directory', 'receiptSha256']);
+  local(grouping.directory);
+  return adapter.reopenPackageGrouping(grouping);
+}
+function regularPins(directory, files) {
+  for (const [name, hash] of Object.entries(files)) {
+    assert.equal(path.basename(name), name);
+    const file = path.join(directory, name);
+    assert(fs.lstatSync(file).isFile() && !fs.lstatSync(file).isSymbolicLink());
+    assert.equal(hashFile(file), hash, 'FROZEN_INPUT_CHANGED');
+  }
+}
+async function verified(directory, frozenSha256, state = { contexts: new Map(), calls: new Map(), active: new Set() }) {
+  local(directory);
+  const key = directory + ':' + frozenSha256;
+  if (state.calls.has(key)) return state.calls.get(key);
+  assert(!state.active.has(directory), 'CALL_CHAIN_CYCLE');
+  state.active.add(directory);
+  const frozen = pinned({ file: path.join(directory, 'frozen.json'), sha256: frozenSha256 });
+  assert.deepEqual(Object.keys(frozen).sort(), ['schema', 'stage', 'index', 'grouping', 'reviewedPackets',
+    'request_id', 'executable', 'node', 'parser_version', 'settings', 'environment', 'code_files', 'files',
+    'authorised_calls', 'request_retries', 'stream_retries', 'human_review', 'fact_acceptance', 'publication'].sort());
+  assert.equal(frozen.schema, SCHEMA);
+  assert.equal(frozen.parser_version, PARSER);
+  assert.equal(frozen.authorised_calls, 1);
+  assert.equal(frozen.request_retries, 0);
+  assert.equal(frozen.stream_retries, 0);
+  assert.equal(frozen.human_review, 'NOT_REVIEWED');
+  assert.equal(frozen.fact_acceptance, false);
+  assert.equal(frozen.publication, false);
+  assert.equal(directory, path.join(frozen.grouping.directory, `${frozen.stage}-${frozen.index}-v2`), 'CALL_PATH_INVALID');
+  assert.deepEqual(frozen.code_files, codePins(downstreamForGrouping(frozen.grouping)), 'WRAPPER_CHANGED');
+  executable(frozen.executable); executable(frozen.node);
+  assert.equal(frozen.node.path, fs.realpathSync(process.execPath));
+  assert.deepEqual(frozen.environment, environment(), 'ENVIRONMENT_CHANGED');
+  regularPins(directory, frozen.files);
+  const contextKey = JSON.stringify(frozen.grouping);
+  if (!state.contexts.has(contextKey)) state.contexts.set(contextKey, await contextFor(frozen.grouping));
+  const context = state.contexts.get(contextKey), use = modules(context);
+  const prepared = await prepareStage(frozen, context, state);
+  assert.deepEqual(read(path.join(directory, 'request.json')), prepared.request, 'REQUEST_CHANGED');
+  assert.deepEqual(read(path.join(directory, 'prepared.json')), prepared, 'PREPARATION_CHANGED');
+  const encoding = use('lib/server/combined-model-reference-codec').encodeCombinedModelReferences(prepared.request);
+  assert.deepEqual(read(path.join(directory, 'model-request.json')), encoding.model_request);
+  assert.deepEqual(read(path.join(directory, 'reference-binding.json')), encoding.reference_binding);
+  const prompt = frozen.stage === 'grouping' ? JSON.stringify(encoding.model_request)
+    : use('scripts/experiments/run-combined-reading-generation.cjs').promptFor(encoding.model_request);
+  assert.equal(fs.readFileSync(path.join(directory, 'prompt.txt'), 'utf8'), prompt);
+  assert.equal(frozen.request_id, prepared.request.request_id);
+  assert.equal(frozen.settings.timeout_ms, frozen.stage === 'grouping' ? 600000 : 900000);
+  assert.deepEqual(frozen.settings, settings(frozen.stage, use));
+  const result = { directory, frozenSha256, frozen, context, prepared, encoding, prompt, use };
+  state.calls.set(key, result); state.active.delete(directory);
+  return result;
+}
+function validate(value, checked) {
+  return checked.frozen.stage === 'grouping'
+    ? checked.use('lib/server/combined-event-grouping-packet').validateCombinedGroupingPacket(value, checked.prepared.request)
+    : checked.use('lib/server/combined-reading-generation').validateCombinedReadingGeneration(value, checked.prepared.request);
+}
+function recorded(checked) {
+  const { directory, frozen, use } = checked, reservation = read(path.join(directory, 'reservation.json'));
+  assert.equal(reservation.frozen_sha256, checked.frozenSha256);
+  assert.equal(reservation.request_id, frozen.request_id);
+  assert.equal(reservation.request_digest, sha(checked.prompt));
+  assert.equal(reservation.invocation.command, frozen.executable.path);
+  assert.deepEqual(reservation.invocation.settings, frozen.settings);
+  assert.equal(reservation.invocation.parser_version, PARSER);
+  const args = reservation.invocation.args, work = args[args.indexOf('-C') + 1];
+  assert(path.isAbsolute(work) && path.basename(work).startsWith('package-lawyer-call-'), 'INVOCATION_CHANGED');
+  assert.deepEqual(args, use('scripts/experiments/run-metsera-output-pilot.cjs').buildArgs(work, path.join(work, 'final.json')),
+    'INVOCATION_CHANGED');
+  const journal = use('lib/storylines/codex-cli-response-journal').createFileCodexCliResponseJournal({ directory: path.join(directory, 'journal') });
+  const attempt = journal.readReceivedAttempt({ attempt_id: reservation.attempt_id,
+    request_digest: sha(checked.prompt), provider_invocation: reservation.invocation });
+  const transport = read(path.join(directory, 'transport.json')), final = fs.readFileSync(path.join(directory, 'final.txt'), 'utf8');
+  assert.equal(attempt.response.stdout, transport.stdout);
+  assert.equal(attempt.response.final_response, final);
+  assert.equal(transport.exitCode, 0);
+  assert(!transport.stdout.split(/\r?\n/).filter(Boolean).some(line => JSON.parse(line).type === 'error'));
+  const parsed = use('lib/storylines/codex-cli-model-provider').parseCodexJsonLinesV1_2(transport.stdout,
+    { nativeFinalState: 'PRESENT', nativeFinalResponse: final, nativeFinalRequired: true });
+  assert.deepEqual(read(path.join(directory, 'parsed.json')), parsed);
+  const output = use('lib/server/combined-model-reference-codec').decodeCombinedModelReferences(parsed.output,
+    { request: checked.prepared.request, ...checked.encoding });
+  const validation = validate(output, checked);
+  const result = read(path.join(directory, 'result.json'));
+  assert.deepEqual(result, { schema: 'package-bound-lawyer-reading-result/2', frozen_sha256: checked.frozenSha256,
+    request_id: frozen.request_id, parser_version: PARSER, output, validation, usage: parsed.usage,
+    provider_calls: 1, human_review: 'NOT_REVIEWED', fact_acceptance: false });
+  assert(attempt.validations.some(row => row.parser_version === PARSER && row.state === 'ACCEPTED' && row.result_code === 'OUTPUT_VALID'));
+  return { output, validation, result };
+}
+async function reviewed(descriptor, state) {
+  if (['CONVERTED_V1', 'CONVERTED_V2'].includes(descriptor.kind)) {
+    const key = 'converted:' + JSON.stringify(descriptor);
+    if (state.calls.has(key)) return state.calls.get(key);
+    const checked = await reviewedConversion(descriptor, state);
+    state.calls.set(key, checked);
+    return checked;
+  }
+  assert.equal(descriptor.kind, 'NATIVE_V2', 'REVIEW_KIND_REQUIRED');
+  const checked = await verified(descriptor.directory, descriptor.frozenSha256, state);
+  assert.equal(checked.frozen.stage, 'grouping');
+  const saved = recorded(checked);
+  const source_review = pinned({ file: path.join(descriptor.directory, 'source-review.json'), sha256: descriptor.reviewSha256 });
+  const preparation = checked.use('lib/server/combined-event-grouping-packet').assembleReviewedCombinedGroupingPacket({
+    packet_input: checked.prepared.packet_input, request: checked.prepared.request, validation: saved.validation, source_review });
+  assert.deepEqual(read(path.join(descriptor.directory, 'reviewed-preparation.json')), preparation, 'REVIEW_CHANGED');
+  return { ...checked, ...saved, source_review, preparation };
+}
+
+async function convertedBase(descriptor, state) {
+  const checked = await conversionAdapter.reopen({directory: descriptor.directory, receiptSha256: descriptor.receiptSha256});
+  const key = JSON.stringify(checked.frozen.grouping);
+  const context = state?.contexts.get(key) || await contextFor(checked.frozen.grouping);
+  if (state) state.contexts.set(key, context);
+  const use = modules(context);
+  return {...checked, use};
+}
+async function reviewedConversion(descriptor, state) {
+  assert.deepEqual(Object.keys(descriptor).sort(), ['directory', 'kind', 'receiptSha256', 'reviewSha256']);
+  const checked = await convertedBase(descriptor, state);
+  assert.equal(descriptor.kind, checked.frozen.schema === 'package-bound-lawyer-reading-call/1' ? 'CONVERTED_V1' : 'CONVERTED_V2');
+  const source_review = pinned({file: path.join(descriptor.directory, 'source-review.json'), sha256: descriptor.reviewSha256});
+  const preparation = checked.use('lib/server/combined-event-grouping-packet').assembleReviewedCombinedGroupingPacket({
+    packet_input: checked.prepared.packet_input, request: checked.prepared.request,
+    validation: checked.validation, source_review});
+  assert.deepEqual(read(path.join(descriptor.directory, 'reviewed-preparation.json')), preparation, 'CONVERTED_REVIEW_CHANGED');
+  return {...checked, source_review, preparation};
+}
+async function reviewConverted(input) {
+  assert.deepEqual(Object.keys(input).sort(), ['directory', 'receiptSha256', 'reviewFile', 'reviewSha256']);
+  const checked = await convertedBase(input);
+  const source_review = pinned({file: input.reviewFile, sha256: input.reviewSha256});
+  const preparation = checked.use('lib/server/combined-event-grouping-packet').assembleReviewedCombinedGroupingPacket({
+    packet_input: checked.prepared.packet_input, request: checked.prepared.request,
+    validation: checked.validation, source_review});
+  assert(!fs.existsSync(path.join(input.directory, 'source-review.json'))
+    && !fs.existsSync(path.join(input.directory, 'reviewed-preparation.json')), 'CONVERTED_REVIEW_EXISTS');
+  save(path.join(input.directory, 'source-review.json'), source_review);
+  save(path.join(input.directory, 'reviewed-preparation.json'), preparation);
+  return {kind: checked.frozen.schema === 'package-bound-lawyer-reading-call/1' ? 'CONVERTED_V1' : 'CONVERTED_V2',
+    directory: input.directory, receiptSha256: input.receiptSha256,
+    reviewSha256: hashFile(path.join(input.directory, 'source-review.json'))};
+}
+
+async function prepareStage(input, context, state) {
+  assert(['grouping', 'reading'].includes(input.stage));
+  assert(Number.isSafeInteger(input.index) && input.index >= 0);
+  assert(Array.isArray(input.reviewedPackets));
+  const { basis, plan } = context, use = modules(context);
+  const indices = plan.packets.map((packet, index) => ({ packet, index })).filter(row => row.packet.input.owned_record_ids.length);
+  assert(!plan.packets.some(row => row.state !== 'PREPARED_NOT_AUTHORISED'), 'GROUPING_BLOCKED');
+  const steps = [];
+  for (const [i, descriptor] of input.reviewedPackets.entries()) {
+    const step = await reviewed(descriptor, state);
+    assert.deepEqual(step.frozen.grouping, input.grouping, 'GROUPING_CHANGED');
+    assert.equal(step.frozen.index, indices[i]?.index, 'PACKET_ORDER_CHANGED');
+    assert.deepEqual(step.frozen.reviewedPackets, input.reviewedPackets.slice(0, i), 'PRIOR_CHAIN_CHANGED');
+    steps.push(step);
+  }
+  const source = use('lib/storylines/local-source-bundle').loadLocalSourceBundle({ directory: context.packageDirectory });
+  const canonical_bytes = source.readCanonicalBytes();
+  if (input.stage === 'grouping') {
+    assert.equal(input.index, indices[steps.length]?.index, 'PACKET_ORDER_CHANGED');
+    const originalFile = path.join(context.packageDirectory, 'analysis/registered-snapshot.json');
+    const prepared = await use('scripts/experiments/run-metsera-grouping-packet.cjs').prepare({
+      packet_index: input.index, root: ROOT, activity_scope: 'OCCURRENCES_AND_ONGOING_ACTIVITY',
+      original_read_scope: { file: path.relative(ROOT, originalFile), sha256: hashFile(originalFile) },
+      prior_grouping_file: steps.length ? path.relative(ROOT, path.join(steps.at(-1).directory, 'reviewed-preparation.json')) : null,
+      loadInputs: async () => ({ ...basis, canonical_bytes }) });
+    assert.equal(prepared.state, 'PREPARED_NO_CALL');
+    return JSON.parse(JSON.stringify({ request: prepared.request, packet_input: prepared.packet_input, preparation: prepared.preparation }));
+  }
+  assert(steps.length && steps.length === indices.length, 'GROUPING_INCOMPLETE');
+  const last = steps.at(-1);
+  const prepared = use('scripts/experiments/prepare-reviewed-grouping-reading.cjs').prepareFromInput({
+    packet_input: last.prepared.packet_input, request: last.prepared.request, output: last.output,
+    source_review: last.source_review, reviewed_preparation: last.preparation,
+    canonical_bytes, source_units: source.bundle.source_units, source_context_groups: basis.source_context_groups
+  }, { whole_account_budget: 'LAWYER_READING_2400_15000_V1' });
+  assert.equal(prepared.batches.blocked.length, 0, 'READING_BLOCKED');
+  const ids = prepared.batches.requests.flatMap(row => row.event_ids);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual([...ids].sort(), last.preparation.event_account.events.map(row => row.event_id).sort());
+  assert(prepared.batches.requests[input.index], 'READING_INDEX_INVALID');
+  return { request: prepared.batches.requests[input.index], requests: prepared.batches.requests,
+    preparation: last.preparation, packet_input: last.prepared.packet_input, coverage: prepared.coverage,
+    binding: { fact_account_id: basis.fact_account.account_id,
+      event_account_id: last.preparation.event_account.event_account_id,
+      source_account_id: basis.fact_account.source_account_id, batch_plan_id: prepared.batches.batch_plan_id } };
+}
+function settings(stage, use) {
+  return { ...use('scripts/experiments/run-metsera-output-pilot.cjs').SETTINGS,
+    timeout_ms: stage === 'grouping' ? 600000 : 900000,
+    max_input_bytes: stage === 'grouping' ? 500000 : 1500000,
+    max_output_bytes: stage === 'grouping' ? 524288 : 1048576 };
+}
+async function freeze(input) {
+  local(input.directory, true);
+  assert.deepEqual(Object.keys(input).sort(), ['stage', 'index', 'grouping', 'reviewedPackets', 'directory', 'executable'].sort());
+  assert.equal(input.directory, path.join(input.grouping.directory, `${input.stage}-${input.index}-v2`), 'CALL_PATH_INVALID');
+  executable(input.executable);
+  const downstream = downstreamForGrouping(input.grouping);
+  const pins = codePins(downstream), context = await contextFor(input.grouping), use = modules(context);
+  const state = { contexts: new Map([[JSON.stringify(input.grouping), context]]), calls: new Map(), active: new Set() };
+  const prepared = await prepareStage(input, context, state);
+  const encoding = use('lib/server/combined-model-reference-codec').encodeCombinedModelReferences(prepared.request);
+  const prompt = input.stage === 'grouping' ? JSON.stringify(encoding.model_request)
+    : use('scripts/experiments/run-combined-reading-generation.cjs').promptFor(encoding.model_request);
+  const limits = settings(input.stage, use);
+  assert(Buffer.byteLength(prompt) <= limits.max_input_bytes, 'INPUT_LIMIT');
+  executable(input.executable); assert.deepEqual(codePins(downstream), pins);
+  const files = { 'request.json': prepared.request, 'prepared.json': prepared,
+    'model-request.json': encoding.model_request, 'reference-binding.json': encoding.reference_binding };
+  fs.mkdirSync(input.directory, { mode: 0o700 });
+  for (const [name, value] of Object.entries(files)) save(path.join(input.directory, name), value);
+  save(path.join(input.directory, 'prompt.txt'), prompt, true);
+  const frozen = { schema: SCHEMA, stage: input.stage, index: input.index, grouping: input.grouping,
+    reviewedPackets: input.reviewedPackets, request_id: prepared.request.request_id,
+    executable: input.executable, node: { path: fs.realpathSync(process.execPath), sha256: hashFile(process.execPath) },
+    parser_version: PARSER, settings: limits, environment: environment(), code_files: pins,
+    files: Object.fromEntries([...Object.keys(files), 'prompt.txt'].map(name => [name, hashFile(path.join(input.directory, name))])),
+    authorised_calls: 1, request_retries: 0, stream_retries: 0,
+    human_review: 'NOT_REVIEWED', fact_acceptance: false, publication: false };
+  save(path.join(input.directory, 'frozen.json'), frozen);
+  return { directory: input.directory, frozenSha256: hashFile(path.join(input.directory, 'frozen.json')),
+    request_id: frozen.request_id, prompt_bytes: Buffer.byteLength(prompt), provider_calls: 0 };
+}
+async function run({ directory, frozenSha256 }) {
+  const checked = await verified(directory, frozenSha256), { use, frozen } = checked;
+  const lock = use('lib/storylines/private-kernel-lock').acquirePrivateKernelLock({
+    directory, name: '.call.kernel-lock', legacy_name: '.call.legacy-lock' });
+  let work;
+  try {
+    assert(!fs.existsSync(path.join(directory, 'reservation.json')), 'CALL_ALREADY_RESERVED');
+    regularPins(directory, frozen.files); executable(frozen.executable);
+    assert.deepEqual(codePins(checked.context.downstreamRuntime), frozen.code_files, 'WRAPPER_CHANGED');
+    work = fs.mkdtempSync(path.join(os.tmpdir(), 'package-lawyer-call-')); fs.chmodSync(work, 0o700);
+    const finalFile = path.join(work, 'final.json'), args = use('scripts/experiments/run-metsera-output-pilot.cjs').buildArgs(work, finalFile);
+    const invocation = { command: frozen.executable.path, args, settings: frozen.settings, parser_version: PARSER };
+    const journal = use('lib/storylines/codex-cli-response-journal').createFileCodexCliResponseJournal({ directory: path.join(directory, 'journal') });
+    const attempt = journal.prepareAttempt({ request_digest: sha(checked.prompt), provider_invocation: invocation });
+    assert.equal(attempt.action, 'EXECUTE', 'REPEAT_REFUSED');
+    save(path.join(directory, 'reservation.json'), { frozen_sha256: frozenSha256,
+      request_id: frozen.request_id, request_digest: sha(checked.prompt), invocation, attempt_id: attempt.attempt_id });
+    let received = false;
+    try {
+      const transport = await use('lib/storylines/codex-cli-model-provider').createCodexCliTransport()({
+        command: invocation.command, args, cwd: work, env: { ...frozen.environment, NO_COLOR: '1' },
+        stdin: checked.prompt, timeoutMs: frozen.settings.timeout_ms,
+        maxStdoutBytes: frozen.settings.max_output_bytes, maxStderrBytes: frozen.settings.max_stderr_bytes });
+      save(path.join(directory, 'transport.json'), transport);
+      const final = fs.existsSync(finalFile) ? fs.readFileSync(finalFile, 'utf8') : null;
+      if (final !== null) save(path.join(directory, 'final.txt'), final, true);
+      journal.recordReceived({ attempt_id: attempt.attempt_id, stdout: transport.stdout, final_response: final,
+        exit_code: transport.exitCode, exit_signal: transport.exitSignal || null,
+        exit_classification: transport.exitCode === 0 ? null : 'CODEX_CLI_NONZERO_EXIT' });
+      received = true;
+      assert.equal(transport.exitCode, 0, 'CALL_FAILED');
+      assert(!transport.stdout.split(/\r?\n/).filter(Boolean).some(line => JSON.parse(line).type === 'error'), 'TOP_LEVEL_ERROR_REFUSED');
+      const parsed = use('lib/storylines/codex-cli-model-provider').parseCodexJsonLinesV1_2(transport.stdout,
+        { nativeFinalState: final === null ? 'MISSING' : 'PRESENT', nativeFinalResponse: final, nativeFinalRequired: true });
+      save(path.join(directory, 'parsed.json'), parsed);
+      const output = use('lib/server/combined-model-reference-codec').decodeCombinedModelReferences(parsed.output,
+        { request: checked.prepared.request, ...checked.encoding });
+      const validation = validate(output, checked);
+      const result = { schema: 'package-bound-lawyer-reading-result/2', frozen_sha256: frozenSha256,
+        request_id: frozen.request_id, parser_version: PARSER, output, validation, usage: parsed.usage,
+        provider_calls: 1, human_review: 'NOT_REVIEWED', fact_acceptance: false };
+      save(path.join(directory, 'result.json'), result);
+      journal.recordValidation({ attempt_id: attempt.attempt_id, parser_version: PARSER, state: 'ACCEPTED', result_code: 'OUTPUT_VALID' });
+      return result;
+    } catch (error) {
+      if (received) journal.recordValidation({ attempt_id: attempt.attempt_id, parser_version: PARSER, state: 'REFUSED', result_code: 'OUTPUT_REFUSED' });
+      else {
+        const partial = error.transportResult || null, final = fs.existsSync(finalFile) ? fs.readFileSync(finalFile, 'utf8') : null;
+        if (partial && !fs.existsSync(path.join(directory, 'transport.json'))) save(path.join(directory, 'failed-transport.json'), partial);
+        if (final !== null && !fs.existsSync(path.join(directory, 'final.txt'))) save(path.join(directory, 'final.txt'), final, true);
+        journal.recordTransportFailure({ attempt_id: attempt.attempt_id, failure_code: 'CALL_FAILED',
+          stdout: partial?.stdout || null, final_response: final, exit_signal: partial?.exitSignal || null });
+      }
+      save(path.join(directory, 'failure.json'), { error: error.message, provider_calls: 1, retries: 0 });
+      throw error;
+    }
+  } finally { if (work) fs.rmSync(work, { recursive: true, force: true }); lock(); }
+}
+async function reviewGrouping({ directory, frozenSha256, reviewFile, reviewSha256 }) {
+  const checked = await verified(directory, frozenSha256);
+  assert.equal(checked.frozen.stage, 'grouping');
+  const saved = recorded(checked), source_review = pinned({ file: reviewFile, sha256: reviewSha256 });
+  const preparation = checked.use('lib/server/combined-event-grouping-packet').assembleReviewedCombinedGroupingPacket({
+    request: checked.prepared.request, packet_input: checked.prepared.packet_input, validation: saved.validation, source_review });
+  assert(!fs.existsSync(path.join(directory, 'source-review.json')) && !fs.existsSync(path.join(directory, 'reviewed-preparation.json')));
+  save(path.join(directory, 'source-review.json'), source_review);
+  save(path.join(directory, 'reviewed-preparation.json'), preparation);
+  return { kind: 'NATIVE_V2', directory, frozenSha256, reviewSha256: hashFile(path.join(directory, 'source-review.json')), provider_calls: 0 };
+}
+async function assembleReading({ calls, outputDirectory }) {
+  local(outputDirectory, true);
+  assert(Array.isArray(calls) && calls.length);
+  const state = { contexts: new Map(), calls: new Map(), active: new Set() }, generations = [];
+  let prepared, use, first;
+  for (const descriptor of calls) {
+    const checked = await verified(descriptor.directory, descriptor.frozenSha256, state);
+    assert.equal(checked.frozen.stage, 'reading');
+    if (!first) { first = checked; prepared = checked.prepared; use = checked.use; }
+    assert.deepEqual(checked.frozen.grouping, first.frozen.grouping);
+    assert.deepEqual(checked.frozen.reviewedPackets, first.frozen.reviewedPackets);
+    const saved = recorded(checked);
+    generations.push({ request: checked.prepared.request, output: saved.output, batch_index: checked.frozen.index,
+      recorded_run: { directory: descriptor.directory, frozen_sha256: descriptor.frozenSha256,
+        result_sha256: hashFile(path.join(descriptor.directory, 'result.json')), parser_version: PARSER } });
+  }
+  const result = use('scripts/experiments/run-reviewed-grouping-reading.cjs').assemblePrepared({ prepared, generations });
+  fs.mkdirSync(outputDirectory, { mode: 0o700 });
+  for (const [name, value] of Object.entries({ basis: result.basis, reading: result.reading,
+    coverage: result.coverage, 'source-units': result.source_units })) save(path.join(outputDirectory, name + '.json'), value);
+  return { outputDirectory, source_semantic_review: result.source_semantic_review, provider_calls: 0,
+    fact_acceptance: false, registration_changes: false, publication: false };
+}
+async function reopen(input) {
+  const checked = await verified(input.directory, input.frozenSha256);
+  return { request_id: checked.frozen.request_id, stage: checked.frozen.stage, provider_calls: 0 };
+}
+const actions = { freeze, reopen, run, reviewGrouping, reviewConverted, assembleReading };
+function actionGrouping(action, input) {
+  if (action === 'reviewConverted') {
+    const receipt = pinned({file: path.join(input.directory, 'receipt.json'), sha256: input.receiptSha256});
+    return pinned({file: path.join(receipt.parent.directory, 'frozen.json'), sha256: receipt.parent.frozenSha256}).grouping;
+  }
+  if (action === 'freeze') return input.grouping;
+  const descriptor = action === 'assembleReading' ? input.calls?.[0] : input;
+  assert(descriptor, 'CALL_REQUIRED');
+  return pinned({ file: path.join(descriptor.directory, 'frozen.json'),
+    sha256: descriptor.frozenSha256 }).grouping;
+}
+async function dispatch(action, input) {
+  const downstream = downstreamForGrouping(actionGrouping(action, input));
+  if (!downstream) return actions[action](input);
+  const runtime = require('./local-observation-reading-runtime.cjs');
+  runtime.verifyObservationReadingRuntime(downstream);
+  const pins = codePins(downstream);
+  const result = require('node:child_process').spawnSync(process.execPath,
+    ['-e', `(${runtime.checkedCodeBootstrap.toString()})()`, '--',
+      JSON.stringify(pins), __filename, 'pinned-runtime-action'], {
+      input: JSON.stringify({ action, input, downstream, pins }),
+      encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: '' },
+      maxBuffer: 128 * 1024 * 1024, timeout: 1800000
+    });
+  runtime.verifyObservationReadingRuntime(downstream);
+  assert.deepEqual(codePins(downstream), pins, 'WRAPPER_CHANGED');
+  assert(!result.error && result.status === 0 && result.signal === null,
+    `READING_RUNTIME_ACTION_REFUSED: ${result.error?.message || result.stderr}`);
+  return JSON.parse(result.stdout);
+}
+module.exports = Object.fromEntries(Object.keys(actions).map(action => [action, input => dispatch(action, input)]));
+if (require.main === module) {
+  async function main() {
+    if (process.argv[2] === 'pinned-runtime-action') {
+      const payload = JSON.parse(fs.readFileSync(0, 'utf8'));
+      assert(Object.hasOwn(actions, payload.action));
+      assert.deepEqual(codePins(payload.downstream), payload.pins, 'WRAPPER_CHANGED');
+      assert.deepEqual(downstreamForGrouping(actionGrouping(payload.action, payload.input)), payload.downstream);
+      const runtime = require('./local-observation-reading-runtime.cjs');
+      runtime.installObservationRuntimeLoader(payload.downstream);
+      const result = await actions[payload.action](payload.input);
+      runtime.verifyObservationReadingRuntime(payload.downstream);
+      assert.deepEqual(codePins(payload.downstream), payload.pins, 'WRAPPER_CHANGED');
+      return result;
+    }
+    const action = process.argv[2], input = read(path.resolve(process.argv[3]));
+    assert(Object.hasOwn(actions, action));
+    return module.exports[action](input);
+  }
+  main().then(value => console.log(JSON.stringify(value)))
+    .catch(error => { console.error(error.stack); process.exitCode = 1; });
+}

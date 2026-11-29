@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3D-4",
+  "title": "Non-applicability dispositions",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3d-4-non-applicability-dispositions",
+  "owner": "runtime security disposition agent",
+  "goal": "Record the final dated disposition for each critical or high production advisory that remains after W3D-1 analysis and W3D-3 proof, limited to tested non-applicability or explicit unresolved advisory state, so the runtime security baseline closes without silent waiver or evidence gaps.",
+  "user_visible_result": "The runtime security baseline has one final advisory disposition register that shows, for each remaining critical or high production advisory, whether the item is tested as non-applicable or remains unresolved, with the exact advisory path, the proof input consumed, the evidence, the owner and the review date.",
+  "in_scope": [
+    "Consume the accepted W3D-1 applicability analysis and the accepted W3D-3 proof artefacts as read-only inputs for every critical or high production advisory that remains after package remediation.",
+    "Record one final disposition row for each remaining advisory using only two states in this child: `non_applicable` or `unresolved`.",
+    "Carry forward the exact advisory identifier, package name, affected version range, installed version, dependency path and earlier W3D-1 evidence, then add the W3D-3 proof input that supports the final state.",
+    "Require tested non-applicability to join a package fact, an application fact and a proof fact. Example: a package path is still installed, repository code still has no reachable entry condition for the vulnerable module path, and the post-remediation audit or runtime proof shows no reintroduced applicable path.",
+    "Preserve any remaining evidence gap, blocked remediation note, or missing proof receipt as `unresolved` with the exact missing fact named, not as an implied acceptance."
+  ],
+  "out_of_scope": [
+    "Classifying advisories as `applicable`, `non_applicable` or `unresolved` before remediation. That belongs to W3D-1.",
+    "Changing `package.json`, `pnpm-lock.yaml`, dependency overrides, or runtime source code. That belongs to W3D-2.",
+    "Running the post-remediation audit, gate commands, or recording the rollback point. That belongs to W3D-3.",
+    "Declaring a remaining advisory waived, low risk, accepted by policy, or tool noise without tested evidence.",
+    "Programme-register changes beyond the `W3D-4` child brief metadata that must match this drafted brief."
+  ],
+  "files_owned": [
+    "docs/workstreams/W3D-4.json",
+    "docs/reports/w3d-runtime-security-baseline.json",
+    "docs/reports/w3d-4-advisory-dispositions.json",
+    "scripts/w3d-verify-runtime-security-baseline.js",
+    "scripts/w3d-4-verify-advisory-dispositions.js",
+    "tests/w3d-runtime-security/w3d-4-advisory-dispositions.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3D.json",
+    "docs/workstreams/W3D-1.json",
+    "docs/workstreams/W3D-2.json",
+    "docs/workstreams/W3D-3.json",
+    "docs/core/ROADMAP.json",
+    "docs/reports/w3d-1-advisory-applicability.json",
+    "docs/reports/w3d-3-runtime-regression/**",
+    "package.json",
+    "pnpm-lock.yaml",
+    "next.config.js",
+    "pages/**",
+    "components/**",
+    "lib/**",
+    "scripts/validate-programme-registers.js",
+    "tests/programme-registers.test.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3D.json",
+    "docs/workstreams/W3D-1.json",
+    "docs/workstreams/W3D-2.json",
+    "docs/workstreams/W3D-3.json",
+    "docs/core/ROADMAP.json",
+    "docs/reports/w3d-1-advisory-applicability.json",
+    "docs/reports/w3d-3-runtime-regression/**",
+    "package.json",
+    "pnpm-lock.yaml",
+    "next.config.js"
+  ],
+  "interfaces": [
+    "This child owns final remaining-advisory disposition only. It must not change package versions, rerun remediation, or redefine W3D-1 applicability reasoning.",
+    "A final disposition row is the sealed record for one remaining critical or high production advisory after W3D-3 proof. In this child the state must be `non_applicable` or `unresolved` only.",
+    "Tested non-applicability needs three joined facts: the exact installed advisory path, the exact repository reachability fact, and the exact W3D-3 proof fact. Missing any one of these facts forces `unresolved`.",
+    "An unresolved disposition is a dated record that names the exact missing or conflicting fact that prevents sign-off. Examples are missing raw W3D-3 proof receipt, blocked remediation path still present, or insufficient repository evidence about runtime entry conditions.",
+    "W3D-4 consumes W3D-1 and W3D-3 as read-only authorities. It may restate their evidence, but it must not silently weaken an earlier `applicable` finding or convert a missing proof run into non-applicability."
+  ],
+  "start_after": [
+    "W3D-3"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "One final runtime security baseline report at `docs/reports/w3d-runtime-security-baseline.json` that joins the W3D-1 applicability register, the W3D-2 remediation result, the W3D-3 proof set and the W3D-4 final advisory dispositions.",
+    "One final advisory disposition register for every critical or high production advisory that remains after W3D-2 and W3D-3, with state, evidence, owner and review date.",
+    "This child creates `docs/reports/w3d-4-advisory-dispositions.json`, `scripts/w3d-verify-runtime-security-baseline.js`, `scripts/w3d-4-verify-advisory-dispositions.js` and `tests/w3d-runtime-security/w3d-4-advisory-dispositions.test.js` from scratch under its owned paths.",
+    "One verifier that fails if a remaining advisory has no W3D-4 row, if a row uses any state other than `non_applicable` or `unresolved`, or if a `non_applicable` row lacks W3D-1 evidence or W3D-3 proof input.",
+    "One namespaced test set that proves missing proof or missing reachability evidence stays `unresolved` rather than being cleared implicitly.",
+    "One final verification run for the complete W3D baseline, including the final baseline verifier, the W3D runtime-security tests, full regression and typecheck."
+  ],
+  "acceptance_criteria": [
+    "The brief limits W3D-4 to final disposition of remaining advisories only and excludes package edits, remediation reruns, and broad security-policy waiver decisions.",
+    "The brief requires W3D-4 to consume both W3D-1 analysis and W3D-3 proof as read-only inputs for final sign-off.",
+    "The brief permits only `non_applicable` and `unresolved` states in the final disposition register and requires an explicit missing-fact reason for each unresolved item.",
+    "The brief makes clear that installed-package presence alone does not prove applicability, and missing proof alone does not prove non-applicability.",
+    "The final baseline verifier, runtime-security tests, full regression and typecheck run under this child rather than the W3D parent.",
+    "Validation passes for the new child brief and the updated `W3D-4` roadmap metadata."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W3D-4.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/w3d-verify-runtime-security-baseline.js",
+    "node scripts/w3d-4-verify-advisory-dispositions.js",
+    "node --test tests/w3d-runtime-security/w3d-4-advisory-dispositions.test.js",
+    "node scripts/validate-programme-registers.js",
+    "CI=true pnpm test",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the exact W3D-1 applicability register path consumed, the exact W3D-3 proof directory or receipt paths consumed, the final disposition register path, the remaining advisory table with final state and evidence, the commands run with pass or fail status, and each unresolved advisory with the exact missing or conflicting fact that blocked sign-off. Do not change packages, claim remediation, or waive a remaining advisory without tested evidence.",
+  "review_state": "drafted"
+}

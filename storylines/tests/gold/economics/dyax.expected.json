@@ -1,0 +1,96 @@
+{
+  "fixture": "dyax",
+  "deal_id": "dyax",
+  "wp": "WP-V5-013",
+  "source": "docs/spec/research/corpus-mapping-report.md — Economics verdict ('Dyax cvrs.present FALSE despite $4.00 CVR signature feature; Dyax perSharePrice=38 is the counter not final'); REBUILD-ROADMAP.md VII.3 step 9 gate (Dyax cvr present=true).",
+  "description": "Dyax/Shire final package: $37.30 per share cash plus a $4.00 per share CVR ('best and final' after the $38.00 + $3.00 CVR counter). The old pipeline recorded cvrs.present=false and stored the $38.00 counter as the final price. Expected: cash component 37.30, CVR component present with high 4.00, headline derived 37.30 (cash only; CVR excluded as contingent).",
+  "id_note": "Expectations reference input positions by {term_key, value_text}; the harness resolves them to synthetic row ids.",
+  "proposal_groups": [
+    {
+      "ref": "shire-final",
+      "as_of": "2015-11-02",
+      "input_positions": [
+        {
+          "ref": "pos-cash",
+          "term_key": "price_per_share",
+          "value_text": "$37.30 per share in cash",
+          "value_struct": { "amount": 37.3, "value_basis": "nominal" },
+          "stated_on": "2015-11-02",
+          "date_kind": "stated"
+        },
+        {
+          "ref": "pos-cvr",
+          "term_key": "cvr",
+          "value_text": "a non-transferable contingent value right of $4.00 per share payable upon approval of DX-2930 in HAE",
+          "value_struct": {
+            "milestones": [
+              { "trigger": "approval of DX-2930 for hereditary angioedema", "amount": 4.0, "unit": "usd_per_share", "deadline": "2023-12-31" }
+            ],
+            "cap": 4.0,
+            "transferability": "non_transferable"
+          },
+          "stated_on": "2015-11-02",
+          "date_kind": "stated"
+        }
+      ],
+      "expected_package": {
+        "deal_id": "dyax",
+        "components": [
+          {
+            "form": "cash",
+            "amount": 37.3,
+            "unit": "usd_per_share",
+            "per_share_or_aggregate": "per_share",
+            "payer": "acquirer",
+            "contingency": null
+          },
+          {
+            "form": "cvr",
+            "range": { "low": 0, "high": 4.0 },
+            "unit": "usd_per_share",
+            "per_share_or_aggregate": "per_share",
+            "payer": "acquirer",
+            "contingency": {
+              "kind": "milestone_schedule",
+              "milestones": [
+                { "trigger": "approval of DX-2930 for hereditary angioedema", "amount": 4.0, "unit": "usd_per_share", "deadline": "2023-12-31" }
+              ]
+            },
+            "deadline": "2023-12-31"
+          }
+        ],
+        "headline_per_share": 37.3,
+        "value_basis": "nominal",
+        "headline_basis": {
+          "formula": "sum(firm_per_share_components)",
+          "inputs": [
+            { "term_key": "price_per_share", "value_text": "$37.30 per share in cash" }
+          ],
+          "excluded": [
+            {
+              "input": { "term_key": "cvr", "value_text": "a non-transferable contingent value right of $4.00 per share payable upon approval of DX-2930 in HAE" },
+              "reason": "contingent_component_excluded_from_headline"
+            }
+          ]
+        }
+      },
+      "expected_flags": {
+        "cvr_present": true
+      },
+      "must_not": [
+        {
+          "assertion": "headline_not_in",
+          "values": [41.3, 38.0],
+          "note": "41.30 = CVR summed into headline; 38.00 = the counter mistaken for the final (the recorded perSharePrice bug)."
+        },
+        {
+          "assertion": "cvr_present_never_false",
+          "note": "The recorded bug: cvrs.present=false despite the $4.00 CVR being the deal's signature feature. A cvr component in the package MUST make cvr_present true."
+        },
+        {
+          "assertion": "cvr_not_in_headline_inputs"
+        }
+      ]
+    }
+  ]
+}

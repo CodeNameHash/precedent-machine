@@ -1,0 +1,22 @@
+name: legal_counsel_dual_role
+version: 1
+description: |
+  The same law firm carries a concurrent_legal_representation relationship
+  spanning both sides of the deal.
+severity:
+  base: 0.8
+match:
+  all:
+    - select: actor_relationships
+      as: dual_role
+      where: { relationship_type: concurrent_legal_representation }
+fires_storyline:
+  headline_template: "One law firm concurrently represented both sides of the {target} deal."
+  cite: [dual_role]
+tests:
+  positive:
+    - fixture: legal_dual_role_structural
+      expected_severity_min: 0.8
+  negative:
+    - fixture: covance_goldman_conflict_pair
+      note: "only a financial-advisory relationship on record, no concurrent legal representation"

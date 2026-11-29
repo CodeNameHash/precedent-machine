@@ -1,0 +1,31 @@
+{
+  "_source": "APPENDIX-fixtures.md fixture frontier_jana_activist — Frontier Communications DEFM14A (2024-10-07), Background.",
+  "deal": {
+    "deal_id": "fixture:frontier",
+    "target": "Frontier Communications Parent, Inc.",
+    "acquirer": "Verizon Communications Inc.",
+    "announce_date": "2024-09-05"
+  },
+  "events": [
+    {
+      "id": "frontier-jana-1",
+      "event_type": "activist_position_disclosed",
+      "date_start": "2023-10-19",
+      "verbatim_span": "managing partner of JANA Partners LLC (\"JANA\"), publicly called for the Company to sell itself at the 13D Monitor Active-Passive Investor Summit. On October 19, 2023, JANA delivered a letter to the Board (the \"October JANA Letter\") and Mr. Ostfeld held a telephonic meeting with representatives of Company management to express JANA’s view that the Company should engage a financial advisor and publicly commit to a comprehensive review of strategic alternatives to maximize shareholder value.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "frontier-jana",
+          "name": "JANA Partners",
+          "role": "activist"
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

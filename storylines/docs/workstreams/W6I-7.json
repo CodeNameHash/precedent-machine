@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6I-7",
+  "title": "Review resolution and corrected document state",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6i-7-review-resolution-corrected-state",
+  "owner": "document review resolution agent",
+  "goal": "Build the post-proof review-resolution layer that records append-only reviewer dispositions over filing coverage and history issues, preserves the original machine state, emits corrected document-state overlays when a reviewer resolves a case, triggers affected-module invalidation, and remains replayable without mutating the reviewed proof baseline.",
+  "user_visible_result": "When a reviewer resolves a filing gap, ambiguity or history issue, the system keeps the original machine answer, stores the reviewer disposition in an append-only record, applies a governed corrected overlay to the active document state, and marks affected modules for replay.",
+  "in_scope": [
+    "Consume the exact current review-item version from W6I-2 and preserve its ID, version, machine-result digest, candidate digest, rule version and history basis on every reviewer resolution record.",
+    "Bind reviewer principal, reviewer role, evidence, compare-and-swap expected version and any superseded resolution ID before applying an overlay.",
+    "Define append-only reviewer dispositions such as confirmed_machine_state, corrected_binding, corrected_relationship, corrected_coverage, deferred_for_more_evidence and not_resolved.",
+    "Emit a corrected document-state overlay when a reviewer resolves binding, relationship or coverage safely, without deleting or overwriting the underlying machine record.",
+    "Trigger W6I-3 invalidation when a reviewer resolution changes active filing, document, relationship or coverage state for one downstream module or more.",
+    "Define replay inputs so W6I-5 can reproduce the same corrected active state, invalidation outcomes and rollback behaviour from recorded reviewer resolutions.",
+    "Add fixtures and tests for at least one corrected coverage gap, one corrected binding or relationship case, one no-change confirmation case and one deferred review case."
+  ],
+  "out_of_scope": [
+    "Initial expected-document coverage, which remains in W6I-1A.",
+    "Review queue creation and append-only unresolved history, which remain in W6I-2.",
+    "Affected-module invalidation rule design, which remains in W6I-3.",
+    "Live SEC polling, which remains in W6I-4.",
+    "Any mutation of the manual 50-deal proof manifest or silent overwrite of the original machine state."
+  ],
+  "files_owned": [
+    "lib/document-review/review-resolution.js",
+    "lib/document-review/reviewer-dispositions.js",
+    "lib/document-review/corrected-document-state.js",
+    "tests/w6i-7-resolution/*.test.js",
+    "tests/fixtures/w6i/review-resolution/**",
+    "docs/workstreams/W6I-7.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6I.json",
+    "docs/workstreams/W6I-2.json",
+    "docs/workstreams/W6I-3.json",
+    "docs/workstreams/W6I-5.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/FEATURES.json",
+    "docs/core/DECISIONS.md",
+    "lib/review/**",
+    "lib/publish/replay.js"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W6I-7 entry dated 2026-09-04: preserve original machine state, add append-only reviewer resolution overlays, trigger invalidation and keep the result replayable.",
+    "W6I parent brief dated 2026-09-04: post-proof completeness work must not stop at queueing review items, and corrected state must remain separate from polling, coverage and machine history.",
+    "W6I-2 brief dated 2026-09-03: review items preserve the machine result and candidate state, and must not silently replace it.",
+    "W6I-3 brief dated 2026-09-03: changed active document state can invalidate one module or more, but invalidation rules remain separate from review resolution.",
+    "W2 correction and replay contracts: accepted corrections survive replay, and the original machine answer remains auditable.",
+    "The manual 50-deal proof manifest remains read-only and may be cited as validation context only."
+  ],
+  "interfaces": [
+    "A reviewer resolution is an append-only record over one review item. It preserves the original machine state and adds a separate reviewer disposition.",
+    "A corrected document-state overlay is the governed active-state result of a reviewer decision. It does not delete or rewrite the machine record that caused the review item.",
+    "A no-change confirmation is valid output. It means the reviewer confirmed the machine state and no corrected overlay was needed.",
+    "A deferred or not-resolved disposition is valid output. It keeps the issue open without inventing a corrected filing, document or coverage answer.",
+    "W6I-7 consumes W6I-2 review items and can trigger W6I-3 invalidation, but it does not redefine coverage rules, history classifiers or replay rules."
+  ],
+  "start_after": [
+    "W6I-2",
+    "W6I-3"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W6I-7 brief that defines append-only reviewer resolutions, corrected document-state overlays and invalidation triggers.",
+    "A replayable correction overlay contract that preserves original machine state, reviewer disposition and active corrected state separately.",
+    "Fixtures that prove corrected, confirmed and deferred review outcomes remain explicit and replayable."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6I-7 preserves original machine state and records reviewer dispositions append-only.",
+    "The brief defines corrected overlays for binding, relationship or coverage only when the reviewer makes an explicit governed resolution.",
+    "The brief triggers W6I-3 invalidation when corrected active state changes module inputs.",
+    "The brief allows no-change confirmation and deferred resolution without inventing a corrected answer. Deferred and not_resolved remain blocking for release.",
+    "The resolver rejects stale review versions, unauthorised reviewer roles, double resolution, missing evidence and compare-and-swap conflicts.",
+    "The brief requires W6I-5 replay to reproduce reviewer resolutions and corrected active state without network access.",
+    "The owned files do not overlap W6I-1 through W6I-6 ownership."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6I-7.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w6i-7-resolution/*.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact reviewer dispositions and overlay states implemented, and one exact blocker only if repository evidence is insufficient to preserve original machine state while applying one corrected active-state overlay.",
+  "review_state": "drafted"
+}

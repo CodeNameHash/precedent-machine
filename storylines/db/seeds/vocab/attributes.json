@@ -1,0 +1,598 @@
+{
+  "registry": "attribute_registry",
+  "vocab_version": "v1.5",
+  "built_from": [
+    "docs/spec/research/taxonomy-report.md §3 (attribute dimensions)",
+    "docs/spec/research/taxonomy-v1.1-amendments.md §B (per-type attributes) and §C (attribute amendments)",
+    "docs/spec/research/taxonomy-v1.2-proposal.md P1–P4 (APPROVED by Ben 2026-07-24; recorded in taxonomy-v1.1-amendments.md §I)",
+    "lib/resolve/taxonomy.js (37-key term registry and 17-key posture registry, carried per REBUILD-ROADMAP II.1)"
+  ],
+  "notes": {
+    "price_payload": "The v1.0 draft's price_payload dimension is NOT seeded: it is superseded by the consideration-component structure of REBUILD-ROADMAP II.3 (amendments item 18) — components carry form incl. cvr, stock exchange ratio ± collar, and implied values only as derived with value_basis {nominal|npv|implied_at_reference}. This seed points at that schema rather than duplicating it.",
+    "posture_count": "taxonomy-report.md §3.4 enumerates 16 posture keys but §1 and §3.4 both reference the '17-key registry'; the seventeenth is exclusivity_demand, present in the corpus scan counts (13 markers) and in boundary rule 7. All 17 are seeded from the resolver registry.",
+    "outcome_dimension": "outcome {conducted|forgone|deferred} (market_check_considered) is seeded from amendments §B item 12 even though it is a per-type §B attribute like the others.",
+    "pending_owner": "term_payload carries pending_owner=true per amendments item 22 / §G ([CONFIRM] outstanding). catalyst_kind values are drafted from the item-8 examples plus an 'other' escape valve; the catalyst_event_occurred narrow scope was confirmed 2026-07-24 (amendments §H).",
+    "v15_additions": "v1.5 (Ben's M1 sign-off rulings, his export 2026-07-25 — cause_ref 'ben-signoff-2026-07-25'; the export IS the Principle-7 approval) adds 3 dimensions, all additive, no value retired and no dimension redefined: notice_basis (FREE TEXT — Ben chose free-text over the enum, closing the carried-forward PENDING-VOCAB item; scoped to the notice/waiver types process_update_given, superior_proposal_notice_given, document_executed), and the diligence_information_provided pair information_kind (5-key enum, multi-valued) + information_detail (free text), from Ben's ruling on Metsera 0b241769: \"make sure there is a sub type of new data to be clear on what is being provided\". Also in this pass but outside this file: action_types.strategic_review_initiated flips proposed -> active per Ben's explicit approval; deadline_lapsed deliberately STAYS proposed (Ben: \"these are deadlines being imposed\").",
+    "v14_additions": "v1.4 (taxonomy-v1.4-proposal.md, APPROVED verbatim by Ben 2026-07-24 incl. the round-4 comment additions) adds 11 dimensions — session_kind (diligence_session_held), deadline_subject + deadline_bindingness (deadline_imposed/deadline_lapsed), withdrawal_mode (party_withdrew_from_process/bid_withdrawn), decline_mode (interest_declined_at_outreach), permission_outcome (consortium_permission_conveyed), substance (approach_made), board_impression (free text, board_met/special_committee_met), reverse (diligence_request_issued), plus registry rows for on_behalf_of and deadline_date formalizing the free-text attrs the r3/r4 overlays already write — and 5 values to existing dimensions: statement_subject += commercial_partnership, management_change; cause += capability, partner_unavailable; term_payload += failed_deal_economic_interest. All additive; no value retired, no dimension redefined.",
+    "v12_additions": "v1.2 (proposal APPROVED, amendments §I) adds: firmness (REQUIRED on F10 end-language types), reengagement_timeline (free text on pauses), statement_subject (multi on public_statement_issued), report_kind (media_report_published), process_scope (actions and tracks), valence (board_determination_made, incl. take_no_action), and catalyst_kind values financing/board_election/nomination_window. All additive; relabel-cheap per registry-as-data."
+  },
+  "dimensions": [
+    {
+      "dimension": "channel",
+      "definition": "The communication channel through which the action occurred. v1.1 splits the legacy 'filing' value into sec_filing and regulatory_submission (amendments item 15).",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "call", "display_label": "Phone call" },
+        { "key": "email", "display_label": "Email" },
+        { "key": "letter", "display_label": "Letter" },
+        { "key": "meeting", "display_label": "In-person meeting" },
+        { "key": "videoconference", "display_label": "Videoconference" },
+        { "key": "press_release", "display_label": "Press release" },
+        { "key": "sec_filing", "display_label": "SEC filing" },
+        { "key": "regulatory_submission", "display_label": "Regulatory submission" }
+      ]
+    },
+    {
+      "dimension": "actor_direction",
+      "definition": "How a participant relates to the action — who initiated, who received, and who was merely present (existing ACTOR_DIRECTIONS; lets approach_made replace outreach_by_bidder/outreach_by_target).",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "initiator", "display_label": "Initiator" },
+        { "key": "recipient", "display_label": "Recipient" },
+        { "key": "both", "display_label": "Both sides" },
+        { "key": "present", "display_label": "Present" }
+      ]
+    },
+    {
+      "dimension": "response_valence",
+      "definition": "The disposition of a response to a proposal or request. v1.1 adds 'ignored' for an explicit non-response narrated by the proxy (amendments item 16).",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "accept", "display_label": "Accepted" },
+        { "key": "reject", "display_label": "Rejected" },
+        { "key": "counter", "display_label": "Countered" },
+        { "key": "decline_to_respond", "display_label": "Declined to respond" },
+        { "key": "defer", "display_label": "Deferred" },
+        { "key": "conditional_accept", "display_label": "Accepted with conditions" },
+        { "key": "ignored", "display_label": "Ignored (non-response narrated)" }
+      ]
+    },
+    {
+      "dimension": "position_stance",
+      "definition": "How the stating party holds a term at the moment of the position row (positions.stance, added by the Fable review fix pass F2). Write-time validated against this registry dimension — never a DDL check list (Principle 7). Distinct from response_valence, which is the disposition of a whole response action; stance is per-term, per-position.",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "proposed", "display_label": "Proposed" },
+        { "key": "countered", "display_label": "Countered" },
+        { "key": "rejected", "display_label": "Rejected" },
+        { "key": "granted", "display_label": "Granted" },
+        { "key": "withdrawn", "display_label": "Withdrawn" }
+      ]
+    },
+    {
+      "dimension": "posture",
+      "definition": "Multi-valued negotiating-move modifiers on an action — leverage, threats, pressure — as opposed to positions on terms; reuses the 17-key posture registry (evidence: a single Envestnet sentence combines a revised bid, best_and_final, and an exclusivity condition).",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "best_and_final", "display_label": "Best-and-final / final-offer claim" },
+        { "key": "deadline_ultimatum", "display_label": "Deadline / expiring-offer ultimatum" },
+        { "key": "walk_away_threat", "display_label": "Threat of terminating discussions / withdrawing" },
+        { "key": "urgency_pressure", "display_label": "Speed / certainty-of-execution pressure" },
+        { "key": "take_it_or_leave_it", "display_label": "Take-it-or-leave-it / package proposal" },
+        { "key": "competing_alternative_leverage", "display_label": "Leverage via competing bidders / alternatives" },
+        { "key": "information_leverage", "display_label": "Withholding / conditioning information access" },
+        { "key": "stalling_tactic", "display_label": "Delay / deferral as tactic" },
+        { "key": "retrade_attempt", "display_label": "Attempt to reprice after terms agreed" },
+        { "key": "litigation_threat", "display_label": "Threat of legal action as pressure" },
+        { "key": "public_pressure", "display_label": "Pressure via public disclosure / leak / open letter" },
+        { "key": "price_floor_demand", "display_label": "Price floor / will-not-engage-below demand" },
+        { "key": "price_ceiling_claim", "display_label": "Price ceiling / cannot-pay-more claim" },
+        { "key": "improved_terms_signal", "display_label": "Signal of willingness to improve terms" },
+        { "key": "closing_certainty_demand", "display_label": "Demand for closing-certainty assurances" },
+        { "key": "bypass_board_threat", "display_label": "Hostile / direct-to-shareholders / proxy-contest threat" },
+        { "key": "exclusivity_demand", "display_label": "Exclusivity as condition of proceeding" }
+      ]
+    },
+    {
+      "dimension": "term_payload",
+      "definition": "The structured term attached to a position: term_key (which term) + value_text/value_numeric + unit, grouped by proposalGroupId — i.e. how 'a 3.25% termination fee' attaches to the action that voiced it (amendments item 22, answered and kept; [CONFIRM] outstanding). Values below are the term_key registry: the 37 keys carried from lib/resolve/taxonomy.js plus dadw_waiver (amendments item 35).",
+      "status": "active",
+      "pending_owner": true,
+      "values": [
+        { "key": "price_per_share", "display_label": "Per-share consideration" },
+        { "key": "aggregate_value", "display_label": "Aggregate deal value" },
+        { "key": "consideration_mix", "display_label": "Cash/stock mix, exchange ratio, election mechanics" },
+        { "key": "cvr", "display_label": "Contingent value right / milestone or earnout consideration" },
+        { "key": "collar", "display_label": "Collar / pricing mechanism on stock consideration" },
+        { "key": "premium", "display_label": "Premium over unaffected price (as bargained)" },
+        { "key": "termination_fee", "display_label": "Company termination / break-up fee" },
+        { "key": "reverse_termination_fee", "display_label": "Reverse / regulatory termination fee" },
+        { "key": "expense_reimbursement", "display_label": "Expense reimbursement (amount, cap, triggers)" },
+        { "key": "ticking_fee", "display_label": "Ticking fee" },
+        { "key": "no_shop", "display_label": "No-shop / non-solicitation covenant" },
+        { "key": "go_shop", "display_label": "Go-shop provision" },
+        { "key": "matching_rights", "display_label": "Matching rights / match period" },
+        { "key": "fiduciary_out", "display_label": "Fiduciary out / superior-proposal termination right" },
+        { "key": "board_recommendation_change", "display_label": "Change-of-recommendation / force-the-vote" },
+        { "key": "exclusivity", "display_label": "Exclusivity period / agreement (length, extensions)" },
+        { "key": "confidentiality_terms", "display_label": "Confidentiality / NDA terms" },
+        { "key": "nda_standstill", "display_label": "Standstill (incl. fall-away)" },
+        { "key": "dadw_waiver", "display_label": "Don't-ask-don't-waive waiver (sought/granted)" },
+        { "key": "due_diligence_scope", "display_label": "Due diligence access / scope / period" },
+        { "key": "reverse_due_diligence", "display_label": "Reverse due diligence on the acquirer" },
+        { "key": "financing_condition", "display_label": "Financing condition (presence/absence, marketing period)" },
+        { "key": "financing_commitment", "display_label": "Financing commitments (debt/equity, commitment letters)" },
+        { "key": "guarantee", "display_label": "Sponsor / parent guarantee" },
+        { "key": "specific_performance", "display_label": "Specific performance / remedies" },
+        { "key": "antitrust_efforts", "display_label": "Antitrust / regulatory efforts covenant (incl. hell-or-high-water)" },
+        { "key": "divestiture_cap", "display_label": "Divestiture / remedy cap" },
+        { "key": "outside_date", "display_label": "Outside / end date" },
+        { "key": "mac_definition", "display_label": "MAC/MAE definition and carveouts" },
+        { "key": "closing_conditions", "display_label": "Closing conditions (consents, minimum tender, majority-of-minority)" },
+        { "key": "stockholder_approval_mechanics", "display_label": "Stockholder approval mechanics (written consent, vote structure)" },
+        { "key": "voting_support", "display_label": "Voting / support agreement terms" },
+        { "key": "rollover", "display_label": "Equity rollover" },
+        { "key": "management_retention", "display_label": "Management retention / employment / severance terms" },
+        { "key": "treatment_of_awards", "display_label": "Treatment of equity awards" },
+        { "key": "dividend_policy", "display_label": "Dividends pending closing / special dividends" },
+        { "key": "interim_operating_covenants", "display_label": "Interim operating covenants (consent rights pending closing)" },
+        { "key": "governance_social_terms", "display_label": "Governance / social terms (board composition, HQ, name)" },
+        { "key": "failed_deal_economic_interest", "display_label": "Failed-deal economic interest / alternative-structure stake (v1.4)" }
+      ]
+    },
+    {
+      "dimension": "agreement_type",
+      "definition": "Which transaction document an action concerns (on draft_exchanged, document_executed, cites_agreement links); phase transitions key on document_executed[agreement_type=merger_agreement].",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "merger_agreement", "display_label": "Merger agreement" },
+        { "key": "nda", "display_label": "Confidentiality agreement (NDA)" },
+        { "key": "exclusivity", "display_label": "Exclusivity agreement" },
+        { "key": "process_letter", "display_label": "Process letter" },
+        { "key": "disclosure_letter", "display_label": "Disclosure letter" },
+        { "key": "voting_support", "display_label": "Voting / support agreement" },
+        { "key": "financing_commitment", "display_label": "Financing commitment" },
+        { "key": "cvr_agreement", "display_label": "CVR agreement" },
+        { "key": "other", "display_label": "Other agreement" }
+      ]
+    },
+    {
+      "dimension": "document_stage",
+      "definition": "Where a document sits in its drafting lifecycle. v1.1 keeps markup distinct from revised_draft with sharpened definitions (amendments item 20) — proxies narrate both.",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "initial_draft", "display_label": "Initial draft", "definition": "The first full draft issued by the drafting side." },
+        { "key": "revised_draft", "display_label": "Revised draft", "definition": "A new full draft issued by the drafting side." },
+        { "key": "markup", "display_label": "Markup", "definition": "Comments or changes returned on the OTHER side's draft." },
+        { "key": "execution", "display_label": "Execution version", "definition": "The version executed by the parties." }
+      ]
+    },
+    {
+      "dimension": "proposal_nature",
+      "definition": "The nature of a proposal — renamed from bindingness_finality in v1.1 (amendments item 17): {binding|non_binding} × {indicative|firm|best_and_final_claimed} × {solicited|unsolicited}. The facet field names which axis each value belongs to.",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "binding", "facet": "bindingness", "display_label": "Binding" },
+        { "key": "non_binding", "facet": "bindingness", "display_label": "Non-binding" },
+        { "key": "indicative", "facet": "firmness", "display_label": "Indicative" },
+        { "key": "firm", "facet": "firmness", "display_label": "Firm" },
+        { "key": "best_and_final_claimed", "facet": "firmness", "display_label": "Claimed best-and-final" },
+        { "key": "solicited", "facet": "solicitation", "display_label": "Solicited" },
+        { "key": "unsolicited", "facet": "solicitation", "display_label": "Unsolicited" }
+      ]
+    },
+    {
+      "dimension": "conditionality",
+      "definition": "What an action or proposal is conditioned on (conditioned_on, multi-valued). Confirmed expandable in v1.1 (amendments item 19): registry rows, additions are inserts per Principle 7.",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "exclusivity", "display_label": "Conditioned on exclusivity" },
+        { "key": "diligence_access", "display_label": "Conditioned on diligence access" },
+        { "key": "financing", "display_label": "Conditioned on financing" },
+        { "key": "board_approval", "display_label": "Conditioned on board approval" },
+        { "key": "improved_terms", "display_label": "Conditioned on improved terms" },
+        { "key": "signing_deadline", "display_label": "Conditioned on a signing deadline" }
+      ]
+    },
+    {
+      "dimension": "cause",
+      "definition": "The stated reason for a pause, termination, withdrawal, or failure. REQUIRED whenever the narrative states one on F10 types (amendments item 37); threats are postures linked via triggered_by where narrated.",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "price_disagreement", "display_label": "Price disagreement" },
+        { "key": "financing", "display_label": "Financing" },
+        { "key": "timeline", "display_label": "Timeline" },
+        { "key": "market_volatility", "display_label": "Market volatility" },
+        { "key": "regulatory", "display_label": "Regulatory" },
+        { "key": "capability", "display_label": "Capability / fit (v1.4)" },
+        { "key": "partner_unavailable", "display_label": "Partner or consortium member unavailable (v1.4)" }
+      ]
+    },
+    {
+      "dimension": "firmness",
+      "definition": "REQUIRED on the F10 end-language types (v1.2 P1): how firm the communicated stop was, as narrated — the utterance captures what was said, not the hindsight outcome. discussions_terminated is only emitted with definitive we're-done language (BR-3 as strengthened); qualified/soft end-language is discussions_paused with firmness recording the softness — firmness=soft IS Ben's 'discussions petered out'. Hindsight endedness (a pause never resumed) is a phase-layer derived fact, never a relabel of the utterance.",
+      "status": "active",
+      "pending_owner": false,
+      "required": true,
+      "applies_to": ["discussions_paused", "discussions_terminated", "party_withdrew_from_process"],
+      "added_in_version": "v1.2",
+      "values": [
+        { "key": "definitive", "display_label": "Definitive (clear we're-done language)" },
+        { "key": "qualified", "display_label": "Qualified (deferral qualifiers, e.g. 'at that time')" },
+        { "key": "soft", "display_label": "Soft (faded / petered out)" }
+      ]
+    },
+    {
+      "dimension": "reengagement_timeline",
+      "definition": "On pauses (v1.2 P1, from Ben's 99679420 comment): the stated timeline or condition for re-engagement, if the narrative gives one — free text, not a closed registry (e.g. 'until negotiations on the key open points in the merger agreement were complete').",
+      "status": "active",
+      "pending_owner": false,
+      "value_type": "text",
+      "applies_to": ["discussions_paused"],
+      "added_in_version": "v1.2",
+      "values": []
+    },
+    {
+      "dimension": "statement_subject",
+      "definition": "MULTI-VALUED on public_statement_issued (v1.2 P2): what the statement is about — one release can carry several subjects (Ben's c2326821 comment). Where a subject is itself a process-relevant corporate event (financing, board election, clinical results), the mapper ALSO emits catalyst_event_occurred with the matching catalyst_kind.",
+      "status": "active",
+      "pending_owner": false,
+      "multi_valued": true,
+      "applies_to": ["public_statement_issued"],
+      "added_in_version": "v1.2",
+      "values": [
+        { "key": "earnings", "display_label": "Earnings release" },
+        { "key": "financing", "display_label": "Financing" },
+        { "key": "clinical_results", "display_label": "Clinical results" },
+        { "key": "strategic_review_launched", "display_label": "Strategic review launched" },
+        { "key": "strategic_review_concluded_no_deal", "display_label": "Strategic review concluded, no deal" },
+        { "key": "director_nomination_window", "display_label": "Director nomination window" },
+        { "key": "board_election", "display_label": "Board election" },
+        { "key": "deal_rumor_response", "display_label": "Response to deal rumor" },
+        { "key": "process_update", "display_label": "Process update" },
+        { "key": "commercial_partnership", "display_label": "Commercial partnership / collaboration (v1.4)" },
+        { "key": "management_change", "display_label": "Management change (v1.4)" },
+        { "key": "other", "display_label": "Other subject" }
+      ]
+    },
+    {
+      "dimension": "report_kind",
+      "definition": "On media_report_published (v1.2 P2, from Ben's 09f5ee69 comment): what kind of press report — a deal rumor/leak, a report of process detail, or other.",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["media_report_published"],
+      "added_in_version": "v1.2",
+      "values": [
+        { "key": "deal_rumor", "display_label": "Deal rumor / leak report" },
+        { "key": "process_detail", "display_label": "Process-detail report" },
+        { "key": "other", "display_label": "Other report" }
+      ]
+    },
+    {
+      "dimension": "process_scope",
+      "definition": "On actions and tracks (v1.2 P3, from Ben's 1d059b1c comment — the Envestnet D&A divestiture running inside the same Background): which process the action belongs to. Divestiture-scope actions are excluded from main-deal stats denominators by default and queryable separately; also resolves the round-3 'withdrew from WHICH process' finding.",
+      "status": "active",
+      "pending_owner": false,
+      "added_in_version": "v1.2",
+      "values": [
+        { "key": "main_deal", "display_label": "Main deal process" },
+        { "key": "divestiture", "display_label": "Divestiture / sub-business process" },
+        { "key": "other_corporate", "display_label": "Other corporate process" }
+      ]
+    },
+    {
+      "dimension": "valence",
+      "definition": "On board_determination_made: the outcome of the board's determination. The superior-proposal values carry the F13 flow (v1.1 item 13); v1.2 P4 adds take_no_action (Ben's 9e77b849 comment: 'this is board saying take no action') — the crosswalk/mapper prefers board_determination_made[valence=take_no_action] over discussions_paused when the utterance is a board resolution rather than a communication to the counterparty.",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["board_determination_made"],
+      "added_in_version": "v1.2",
+      "values": [
+        { "key": "could_reasonably_lead", "display_label": "Could reasonably lead to a superior proposal" },
+        { "key": "superior", "display_label": "Superior proposal" },
+        { "key": "not_superior", "display_label": "Not a superior proposal" },
+        { "key": "take_no_action", "display_label": "Take no action", "added_in_version": "v1.2" }
+      ]
+    },
+    {
+      "dimension": "publicity",
+      "definition": "Whether the action occurred privately or in public view.",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "private", "display_label": "Private" },
+        { "key": "public", "display_label": "Public" }
+      ]
+    },
+    {
+      "dimension": "first_contact",
+      "definition": "On approach_made: whether this is the first-ever contact between the party pair (true) or a re-contact after a break (false) — the v1.1 collapse of reengagement_proposed (amendments item 2).",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["approach_made"],
+      "values": [
+        { "key": "true", "display_label": "First contact" },
+        { "key": "false", "display_label": "Re-contact after a break" }
+      ]
+    },
+    {
+      "dimension": "revision",
+      "definition": "On ioi_submitted: whether the instrument is the initial submission or a revision of a prior one (round number derived from the supersedes link chain) — the v1.1 collapse of bid_revised (amendments item 1).",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["ioi_submitted"],
+      "values": [
+        { "key": "initial", "display_label": "Initial proposal" },
+        { "key": "revised", "display_label": "Revised proposal" }
+      ]
+    },
+    {
+      "dimension": "context",
+      "definition": "On ioi_submitted: whether the proposal arrives pre-signing or as a topping bid against an executed agreement — the v1.1 collapse of topping_bid_submitted (amendments item 1; 'topping bids' = ioi_submitted[context=topping]).",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["ioi_submitted"],
+      "values": [
+        { "key": "pre_signing", "display_label": "Pre-signing" },
+        { "key": "topping", "display_label": "Topping bid (post-signing)" }
+      ]
+    },
+    {
+      "dimension": "check_type",
+      "definition": "On market_check_outreach_made: whether the canvass was a soft check (informal soundings) or a hard check (formal solicitation); timing is the action date, supporting 'check done N months earlier' reasoning (amendments item 12).",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["market_check_outreach_made"],
+      "values": [
+        { "key": "soft", "display_label": "Soft market check" },
+        { "key": "hard", "display_label": "Hard market check" }
+      ]
+    },
+    {
+      "dimension": "scope",
+      "definition": "On diligence_access_granted: how much information access was opened — pre-NDA limited sharing is scope=specific_items or limited (boundary rule 4 as revised, amendments item 25).",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["diligence_access_granted"],
+      "values": [
+        { "key": "specific_items", "display_label": "Specific items only" },
+        { "key": "limited", "display_label": "Limited access" },
+        { "key": "full", "display_label": "Full access" }
+      ]
+    },
+    {
+      "dimension": "catalyst_kind",
+      "definition": "On catalyst_event_occurred: the kind of corporate/market catalyst the proxy ties to the process. Values drafted from the amendments item-8 examples plus an 'other' escape valve; narrow scope confirmed 2026-07-24. v1.2 P2 adds financing, board_election, nomination_window for co-emission alongside public_statement_issued statement_subject values.",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["catalyst_event_occurred"],
+      "values": [
+        { "key": "clinical_data", "display_label": "Clinical data readout" },
+        { "key": "earnings", "display_label": "Earnings release" },
+        { "key": "guidance_change", "display_label": "Guidance change" },
+        { "key": "ceo_transition", "display_label": "CEO transition" },
+        { "key": "financing", "display_label": "Financing", "added_in_version": "v1.2" },
+        { "key": "board_election", "display_label": "Board election", "added_in_version": "v1.2" },
+        { "key": "nomination_window", "display_label": "Director nomination window", "added_in_version": "v1.2" },
+        { "key": "other", "display_label": "Other catalyst" }
+      ]
+    },
+    {
+      "dimension": "disposition",
+      "definition": "On board_reviewed_projections: what the board or committee did with the projections (amendments item 10).",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["board_reviewed_projections"],
+      "values": [
+        { "key": "reviewed", "display_label": "Reviewed" },
+        { "key": "approved", "display_label": "Approved" },
+        { "key": "directed_revisions", "display_label": "Directed revisions" }
+      ]
+    },
+    {
+      "dimension": "terms_indicated",
+      "definition": "On approach_made: whether economics or terms were indicated orally during the contact (true routes stated terms to attached positions rather than upgrading the action to ioi_submitted — boundary rule 1 as revised, amendments item 23).",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["approach_made"],
+      "values": [
+        { "key": "true", "display_label": "Terms indicated orally" },
+        { "key": "false", "display_label": "No terms indicated" }
+      ]
+    },
+    {
+      "dimension": "outcome",
+      "definition": "On market_check_considered: the outcome of the board's deliberation on whether to canvass the market (amendments item 12).",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["market_check_considered"],
+      "values": [
+        { "key": "conducted", "display_label": "Check conducted" },
+        { "key": "forgone", "display_label": "Check forgone" },
+        { "key": "deferred", "display_label": "Decision deferred" }
+      ]
+    },
+    {
+      "dimension": "session_kind",
+      "definition": "On diligence_session_held (v1.4 Theme 3, Ben bc03fa22 'I'd track if it is a management presentation… common and often important'): what kind of session it was.",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["diligence_session_held"],
+      "added_in_version": "v1.4",
+      "values": [
+        { "key": "management_presentation", "display_label": "Management presentation" },
+        { "key": "site_visit", "display_label": "Site visit" },
+        { "key": "expert_session", "display_label": "Expert / specialist session" },
+        { "key": "negotiation_adjacent", "display_label": "Negotiation-adjacent working session" },
+        { "key": "other", "display_label": "Other session kind" }
+      ]
+    },
+    {
+      "dimension": "deadline_subject",
+      "definition": "On deadline_imposed and deadline_lapsed (v1.4 Theme 4, Ben 3c00b41c 'Need to track also a deadline for WHAT'): what the deadline is a deadline FOR. An utterance that both responds and sets a deadline emits both actions linked concurrent_with (BR-8 multi-payload discipline).",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["deadline_imposed", "deadline_lapsed"],
+      "added_in_version": "v1.4",
+      "values": [
+        { "key": "revised_proposal", "display_label": "Revised proposal" },
+        { "key": "final_bids", "display_label": "Final bids" },
+        { "key": "ioi", "display_label": "Indication of interest" },
+        { "key": "signing", "display_label": "Signing" },
+        { "key": "response", "display_label": "Response" },
+        { "key": "exclusivity_expiry", "display_label": "Exclusivity expiry" },
+        { "key": "other", "display_label": "Other deadline subject" }
+      ]
+    },
+    {
+      "dimension": "deadline_bindingness",
+      "definition": "On deadline_imposed and deadline_lapsed (v1.4 round-4, Ben's 'a soft one' / 'Also a soft deadline being imposed that we should track' comments): whether the deadline was communicated as a hard date or as soft urging. Distinct from the F10 firmness dimension, which grades end-language.",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["deadline_imposed", "deadline_lapsed"],
+      "added_in_version": "v1.4",
+      "values": [
+        { "key": "firm", "display_label": "Firm (hard date or stated cut-off)" },
+        { "key": "soft", "display_label": "Soft (urging without a stated date)" }
+      ]
+    },
+    {
+      "dimension": "withdrawal_mode",
+      "definition": "On party_withdrew_from_process and bid_withdrawn (v1.4 Theme 5, Ben f01e3e9c 'I'd track if they affirmatively say they're out or, like here, just don't bid'): whether the exit was stated or merely lapsed. lapsed pairs with deadline_lapsed via expires links — a no-show at a bid deadline is withdrawal_mode=lapsed with the deadline as evidence anchor.",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["party_withdrew_from_process", "bid_withdrawn"],
+      "added_in_version": "v1.4",
+      "values": [
+        { "key": "stated", "display_label": "Stated withdrawal" },
+        { "key": "lapsed", "display_label": "Lapsed (no bid, no statement)" }
+      ]
+    },
+    {
+      "dimension": "decline_mode",
+      "definition": "On interest_declined_at_outreach (v1.4 round-4 addendum item 10): whether the decline was affirmative or narrated silence. Pairs with withdrawal_mode (Theme 5); the Dyax Party A 'never expressed interest' narration is decline_mode=silent.",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["interest_declined_at_outreach"],
+      "added_in_version": "v1.4",
+      "values": [
+        { "key": "stated", "display_label": "Stated decline" },
+        { "key": "silent", "display_label": "Silent non-engagement (narrated)" }
+      ]
+    },
+    {
+      "dimension": "permission_outcome",
+      "definition": "On consortium_permission_conveyed (v1.4 round-4 addendum item 7): whether the teaming/club/information-sharing permission was granted, denied, or proposed on conditions. Removes the Forest City note-field workaround; a later reversal is a second action carrying the new outcome, never an edit of the first.",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["consortium_permission_conveyed"],
+      "added_in_version": "v1.4",
+      "values": [
+        { "key": "granted", "display_label": "Permission granted" },
+        { "key": "denied", "display_label": "Permission denied" },
+        { "key": "proposed", "display_label": "Permission proposed / conditioned" }
+      ]
+    },
+    {
+      "dimension": "substance",
+      "definition": "On approach_made (v1.4 round-4, Ben baa28c7e 'Very generic conversation as well as no terms - separate coding'): whether the contact carried specific transaction substance or was a generic sounding. Orthogonal to terms_indicated, which records whether economics were voiced.",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["approach_made"],
+      "added_in_version": "v1.4",
+      "values": [
+        { "key": "generic", "display_label": "Generic conversation (no specific transaction substance)" },
+        { "key": "specific", "display_label": "Specific transaction substance" }
+      ]
+    },
+    {
+      "dimension": "board_impression",
+      "definition": "On board_met and special_committee_met (v1.4 round-4, Ben 9902a667 'Maybe add impression re:'): the impression or reaction the board/committee recorded, as narrated — free text, not a closed registry (IV.5: the value is the narrated words, never a generated summary).",
+      "status": "active",
+      "pending_owner": false,
+      "value_type": "text",
+      "applies_to": ["board_met", "special_committee_met"],
+      "added_in_version": "v1.4",
+      "values": []
+    },
+    {
+      "dimension": "reverse",
+      "definition": "On diligence_request_issued (v1.4 round-4 addendum item 12): true when the request runs target -> acquirer (reverse diligence on the buyer), false for the ordinary buyer -> target direction. Previously expressible only in free text (SkyWater/Cooper, Forest City Strategic A).",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["diligence_request_issued"],
+      "added_in_version": "v1.4",
+      "values": [
+        { "key": "true", "display_label": "Reverse (target requests of acquirer)" },
+        { "key": "false", "display_label": "Ordinary direction (acquirer requests of target)" }
+      ]
+    },
+    {
+      "dimension": "on_behalf_of",
+      "definition": "Whose decision or authority the speaker is conveying when an advisor or officer speaks for a principal. Formalizes the free-text attr used throughout the round-3/round-4 adjudication overlays so it validates against the registry rather than passing as an unregistered attrs key.",
+      "status": "active",
+      "pending_owner": false,
+      "added_in_version": "v1.4",
+      "values": [
+        { "key": "board", "display_label": "On behalf of the board" },
+        { "key": "committee", "display_label": "On behalf of a committee" },
+        { "key": "management", "display_label": "On behalf of management" }
+      ]
+    },
+    {
+      "dimension": "deadline_date",
+      "definition": "The date the deadline falls on, as stated in the narrative — free text preserving the filing's own wording ('May 20, 2024', 'early in the following week'). Formalizes the free-text attr used in the round-3/round-4 overlays. Normalization to a date column is a later derived-facts step, never a rewrite of the narrated words.",
+      "status": "active",
+      "pending_owner": false,
+      "value_type": "text",
+      "applies_to": ["deadline_imposed", "deadline_lapsed"],
+      "added_in_version": "v1.4",
+      "values": []
+    },
+    {
+      "dimension": "notice_basis",
+      "definition": "The contractual or process basis a notice was given under, as narrated — free text preserving the filing's own wording ('Metsera’s obligations under the Original Merger Agreement', 'the non-solicitation covenant'), following the deadline_date / board_impression free-text precedent. Ben chose FREE TEXT over a closed enum at the M1 sign-off (ben-signoff-2026-07-25), resolving the carried-forward PENDING-VOCAB item 'notice_basis': the bases named across filings are contract-specific and a closed registry would force the narrated instrument into invented buckets. Normalization to a covenant taxonomy is a later derived-facts step, never a rewrite of the narrated words (IV.5).",
+      "status": "active",
+      "pending_owner": false,
+      "value_type": "text",
+      "applies_to": ["process_update_given", "superior_proposal_notice_given", "document_executed"],
+      "added_in_version": "v1.5",
+      "values": []
+    },
+    {
+      "dimension": "information_kind",
+      "definition": "MULTI-VALUED on diligence_information_provided (v1.5, Ben at the M1 sign-off: \"make sure there is a sub type of new data to be clear on what is being provided\"): what the delivered materials are. Multi-valued on the posture / statement_subject / deadline_subject precedent because one clause routinely states both the novelty facet and the content facet — Metsera 0b241769 \"shared new, non-public, clinical data\" is new_data AND clinical_data, and a single-valued dimension would drop one of them (the failure mode already logged as the proposal_nature_multivalue pending item). Pair with information_detail for the narrated wording.",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["diligence_information_provided"],
+      "added_in_version": "v1.5",
+      "values": [
+        { "key": "new_data", "display_label": "New data not previously shared" },
+        { "key": "previously_shared", "display_label": "Previously shared materials (re-delivery or confirmation)" },
+        { "key": "forecasts", "display_label": "Forecasts / projections / financial model" },
+        { "key": "clinical_data", "display_label": "Clinical or trial data" },
+        { "key": "other", "display_label": "Other materials (see information_detail)" }
+      ]
+    },
+    {
+      "dimension": "information_detail",
+      "definition": "On diligence_information_provided (v1.5, the free-text companion to information_kind): the narrated description of what was provided, in the filing's own words ('new, non-public, clinical data'). Free text, not a closed registry — the enum records the routable facets, this records the wording (IV.5: never a generated summary).",
+      "status": "active",
+      "pending_owner": false,
+      "value_type": "text",
+      "applies_to": ["diligence_information_provided"],
+      "added_in_version": "v1.5",
+      "values": []
+    }
+  ]
+}

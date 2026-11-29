@@ -1,0 +1,69 @@
+{
+  "schema": "metsera-combined-extraction-regressions/1",
+  "basis": "Source-backed expected meanings frozen before full comparison, not facts supplied to first-pass generation.",
+  "source_bundle_sha256": "4a859bcfc8b0a3c84b5360d0cb62662e5debe3c7af3aadb5d56c486785eb9686",
+  "source_indices": "zero-based",
+  "cases": [
+    {
+      "id": "june_meeting_and_subsequent_message",
+      "source_units": [
+        9,
+        10
+      ],
+      "required_meaning": "June 2 Pfizer non-binding $30-per-share cash proposal. One June 3 Board meeting with management: communicate insufficiency, continue engaging Pfizer to improve its proposal, and continue assessing strategic transactions. Management subsequently sent a rejection letter saying the proposal significantly undervalued Metsera. That later communication is separate and does not terminate discussions.",
+      "summary_requirement": "One meeting block containing all three determinations, with the later communication separately linked."
+    },
+    {
+      "id": "summer_coverage_and_uncertain_dates",
+      "source_units": [
+        8,
+        11,
+        12,
+        13,
+        38,
+        39
+      ],
+      "required_meaning": "Party 3 received an April 24 management presentation and May 16 data-room access; conversations continued through August 17. Summer diligence and discussions involved Parties 1, 2 and 5 and separately Pfizer, without invented precise dates or priced proposals. In the week of August 4, Party 2 indicated an intention to propose. Metsera and advisers then encouraged other active parties including Pfizer and Party 1 to move quickly if they intended to propose. August 17 through September 3 involved Party 2 negotiation, diligence and document drafts. The separate August 20 Board meeting discussed Party 2, clinical data including Vesper 1, remaining-year value catalysts and financial/budget updates, without a disclosed decision.",
+      "summary_requirement": "No empty June-to-August gap. Concise supported activity ranges, plus the actual August 20 meeting."
+    },
+    {
+      "id": "august_17_cumulative_changes_and_exclusivity",
+      "source_units": [
+        18,
+        19,
+        20,
+        21,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        37
+      ],
+      "required_meaning": "Compared with August 11, initial consideration rises from $45 in unspecified stock/cash mix to $47.50 Party 2 stock and the non-tradeable CVR from up to $45 in unspecified stock/cash mix to up to $47.50 Party 2 stock. Maximum total rises from $90 to $95; economics first changed August 15. August 11 had no specific CVR deadlines, August 15 adds them and August 16 leaves milestones unchanged. August 17 milestones: $2.50 first dosing MET-097i weekly registration trial by December 31 2026; $10 first dosing MET-097i monthly registrational trial by March 31 2027; $10 first dosing combination-product registrational trial by March 31 2028; $10 MET-097i BLA approval by March 31 2030; $15 MET-097o BLA approval by December 31 2030. August 16 reduces termination fee 3.9% to 3.7%, with upfront closing consideration expressly the latter basis, without inferring the earlier basis. No CVR efforts commitment remains. Regulatory MAE exception is expected subject to confirmatory diligence, not agreed. Requested exclusivity ending September 15 at 9 a.m. Eastern is shortened on August 17 to September 8 at that time. Unit 33 is conditional Board authorisation, 35 the proposal, and 37 the later executed exclusivity agreement.",
+      "summary_requirement": "Economics and material proposal conditions together. Explicit comparison date and date each change first appeared. Distinguish request, conditional authorisation and executed exclusivity."
+    },
+    {
+      "id": "september_21_distinct_meetings_and_intervening_offer",
+      "source_units": [
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94
+      ],
+      "required_meaning": "First meeting: management and Paul, Weiss attend; adviser-attributed Forecast-based risk-adjusted values and Party 1 risks inform a similar-shareholder-value assessment. The Board determines to contact Pfizer, then reconvene to consider contacting Party 1, without final merger approval. Separate conversation in unit 88: Metsera encourages improvement and Pfizer offers $47.50 cash plus a non-tradeable CVR up to $22.50 cash, on a September 22 announcement basis with possible unwillingness thereafter. Second meeting includes management, Paul, Weiss, Goldman Sachs and Guggenheim. Its discussion, two qualified fairness opinions and five unanimous actions belong to that meeting. Preserve timing risk even if Party 1 could improve. Execution follows in unit 93; joint announcement before trading September 22 is in 94.",
+      "summary_requirement": "Exactly two actual meeting blocks, with the intervening conversation/proposal separate. Keep advice and opinions within the second meeting. Execution and announcement are later events."
+    }
+  ]
+}

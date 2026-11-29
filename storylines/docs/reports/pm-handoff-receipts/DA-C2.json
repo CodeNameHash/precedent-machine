@@ -1,0 +1,123 @@
+{
+  "schema_version": 2,
+  "receipt_type": "PM_HANDOFF_RECEIPT/V2",
+  "milestone_id": "DA-C2",
+  "classification": "contract_delivery",
+  "protocol": {
+    "blob_oid": "9918691675ecea0cc2671a70103929a8a09dd601",
+    "byte_count": 2709,
+    "path": "docs/reports/pm-handoff-receipts/snapshot-2a48acec0cfdf1a6f9d2d31df29df3b97ee4a750/source/PROTOCOL.md",
+    "sha256": "2dccdc558162222e04ceadc23d348625dd4b31bdb5e71f97eea13e41942e25a8",
+    "source_path": "docs/codex-program/handoffs/deal-terms/PROTOCOL.md",
+    "tree_path": "docs/codex-program/handoffs/deal-terms/PROTOCOL.md"
+  },
+  "pins": {
+    "blob_oid": "5946fcc9fad3c45a90d9659a430d5c1e3abbd275",
+    "byte_count": 2536,
+    "path": "docs/reports/pm-handoff-receipts/snapshot-2a48acec0cfdf1a6f9d2d31df29df3b97ee4a750/source/PINS.md",
+    "sha256": "9b37590cf3e9bf68a571546ab859e3dfc4f1bfcf723165e6ccd78d25aeb5bea0",
+    "source_path": "docs/codex-program/handoffs/deal-terms/PINS.md",
+    "tree_path": "docs/codex-program/handoffs/deal-terms/PINS.md"
+  },
+  "message": {
+    "blob_oid": "059efa19963dd65a7e794c438fceddfae74669d2",
+    "byte_count": 3854,
+    "path": "docs/reports/pm-handoff-receipts/snapshot-2a48acec0cfdf1a6f9d2d31df29df3b97ee4a750/source/A-0006-q0002-rulings-draft2-draft3.md",
+    "sha256": "b37517e760269dc6e651521b4d28fa946ddbfd4cbee84d911dbaa02d49715f1c",
+    "source_path": "docs/codex-program/handoffs/deal-terms/outbox/A-0006-q0002-rulings-draft2-draft3.md",
+    "tree_path": "docs/codex-program/handoffs/deal-terms/outbox/A-0006-q0002-rulings-draft2-draft3.md",
+    "id": "A-0006"
+  },
+  "live_capture": {
+    "branch": "coord/deal-terms",
+    "remote_ref": "origin/coord/deal-terms",
+    "fetched_tip_commit_sha": "2a48acec0cfdf1a6f9d2d31df29df3b97ee4a750",
+    "commit_object_id": "2a48acec0cfdf1a6f9d2d31df29df3b97ee4a750",
+    "command_evidence": [
+      {
+        "command": "git fetch origin coord/deal-terms",
+        "exit_code": 0,
+        "stdout": {
+          "path": "docs/reports/pm-handoff-receipts/snapshot-2a48acec0cfdf1a6f9d2d31df29df3b97ee4a750/command-logs/common/fetch-origin-coord-deal-terms.stdout.log",
+          "digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "path": "docs/reports/pm-handoff-receipts/snapshot-2a48acec0cfdf1a6f9d2d31df29df3b97ee4a750/command-logs/common/fetch-origin-coord-deal-terms.stderr.log",
+          "digest": "sha256:59078e5eb4e038ffae778a39c3ff46008095668c3daa80f2c708cce200c87cc3"
+        }
+      },
+      {
+        "command": "git rev-parse origin/coord/deal-terms",
+        "exit_code": 0,
+        "stdout": {
+          "path": "docs/reports/pm-handoff-receipts/snapshot-2a48acec0cfdf1a6f9d2d31df29df3b97ee4a750/command-logs/common/rev-parse-origin-coord-deal-terms.stdout.log",
+          "digest": "sha256:81100ad6292f3ed750825fe97ed594c54f8ec228958e6ecbecaf492a62f5a26a"
+        },
+        "stderr": {
+          "path": "docs/reports/pm-handoff-receipts/snapshot-2a48acec0cfdf1a6f9d2d31df29df3b97ee4a750/command-logs/common/rev-parse-origin-coord-deal-terms.stderr.log",
+          "digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": "git ls-tree -r 2a48acec0cfdf1a6f9d2d31df29df3b97ee4a750 -- docs/codex-program/handoffs/deal-terms/PROTOCOL.md docs/codex-program/handoffs/deal-terms/PINS.md docs/codex-program/handoffs/deal-terms/outbox/A-0006-q0002-rulings-draft2-draft3.md",
+        "exit_code": 0,
+        "stdout": {
+          "path": "docs/reports/pm-handoff-receipts/snapshot-2a48acec0cfdf1a6f9d2d31df29df3b97ee4a750/command-logs/DA-C2/ls-tree.stdout.log",
+          "digest": "sha256:022e9389c05d8e20f4e2858188f0691df10315dc0c4027e4c11e10fd581b5f6a"
+        },
+        "stderr": {
+          "path": "docs/reports/pm-handoff-receipts/snapshot-2a48acec0cfdf1a6f9d2d31df29df3b97ee4a750/command-logs/DA-C2/ls-tree.stderr.log",
+          "digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": "git cat-file blob 9918691675ecea0cc2671a70103929a8a09dd601",
+        "exit_code": 0,
+        "stdout": {
+          "path": "docs/reports/pm-handoff-receipts/snapshot-2a48acec0cfdf1a6f9d2d31df29df3b97ee4a750/command-logs/common/cat-file-PROTOCOL.stdout.log",
+          "digest": "sha256:2dccdc558162222e04ceadc23d348625dd4b31bdb5e71f97eea13e41942e25a8"
+        },
+        "stderr": {
+          "path": "docs/reports/pm-handoff-receipts/snapshot-2a48acec0cfdf1a6f9d2d31df29df3b97ee4a750/command-logs/common/cat-file-PROTOCOL.stderr.log",
+          "digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": "git cat-file blob 5946fcc9fad3c45a90d9659a430d5c1e3abbd275",
+        "exit_code": 0,
+        "stdout": {
+          "path": "docs/reports/pm-handoff-receipts/snapshot-2a48acec0cfdf1a6f9d2d31df29df3b97ee4a750/command-logs/common/cat-file-PINS.stdout.log",
+          "digest": "sha256:9b37590cf3e9bf68a571546ab859e3dfc4f1bfcf723165e6ccd78d25aeb5bea0"
+        },
+        "stderr": {
+          "path": "docs/reports/pm-handoff-receipts/snapshot-2a48acec0cfdf1a6f9d2d31df29df3b97ee4a750/command-logs/common/cat-file-PINS.stderr.log",
+          "digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": "git cat-file blob 059efa19963dd65a7e794c438fceddfae74669d2",
+        "exit_code": 0,
+        "stdout": {
+          "path": "docs/reports/pm-handoff-receipts/snapshot-2a48acec0cfdf1a6f9d2d31df29df3b97ee4a750/command-logs/A-0006/cat-file-A-0006.stdout.log",
+          "digest": "sha256:b37517e760269dc6e651521b4d28fa946ddbfd4cbee84d911dbaa02d49715f1c"
+        },
+        "stderr": {
+          "path": "docs/reports/pm-handoff-receipts/snapshot-2a48acec0cfdf1a6f9d2d31df29df3b97ee4a750/command-logs/A-0006/cat-file-A-0006.stderr.log",
+          "digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    ],
+    "verifier_output": {
+      "path": "docs/reports/pm-handoff-receipts/snapshot-2a48acec0cfdf1a6f9d2d31df29df3b97ee4a750/DA-C2/live-capture-verifier-output.json",
+      "digest": "sha256:be72e05fedab435085b07be5daf25e5a0f0d875c892291882d963e834e194194"
+    }
+  },
+  "offline_replay": {
+    "verified_at": "2026-09-04T19:04:54.353Z",
+    "observed_remote_tip_commit_sha": "2a48acec0cfdf1a6f9d2d31df29df3b97ee4a750",
+    "verifier_output": {
+      "path": "docs/reports/pm-handoff-receipts/snapshot-2a48acec0cfdf1a6f9d2d31df29df3b97ee4a750/DA-C2/offline-replay-verifier-output.json",
+      "digest": "sha256:65a60fb46f93eaee60fecb11aafd64f833db6a8578963a3e196252bbae7e7c1d"
+    }
+  }
+}

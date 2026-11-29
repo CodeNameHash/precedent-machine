@@ -1,0 +1,51 @@
+INPHI: FOUR REMAINING PROPOSALS, INDEPENDENT SOURCE REVIEW
+27 October 2026
+
+Scope: whole proposed values and all changed fields for the four proposals below. Verdicts concern source meaning only. No derivation, selection, application, acceptance, model call or source/frozen edit. The disputed b321... timing proposal is excluded.
+Final audit: candidate-source-audit:9673e2dafd5d02bd35ca156391fca18e81537c31f0207e784df184220a077b80.
+Canonical source file: .extract-runs/inphi-ordinary214-audit27-20261020-v2/registry/intake/7d2f750640528fa469ea536d709002bf53dfa84f1fe5050c8990f5bce0f003f0/source/local-source-bundle.json.
+Document: 4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777.
+Read complete relevant canonical passages, including continuation and reference context. All26 distinct cited quotations across these four proposals passed exact unique matching, offsets and canonical text-hash checks. Quotation matching was followed by meaning review, not used as a substitute for it.
+
+1. MEETING OWNERSHIP
+Candidate: candidate:e32631527b7011a04c1c7e26cd9920ea602dbb6e8547486312a3e8583c62656a
+Proposal: candidate-source-audit-proposal:291e77355d3f2b846d8fa0e6bf26496ab0e9163bfab3931e6c22a5dcb64a2a3b
+Verdict: SUPPORTED as a source-anchored meeting-detail correction, not acceptance or proof that a separately extracted owner has been selected.
+Changed field: /meeting_reference, null to a SOURCE_ANCHOR for meeting.occurrence at source-unit:4272e14c3d42a4a2d0d50ca6bb9647b0870c7066d2ebc59fd86df87d15f435f4, evidence-span:83b908feec9e8e82b1fed84a737434d9dd12ab346da041ed7c8e106d2b357e18.
+Exact source: 'Shortly thereafter, Dr. Tamer met with Gary Ignatin, Senior Vice President Corporate Development of Marvell, to discuss Inphi’s products, markets and customers and the possibility of a potential strategic transaction.'
+The preceding sentence separately reports a September2017 Tamer-Murphy meeting. The proposed owner anchor points to the Tamer-Ignatin meeting, not the earlier Tamer-Murphy meeting. The existing related reference to evidence-span:4bc800ecec5d755d61377090ed4b555c806742236f9f132a84ed77b38d384703 remains contextual.
+Whole value: actors, discussion topics and possible transaction are supported. event_date remains null and relative_time remains 'Shortly thereafter'. No exact date is inferred; no two meetings are merged. No source-stated qualification is lost. The original CONCEPT_FIT_UNCERTAIN is not cleared by this text.
+
+2. CAVIUM CONTINUATION
+Candidate: candidate:0f17ee4b110d0a774f0685a6cdc81b79e19002c77eaf336f32b7986273a9d158
+Proposal: candidate-source-audit-proposal:e6423757dda6e98cb267e8641878ced9e2796c3dc11caa4f43b1ee2c3a3ee101
+Verdict: SUPPORTED, preserving an attributed preference rather than converting it to an agreed condition.
+Changed fields: /subject removes processing commentary; /disclosed_position joins the continuation; /conditions gains the same attributed timing qualification.
+Source-unit:a829627059505ea8efb15063aa9db14892e44642d602eac252e5d29337525af2 begins 'In March 2018' and identifies Ignatin reaching out to Tamer about a possible strategic transaction. It ends: 'Dr. Tamer indicated that it would be better to continue discussions'.
+Source-unit:4806f8f214530c01f2b410019dec900baa4ee1d86d97d133929fdaece52735fe continues: 'regarding a potential strategic transaction after Marvell completed the acquisition and subsequent integration with Cavium.'
+Whole value retains March2018, Tamer and Ignatin, Tamer as position_owner, the potential transaction and the original contact reference evidence-span:575a91a457dcc90507ef7408d8fb5add7bcf9cf54a8822200b946e2a3bb342a1. Both acquisition and subsequent integration remain required in the reported preference. It does not claim either had already completed. The following periodic Tamer-Murphy business discussions remain separate, not this contact's participants or one invented meeting.
+No source-stated qualification is lost. /conditions repeats reported preference wording, not a contractual condition precedent. Original FIELD_SUPPORT_INCOMPLETE remains historical.
+
+3. CONDITIONAL HIGHER-PRICE COMMUNICATION
+Candidate: candidate:9ccbb9407971e162b89e466390e9e4897a7eff2f5a05697a6783fd00f2f88a87
+Proposal: candidate-source-audit-proposal:f83692443f997ced0688f37efde9e34b54c1a8e8800a60658f9dfe05d65dffac
+Verdict: SUPPORTED as an attributed conditional communication, not an agreed term or a new priced bid.
+Changed fields: /subject gains the explicit attribution and qualification; /conditions gains 'If Marvell wanted to pursue a potential transaction with Inphi.'
+Exact source-unit:e099478f1df503c45b6ce8cefce5951488910242da693f7d5ebcdfc82afbe3f9:
+'Later on October 7, 2020, Dr. Tamer contacted Mr. Murphy and indicated that, if Marvell wanted to pursue a potential transaction with Inphi, then Inphi would require a significantly higher price per share than the price contemplated by Marvell’s most recent proposal.'
+Whole value retains October7, Tamer/Murphy, the relative sequence and unknown contact_form. It correctly avoids calling this a telephone call merely because surrounding communications were calls.
+Related proposal candidate:c47c513d80361c8b8d47803384beec9160590632af74f9d667a4a8d0a69a18a0, evidence-span:b55f1946f74d96e84ecaf646c26d8cee64a1aea0368c6ebb0a8d102687620b81, is supported by the October6 $152 Marvell counterproposal in source-unit:7b65b089f51aacb52e9664bd4f16d480a07695cf18c2bf582b233c32a1d80798. Source-unit:57f5dafd1addfedf01c5a43094c555207a45b9b0e8eeed6be228c46cfb5a7651 expressly discusses that same $152 proposal earlier on October7. Do not substitute Inphi's own $168 counterproposal as the Marvell proposal.
+No source-stated qualification is lost. No numerical higher price is supplied. Original FIELD_SUPPORT_INCOMPLETE remains historical.
+
+4. STANDSTILL CONTINUATION
+Candidate: candidate:69150f68a0b4fd8e8ce43fb743ae42c7603a17e8cd9f9ede0475911abb0e470f
+Proposal: candidate-source-audit-proposal:19cebd5ad016b382fa78fdf37f3a98b1358e7a8e0de2fa6a5835d0d7b3ef1aaa
+Verdict: SUPPORTED for the complete joined wording, without expanding its legal triggers.
+Changed field: /conditions/2 replaces cutoff commentary with the source's complete automatic-termination provision. Other fields remain unchanged.
+Source-unit:c2f3f81f9a02754a8546e19181981cf0ef83be894f06ef7ba1c8db4bb7d6905b states that following the October10 counsel/party call, 'on October 10, 2020, Marvell and Inphi entered into an amended and restated mutual non-disclosure agreement, which included both a mutual employee non-solicitation provision and a 180-day standstill provision binding on Marvell that automatically terminates in the event a third party enters into an agreement to purchase, or'.
+Source-unit:02abd89579f3fcaba1514d2573f11f61ff60246e19c206d2c3c12ca1c31d4f71 continues: 'commences a tender offer for, or acquires, at least 20% of outstanding Inphi Shares or a substantial portion of Inphi’s assets.'
+Whole value retains the agreement name, both parties, October10 signing, 'Following that call', and the contact reference evidence-span:d320f862a2491786e0effcb7e0456b5c27da9f70ef50c987b5ef0b6bf956df89. The non-solicitation term remains mutual; the standstill binds Marvell. Duration180days, third-party actor, alternative acts, 20% share threshold and substantial-assets alternative are all preserved. The proposal does not declare a trigger occurred.
+The next sentence reports a separate exclusivity agreement through November3. It must not be imported into this NDA or used as its standstill expiry. No source-stated qualification is lost. Original FIELD_SUPPORT_INCOMPLETE remains historical.
+
+COMMON LIMITS
+None of these four changes fits the current description-only correction helper. Source support is not authority to broaden that helper or change selected facts. Preserve all historical audit issues, nulls, references and original outputs until a separately checked route and explicit application authority exist. The b321... timing proposal remains disputed and was not reviewed as an approved correction here.

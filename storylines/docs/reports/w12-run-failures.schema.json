@@ -1,0 +1,342 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deal-storylines.local/schemas/w12-run-failures-v1.json",
+  "title": "W12 run failure classification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "run_id",
+    "measured_at",
+    "measurements",
+    "package_binding",
+    "package_receipt",
+    "w11q_candidate",
+    "w11q_closeout",
+    "open_findings",
+    "findings"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "w12_run_failures"
+    },
+    "run_id": {
+      "$ref": "#/$defs/digest"
+    },
+    "measured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "measurements": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/w12-run-measurements.json"
+            }
+          }
+        }
+      ]
+    },
+    "package_binding": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/w12-deal-terms-package-binding.json"
+            }
+          }
+        }
+      ]
+    },
+    "package_receipt": {
+      "$ref": "#/$defs/reference"
+    },
+    "w11q_candidate": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/public-quality-gate-candidate.json"
+            }
+          }
+        }
+      ]
+    },
+    "w11q_closeout": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/public-quality-gate-closeout.json"
+            }
+          }
+        }
+      ]
+    },
+    "open_findings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "critical",
+        "high",
+        "medium",
+        "low"
+      ],
+      "properties": {
+        "critical": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "high": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "medium": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "low": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "finding_id",
+          "module_id",
+          "severity",
+          "state",
+          "summary",
+          "bounded_effect",
+          "owner",
+          "review_date",
+          "evidence",
+          "accepted_risk_reason"
+        ],
+        "properties": {
+          "finding_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "module_id": {
+            "enum": [
+              "overview",
+              "documents",
+              "deal-terms",
+              "sale-process",
+              "opinions-projections",
+              "management-interests",
+              "search",
+              "comparison",
+              "evidence",
+              "corrections",
+              "status",
+              "alerts"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "state": {
+            "enum": [
+              "open",
+              "repaired",
+              "accepted_risk"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bounded_effect": {
+            "type": "string",
+            "minLength": 1
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "review_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/reference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accepted_risk_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "severity": {
+                  "enum": [
+                    "critical",
+                    "high"
+                  ]
+                }
+              },
+              "required": [
+                "severity"
+              ]
+            },
+            "then": {
+              "properties": {
+                "state": {
+                  "enum": [
+                    "open",
+                    "repaired"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "repaired"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "$ref": "#/$defs/reference"
+                },
+                "accepted_risk_reason": {
+                  "const": null
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "accepted_risk"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "properties": {
+                "severity": {
+                  "enum": [
+                    "medium",
+                    "low"
+                  ]
+                },
+                "accepted_risk_reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "bounded_effect": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "owner": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "review_date": {
+                  "type": "string",
+                  "format": "date"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "open"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "properties": {
+                "accepted_risk_reason": {
+                  "const": null
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    }
+  }
+}

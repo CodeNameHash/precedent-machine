@@ -1,0 +1,98 @@
+{
+  "_source": "Live corpus rows from the Rocket / Redfin deal: standard DEFM14A target proxy with real anchor events.",
+  "deal": {
+    "deal_id": "fixture:redfin",
+    "target": "Redfin Corporation",
+    "acquirer": "Rocket Companies, Inc.",
+    "announce_date": "2025-03-09"
+  },
+  "events": [
+    {
+      "id": "0e7e8ce7-7ac4-437b-90aa-2e3eab2d51d4",
+      "event_type": "announcement",
+      "date_start": "2025-02-27",
+      "date_end": "2025-02-27",
+      "date_expression": "February 27, 2025",
+      "verbatim_span": "On February 27, 2025, Redfin and Rocket each announced its financial results for the fourth quarter of 2024 and the full year.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "a749395e-ff25-46d4-8151-086fb204785d",
+          "name": "Redfin",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "ea888c5c-84c4-4013-8b88-8c5481ed0df8",
+          "name": "Rocket",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "b050b982-e106-41b0-a28c-a14ca66e9eeb",
+      "event_type": "agreement_signed",
+      "date_start": "2025-03-09",
+      "date_end": "2025-03-09",
+      "date_expression": "March 9, 2025",
+      "verbatim_span": "Later on March 9, 2025, Redfin and Rocket executed the Merger Agreement, and Rocket executed the transaction agreement for the Up-C collapse.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "a749395e-ff25-46d4-8151-086fb204785d",
+          "name": "Redfin",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "ea888c5c-84c4-4013-8b88-8c5481ed0df8",
+          "name": "Rocket",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "c91b3122-809e-4ee6-bed3-a74799cccf1b",
+      "event_type": "announcement",
+      "date_start": "2025-03-10",
+      "date_end": "2025-03-10",
+      "date_expression": "March 10, 2025",
+      "verbatim_span": "On March 10, 2025, before the opening of trading on Nasdaq, Redfin and Rocket issued a press release announcing their entry into the Merger Agreement on March 9, 2025.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "a749395e-ff25-46d4-8151-086fb204785d",
+          "name": "Redfin",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "ea888c5c-84c4-4013-8b88-8c5481ed0df8",
+          "name": "Rocket",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

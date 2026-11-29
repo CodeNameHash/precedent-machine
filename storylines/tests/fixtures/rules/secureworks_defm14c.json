@@ -1,0 +1,149 @@
+{
+  "_source": "Live corpus rows from the Sophos / SecureWorks deal: DEFM14C information statement with real anchor events.",
+  "deal": {
+    "deal_id": "fixture:secureworks",
+    "target": "SecureWorks Corp.",
+    "acquirer": "Sophos Inc.",
+    "announce_date": "2024-10-21"
+  },
+  "events": [
+    {
+      "id": "5da10dcb-b5be-4d65-978e-0cb83f3f516f",
+      "event_type": "announcement",
+      "date_start": "2024-08-29",
+      "date_end": "2024-08-29",
+      "date_expression": "August 29, 2024",
+      "verbatim_span": "On August 29, 2024, a news article was published by Reuters, based on unnamed sources, reporting market speculation that the Company was exploring a possible sale. The closing price of the Company’s shares rose from $7.25 per share on August 28, 2024 (the last trading day prior to when the report of a potential strategic transaction was published) to $8.73 per share on August 29, 2024. The Company and Dell both declined to comment on the news article.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "24ff9ebd-e8c6-49bc-8550-e965658adc41",
+          "name": "SecureWorks",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "bb264156-f478-4de5-9ff5-f08530336289",
+          "name": "Dell",
+          "role": "target_shareholder",
+          "is_related_party": true,
+          "related_party_type": "majority stockholder",
+          "role_notes": null
+        },
+        {
+          "actor_id": "c5b973bf-42e5-4c20-96ec-f23e8317ff7e",
+          "name": "Reuters",
+          "role": "other",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "cbf98226-ee36-4448-bf79-0054a3540850",
+      "event_type": "agreement_signed",
+      "date_start": "2024-10-21",
+      "date_end": "2024-10-21",
+      "date_expression": "October 21, 2024",
+      "verbatim_span": "The Company, Sophos and Merger Sub executed and delivered the Merger Agreement and Sophos, Dell, Merger Sub and the Company executed and delivered the Support Agreement, in each case, prior to the opening of the market on October 21, 2024.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "d148a88b-2acc-4347-a17e-1a2bc3f3ce39",
+          "name": "Merger Sub",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "bb264156-f478-4de5-9ff5-f08530336289",
+          "name": "Dell",
+          "role": "target_shareholder",
+          "is_related_party": true,
+          "related_party_type": "majority stockholder",
+          "role_notes": null
+        },
+        {
+          "actor_id": "24ff9ebd-e8c6-49bc-8550-e965658adc41",
+          "name": "SecureWorks",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "5a4f7f90-ea7e-4c7d-8cd3-66bc58e736e9",
+          "name": "Sophos",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "d29477c6-d14e-46a3-994e-e9d3eff8b687",
+      "event_type": "agreement_signed",
+      "date_start": "2024-10-21",
+      "date_end": "2024-10-21",
+      "date_expression": "October 21, 2024",
+      "verbatim_span": "Following the execution of the Merger Agreement and the Support Agreement, Dell delivered the Written Consent adopting the Merger Agreement and approving the Merger and the Transactions.",
+      "hallucination_check_passed": false,
+      "actors": [
+        {
+          "actor_id": "bb264156-f478-4de5-9ff5-f08530336289",
+          "name": "Dell",
+          "role": "target_shareholder",
+          "is_related_party": true,
+          "related_party_type": "majority stockholder",
+          "role_notes": null
+        },
+        {
+          "actor_id": "24ff9ebd-e8c6-49bc-8550-e965658adc41",
+          "name": "SecureWorks",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "c412d8ca-7fb0-4428-8235-b670629771dd",
+      "event_type": "announcement",
+      "date_start": "2024-10-21",
+      "date_end": "2024-10-21",
+      "date_expression": "October 21, 2024",
+      "verbatim_span": "Early in the morning on October 21, 2024 and prior to the opening of the market, the Company and Sophos issued a joint press release publicly announcing the transaction.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "5a4f7f90-ea7e-4c7d-8cd3-66bc58e736e9",
+          "name": "Sophos",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "24ff9ebd-e8c6-49bc-8550-e965658adc41",
+          "name": "SecureWorks",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14C",
+      "filing_scope": "target"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+name: competing_bid
+version: 1
+description: |
+  Competing-bid / topping-bid process. Fires when two or more distinct
+  bidder actors put a price on the table (priced proposals from different
+  parties), or when a bid arrives after another party has already signed a
+  definitive agreement — the post-signing topping-bid pattern (unsolicited
+  proposal after agreement_signed, followed in practice by an amended
+  agreement). Added under WP7 alongside the seed pack.
+severity:
+  base: 0.5
+  boosts:
+    - add: 0.3
+      when: { binding: topping_bid, min_count: 1 }
+    - add: 0.1
+      when: { binding: priced_bids, min_count: 6 }
+match:
+  any:
+    - select: events
+      as: priced_bids
+      role: trigger
+      where:
+        event_type: { any_of: [indication_received, outreach_by_bidder] }
+        has_price: true
+      distinct_actors_min: 2
+      distinct_actors_roles: [bidder]
+    - sequence:
+        first:
+          select: events
+          as: signed_agreement
+          role: context
+          where: { event_type: agreement_signed }
+        then:
+          select: events
+          as: topping_bid
+          role: trigger
+          where:
+            event_type: { any_of: [indication_received, outreach_by_bidder] }
+        different_actors: true
+        actor_roles_any_of: [bidder]
+fires_storyline:
+  headline_template: "{target} drew competing bids: more than one party put a price on the table."
+  cite: [priced_bids, topping_bid, signed_agreement]
+  roles:
+    signed_agreement: context
+    topping_bid: trigger
+tests:
+  positive:
+    - fixture: metsera_topping_bid
+      expected_severity_min: 0.8
+      note: "three distinct priced bidders AND a post-signing topping bid"
+  negative:
+    - fixture: topbuild_single_bidder
+      note: "single bidder, no priced competition, no post-signing bid"
+    - fixture: kraft_quiet
+      note: "negotiated merger-of-equals-adjacent process, one counterparty"

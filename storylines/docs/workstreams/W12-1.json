@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W12-1",
+  "title": "Frozen 250 sample and external package request",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w12-1-frozen-250-sample-package-request",
+  "owner": "scale sample planning agent",
+  "goal": "Freeze the exact 250-deal W12 sample, bind the exact W11Q technical candidate and closeout inputs, and emit the exact Deal Terms package request for that frozen set before run execution or external package verification can count.",
+  "user_visible_result": "The programme gets one machine-readable frozen 250-deal sample and one exact external Deal Terms request for that same set, so later W12 execution and producer verification cannot drift to a broader or different population.",
+  "in_scope": [
+    "Write `db/crosswalk/public-scale-250.json` as the exact governed W12 sample with 250 unique transaction IDs.",
+    "Write `docs/reports/w12-frozen-sample.json` to bind the sample by exact path and SHA-256 digest and record the fixed W11Q candidate and closeout inputs consumed by W12.",
+    "Write `docs/reports/w12-deal-terms-package-request.json` as the exact package request for the frozen 250-deal set.",
+    "Create the planning helper and focused tests that reject drift between the frozen sample and the external package request."
+  ],
+  "out_of_scope": [
+    "Verifying an external Deal Terms package receipt, which belongs to W12-2.",
+    "Running the all-module 250-deal execution, which belongs to W12-3.",
+    "Writing measured closeout, bounded-serving or forecast outputs, which belong to W12-4.",
+    "Treating `DA-RP` as sufficient for the exact 250-deal package boundary."
+  ],
+  "files_owned": [
+    "docs/workstreams/W12-1.json",
+    "db/crosswalk/public-scale-250.json",
+    "docs/reports/w12-frozen-sample.json",
+    "docs/reports/w12-deal-terms-package-request.json",
+    "docs/reports/deal-terms-public-expansion-candidate.schema.json",
+    "docs/reports/deal-terms-public-expansion-commitment.schema.json",
+    "docs/reports/deal-terms-public-expansion-candidate.json",
+    "lib/scale-run/sample-planner.js",
+    "tests/w12-scale-run/w12-1-frozen-sample.test.js",
+    "tests/fixtures/scale-run/w12-1/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W12.json",
+    "docs/workstreams/W11Q.json",
+    "docs/workstreams/W11Q-1.json",
+    "docs/workstreams/W11Q-2.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/reports/public-quality-gate-candidate.json",
+    "docs/reports/public-quality-gate-closeout.json",
+    "docs/reports/external-delivery-receipts/deal-terms-public-expansion-commitment.json",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "W12 is a measured 250-deal run. The exact 250 must freeze before any exact external Deal Terms package can be requested or verified.",
+    "The validated W11Q technical candidate and closeout are the fixed pre-W12 quality boundary. W12 must bind them and must not redefine them after seeing run outcomes.",
+    "`DA-R250` is a Deal Storylines placeholder for exact 250-deal Deal Terms coverage. No adopted Precedent Machine milestone exists yet, so the request preserves the future interface only until Ben approves public Deal Terms expansion, a later producer commitment is recorded and a matching receipt is delivered.",
+    "`DA-RP` is only the shared 50 and is insufficient for the exact W12 250-deal package boundary."
+  ],
+  "interfaces": [
+    "A frozen sample is one exact 250-member run population with stable transaction IDs and a digest-bound manifest.",
+    "An external package request is the machine-readable statement of which exact member IDs the external producer must cover. It is not proof that the package exists.",
+    "W12 planning may freeze the sample and emit the request, but it cannot claim external package readiness or run completion."
+  ],
+  "start_after": [
+    "W11Q"
+  ],
+  "completion_requires": [
+    "W11"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A machine-readable frozen 250-deal sample with exact member identity and digest binding.",
+    "A machine-readable exact Deal Terms package request for the same 250-member set under placeholder dependency `DA-R250`.",
+    "A candidate for the separate public-expansion decision that binds the exact initial request, the exact producer branch to authorise and the DA-R250 and DA-RU milestone mappings. The direct approval remains outside execution ownership.",
+    "A planning helper and focused tests that reject sample drift, duplicate IDs and request mismatch."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed sample, report, helper, test and fixture paths because they do not yet exist in the repository.",
+    "The frozen sample contains exactly 250 unique transaction IDs.",
+    "The frozen sample binds the exact public-quality candidate and closeout inputs that W12 consumes.",
+    "The package request matches the frozen sample member set exactly.",
+    "The expansion candidate rejects a stale initial request, duplicate or mismatched milestone mapping, machine approval and any attempt to treat approval as producer commitment or receipt.",
+    "The brief states that `DA-RP` is only the shared 50 and is insufficient for W12 exact package coverage.",
+    "The focused tests reject 249 or 251 members, duplicate IDs, stale public-quality bindings and package-request drift."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W12-1.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w12-scale-run/w12-1-frozen-sample.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the frozen-sample and package-request artefacts created, the validation command run and one exact blocker only if repository evidence is insufficient to freeze the W12 sample without changing governed scope.",
+  "review_state": "drafted"
+}

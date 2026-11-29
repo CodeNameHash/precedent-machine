@@ -1,0 +1,830 @@
+.root {
+  --ink: #171717;
+  --muted: #68645d;
+  --line: #d4d0c8;
+  --paper: #fff;
+  width: 100%;
+  min-height: 100vh;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.root,
+.root * {
+  box-sizing: border-box;
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--storylines-sidebar-width, 224px) minmax(0, 1fr);
+  min-height: 100vh;
+  border: 1px solid #000;
+  background: #fff;
+}
+
+.nav {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 24px 16px;
+  color: #fff;
+  background: #000;
+}
+
+.product {
+  max-width: 8ch;
+  margin: 0 0 24px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: .95;
+  letter-spacing: -.04em;
+}
+
+.allDeals {
+  margin-bottom: 30px;
+  color: #fff;
+  font-size: 11px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.navList {
+  display: grid;
+  gap: 2px;
+}
+
+.navCurrent,
+.navDestination,
+.navAction {
+  display: block;
+  width: 100%;
+  min-height: 38px;
+  padding: 10px 9px;
+  border: 0;
+  border-radius: 0;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: left;
+  text-decoration: none;
+}
+
+.navCurrent {
+  color: #000;
+  background: #fff;
+  font-weight: 700;
+}
+
+.navDestination {
+  color: #fff;
+  background: #000;
+  cursor: pointer;
+}
+
+.navDestination:hover,
+.navDestination:focus-visible {
+  color: #000;
+  background: #fff;
+  outline: 1px solid #fff;
+  outline-offset: -1px;
+}
+
+.navAction {
+  margin-top: 12px;
+  color: #fff;
+  background: #000;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.content {
+  min-width: 0;
+  max-width: none;
+  padding: 42px 54px 80px;
+  color: #000;
+  background: #fff;
+}
+
+.content > main {
+  width: 100%;
+  max-width: 860px;
+  margin: 0;
+  padding: 0;
+  color: #000;
+  background: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.content > main > header {
+  margin-bottom: 0;
+  padding: 13px 0 18px;
+  border-top: 4px solid #000;
+  border-bottom: 1px solid #000;
+}
+
+.content > main > header h1 {
+  max-width: 22ch;
+  margin: 6px 0 0;
+  font-size: clamp(31px, 5vw, 52px);
+  line-height: .98;
+  font-weight: 500;
+  letter-spacing: -.045em;
+}
+
+.content > main > section {
+  border-color: #000;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: none;
+}
+
+.content > main article,
+.content > main div,
+.content > main details {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.content > main button,
+.content > main input,
+.content > main select,
+.content > main textarea {
+  border-color: #000;
+  border-radius: 0;
+}
+
+.content a {
+  color: #000;
+}
+
+.paging {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #000;
+}
+
+.pagingStatus,
+.error {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.account,
+.overview {
+  width: 100%;
+  color: #000;
+}
+
+.overviewHeader {
+  position: relative;
+}
+
+.overviewEyebrow,
+.releaseIdentity,
+.sectionLabel,
+.accountState,
+.accountType,
+.accountTiming,
+.accountRecordKind,
+.accountSourceLabel {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.35;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.releaseIdentity {
+  position: absolute;
+  right: 0;
+  bottom: 19px;
+  padding: 4px 7px;
+  border: 1px solid #000;
+  letter-spacing: .02em;
+  text-transform: none;
+}
+
+.readingStatus {
+  position: relative;
+  margin: 0 0 30px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.readingStatus p,
+.coverage p,
+.overviewLead {
+  max-width: 74ch;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.readingStatus p + p {
+  margin-top: 3px;
+}
+
+.readingStatus .readingCount {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.accountTimeline {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.accountDate {
+  grid-column: 1;
+  margin: 0;
+  padding: 18px 18px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+
+.accountEvent {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.accountOccurrence {
+  position: relative;
+  padding: 17px 0 20px 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.accountOccurrence::before {
+  position: absolute;
+  top: 23px;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #000;
+  content: '';
+}
+
+.accountOccurrenceHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.accountType {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.accountState {
+  flex: none;
+  color: var(--muted);
+  letter-spacing: .02em;
+  text-transform: none;
+}
+
+.accountLead {
+  max-width: 72ch;
+  margin: 7px 0 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.accountQualifiers,
+.overviewValues {
+  display: grid;
+  grid-template-columns: minmax(120px, .32fr) minmax(0, 1fr);
+  max-width: 72ch;
+  margin: 11px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.accountQualifiers dt,
+.accountQualifiers dd,
+.overviewValues dt,
+.overviewValues dd {
+  margin: 0;
+  padding: 4px 0;
+  border-top: 1px solid #e7e4de;
+}
+
+.accountQualifiers dt,
+.overviewValues dt {
+  padding-right: 16px;
+  color: var(--muted);
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.accountActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 11px;
+}
+
+.itemComments {
+  display: contents;
+}
+
+.itemCommentPanel {
+  flex-basis: 100%;
+  min-width: 0;
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: #f6f5f2;
+  border-left: 2px solid #000;
+}
+
+.itemCommentList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.itemCommentList li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.itemCommentText {
+  margin: 0 0 5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.itemCommentList time {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.itemCommentLabel {
+  display: block;
+  margin: 14px 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.itemCommentInput {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 10px;
+  padding: 10px;
+  border: 1px solid #89857e;
+  background: #fff;
+  color: #000;
+  font: inherit;
+  font-size: 16px;
+  resize: vertical;
+}
+
+.accountTextButton {
+  padding: 0 0 2px;
+  border: 0 !important;
+  border-bottom: 1px solid #000 !important;
+  color: #000;
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.accountTextButton:disabled {
+  color: var(--muted);
+  cursor: wait;
+}
+
+.accountDetailPanel,
+.accountSourcePanel,
+.overviewSource {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-left: 2px solid #000;
+  background: #f6f5f2;
+}
+
+.accountSourcePanel,
+.overviewSource {
+  border-left-width: 4px;
+}
+
+.accountRecord + .accountRecord,
+.accountSourceRecord + .accountSourceRecord {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.accountRecord h4 {
+  margin: 0 0 8px;
+  font-size: 12px;
+}
+
+.accountRecordKind {
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+
+.accountSource + .accountSource {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.accountSourceLabel {
+  margin-bottom: 7px;
+  color: var(--muted);
+}
+
+.accountSubdetails {
+  margin-top: 12px;
+  font-size: 12px;
+}
+
+.accountSubdetails summary,
+.overviewDetails summary {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.accountNote,
+.accountMaterialNotice,
+.accountUncertainHeader p,
+.accountInlineError,
+.accountPageEnd p {
+  margin: 7px 0 0;
+  max-width: 72ch;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.accountMaterialNotice {
+  color: #4f4a42;
+  font-weight: 700;
+}
+
+.accountInlineError {
+  color: #7f1717;
+}
+
+.accountDetailButton,
+.loadButton {
+  margin-top: 12px;
+  padding: 7px 10px;
+  border: 1px solid #000;
+  color: #000;
+  background: #fff;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.accountTiming {
+  margin: 14px 0 0 24px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.accountUncertainHeader {
+  grid-column: 1 / -1;
+  margin-top: 34px;
+  padding: 13px 0 10px;
+  border-top: 2px solid #000;
+  border-bottom: 1px solid var(--line);
+}
+
+.accountUncertainHeader h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.accountPageEnd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 24px 0 0 112px;
+  padding-top: 12px;
+  border-top: 1px solid #000;
+}
+
+.overviewFacts {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.overviewFact {
+  padding: 22px 0 24px;
+  border-top: 1px solid #000;
+}
+
+.overviewFact h2 {
+  max-width: 34ch;
+  margin: 0 0 10px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 21px;
+  line-height: 1.25;
+  font-weight: 400;
+}
+
+.overviewDetails {
+  margin: 10px 0;
+  font-size: 12px;
+}
+
+.overviewSource {
+  font-size: 12px;
+}
+
+.loadButton:disabled {
+  cursor: wait;
+  opacity: .55;
+}
+
+.error {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border: 1px solid #000;
+}
+
+@media (max-width: 980px) {
+  .content {
+    padding: 36px 32px 64px;
+  }
+}
+
+@media (max-width: 760px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nav {
+    position: static;
+    min-height: auto;
+    padding: 14px 16px;
+  }
+
+  .product {
+    max-width: none;
+    margin-bottom: 9px;
+    font-size: 16px;
+  }
+
+  .allDeals {
+    margin-bottom: 9px;
+  }
+
+  .navList {
+    display: flex;
+    overflow-x: auto;
+  }
+
+  .navCurrent,
+  .navDestination,
+  .navAction {
+    width: auto;
+    margin-top: 0;
+    white-space: nowrap;
+  }
+
+  .readingStatus {
+    padding-right: 0;
+  }
+
+  .readingStatus .readingCount {
+    position: static;
+    margin-top: 8px;
+  }
+}
+
+@media (max-width: 520px) {
+  .content {
+    padding: 26px 18px 48px;
+  }
+
+  .releaseIdentity {
+    position: static;
+    display: inline-block;
+    margin-top: 12px;
+  }
+
+  .accountTimeline {
+    display: block;
+  }
+
+  .accountDate {
+    margin-top: 20px;
+    padding: 8px 0 5px;
+    border-bottom: 1px solid #000;
+  }
+
+  .accountOccurrence {
+    padding-left: 17px;
+  }
+
+  .accountOccurrenceHeader {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .accountLead {
+    font-size: 16px;
+  }
+
+  .accountQualifiers,
+  .overviewValues {
+    grid-template-columns: 1fr;
+  }
+
+  .accountQualifiers dd,
+  .overviewValues dd {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .accountPageEnd,
+  .paging {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .accountPageEnd {
+    margin-left: 0;
+  }
+}
+.content > .readingAccount > header h1 { max-width: 32ch; font-size: clamp(26px, 3vw, 38px); line-height: 1.08; }
+.content > .readingAccount { max-width: 1320px; }
+.content:has(> .readingAccount) { padding-right: 24px; }
+.readingAccount .readingStatus { margin-bottom: 4px; padding: 10px 0; }
+.readingFilters {
+  display: flex;
+  align-items: end;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 10px 0;
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 14px;
+}
+.readingFilters label { display: grid; gap: 6px; font-size: 13px; }
+.readingFilters select { padding: 8px 12px; border: 1px solid #bbb; border-radius: 4px; max-width: 300px; background: white; }
+.readingFilters p { font-size: 12px; color: #606060; margin: 0 0 8px; }
+.readingWorkspace { min-width: 0; }
+.readingWorkspaceWithSidebar { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 24px; align-items: start; }
+.readingTimeline { display: grid; gap: 0; min-width: 0; }
+.readingEvent { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 18px; align-items: start; padding: 16px 0; border-bottom: 1px solid #d9d9d5; }
+.readingDate { font-size: 12px; font-weight: 700; padding-top: 8px; }
+.readingDate p { margin: 0 0 6px; }
+.dateControls { display: flex; gap: 4px 10px; flex-wrap: wrap; font-size: 10px; font-weight: 400; }
+.dateControls button, .compactMore, .readingAccount .accountTextButton { min-height: 24px; }
+.timelineSkips { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 10px; font-size: 12px; }
+.timelineSkips a, .timelineReturn { display: inline-flex; align-items: center; min-height: 24px; }
+.timelineSkips a:focus-visible, .timelineReturn:focus-visible { outline: 2px solid #111; outline-offset: 3px; }
+.dateControls button[aria-expanded="true"] { font-weight: 700; text-decoration-thickness: 2px; }
+.readingGroup { position: relative; min-width: 0; padding: 4px 0 8px 20px; border-left: 1px solid #cacac5; background: #fff; }
+.timelineMarker { position: absolute; top: 8px; left: -6px; z-index: 1; width: 9px; height: 9px; box-sizing: border-box; border: 2px solid #1f1f1f; border-radius: 50%; background: #fff; }
+.readingGroup[data-event-kind="proposal"] .timelineMarker { border-radius: 1px; background: #1f1f1f; }
+.readingGroup[data-event-kind="board"] .timelineMarker { width: 11px; height: 11px; left: -7px; border-color: #72591e; background: #c8aa5d; }
+.readingSummary { min-width: 0; font-size: 14px; line-height: 1.55; scroll-margin-top: 24px; }
+.readingSummary:empty { display: none; }
+.readingSummary + .readingSummary { margin-top: 6px; padding-top: 6px; border-top: 1px solid #eee; }
+.readingSummary .accountLead { margin: 0; font-size: 14px; line-height: 1.55; }
+.readingGroup > summary { cursor: pointer; font-weight: 600; font-size: 16px; }
+.readingGroup .accountOccurrence { border: 0; border-radius: 0; padding: 5px 0; box-shadow: none; scroll-margin-top: 24px; }
+.readingGroup .accountOccurrence::before { display: none; }
+.readingGroup .accountOccurrence + .accountOccurrence { border-top: 1px solid #eee; }
+.readingGroup .accountLead { font: inherit; font-size: 14px; line-height: 1.45; margin: 0; }
+.readingGroup .accountActions { gap: 12px; margin-top: 5px; font-size: 11px; }
+.compactSummary p { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px; margin: 0; font-size: 14px; line-height: 1.5; }
+.compactMore { margin: 2px 0 0 22px; padding: 0; border: 0; background: transparent; color: #555; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
+.compactMore:hover { color: #000; }
+.proposalComponents { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0 3px; }
+.proposalComponents span, .proposalComponents button { padding: 4px 8px; border-radius: 999px; background: #eeede8; color: #3c3c38; font-size: 11px; line-height: 1.35; }
+.proposalComponents button { min-height: 24px; border: 0; cursor: pointer; }
+.proposalComponents button:focus-visible { outline: 2px solid #111; outline-offset: 3px; }
+.proposalComponents strong { font-weight: 700; color: #4a3919; }
+.bidEconomics { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0 3px; }
+.bidEconomicsItem { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; max-width: 520px; }
+.bidEconomicValue { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 8px; border-radius: 999px; background: #eeede8; color: #3c3c38; font-size: 11px; line-height: 1.35; }
+.bidEconomics strong { color: #555; font-size: 9px; letter-spacing: .05em; text-transform: uppercase; }
+.bidEconomics small, .bidEconomics ul { margin: 0 0 0 5px; color: #555; font-size: 11px; line-height: 1.4; }
+.proposalAggregate { margin: 5px 0 0; color: #555; font-size: 12px; }
+.readingPill, .readingCategoryPill { display: inline-block; max-width: 100%; overflow-wrap: anywhere; padding: 3px 9px; border: 0; border-radius: 12px; background: #f0f1ed; font-size: 12px; line-height: 1.45; color: #1b1b1b; text-align: left; }
+.readingAccount button.readingPill, .readingAccount button.readingCategoryPill { cursor: pointer; border-radius: 12px; min-height: 24px; }
+button.readingPill:hover, button.readingCategoryPill:hover { background: #dddeda; }
+.readingPill:focus-visible, .readingCategoryPill:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+.readingCategoryPill { background: #e7e9e4; font-weight: 650; }
+.readingHistoryTrigger { position: relative; }
+.readingHistoryPreview { display: none; position: absolute; z-index: 20; left: 50%; bottom: calc(100% + 8px); width: max-content; max-width: min(280px, calc(100vw - 32px)); padding: 8px 10px; border: 1px solid #c9c9c3; border-radius: 4px; background: #171717; color: #fff; box-shadow: 0 5px 18px rgb(0 0 0 / 18%); font-size: 11px; font-weight: 450; line-height: 1.45; text-align: left; white-space: normal; opacity: 0; visibility: hidden; pointer-events: none; transform: translate(calc(-50% + var(--reading-history-shift, 0px)), 3px); transition: opacity 120ms ease, visibility 120ms ease; }
+.readingHistoryPreview strong, .readingHistoryPreview > span { display: block; }
+.readingHistoryRow { margin-top: 6px; }
+.readingHistoryPreview time { color: #d7d7d0; font-weight: 650; }
+.readingHistoryTrigger:not([data-history-dismissed="true"]):hover .readingHistoryPreview, .readingHistoryTrigger:not([data-history-dismissed="true"]):focus-visible .readingHistoryPreview { display: block; opacity: 1; visibility: visible; transform: translate(calc(-50% + var(--reading-history-shift, 0px)), 0); }
+.readingCondition { font-weight: 700; background: #eeede4; box-decoration-break: clone; padding: 1px 3px; }
+.meetingHeading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 12px; }
+.meetingTitle { margin: 0; font-size: 14px; }
+.meetingSection { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 12px 0 2px; border-top: 1px solid #eee; }
+.meetingSection + .meetingSection { margin-top: 10px; }
+.meetingSection h3 { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; margin: 5px 0 0; color: #666; }
+.meetingSection > div { min-width: 0; }
+.meetingAttendees { display: flex; flex-wrap: wrap; gap: 6px; }
+.meetingAttendees .readingSummary + .readingSummary { margin-top: 0; }
+.meetingComparison > strong { display: block; font-size: 13px; margin-bottom: 9px; }
+.meetingComparison > div { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 12px; }
+.comparisonLabel { font-size: 10px; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; padding-top: 3px; color: #666; }
+.meetingComparison ul { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.55; }
+.meetingComparison li + li { margin-top: 8px; }
+.meetingAttendees .accountOccurrence { border: 0; min-width: 0; max-width: 100%; }
+.meetingMore { margin-top: 7px; }
+.meetingMore > summary { width: fit-content; min-height: 24px; color: #555; font-size: 11px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.meetingMore[open] > summary { color: #111; }
+.meetingMore > .readingSummary { margin-top: 7px; }
+.readingGroup .compactSummary .accountQualifiers { margin: 3px 0; font-size: 12px; }
+.readingGroup ul.accountQualifiers { display: block; padding-left: 22px; }
+.readingGroup ul.accountQualifiers li { margin: 6px 0; line-height: 1.65; }
+.readingTags { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 12px; vertical-align: middle; }
+.readingTags > span { font-size: 11px; font-weight: 400; background: #f0f3f4; padding: 3px 7px; border-radius: 4px; }
+.readingTopics { display: flex; flex-wrap: wrap; gap: 8px 16px; padding-top: 10px; margin-top: 10px; border-top: 1px solid #eee; font-size: 11px; }
+.readingTopic { position: relative; display: inline-block; margin: 4px 12px 4px 0; }
+.readingSidebar { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; min-width: 0; padding: 16px; border-left: 2px solid #171717; background: #f6f6f3; text-align: left; }
+.proposalSidebarHeader { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.proposalSidebarHeader h3 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
+.proposalSidebarHeader button { font-size: 11px; }
+.readingSidebar p, .readingSidebar li { font-size: 12px; line-height: 1.55; white-space: normal; }
+.readingSidebar > section { border-top: 1px solid #dededa; padding: 12px 0; }
+.readingSidebar h4 { margin: 0 0 6px; font-size: 11px; color: #555; }
+.readingSidebar a { font-size: 10px; text-decoration: underline; text-underline-offset: 3px; }
+.proposalChart { margin: 18px 0 12px; }
+.proposalChart figcaption { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #666; }
+.proposalChart svg { display: block; width: 100%; height: auto; margin-top: 8px; }
+.proposalChartLegend { display: flex; gap: 7px 14px; flex-wrap: wrap; font-size: 10px; }
+.proposalChartLegend span { display: inline-flex; align-items: center; gap: 5px; }
+.proposalChartLegend i { width: 9px; height: 3px; }
+.proposalChart p { margin: 8px 0 0; font-size: 10px; color: #666; }
+.proposalHistoryRow header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.proposalHistoryRow header span { font-size: 10px; color: #555; }
+.proposalHistoryRow .proposalPrice { font-size: 19px; font-weight: 600; letter-spacing: -.025em; margin: 3px 0; }
+.proposalHistoryRow .proposalComponents { margin: 3px 0; color: #555; font-size: 11px; }
+.proposalHistoryRow .proposalAggregate { margin: 4px 0 8px; font-size: 12px; }
+.proposalHistoryRow .proposalIssue { font-size: 9px; text-transform: uppercase; letter-spacing: .06em; margin: 0; }
+.eventReviewPanel { margin-top: 14px; padding-top: 4px; border-top: 1px solid #ddd; }
+.eventReviewPanel > section > h4 { margin: 14px 0 6px; font-size: 12px; font-weight: 600; }
+.issueReview { margin: 6px 0 10px; padding: 10px 12px; background: #fff8e8; border-left: 2px solid #b77a19; }
+.issueReview h5 { margin: 0 0 5px; font-size: 12px; }
+.issueReview ul { margin: 0 0 8px; padding-left: 18px; }
+.issueReview li { margin: 3px 0; line-height: 1.45; }
+.issueReview .accountActions { margin-top: 7px; }
+.issueDetail { display: grid; gap: 12px; min-width: 0; margin: 12px 0; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.issueDetailSection { border-top: 1px solid #ddd5c4; padding-top: 10px; }
+.issueDetail h5 { margin: 0 0 5px; font-size: 12px; font-weight: 700; }
+.issueDetail p { margin: 4px 0; }
+.issueDetail blockquote { margin: 8px 0; padding: 8px 12px; border-left: 2px solid #c1b397; background: #fffdf7; font-size: 12px; }
+.issueDetail dl { margin: 6px 0; }
+.issueDetail dt { margin-top: 10px; font-weight: 650; }
+.issueDetail dd { margin-left: 0; }
+.eventReviewPanel .accountDetailPanel, .eventReviewPanel .accountSourcePanel { margin-top: 4px; padding: 12px; background: #f7f7f5; border-left-width: 2px; }
+.eventReviewPanel :global(.accountReadableValues) { display: grid; gap: 0; margin: 0; font-size: 12px; }
+.eventReviewPanel :global(.accountReadableValues) > div { display: grid; grid-template-columns: 125px minmax(0, 1fr); gap: 14px; border-bottom: 1px solid #e7e7e3; padding: 8px 0; }
+.eventReviewPanel :global(.accountReadableValues) dt { color: #666; font-size: 11px; }
+.eventReviewPanel :global(.accountReadableValues) dd { margin: 0; overflow-wrap: anywhere; line-height: 1.55; }
+.eventReviewPanel :global(.accountTechnicalReferences) { font-size: 10px; overflow-wrap: anywhere; }
+@media (max-width: 1100px) {
+  .readingWorkspaceWithSidebar { grid-template-columns: minmax(0, 1fr); }
+  .readingSidebar { grid-row: 1; position: relative; top: 0; max-height: 65vh; border: 1px solid #ddd; border-top: 3px solid #111; }
+}
+@media (max-width: 700px) {
+  .readingEvent { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .readingTags { display: flex; margin: 8px 0 0; }
+  .readingDate { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .dateControls { gap: 12px; }
+  .meetingSection { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .eventReviewPanel :global(.accountReadableValues) > div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+}

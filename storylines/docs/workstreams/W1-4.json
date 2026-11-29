@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W1-4",
+  "title": "W1 technical closeout before direct approval",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w1-4-technical-closeout",
+  "owner": "w1 closeout agent",
+  "goal": "Produce the W1 technical closeout over the exact W1 candidate, while reading but not owning the separate direct Ben approval record, so machine readiness and direct approval stay separate.",
+  "user_visible_result": "The programme can say whether the W1 package is technically ready for direct approval, blocked, or stale, without allowing execution artefacts to impersonate Ben approval.",
+  "in_scope": [
+    "Own one technical closeout record for the exact W1 candidate created by W1-3, where docs/reports/w1-worked-examples.json is the explicit candidate manifest bound by candidate_manifest_digest.",
+    "Read docs/reports/w1-approval-gate.json as a separate direct Ben authority record without owning or editing it.",
+    "Check that the approval record binds the same explicit candidate manifest and becomes stale after any candidate or proof-feature change.",
+    "Use adopted explicit decision D-W1-SCOPE-INTERFACE as the W1-4 decision gate for direct-approval readiness.",
+    "Run beside W0A, but do not close W1-4 until the baseline code and recovery audit closeout is complete."
+  ],
+  "out_of_scope": [
+    "Editing the direct Ben approval record.",
+    "Changing the W1 candidate manifest, validator semantics, scope documents or UI surfaces except through read-only checks.",
+    "Treating machine checks, AI evaluation or workflow results as a Ben disposition."
+  ],
+  "interfaces": [
+    "A technical closeout is a machine-readable readiness record. It may say ready_for_ben_approval, blocked or stale. It cannot say ben_approved.",
+    "A direct Ben approval record is a separate authority act. W1-4 reads it as input only and matches it against the explicit candidate manifest at docs/reports/w1-worked-examples.json.",
+    "Adopted decision D-W1-SCOPE-INTERFACE governs whether the exact W1 scope and interface package is ready to present for direct approval."
+  ],
+  "start_after": [
+    "W1-3"
+  ],
+  "completion_requires": [
+    "W0A"
+  ],
+  "decision_requires": [
+    "D-W1-SCOPE-INTERFACE",
+    "D-PROOF-QUALITY"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the exact W1 candidate checked, whether the separate Ben approval input is present and current, the technical closeout state, and the exact acceptance commands with pass or fail status.",
+  "review_state": "drafted",
+  "required_outputs": [
+    "Machine-readable W1-4 brief checked against docs/workstreams/BRIEF-SCHEMA.json.",
+    "A machine-readable W1 technical closeout record for the exact W1 candidate manifest at docs/reports/w1-worked-examples.json.",
+    "A read-only check that docs/reports/w1-approval-gate.json binds the same explicit candidate_manifest_digest and remains separate from execution evidence."
+  ],
+  "acceptance_criteria": [
+    "W1-4 reads but does not own docs/reports/w1-approval-gate.json.",
+    "The technical closeout treats docs/reports/w1-worked-examples.json as the explicit candidate manifest and cannot pass if the direct Ben approval record is missing, stale, bound to the wrong candidate_manifest_digest, or contains ben_pending on any required case.",
+    "The technical closeout cannot convert workflow results, AI evaluation or validator pass states into approval.",
+    "The closeout state stays within machine states such as ready_for_ben_approval, blocked or stale."
+  ],
+  "files_owned": [
+    "docs/workstreams/W1-4.json",
+    "docs/reports/w1-technical-closeout.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W1.json",
+    "docs/workstreams/W1-1.json",
+    "docs/workstreams/W1-2.json",
+    "docs/workstreams/W1-3.json",
+    "docs/reports/w1-worked-examples.json",
+    "docs/reports/w1-approval-gate.json",
+    "docs/core/PROOF-QUALITY-POLICY.json",
+    "docs/core/PROOF-QUALITY-POLICY.schema.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/TECHNICAL-SPEC.md"
+  ],
+  "pinned_inputs": [
+    "The exact W1 candidate manifest created by W1-3 at docs/reports/w1-worked-examples.json.",
+    "The separate direct Ben approval record at docs/reports/w1-approval-gate.json remains outside execution ownership.",
+    "The current W1 scope or candidate lock rule that proof-feature byte or status change makes the candidate and approval stale."
+    ,"D-PROOF-QUALITY is one direct four-case policy decision. W1-4 reads the policy record and does not own or write its approval fields."
+  ],
+  "acceptance_commands": [
+    "node scripts/validate-programme-registers.js",
+    "CI=true pnpm test tests/programme-registers.test.js"
+  ]
+}

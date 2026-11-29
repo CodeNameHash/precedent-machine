@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6I-1A",
+  "title": "Approved expected-document rule engine",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6i-1a-approved-rule-engine",
+  "owner": "document coverage agent",
+  "goal": "Verify Ben's direct approval against the exact W6I-1 candidate, then implement the approved versioned expected-document rules and typed coverage results.",
+  "user_visible_result": "The system reports present, missing, ambiguous, conflicting, not applicable, not examined or failed coverage under the exact rule version Ben approved.",
+  "in_scope": [
+    "Verify the direct approval record, approval state and exact candidate identity before loading any rule.",
+    "Apply only approved rules to sealed W6F and W6G document state.",
+    "Emit one typed coverage result per applicable expected role with rule version, observation time, exact document or gap and machine basis.",
+    "Preserve present, missing, ambiguous, conflicting, not_applicable, not_examined and failed states."
+  ],
+  "out_of_scope": [
+    "Writing or inferring Ben approval.",
+    "Changing the approved catalogue, discovering sources or resolving review items.",
+    "Treating silence or an AI result as approval."
+  ],
+  "files_owned": [
+    "lib/document-coverage/rule-engine.js",
+    "lib/document-coverage/rule-versioning.js",
+    "lib/document-coverage/coverage-results.js",
+    "docs/reports/w6i-expected-document-rules-closeout.schema.json",
+    "docs/reports/w6i-expected-document-rules-closeout.json",
+    "tests/w6i-1-coverage/*.test.js",
+    "tests/fixtures/w6i/coverage-rules/**",
+    "docs/workstreams/W6I-1A.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6I.json",
+    "docs/workstreams/W6I-1.json",
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W6G.json",
+    "docs/workstreams/W6H.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/contracts/expected-document-rules.json",
+    "docs/reports/w6i-expected-document-rules-candidate.json",
+    "docs/reports/w6i-expected-document-rules-approval.json"
+  ],
+  "pinned_inputs": [
+    "D-W6I-EXPECTED-DOCUMENT-RULES is a future direct Ben decision. It must bind the exact W6I-1 candidate.",
+    "The manual 50-deal manifest remains read-only validation truth."
+  ],
+  "interfaces": [
+    "The engine fails closed if approval is pending, rejected, needs revision, stale or bound to another candidate.",
+    "Rule version is part of every coverage-result identity."
+  ],
+  "start_after": [
+    "W6I-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [
+    "D-W6I-EXPECTED-DOCUMENT-RULES"
+  ],
+  "required_outputs": [
+    "A fail-closed approval verifier at engine entry.",
+    "A machine-readable closeout that binds the exact candidate and direct approval by current digest without creating a Ben disposition.",
+    "A versioned expected-document rule engine and typed coverage results that preserve present evidence and reviewed still-absent gaps separately.",
+    "Hostile tests for stale or non-Ben approval, missing roles and false silence satisfaction.",
+    "This task creates every absent owned engine, fixture and test path listed in files_owned."
+  ],
+  "acceptance_criteria": [
+    "Only ben_approved for the exact candidate enables rule execution. Pending, rejected, needs revision, test or AI states fail closed.",
+    "The closeout can state ready_for_rule_execution only when the direct approval is current, complete and ben_approved, and validation_errors is empty.",
+    "Every applicable expected role has exactly one result. Missing or duplicate roles fail.",
+    "Not_applicable requires an explicit approved rule basis. Silence cannot produce it.",
+    "Where a governed pending-status requirement also depends on this rule set, the engine must preserve reviewed still-absent observations so later W6B or W6I consumers can distinguish required not filed, not yet required and not examined without inference.",
+    "Coverage cannot fetch, classify or mutate upstream records."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6I-1A.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "CI=true node --test tests/w6i-1-coverage/*.test.js",
+    "git diff --check 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb...HEAD"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch, head SHA, verified approval and candidate IDs, rule coverage counts, commands and outcomes.",
+  "review_state": "drafted"
+}

@@ -1,0 +1,133 @@
+.shell {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 44px 28px 72px;
+  color: #242424;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.shell h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+.shell h2 {
+  margin: 0 0 16px;
+  color: #626262;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.shell h3 {
+  margin: 20px 0 10px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.shell p {
+  margin: 0 0 12px;
+}
+
+.shell main > p {
+  max-width: 760px;
+  margin-bottom: 28px;
+  color: #626262;
+  font-size: 14px;
+}
+
+.shell ol {
+  margin: 0 0 28px;
+  padding-left: 24px;
+  list-style: decimal;
+}
+
+.shell ol > li {
+  margin: 0 0 24px;
+  padding-left: 5px;
+}
+
+.shell ol > li::marker {
+  color: #777;
+  font-size: 14px;
+}
+
+.shell ol > li > p {
+  margin-bottom: 5px;
+}
+
+.shell details {
+  margin: 8px 0;
+}
+
+.shell summary {
+  width: fit-content;
+  cursor: pointer;
+  color: #5b5b5b;
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 3px 0;
+}
+
+.shell summary:hover {
+  color: #222;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.shell summary:focus-visible {
+  outline: 2px solid #666;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.shell details[open] > summary {
+  margin-bottom: 12px;
+}
+
+.shell blockquote {
+  margin: 10px 0 16px;
+  padding: 12px 16px;
+  border-left: 3px solid #d4d4d4;
+  background: #f7f7f7;
+  color: #505050;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.shell main > details {
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid #e5e5e5;
+}
+
+.shell details section > ul,
+.shell details > ul {
+  margin: 12px 0 20px;
+  padding-left: 20px;
+  list-style: disc;
+  color: #505050;
+  font-size: 14px;
+}
+
+.shell ul > li {
+  margin-bottom: 10px;
+}
+
+@media (max-width: 600px) {
+  .shell {
+    padding: 28px 20px 48px;
+  }
+
+  .shell h1 {
+    font-size: 24px;
+  }
+
+  .shell blockquote {
+    padding: 10px 12px;
+  }
+}

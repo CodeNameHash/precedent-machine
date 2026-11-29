@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W9-4",
+  "title": "Quality sample, measurements and closeout forecast",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w9-4-quality-measurements-closeout",
+  "owner": "measurement agent",
+  "goal": "Measure quality, demand, capacity, throughput and repair load from the reconciled fixed-50 run, derive truthful completion evidence, produce the release forecast, and write a closeout package for W10 planning.",
+  "user_visible_result": "The programme has a fixed-50 quality sample, measured throughput and review demand, an evidence-backed release forecast, completion evidence and a closeout record for internal proof planning.",
+  "in_scope": [
+    "Own the fixed-50 quality sample, measurements record, release forecast, completion evidence and closeout record.",
+    "Reduce the W9 per-member outcomes into truthful parent completion evidence.",
+    "Measure throughput, review demand, repair demand, capacity and cost from the reconciled fixed-50 run.",
+    "Forecast W10 planning inputs from the W9 measured result.",
+    "Keep measurements and closeout separate from runner mechanics and exact-once reconciliation."
+  ],
+  "out_of_scope": [
+    "Approved-50 freezing and tranche planning, which belong to W9-1.",
+    "Runner mechanics, which belong to W9-2.",
+    "Processing and review ledgers, which belong to W9-3.",
+    "Ben release approval, which belongs to W10."
+  ],
+  "files_owned": [
+    "docs/workstreams/W9-4.json",
+    "docs/reports/w9-completion-evidence.json",
+    "docs/reports/fixed-50-quality-sample.json",
+    "docs/reports/fixed-50-measurements.json",
+    "docs/reports/fixed-50-release-forecast.json",
+    "docs/reports/fixed-50-closeout.json",
+    "scripts/gates/measure-fixed-50-proof.js",
+    "tests/gates/fixed-50-closeout.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W9.json",
+    "docs/workstreams/W9-3.json",
+    "docs/core/ROADMAP.json",
+    "docs/PLAN.md",
+    "docs/reports/fixed-50-processing-ledger.json",
+    "docs/reports/fixed-50-review-ledger.json",
+    "docs/reports/w9-frozen-universe.json",
+    "docs/reports/w9-tranche-plan.json",
+    "docs/reports/w9-tranches/**",
+    "docs/reports/external-delivery-receipts/DA-R50/**",
+    "docs/core/PRODUCT.md",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "W9-4 measures only the reconciled fixed-50 result from W9-3.",
+    "The release forecast feeds W10 planning but does not imply W10 approval.",
+    "Quality and capacity figures must stay tied to the fixed approved 50 and the measured W9 run.",
+    "Only per-member outcome `ready` is terminal for parent completion. Outcomes `repair_pending`, `review_required`, `review_rejected`, `source_missing`, and `failed` keep W9 non-complete."
+  ],
+  "interfaces": [
+    "A quality sample is one governed review sample over the fixed-50 outputs.",
+    "A measurements record is one machine-readable set of throughput, review, repair, capacity and cost facts from the fixed-50 run.",
+    "Completion evidence is one machine-readable statement that reduces generated member outcomes to the parent-completion truth.",
+    "A closeout record is one truthful statement of what W9 produced, what remains blocked and what W10 may now plan against.",
+    "Completion evidence binds the frozen-universe path and digest, tranche-plan path and digest, DA-R50 receipt, package manifest and every generated result digest."
+  ],
+  "start_after": [
+    "W9-3"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A machine-readable fixed-50 quality sample.",
+    "A machine-readable fixed-50 measurements record and release forecast.",
+    "A machine-readable completion evidence record that truthfully derives whether W9 can complete.",
+    "A machine-readable fixed-50 closeout record for W10 planning.",
+    "A child-owned closeout behavioural test that rejects stale completion summaries, forecast inputs that do not derive from the reconciled ledgers, and any closeout language that overclaims release readiness or Ben approval."
+  ],
+  "acceptance_criteria": [
+    "The measurements derive from the reconciled W9-3 ledgers and completion evidence.",
+    "The completion evidence accepts only per-member `ready` state for parent completion.",
+    "The completion evidence blocks parent completion while any member is `repair_pending`, `review_required`, `review_rejected`, `source_missing`, or `failed`.",
+    "Completion also blocks on a missing, duplicate or out-of-universe member, an unsafe or stale evidence reference, or a DA-R50 receipt mismatch.",
+    "The forecast captures throughput, review-start lag, review demand, repair demand, capacity and integration reserve inputs needed for W10 planning.",
+    "The closeout record binds the exact current docs/PLAN.md digest and does not imply Ben approval or release readiness beyond the measured facts.",
+    "The child-owned test fails if completion evidence, measurements, forecast or closeout summaries drift from the reconciled ledgers or if the closeout masks a blocking non-ready state.",
+    "The owned files do not overlap W9-1, W9-2 or W9-3."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W9-4.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/gates/measure-fixed-50-proof.js",
+    "node --test tests/gates/fixed-50-closeout.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the quality and measurement artefacts defined, the completion reduction, the release forecast and closeout outputs, and every acceptance command with pass or fail status.",
+  "review_state": "drafted"
+}

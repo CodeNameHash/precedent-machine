@@ -1,0 +1,355 @@
+/* WP-V5-017 — app shell chrome + IV.5 fidelity-primitive styles. Reads only
+ * from styles/tokens.css custom properties — no hardcoded hex/px here.
+ *
+ * Design-polish reversal (Ben, 2026-07-25): restyled to match the legacy
+ * Corpus chrome (styles/globals.css .topbar/.wordmark/.panel/.chip/.evd) —
+ * white surface, thin accent-blue top rule, rounded 10-13px cards, pill
+ * chips — instead of the previous sharp-corner monochrome header. */
+
+.mtx-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  border-top: 3px solid var(--mtx-accent);
+  /* A long unbroken token (a party name, a mono basis_ref dump) must wrap
+     rather than force horizontal scroll — Ben reviews this on his phone. */
+  overflow-x: hidden;
+}
+
+.mtx-shell,
+.mtx-shell * {
+  min-width: 0;
+}
+
+.mtx-app-header {
+  height: var(--mtx-header-height);
+  display: flex;
+  align-items: center;
+  gap: var(--mtx-space-6);
+  padding: 0 var(--mtx-space-5);
+  border-bottom: 1px solid var(--mtx-line);
+  background: var(--mtx-surface);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.mtx-app-header-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--mtx-space-2);
+  font-family: var(--mtx-font-serif);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+  color: var(--mtx-ink-900);
+  text-decoration: none;
+}
+
+.mtx-app-header-mark {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--mtx-accent);
+  display: inline-block;
+  transform: translateY(-1px);
+}
+
+.mtx-app-header-nav {
+  display: flex;
+  gap: var(--mtx-space-5);
+  flex: 1;
+}
+
+.mtx-app-header-nav-item {
+  font-family: var(--mtx-font-sans);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mtx-ink-500);
+  text-decoration: none;
+}
+
+.mtx-app-header-nav-item:hover {
+  color: var(--mtx-ink-900);
+}
+
+.mtx-app-header-view-mode {
+  font-family: var(--mtx-font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--mtx-ink-500);
+  background: var(--mtx-surface);
+  border: 1px solid var(--mtx-line);
+  border-radius: var(--mtx-radius-sm);
+  padding: var(--mtx-space-1) var(--mtx-space-2);
+  cursor: pointer;
+}
+
+.mtx-app-header-view-mode[aria-pressed='true'] {
+  color: var(--mtx-surface);
+  background: var(--mtx-ink-900);
+  border-color: var(--mtx-ink-900);
+}
+
+.mtx-shell-content {
+  flex: 1;
+  width: 100%;
+  max-width: var(--mtx-content-max-width);
+  margin: 0 auto;
+  padding: var(--mtx-space-6) var(--mtx-content-padding);
+}
+
+@media (max-width: 480px) {
+  .mtx-app-header {
+    gap: var(--mtx-space-3);
+    padding: 0 var(--mtx-space-3);
+  }
+
+  .mtx-app-header-nav {
+    gap: var(--mtx-space-3);
+  }
+
+  .mtx-app-header-brand {
+    font-size: 15px;
+  }
+
+  .mtx-shell-content {
+    padding: var(--mtx-space-4) var(--mtx-space-3);
+  }
+}
+
+.mtx-page-title {
+  font-family: var(--mtx-font-serif);
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+  color: var(--mtx-ink-900);
+  margin: 0 0 var(--mtx-space-5);
+}
+
+/* Empty states — IV.5: name exactly what is pending. */
+.mtx-empty-state {
+  border: 1px dashed var(--mtx-line);
+  border-radius: var(--mtx-radius-md);
+  background: var(--mtx-paper);
+  padding: var(--mtx-space-5) var(--mtx-space-6);
+  max-width: 640px;
+}
+
+.mtx-empty-state-title {
+  font-family: var(--mtx-font-sans);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--mtx-ink-900);
+  margin: 0 0 var(--mtx-space-2);
+}
+
+.mtx-empty-state-reason {
+  font-family: var(--mtx-font-mono);
+  font-size: 12px;
+  color: var(--mtx-ink-700);
+  margin: 0 0 var(--mtx-space-1);
+}
+
+.mtx-empty-state-detail {
+  font-family: var(--mtx-font-serif);
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--mtx-ink-500);
+  margin: var(--mtx-space-2) 0 0;
+}
+
+/* Typed-number renderer (IV.5 rule 1) */
+.mtx-typed-number {
+  display: inline-block;
+  font-family: var(--mtx-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.mtx-typed-number-value {
+  cursor: pointer;
+  color: var(--mtx-ink-900);
+}
+
+.mtx-typed-number-basis {
+  display: block;
+  font-size: 10px;
+  color: var(--mtx-ink-500);
+  word-break: break-all;
+}
+
+/* Null typed values: plain em-dash + a small "why?" reveal (never the raw
+ * reason code inline, never a suppression note dumped on the card). */
+.mtx-typed-number.is-null {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.mtx-typed-number-dash {
+  color: var(--mtx-ink-300);
+  cursor: default;
+  font-style: normal;
+}
+
+.mtx-typed-null-why {
+  display: inline-block;
+}
+
+.mtx-typed-null-why summary {
+  cursor: pointer;
+  font-family: var(--mtx-font-sans);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--mtx-accent);
+  list-style: none;
+}
+
+.mtx-typed-null-why summary::-webkit-details-marker {
+  display: none;
+}
+
+.mtx-typed-null-explanation {
+  font-family: var(--mtx-font-sans);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--mtx-ink-700);
+  margin: var(--mtx-space-1) 0 0;
+  max-width: 32ch;
+}
+
+.mtx-typed-null-note {
+  font-family: var(--mtx-font-sans);
+  font-size: 12px;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--mtx-ink-500);
+  margin: 4px 0 0;
+  max-width: 32ch;
+}
+
+/* Citation chip (IV.5 rule 3) — legacy .chip pill idiom */
+.mtx-citation-chip {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--mtx-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+  padding: 2.5px 8px;
+  border-radius: var(--mtx-radius-pill);
+  border: 1px solid var(--mtx-line);
+  background: var(--mtx-paper);
+  cursor: pointer;
+}
+
+.mtx-citation-chip.is-resolvable {
+  color: var(--mtx-accent-deep);
+  border-color: color-mix(in srgb, var(--mtx-accent) 30%, var(--mtx-line));
+  background: var(--mtx-accent-soft);
+}
+
+.mtx-citation-chip.is-unresolved {
+  color: var(--mtx-ink-500);
+  font-weight: 500;
+  cursor: default;
+}
+
+/* Generic chip primitive — reused for phase/comparability chips on the
+ * library grid and anywhere else a small labeled tag is needed. */
+.mtx-chip {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--mtx-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  padding: 2.5px 9px;
+  border-radius: var(--mtx-radius-pill);
+  border: 1px solid var(--mtx-line);
+  background: var(--mtx-paper);
+  color: var(--mtx-ink-700);
+  white-space: nowrap;
+  text-transform: capitalize;
+}
+
+.mtx-chip.is-missing {
+  color: var(--mtx-ink-300);
+  font-style: italic;
+}
+
+/* TrustStrip */
+.mtx-trust-strip {
+  border: 1px solid var(--mtx-line);
+  border-radius: var(--mtx-radius-lg);
+  background: var(--mtx-surface);
+  padding: var(--mtx-space-4) var(--mtx-space-5);
+  font-family: var(--mtx-font-sans);
+}
+
+.mtx-trust-release {
+  font-family: var(--mtx-font-mono);
+  font-size: 11px;
+  color: var(--mtx-ink-500);
+  margin: 0 0 var(--mtx-space-2);
+}
+
+.mtx-trust-banner {
+  font-family: var(--mtx-font-sans);
+  font-size: 12.5px;
+  color: var(--mtx-warn);
+  background: var(--mtx-warn-soft);
+  border-radius: var(--mtx-radius-sm);
+  padding: var(--mtx-space-2) var(--mtx-space-3);
+  margin: 0 0 var(--mtx-space-3);
+}
+
+.mtx-trust-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mtx-space-5);
+}
+
+.mtx-trust-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mtx-trust-row-label {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mtx-ink-500);
+}
+
+.mtx-trust-exclusions {
+  margin-top: var(--mtx-space-4);
+  border-top: 1px solid var(--mtx-ink-100);
+  padding-top: var(--mtx-space-3);
+}
+
+.mtx-trust-exclusions-label {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mtx-ink-500);
+  margin: 0 0 var(--mtx-space-2);
+}
+
+.mtx-trust-exclusion {
+  display: flex;
+  align-items: baseline;
+  gap: var(--mtx-space-2);
+  font-size: 12px;
+  color: var(--mtx-ink-700);
+  padding: 2px 0;
+}
+
+.mtx-trust-empty {
+  font-family: var(--mtx-font-mono);
+  font-size: 12px;
+  color: var(--mtx-ink-500);
+}

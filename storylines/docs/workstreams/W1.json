@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W1",
+  "title": "Product scope and interface lock",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w1-product-scope-lock",
+  "owner": "integration owner",
+  "goal": "Coordinate the W1 brief family, so proof-scope documents, Ben-visible prototype and admin surfaces, candidate and validator binding, and technical closeout each belong to one executable child while the parent owns only the family contract.",
+  "user_visible_result": "The W1 family has one non-executable parent and four exact children, so the programme can lock scope, show the proof surfaces, bind the exact W1 candidate and verify direct-approval readiness without mixing machine execution with Ben approval.",
+  "in_scope": [
+    "Coordinate W1-1 ownership of the durable core scope documents under docs/core and docs/PLAN.md.",
+    "Preserve the rule that the first internal proof uses a manually reviewed 50-deal filing manifest, while automated SEC discovery, amendment classification, completeness checks and live monitoring move to the public-scale path after W10.",
+    "Preserve the planning-level treatment of filing amendments, instrument amendments, supplements, duplicate bytes and competing transactions, without sealing the final shared JSON contract fields that belong to W2.",
+    "Coordinate W1-1 and W1-3 ownership of the proof-feature matrix, workstream map, pass tests, dependencies and W1 scope or candidate lock binding for the combined product and the external Deal Terms producer lane.",
+    "Coordinate W1-2 ownership of the local-only /admin/programme planning surface and the Metsera / Pfizer prototype and demo surfaces.",
+    "Coordinate W1-3 ownership of the named worked-example inventory and exact W1 candidate binding for the Metsera scope and interface demonstration.",
+    "Coordinate W1-4 ownership of the technical closeout that reads, but does not own, the separate direct Ben approval record."
+  ],
+  "out_of_scope": [
+    "Implement the W2 shared identity, evidence, module manifest or package JSON schemas.",
+    "Build automated EDGAR discovery, amendment graph logic, completeness monitoring or public alerts.",
+    "Change Precedent Machine runtime code, storage, CI, credentials or release internals.",
+    "Commit to the final 50-deal list, the final 2010-present inclusion rule or any unresolved product or legal choice that still needs Ben's decision in DECISIONS.md.",
+    "Own executable document, UI, validator, manifest or closeout files directly in the parent brief."
+  ],
+  "files_owned": [
+    "docs/workstreams/W1.json"
+  ],
+  "files_read_only": [
+    "docs/PLAN.md",
+    "docs/core/PRODUCT.md",
+    "docs/core/PROOF-CORPUS-PROPOSAL.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/OPERATING-RULES.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/GRAVEYARD.md",
+    "docs/spec/REBUILD-ROADMAP.md",
+    "docs/M1-GATE.md",
+    "docs/reports/w1-worked-examples.json",
+    "docs/reports/w1-approval-gate.json",
+    "docs/reports/w1-technical-closeout.json",
+    "docs/review/w1-scope-and-interface-demo.md",
+    "pages/admin/programme.js",
+    "pages/admin/programme.module.css",
+    "pages/admin/prototype/deal-workflows.js",
+    "pages/admin/prototype/deal-workflows.module.css",
+    "public/prototypes/metsera-pfizer-overview-preview.html",
+    "scripts/validate-programme-registers.js",
+    "tests/programme-registers.test.js",
+    "docs/workstreams/W1-1.json",
+    "docs/workstreams/W1-2.json",
+    "docs/workstreams/W1-3.json",
+    "docs/workstreams/W1-4.json"
+  ],
+  "pinned_inputs": [
+    "Ben decisions recorded on 2026-09-03 in docs/core/DECISIONS.md.",
+    "Current product scope and design basis in docs/core/PRODUCT.md.",
+    "Current technical boundary and proof-manifest rule in docs/core/TECHNICAL-SPEC.md.",
+    "Precedent Machine handoff status: A-0007 delivered DA-C3 package contract draft 3 at schema version 1.2.0; A-0008 delivered ten producer selection rows. Their amendment_status remains NOT_EXAMINED. Deal Storylines still must fill target_cik, transaction_anchor and ordinal. A-0008 is not a corpus admission receipt, shared-50 selection approval or Ben approval."
+  ],
+  "interfaces": [
+    "docs/core/FEATURES.json remains the durable feature register. Each feature needs source documents, producing workstream, data owner, evidence rule, correction rule, surface and pass test.",
+    "docs/core/ROADMAP.json remains the durable workstream register. Every non-external workstream needs a gate, dependency split, estimate rule, brief path, owner and branch state.",
+    "W1 is a non-executable parent. W1-1 owns scope documents, W1-2 owns prototype and admin demo surfaces, W1-3 owns the candidate manifest and validator binding, and W1-4 owns technical closeout and direct-approval verification.",
+    "/admin/programme is local-only and must read the registers rather than browser-only state.",
+    "W1 may define planning-level distinctions for SEC filing amendments, instrument amendments, supplements and duplicate bytes, but W2 owns the final shared data-contract fields and version negotiation.",
+    "A worked example is one named user-visible case with a fixed deal, surface, expected result and approval_case_id. The fixed W1 set includes Overview, Documents and amendment chain, Sale Process disclosure reader, Deal Terms entry, the full Closing Status destination, the Opinions and Projections destination, the Management and Interests destination, cross-deal search and comparison, real internal sign-in and session, evidence opening and correction routing.",
+    "A direct Ben approval disposition is ben_approved, ben_rejected, ben_needs_revision or ben_pending. Automated checks and recorded AI evaluations are readiness evidence only. They cannot create or change a Ben approval disposition.",
+    "No execution child may own docs/reports/w1-approval-gate.json. W1-4 reads that file as a separate direct authority act.",
+    "An AI evaluation records its provider, model, prompt version, exact input identity, exact output identity and result so the evaluation can be replayed or challenged."
+  ],
+  "start_after": [
+    "W0"
+  ],
+  "completion_requires": [],
+  "decision_requires": [
+    "D-PROOF-QUALITY"
+  ],
+  "required_outputs": [
+    "Machine-readable W1 parent brief checked against docs/workstreams/BRIEF-SCHEMA.json.",
+    "Child-coordinated aligned product, feature, roadmap, decision and technical-scope documents for the current W1 position, owned by W1-1.",
+    "A child-coordinated clear open-decisions list that leaves only real product or legal choices for Ben, owned by W1-1.",
+    "A child-coordinated dated proof-quality decision record that sets the W8 and W9 legal-quality sample, required-field completeness, unresolved review-queue and query-quality thresholds through W1-1 and W1-3 bindings.",
+    "A child-coordinated Ben-visible scope and interface demonstration with the local prototype, worked Metsera example and each required lawyer workflow, owned by W1-2.",
+    "A child-coordinated machine-readable worked-example manifest covering the named Metsera cases and each required proof workflow, bound to the exact proof-feature register digest and sorted proof-feature approval set, owned by W1-3.",
+    "A child-coordinated technical closeout that reads, but does not own, the separately recorded direct Ben approval gate and becomes stale after any proof-feature byte or status change, owned by W1-4."
+  ],
+  "acceptance_criteria": [
+    "The plan states that the first 50 deals use manual filing selection and review, and that automated SEC discovery and amendment intelligence do not block the internal proof.",
+    "The documents distinguish a filing amendment from an amendment to a merger agreement or other instrument, and they distinguish supplements, duplicate bytes and competing signed transactions.",
+    "The roadmap, feature register and plan stay in sync on workstream names, dependencies, estimate ranges and the post-W10 start for W6F, W6G and W6I.",
+    "Every unresolved choice that can materially change the product or corpus is recorded in docs/core/DECISIONS.md or docs/core/PRODUCT.md as open.",
+    "W1 cannot close while D-PROOF-QUALITY remains open or any of its four measurable rules is missing. The direct core policy record distinguishes hard technical invariants from Ben-approved legal accuracy and review sampling rules.",
+    "W1 cannot pass until the Metsera worked example and every required workflow have one visible example, pass condition and matching approval_case_id.",
+    "Each worked example records case_id, deal_id or prototype subject, surface, module, expected visible behaviour, pass condition, automated status, AI-evaluation receipt where used and approval_case_id. It does not store a Ben disposition.",
+    "The separate direct Ben approval gate references the same approval_case_ids, is read-only to W1 execution, is not owned by any execution child and keeps Ben approval separate from automated and AI evaluation status.",
+    "W1 scope or candidate close state requires every proof-horizon feature in docs/core/FEATURES.json to be approved or retired, and the W1 candidate must bind that exact feature-register digest and sorted proof-feature id or status set.",
+    "Register and schema tests do not substitute for approval of scope, prototype and lawyer workflows.",
+    "The W1 parent owns only its own brief and only parent schema plus programme validation commands."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W1.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [
+    "docs/PLAN.md",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/TECHNICAL-SPEC.md"
+  ],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, exact validation commands run, any remaining W1 scope gaps and one exact Ben decision only if a real product or legal choice is the sole blocker.",
+  "review_state": "drafted"
+}

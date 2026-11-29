@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "audit_commit",
+    "captured_ref_source",
+    "branches",
+    "archive_objects",
+    "durability_follow_up"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "audit_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "captured_ref_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command_record_path",
+        "command",
+        "output_path",
+        "output_sha256"
+      ],
+      "properties": {
+        "command_record_path": {
+          "const": "docs/reports/w0a-command-logs/git-recovery-refs.json"
+        },
+        "command": {
+          "const": "git for-each-ref --format='%(refname) %(objectname)' refs/heads refs/remotes refs/archive/trash-unreachable"
+        },
+        "output_path": {
+          "const": "docs/reports/w0a-command-logs/git-recovery-refs.log"
+        },
+        "output_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "branches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ref",
+          "object_id",
+          "disposition",
+          "evidence_basis"
+        ],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^refs/"
+          },
+          "object_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "disposition": {
+            "enum": [
+              "retained recovery or source ref",
+              "superseded, do not merge"
+            ]
+          },
+          "evidence_basis": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "archive_objects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ref",
+          "object_id",
+          "disposition",
+          "evidence_basis"
+        ],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^refs/archive/trash-unreachable/"
+          },
+          "object_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "disposition": {
+            "enum": [
+              "locally retained pending durable archive"
+            ]
+          },
+          "evidence_basis": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "durability_follow_up": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "owner",
+        "gate",
+        "blocks",
+        "bounded_effect"
+      ],
+      "properties": {
+        "id": {
+          "const": "F-RECOVERY-DURABILITY"
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blocks": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bounded_effect": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

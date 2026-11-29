@@ -1,0 +1,14 @@
+begin;
+lock table public.storyline_negative_disclosure_jobs in access exclusive mode;
+do $$
+begin
+  if exists(select 1 from public.storyline_negative_disclosure_jobs) then
+    raise exception 'NEGATIVE_DISCLOSURE_ROLLBACK_REFUSED_NONEMPTY';
+  end if;
+end;
+$$;
+drop function public.storyline_save_negative_disclosure_job(text,bigint,jsonb,text);
+drop table public.storyline_negative_disclosure_jobs;
+drop function public.storyline_negative_disclosure_job_guard();
+drop function public.storyline_negative_disclosure_state_valid(jsonb);
+commit;

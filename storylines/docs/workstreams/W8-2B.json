@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W8-2B",
+  "title": "Measured run, readiness and forecast",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w8-2b-measured-run-readiness-forecast",
+  "owner": "five-deal measurement agent",
+  "goal": "Execute the exact five-deal gate through the dedicated harness, record readiness and measured outputs, and publish the forecast inputs without changing approval or adversarial state.",
+  "user_visible_result": "The programme gets one measured five-deal execution with readiness, measurement and forecast outputs tied to exact run receipts and exact gate identity.",
+  "in_scope": [
+    "Read the runner and harness outputs from W8-2A.",
+    "Create readiness, measurements and forecast helpers under dedicated W8-2B paths, including the Closing Status module state.",
+    "Write child-owned readiness, measurements and forecast artefacts tied to exact run receipts and `active_w6a_document_release_digest`, the exact active W6A document-release digest used by every derived published manifest.",
+    "Create focused tests for stale receipts, missing measurements and forecast drift."
+  ],
+  "out_of_scope": [
+    "Runner or harness ownership from W8-2A.",
+    "Adversarial findings, AI evaluation, repair closeout or approval handling."
+  ],
+  "files_owned": [
+    "docs/workstreams/W8-2B.json",
+    "lib/five-deal-gate/w8-2b-readiness.js",
+    "lib/five-deal-gate/w8-2b-measurements.js",
+    "lib/five-deal-gate/w8-2b-forecast.js",
+    "docs/reports/five-deal-gate-readiness-matrix.json",
+    "docs/reports/five-deal-gate-measurements.json",
+    "docs/reports/five-deal-gate-forecast.json",
+    "tests/gates/w8-2b-measured-run.test.js",
+    "tests/fixtures/gates/w8-2b/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W8-2A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/reports/five-deal-gate-run-receipts/**",
+    "docs/reports/five-deal-gate-workflows.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "This child must use the exact run receipts produced by W8-2A.",
+    "Measured outputs are technical evidence only and cannot satisfy approval.",
+    "Forecast inputs must remain tied to exact measured values and must not be guessed."
+  ],
+  "interfaces": [
+    "Readiness is the machine-readable per-deal and per-module state for the exact gate run. It includes Closing Status and cannot mark a derived module ready when its active W6A document-release digest is missing or stale.",
+    "Measurements are the recorded throughput, review and repair-calibration values from that run.",
+    "A forecast input package is a machine-readable handoff for later planning. It is not approval."
+  ],
+  "start_after": [
+    "W8-2A"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A machine-readable readiness matrix with explicit module-by-deal states, blockers, evidence status and release identity.",
+    "A machine-readable measurement record with accepted deals per agent day, review items per deal, reviewer items per day, review-start lag, pipeline tail and measured repair time.",
+    "A machine-readable forecast that applies the governed W9 formula to the measured gate inputs without reinterpretation.",
+    "Focused measured-run tests."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed helper, report, test and fixture paths because they do not yet exist in the repository.",
+    "The readiness matrix records every required module on every gate deal with explicit state and blocker class.",
+    "Readiness, measurements and forecast outputs bind to exact run receipts from W8-2A, and every derived published manifest binds `active_w6a_document_release_digest` to the exact active W6A document-release digest.",
+    "The measurement record uses observed values only and does not substitute plan estimates.",
+    "The forecast output carries the named W8 measurements into the governed W9 calculation and fails if a required measurement is absent.",
+    "The focused tests reject stale receipts, missing measured fields and forecast drift from the recorded measurements.",
+    "The child does not own or write adversarial or approval files."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W8-2B.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/gates/w8-2b-measured-run.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the readiness, measurements and forecast artefacts created, the validation command run and one exact blocker only if repository evidence is insufficient to measure the five-deal run without changing the harness inputs.",
+  "review_state": "drafted"
+}

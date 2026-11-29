@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'../..'),at=n=>path.join(root,'.extract-runs',n),hash=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex'),read=f=>JSON.parse(fs.readFileSync(f));
+const execution=at('tiffany-nov21-reading-execution-20261019'),batch=path.join(execution,'batch-00'),request=read(path.join(batch,'request.json')),resultFile=path.join(batch,'generation.result.json');
+const review={state:'REVIEWED',acceptance:false,request_id:request.request_id,result_sha256:hash(resultFile),reviewed_event_ids:request.event_ids,reviewer_kind:'AGENT_SOURCE_REVIEW',source_indices:[49,61],notes:[
+ 'Read the complete November11 and November21 source passages and all generated text. The best-price statement is expressly attributed to Belloni and Parent. Withdrawal and later re-evaluation remain possibilities, not completed events. No new proposal is created.',
+ 'The full meeting detail retains diligence progress, Company prospects and synergistic opportunities. It separately identifies the earlier November11 non-binding cash proposal and confirmatory-diligence condition, and expressly states that November21 does not restate that condition. The earlier position is not a new member of the November21 meeting.',
+ 'The meeting date remains November21 without an inferred year. Both attendees remain supplied members. All191 other readings are excluded from replacement.',
+ 'The internal target-reference limitation describes request delivery, not an unresolved selected reference. The source-reviewed selected target is resolved in the complete account. Retain this original generation and remove only internal reference explanations through a separate checked presentation review. No source limitation or substantive qualification is silently changed.'
+ ],human_acceptance:false,publication:false};
+const reviewFile=path.join(batch,'source-review.json');fs.writeFileSync(reviewFile,JSON.stringify(review,null,2)+'\n',{flag:'wx',mode:0o600});
+const oldBasis=at('tiffany-nov3-generated-reading-20261019/basis.json'),oldReading=at('tiffany-nov3-clean-reading-20261019/reading.json');
+const config={execution_directory:execution,execution_sha256:'d5424e88abd7cf6f4070166c18ce1deff7d8fe3b953791ab746fdece92fa9bc1',original_basis_file:oldBasis,original_basis_sha256:hash(oldBasis),original_reading_file:oldReading,original_reading_sha256:hash(oldReading),source_review_file:reviewFile,source_units_file:at('tiffany-nov3-generated-reading-20261019/source-units.json'),expected_replaced_count:1,destination:at('tiffany-nov21-generated-reading-20261019')};
+const file=at('tiffany-nov21-reading-assembly-config-20261019.json');fs.writeFileSync(file,JSON.stringify(config,null,2)+'\n',{flag:'wx',mode:0o600});console.log(JSON.stringify({config_file:file}));

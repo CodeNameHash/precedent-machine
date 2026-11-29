@@ -1,0 +1,874 @@
+{
+  "fixture_schema": "storylines-recorded-metsera-temporal-and-dependency/1.0.0",
+  "use": "DEVELOPMENT_RECORDED_EVIDENCE_ONLY",
+  "acceptance_state": "NOT_ACCEPTED",
+  "legal_adjudication": "NOT_LEGALLY_ADJUDICATED",
+  "qualification_eligibility": "INELIGIBLE_FOR_QUALIFICATION",
+  "recording_rule": "EXACT_RECORDED_DEFECTS_NO_REPAIRED_VALUES",
+  "base_analysis_snapshot_id": "analysis-snapshot:dc52063ee8a9a5d491a2faab6c62dd5e6d7e2a098439e6ae9786bc120e54a348",
+  "candidate_source_audit_id": "candidate-source-audit:d8cd064d1f070c9705b9db4e359d7bcad7da3e2e3fa4d612ec4c781ab278f73a",
+  "source_units": [
+    {
+      "source_unit_id": "source-unit:1852b603d64a477457ef604469f64c61d3ba032fff6ff318d5b714beceb1fc4b",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "start_byte": 174731,
+      "end_byte": 176316,
+      "text_sha256": "4cf450c4b3e1e4fb1a51e2707b4b9c33064a31f858a852339c33260edb402bea",
+      "text": "Later on September 14, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. At the meeting, members of Metsera management and the Board and representatives of Paul, Weiss provided an update on discussions with Party 1 and a description of September 14 Pfizer Proposal, noting that, among other things, (i) while Metsera desired for certain milestone periods to be extended, the September 14 Pfizer Proposal was acceptable and preferable to the September 11 Party 1 Proposal which continued to provide insufficient compensation for the potential regulatory risk with such a transaction, (ii) based on discussions with representatives of Pfizer, there was a meaningful risk that Pfizer may explore alternative acquisition candidates in the same indication as Metsera’s product candidates if Metsera did not enter into an agreement with Pfizer in the near-term and (iii) Party 1’s antitrust legal counsel had provided initial positive feedback to the proposed alternative transaction structure. Following discussion, the Board determined (i) given the proximity to the September 22, 2025 deadline that had been communicated to Pfizer and Party 1, to negotiate definitive documents based on the September 14 Pfizer Proposal with the aim of aligning on the milestones of the CVR as part of such negotiations and (ii) to continue discussions with Party 1, Party 4 and Party 3 to determine whether terms could be reached on a transaction that would be superior to a potential transaction with Pfizer on September 22, 2025.",
+      "sequence_index": 67
+    },
+    {
+      "source_unit_id": "source-unit:1db32237a938d0ab127896502e8ba993f401038b217c5a819ae9ab34827c292c",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "start_byte": 180570,
+      "end_byte": 181377,
+      "text_sha256": "a38ea9dc73b7111b748baeea31b458b901afdeb7fa2f7184ad84c48370c16e5e",
+      "text": "On September 20, 2025, representatives of Metsera had various conversations with representatives of Party 1 in which (i) the representatives of Party 1 stated that they would only be willing to transact at a value of approximately $87.00 per share of Metsera common stock, being approximately $4.00 per share of Metsera common stock lower than the September 11 Party 1 Proposal, (ii) the representatives of Metsera informed the representatives of Party 1 that the upfront cash consideration would need to be at least $50.00 per share in order to be considered for a potential strategic transaction and (iii) following further discussions, the representatives of Party 1 stated that Party 1 would be willing to pay $50.00 of the $87.00 per share of Metsera common stock in cash immediately following signing.",
+      "sequence_index": 78
+    },
+    {
+      "source_unit_id": "source-unit:2fca49bee1242965a35fc740cf7a1115d3cf3c1b8370c10d64820f728637312f",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "start_byte": 181378,
+      "end_byte": 182765,
+      "text_sha256": "a05bebcd95e9cd1e36a0f978f5f611353fbc59de81d2f407c3e8cdf9b760989e",
+      "text": "On September 20, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. At the meeting, members of Metsera management and Board and representatives of Paul, Weiss provided updates on discussions with Party 1, including that Party 1 (i) was willing to agree to the alternative transaction structure proposed by Metsera, albeit at a lower price than the September 11 Party 1 Proposal, (ii) was willing to agree to pay $50.00 per share in cash in upfront cash consideration, (iii) understood Metsera’s desire to announce a transaction on September 22, 2025 and was working toward that deadline, but was not certain that it could finalize the various aspects of the transaction by that time, and (iv) had not made a concrete proposal since the September 11 Party 1 Proposal. Members of Metsera management and Board and representatives of Paul, Weiss also provided updates on discussions with Pfizer, including that the majority of open items had been resolved and that Metsera expected to be able to announce a transaction with Pfizer on September 22, 2025. Following discussion, the Board determined to (i) send a detailed term sheet to representatives of Party 1 describing the terms on which Metsera was willing to enter into a transaction with Party 1 and (ii) continue to finalize the terms of a transaction with Pfizer.",
+      "sequence_index": 79
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "candidate:2f0204586a38605c0518e8cf71d00ab19706ed19602e321612d7ddc8ebc23f04",
+      "concept_id": "adviser.advice",
+      "value": {
+        "advice_date": null,
+        "adviser": "Party 1’s antitrust legal counsel",
+        "recipient": null,
+        "subject": "The proposed alternative transaction structure",
+        "disclosed_substance": "Initial positive feedback on the proposed alternative transaction structure.",
+        "substance_disclosure": "SUBSTANCE_STATED",
+        "meeting_reference": null,
+        "relative_time": "Before the Board meeting later on September 14, 2025"
+      },
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:1852b603d64a477457ef604469f64c61d3ba032fff6ff318d5b714beceb1fc4b",
+      "evidence": {
+        "evidence_span_id": "evidence-span:c3dd7e403cb79d771f8070ad2fa9d5bd8f0d2c6a89a0d0b7e48e5a02762c9d9f",
+        "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+        "source_unit_id": "source-unit:1852b603d64a477457ef604469f64c61d3ba032fff6ff318d5b714beceb1fc4b",
+        "start_byte": 175667,
+        "end_byte": 175792,
+        "quotation": "Party 1’s antitrust legal counsel had provided initial positive feedback to the proposed alternative transaction structure.",
+        "quotation_sha256": "91193f1ae9c901fa3ef82af1014583b695ac337dbccf6fce87efde4a2ee8321d",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:429b9bdf21b827de4514fbd8c66471c67d28f3b486edbae03ea22ce5f706fd48",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "advice_date": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "adviser": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "recipient": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "subject": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "disclosed_substance": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "substance_disclosure": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "meeting_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "relative_time": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "review_queue",
+      "disposition_reason": "KNOWN_CONCEPT_INADEQUATE_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:1852b603d64a477457ef604469f64c61d3ba032fff6ff318d5b714beceb1fc4b",
+        "model_run_id": "model-run:429b9bdf21b827de4514fbd8c66471c67d28f3b486edbae03ea22ce5f706fd48",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    },
+    {
+      "candidate_id": "candidate:11066cf1fe55b78d3949394e689c7b2a9cef12996052b0973ee2b9e4b43a90a1",
+      "concept_id": "process.consideration_calculation",
+      "value": {
+        "calculation_kind": "PRICE",
+        "conversion_formula": null,
+        "conversion_inputs": [],
+        "formula": "September 11 Party 1 Proposal per-share value minus approximately $87.00 per share equals a source-reported decrease of approximately $4.00 per share.",
+        "inputs": [
+          {
+            "amount": null,
+            "amount_basis": "PER_SHARE",
+            "currency": "USD",
+            "input_role": "COMPARISON_PRICE",
+            "label": "September 11 Party 1 Proposal per-share value",
+            "payment_timing": null
+          },
+          {
+            "amount": "87.00",
+            "amount_basis": "PER_SHARE",
+            "currency": "USD",
+            "input_role": "COMPARISON_PRICE",
+            "label": "Approximately $87.00 per share stated by Party 1 on September 20, 2025",
+            "payment_timing": null
+          }
+        ],
+        "related_event_references": [],
+        "result_amount": "4.00",
+        "result_basis": "PER_SHARE",
+        "result_currency": "USD",
+        "result_origin": "SOURCE_REPORTED",
+        "result_unit": "MONEY",
+        "subject": "Source-reported approximate per-share decrease from the September 11 Party 1 Proposal"
+      },
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:1db32237a938d0ab127896502e8ba993f401038b217c5a819ae9ab34827c292c",
+      "evidence": {
+        "evidence_span_id": "evidence-span:8c500dcf01d99f7a06ff5f253086f0b861c26abc2f316e2bc0bf4c8d9eaf5901",
+        "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+        "source_unit_id": "source-unit:1db32237a938d0ab127896502e8ba993f401038b217c5a819ae9ab34827c292c",
+        "start_byte": 180787,
+        "end_byte": 180947,
+        "quotation": "approximately $87.00 per share of Metsera common stock, being approximately $4.00 per share of Metsera common stock lower than the September 11 Party 1 Proposal",
+        "quotation_sha256": "57c3bba3380f7e41522512084d399ac1e6f0fe352d9ae16828f1625c8443e0c0",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:9f59868c184c59cdb36e9c4ca183e5ed2eec54bda6924878afb62b89701a4480",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "calculation_kind": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "conversion_formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "conversion_inputs": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "inputs": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "related_event_references": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_origin": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_unit": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "subject": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "review_queue",
+      "disposition_reason": "PROCESS_REFERENCE_UNRESOLVED",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:1db32237a938d0ab127896502e8ba993f401038b217c5a819ae9ab34827c292c",
+        "model_run_id": "model-run:9f59868c184c59cdb36e9c4ca183e5ed2eec54bda6924878afb62b89701a4480",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    },
+    {
+      "candidate_id": "candidate:83a85f2d35b5136d9aa1c5c5e9e6a995fedbf8580949c3c3e5b952980b451717",
+      "concept_id": "bid.proposal",
+      "value": {
+        "bidder": "Party 1",
+        "target": "Metsera",
+        "proposal_date": "September 20, 2025",
+        "consideration": "Approximately $87.00 per share of Metsera common stock, with Party 1 subsequently stating willingness to pay $50.00 of that amount in cash immediately following signing.",
+        "source_binding_characterisation": null
+      },
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:1db32237a938d0ab127896502e8ba993f401038b217c5a819ae9ab34827c292c",
+      "evidence": {
+        "evidence_span_id": "evidence-span:38998e6b05c80da6d8d94396cd316580c08fcfed3ab773f365bc69ffb3ca607d",
+        "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+        "source_unit_id": "source-unit:1db32237a938d0ab127896502e8ba993f401038b217c5a819ae9ab34827c292c",
+        "start_byte": 180570,
+        "end_byte": 181377,
+        "quotation": "On September 20, 2025, representatives of Metsera had various conversations with representatives of Party 1 in which (i) the representatives of Party 1 stated that they would only be willing to transact at a value of approximately $87.00 per share of Metsera common stock, being approximately $4.00 per share of Metsera common stock lower than the September 11 Party 1 Proposal, (ii) the representatives of Metsera informed the representatives of Party 1 that the upfront cash consideration would need to be at least $50.00 per share in order to be considered for a potential strategic transaction and (iii) following further discussions, the representatives of Party 1 stated that Party 1 would be willing to pay $50.00 of the $87.00 per share of Metsera common stock in cash immediately following signing.",
+        "quotation_sha256": "a38ea9dc73b7111b748baeea31b458b901afdeb7fa2f7184ad84c48370c16e5e",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:9f59868c184c59cdb36e9c4ca183e5ed2eec54bda6924878afb62b89701a4480",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "bidder": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "target": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "proposal_date": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "consideration": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "source_binding_characterisation": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "resolved",
+      "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:1db32237a938d0ab127896502e8ba993f401038b217c5a819ae9ab34827c292c",
+        "model_run_id": "model-run:9f59868c184c59cdb36e9c4ca183e5ed2eec54bda6924878afb62b89701a4480",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    }
+  ],
+  "revision": {
+    "revision_id": "revision:3513cf2e4ab2d53ea1903f51bb30347c1b92b19cb749d25ebd2bb5381d95e971",
+    "occurrence_id": "occurrence:8c6e2d0a7a1fc4f01c5c75307621e9f4e1c38b408dbf77cf5ee9066db05c4b30",
+    "candidate_id": "candidate:11066cf1fe55b78d3949394e689c7b2a9cef12996052b0973ee2b9e4b43a90a1",
+    "unresolved_reference_id": "unresolved-reference:7427c47f2401fbbaa0d8ac70fbd165466ec40405a00a35f2b1c9c43efd995998",
+    "unresolved_reference_evidence_span_id": "evidence-span:8c500dcf01d99f7a06ff5f253086f0b861c26abc2f316e2bc0bf4c8d9eaf5901",
+    "prior_revision_id": "revision:1bc7397dd6b2782f97e0f7a6f5ccf42e083ab9265b197275fc75d4ffa0e8c639",
+    "proposed_value": {
+      "calculation_kind": "PRICE",
+      "conversion_formula": null,
+      "conversion_inputs": [],
+      "formula": "September 11 Party 1 Proposal per-share value minus approximately $87.00 per share equals a source-reported decrease of approximately $4.00 per share.",
+      "inputs": [
+        {
+          "amount": null,
+          "amount_basis": "PER_SHARE",
+          "currency": "USD",
+          "input_role": "COMPARISON_PRICE",
+          "label": "September 11 Party 1 Proposal per-share value",
+          "payment_timing": null
+        },
+        {
+          "amount": "87.00",
+          "amount_basis": "PER_SHARE",
+          "currency": "USD",
+          "input_role": "COMPARISON_PRICE",
+          "label": "Approximately $87.00 per share stated by Party 1 on September 20, 2025",
+          "payment_timing": null
+        }
+      ],
+      "related_event_references": [
+        {
+          "kind": "CANDIDATE",
+          "candidate_id": "candidate:83a85f2d35b5136d9aa1c5c5e9e6a995fedbf8580949c3c3e5b952980b451717",
+          "concept_id": "bid.proposal",
+          "evidence_span_id": "evidence-span:38998e6b05c80da6d8d94396cd316580c08fcfed3ab773f365bc69ffb3ca607d"
+        }
+      ],
+      "result_amount": "4.00",
+      "result_basis": "PER_SHARE",
+      "result_currency": "USD",
+      "result_origin": "SOURCE_REPORTED",
+      "result_unit": "MONEY",
+      "subject": "Source-reported approximate per-share decrease from the September 11 Party 1 Proposal"
+    },
+    "evidence_span_id": "evidence-span:8c500dcf01d99f7a06ff5f253086f0b861c26abc2f316e2bc0bf4c8d9eaf5901",
+    "evidence_span_ids": [
+      "evidence-span:38998e6b05c80da6d8d94396cd316580c08fcfed3ab773f365bc69ffb3ca607d",
+      "evidence-span:8c500dcf01d99f7a06ff5f253086f0b861c26abc2f316e2bc0bf4c8d9eaf5901"
+    ],
+    "field_evidence": {
+      "calculation_kind": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "conversion_formula": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "conversion_inputs": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "formula": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "inputs": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "related_event_references": {
+        "origin": "PRIOR_CONTEXT",
+        "evidence_span_ids": [
+          "evidence-span:38998e6b05c80da6d8d94396cd316580c08fcfed3ab773f365bc69ffb3ca607d"
+        ]
+      },
+      "result_amount": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "result_basis": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "result_currency": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "result_origin": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "result_unit": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "subject": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      }
+    },
+    "context_field_support": {
+      "related_event_references": [
+        "evidence-span:38998e6b05c80da6d8d94396cd316580c08fcfed3ab773f365bc69ffb3ca607d"
+      ]
+    },
+    "producer_model_run_id": "model-run:ba92c4d50138633664113569487a7a77e6611751fcb60de99b0fd638e36bb16b",
+    "disposition": "review_queue",
+    "disposition_reason": "LATER_CONTEXT_CLARIFICATION_PROPOSED",
+    "review_state": "PROPOSED"
+  },
+  "field_support_assessments": [
+    {
+      "candidate_id": "candidate:2f0204586a38605c0518e8cf71d00ab19706ed19602e321612d7ddc8ebc23f04",
+      "candidate_evidence_span_id": "evidence-span:c3dd7e403cb79d771f8070ad2fa9d5bd8f0d2c6a89a0d0b7e48e5a02762c9d9f",
+      "field_support": [
+        {
+          "json_pointer": "/adviser",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:5f9dc7ced8fd9e6b6c72ba738d22dc9b3fdc705fafafeca1fb52e746f0ad3718"
+          ]
+        },
+        {
+          "json_pointer": "/subject",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:036dc53df386204b47c7fb9d681f9e1f0aba7dfdcd0acb5b7162d6a3a61c1113"
+          ]
+        },
+        {
+          "json_pointer": "/disclosed_substance",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:c3dd7e403cb79d771f8070ad2fa9d5bd8f0d2c6a89a0d0b7e48e5a02762c9d9f"
+          ]
+        },
+        {
+          "json_pointer": "/substance_disclosure",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:b6933377ad3f7d69ee14feda853181ff596971c8783eeec0c3bafa871af55afb"
+          ]
+        },
+        {
+          "json_pointer": "/relative_time",
+          "origin": "SAME_UNIT_CONTEXT",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:312c80e90e2458c449799ed2715134408d3e537873ee8d263f3a585c5c7b26ee"
+          ]
+        }
+      ],
+      "evidence_state": "PARTIAL",
+      "source_findings": [],
+      "concept_fit": {
+        "state": "SUPPORTED",
+        "reason": "The source reports one counsel feedback event and discloses its positive assessment. The recipient and exact advice date are not stated. The later Board report does not establish that the original feedback was delivered at that meeting. No complete value repair is supported because the required recipient remains unknown.",
+        "evidence_span_ids": [
+          "candidate-source-audit-evidence:c3dd7e403cb79d771f8070ad2fa9d5bd8f0d2c6a89a0d0b7e48e5a02762c9d9f"
+        ]
+      },
+      "concept_fit_validation_errors": [],
+      "validation_errors": [
+        "FIELD_SUPPORT_INVALID"
+      ]
+    },
+    {
+      "candidate_id": "candidate:11066cf1fe55b78d3949394e689c7b2a9cef12996052b0973ee2b9e4b43a90a1",
+      "candidate_evidence_span_id": "evidence-span:8c500dcf01d99f7a06ff5f253086f0b861c26abc2f316e2bc0bf4c8d9eaf5901",
+      "field_support": [
+        {
+          "json_pointer": "/calculation_kind",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:8c500dcf01d99f7a06ff5f253086f0b861c26abc2f316e2bc0bf4c8d9eaf5901"
+          ]
+        },
+        {
+          "json_pointer": "/formula",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:8c500dcf01d99f7a06ff5f253086f0b861c26abc2f316e2bc0bf4c8d9eaf5901"
+          ]
+        },
+        {
+          "json_pointer": "/inputs/0/amount_basis",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:d578607dedbb287c58722c37c3c0813ceded99554151f73a9c7cd1c8f2abe1ae"
+          ]
+        },
+        {
+          "json_pointer": "/inputs/0/currency",
+          "origin": "UNSUPPORTED",
+          "evidence_span_ids": []
+        },
+        {
+          "json_pointer": "/inputs/0/input_role",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:d578607dedbb287c58722c37c3c0813ceded99554151f73a9c7cd1c8f2abe1ae"
+          ]
+        },
+        {
+          "json_pointer": "/inputs/0/label",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:d578607dedbb287c58722c37c3c0813ceded99554151f73a9c7cd1c8f2abe1ae"
+          ]
+        },
+        {
+          "json_pointer": "/inputs/1/amount",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:71ac4a21995837fee1aed6a2db9df1c18522c1b80ba767d355d60601e21b5d83"
+          ]
+        },
+        {
+          "json_pointer": "/inputs/1/amount_basis",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:71ac4a21995837fee1aed6a2db9df1c18522c1b80ba767d355d60601e21b5d83"
+          ]
+        },
+        {
+          "json_pointer": "/inputs/1/currency",
+          "origin": "UNSUPPORTED",
+          "evidence_span_ids": []
+        },
+        {
+          "json_pointer": "/inputs/1/input_role",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:8c500dcf01d99f7a06ff5f253086f0b861c26abc2f316e2bc0bf4c8d9eaf5901"
+          ]
+        },
+        {
+          "json_pointer": "/inputs/1/label",
+          "origin": "SAME_UNIT_CONTEXT",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:0790e4be32aeb54e2d1fb24f702b3cc08521913a616bac15f6ab105f16fcc7ab"
+          ]
+        },
+        {
+          "json_pointer": "/result_amount",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:d578607dedbb287c58722c37c3c0813ceded99554151f73a9c7cd1c8f2abe1ae"
+          ]
+        },
+        {
+          "json_pointer": "/result_basis",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:9804665bf2515ad7efb6d1d86954a466a876d61106d4129e5303c3b1eb2e50e6"
+          ]
+        },
+        {
+          "json_pointer": "/result_currency",
+          "origin": "UNSUPPORTED",
+          "evidence_span_ids": []
+        },
+        {
+          "json_pointer": "/result_origin",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:8c500dcf01d99f7a06ff5f253086f0b861c26abc2f316e2bc0bf4c8d9eaf5901"
+          ]
+        },
+        {
+          "json_pointer": "/result_unit",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:9804665bf2515ad7efb6d1d86954a466a876d61106d4129e5303c3b1eb2e50e6"
+          ]
+        },
+        {
+          "json_pointer": "/subject",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:d578607dedbb287c58722c37c3c0813ceded99554151f73a9c7cd1c8f2abe1ae"
+          ]
+        }
+      ],
+      "evidence_state": "PARTIAL",
+      "source_findings": [],
+      "concept_fit": {
+        "state": "SUPPORTED",
+        "reason": "The source expressly reports an approximate per-share price decrease of $4.00 relative to the September 11 proposal. This supports a source-reported calculation, not verified arithmetic. The earlier proposal amount is not supplied, so the required first input amount cannot be repaired without calculation. The supplied text uses $ but does not identify USD. No complete source-supported normalised value can satisfy the bound schema.",
+        "evidence_span_ids": [
+          "candidate-source-audit-evidence:8c500dcf01d99f7a06ff5f253086f0b861c26abc2f316e2bc0bf4c8d9eaf5901"
+        ]
+      },
+      "concept_fit_validation_errors": [],
+      "validation_errors": []
+    },
+    {
+      "candidate_id": "candidate:83a85f2d35b5136d9aa1c5c5e9e6a995fedbf8580949c3c3e5b952980b451717",
+      "candidate_evidence_span_id": "evidence-span:38998e6b05c80da6d8d94396cd316580c08fcfed3ab773f365bc69ffb3ca607d",
+      "field_support": [
+        {
+          "json_pointer": "/bidder",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:28129387b0f92fedc57f817a9dc83ae16ab64d1c6c348db68728f8183d7417e4"
+          ]
+        },
+        {
+          "json_pointer": "/target",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:dc11bad4625cffeee7d1459441eb2be1baaa0ef5a7fdbb39b43096f4aae0da42"
+          ]
+        },
+        {
+          "json_pointer": "/proposal_date",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:81c907c401f81d2dccbcc2613e9346f8933f272a777bf14402a54d235fa03d2a"
+          ]
+        },
+        {
+          "json_pointer": "/consideration",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:2d386e2b57587e85efc51e7a231c02569ccf9b1e4ac208dea6285861b1850150",
+            "candidate-source-audit-evidence:0914747f6801e82bbf6b603b2e02ae679da61a302b5767a7749c0792145ade3f"
+          ]
+        }
+      ],
+      "evidence_state": "SUPPORTED",
+      "source_findings": [
+        {
+          "kind": "PROPOSAL_BASIS",
+          "value": "BIDDER_COMMUNICATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:2d386e2b57587e85efc51e7a231c02569ccf9b1e4ac208dea6285861b1850150"
+          ]
+        },
+        {
+          "kind": "DOCUMENT_ORIGIN",
+          "value": "BIDDER_SIDE",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:28129387b0f92fedc57f817a9dc83ae16ab64d1c6c348db68728f8183d7417e4"
+          ]
+        },
+        {
+          "kind": "COMMUNICATION_FORM",
+          "value": "NEGOTIATING_POSITION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:2d386e2b57587e85efc51e7a231c02569ccf9b1e4ac208dea6285861b1850150"
+          ]
+        },
+        {
+          "kind": "COMPOSITION",
+          "value": "SELF_CONTAINED",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:0914747f6801e82bbf6b603b2e02ae679da61a302b5767a7749c0792145ade3f"
+          ]
+        },
+        {
+          "kind": "ATTRIBUTED_LATER_NEGATIVE",
+          "value": "SOURCE_REPORTS_NO_CONCRETE_PROPOSAL",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:7bd627cd03c54569448153b04056ba5364a32bc74995e32ac6bd77cf96d07b9a",
+            "candidate-source-audit-evidence:df7839c5e1299f986e175256c830e27fd5511813386682f1b5459e4d788c350b",
+            "candidate-source-audit-evidence:92439a2c61b9ce6665a6c275e54f917556720bedf5735d0487ae00a800951fc8"
+          ],
+          "attribution": "Members of Metsera management and Board and representatives of Paul, Weiss",
+          "temporal_wording": "At the September 20, 2025 Board meeting: since the September 11 Party 1 Proposal."
+        }
+      ],
+      "concept_fit": {
+        "state": "UNSUPPORTED",
+        "reason": "The parties, date and amounts are disclosed, but the source describes willingness to transact. The later Board account expressly reports no concrete proposal since September 11. The supplied evidence supports a negotiating position, not a September 20 offer.",
+        "evidence_span_ids": [
+          "candidate-source-audit-evidence:2d386e2b57587e85efc51e7a231c02569ccf9b1e4ac208dea6285861b1850150",
+          "candidate-source-audit-evidence:92439a2c61b9ce6665a6c275e54f917556720bedf5735d0487ae00a800951fc8"
+        ]
+      },
+      "concept_fit_validation_errors": [],
+      "validation_errors": []
+    }
+  ],
+  "audit_evidence_spans": [
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:5f9dc7ced8fd9e6b6c72ba738d22dc9b3fdc705fafafeca1fb52e746f0ad3718",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:1852b603d64a477457ef604469f64c61d3ba032fff6ff318d5b714beceb1fc4b",
+      "start_byte": 175667,
+      "end_byte": 175702,
+      "quotation": "Party 1’s antitrust legal counsel",
+      "quotation_sha256": "9fb2d6278313190bf3f10ceb7ac33de9ede6428d9c639d53d091c408b145fc62",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:036dc53df386204b47c7fb9d681f9e1f0aba7dfdcd0acb5b7162d6a3a61c1113",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:1852b603d64a477457ef604469f64c61d3ba032fff6ff318d5b714beceb1fc4b",
+      "start_byte": 175745,
+      "end_byte": 175791,
+      "quotation": "the proposed alternative transaction structure",
+      "quotation_sha256": "a584b374abe587180fb959f37422cdce340aedb49732f8fcd5823a4fff9f13b7",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:c3dd7e403cb79d771f8070ad2fa9d5bd8f0d2c6a89a0d0b7e48e5a02762c9d9f",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:1852b603d64a477457ef604469f64c61d3ba032fff6ff318d5b714beceb1fc4b",
+      "start_byte": 175667,
+      "end_byte": 175792,
+      "quotation": "Party 1’s antitrust legal counsel had provided initial positive feedback to the proposed alternative transaction structure.",
+      "quotation_sha256": "91193f1ae9c901fa3ef82af1014583b695ac337dbccf6fce87efde4a2ee8321d",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:b6933377ad3f7d69ee14feda853181ff596971c8783eeec0c3bafa871af55afb",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:1852b603d64a477457ef604469f64c61d3ba032fff6ff318d5b714beceb1fc4b",
+      "start_byte": 175703,
+      "end_byte": 175792,
+      "quotation": "had provided initial positive feedback to the proposed alternative transaction structure.",
+      "quotation_sha256": "c69b8cf35c0f1512f16ef5b7b55881269fc6f938e54e192f42ae7e3a02f7b19f",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:312c80e90e2458c449799ed2715134408d3e537873ee8d263f3a585c5c7b26ee",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:1852b603d64a477457ef604469f64c61d3ba032fff6ff318d5b714beceb1fc4b",
+      "start_byte": 174731,
+      "end_byte": 175792,
+      "quotation": "Later on September 14, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. At the meeting, members of Metsera management and the Board and representatives of Paul, Weiss provided an update on discussions with Party 1 and a description of September 14 Pfizer Proposal, noting that, among other things, (i) while Metsera desired for certain milestone periods to be extended, the September 14 Pfizer Proposal was acceptable and preferable to the September 11 Party 1 Proposal which continued to provide insufficient compensation for the potential regulatory risk with such a transaction, (ii) based on discussions with representatives of Pfizer, there was a meaningful risk that Pfizer may explore alternative acquisition candidates in the same indication as Metsera’s product candidates if Metsera did not enter into an agreement with Pfizer in the near-term and (iii) Party 1’s antitrust legal counsel had provided initial positive feedback to the proposed alternative transaction structure.",
+      "quotation_sha256": "82ad134b343d7787740b80587c9293a730711024f66d5bf3670ed335c19f166c",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:8c500dcf01d99f7a06ff5f253086f0b861c26abc2f316e2bc0bf4c8d9eaf5901",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:1db32237a938d0ab127896502e8ba993f401038b217c5a819ae9ab34827c292c",
+      "start_byte": 180787,
+      "end_byte": 180947,
+      "quotation": "approximately $87.00 per share of Metsera common stock, being approximately $4.00 per share of Metsera common stock lower than the September 11 Party 1 Proposal",
+      "quotation_sha256": "57c3bba3380f7e41522512084d399ac1e6f0fe352d9ae16828f1625c8443e0c0",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:d578607dedbb287c58722c37c3c0813ceded99554151f73a9c7cd1c8f2abe1ae",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:1db32237a938d0ab127896502e8ba993f401038b217c5a819ae9ab34827c292c",
+      "start_byte": 180849,
+      "end_byte": 180947,
+      "quotation": "approximately $4.00 per share of Metsera common stock lower than the September 11 Party 1 Proposal",
+      "quotation_sha256": "db801789ffb267395b68d1c3d5891a40e3872a60957a6f6946b178b1a78c39a0",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:71ac4a21995837fee1aed6a2db9df1c18522c1b80ba767d355d60601e21b5d83",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:1db32237a938d0ab127896502e8ba993f401038b217c5a819ae9ab34827c292c",
+      "start_byte": 180787,
+      "end_byte": 180841,
+      "quotation": "approximately $87.00 per share of Metsera common stock",
+      "quotation_sha256": "24326df5b16b7d85af8be2ca8d7fe8589335fafda794d364b88eacd02d6a2434",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:0790e4be32aeb54e2d1fb24f702b3cc08521913a616bac15f6ab105f16fcc7ab",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:1db32237a938d0ab127896502e8ba993f401038b217c5a819ae9ab34827c292c",
+      "start_byte": 180570,
+      "end_byte": 180841,
+      "quotation": "On September 20, 2025, representatives of Metsera had various conversations with representatives of Party 1 in which (i) the representatives of Party 1 stated that they would only be willing to transact at a value of approximately $87.00 per share of Metsera common stock",
+      "quotation_sha256": "70741c667e78abb7f904facbcd749ffc505a0104db1cdc99003d144a4559bffa",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:9804665bf2515ad7efb6d1d86954a466a876d61106d4129e5303c3b1eb2e50e6",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:1db32237a938d0ab127896502e8ba993f401038b217c5a819ae9ab34827c292c",
+      "start_byte": 180849,
+      "end_byte": 180902,
+      "quotation": "approximately $4.00 per share of Metsera common stock",
+      "quotation_sha256": "d54b44134a77413b0bb40d9364cabfdb810fc2389557fb4935ebd0605c1ebe55",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:28129387b0f92fedc57f817a9dc83ae16ab64d1c6c348db68728f8183d7417e4",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:1db32237a938d0ab127896502e8ba993f401038b217c5a819ae9ab34827c292c",
+      "start_byte": 180691,
+      "end_byte": 180772,
+      "quotation": "the representatives of Party 1 stated that they would only be willing to transact",
+      "quotation_sha256": "77ec6704323d0060d8aa546bedcac0e97c5dc492f55a45884ad095674523f8c8",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:dc11bad4625cffeee7d1459441eb2be1baaa0ef5a7fdbb39b43096f4aae0da42",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:1db32237a938d0ab127896502e8ba993f401038b217c5a819ae9ab34827c292c",
+      "start_byte": 180773,
+      "end_byte": 180841,
+      "quotation": "at a value of approximately $87.00 per share of Metsera common stock",
+      "quotation_sha256": "b1d2bf8834b95da3c4be9a8a79d386bb408a55419559cd2d9b06a3412cc0de69",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:81c907c401f81d2dccbcc2613e9346f8933f272a777bf14402a54d235fa03d2a",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:1db32237a938d0ab127896502e8ba993f401038b217c5a819ae9ab34827c292c",
+      "start_byte": 180570,
+      "end_byte": 180592,
+      "quotation": "On September 20, 2025,",
+      "quotation_sha256": "1deb291a575b25ae88c211f3117a13c8ab0b3ef04d815c774eeaf9b569252672",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:2d386e2b57587e85efc51e7a231c02569ccf9b1e4ac208dea6285861b1850150",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:1db32237a938d0ab127896502e8ba993f401038b217c5a819ae9ab34827c292c",
+      "start_byte": 180691,
+      "end_byte": 180841,
+      "quotation": "the representatives of Party 1 stated that they would only be willing to transact at a value of approximately $87.00 per share of Metsera common stock",
+      "quotation_sha256": "75584b0830e3481d5818600a273bd614e95d12afc5f443a235e5154423d67c22",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:0914747f6801e82bbf6b603b2e02ae679da61a302b5767a7749c0792145ade3f",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:1db32237a938d0ab127896502e8ba993f401038b217c5a819ae9ab34827c292c",
+      "start_byte": 181178,
+      "end_byte": 181377,
+      "quotation": "following further discussions, the representatives of Party 1 stated that Party 1 would be willing to pay $50.00 of the $87.00 per share of Metsera common stock in cash immediately following signing.",
+      "quotation_sha256": "a6da35688fc0b6cbed4fec87c19eb5774f382aaebf0b4caa75e2c27a7ce17e9a",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:7bd627cd03c54569448153b04056ba5364a32bc74995e32ac6bd77cf96d07b9a",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:2fca49bee1242965a35fc740cf7a1115d3cf3c1b8370c10d64820f728637312f",
+      "start_byte": 181378,
+      "end_byte": 181513,
+      "quotation": "On September 20, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present.",
+      "quotation_sha256": "6f9cb12972da2a45ca6c3380d31b9702e24d784b297765427782da04c5f1c9ad",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:df7839c5e1299f986e175256c830e27fd5511813386682f1b5459e4d788c350b",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:2fca49bee1242965a35fc740cf7a1115d3cf3c1b8370c10d64820f728637312f",
+      "start_byte": 181514,
+      "end_byte": 181649,
+      "quotation": "At the meeting, members of Metsera management and Board and representatives of Paul, Weiss provided updates on discussions with Party 1",
+      "quotation_sha256": "e4e1b5a5f2f409b3e76304be9c85cfec579e100a9a5055f23c8432030d7cdda7",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:92439a2c61b9ce6665a6c275e54f917556720bedf5735d0487ae00a800951fc8",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:2fca49bee1242965a35fc740cf7a1115d3cf3c1b8370c10d64820f728637312f",
+      "start_byte": 182136,
+      "end_byte": 182214,
+      "quotation": "(iv) had not made a concrete proposal since the September 11 Party 1 Proposal.",
+      "quotation_sha256": "dc16a7ac944eaa53551907afa6095f38ac8998807b2a3dd92c10b824be2f9729",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    }
+  ],
+  "observed_defects": [
+    {
+      "code": "ADVISER_TEMPORAL_OVERSTATEMENT",
+      "candidate_id": "candidate:2f0204586a38605c0518e8cf71d00ab19706ed19602e321612d7ddc8ebc23f04",
+      "recorded_value": "Before the Board meeting later on September 14, 2025",
+      "source_evidence_span_id": "evidence-span:c3dd7e403cb79d771f8070ad2fa9d5bd8f0d2c6a89a0d0b7e48e5a02762c9d9f",
+      "assessment_state": "PARTIAL"
+    },
+    {
+      "code": "CALCULATION_DEPENDS_ON_REJECTED_PROPOSAL",
+      "calculation_candidate_id": "candidate:11066cf1fe55b78d3949394e689c7b2a9cef12996052b0973ee2b9e4b43a90a1",
+      "revision_id": "revision:3513cf2e4ab2d53ea1903f51bb30347c1b92b19cb749d25ebd2bb5381d95e971",
+      "referenced_candidate_id": "candidate:83a85f2d35b5136d9aa1c5c5e9e6a995fedbf8580949c3c3e5b952980b451717",
+      "referenced_candidate_concept_fit": "UNSUPPORTED"
+    }
+  ]
+}

@@ -1,0 +1,1955 @@
+/* Brief chrome — the precedent-machine review-page design language, ported.
+ *
+ * Ben, 2026-07-26, on the query page: "it looks like computer / AI slop... It's
+ * a rewrite job on the UI." The reference he named is his other project, the
+ * precedent machine (PM). This file is the port of PM's review-page skin, so
+ * the deal page and the phrasebook share ONE header, ONE banner and ONE result
+ * card language, and both read as the same product as /review/[id] there.
+ *
+ * Source of every value below (read from PM, not invented):
+ *   pages/review/[id].js
+ *   components/review-v2/DealHeader.jsx        (the masthead / banner)
+ *   components/review-v2/MergertraceStyles.jsx (the .mtx token block + rules)
+ *   components/review-v2/ClauseSidebar.jsx     (quote motif, collapse tab)
+ *   components/chrome/TopBar.jsx               (the wordmark)
+ *   styles/globals.css                         (.rec-wordmark)
+ *
+ * The four rules that carry the look, kept literally:
+ *   1. TWO rule weights and no more — 2px #1F1F1F for structure, 1px #E0E0E0
+ *      for everything else. No shadows on cards, no third weight.
+ *   2. Radius 0 everywhere, enforced.
+ *   3. A 2px LEFT rule is the quote mark. No quotation glyphs, no italics.
+ *      Ink rule = this deal's own text; blue = corpus/compiled text.
+ *   4. One small-caps label primitive whose tracking scales inversely to its
+ *      size (9px/0.14em, 10px/0.16em, 8px/0.08em), sized at the call site.
+ *
+ * The single chromatic accent is the navy wordmark square (#1B3FA0, PM's
+ * TopBar tier). Everything else is greyscale plus the six semantic hues.
+ */
+
+.brf {
+  /* fonts — already self-hosted for the .mtx tier (styles/mtx-fonts.css) */
+  --brf-sans: 'Inter', Arial, ui-sans-serif, system-ui, sans-serif;
+  --brf-serif: 'Tinos', 'Times New Roman', Georgia, serif;
+  --brf-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* greyscale — PM's .mtx palette, verbatim */
+  --brf-paper: #ffffff;
+  --brf-paper-2: #f6f6f6;
+  --brf-ink: #1f1f1f;
+  --brf-ink-light: #6b6b6b;
+  --brf-ink-faint: #9a9a9a;
+  --brf-ink-quiet: #b0b0b0;
+  --brf-line: #e0e0e0;
+  --brf-line-strong: #bdbdbd;
+  --brf-accent-soft: rgba(31, 31, 31, 0.06);
+
+  /* the one chromatic mark (PM TopBar tier) */
+  --brf-navy: #1b3fa0;
+
+  /* semantic strength palette — one meaning per hue, text 100% / bg 8% / border 25% */
+  --brf-green: #2f6b43;
+  --brf-teal: #2f8b7e;
+  --brf-blue: #2f6db5;
+  --brf-amber: #a87a2e;
+  --brf-rose: #b14e63;
+  --brf-grey: #4a4a4a;
+
+  --brf-head-h: 108px;
+
+  background: var(--brf-paper);
+  color: var(--brf-ink);
+  font-family: var(--brf-sans);
+  -webkit-font-smoothing: antialiased;
+  /* The page body must never scroll sideways. `clip` rather than `hidden`
+   * deliberately: `hidden` makes this element a scroll container, which would
+   * re-anchor the sticky masthead to it instead of the viewport. Wide content
+   * (the analysis tables, the bid history) scrolls inside its OWN container
+   * below, so nothing becomes unreachable. */
+  overflow-x: clip;
+}
+
+/* PM's .mtx enforces this so reused components cannot leak a rounded corner
+ * or a card shadow into the design. Same guard here. */
+.brf [class*='rounded'] {
+  border-radius: 0 !important;
+}
+
+.brf *,
+.brf *::before,
+.brf *::after {
+  box-sizing: border-box;
+}
+
+/* ------------------------------------------------------------ label voice */
+
+/* PM's .mtx-meta-label. Size + tracking always supplied at the call site. */
+.brf-label {
+  font-family: var(--brf-sans);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--brf-ink-light);
+  margin: 0;
+}
+.brf-label-9 {
+  font-size: 9px;
+  letter-spacing: 0.14em;
+}
+.brf-label-10 {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+}
+.brf-label-8 {
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+.brf-mono {
+  font-family: var(--brf-mono);
+  font-variant-numeric: tabular-nums;
+}
+.brf-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------- 1. masthead */
+
+/* PM keeps the wordmark one tier above the deal identity. Ben, verbatim:
+ * "Deal REPO should be up next to METsera Inc." — so the wordmark moves INTO
+ * the masthead row, immediately left of the identity, separated by the same
+ * 1px hairline PM uses between metric columns. PM's geometry (108px fixed at
+ * >=768px, auto below; 20/32px gutters; full-height hairline dividers;
+ * outlined action button) is otherwise unchanged. */
+.brf-masthead {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--brf-paper);
+  border-bottom: 1px solid var(--brf-line);
+}
+
+.brf-masthead-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 8px;
+  padding: 12px 20px;
+}
+
+@media (min-width: 768px) {
+  .brf-masthead-row {
+    flex-wrap: nowrap;
+    height: 108px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+@media (min-width: 1024px) {
+  .brf-masthead-row {
+    column-gap: 24px;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+
+/* the wordmark — PM's .rec-wordmark, with our name in it */
+.brf-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 9px;
+  flex-shrink: 0;
+  font-family: var(--brf-sans);
+  font-weight: 500;
+  font-size: 21px;
+  letter-spacing: -0.01em;
+  color: var(--brf-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brf-wordmark:hover {
+  color: #000;
+}
+.brf-wordmark-mark {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: var(--brf-navy);
+  border-radius: 2px;
+  transform: translateY(-1px);
+  flex-shrink: 0;
+}
+
+/* the hairline that puts "Deal Repo" NEXT TO the deal, not on top of it */
+.brf-masthead-rule {
+  align-self: stretch;
+  width: 1px;
+  background: var(--brf-line);
+  flex-shrink: 0;
+}
+@media (max-width: 767px) {
+  .brf-masthead-rule {
+    display: none;
+  }
+}
+
+.brf-identity {
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+/* Ben: "Metsera Inc should be in same font as Pfizer Inc. Also make them
+ * equally prominent - e.g. Metsera / Pfizer." Both are the same element type,
+ * same family, same size, same weight, same colour. The slash is the only
+ * thing between them, exactly as he wrote it. */
+.brf-parties {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  min-width: 0;
+}
+.brf-party {
+  font-family: var(--brf-sans);
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--brf-ink);
+  margin: 0;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .brf-party {
+    font-size: 18px;
+  }
+}
+.brf-party-sep {
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 400;
+  color: var(--brf-ink-faint);
+}
+@media (min-width: 1024px) {
+  .brf-party-sep {
+    font-size: 18px;
+  }
+}
+
+.brf-identity-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 3px;
+  flex-wrap: wrap;
+}
+
+/* PM's status chip: 1px #BDBDBD, sharp, no fill */
+.brf-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--brf-line-strong);
+  font-family: var(--brf-sans);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--brf-ink);
+  background: transparent;
+  white-space: nowrap;
+}
+.brf-chip-quiet {
+  border-color: var(--brf-line);
+  color: var(--brf-ink-light);
+}
+
+/* metric strip — full-height columns, 1px divider on all but the first */
+.brf-metrics {
+  display: none;
+}
+@media (min-width: 768px) {
+  .brf-metrics {
+    display: flex;
+    align-items: stretch;
+    height: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+}
+.brf-metrics-inner {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  min-width: 0;
+}
+.brf-metric {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 8px;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .brf-metric {
+    padding: 0 16px;
+  }
+}
+.brf-metric + .brf-metric {
+  border-left: 1px solid var(--brf-line);
+}
+.brf-metric-value {
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--brf-ink);
+  margin-top: 2px;
+  max-width: 13rem;
+  max-height: 2.4em;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 1024px) {
+  .brf-metric-value {
+    font-size: 14px;
+  }
+}
+/* PM's priority shedding: drop the least load-bearing columns first, and let
+ * the party names survive last. */
+.brf-metric-p2 {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .brf-metric-p2 {
+    display: flex;
+  }
+}
+.brf-metric-p3 {
+  display: none;
+}
+@media (min-width: 1280px) {
+  .brf-metric-p3 {
+    display: flex;
+  }
+}
+
+.brf-masthead-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+/* PM's outlined action button, hover inverts */
+.brf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--brf-ink);
+  background: transparent;
+  font-family: var(--brf-sans);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--brf-ink);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+.brf-btn:hover {
+  background: var(--brf-ink);
+  color: var(--brf-paper);
+}
+.brf-btn[disabled],
+.brf-btn.is-disabled {
+  border-color: var(--brf-line);
+  color: var(--brf-ink-light);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.brf-btn[disabled]:hover,
+.brf-btn.is-disabled:hover {
+  background: transparent;
+  color: var(--brf-ink-light);
+}
+.brf-btn-quiet {
+  border-color: var(--brf-line-strong);
+  color: var(--brf-ink-light);
+}
+.brf-btn-quiet:hover {
+  background: var(--brf-ink);
+  border-color: var(--brf-ink);
+  color: var(--brf-paper);
+}
+
+/* --------------------------------------------------------------- 2. banner */
+
+/* Ben: "Also add a banner at the top in the same way." PM's banner voice is
+ * the meta-label on #F6F6F6 between two hairlines; content here is the deal
+ * status, the release stamp, and the corpus-recall notice written as one
+ * plain-English sentence instead of a coverage key dump. */
+.brf-banner {
+  background: var(--brf-paper-2);
+  border-bottom: 1px solid var(--brf-line);
+  padding: 7px 20px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+@media (min-width: 1024px) {
+  .brf-banner {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+.brf-banner-note {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--brf-ink-light);
+  margin: 0;
+  flex: 1 1 320px;
+  min-width: 0;
+  text-wrap: pretty;
+}
+.brf-banner-note strong {
+  color: var(--brf-ink);
+  font-weight: 600;
+}
+.brf-banner-stamp {
+  font-family: var(--brf-mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: var(--brf-ink-faint);
+  white-space: nowrap;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------- 3. page furniture */
+
+.brf-section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #000;
+}
+.brf-section-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--brf-ink);
+  margin: 0;
+}
+
+.brf-footer {
+  margin-top: 48px;
+  padding: 16px 20px 0;
+  border-top: 1px solid var(--brf-line);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+@media (min-width: 1024px) {
+  .brf-footer {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+.brf-footer-right {
+  font-size: 9px;
+  color: var(--brf-ink-light);
+  margin: 0;
+}
+
+/* ------------------------------------------------- 4. the quote motif (2px) */
+
+/* PM: the 2px left rule IS the quotation mark. No glyphs, no italics.
+ * Ink rule = this deal's own filing text. Blue = compiled/corpus text. */
+.brf-quote {
+  border-left: 2px solid var(--brf-ink);
+  background: var(--brf-paper-2);
+  padding: 8px 10px;
+  font-family: var(--brf-sans);
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--brf-ink);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  margin: 0;
+}
+.brf-quote-corpus {
+  border-left-color: var(--brf-blue);
+  background: #f7f9fc;
+}
+/* The context a reader has pulled in around the span reads quieter than the
+ * span itself, so the quoted sentence never loses its edges. */
+.brf-quote-context {
+  color: var(--brf-ink-light);
+}
+.brf-quote-span {
+  color: var(--brf-ink);
+  background: rgba(47, 109, 181, 0.12);
+  box-shadow: 0 0 0 1px rgba(47, 109, 181, 0.12);
+}
+
+/* the small disclosure affordance ("see disclosure", "read clause") */
+.brf-seetext {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: var(--brf-sans);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--brf-blue);
+  cursor: pointer;
+}
+.brf-seetext:hover {
+  text-decoration: underline;
+}
+.brf-seetext-quiet {
+  color: var(--brf-ink-faint);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.brf-seetext-quiet:hover {
+  color: var(--brf-ink);
+}
+
+/* --------------------------------------------- 5. retractable right panel */
+
+/* Ben: "Instead of pushing the right hand side bar below - make it retractable
+ * to the right side." PM already solved this on the review page: a 32x56px
+ * bordered tab overhanging the divider by -16px, pinned to the VIEWPORT centre
+ * with `sticky; top: calc(50vh - 28px); height: 0` (PM's own comment records
+ * that plain `relative` put the tab thousands of pixels below the fold on long
+ * deals), and a vertical-rl label once collapsed. Ported as-is. */
+.brf-split {
+  display: flex;
+  align-items: stretch;
+  min-height: 0;
+}
+.brf-split-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.brf-tray {
+  position: relative;
+  flex: 0 0 auto;
+  width: 420px;
+  border-left: 1px solid var(--brf-line);
+  background: var(--brf-paper);
+  transition: width 200ms ease;
+  will-change: width;
+}
+.brf-tray.is-collapsed {
+  width: 34px;
+}
+@media (min-width: 1440px) {
+  .brf-tray {
+    width: 480px;
+  }
+}
+/* Below the split breakpoint the tray stops being a tray: it becomes a normal
+ * block under the timeline, which is the one layout where "pushed below" is
+ * the right answer rather than the complaint. */
+@media (max-width: 1023px) {
+  .brf-split {
+    display: block;
+  }
+  .brf-tray,
+  .brf-tray.is-collapsed {
+    width: auto;
+    border-left: 0;
+    border-top: 1px solid var(--brf-line);
+  }
+  .brf-tray-tab {
+    display: none;
+  }
+  .brf-tray-body {
+    position: static;
+    height: auto;
+    max-height: none;
+  }
+}
+
+.brf-tray-body {
+  position: sticky;
+  top: var(--brf-head-h, 108px);
+  height: calc(100vh - var(--brf-head-h, 108px));
+  overflow-y: auto;
+  /* The analysis tab tables (bid history, deal terms) have a real minimum
+   * width. They scroll HERE rather than widening the document. */
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  max-width: 100%;
+}
+.brf-tray.is-collapsed .brf-tray-body {
+  overflow: hidden;
+}
+
+.brf-tray-tab {
+  position: sticky;
+  top: calc(50vh - 28px);
+  height: 0;
+  z-index: 20;
+  display: block;
+}
+.brf-tray-tab button {
+  position: absolute;
+  left: -17px;
+  top: 0;
+  width: 32px;
+  /* Tall + always-labelled so the tab is findable (Ben couldn't see the old
+   * 56px bare chevron). */
+  height: 132px;
+  flex-direction: column;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--brf-paper);
+  border: 1px solid var(--brf-line);
+  color: var(--brf-ink-light);
+  font-family: var(--brf-sans);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 0;
+  transition: color 120ms ease;
+}
+.brf-tray-tab button:hover {
+  color: var(--brf-ink);
+  border-color: var(--brf-line-strong);
+}
+.brf-tray.is-collapsed .brf-tray-tab button {
+  height: 132px;
+}
+.brf-tray-tab-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+
+.brf-tray-hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* -------------------------------------------------------- 6. timeline rail */
+
+/* Ben: "When things happen all on one day... just have Nov 7 appear once."
+ * One date header per day; the day's events hang under it in narrative
+ * (source-offset) order. */
+/* PM's rule 20 in spirit: a horizontally scrolling row must LOOK scrollable.
+ * A chip clipped flat at the viewport edge reads as a layout bug; a fade reads
+ * as "there is more this way". */
+.brf-scroll-row {
+  position: relative;
+}
+.brf-scroll-row::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 1px;
+  width: 28px;
+  pointer-events: none;
+  background: linear-gradient(to right, rgba(255, 255, 255, 0), var(--brf-paper));
+}
+@media (min-width: 768px) {
+  .brf-scroll-row::after {
+    display: none;
+  }
+}
+
+.brf-timeline {
+  padding: 4px 20px 24px;
+}
+@media (min-width: 1024px) {
+  .brf-timeline {
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+}
+
+.brf-day {
+  position: relative;
+  padding-left: 96px;
+  padding-bottom: 4px;
+}
+.brf-day::before {
+  content: '';
+  position: absolute;
+  left: 80px;
+  top: 10px;
+  bottom: 0;
+  width: 1px;
+  background: var(--brf-line);
+}
+.brf-day:last-child::before {
+  bottom: auto;
+  height: calc(100% - 10px);
+}
+
+.brf-day-head {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 68px;
+  text-align: right;
+}
+.brf-day-date {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--brf-ink);
+  font-variant-numeric: tabular-nums;
+}
+.brf-day-month {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--brf-ink-light);
+  margin-top: 3px;
+}
+.brf-day-year {
+  font-size: 9px;
+  color: var(--brf-ink-faint);
+  margin-top: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.brf-day-count {
+  font-size: 9px;
+  color: var(--brf-ink-faint);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* one row per event under the day head */
+/* On a 390px viewport a 96px gutter is a quarter of the screen. The day head
+ * tightens rather than the prose, so the reading column keeps its measure. */
+@media (max-width: 479px) {
+  .brf-timeline {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .brf-day,
+  .brf-undated {
+    padding-left: 66px;
+  }
+  .brf-day::before,
+  .brf-undated::before {
+    left: 52px;
+  }
+  .brf-day-head,
+  .brf-undated-head {
+    width: 44px;
+  }
+  .brf-event-dot {
+    left: -19px;
+  }
+}
+
+.brf-event {
+  position: relative;
+  padding-bottom: 14px;
+}
+.brf-event-dot {
+  position: absolute;
+  left: -20px;
+  top: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 3px var(--brf-paper);
+}
+.brf-event-dot-hollow {
+  background: var(--brf-paper) !important;
+  border: 1.5px dashed currentColor;
+}
+.brf-event-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.brf-event-title {
+  font-family: var(--brf-sans);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--brf-ink);
+  margin: 0;
+  text-wrap: pretty;
+}
+.brf-event-cat {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border: 1px solid;
+  font-size: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+.brf-event-price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 3px;
+}
+.brf-event-price-value {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--brf-ink);
+  font-variant-numeric: tabular-nums;
+}
+.brf-event-price-delta {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--brf-ink-light);
+  font-variant-numeric: tabular-nums;
+}
+.brf-event-desc {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--brf-ink-light);
+  margin: 3px 0 0;
+  text-wrap: pretty;
+}
+.brf-event-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 5px;
+}
+.brf-event-disclosure {
+  margin-top: 7px;
+}
+
+/* the progressive context controls ("show more before / after") */
+.brf-context-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.brf-context-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border: 1px solid var(--brf-line);
+  background: var(--brf-paper);
+  font-family: var(--brf-sans);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--brf-ink-light);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.brf-context-btn:hover:not(:disabled) {
+  border-color: var(--brf-ink);
+  color: var(--brf-ink);
+}
+.brf-context-btn:disabled {
+  color: var(--brf-ink-quiet);
+  cursor: default;
+  opacity: 0.7;
+}
+.brf-context-note {
+  font-size: 9px;
+  color: var(--brf-ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------- 7. undated, made quiet */
+
+/* Ben: undated events "must stop cluttering the timeline". They keep their
+ * narrative position (the diagnosis found char_start is populated on 182/182
+ * Metsera rows) but lose every loud signal a dated peer has: no date gutter
+ * figure, a hairline-dashed rail instead of a solid one, muted title, and the
+ * whole run folded under one discreet header. */
+.brf-undated {
+  position: relative;
+  padding-left: 96px;
+  padding-bottom: 4px;
+}
+.brf-undated::before {
+  content: '';
+  position: absolute;
+  left: 80px;
+  top: 10px;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed var(--brf-line);
+}
+.brf-undated-head {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 68px;
+  text-align: right;
+}
+.brf-undated-mark {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--brf-ink-quiet);
+}
+.brf-undated-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--brf-sans);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--brf-ink-faint);
+}
+.brf-undated-toggle:hover {
+  color: var(--brf-ink);
+}
+.brf-undated-why {
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--brf-ink-quiet);
+  margin: 3px 0 0;
+  max-width: 46em;
+  text-wrap: pretty;
+}
+.brf-undated-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.brf-undated-list .brf-event-title {
+  font-weight: 600;
+  color: var(--brf-ink-light);
+  font-size: 12px;
+}
+.brf-undated-list .brf-event-dot {
+  background: var(--brf-paper) !important;
+  border: 1px dashed var(--brf-ink-quiet);
+  box-shadow: none;
+}
+
+/* ---------------------------------------------------- 8. phrasebook cards */
+
+.brf-ask {
+  display: flex;
+  gap: 0;
+  align-items: stretch;
+  max-width: 760px;
+}
+.brf-ask input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1px solid var(--brf-line-strong);
+  border-right: 0;
+  background: var(--brf-paper);
+  padding: 10px 12px;
+  font-family: var(--brf-sans);
+  font-size: 14px;
+  color: var(--brf-ink);
+}
+.brf-ask input::placeholder {
+  color: var(--brf-ink-faint);
+}
+.brf-ask input:focus {
+  outline: none;
+  border-color: var(--brf-ink);
+  box-shadow: inset 0 0 0 1px var(--brf-ink);
+}
+.brf-ask button {
+  flex: 0 0 auto;
+  padding: 10px 20px;
+  border: 1px solid var(--brf-ink);
+  background: var(--brf-ink);
+  color: var(--brf-paper);
+  font-family: var(--brf-sans);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+.brf-ask button:hover {
+  background: #000;
+}
+
+/* "Interpreted as: ..." — one unobtrusive line, plain English, expandable */
+.brf-reading {
+  margin: 20px 0 0;
+  padding: 0 0 0 12px;
+  border-left: 2px solid var(--brf-ink);
+}
+.brf-reading-line {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--brf-ink);
+  margin: 0;
+  text-wrap: pretty;
+}
+.brf-reading-line .brf-reading-key {
+  color: var(--brf-ink-light);
+  font-weight: 400;
+}
+.brf-reading-term {
+  border-bottom: 1px solid var(--brf-blue);
+  padding-bottom: 1px;
+}
+.brf-reading-more {
+  margin-top: 6px;
+}
+.brf-reading-more > summary {
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--brf-ink-faint);
+}
+.brf-reading-more > summary::-webkit-details-marker {
+  display: none;
+}
+.brf-reading-more > summary:hover {
+  color: var(--brf-ink);
+}
+.brf-reading-detail {
+  margin-top: 8px;
+  border: 1px solid var(--brf-line);
+  background: var(--brf-paper-2);
+  padding: 10px 12px;
+}
+.brf-reading-detail dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 4px 12px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.brf-reading-detail dt {
+  color: var(--brf-ink-light);
+  font-weight: 600;
+}
+.brf-reading-detail dd {
+  margin: 0;
+  color: var(--brf-ink);
+}
+
+.brf-results {
+  margin-top: 22px;
+}
+
+/* Quote-first result card, modelled on PM's provision card: the quote leads,
+ * the citation is a single quiet line, chips are small and human-labelled. */
+.brf-card {
+  border: 1px solid var(--brf-line);
+  background: var(--brf-paper);
+  padding: 14px 16px;
+}
+.brf-card + .brf-card {
+  border-top: 0;
+}
+.brf-card-quote {
+  border-left: 2px solid var(--brf-ink);
+  padding: 2px 0 2px 12px;
+  font-family: var(--brf-serif);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--brf-ink);
+  margin: 0;
+  text-wrap: pretty;
+}
+.brf-card-quote em {
+  font-style: normal;
+  background: rgba(47, 109, 181, 0.14);
+  box-shadow: 0 0 0 1px rgba(47, 109, 181, 0.14);
+}
+.brf-card-missing {
+  font-size: 12px;
+  color: var(--brf-ink-faint);
+  margin: 0;
+}
+.brf-card-cite {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--brf-ink-light);
+}
+.brf-card-cite-deal {
+  font-weight: 600;
+  color: var(--brf-ink);
+}
+.brf-card-cite-sep {
+  color: var(--brf-ink-quiet);
+}
+.brf-card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+.brf-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 2px 7px;
+  border: 1px solid var(--brf-line);
+  background: var(--brf-paper-2);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--brf-ink);
+  white-space: nowrap;
+}
+.brf-pill-dim {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--brf-ink-faint);
+}
+.brf-pill-flag {
+  border-color: rgba(177, 78, 99, 0.25);
+  background: rgba(177, 78, 99, 0.08);
+  color: var(--brf-rose);
+}
+.brf-card-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--brf-line);
+}
+
+/* cluster grouping, kept quiet: a hairline label, not a boxed section */
+.brf-cluster + .brf-cluster {
+  margin-top: 18px;
+}
+.brf-cluster-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: 5px;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--brf-line);
+}
+
+/* typed refusal / empty state, in complete sentences */
+.brf-notice {
+  border: 1px solid var(--brf-line);
+  border-left: 2px solid var(--brf-ink);
+  background: var(--brf-paper);
+  padding: 14px 16px;
+  margin-top: 20px;
+}
+.brf-notice-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--brf-ink);
+  margin: 0;
+}
+.brf-notice-body {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--brf-ink-light);
+  margin: 6px 0 0;
+  max-width: 60em;
+  text-wrap: pretty;
+}
+.brf-notice-list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.brf-suggest {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid var(--brf-line-strong);
+  font-size: 12px;
+  color: var(--brf-ink);
+  text-decoration: none;
+  background: var(--brf-paper);
+}
+.brf-suggest:hover {
+  border-color: var(--brf-ink);
+  background: var(--brf-paper-2);
+}
+
+.brf-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 26px 20px 28px;
+}
+@media (min-width: 1024px) {
+  .brf-page {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+.brf-page-title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--brf-ink);
+  margin: 0 0 4px;
+}
+.brf-page-standfirst {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--brf-ink-light);
+  margin: 0 0 18px;
+  max-width: 62em;
+  text-wrap: pretty;
+}
+
+/* a quiet affordance for the trust/coverage data, per Ben's "behind a quiet
+ * affordance" note — it stays reachable, it stops shouting */
+.brf-quiet-details {
+  margin-top: 26px;
+  border-top: 1px solid var(--brf-line);
+  padding-top: 10px;
+}
+.brf-quiet-details > summary {
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--brf-ink-faint);
+}
+.brf-quiet-details > summary::-webkit-details-marker {
+  display: none;
+}
+.brf-quiet-details > summary:hover {
+  color: var(--brf-ink);
+}
+.brf-quiet-body {
+  margin-top: 12px;
+}
+
+/* ------------------------------- 9. browse by pattern + the deal index */
+
+/* Ben, 2026-07-27: (a) "on the phrasebook I'd have a way to also search by
+ * filters - all looking human text like not machine code"; (b) "/storylines
+ * should have the phrase book at the top then the index below (where has the
+ * index gone)?" — the index having previously lived on /storylines/deals in the
+ * legacy chrome, which he called AWFUL.
+ *
+ * Both are typographic, not decorative: the chips reuse .brf-suggest so a
+ * pattern looks exactly like the suggested questions already on the page, and
+ * the index is one hairline table in the same ink as the deal page. No cards,
+ * no fills, no rounded corners. */
+
+.brf-patterns {
+  margin-top: 14px;
+  border-top: 1px solid var(--brf-line);
+  padding-top: 10px;
+  max-width: 760px;
+}
+.brf-patterns > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.brf-patterns > summary::-webkit-details-marker {
+  display: none;
+}
+.brf-patterns > summary:hover .brf-patterns-hint {
+  color: var(--brf-ink);
+}
+.brf-patterns-hint {
+  font-size: 11px;
+  color: var(--brf-ink-faint);
+}
+.brf-patterns-body {
+  margin-top: 10px;
+}
+.brf-pattern-group + .brf-pattern-group {
+  margin-top: 12px;
+}
+.brf-pattern-group > .brf-label {
+  color: var(--brf-ink-light);
+  margin: 0 0 6px;
+}
+
+/* the corpus caveat, demoted from a banner bar to one quiet line */
+.brf-corpus-note {
+  margin: 26px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--brf-ink-faint);
+  max-width: 62em;
+  text-wrap: pretty;
+}
+.brf-corpus-stamp {
+  color: var(--brf-ink-quiet);
+}
+
+.brf-index {
+  margin-top: 30px;
+  scroll-margin-top: calc(var(--brf-head-h, 108px) + 12px);
+}
+.brf-index-note {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--brf-ink-light);
+  margin: 10px 0 0;
+}
+.brf-index-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 2px;
+}
+.brf-index-table th {
+  text-align: left;
+  padding: 8px 10px 6px 0;
+  border-bottom: 1px solid var(--brf-line);
+  color: var(--brf-ink-faint);
+  white-space: nowrap;
+}
+.brf-index-table td {
+  padding: 9px 10px 9px 0;
+  border-bottom: 1px solid var(--brf-line);
+  font-size: 12.5px;
+  color: var(--brf-ink-light);
+  vertical-align: baseline;
+}
+.brf-index-row:hover td {
+  background: var(--brf-accent-soft);
+}
+.brf-index-link {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brf-ink);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+.brf-index-link:hover {
+  border-bottom-color: var(--brf-ink);
+}
+.brf-index-date {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.brf-index-value,
+.brf-index-table th.brf-index-value {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  padding-right: 0;
+}
+.brf-index-dash {
+  color: var(--brf-ink-quiet);
+}
+/* The old four-column index shed its sector column by position at 640px. The
+ * index is ten columns now and sheds them by NAME in section 10 below — a
+ * positional selector against the new header would hide the acquirer. */
+
+.brf-scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--brf-line) transparent;
+}
+.brf-scroll-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.brf-scroll-thin::-webkit-scrollbar-thumb {
+  background: var(--brf-line);
+}
+.brf-scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ------------------------------------------------------------- dark parity */
+
+/* PM's review page is light-only. /storylines pages can sit inside .mtx-scope,
+ * which DOES follow the OS preference (styles/tokens.css), so the ink language
+ * is mirrored here rather than left to render dark-on-dark. Every rule above
+ * reads a token, so both themes fall out of this one block. */
+@media (prefers-color-scheme: dark) {
+  .brf {
+    --brf-paper: #131312;
+    --brf-paper-2: #1d1d1b;
+    --brf-ink: #f1f0ed;
+    --brf-ink-light: #a9a7a1;
+    --brf-ink-faint: #807d77;
+    --brf-ink-quiet: #666460;
+    --brf-line: #333230;
+    --brf-line-strong: #4a4845;
+    --brf-accent-soft: rgba(241, 240, 237, 0.06);
+    --brf-navy: #7d9dff;
+    --brf-blue: #7ba7e0;
+    --brf-rose: #e08a9c;
+    --brf-amber: #d6ab6a;
+  }
+  .brf-section-head {
+    border-bottom-color: var(--brf-ink);
+  }
+  .brf-quote-corpus {
+    background: rgba(123, 167, 224, 0.1);
+  }
+  .brf-reading-detail {
+    background: var(--brf-paper-2);
+  }
+}
+
+:root[data-theme='light'] .brf {
+  --brf-paper: #ffffff;
+  --brf-paper-2: #f6f6f6;
+  --brf-ink: #1f1f1f;
+  --brf-ink-light: #6b6b6b;
+  --brf-ink-faint: #9a9a9a;
+  --brf-ink-quiet: #b0b0b0;
+  --brf-line: #e0e0e0;
+  --brf-line-strong: #bdbdbd;
+  --brf-navy: #1b3fa0;
+  --brf-blue: #2f6db5;
+  --brf-rose: #b14e63;
+  --brf-amber: #a87a2e;
+}
+
+/* ------- 10. the full vocabulary + the deal index's column controls ------- */
+
+/* Ben, 2026-07-27, verbatim: (a) "why do few options - why can't we show the
+ * full suite of options - like board met - offer received with all of the sub
+ * categories?"; (b) "why is the filtering so limited. Why can't we filter by
+ * all the columns available in the table. Btw do the column filters match those
+ * in the precedent machine project and can we add the same extra columns too?"
+ *
+ * (a) reuses section 9 wholesale — .brf-vocab IS .brf-patterns with a second
+ * caption, and a type chip IS .brf-suggest — so the two browse affordances read
+ * as one family rather than as two designs stacked.
+ *
+ * (b) is precedent-machine's DealsTable.js header-control UX (popover, sort
+ * options, checklists, chip row) ported off Tailwind onto these tokens. PM's
+ * rounded corners and shadows do not survive the port: this chrome is hairlines
+ * and ink, and section 1's own note already forbids a reused component leaking
+ * a rounded corner in. */
+
+/* --- the full-vocabulary disclosure --- */
+
+.brf-vocab {
+  margin-top: 10px;
+}
+.brf-vocab .brf-pattern-group + .brf-pattern-group {
+  margin-top: 14px;
+}
+.brf-vocab-note {
+  margin: 14px 0 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--brf-ink-faint);
+  max-width: 62em;
+  text-wrap: pretty;
+}
+/* a drafted, uncertified pattern is shown for what it is — never hidden, never
+ * dressed up as settled */
+.brf-suggest-draft {
+  border-style: dotted;
+  color: var(--brf-ink-light);
+}
+.brf-suggest-on {
+  border-color: var(--brf-ink);
+  background: var(--brf-ink);
+  color: var(--brf-paper);
+}
+.brf-suggest-on:hover {
+  background: var(--brf-ink);
+  color: var(--brf-paper);
+}
+
+/* --- the sub-category row under a type's heading --- */
+
+.brf-subfilters {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--brf-line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.brf-subfilter-group {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.brf-subfilter-group > .brf-label {
+  color: var(--brf-ink-light);
+  flex: 0 0 auto;
+  min-width: 84px;
+}
+.brf-subfilter-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.brf-subfilter-clear {
+  align-self: flex-start;
+  font-size: 11px;
+  color: var(--brf-ink-light);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--brf-line-strong);
+}
+.brf-subfilter-clear:hover {
+  color: var(--brf-ink);
+  border-bottom-color: var(--brf-ink);
+}
+
+/* --- the index's search box + chip row --- */
+
+.brf-index-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.brf-index-search input {
+  flex: 1 1 260px;
+  max-width: 340px;
+  font: inherit;
+  font-size: 12.5px;
+  padding: 5px 8px;
+  color: var(--brf-ink);
+  background: var(--brf-paper);
+  border: 1px solid var(--brf-line-strong);
+  border-radius: 0;
+}
+.brf-index-search input:focus {
+  outline: none;
+  border-color: var(--brf-ink);
+}
+.brf-index-search > .brf-label {
+  color: var(--brf-ink-faint);
+}
+.brf-index-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.brf-index-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: inherit;
+  font-size: 11px;
+  padding: 3px 8px;
+  color: var(--brf-ink);
+  background: var(--brf-paper);
+  border: 1px solid var(--brf-line-strong);
+  cursor: pointer;
+}
+.brf-index-chip:hover {
+  border-color: var(--brf-ink);
+}
+.brf-index-chip-x {
+  color: var(--brf-ink-faint);
+}
+.brf-index-clearall {
+  font: inherit;
+  font-size: 11px;
+  color: var(--brf-ink-light);
+  background: none;
+  border: 0;
+  border-bottom: 1px dotted var(--brf-line-strong);
+  padding: 0;
+  cursor: pointer;
+}
+.brf-index-clearall:hover {
+  color: var(--brf-ink);
+}
+
+/* --- the header controls --- */
+
+/* Ten columns do not fit a phone, and the table must never widen the page: the
+ * overflow lives here, and the popover is position:fixed precisely so it can
+ * escape this clip (PM's own technique). */
+.brf-index-scroll {
+  overflow-x: auto;
+}
+.brf-index-th {
+  padding: 8px 14px 6px 0;
+  white-space: nowrap;
+}
+.brf-index-thbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--brf-ink-faint);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.brf-index-thbtn:hover,
+.brf-index-thbtn.is-on {
+  color: var(--brf-ink);
+}
+.brf-index-arrow {
+  font-size: 8px;
+}
+.brf-index-caret {
+  font-size: 8px;
+  color: var(--brf-ink-quiet);
+}
+.brf-index-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  font-family: var(--brf-mono);
+  font-size: 9px;
+  letter-spacing: 0;
+  color: var(--brf-paper);
+  background: var(--brf-ink);
+}
+/* the price column reads right-aligned in both the head and the body */
+.brf-col-perShare {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  padding-right: 0;
+}
+.brf-index-empty {
+  padding: 22px 0;
+  font-size: 12.5px;
+  color: var(--brf-ink-light);
+  text-align: center;
+}
+
+.brf-colpop {
+  position: fixed;
+  z-index: 200;
+  width: 260px;
+  background: var(--brf-paper);
+  border: 1px solid var(--brf-ink);
+  font-family: var(--brf-sans);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 400;
+  color: var(--brf-ink);
+}
+.brf-colpop-body {
+  padding: 6px 0;
+}
+.brf-colpop-sorts {
+  display: flex;
+  flex-direction: column;
+  padding: 0 8px 6px;
+  border-bottom: 1px solid var(--brf-line);
+}
+.brf-colpop-sort {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  text-align: left;
+  color: var(--brf-ink-light);
+  background: none;
+  border: 0;
+  padding: 3px 4px;
+  cursor: pointer;
+}
+.brf-colpop-sort:hover {
+  background: var(--brf-accent-soft);
+  color: var(--brf-ink);
+}
+.brf-colpop-sort.is-on {
+  color: var(--brf-ink);
+  font-weight: 700;
+}
+.brf-colpop-tick {
+  display: inline-block;
+  width: 10px;
+}
+.brf-colpop-range,
+.brf-colpop-list {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.brf-colpop-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.brf-colpop-field > .brf-label {
+  color: var(--brf-ink-faint);
+}
+.brf-colpop-input {
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 6px;
+  width: 100%;
+  color: var(--brf-ink);
+  background: var(--brf-paper);
+  border: 1px solid var(--brf-line-strong);
+  border-radius: 0;
+}
+.brf-colpop-input:focus {
+  outline: none;
+  border-color: var(--brf-ink);
+}
+.brf-colpop-actions {
+  display: flex;
+  justify-content: space-between;
+}
+.brf-colpop-actions button {
+  font: inherit;
+  font-size: 11px;
+  color: var(--brf-ink-light);
+  background: none;
+  border: 0;
+  border-bottom: 1px dotted var(--brf-line-strong);
+  padding: 0;
+  cursor: pointer;
+}
+.brf-colpop-actions button:hover {
+  color: var(--brf-ink);
+}
+.brf-colpop-scroll {
+  max-height: 220px;
+  overflow-y: auto;
+}
+.brf-colpop-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 2px;
+  cursor: pointer;
+}
+.brf-colpop-item:hover {
+  background: var(--brf-accent-soft);
+}
+.brf-colpop-item > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.brf-colpop-empty {
+  margin: 4px 2px;
+  font-style: italic;
+  color: var(--brf-ink-faint);
+}
+
+/* Priority shedding, as section 1 does it for the masthead: the columns a
+ * reader can most afford to lose go first, and the parties/date/price spine
+ * always survives. */
+/* The four advisor/counsel columns used to be shed here at 1100px and 900px.
+ * They are now off by default and added deliberately through the section-11
+ * column picker, so shedding them by viewport would silently undo a choice a
+ * reader just made. The rule is kept for the two columns nobody opts into. */
+@media (max-width: 640px) {
+  .brf-col-sector,
+  .brf-col-consideration {
+    display: none;
+  }
+}
+
+/* ---- 11. the detailed-filters cascade + the index's column picker ------- */
+
+/* Ben, 2026-07-27, verbatim: (a) "this should be fucking simple" — on the two
+ * chip walls that used to sit under the ask box, now one collapsed disclosure
+ * of ordinary dropdowns; (b) "In the index page - you should be able to add
+ * columns like in precedent machine".
+ *
+ * (a) reuses section 9's disclosure geometry exactly (.brf-cascade IS
+ * .brf-patterns with selects instead of chips) so the page still reads as one
+ * design rather than a new control panel bolted on. The selects are native
+ * <select>s deliberately: a brief-styled listbox would be a bespoke widget to
+ * maintain and would lose the platform's own keyboard and touch behaviour for
+ * nothing. They are given this chrome's border and type, and nothing else —
+ * the option list is the OS's, as it should be.
+ *
+ * (b) precedent-machine has no column picker to port (its COLUMNS array of ten
+ * is fixed and always fully rendered — see components/DealsTable.js), so this
+ * is new work cut in PM's visual language: the SAME .brf-colpop fixed-position
+ * checklist popover section 10 already ported from its ColumnPopover, with its
+ * "Select all" pair. Nothing new is invented at the pixel level. */
+
+/* --- the cascade --- */
+
+.brf-cascade {
+  margin-top: 14px;
+  border-top: 1px solid var(--brf-line);
+  padding-top: 10px;
+  max-width: 760px;
+}
+.brf-cascade > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.brf-cascade > summary::-webkit-details-marker {
+  display: none;
+}
+.brf-cascade > summary .brf-label {
+  color: var(--brf-ink-light);
+}
+.brf-cascade > summary:hover .brf-label {
+  color: var(--brf-ink);
+}
+.brf-cascade-body {
+  margin-top: 12px;
+}
+.brf-cascade-form + .brf-cascade-form {
+  margin-top: 10px;
+}
+.brf-cascade-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.brf-cascade-row > .brf-label {
+  color: var(--brf-ink-light);
+  flex: 0 0 8.5em;
+}
+.brf-cascade-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+}
+.brf-cascade-select {
+  font: inherit;
+  font-family: var(--brf-sans);
+  font-size: 12.5px;
+  letter-spacing: 0;
+  padding: 4px 6px;
+  max-width: 17em;
+  color: var(--brf-ink);
+  background: var(--brf-paper);
+  border: 1px solid var(--brf-line-strong);
+  border-radius: 0;
+}
+.brf-cascade-select:focus {
+  outline: none;
+  border-color: var(--brf-ink);
+}
+.brf-cascade-go {
+  flex: 0 0 auto;
+}
+.brf-cascade-note {
+  margin: 14px 0 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--brf-ink-faint);
+  max-width: 62em;
+}
+
+/* --- the index's column picker --- */
+
+.brf-colpick {
+  position: relative;
+  margin-left: auto;
+}
+.brf-colpick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--brf-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  cursor: pointer;
+  color: var(--brf-ink-light);
+  background: transparent;
+  border: 1px solid var(--brf-line-strong);
+  border-radius: 0;
+}
+.brf-colpick-btn:hover,
+.brf-colpick-btn.is-on {
+  color: var(--brf-ink);
+  border-color: var(--brf-ink);
+}
+/* The parties column cannot be unticked — it is the row's only route to the
+ * deal page. Shown as unavailable rather than silently ignoring the click. */
+.brf-colpop-item input:disabled + span {
+  color: var(--brf-ink-quiet);
+}
+.brf-colpop-item:has(input:disabled) {
+  cursor: default;
+}
+
+@media (max-width: 640px) {
+  .brf-cascade-row > .brf-label {
+    flex: 1 0 100%;
+  }
+  .brf-cascade-select {
+    max-width: 100%;
+    flex: 1 1 100%;
+  }
+}

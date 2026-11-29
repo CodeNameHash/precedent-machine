@@ -1,0 +1,474 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deal-storylines.local/schemas/w12-run-measurements-v1.json",
+  "title": "W12 measured 250-deal run",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "run_id",
+    "measured_at",
+    "frozen_sample",
+    "package_binding",
+    "package_receipt",
+    "w11q_candidate",
+    "w11q_closeout",
+    "member_ids",
+    "module_measurements",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "w12_run_measurements"
+    },
+    "run_id": {
+      "$ref": "#/$defs/digest"
+    },
+    "measured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "frozen_sample": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/w12-frozen-sample.json"
+            }
+          }
+        }
+      ]
+    },
+    "package_binding": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/w12-deal-terms-package-binding.json"
+            }
+          }
+        }
+      ]
+    },
+    "package_receipt": {
+      "$ref": "#/$defs/reference"
+    },
+    "w11q_candidate": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/public-quality-gate-candidate.json"
+            }
+          }
+        }
+      ]
+    },
+    "w11q_closeout": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/public-quality-gate-closeout.json"
+            }
+          }
+        }
+      ]
+    },
+    "member_ids": {
+      "$ref": "#/$defs/exact250"
+    },
+    "module_measurements": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/moduleMeasurementOverview"
+        },
+        {
+          "$ref": "#/$defs/moduleMeasurementDocuments"
+        },
+        {
+          "$ref": "#/$defs/moduleMeasurementDealTerms"
+        },
+        {
+          "$ref": "#/$defs/moduleMeasurementSaleProcess"
+        },
+        {
+          "$ref": "#/$defs/moduleMeasurementOpinionsProjections"
+        },
+        {
+          "$ref": "#/$defs/moduleMeasurementManagementInterests"
+        },
+        {
+          "$ref": "#/$defs/moduleMeasurementSearch"
+        },
+        {
+          "$ref": "#/$defs/moduleMeasurementComparison"
+        },
+        {
+          "$ref": "#/$defs/moduleMeasurementEvidence"
+        },
+        {
+          "$ref": "#/$defs/moduleMeasurementCorrections"
+        },
+        {
+          "$ref": "#/$defs/moduleMeasurementStatus"
+        },
+        {
+          "$ref": "#/$defs/moduleMeasurementAlerts"
+        }
+      ],
+      "items": false
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "members_total",
+        "modules_total",
+        "processing_seconds",
+        "run_started_at",
+        "run_completed_at",
+        "review_started_at",
+        "review_completed_at",
+        "reviewed_items",
+        "review_capacity_per_day",
+        "repair_started_at",
+        "repair_completed_at",
+        "repaired_items",
+        "repair_capacity_per_day",
+        "review_queue_items",
+        "failure_count"
+      ],
+      "properties": {
+        "members_total": {
+          "const": 250
+        },
+        "modules_total": {
+          "const": 12
+        },
+        "processing_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "run_started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "run_completed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "review_started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "review_completed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reviewed_items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "review_capacity_per_day": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "repair_started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "repair_completed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "repaired_items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "repair_capacity_per_day": {
+          "type": "number",
+          "minimum": 0
+        },
+        "review_queue_items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failure_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "exact250": {
+      "type": "array",
+      "minItems": 250,
+      "maxItems": 250,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "moduleMeasurementBase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "module_id",
+        "covered_member_ids",
+        "processed_members",
+        "failed_members",
+        "processing_seconds",
+        "evidence"
+      ],
+      "properties": {
+        "module_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "covered_member_ids": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/exact250"
+            },
+            {
+              "const": {
+                "$data": "/member_ids"
+              }
+            }
+          ]
+        },
+        "processed_members": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 250
+        },
+        "failed_members": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 250
+        },
+        "processing_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "evidence": {
+          "$ref": "#/$defs/reference"
+        }
+      }
+    },
+    "moduleMeasurementOverview": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/moduleMeasurementBase"
+        },
+        {
+          "properties": {
+            "module_id": {
+              "const": "overview"
+            }
+          }
+        }
+      ]
+    },
+    "moduleMeasurementDocuments": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/moduleMeasurementBase"
+        },
+        {
+          "properties": {
+            "module_id": {
+              "const": "documents"
+            }
+          }
+        }
+      ]
+    },
+    "moduleMeasurementDealTerms": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/moduleMeasurementBase"
+        },
+        {
+          "properties": {
+            "module_id": {
+              "const": "deal-terms"
+            }
+          }
+        }
+      ]
+    },
+    "moduleMeasurementSaleProcess": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/moduleMeasurementBase"
+        },
+        {
+          "properties": {
+            "module_id": {
+              "const": "sale-process"
+            }
+          }
+        }
+      ]
+    },
+    "moduleMeasurementOpinionsProjections": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/moduleMeasurementBase"
+        },
+        {
+          "properties": {
+            "module_id": {
+              "const": "opinions-projections"
+            }
+          }
+        }
+      ]
+    },
+    "moduleMeasurementManagementInterests": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/moduleMeasurementBase"
+        },
+        {
+          "properties": {
+            "module_id": {
+              "const": "management-interests"
+            }
+          }
+        }
+      ]
+    },
+    "moduleMeasurementSearch": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/moduleMeasurementBase"
+        },
+        {
+          "properties": {
+            "module_id": {
+              "const": "search"
+            }
+          }
+        }
+      ]
+    },
+    "moduleMeasurementComparison": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/moduleMeasurementBase"
+        },
+        {
+          "properties": {
+            "module_id": {
+              "const": "comparison"
+            }
+          }
+        }
+      ]
+    },
+    "moduleMeasurementEvidence": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/moduleMeasurementBase"
+        },
+        {
+          "properties": {
+            "module_id": {
+              "const": "evidence"
+            }
+          }
+        }
+      ]
+    },
+    "moduleMeasurementCorrections": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/moduleMeasurementBase"
+        },
+        {
+          "properties": {
+            "module_id": {
+              "const": "corrections"
+            }
+          }
+        }
+      ]
+    },
+    "moduleMeasurementStatus": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/moduleMeasurementBase"
+        },
+        {
+          "properties": {
+            "module_id": {
+              "const": "status"
+            }
+          }
+        }
+      ]
+    },
+    "moduleMeasurementAlerts": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/moduleMeasurementBase"
+        },
+        {
+          "properties": {
+            "module_id": {
+              "const": "alerts"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

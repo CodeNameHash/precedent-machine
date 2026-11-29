@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W9-2",
+  "title": "Restart-safe tranche runner",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w9-2-restart-safe-tranche-runner",
+  "owner": "runner mechanics agent",
+  "goal": "Prove restart-safe, replay-safe and repair-safe runner mechanics for fixed-50 generated tranche execution, so W9 processing can resume without duplicate or hidden member outcomes.",
+  "user_visible_result": "The programme has a fixed-50 runner path that can restart and replay generated tranches safely before the full corpus run begins.",
+  "in_scope": [
+    "Own the fixed-50 runner script and its behaviour tests.",
+    "Prove restart-safe and replay-safe execution for generated W9 tranches.",
+    "Write generated results under `docs/reports/w9-tranches/**`, with one state and safe evidence path plus recomputed digest for every planned member.",
+    "Prove typed handling for repair-pending, review-required, review-rejected, source-missing and failed member outcomes.",
+    "Keep runner mechanics separate from universe freeze, completion reconciliation and measurements."
+  ],
+  "out_of_scope": [
+    "Approved-50 freezing and tranche plan content, which belong to W9-1.",
+    "Exact-once processing and review ledgers and completion evidence, which belong to W9-3.",
+    "Quality sample, measurements, forecast and closeout, which belong to W9-4."
+  ],
+  "files_owned": [
+    "docs/workstreams/W9-2.json",
+    "scripts/gates/run-fixed-50-proof.js",
+    "tests/gates/fixed-50-proof.test.js",
+    "docs/reports/w9-tranches/**",
+    "evidence/fixed-50/tranches/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W9.json",
+    "docs/workstreams/W9-1.json",
+    "docs/core/ROADMAP.json",
+    "docs/PLAN.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "pages/storylines/deals/[dealId].js",
+    "lib/server/deal-page-data.js",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "W9 execution uses generated `W9-TNNN` tranche IDs from `docs/reports/w9-tranche-plan.json`.",
+    "The runner must be restart-safe and must not hide duplicate, skipped or conflicting member outcomes.",
+    "Every generated result must bind the frozen-universe digest, tranche-plan digest, DA-R50 receipt and one evidence path and digest for each planned member."
+  ],
+  "interfaces": [
+    "A runner restart is one resumed execution against the same tranche plan after interruption.",
+    "A replay is one repeated execution that must not duplicate already-accounted member states.",
+    "A member result contains one member ID, one readiness state and one safe evidence reference whose file digest is recomputed.",
+    "This child proves mechanics only. It does not claim full fixed-50 completion."
+  ],
+  "start_after": [
+    "W9-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A restart-safe fixed-50 runner script for generated tranche execution.",
+    "A focused test suite that proves replay-safe and repair-safe fixed-50 mechanics.",
+    "Generated per-tranche result files with exact planned membership and evidence-backed per-member states."
+  ],
+  "acceptance_criteria": [
+    "The runner handles generated tranche IDs and restart paths without duplicate member accounting.",
+    "The tests prove typed non-ready outcomes and replay-safe behaviour.",
+    "Every planned member gets exactly one evidence-backed result state. Only `ready` can contribute to parent completion.",
+    "The owned files do not overlap W9-1, W9-3 or W9-4."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W9-2.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/gates/fixed-50-proof.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the runner mechanics proved, the exact tests used, and every acceptance command with pass or fail status.",
+  "review_state": "drafted"
+}

@@ -1,0 +1,123 @@
+{
+  "note": "Two ledger gaps found while filling positions.stance, both required by taxonomy v1.1 amendments item 28 (Ben, binding): the exclusivity_declined response branches only resolve when the declining row sits in a responds_to thread containing a prior exclusivity_requested. (a) responds_to links that the corpus narration states but step-6 never emitted; (b) exclusivity positions the extractor never emitted for spans that state an exclusivity term verbatim. Nothing here is inferred beyond the quoted span.",
+  "generated_by": "stance-enrichment pass",
+  "links": [
+    {
+      "deal": "Prometheus Biosciences, Inc.",
+      "deal_id": "eee4f270-4f7b-48b8-a66d-4d1a0ddc82d7",
+      "from_action_id": "4869e8a0-4e4e-55ba-a38c-976d2bacb9fd",
+      "to_action_id": "808706d3-2fd2-5d67-a70c-3a75a39e4f01",
+      "link_type": "responds_to",
+      "confidence": 0.9,
+      "evidence_from": "Following these discussions, the Board approved the Unaudited Prospective Financial Information and directed Prometheus management to inform Merck that ... Prometheus was not willing to enter into an exclusivity agreement",
+      "evidence_to": "Merck ... would only continue to engage with Prometheus regarding a potential acquisition if Prometheus provided specific guidance on the terms at which Prometheus would be willing to enter into exclusivity with Merck",
+      "why": "The April 14 Board determination answers Merck's April 13 demand for exclusivity terms; the narration explicitly directs management 'to inform Merck'."
+    },
+    {
+      "deal": "Prometheus Biosciences, Inc.",
+      "deal_id": "eee4f270-4f7b-48b8-a66d-4d1a0ddc82d7",
+      "from_action_id": "83985ac2-7b65-5284-acc3-3b59f1a114bd",
+      "to_action_id": "808706d3-2fd2-5d67-a70c-3a75a39e4f01",
+      "link_type": "responds_to",
+      "confidence": 0.9,
+      "evidence_from": "Mr. McKenna called Mr. Patel to inform him that the Board was willing to proceed to negotiate definitive transaction agreements with Merck on an expedited but non-exclusive basis",
+      "evidence_to": "Merck ... would only continue to engage ... if Prometheus provided specific guidance on the terms at which Prometheus would be willing to enter into exclusivity with Merck",
+      "why": "The call is the delivery of that answer to Merck's exclusivity demand, one day later."
+    },
+    {
+      "deal": "Metsera, Inc.",
+      "deal_id": "885edae5-49e8-464a-9f33-edd229119d7c",
+      "from_action_id": "81c1b558-d2ce-50e0-97a2-7b8df3e02c68",
+      "to_action_id": "77c59057-cea9-5fff-ae11-f053166836a4",
+      "link_type": "responds_to",
+      "confidence": 0.85,
+      "evidence_from": "(f) included an exclusivity period of over a month (such matters described in clauses (a) to (f), the \"August 11 Party 2 Open Items\")",
+      "evidence_to": "The August 11 Party 2 Proposal also (a) included a draft exclusivity agreement that provided for exclusivity through 9:00 a.m. Eastern Time on September 15, 2025",
+      "why": "The Board's open-items list is expressly enumerated against the August 11 Party 2 Proposal, which is the action carrying that proposal's exclusivity request."
+    },
+    {
+      "deal": "Metsera, Inc.",
+      "deal_id": "885edae5-49e8-464a-9f33-edd229119d7c",
+      "from_action_id": "7b045bc1-47a4-5acf-9c6d-7126a18f8700",
+      "to_action_id": "77c59057-cea9-5fff-ae11-f053166836a4",
+      "link_type": "responds_to",
+      "confidence": 0.85,
+      "evidence_from": "a month long period of exclusivity was longer than it was prepared to agree to if it would agree to exclusivity at all",
+      "evidence_to": "included a draft exclusivity agreement that provided for exclusivity through 9:00 a.m. Eastern Time on September 15, 2025",
+      "why": "'A month long period of exclusivity' is the August 11 Party 2 request; the Board is answering it."
+    },
+    {
+      "deal": "Metsera, Inc.",
+      "deal_id": "885edae5-49e8-464a-9f33-edd229119d7c",
+      "from_action_id": "dde45cc8-fd14-58a5-8a8f-870bd4eb566c",
+      "to_action_id": "77c59057-cea9-5fff-ae11-f053166836a4",
+      "link_type": "responds_to",
+      "confidence": 0.85,
+      "evidence_from": "to enter into an exclusivity agreement with Party 2 through 9:00 a.m. Eastern Time on September 8, 2025, provided that alignment could be reached on the outstanding CVR milestone items",
+      "evidence_to": "a draft exclusivity agreement that provided for exclusivity through 9:00 a.m. Eastern Time on September 15, 2025",
+      "why": "The Board resolves on the exclusivity Party 2 asked for in the August 11 Proposal, shortening it by a week."
+    },
+    {
+      "deal": "Covance Inc.",
+      "deal_id": "4f015417-0845-406a-b6ea-e606faf37e46",
+      "from_action_id": "c1a6aaa1-60cb-5e06-8124-562d7b5c7c83",
+      "to_action_id": "7233cc32-8843-59a8-bb0d-80c6536605a3",
+      "link_type": "responds_to",
+      "confidence": 0.9,
+      "evidence_from": "On October 14, 2014, Mr. Herring contacted the chief executive officer of Company A by telephone and provided a counter-offer of $99 per share, comprised of 50% cash and 50% Company A stock, with no exclusivity period during negotiations.",
+      "evidence_to": "The letter again requested a 30-day exclusivity period.",
+      "why": "Herring's October 14 counter-offer answers Company A's October 13 letter, which is the action carrying the 30-day exclusivity request."
+    },
+    {
+      "deal": "Envestnet, Inc.",
+      "deal_id": "1f80bec7-294b-4590-b861-2c156e75aadc",
+      "from_action_id": "1ef0a15a-bd81-5eac-ad40-0a8fa9f23f8d",
+      "to_action_id": "a8a9321b-b6d4-54f5-9c87-055a9fbbc647",
+      "link_type": "responds_to",
+      "confidence": 0.85,
+      "evidence_from": "Morgan Stanley was authorized by the Board to counter Bain's proposal with a price of $64.00 per share in cash with one week of exclusivity",
+      "evidence_to": "had completed its due diligence ... provided that the Company agree to an exclusivity period",
+      "why": "The Board's counter is expressly a counter to the June Bain Proposal, the action carrying Bain's exclusivity condition."
+    }
+  ],
+  "new_positions": [
+    {
+      "deal": "Covance Inc.",
+      "deal_id": "4f015417-0845-406a-b6ea-e606faf37e46",
+      "action_id": "c1a6aaa1-60cb-5e06-8124-562d7b5c7c83",
+      "mention_id": "45ccf6cd-a246-44ed-ab56-584c8b76918a",
+      "occurrence_id": null,
+      "term_key": "exclusivity",
+      "value_text": "with no exclusivity period during negotiations",
+      "value_numeric": 0,
+      "value_unit": "days",
+      "stance": "rejected",
+      "channel": "call",
+      "stated_on": "2014-10-14",
+      "date_kind": "stated",
+      "proposed_by_actor_id": "01f5352f-699c-4ddd-bdd8-cb20f5b3c441",
+      "directed_at_actor_id": "cc47efe3-29d5-4292-8fa1-835794dcd355",
+      "counterparty_actor_id": "cc47efe3-29d5-4292-8fa1-835794dcd355",
+      "why": "The extractor emitted price and consideration-mix positions for this counter-offer but no exclusivity position, although the span states the exclusivity term verbatim ('with no exclusivity period during negotiations') in answer to Company A's 30-day request the previous day. Decline-by-omission; actors taken from the sibling positions on the October 13 request (Company A = cc47efe3, Covance/Herring = 01f5352f)."
+    },
+    {
+      "deal": "Envestnet, Inc.",
+      "deal_id": "1f80bec7-294b-4590-b861-2c156e75aadc",
+      "action_id": "1ef0a15a-bd81-5eac-ad40-0a8fa9f23f8d",
+      "mention_id": "d5211eab-1118-40ac-be95-091d24bdc7fa",
+      "occurrence_id": null,
+      "term_key": "exclusivity",
+      "value_text": "counter Bain's proposal with a price of $64.00 per share in cash with one week of exclusivity",
+      "value_numeric": 7,
+      "value_unit": "days",
+      "stance": "countered",
+      "channel": null,
+      "stated_on": "2024-06-21",
+      "date_kind": "contained",
+      "proposed_by_actor_id": "525c48e2-7c54-4e64-b70e-f415cac46dc2",
+      "directed_at_actor_id": "048096ad-7837-4283-b313-47bf8069424b",
+      "counterparty_actor_id": "048096ad-7837-4283-b313-47bf8069424b",
+      "why": "The June 21 Board counter states an exclusivity term (one week) against Bain's open-ended exclusivity condition; no exclusivity position was emitted for the span. Actors taken from the sibling positions on the June Bain Proposal (Bain = 048096ad, Envestnet = 525c48e2)."
+    }
+  ]
+}

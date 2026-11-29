@@ -1,0 +1,12 @@
+revoke all on function public.storyline_write_analysis_worker_health(
+  text, uuid, bigint, text, bigint, bigint, text, integer) from public, anon, authenticated, service_role;
+revoke all on function public.storyline_read_analysis_worker_health(text)
+  from public, anon, authenticated, service_role;
+revoke all on function public.storyline_read_analysis_worker_health_private(text)
+  from public, anon, authenticated, service_role;
+drop function if exists public.storyline_write_analysis_worker_health(
+  text, uuid, bigint, text, bigint, bigint, text, integer);
+drop function if exists public.storyline_read_analysis_worker_health(text);
+drop function if exists public.storyline_read_analysis_worker_health_private(text);
+revoke all on table public.storyline_analysis_worker_health from public, anon, authenticated, service_role;
+drop table if exists public.storyline_analysis_worker_health;

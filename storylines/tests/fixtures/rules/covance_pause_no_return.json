@@ -1,0 +1,71 @@
+{
+  "_source": "Live corpus rows from Covance DEFM14A: negotiations terminated 2013 and paused 2014; no process_resumed event.",
+  "deal": {
+    "deal_id": "fixture:covance",
+    "target": "Covance Inc.",
+    "acquirer": "Laboratory Corporation of America Holdings",
+    "announce_date": "2014-11-02"
+  },
+  "events": [
+    {
+      "id": "5b71878f-4e21-4484-8caa-b4d0cf42e30e",
+      "event_type": "process_paused",
+      "date_start": "2013-03-18",
+      "date_end": "2013-03-18",
+      "date_expression": "March 18, 2013",
+      "verbatim_span": "On March 18, 2013, Mr. Herring provided Mr. King with limited additional nonpublic information. Shortly thereafter the parties terminated negotiations due to an inability to agree on price.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "01f5352f-699c-4ddd-bdd8-cb20f5b3c441",
+          "name": "Mr. Herring",
+          "role": "management",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "77b56b31-c4bc-4dd5-8b00-a8d0c72cd7d6",
+          "name": "Mr. King",
+          "role": "management",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "ffd0de8e-18e1-4761-99f2-adea7c366c16",
+      "event_type": "process_paused",
+      "date_start": "2014-11-01",
+      "date_end": "2014-11-01",
+      "date_expression": "November 1, 2014",
+      "verbatim_span": "Mr. Herring informed Mr. King on November 1, 2014 that he was suspending any discussions with LabCorp over any employment terms until negotiations on the key open points in the merger agreement were complete.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "01f5352f-699c-4ddd-bdd8-cb20f5b3c441",
+          "name": "Mr. Herring",
+          "role": "management",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "77b56b31-c4bc-4dd5-8b00-a8d0c72cd7d6",
+          "name": "Mr. King",
+          "role": "management",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

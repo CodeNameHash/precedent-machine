@@ -1,0 +1,3407 @@
+{
+  "fixture_schema": "storylines-phase2-recorded-secureworks-projection-horizon/1.0.0",
+  "use": "DEVELOPMENT_RECORDED_NOT_LEGALLY_ADJUDICATED",
+  "qualification_eligibility": "INELIGIBLE_FOR_QUALIFICATION",
+  "human_adjudication": "NO_HUMAN_ADJUDICATION",
+  "completed_model_record": {
+    "model_run_id": "model-run:dcc5466a9bd8285008fc030be6f5497bf63a149d2595c0ef9c1e44717034a579",
+    "analysis_run_id": "analysis-run:1b94a630a4c0accdca59c92a1a82a56fcb67e4ed5db55cbc3f54c8e6705706fb",
+    "purpose": "source-unit-extraction",
+    "request_digest": "model-request:0da98fc156bee8d196f8b4b23b91840262b7c18bdcb0bcd835cd781a92f477a3",
+    "response_digest": "model-response:392c2379886fab10b39991625c704ef2c21216c4061c5344b2c84588a1e72a99",
+    "prompt_template_digest": "prompt-template:2cc33a3b56109809cb0cd8df541bbaccca09cdd86248e868466835c7a2d44dff",
+    "extraction_profile_version": "2.1.0",
+    "source_unit_digest": "078051478f4fc0108806871741358373743ef01e156b4a1c4a73e43c0119d6ae",
+    "status": "COMPLETED",
+    "response": {
+      "provider": "codex-cli",
+      "model": "gpt-6-astra",
+      "parameters": {
+        "reasoning_effort": "medium",
+        "live_call": true,
+        "actual_model_reporting": "NOT_REPORTED_BY_CLI",
+        "cost_reporting": "NOT_REPORTED_BY_CLI",
+        "output_contract_version": "storylines-codex-cli-process-output/2.1.0",
+        "output_contract_digest": "2dc32e6fcea425a937637cd75cb05032658ae80c7a9e4e1e951fa4b881088eea",
+        "permission_profile_version": "storylines-extraction/1.0.0",
+        "native_final_response": "REQUIRED"
+      },
+      "output": {
+        "candidates": [
+          {
+            "concept_id": "process.material_event",
+            "value": {
+              "event_date": null,
+              "relative_time": "As part of the Board’s evaluation of a potential transaction, including with Sophos, and its evaluation of the Company’s strategic alternatives",
+              "actors": [
+                "the Company’s management",
+                "the Board"
+              ],
+              "subject": "Preparation and review of the Projections",
+              "description": "The Company’s management prepared internal financial projections for fiscal years ending 2025, 2026 and 2027, with extrapolations through fiscal year ending 2035. The Board reviewed them in evaluating a potential transaction and strategic alternatives, including continuing as an independent public company.",
+              "conditions": [],
+              "related_event_references": []
+            },
+            "quotation": "As part of the Board’s evaluation of a potential transaction, including with Sophos, and its evaluation of the Company’s strategic alternatives (including, but not limited to, continuing as an independent public company), certain internal financial projections for the Company for the fiscal years ending 2025, 2026 and 2027 (and extrapolations therefrom through the fiscal year ending 2035) (the “Projections”) were prepared by the Company’s management and reviewed by the Board.",
+            "field_evidence": {
+              "event_date": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "relative_time": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "actors": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "subject": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "description": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "conditions": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "related_event_references": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            }
+          },
+          {
+            "concept_id": "governance.decision",
+            "value": {
+              "decision_date": null,
+              "relative_time": "In connection with rendering opinions to the Board",
+              "decision_body": "the Board",
+              "decision_action": "Approved the Projections for use by Morgan Stanley and Piper Sandler",
+              "subject": "Use of the Projections for financial analyses in connection with rendering opinions to the Board",
+              "conditions": [],
+              "related_event_references": []
+            },
+            "quotation": "The Projections were provided by the Company to, and approved by the Board for use by, Morgan Stanley (for purposes of performing its financial analyses in connection with rendering its opinion to the Board, which is described in the section entitled “Opinion of Morgan Stanley,” beginning on page 39 of this information statement) and Piper Sandler (for purposes of performing its financial analyses in connection with rendering its opinion to the Board, which is described in the section entitled “Opinion of Piper Sandler,” beginning on page 47 of this information statement).",
+            "field_evidence": {
+              "decision_date": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "relative_time": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "decision_body": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "decision_action": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "subject": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "conditions": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "related_event_references": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            }
+          },
+          {
+            "concept_id": "contact.event",
+            "value": {
+              "contact_date": null,
+              "relative_time": "In connection with rendering opinions to the Board",
+              "actors": [
+                "the Company",
+                "Morgan Stanley",
+                "Piper Sandler"
+              ],
+              "contact_form": "Provision of financial projections",
+              "subject": "The Company provided the Projections to Morgan Stanley and Piper Sandler for their financial analyses in connection with rendering opinions to the Board.",
+              "conditions": [],
+              "related_event_references": []
+            },
+            "quotation": "The Projections were provided by the Company to, and approved by the Board for use by, Morgan Stanley (for purposes of performing its financial analyses in connection with rendering its opinion to the Board, which is described in the section entitled “Opinion of Morgan Stanley,” beginning on page 39 of this information statement) and Piper Sandler (for purposes of performing its financial analyses in connection with rendering its opinion to the Board, which is described in the section entitled “Opinion of Piper Sandler,” beginning on page 47 of this information statement).",
+            "field_evidence": {
+              "contact_date": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "relative_time": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "actors": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "contact_form": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "subject": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "conditions": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "related_event_references": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            }
+          },
+          {
+            "concept_id": "contact.event",
+            "value": {
+              "contact_date": "2024-07-26",
+              "relative_time": null,
+              "actors": [
+                "Sophos",
+                "other potential counterparties"
+              ],
+              "contact_form": "Financial projections made available",
+              "subject": "A portion of the Projections for fiscal years ending 2025, 2026 and 2027 was made available to Sophos and other potential counterparties. The description of those other counterparties is incomplete in the source unit.",
+              "conditions": [],
+              "related_event_references": []
+            },
+            "quotation": "On July 26, 2024, a portion of the Projections with respect to the fiscal years ending 2025, 2026 and 2027 was also made available to Sophos as well as to other potential counterparties that executed a",
+            "field_evidence": {
+              "contact_date": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "relative_time": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "actors": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "contact_form": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "subject": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "conditions": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "related_event_references": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            }
+          }
+        ],
+        "unresolved_references": [
+          {
+            "reference_text": "the Company",
+            "quotation": "were prepared by the Company’s management and reviewed by the Board."
+          },
+          {
+            "reference_text": "the Board",
+            "quotation": "were prepared by the Company’s management and reviewed by the Board."
+          },
+          {
+            "reference_text": "Opinion of Morgan Stanley",
+            "quotation": "the section entitled “Opinion of Morgan Stanley,” beginning on page 39 of this information statement"
+          },
+          {
+            "reference_text": "Opinion of Piper Sandler",
+            "quotation": "the section entitled “Opinion of Piper Sandler,” beginning on page 47 of this information statement"
+          },
+          {
+            "reference_text": "other potential counterparties that executed a",
+            "quotation": "other potential counterparties that executed a"
+          }
+        ],
+        "proposed_coverage": {
+          "state": "PARTIAL",
+          "concept_ids": [
+            "process.material_event",
+            "governance.decision",
+            "contact.event"
+          ]
+        }
+      },
+      "usage": {
+        "input_tokens": 45176,
+        "cached_input_tokens": 9088,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1498,
+        "reasoning_output_tokens": 62,
+        "cost_usd": null,
+        "cost_basis": "NOT_REPORTED_BY_CLI"
+      },
+      "diagnostics": [
+        {
+          "code": "CODE_MODE_HOST_DISABLED",
+          "state": "FAIL_CLOSED",
+          "phase": "BEFORE_TURN"
+        }
+      ]
+    },
+    "request": {
+      "purpose": "source-unit-extraction",
+      "extraction_profile": {
+        "profile_id": "storylines-process-extraction",
+        "version": "2.1.0",
+        "process_contract_version": "storylines-process-extraction/2.1.0",
+        "occurrence_identity_version": "4.0.0",
+        "context_selector_version": "ordered-section-context/2.0.0",
+        "mode": "ordered-section-v1",
+        "bounded_input": "ONE_ORDERED_SOURCE_UNIT_WITH_PRIOR_CONTEXT",
+        "limits": {
+          "max_source_unit_bytes": 16384,
+          "max_linkage_candidates": 128,
+          "max_context_items": 64,
+          "max_context_bytes": 65536,
+          "max_extraction_request_bytes": 98304,
+          "max_reconciliation_batch_items": 8,
+          "max_reconciliation_batch_bytes": 65536,
+          "max_reconciliation_evidence_items": 64,
+          "max_reconciliation_request_bytes": 131072
+        },
+        "concepts": {
+          "bid.proposal": {
+            "semantics": "A disclosed offer with bidder, target, date and consideration. Preserve anonymous party labels. Preserve the source's express characterisation of this proposal's binding nature in source_binding_characterisation, including its scope and exceptions. Otherwise use null. This records source language, not a legal conclusion. Signing a separate agreement does not establish that the proposal is binding.",
+            "required_value_fields": [
+              "bidder",
+              "target",
+              "proposal_date",
+              "consideration"
+            ],
+            "value_schema": {
+              "bidder": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "target": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "proposal_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "consideration": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "proposal_label": {
+                "type": "string",
+                "required": false,
+                "required_for_completeness": false,
+                "nullable": true
+              },
+              "source_binding_characterisation": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              }
+            }
+          },
+          "bid.change": {
+            "semantics": "A disclosed change or same-consideration relationship between offer rounds.",
+            "required_value_fields": [
+              "change_date",
+              "change_type"
+            ],
+            "value_schema": {
+              "change_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "prior_bid_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "bid.proposal"
+              },
+              "revised_bid_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "bid.proposal"
+              },
+              "change_type": {
+                "type": "enum",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true,
+                "values": [
+                  "SAME_CONSIDERATION",
+                  "INCREASE",
+                  "DECREASE",
+                  "MIXED",
+                  "OTHER"
+                ]
+              },
+              "description": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              }
+            }
+          },
+          "bid.collective_offer_label": {
+            "semantics": "An explicit source label that names two or more offer rounds together.",
+            "required_value_fields": [
+              "label",
+              "member_bid_references"
+            ],
+            "value_schema": {
+              "label": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "member_bid_references": {
+                "type": "reference_array",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": false,
+                "reference_concept": "bid.proposal"
+              }
+            }
+          },
+          "entity.alias": {
+            "semantics": "An alias stated expressly in the source. Do not infer an undisclosed identity.",
+            "required_value_fields": [
+              "entity_name",
+              "alias"
+            ],
+            "value_schema": {
+              "entity_name": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "alias": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              }
+            }
+          },
+          "meeting.occurrence": {
+            "semantics": "One disclosed meeting. Do not infer attendees from later contacts.",
+            "required_value_fields": [
+              "meeting_date"
+            ],
+            "value_schema": {
+              "meeting_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "meeting_label": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              }
+            }
+          },
+          "meeting.attendance": {
+            "semantics": "One person or group expressly stated to be present at a linked meeting.",
+            "required_value_fields": [
+              "meeting_reference",
+              "attendee_name"
+            ],
+            "value_schema": {
+              "meeting_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true,
+                "reference_concept": "meeting.occurrence"
+              },
+              "attendee_name": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "attendee_role": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              }
+            }
+          },
+          "exclusivity.request": {
+            "semantics": "A request to negotiate exclusively. It is not an agreement.",
+            "required_value_fields": [
+              "request_date",
+              "requester",
+              "counterparty"
+            ],
+            "value_schema": {
+              "request_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "requester": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "counterparty": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "related_bid_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "bid.proposal"
+              },
+              "scheduled_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              }
+            }
+          },
+          "exclusivity.conditional_authorisation": {
+            "semantics": "Authority to enter exclusivity only if stated conditions are met.",
+            "required_value_fields": [
+              "authorisation_date",
+              "decision_maker",
+              "authorised_counterparty"
+            ],
+            "value_schema": {
+              "authorisation_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "decision_maker": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "authorised_counterparty": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "related_bid_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "bid.proposal"
+              },
+              "scheduled_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": false
+              }
+            }
+          },
+          "exclusivity.entered": {
+            "semantics": "A disclosed entry into an exclusivity agreement with a scheduled end.",
+            "required_value_fields": [
+              "entered_date",
+              "parties"
+            ],
+            "value_schema": {
+              "entered_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "parties": {
+                "type": "string_array",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": false
+              },
+              "related_bid_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "bid.proposal"
+              },
+              "scheduled_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              }
+            }
+          },
+          "exclusivity.proposed_term_change": {
+            "semantics": "A proposed change to exclusivity terms. It is not an agreed change.",
+            "required_value_fields": [
+              "proposal_date",
+              "proposer",
+              "change_type"
+            ],
+            "value_schema": {
+              "proposal_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "proposer": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "agreement_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "exclusivity.entered"
+              },
+              "change_type": {
+                "type": "enum",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true,
+                "values": [
+                  "SHORTEN",
+                  "EXTEND",
+                  "OTHER"
+                ]
+              },
+              "proposed_scheduled_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              }
+            }
+          },
+          "exclusivity.extension": {
+            "semantics": "A disclosed agreed extension. Do not infer it from a proposed later end.",
+            "required_value_fields": [
+              "extension_date",
+              "parties"
+            ],
+            "value_schema": {
+              "extension_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "parties": {
+                "type": "string_array",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": false
+              },
+              "agreement_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "exclusivity.entered"
+              },
+              "prior_scheduled_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              },
+              "scheduled_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              }
+            }
+          },
+          "exclusivity.termination": {
+            "semantics": "A disclosed actual termination. Keep actual end distinct from scheduled end.",
+            "required_value_fields": [
+              "termination_date",
+              "parties",
+              "actual_end_at"
+            ],
+            "value_schema": {
+              "termination_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "parties": {
+                "type": "string_array",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": false
+              },
+              "agreement_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "exclusivity.entered"
+              },
+              "prior_scheduled_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              },
+              "actual_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              }
+            }
+          },
+          "contact.event": {
+            "semantics": "One disclosed contact. It is not a negotiation, offer or agreement unless the source states that separately.",
+            "required_value_fields": [
+              "actors",
+              "subject"
+            ],
+            "value_schema": {
+              "contact_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "actors": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": true
+              },
+              "contact_form": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "contact_date",
+                  "relative_time"
+                ]
+              }
+            ]
+          },
+          "negotiation.event": {
+            "semantics": "One disclosed negotiation or negotiating position. Keep willingness, direction and execution distinct.",
+            "required_value_fields": [
+              "actors",
+              "position_owner",
+              "subject",
+              "disclosed_position"
+            ],
+            "value_schema": {
+              "negotiation_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "actors": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": true
+              },
+              "position_owner": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "disclosed_position": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "negotiation_date",
+                  "relative_time"
+                ]
+              }
+            ]
+          },
+          "process.deal_jump": {
+            "semantics": "One expressly disclosed change from one transaction path or counterparty to another. Preserve the source reason without inferring it.",
+            "required_value_fields": [
+              "actor",
+              "from_subject",
+              "to_subject"
+            ],
+            "value_schema": {
+              "jump_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "actor": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "from_subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "to_subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "disclosed_reason": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "jump_date",
+                  "relative_time"
+                ]
+              }
+            ]
+          },
+          "governance.decision": {
+            "semantics": "One expressly disclosed Board or committee decision, including its decision maker and action.",
+            "required_value_fields": [
+              "decision_body",
+              "decision_action",
+              "subject"
+            ],
+            "value_schema": {
+              "decision_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "decision_body": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "decision_action": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "decision_date",
+                  "relative_time"
+                ]
+              }
+            ]
+          },
+          "process.signing": {
+            "semantics": "One expressly disclosed signing or execution event. A direction or authorisation is not execution.",
+            "required_value_fields": [
+              "parties",
+              "agreement_name"
+            ],
+            "value_schema": {
+              "signing_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "parties": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": true
+              },
+              "agreement_name": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "signing_date",
+                  "relative_time"
+                ]
+              }
+            ]
+          },
+          "process.material_event": {
+            "semantics": "One other source-disclosed material process event, without classifying it as unusual.",
+            "required_value_fields": [
+              "actors",
+              "subject",
+              "description"
+            ],
+            "value_schema": {
+              "event_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "actors": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": true
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "description": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "event_date",
+                  "relative_time"
+                ]
+              }
+            ]
+          },
+          "adviser.engagement": {
+            "semantics": "One disclosed adviser engagement, the client served and the disclosed role.",
+            "required_value_fields": [
+              "adviser",
+              "client",
+              "disclosed_role"
+            ],
+            "value_schema": {
+              "engagement_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "adviser": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "client": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "disclosed_role": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_reference": {
+                "type": "reference",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": []
+          },
+          "adviser.advice": {
+            "semantics": "One disclosed advice event. Preserve adviser, recipient, subject, substance and any linked meeting. Substance is an actual disclosed recommendation, conclusion or analytical point, not the fact that advice was given or its topic. Use SUBSTANCE_STATED only for disclosed substance. Use ADVICE_REPORTED_ONLY when advice is reported without its substance, and keep disclosed_substance null. If the disclosure state is unknown, use null for both fields. A disclosed recommendation remains substance even if its supporting analyses are not disclosed.",
+            "required_value_fields": [
+              "adviser",
+              "recipient",
+              "subject",
+              "disclosed_substance",
+              "substance_disclosure"
+            ],
+            "value_schema": {
+              "advice_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "adviser": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "recipient": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "disclosed_substance": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "meeting_reference": {
+                "type": "reference",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "meeting.occurrence"
+                ]
+              },
+              "substance_disclosure": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true,
+                "values": [
+                  "SUBSTANCE_STATED",
+                  "ADVICE_REPORTED_ONLY"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "advice_date",
+                  "relative_time"
+                ]
+              },
+              {
+                "type": "ADVICE_SUBSTANCE_DISCLOSED",
+                "state_field": "substance_disclosure",
+                "substance_field": "disclosed_substance"
+              }
+            ]
+          },
+          "adviser.fee": {
+            "semantics": "One disclosed adviser fee. Keep amount or formula, basis and payment conditions separate from opinion delivery.",
+            "required_value_fields": [
+              "adviser",
+              "client",
+              "amount_basis"
+            ],
+            "value_schema": {
+              "adviser": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "client": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "amount": {
+                "type": "decimal_string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "currency": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "amount_basis": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true,
+                "values": [
+                  "PER_SHARE",
+                  "AGGREGATE"
+                ]
+              },
+              "formula": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "payment_conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "payment_timing": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "values": [
+                  "UPFRONT",
+                  "CONTINGENT",
+                  "MIXED"
+                ]
+              },
+              "engagement_reference": {
+                "type": "reference",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "adviser.engagement"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "MONEY_AMOUNT_OR_FORMULA",
+                "amount_field": "amount",
+                "currency_field": "currency",
+                "basis_field": "amount_basis",
+                "formula_field": "formula"
+              }
+            ]
+          },
+          "adviser.opinion": {
+            "semantics": "One expressly disclosed opinion delivery or non-delivery. Missing disclosure is not non-delivery.",
+            "required_value_fields": [
+              "adviser",
+              "subject",
+              "delivery_state"
+            ],
+            "value_schema": {
+              "opinion_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "adviser": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "recipient": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "disclosed_conclusion": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "opinion_form": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "values": [
+                  "ORAL",
+                  "WRITTEN",
+                  "ORAL_CONFIRMED_IN_WRITING"
+                ]
+              },
+              "written_opinion_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "delivery_state": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true,
+                "values": [
+                  "EXPRESSLY_DELIVERED",
+                  "EXPRESSLY_NOT_DELIVERED"
+                ]
+              },
+              "qualifications": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "advice_reference": {
+                "type": "reference",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "adviser.advice"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "OPINION_DISCLOSURE",
+                "delivery_state_field": "delivery_state",
+                "date_fields": [
+                  "opinion_date",
+                  "relative_time"
+                ],
+                "delivered_fields": [
+                  "recipient",
+                  "opinion_form"
+                ]
+              }
+            ]
+          },
+          "process.disclosed_interest": {
+            "semantics": "One source-disclosed conflict or process interest. Preserve the disclosure without inventing a legal classification.",
+            "required_value_fields": [
+              "interested_person",
+              "interest_description",
+              "process_relevance"
+            ],
+            "value_schema": {
+              "disclosure_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "interested_person": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "interest_description": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "process_relevance": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "source_characterisation": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": []
+          },
+          "projection.version_count": {
+            "semantics": "One count of projection versions expressly stated by the source. Draft references are not counted.",
+            "required_value_fields": [
+              "version_count",
+              "count_basis"
+            ],
+            "value_schema": {
+              "disclosure_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "preparer": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "version_count": {
+                "type": "positive_integer",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "count_basis": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "related_event_reference": {
+                "type": "reference",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": []
+          },
+          "process.consideration_calculation": {
+            "semantics": "One expressly disclosed price, consideration or premium calculation. Preserve visible inputs and formula without calculating or classifying legal value.",
+            "required_value_fields": [
+              "calculation_kind",
+              "subject",
+              "inputs",
+              "formula",
+              "result_amount",
+              "result_unit",
+              "result_origin"
+            ],
+            "value_schema": {
+              "calculation_kind": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true,
+                "values": [
+                  "PRICE",
+                  "CONSIDERATION",
+                  "PREMIUM"
+                ]
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "inputs": {
+                "type": "money_component_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": true,
+                "item_schema": {
+                  "label": {
+                    "type": "string",
+                    "required": true,
+                    "nullable": false,
+                    "required_for_completeness": true
+                  },
+                  "input_role": {
+                    "type": "enum",
+                    "required": true,
+                    "nullable": false,
+                    "required_for_completeness": true,
+                    "values": [
+                      "COMPARISON_PRICE",
+                      "CONSIDERATION_COMPONENT"
+                    ]
+                  },
+                  "amount": {
+                    "type": "decimal_string",
+                    "required": true,
+                    "nullable": true,
+                    "required_for_completeness": true
+                  },
+                  "currency": {
+                    "type": "string",
+                    "required": true,
+                    "nullable": true,
+                    "required_for_completeness": true
+                  },
+                  "amount_basis": {
+                    "type": "enum",
+                    "required": true,
+                    "nullable": true,
+                    "required_for_completeness": true,
+                    "values": [
+                      "PER_SHARE",
+                      "AGGREGATE"
+                    ]
+                  },
+                  "payment_timing": {
+                    "type": "enum",
+                    "required": true,
+                    "nullable": true,
+                    "required_for_completeness": false,
+                    "values": [
+                      "UPFRONT",
+                      "CONTINGENT"
+                    ]
+                  }
+                }
+              },
+              "formula": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "result_amount": {
+                "type": "decimal_string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "result_unit": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true,
+                "values": [
+                  "MONEY",
+                  "PERCENT"
+                ]
+              },
+              "result_currency": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "result_basis": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "values": [
+                  "PER_SHARE",
+                  "AGGREGATE"
+                ]
+              },
+              "conversion_inputs": {
+                "type": "conversion_input_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "item_schema": {
+                  "label": {
+                    "type": "string",
+                    "required": true,
+                    "nullable": false,
+                    "required_for_completeness": true
+                  },
+                  "from_unit": {
+                    "type": "string",
+                    "required": true,
+                    "nullable": false,
+                    "required_for_completeness": true
+                  },
+                  "to_unit": {
+                    "type": "string",
+                    "required": true,
+                    "nullable": false,
+                    "required_for_completeness": true
+                  },
+                  "factor": {
+                    "type": "decimal_string",
+                    "required": true,
+                    "nullable": false,
+                    "required_for_completeness": true
+                  }
+                }
+              },
+              "conversion_formula": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "result_origin": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true,
+                "values": [
+                  "SOURCE_REPORTED"
+                ]
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "COMPLETE_MONEY_COMPONENTS",
+                "field": "inputs"
+              },
+              {
+                "type": "CONSISTENT_CALCULATION_UNITS",
+                "field": "inputs",
+                "conversion_inputs_field": "conversion_inputs",
+                "conversion_formula_field": "conversion_formula"
+              },
+              {
+                "type": "COMPLETE_CALCULATION_RESULT"
+              }
+            ]
+          },
+          "process.important_event": {
+            "semantics": "One residual important process event with a proposed importance reason. It is not labelled unusual.",
+            "required_value_fields": [
+              "actors",
+              "subject",
+              "description",
+              "importance_reason"
+            ],
+            "value_schema": {
+              "event_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "actors": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": true
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "description": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "importance_reason": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "event_date",
+                  "relative_time"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "section_manifest_id": "ordered-section-manifest:e60c9dbcc9646799bcd0846c3a1abce38bc25161291e7565058f3b891b8503e5",
+      "sequence_index": 284,
+      "preceding_context_checkpoint": {
+        "context_checkpoint_id": "section-context-checkpoint:e971f4d0d62cce8fb916ddf3dd61603825613ea6c986d64fa14134110fe20f7e",
+        "section_manifest_id": "ordered-section-manifest:e60c9dbcc9646799bcd0846c3a1abce38bc25161291e7565058f3b891b8503e5",
+        "reducer_version": "ordered-structural-range-context/1.0.0",
+        "next_sequence_index": 284,
+        "current_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+        "current_source_unit_digest": "078051478f4fc0108806871741358373743ef01e156b4a1c4a73e43c0119d6ae",
+        "prior_result_count": 284,
+        "prior_result_digest": "ordered-section-prior-results:2d32f8526f603e6c7ed63a6bdaa00e37f031ea95bb7eae76f8b0d94a5e89bab7",
+        "included_item_count": 32,
+        "included_item_digest": "ordered-context-included:c4771530f80421362841e30ef4878ec0f6d31df4638d064ccb2de9739c020536",
+        "context_delivery": {
+          "state": "DEGRADED",
+          "omitted_item_count": 754,
+          "omitted_item_digest": "ordered-context-omissions:818f53c0075af9f3cf473fbae8049f78cf8a8f938995f092b3fd103843644869",
+          "mandatory_items_omitted": 281
+        },
+        "collection_version": "storylines-ordered-structural-range-collection/1.0.0",
+        "current_range_ref": {
+          "range_id": "structural-range:e2bb277821e0b5800b24fb83f7ba693cfc64ba8cfc75563845ce5dbcc37e9675",
+          "range_key": "PROJECTION_INTRODUCTION",
+          "scope_role": "PROJECTION_INTRODUCTION",
+          "structural_heading": {
+            "label": "Projections",
+            "start_byte": 251424,
+            "end_byte": 251435,
+            "text_sha256": "ba821bcfa53ba4183a36e4fc5fa159d36237878b8c8bae121291fc2a2c6603bc"
+          },
+          "noncontiguous_with_prior_selected_range": false,
+          "preceding_exclusion_ids": []
+        },
+        "source_scope_digest": "ordered-range-source-scope:658f6269028e76ed6c416f257638899f111cd1d88eb918894d28b955a433a979"
+      },
+      "section_context": {
+        "context_checkpoint_id": "section-context-checkpoint:e971f4d0d62cce8fb916ddf3dd61603825613ea6c986d64fa14134110fe20f7e",
+        "candidates": [],
+        "unresolved_references": [
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 283,
+            "unresolved_reference_id": "unresolved-reference:01e8c6ebfda2fe0e1ae59e48a1d69386ce0034b3762f1fc0824c1fcc5289c11b",
+            "reference_text": "the Board",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:e37533537b494ddd2348550fa7968d4e8077b3e352f7bd5c5f62b733a018da92",
+            "evidence_span_id": "evidence-span:1978000c282007f741a8f0d6d8cb93c8c92c025e71944d076600c5bbf42e6536",
+            "evidence": {
+              "evidence_span_id": "evidence-span:1978000c282007f741a8f0d6d8cb93c8c92c025e71944d076600c5bbf42e6536",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:e37533537b494ddd2348550fa7968d4e8077b3e352f7bd5c5f62b733a018da92",
+              "start_byte": 251737,
+              "end_byte": 251878,
+              "quotation": "the Board regularly evaluates, projections as to the Company’s future performance as part of its business and strategic planning processes.",
+              "quotation_sha256": "d72ed1f4abdf73da914a18e5c84c951f49e309ed5524ef424ddfea0f5ef111e6",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "CONTIGUOUS_PRIOR_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 283,
+            "unresolved_reference_id": "unresolved-reference:41671e9f21720452626f8fad5d5aac3559585c0b214b1d35e3d1bdba716f973c",
+            "reference_text": "the Company",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:e37533537b494ddd2348550fa7968d4e8077b3e352f7bd5c5f62b733a018da92",
+            "evidence_span_id": "evidence-span:220215b396d722c0b757908cd3e6a6a8111b3e06334bcb4c1626cf94e04d9afc",
+            "evidence": {
+              "evidence_span_id": "evidence-span:220215b396d722c0b757908cd3e6a6a8111b3e06334bcb4c1626cf94e04d9afc",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:e37533537b494ddd2348550fa7968d4e8077b3e352f7bd5c5f62b733a018da92",
+              "start_byte": 251436,
+              "end_byte": 251664,
+              "quotation": "The Company does not as a matter of course make public long-term projections as to future performance, earnings or other results due to the inherent unpredictability of projections and their underlying assumptions and estimates.",
+              "quotation_sha256": "d1f063c0dbc6739e01e134a1a754879b3c3e64744de4f6b7107ced1080e34471",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "CONTIGUOUS_PRIOR_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 282,
+            "unresolved_reference_id": "unresolved-reference:721386c6fddee06d7fe0a45ee3ca35a2e4c3ce2d8bea621575765411932b9559",
+            "reference_text": "the Company",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:a6cd1416476d8347f991b2cbd26c053e7d39d436a98adf01cd1cf9b4d12ae699",
+            "evidence_span_id": "evidence-span:e5ef7fd5bcb34de802f25c45add7e002ebdee11609af48cafd573eb45665ca16",
+            "evidence": {
+              "evidence_span_id": "evidence-span:e5ef7fd5bcb34de802f25c45add7e002ebdee11609af48cafd573eb45665ca16",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:a6cd1416476d8347f991b2cbd26c053e7d39d436a98adf01cd1cf9b4d12ae699",
+              "start_byte": 251266,
+              "end_byte": 251345,
+              "quotation": "with respect to the Company and the Merger and other participants in the Merger",
+              "quotation_sha256": "bbecbb4dc1f06a57acef12fa429ff1e2dcd1e6348451b1ae1d4a5bb538b2841b",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 282,
+            "unresolved_reference_id": "unresolved-reference:c29b6917e29e64202b991f5aa82cbcd02ab06644b834413e45d15d2f307534bb",
+            "reference_text": "the Merger",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:a6cd1416476d8347f991b2cbd26c053e7d39d436a98adf01cd1cf9b4d12ae699",
+            "evidence_span_id": "evidence-span:e5ef7fd5bcb34de802f25c45add7e002ebdee11609af48cafd573eb45665ca16",
+            "evidence": {
+              "evidence_span_id": "evidence-span:e5ef7fd5bcb34de802f25c45add7e002ebdee11609af48cafd573eb45665ca16",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:a6cd1416476d8347f991b2cbd26c053e7d39d436a98adf01cd1cf9b4d12ae699",
+              "start_byte": 251266,
+              "end_byte": 251345,
+              "quotation": "with respect to the Company and the Merger and other participants in the Merger",
+              "quotation_sha256": "bbecbb4dc1f06a57acef12fa429ff1e2dcd1e6348451b1ae1d4a5bb538b2841b",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 281,
+            "unresolved_reference_id": "unresolved-reference:24537413dda893f0929db0edfcf5f46350493e8641e4141e97f52d005cbef15a",
+            "reference_text": "the Merger",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+            "evidence_span_id": "evidence-span:d89b7fddd0ee22bfdb60010bb24532008c54b132d02dd5f0325fda9d88446104",
+            "evidence": {
+              "evidence_span_id": "evidence-span:d89b7fddd0ee22bfdb60010bb24532008c54b132d02dd5f0325fda9d88446104",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+              "start_byte": 250064,
+              "end_byte": 250126,
+              "quotation": "financial advisor to the Company in connection with the Merger",
+              "quotation_sha256": "e5c5e0f6bee14c3ed11d4df384c138e59caf7c839c053e90b2c52ca721a14987",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 281,
+            "unresolved_reference_id": "unresolved-reference:5e60c1c2ba4fe56e79cbbfbabd033f4881c1e2d78daba83eca7c395cec7d2874",
+            "reference_text": "the Company",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+            "evidence_span_id": "evidence-span:d89b7fddd0ee22bfdb60010bb24532008c54b132d02dd5f0325fda9d88446104",
+            "evidence": {
+              "evidence_span_id": "evidence-span:d89b7fddd0ee22bfdb60010bb24532008c54b132d02dd5f0325fda9d88446104",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+              "start_byte": 250064,
+              "end_byte": 250126,
+              "quotation": "financial advisor to the Company in connection with the Merger",
+              "quotation_sha256": "e5c5e0f6bee14c3ed11d4df384c138e59caf7c839c053e90b2c52ca721a14987",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 281,
+            "unresolved_reference_id": "unresolved-reference:9d4426fcdeb5177d00c576d7e18f7195278148bfd11e31079475a5ad5bbb0c23",
+            "reference_text": "the delivery of Piper Sandler’s opinion",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+            "evidence_span_id": "evidence-span:2151af5e48a778a3202fa98170911ac4344e30d15a7111a02930e31bde40d4f4",
+            "reported_quotation": "In the three-year period preceding the delivery of Piper Sandler’s opinion",
+            "reported_quotation_sha256": "6d6a3b234a9d5f191520d3c9c676f04bf15dd65bfdec877883d22ca87f0d12d9",
+            "reported_quotation_match_count": 2,
+            "evidence_normalization": "AMBIGUOUS_QUOTATION_WIDENED_TO_SOURCE_UNIT",
+            "evidence_normalization_version": "1.0.0",
+            "evidence_role": "CONTEXT_ONLY",
+            "evidence": {
+              "evidence_span_id": "evidence-span:2151af5e48a778a3202fa98170911ac4344e30d15a7111a02930e31bde40d4f4",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+              "start_byte": 249668,
+              "end_byte": 250919,
+              "quotation": "In the three-year period preceding the delivery of Piper Sandler’s opinion, Piper Sandler and its affiliates have provided financial advisory services to Sophos and/or certain of its affiliates, for which Piper Sandler has received compensation of approximately $11 million. In the three-year period preceding the delivery of Piper Sandler’s opinion, independent of Piper Sandler acting as a financial advisor to the Company in connection with the Merger, Piper Sandler and its affiliates have not provided financial advisory or other investment banking services to the Company and its known affiliates for which Piper Sandler received compensation. Piper Sandler may also, in the future, provide investment banking and financial advisory services to the Company, Sophos or entities that are affiliated with the Company or Sophos, for which Piper Sandler would expect to receive compensation. In addition, in the ordinary course of its business, Piper Sandler and its affiliates may actively trade securities of the Company, Sophos, Dell, or entities that are affiliated with the Company, Sophos, or Dell, for their own accounts or the accounts of their customers and, accordingly, may at any time hold a long or short position in such securities.",
+              "quotation_sha256": "2c79a3edba0331b36e36753867f850bca804551669a18282a28b0fd9cb1b9e0a",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 280,
+            "unresolved_reference_id": "unresolved-reference:4db5c80c94fc31dcd80615d1cd3357c244029b3838fd92f18026f6b00f987ff3",
+            "reference_text": "the Company",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+            "evidence_span_id": "evidence-span:6564209af896d51aeb60682908e06130d06f8af97b0bae3bfccb7ec110bab2c7",
+            "evidence": {
+              "evidence_span_id": "evidence-span:6564209af896d51aeb60682908e06130d06f8af97b0bae3bfccb7ec110bab2c7",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+              "start_byte": 249003,
+              "end_byte": 249090,
+              "quotation": "Piper Sandler acted as a financial advisor to the Company in connection with the Merger",
+              "quotation_sha256": "6d6ce2f02ee95a3470e67e89c580b54efd35d8e798fb98171862df0c5920ac19",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 280,
+            "unresolved_reference_id": "unresolved-reference:6d3699a599d267bebdec157d44044b854f5123cde60af334d15a6c2a3bc011c6",
+            "reference_text": "its fairness opinion",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+            "evidence_span_id": "evidence-span:0836b09f151da027d22ecf4f34278a5963e95dc90bb11d09e1dd985e143cd7d1",
+            "evidence": {
+              "evidence_span_id": "evidence-span:0836b09f151da027d22ecf4f34278a5963e95dc90bb11d09e1dd985e143cd7d1",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+              "start_byte": 249286,
+              "end_byte": 249371,
+              "quotation": "Piper Sandler also received a fee of $1.0 million for rendering its fairness opinion.",
+              "quotation_sha256": "80ebd2c98283344ebe91db02a3e2da8aa40e0a33bbac4e9d38dd699cefa05e9f",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 280,
+            "unresolved_reference_id": "unresolved-reference:7a1635c29d3f444bc16a5343a047848461cc597f8b8e8928f854268b0939f26a",
+            "reference_text": "the Merger",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+            "evidence_span_id": "evidence-span:93a137c0da81aae1fcada1f842df0a836fa3b4b79c0ae852e27a431eb11ae174",
+            "evidence": {
+              "evidence_span_id": "evidence-span:93a137c0da81aae1fcada1f842df0a836fa3b4b79c0ae852e27a431eb11ae174",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+              "start_byte": 249213,
+              "end_byte": 249285,
+              "quotation": "the entirety of which is contingent upon the consummation of the Merger.",
+              "quotation_sha256": "a0eb2d475513f30e2dfed5702a53b2523b4e4641282c3aa2ea31c0da281e3e1c",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 280,
+            "unresolved_reference_id": "unresolved-reference:855a2e8d1ebca425b3946fbe503d70098db8dd7f9302b8e5bca92cd4f2f58927",
+            "reference_text": "The Board",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+            "evidence_span_id": "evidence-span:4247ba429d146cd9f379eb4964d1a3252c7e07b0fa622f7359e193240248562f",
+            "evidence": {
+              "evidence_span_id": "evidence-span:4247ba429d146cd9f379eb4964d1a3252c7e07b0fa622f7359e193240248562f",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+              "start_byte": 248810,
+              "end_byte": 248870,
+              "quotation": "The Board selected Piper Sandler to be its financial advisor",
+              "quotation_sha256": "3acef0cda478c2fc84097675dfd1c5185b811e6c61bad49400f6141ae8f16cee",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 278,
+            "unresolved_reference_id": "unresolved-reference:12bfd1cc0933135e7d128f9a82aa07c2c56838f9c5e5c9390f9419921cc030e3",
+            "reference_text": "PS Excluded Shares",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:61db2c38dabc26a5edff83ba8c247ad208137128e63919f435f0b8b6548e05c5",
+            "evidence_span_id": "evidence-span:7544b0a9a5ed441d9b973745a25d31ddb47ff7784bb17db8547af69f977035cc",
+            "evidence": {
+              "evidence_span_id": "evidence-span:7544b0a9a5ed441d9b973745a25d31ddb47ff7784bb17db8547af69f977035cc",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:61db2c38dabc26a5edff83ba8c247ad208137128e63919f435f0b8b6548e05c5",
+              "start_byte": 248297,
+              "end_byte": 248345,
+              "quotation": "other than the holders of the PS Excluded Shares",
+              "quotation_sha256": "cdcb61ca6abcbb74e0767ed3064790bb619d77648c1f953402b8928602e15d64",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 278,
+            "unresolved_reference_id": "unresolved-reference:2ce27576678d07448fdde0165ed7dbf4f7fb29ebae1a317976b31f57ebdf0cd6",
+            "reference_text": "the Merger",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:61db2c38dabc26a5edff83ba8c247ad208137128e63919f435f0b8b6548e05c5",
+            "evidence_span_id": "evidence-span:bb0aa8a9585c2e140e2b86617bffa2cf5f8db522514c2974e3ad79c02fe000fe",
+            "evidence": {
+              "evidence_span_id": "evidence-span:bb0aa8a9585c2e140e2b86617bffa2cf5f8db522514c2974e3ad79c02fe000fe",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:61db2c38dabc26a5edff83ba8c247ad208137128e63919f435f0b8b6548e05c5",
+              "start_byte": 248152,
+              "end_byte": 248171,
+              "quotation": "party to the Merger",
+              "quotation_sha256": "94bb8be70f4e7947dff6efe5112e942e2720960e141f10eecd419d591d9c2d06",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 278,
+            "unresolved_reference_id": "unresolved-reference:2e54def7defbfb195876c7da15ebb2719042fff235fb5338d7625d3f35ee0f5b",
+            "reference_text": "Class A Common Stock",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:61db2c38dabc26a5edff83ba8c247ad208137128e63919f435f0b8b6548e05c5",
+            "evidence_span_id": "evidence-span:3892cec12a49bb129c1f21b3958992d6c63ac50757df1ae13891b97b6b6523a6",
+            "evidence": {
+              "evidence_span_id": "evidence-span:3892cec12a49bb129c1f21b3958992d6c63ac50757df1ae13891b97b6b6523a6",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:61db2c38dabc26a5edff83ba8c247ad208137128e63919f435f0b8b6548e05c5",
+              "start_byte": 248260,
+              "end_byte": 248295,
+              "quotation": "the holders of Class A Common Stock",
+              "quotation_sha256": "7fdfdce0e5f6a296bd3dde766dd66a438361805efb6d2d95758f5c220635b42e",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 275,
+            "unresolved_reference_id": "unresolved-reference:0ec0033f8f99c40c1544fbb8cb5fc79ae200717ed91a23eb3f804b8bc8a87cc6",
+            "reference_text": "PS Excluded Shares",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+            "evidence_span_id": "evidence-span:441ebf92af28fb0f00b33ec187de4a870fdb9f347b004dcf3883e05578ff8608",
+            "evidence": {
+              "evidence_span_id": "evidence-span:441ebf92af28fb0f00b33ec187de4a870fdb9f347b004dcf3883e05578ff8608",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+              "start_byte": 246889,
+              "end_byte": 246937,
+              "quotation": "other than the holders of the PS Excluded Shares",
+              "quotation_sha256": "cdcb61ca6abcbb74e0767ed3064790bb619d77648c1f953402b8928602e15d64",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 275,
+            "unresolved_reference_id": "unresolved-reference:146e74f4a6c65c4e6cdef5cd2d02fc7e6f31d27146d60b789d7c7fd3c7519b82",
+            "reference_text": "Parent",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+            "evidence_span_id": "evidence-span:7c3b2109f2ef9499897e115e371316f263055b9ae90ada79f9474dbd0946dc24",
+            "evidence": {
+              "evidence_span_id": "evidence-span:7c3b2109f2ef9499897e115e371316f263055b9ae90ada79f9474dbd0946dc24",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+              "start_byte": 247389,
+              "end_byte": 247440,
+              "quotation": "Parent’s ability to fund the Merger consideration",
+              "quotation_sha256": "0dc4ff2db0511f602f5f4c15af198c8b082d3eed6f23e1165c097806b920d24c",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 275,
+            "unresolved_reference_id": "unresolved-reference:402aa4fd9a31ae7e8b7a6c6d68d70d97840ae938981ebb669df0d50a60d9e624",
+            "reference_text": "any agreements or arrangements",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+            "evidence_span_id": "evidence-span:62d86fd112bfa98afc332de0ff0023e3311c165ab9f622ea58a72989f979dc19",
+            "evidence": {
+              "evidence_span_id": "evidence-span:62d86fd112bfa98afc332de0ff0023e3311c165ab9f622ea58a72989f979dc19",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+              "start_byte": 247660,
+              "end_byte": 247863,
+              "quotation": "any agreements or arrangements between the Company and Sophos and their respective affiliates (other than Dell), on the one hand, and Dell (other than the Company and its subsidiaries), on the other hand",
+              "quotation_sha256": "33f54d80f28a9e755b7a7e69878ad929422d2a69b7000708ff65fbdd4cc28a1f",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 275,
+            "unresolved_reference_id": "unresolved-reference:7ccdd4b58dc295e97643ede2340f7fd71c2b5faeea40fa42c21f5443876537d8",
+            "reference_text": "Piper Sandler’s opinion",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+            "evidence_span_id": "evidence-span:b0d384ef949b0df7588e5745feabe4dae18eccb9dc6a5dddebed775646685e45",
+            "evidence": {
+              "evidence_span_id": "evidence-span:b0d384ef949b0df7588e5745feabe4dae18eccb9dc6a5dddebed775646685e45",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+              "start_byte": 246760,
+              "end_byte": 246815,
+              "quotation": "Piper Sandler’s opinion addressed solely the fairness",
+              "quotation_sha256": "b301748e09127259126eb883c80275cd1bc3e14df711c93b8748698a556874e7",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 275,
+            "unresolved_reference_id": "unresolved-reference:940b6007db285693f35a3c33eabc5c5154ca7c1dda18e7ad62a52fde2b42c223",
+            "reference_text": "Class A Common Stock",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+            "evidence_span_id": "evidence-span:2dc5c4e8e4286712ee75bb84093093870ded12cab30c85364abdd7bd280cba40",
+            "evidence": {
+              "evidence_span_id": "evidence-span:2dc5c4e8e4286712ee75bb84093093870ded12cab30c85364abdd7bd280cba40",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+              "start_byte": 246852,
+              "end_byte": 246887,
+              "quotation": "the holders of Class A Common Stock",
+              "quotation_sha256": "7fdfdce0e5f6a296bd3dde766dd66a438361805efb6d2d95758f5c220635b42e",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 275,
+            "unresolved_reference_id": "unresolved-reference:a3977c32fae37088dbda1944212fd2f55236a4564dfe8efdd8fa49cad88ba763",
+            "reference_text": "the Merger",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+            "evidence_span_id": "evidence-span:5545cb200a13c0e9bdaac1ea6cdec813c11dfd71250b234682b48273e0f641a5",
+            "evidence": {
+              "evidence_span_id": "evidence-span:5545cb200a13c0e9bdaac1ea6cdec813c11dfd71250b234682b48273e0f641a5",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+              "start_byte": 246942,
+              "end_byte": 247000,
+              "quotation": "the Merger consideration set forth in the Merger Agreement",
+              "quotation_sha256": "ef29f0d89e2397628ea4e3d2cb8a87436135509f5de3d4e9554ba149fce3d289",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 275,
+            "unresolved_reference_id": "unresolved-reference:b2a195dc9ee8899facaee4887baa8d972d4e2fb552face3c17fc536945d4a1f6",
+            "reference_text": "the Company",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+            "evidence_span_id": "evidence-span:2765461e69e5ebec01cf7c714d24efc73f20f6ef2ed44a13eb65e1702e828f2e",
+            "evidence": {
+              "evidence_span_id": "evidence-span:2765461e69e5ebec01cf7c714d24efc73f20f6ef2ed44a13eb65e1702e828f2e",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+              "start_byte": 247302,
+              "end_byte": 247387,
+              "quotation": "any alternative transaction or business strategy that may be available to the Company",
+              "quotation_sha256": "937e8574480e7509cd3a825cf94b3a46f2ebe34fe58019432df8ed10e5bc3dff",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 275,
+            "unresolved_reference_id": "unresolved-reference:cc0b5f3690fb13e26a44925d1ad460c204fbe6cb8c63c317c081964a7785d5f4",
+            "reference_text": "the Merger Agreement",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+            "evidence_span_id": "evidence-span:5545cb200a13c0e9bdaac1ea6cdec813c11dfd71250b234682b48273e0f641a5",
+            "evidence": {
+              "evidence_span_id": "evidence-span:5545cb200a13c0e9bdaac1ea6cdec813c11dfd71250b234682b48273e0f641a5",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+              "start_byte": 246942,
+              "end_byte": 247000,
+              "quotation": "the Merger consideration set forth in the Merger Agreement",
+              "quotation_sha256": "ef29f0d89e2397628ea4e3d2cb8a87436135509f5de3d4e9554ba149fce3d289",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 275,
+            "unresolved_reference_id": "unresolved-reference:d2a3d6b764bd53dee8e9a176b7df4f8979538a894bf84317a33767e72d94df77",
+            "reference_text": "officer, director, or employee of any",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+            "evidence_span_id": "evidence-span:229097a42b4cf009e0c6f45eeceb10d8068b5aa83255b10662bb0e41a175aa2f",
+            "evidence": {
+              "evidence_span_id": "evidence-span:229097a42b4cf009e0c6f45eeceb10d8068b5aa83255b10662bb0e41a175aa2f",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+              "start_byte": 247982,
+              "end_byte": 248127,
+              "quotation": "Furthermore, Piper Sandler expressed no opinion with respect to the amount or nature of compensation to any officer, director, or employee of any",
+              "quotation_sha256": "3c6fd78a6be64739c0f234dd194ea59e0ea6812a888a9e42d249e9103031ce03",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 274,
+            "unresolved_reference_id": "unresolved-reference:204562bdb5176f88a29058ac4b33f8654f667e4f24a5f8f91a5498a51a09d548",
+            "reference_text": "the Merger",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:5ce1ef26d62150f048b52ecd546bb620884050aaf9318b73d774976c3f22b6b4",
+            "evidence_span_id": "evidence-span:e169734dcc65d7a1c8c04951f56be991fa7164ef1a42509a7155d0014e5f8472",
+            "evidence": {
+              "evidence_span_id": "evidence-span:e169734dcc65d7a1c8c04951f56be991fa7164ef1a42509a7155d0014e5f8472",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:5ce1ef26d62150f048b52ecd546bb620884050aaf9318b73d774976c3f22b6b4",
+              "start_byte": 246372,
+              "end_byte": 246540,
+              "quotation": "Piper Sandler expressed no opinion as to the price at which shares of the Class A Common Stock may trade following the announcement of the Merger or at any future time.",
+              "quotation_sha256": "dd191a5234bda1c26760c7c00443fbe2a651dd62b5b67e5ded8a52ed4b49586f",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 274,
+            "unresolved_reference_id": "unresolved-reference:5b9226b4ef9774e8f8f02f7a9700419290ace564910b39619725e13b0b59fad3",
+            "reference_text": "Piper Sandler’s opinion",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:5ce1ef26d62150f048b52ecd546bb620884050aaf9318b73d774976c3f22b6b4",
+            "evidence_span_id": "evidence-span:48161248ed2c531ba53f427d8e28a37605365564a049b391bcabf495a58677fc",
+            "evidence": {
+              "evidence_span_id": "evidence-span:48161248ed2c531ba53f427d8e28a37605365564a049b391bcabf495a58677fc",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:5ce1ef26d62150f048b52ecd546bb620884050aaf9318b73d774976c3f22b6b4",
+              "start_byte": 246052,
+              "end_byte": 246239,
+              "quotation": "Piper Sandler’s opinion was necessarily based upon the information available to it and facts and circumstances as they existed and were subject to evaluation on the date of its opinion.",
+              "quotation_sha256": "cc9c8dad9da6c4a1f361a0d1793d5a1dc2e3dfbdf971b6225978d5d3cec864de",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 274,
+            "unresolved_reference_id": "unresolved-reference:e2d7f678f32547054942ed5b2446f670bef0c46419373bba09690e186a2a3c72",
+            "reference_text": "the Class A Common Stock",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:5ce1ef26d62150f048b52ecd546bb620884050aaf9318b73d774976c3f22b6b4",
+            "evidence_span_id": "evidence-span:e169734dcc65d7a1c8c04951f56be991fa7164ef1a42509a7155d0014e5f8472",
+            "evidence": {
+              "evidence_span_id": "evidence-span:e169734dcc65d7a1c8c04951f56be991fa7164ef1a42509a7155d0014e5f8472",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:5ce1ef26d62150f048b52ecd546bb620884050aaf9318b73d774976c3f22b6b4",
+              "start_byte": 246372,
+              "end_byte": 246540,
+              "quotation": "Piper Sandler expressed no opinion as to the price at which shares of the Class A Common Stock may trade following the announcement of the Merger or at any future time.",
+              "quotation_sha256": "dd191a5234bda1c26760c7c00443fbe2a651dd62b5b67e5ded8a52ed4b49586f",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 273,
+            "unresolved_reference_id": "unresolved-reference:0c437f314047b959dcacff206a5545568acb80e5c5159d46d07d6d983c20b0f5",
+            "reference_text": "its opinion",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:ffe33e3e160e2813b69e38a604f0f94cbede8f512e4efc977675de2fed393a8b",
+            "evidence_span_id": "evidence-span:d5aae4cb6e5dbab67affcf977819af2de709239b5bfc5847f9b359e730c3ba10",
+            "evidence": {
+              "evidence_span_id": "evidence-span:d5aae4cb6e5dbab67affcf977819af2de709239b5bfc5847f9b359e730c3ba10",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:ffe33e3e160e2813b69e38a604f0f94cbede8f512e4efc977675de2fed393a8b",
+              "start_byte": 244632,
+              "end_byte": 244673,
+              "quotation": "In arriving at its opinion, Piper Sandler",
+              "quotation_sha256": "d3cb928cc5f4cb0945481bec248c29569bdfec14bcf033e9a1fcc80d6ab8545d",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 273,
+            "unresolved_reference_id": "unresolved-reference:276aa3213e01bffceae7ed75da7fc1ab2d58a2955260507a513c5d7e48d22b14",
+            "reference_text": "the Merger",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:ffe33e3e160e2813b69e38a604f0f94cbede8f512e4efc977675de2fed393a8b",
+            "evidence_span_id": "evidence-span:93e08e406a9f853e6873ece01a28a0f14093dd9029c36da4ab420bbf383e8202",
+            "evidence": {
+              "evidence_span_id": "evidence-span:93e08e406a9f853e6873ece01a28a0f14093dd9029c36da4ab420bbf383e8202",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:ffe33e3e160e2813b69e38a604f0f94cbede8f512e4efc977675de2fed393a8b",
+              "start_byte": 246029,
+              "end_byte": 246051,
+              "quotation": "other than the Merger.",
+              "quotation_sha256": "9af25de05c163892ef82c09c28ca74f8fddb557120f8a6c526e993efde641f70",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 273,
+            "unresolved_reference_id": "unresolved-reference:323e4070df66bd04855e5709c4685ff2e30efc7a1e66b215667c362eab459061",
+            "reference_text": "Merger Sub",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:ffe33e3e160e2813b69e38a604f0f94cbede8f512e4efc977675de2fed393a8b",
+            "evidence_span_id": "evidence-span:4140ca6d843e8a2c7be056109c827480892ec5c58734ebda4d7e751ad92a4b97",
+            "evidence": {
+              "evidence_span_id": "evidence-span:4140ca6d843e8a2c7be056109c827480892ec5c58734ebda4d7e751ad92a4b97",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:ffe33e3e160e2813b69e38a604f0f94cbede8f512e4efc977675de2fed393a8b",
+              "start_byte": 245784,
+              "end_byte": 245826,
+              "quotation": "neither the Company, Parent nor Merger Sub",
+              "quotation_sha256": "04dadab957a4bef20aecb0ae242a1dbe12edf2c4228ebc9d54023c2e0855053e",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 273,
+            "unresolved_reference_id": "unresolved-reference:6641310c5470f50b8664d75ffbb7839ce06aa08623816d22a9ac292108132212",
+            "reference_text": "the Company",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:ffe33e3e160e2813b69e38a604f0f94cbede8f512e4efc977675de2fed393a8b",
+            "evidence_span_id": "evidence-span:0ce0044f69aca02c2a2db02a16c9a1425b9ab4ab4f7b54a2dd60eb338aef2bfa",
+            "evidence": {
+              "evidence_span_id": "evidence-span:0ce0044f69aca02c2a2db02a16c9a1425b9ab4ab4f7b54a2dd60eb338aef2bfa",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:ffe33e3e160e2813b69e38a604f0f94cbede8f512e4efc977675de2fed393a8b",
+              "start_byte": 244907,
+              "end_byte": 244934,
+              "quotation": "the solvency of the Company",
+              "quotation_sha256": "d050fedde8f3d808622c3204601511f282e27a05810a10f8281a125c4cf29b39",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 273,
+            "unresolved_reference_id": "unresolved-reference:bb77a9c94436d17e23a03ee4e0cc20265ca0751941a875e0c3487c09149ba2cf",
+            "reference_text": "Parent",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:ffe33e3e160e2813b69e38a604f0f94cbede8f512e4efc977675de2fed393a8b",
+            "evidence_span_id": "evidence-span:4140ca6d843e8a2c7be056109c827480892ec5c58734ebda4d7e751ad92a4b97",
+            "evidence": {
+              "evidence_span_id": "evidence-span:4140ca6d843e8a2c7be056109c827480892ec5c58734ebda4d7e751ad92a4b97",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:ffe33e3e160e2813b69e38a604f0f94cbede8f512e4efc977675de2fed393a8b",
+              "start_byte": 245784,
+              "end_byte": 245826,
+              "quotation": "neither the Company, Parent nor Merger Sub",
+              "quotation_sha256": "04dadab957a4bef20aecb0ae242a1dbe12edf2c4228ebc9d54023c2e0855053e",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "unresolved_reference",
+            "sequence_index": 272,
+            "unresolved_reference_id": "unresolved-reference:1a95fbab8cb460c4b05a7454dd0815d09dd493c8bf5e1a0d292b21c76cd06dd0",
+            "reference_text": "the executed Merger Agreement",
+            "related_candidate_id": null,
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:7574ebf8e899ae3580e4a63c8dfc6201227261e2257a47211dcb2f0a187f14a6",
+            "evidence_span_id": "evidence-span:03e615d0bf7a9fb002060a8615e2146fbf10c338676a73e44f1305f1320a8e56",
+            "evidence": {
+              "evidence_span_id": "evidence-span:03e615d0bf7a9fb002060a8615e2146fbf10c338676a73e44f1305f1320a8e56",
+              "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+              "source_unit_id": "source-unit:7574ebf8e899ae3580e4a63c8dfc6201227261e2257a47211dcb2f0a187f14a6",
+              "start_byte": 243600,
+              "end_byte": 243742,
+              "quotation": "the executed Merger Agreement would be in all material respects identical to the last draft of the Merger Agreement reviewed by Piper Sandler.",
+              "quotation_sha256": "a8e36c9125350c899e44ecfb1db5560f69e3c730bd90d61c1267a44a735345f4",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "state": "UNRESOLVED",
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": []
+          }
+        ],
+        "evidence_scope_index": [
+          {
+            "evidence_span_id": "evidence-span:03e615d0bf7a9fb002060a8615e2146fbf10c338676a73e44f1305f1320a8e56",
+            "source_unit_id": "source-unit:7574ebf8e899ae3580e4a63c8dfc6201227261e2257a47211dcb2f0a187f14a6",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:0836b09f151da027d22ecf4f34278a5963e95dc90bb11d09e1dd985e143cd7d1",
+            "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:0ce0044f69aca02c2a2db02a16c9a1425b9ab4ab4f7b54a2dd60eb338aef2bfa",
+            "source_unit_id": "source-unit:ffe33e3e160e2813b69e38a604f0f94cbede8f512e4efc977675de2fed393a8b",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:1978000c282007f741a8f0d6d8cb93c8c92c025e71944d076600c5bbf42e6536",
+            "source_unit_id": "source-unit:e37533537b494ddd2348550fa7968d4e8077b3e352f7bd5c5f62b733a018da92",
+            "range_ref": {
+              "range_id": "structural-range:e2bb277821e0b5800b24fb83f7ba693cfc64ba8cfc75563845ce5dbcc37e9675",
+              "range_key": "PROJECTION_INTRODUCTION",
+              "scope_role": "PROJECTION_INTRODUCTION",
+              "structural_heading": {
+                "label": "Projections",
+                "start_byte": 251424,
+                "end_byte": 251435,
+                "text_sha256": "ba821bcfa53ba4183a36e4fc5fa159d36237878b8c8bae121291fc2a2c6603bc"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "SAME_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:2151af5e48a778a3202fa98170911ac4344e30d15a7111a02930e31bde40d4f4",
+            "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:220215b396d722c0b757908cd3e6a6a8111b3e06334bcb4c1626cf94e04d9afc",
+            "source_unit_id": "source-unit:e37533537b494ddd2348550fa7968d4e8077b3e352f7bd5c5f62b733a018da92",
+            "range_ref": {
+              "range_id": "structural-range:e2bb277821e0b5800b24fb83f7ba693cfc64ba8cfc75563845ce5dbcc37e9675",
+              "range_key": "PROJECTION_INTRODUCTION",
+              "scope_role": "PROJECTION_INTRODUCTION",
+              "structural_heading": {
+                "label": "Projections",
+                "start_byte": 251424,
+                "end_byte": 251435,
+                "text_sha256": "ba821bcfa53ba4183a36e4fc5fa159d36237878b8c8bae121291fc2a2c6603bc"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "SAME_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:229097a42b4cf009e0c6f45eeceb10d8068b5aa83255b10662bb0e41a175aa2f",
+            "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:2765461e69e5ebec01cf7c714d24efc73f20f6ef2ed44a13eb65e1702e828f2e",
+            "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:2dc5c4e8e4286712ee75bb84093093870ded12cab30c85364abdd7bd280cba40",
+            "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:3892cec12a49bb129c1f21b3958992d6c63ac50757df1ae13891b97b6b6523a6",
+            "source_unit_id": "source-unit:61db2c38dabc26a5edff83ba8c247ad208137128e63919f435f0b8b6548e05c5",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:4140ca6d843e8a2c7be056109c827480892ec5c58734ebda4d7e751ad92a4b97",
+            "source_unit_id": "source-unit:ffe33e3e160e2813b69e38a604f0f94cbede8f512e4efc977675de2fed393a8b",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:4247ba429d146cd9f379eb4964d1a3252c7e07b0fa622f7359e193240248562f",
+            "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:441ebf92af28fb0f00b33ec187de4a870fdb9f347b004dcf3883e05578ff8608",
+            "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:48161248ed2c531ba53f427d8e28a37605365564a049b391bcabf495a58677fc",
+            "source_unit_id": "source-unit:5ce1ef26d62150f048b52ecd546bb620884050aaf9318b73d774976c3f22b6b4",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:5545cb200a13c0e9bdaac1ea6cdec813c11dfd71250b234682b48273e0f641a5",
+            "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:62d86fd112bfa98afc332de0ff0023e3311c165ab9f622ea58a72989f979dc19",
+            "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:6564209af896d51aeb60682908e06130d06f8af97b0bae3bfccb7ec110bab2c7",
+            "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:7544b0a9a5ed441d9b973745a25d31ddb47ff7784bb17db8547af69f977035cc",
+            "source_unit_id": "source-unit:61db2c38dabc26a5edff83ba8c247ad208137128e63919f435f0b8b6548e05c5",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:7c3b2109f2ef9499897e115e371316f263055b9ae90ada79f9474dbd0946dc24",
+            "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:93a137c0da81aae1fcada1f842df0a836fa3b4b79c0ae852e27a431eb11ae174",
+            "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:93e08e406a9f853e6873ece01a28a0f14093dd9029c36da4ab420bbf383e8202",
+            "source_unit_id": "source-unit:ffe33e3e160e2813b69e38a604f0f94cbede8f512e4efc977675de2fed393a8b",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:b0d384ef949b0df7588e5745feabe4dae18eccb9dc6a5dddebed775646685e45",
+            "source_unit_id": "source-unit:38a8d333e0448ba81613420c122b9ad31681b3bd89c4a1a05d7968eb047a5d45",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:bb0aa8a9585c2e140e2b86617bffa2cf5f8db522514c2974e3ad79c02fe000fe",
+            "source_unit_id": "source-unit:61db2c38dabc26a5edff83ba8c247ad208137128e63919f435f0b8b6548e05c5",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:d5aae4cb6e5dbab67affcf977819af2de709239b5bfc5847f9b359e730c3ba10",
+            "source_unit_id": "source-unit:ffe33e3e160e2813b69e38a604f0f94cbede8f512e4efc977675de2fed393a8b",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:d89b7fddd0ee22bfdb60010bb24532008c54b132d02dd5f0325fda9d88446104",
+            "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:e169734dcc65d7a1c8c04951f56be991fa7164ef1a42509a7155d0014e5f8472",
+            "source_unit_id": "source-unit:5ce1ef26d62150f048b52ecd546bb620884050aaf9318b73d774976c3f22b6b4",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:e5ef7fd5bcb34de802f25c45add7e002ebdee11609af48cafd573eb45665ca16",
+            "source_unit_id": "source-unit:a6cd1416476d8347f991b2cbd26c053e7d39d436a98adf01cd1cf9b4d12ae699",
+            "range_ref": {
+              "range_id": "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+              "range_key": "PIPER_SANDLER_MISCELLANEOUS",
+              "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+              "structural_heading": {
+                "label": "Miscellaneous",
+                "start_byte": 239069,
+                "end_byte": 239082,
+                "text_sha256": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          }
+        ],
+        "delivery_summary": {
+          "state": "DEGRADED",
+          "omitted_item_count": 754,
+          "omitted_item_digest": "ordered-context-omissions:818f53c0075af9f3cf473fbae8049f78cf8a8f938995f092b3fd103843644869",
+          "mandatory_items_omitted": 281
+        }
+      },
+      "selected_source_scope": {
+        "state": "SELECTED_RANGES_ONLY",
+        "whole_document_complete": false,
+        "selected_range_ids": [
+          "structural-range:8d3dfb6bdbf497c825587ccd1f4c074c2fab2493e03e49b03f3d7107f9e07150",
+          "structural-range:67213bd9c133be776be4a410181a15f9ff3615d4fb3b2dd70aa507d236d0951f",
+          "structural-range:962f9dfd952a3ba06ad98b6267d4e2ec7010079112f7094a0814bff567b32193",
+          "structural-range:2f2fcb3292785f30c30643413216659f21669f6c3c81ad8912e8bdeb5f416b5e",
+          "structural-range:e2bb277821e0b5800b24fb83f7ba693cfc64ba8cfc75563845ce5dbcc37e9675",
+          "structural-range:319788a28099f9de0ee6381f378c64d752aaeab375309203cdce7a71a9690ca1"
+        ],
+        "excluded_range_ids": [
+          "structural-range-exclusion:88ccecc5ddf074ec6ea36e6d480013f8ab23e50f0371747f23e91afea15769c5",
+          "structural-range-exclusion:c580b2285e18c55aff9740ba0e11a753413c1fca56a0796a27c596e5b5b04e8d",
+          "structural-range-exclusion:8f2759f1e25b3a5ec587b53e824dad4296c857964d1b3ed473e056b52a4f7805"
+        ]
+      },
+      "source_unit": {
+        "source_unit_id": "source-unit:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "start_byte": 251879,
+        "end_byte": 253159,
+        "text_sha256": "078051478f4fc0108806871741358373743ef01e156b4a1c4a73e43c0119d6ae",
+        "text": "As part of the Board’s evaluation of a potential transaction, including with Sophos, and its evaluation of the Company’s strategic alternatives (including, but not limited to, continuing as an independent public company), certain internal financial projections for the Company for the fiscal years ending 2025, 2026 and 2027 (and extrapolations therefrom through the fiscal year ending 2035) (the “Projections”) were prepared by the Company’s management and reviewed by the Board. The Projections were provided by the Company to, and approved by the Board for use by, Morgan Stanley (for purposes of performing its financial analyses in connection with rendering its opinion to the Board, which is described in the section entitled “Opinion of Morgan Stanley,” beginning on page 39 of this information statement) and Piper Sandler (for purposes of performing its financial analyses in connection with rendering its opinion to the Board, which is described in the section entitled “Opinion of Piper Sandler,” beginning on page 47 of this information statement). On July 26, 2024, a portion of the Projections with respect to the fiscal years ending 2025, 2026 and 2027 was also made available to Sophos as well as to other potential counterparties that executed a",
+        "paragraph_ref": {
+          "paragraph_id": "source-paragraph:e1d1a6aae48340ff7f8d7e527cf6db984f0327a33064d6a6cabe6478ae80d6b8",
+          "start_byte": 251879,
+          "end_byte": 253159,
+          "fragment_index": 0,
+          "fragment_count": 1,
+          "text_kind": "paragraph"
+        },
+        "range_ref": {
+          "range_id": "structural-range:e2bb277821e0b5800b24fb83f7ba693cfc64ba8cfc75563845ce5dbcc37e9675",
+          "range_key": "PROJECTION_INTRODUCTION",
+          "scope_role": "PROJECTION_INTRODUCTION",
+          "structural_heading": {
+            "label": "Projections",
+            "start_byte": 251424,
+            "end_byte": 251435,
+            "text_sha256": "ba821bcfa53ba4183a36e4fc5fa159d36237878b8c8bae121291fc2a2c6603bc"
+          },
+          "noncontiguous_with_prior_selected_range": false,
+          "preceding_exclusion_ids": []
+        }
+      },
+      "prompt_template": {
+        "template_id": "storylines-ordered-structural-range-source-unit",
+        "version": "1.0.0",
+        "text": "Read only the current selected source unit and supplied preceding context. Selected ranges can be separated by disclosed substantive exclusions. Treat NONCONTIGUOUS_PRIOR_RANGE_CONTEXT as earlier evidence, not continuous prose. Propose atomic meanings with a verbatim quotation from the current unit. For every value field, state CURRENT_EVIDENCE or map PRIOR_CONTEXT to exact earlier evidence span IDs. CONTEXT_ONLY evidence cannot support field_evidence. Per-span range and exclusion scope is metadata, not evidence. Do not infer temporal or legal meaning across an exclusion from words such as thereafter. Record an unresolved reference unless exact supplied evidence supports the link. A heading is structural context, not standalone proof of an event. A range key and scope role are selection metadata, not evidence for any candidate field. A projection version count requires an express prose count and must not be inferred from table years. Do not use future text or accept legal meaning.",
+        "digest": "prompt-template:2cc33a3b56109809cb0cd8df541bbaccca09cdd86248e868466835c7a2d44dff"
+      },
+      "request_digest": "model-request:0da98fc156bee8d196f8b4b23b91840262b7c18bdcb0bcd835cd781a92f477a3"
+    },
+    "started_at_ms": 1788740683515,
+    "completed_at_ms": 1788740742666,
+    "elapsed_ms": 59151,
+    "cost_usd": null
+  }
+}

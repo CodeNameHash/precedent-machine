@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6E-2",
+  "title": "Structure and key-date extraction",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6e-2-structure-key-date-extraction",
+  "owner": "overview structure agent",
+  "goal": "Extract the Overview-owned transaction basics, economics, key dates and structure facts from the curated proof documents and shared source units, so the deal page can show headline and contingent consideration, equity and enterprise value, premiums, source of funds, signed, announced, revised and closed timing, and transaction-form basics with typed state and exact evidence.",
+  "user_visible_result": "A proof deal can show its Overview-owned economics, dates and structure facts, such as headline consideration, contingent consideration, equity value, enterprise value, premiums, source of funds, signed date, transaction path and governing law, each tied to direct evidence and an explicit owner.",
+  "in_scope": [
+    "Implement extraction for W6E-owned key dates and structure facts that the Overview field lock requires and that are not owned by deeper modules.",
+    "Cover announced, signed, revised, vote and closed dates only where W6E owns the display fact rather than W6B owning the live last-disclosed status meaning.",
+    "Extract transaction form, tender-versus-merger path, legal structure basics, governing-law basics, consideration form basics and source-of-funds basics where the approved Overview requires them and the ownership contract allows them.",
+    "Extract headline and contingent consideration, equity value, enterprise value, each disclosed premium and its stated reference date or period, and source-of-funds facts as distinct Overview occurrences. Preserve disclosed units, currencies, bases and calculation labels rather than converting them silently.",
+    "Where a released W4 Deal Terms fact supplies an overlapping agreement term, consume it through the W6E-1 ownership contract and preserve its owner, release identity, typed state and evidence. Do not reclassify it locally.",
+    "Preserve typed state and exact evidence for every extracted fact, including absent, not applicable and ambiguous cases where the proof record does not support a positive value.",
+    "Add targeted behavioural tests for standard merger, tender or registration paths, revised-date cases, and no-inference handling when a fact is not disclosed."
+  ],
+  "out_of_scope": [
+    "The W6E fact contract and ownership boundary. That belongs to W6E-1.",
+    "Party and person identity, governance facts, board reasons, and final resolution or publication. Those belong to W6E-3 through W6E-6.",
+    "Last-disclosed closing status logic owned by W6B, agreement-provision meaning owned by W4, adviser fees and opinion analysis owned by W6C, process analytics owned by W3B, and management-treatment facts owned by W6D.",
+    "Independent section or table parsing, source admission or UI rendering."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6E-2.json",
+    "lib/core-deal-facts/extract.js",
+    "lib/core-deal-facts/extract-structure.js",
+    "lib/core-deal-facts/extract-economics.js",
+    "tests/core-deal-facts/extract-structure.test.js",
+    "tests/core-deal-facts/extract-economics.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6E-1.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6H-5.json",
+    "docs/workstreams/W6B-5.json",
+    "docs/workstreams/W4.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/PLAN.md",
+    "lib/source-units/index.js",
+    "lib/server/filing-text.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W6E-1.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6H-5.json",
+    "docs/workstreams/W6B-5.json",
+    "docs/workstreams/W4.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/PLAN.md"
+  ],
+  "interfaces": [
+    "This child consumes the W6E-1 contract and must not redefine it.",
+    "A key-date fact is an Overview date value with an explicit owner and exact evidence. Example: signed date from the merger agreement execution disclosure.",
+    "A structure fact is one Overview-level transaction-shape fact. Example: two-step tender offer, governing law, or merger subsidiary present.",
+    "An economics fact is one disclosed value with its exact basis. Headline consideration, contingent consideration, equity value, enterprise value and each premium are separate occurrences, not interchangeable aliases.",
+    "W6E may expose date facts for Overview display, but it must not replace W6B's last-disclosed status meaning or chronology rules.",
+    "Silence does not imply a date or structure value. Missing disclosure must stay a typed non-result."
+  ],
+  "start_after": [
+    "W6E-1"
+  ],
+  "completion_requires": [
+    "W6A",
+    "W6H"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A structure and key-date extraction module for W6E-owned Overview facts.",
+    "An Overview economics extraction module for headline and contingent consideration, equity value, enterprise value, premiums and source of funds.",
+    "Targeted tests for merger, tender and registration paths, revised-date handling, cash, stock and contingent consideration, multiple premium references, missing enterprise value and typed non-results.",
+    "A short handoff note naming the extracted fact keys and evidence rules that W6E-6 may resolve and publish."
+  ],
+  "acceptance_criteria": [
+    "Approved W6E-owned structure and key-date facts resolve to typed states with exact evidence on representative proof deals.",
+    "Headline and contingent consideration, equity value, enterprise value, premiums and source of funds resolve as separate typed facts with their disclosed basis, currency, units and exact evidence. Missing or non-comparable values remain typed non-results.",
+    "A consumed W4 value retains W4 ownership, release identity, typed state and evidence, and cannot be silently replaced by a locally extracted conflicting value.",
+    "The extractor does not duplicate W6B status meaning, W4 legal term meaning, W3B process metrics, W6C adviser facts or W6D interests.",
+    "Tender and registration paths are handled without proxy-only assumptions where the Overview field lock requires those facts.",
+    "Missing or unclear structure disclosures return typed non-results rather than guessed values.",
+    "The child does not edit fact-contract, identity, governance, board-reason, resolution or fixture-pack files."
+  ],
+  "acceptance_commands": [
+    "node --test tests/core-deal-facts/extract-structure.test.js tests/core-deal-facts/extract-economics.test.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact structure and key-date fact keys extracted, the commands run with pass or fail status, and any unsupported path or evidence shape that later W6E branches must treat as outside this extractor. Name exact files only.",
+  "review_state": "drafted"
+}

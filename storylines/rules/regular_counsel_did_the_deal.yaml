@@ -1,0 +1,28 @@
+name: regular_counsel_did_the_deal
+version: 1
+description: |
+  Target's legal_counsel_engaged events use only the target_regular_counsel
+  role and no target_legal_counsel (M&A) role appears anywhere in the deal.
+  Not a defect — a data point ("bet-the-firm counsel handled it").
+severity:
+  base: 0.3
+match:
+  all:
+    - select: events
+      as: regular_counsel
+      where: { event_type: legal_counsel_engaged }
+      actor_role_any_of: [target_regular_counsel]
+    - none:
+        select: events
+        actor_role_any_of: [target_legal_counsel]
+fires_storyline:
+  headline_template: "{target}'s regular outside counsel handled the deal — no separate M&A counsel appears."
+  cite: [regular_counsel]
+  roles: { regular_counsel: context }
+tests:
+  positive:
+    - fixture: skywater_dual_counsel
+      expected_severity_min: 0.3
+  negative:
+    - fixture: dyax_counsel_both
+      note: "deal has both regular counsel and dedicated M&A counsel on the target side"

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "proof_quality_policy",
+  "policy_id": "proof-quality-policy-v1",
+  "policy_version": "1.0.0",
+  "status": "open",
+  "authority": "Ben Goodchild",
+  "can_be_satisfied_by_machine": false,
+  "proposed_on": "2026-09-04",
+  "decided_on": null,
+  "approved_by": null,
+  "cases": [
+    {"case_id": "factual-accuracy", "rule": "Review 250 stratified determinations. Require no material error in a high-importance displayed fact, at least 99% accuracy in that stratum, and at least 97% overall."},
+    {"case_id": "required-field-completeness", "rule": "Require valid governed states for 100% of applicable high-importance displayed fields and 98% of all applicable required fields."},
+    {"case_id": "review-queue", "rule": "Permit no unresolved review item on a displayed fact, required workflow, identity, document binding, amendment relationship or evidence mapping, and at most one other unresolved item per gate deal and three across W8."},
+    {"case_id": "query-quality", "rule": "Require no invented legal answer, 100% success on the critical query subset, at least 98% success overall through a correct result or typed refusal, p95 fixture replay under 2.5 seconds, and p95 live candidate response under 5 seconds."}
+  ]
+}

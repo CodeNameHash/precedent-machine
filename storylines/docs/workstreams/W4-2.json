@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W4-2",
+  "title": "Read-only package importer",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w4-2-read-only-package-importer",
+  "owner": "Deal Terms importer agent",
+  "goal": "Import verified Deal Terms package contents into the consumer-side read model without reinterpreting legal meaning, mutating producer facts or reading any Precedent Machine internal state.",
+  "user_visible_result": "Verified Deal Terms package contents become a stable consumer-side data shape for later readiness, evidence-linking and serving work, while unsupported or missing package content never becomes a guessed local fact.",
+  "in_scope": [
+    "Consume only outputs that passed W4-1 verification. Unverified package content is out of scope.",
+    "Map verified canonical deal identity, source aliases, admitted document identity, provision occurrences, revisions, semantic fact states, source units, limitations and index metadata into a read-only consumer shape.",
+    "Preserve producer meaning exactly as released. The importer may normalise field access and storage shape, but it must not reinterpret provision meaning, fill semantic gaps or invent fallback values.",
+    "Support one-deal and five-deal wiring fixture classes as importer inputs, with the package class preserved so later work can distinguish wiring from internal-display releases.",
+    "Return typed importer results that later readiness, evidence and serving tasks can consume without touching raw package blobs."
+  ],
+  "out_of_scope": [
+    "Offline contract verification rules already owned by W4-1.",
+    "Release activation, rollback choice or readiness-state policy beyond preserving package class and verified package identity for later tasks.",
+    "Any reinterpretation of legal meaning, correction ownership, review ownership or ranking logic that belongs to the producer or later consumer layers.",
+    "Any read of Precedent Machine internals, unpublished fields, database rows, CI outputs or credentials.",
+    "Any UI wiring, evidence-byte retrieval or cross-module query composition."
+  ],
+  "files_owned": [
+    "lib/deal-terms/import-package.js",
+    "lib/deal-terms/selectors.js",
+    "lib/deal-terms/package-view.js",
+    "tests/w4-2-deal-terms-importer/*.test.js",
+    "tests/fixtures/deal-terms-packages/w4-2/**"
+  ],
+  "files_read_only": [
+    "docs/PLAN.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/OPERATING-RULES.md",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W4.json",
+    "docs/workstreams/W4-1.json",
+    "lib/deal-terms/verify-package.js",
+    "lib/deal-terms/contract-gate.js",
+    "lib/query-ir/**",
+    "lib/query-exec/**",
+    "lib/server/deal-page-data.js",
+    "pages/storylines/deals/[dealId].js",
+    "components/**"
+  ],
+  "pinned_inputs": [
+    "Only W4-1 verified package outputs may enter W4-2.",
+    "Draft 3 is the minimum sealed consumer contract recorded in docs/core/ROADMAP.json and docs/core/TECHNICAL-SPEC.md.",
+    "A-0007 delivered semantic fact states, complete source units, limitations, release lineage and transaction cardinality in package schema version 1.2.0.",
+    "DA-R1 is the first real one-deal wiring package class. DA-R5W is the five-deal review-only wiring package class."
+  ],
+  "interfaces": [
+    "W4-2 imports only verified package contents from W4-1. It must not contain a second contract gate or a rescue path for unverified inputs.",
+    "The importer preserves producer meaning. Example: a semantic fact state from the package stays the same semantic fact state in the consumer shape, not a local guess such as false, zero or blank.",
+    "Occurrences, revisions, source units and limitations stay attached to the producer-owned concept and evidence identity supplied by the package.",
+    "The importer must preserve package class and verified package identity so later tasks can distinguish DA-R1 or DA-R5W wiring content from internal-display package classes.",
+    "The importer is the only allowed consumer entry into released Deal Terms data before route composition. Later route work must call importer-backed selectors or serving seams, not reparse package blobs."
+  ],
+  "start_after": [
+    "W4-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A read-only importer that maps verified Deal Terms package contents into a stable consumer-side shape for the canonical proof route at `pages/storylines/deals/[dealId].js`.",
+    "Selectors or access helpers that expose imported occurrences, revisions, semantic states, source units, limitations and index metadata without exposing raw package internals to later tasks.",
+    "Fixture-backed importer tests for one-deal and five-deal verified wiring package classes."
+  ],
+  "acceptance_criteria": [
+    "The importer accepts only W4-1 verified package outputs and does not read Precedent Machine internals.",
+    "Imported semantic fact states, occurrences, revisions, source units and limitations preserve producer meaning and are never rewritten into guessed local values.",
+    "A missing verified field, missing verified package, or wrong package class returns a typed importer failure rather than partial invented data.",
+    "One-deal and five-deal verified wiring fixtures import into the same consumer shape, with package class and verified package identity preserved for later readiness logic."
+  ],
+  "acceptance_commands": [
+    "node --test tests/w4-2-deal-terms-importer/*.test.js",
+    "node scripts/validate-programme-registers.js",
+    "pnpm typecheck",
+    "CI=true pnpm test"
+  ],
+  "core_documents_to_update": [
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md"
+  ],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the exact verified input shape consumed, the importer commands run with outcomes, the typed importer failure cases covered, the consumer-side fields exposed, and any remaining blocker only if the accepted package contract leaves one imported field semantically undefined.",
+  "review_state": "drafted"
+}

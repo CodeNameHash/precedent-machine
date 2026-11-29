@@ -1,0 +1,1135 @@
+{
+  "fixture_schema": "storylines-recorded-phase2-fact-families/1.0.0",
+  "use": "DEVELOPMENT_RECORDED_NOT_LEGALLY_ADJUDICATED",
+  "selected_snapshots": [
+    {
+      "deal": "Metsera",
+      "analysis_run_id": "analysis-run:2e5d44a64fc16a9b5f30122d9278b91d8c60ca8f26ed91afd9719cab10f68f01",
+      "analysis_snapshot_id": "analysis-snapshot:1c0921fc5eb5eccca6657d3ad2406dc4c6befaa49219c1c5f9694e2335f57dca",
+      "snapshot_candidate_count": 197,
+      "snapshot_processed_source_unit_count": 55,
+      "mutable_run_completed_source_unit_count_at_inventory": 67
+    },
+    {
+      "deal": "SecureWorks",
+      "analysis_run_id": "analysis-run:dd2368f188d4d1d01ea1519fe4e797b0a07d914bba48c4ddeedf791bf566fd9b",
+      "analysis_snapshot_id": "analysis-snapshot:e8992700954fdafad2ee6cb605f84f2908f2d5a11e3c1fb26d89d763c2ff5b0e",
+      "snapshot_candidate_count": 153,
+      "snapshot_processed_source_unit_count": 58,
+      "mutable_run_completed_source_unit_count_at_inventory": 65
+    }
+  ],
+  "records": [
+    {
+      "deal": "Metsera",
+      "candidate": {
+        "candidate_id": "candidate:149c4ee5ad68943811641a382add803c83dad8ff8d0219d690b68e81108b2d5c",
+        "concept_id": "contact.event",
+        "value": {
+          "contact_date": "2025-01-24",
+          "relative_time": null,
+          "actors": [
+            "representatives of Party 1",
+            "representatives of Metsera"
+          ],
+          "contact_form": "advised",
+          "subject": "Party 1 did not intend to submit a revised proposal at that time",
+          "conditions": [],
+          "related_event_references": [
+            {
+              "kind": "CANDIDATE",
+              "candidate_id": "candidate:ac9e37169494637bedc564a2f2f965054b9870cd6d0e93cc0d760073c0a97627",
+              "concept_id": "bid.proposal",
+              "evidence_span_id": "evidence-span:9803ac5327a754d40c71436691a10661f60eac113d14b2b9e85aebabdb38508a"
+            }
+          ]
+        },
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:f2cfbe3bf7c0aaf4437f816967b5a0094a261a31015a0ced86271e33d57aee37",
+        "evidence": {
+          "evidence_span_id": "evidence-span:fbb8c7cdd1f1a161b1ef59b24739cef6eab59f60fcb899feee4b831f60908611",
+          "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+          "source_unit_id": "source-unit:f2cfbe3bf7c0aaf4437f816967b5a0094a261a31015a0ced86271e33d57aee37",
+          "start_byte": 142280,
+          "end_byte": 142428,
+          "quotation": "On January 24, 2025, representatives of Party 1 advised representatives of Metsera that it did not intend to submit a revised proposal at that time.",
+          "quotation_sha256": "f77c41aa8ecce60f84c62c02acb6ebb6bd57e9801bb165a8b22de90ddeb8e8a3",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        },
+        "producer_model_run_id": "model-run:69f261cf522c5ef7aa4f98b3cc4451d1f87845cbcb86b5a9fe631e0334c0a345",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.0.0",
+        "field_evidence": {
+          "contact_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "actors": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "contact_form": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "subject": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "conditions": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "related_event_references": {
+            "origin": "PRIOR_CONTEXT",
+            "evidence_span_ids": [
+              "evidence-span:9803ac5327a754d40c71436691a10661f60eac113d14b2b9e85aebabdb38508a"
+            ]
+          }
+        },
+        "review_state": "PROPOSED",
+        "disposition": "resolved",
+        "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+        "route_provenance": {
+          "router": "BOUNDED_SOURCE_UNIT/V1",
+          "source_unit_id": "source-unit:f2cfbe3bf7c0aaf4437f816967b5a0094a261a31015a0ced86271e33d57aee37",
+          "model_run_id": "model-run:69f261cf522c5ef7aa4f98b3cc4451d1f87845cbcb86b5a9fe631e0334c0a345",
+          "extraction_profile_id": "storylines-process-extraction",
+          "extraction_profile_version": "2.0.0"
+        },
+        "context_field_support": {
+          "related_event_references": [
+            "evidence-span:9803ac5327a754d40c71436691a10661f60eac113d14b2b9e85aebabdb38508a"
+          ]
+        },
+        "supporting_evidence": [
+          {
+            "evidence_span_id": "evidence-span:9803ac5327a754d40c71436691a10661f60eac113d14b2b9e85aebabdb38508a",
+            "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+            "source_unit_id": "source-unit:9fb0a8db49f3fd927f1eee949ff9551dc3ade306050ef338e695e7703d3ad870",
+            "start_byte": 140709,
+            "end_byte": 140927,
+            "quotation": "On January 23, 2025, Party 1 sent to Metsera a non-binding proposal (the “January 23 Party 1 Proposal”) to acquire Metsera for $2.0 billion in cash, representing a price of $21.13 per share of Metsera common stock.",
+            "quotation_sha256": "d5eb602658449459488b52519579e95fe1b10eec9138ef228b7b42cf7232027b",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          }
+        ],
+        "supporting_evidence_span_ids": [
+          "evidence-span:9803ac5327a754d40c71436691a10661f60eac113d14b2b9e85aebabdb38508a"
+        ]
+      }
+    },
+    {
+      "deal": "Metsera",
+      "candidate": {
+        "candidate_id": "candidate:206c858845f925dcb656650e1a08f7568a681605305aa0412bbd943f0670b1d5",
+        "concept_id": "negotiation.event",
+        "value": {
+          "negotiation_date": "2025-01-24",
+          "relative_time": null,
+          "actors": [
+            "representatives of Party 1",
+            "representatives of Metsera"
+          ],
+          "position_owner": "Party 1",
+          "subject": "Submission of a revised proposal",
+          "disclosed_position": "Party 1 did not intend to submit a revised proposal at that time.",
+          "conditions": [],
+          "related_event_references": [
+            {
+              "kind": "CANDIDATE",
+              "candidate_id": "candidate:ac9e37169494637bedc564a2f2f965054b9870cd6d0e93cc0d760073c0a97627",
+              "concept_id": "bid.proposal",
+              "evidence_span_id": "evidence-span:9803ac5327a754d40c71436691a10661f60eac113d14b2b9e85aebabdb38508a"
+            }
+          ]
+        },
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:f2cfbe3bf7c0aaf4437f816967b5a0094a261a31015a0ced86271e33d57aee37",
+        "evidence": {
+          "evidence_span_id": "evidence-span:fbb8c7cdd1f1a161b1ef59b24739cef6eab59f60fcb899feee4b831f60908611",
+          "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+          "source_unit_id": "source-unit:f2cfbe3bf7c0aaf4437f816967b5a0094a261a31015a0ced86271e33d57aee37",
+          "start_byte": 142280,
+          "end_byte": 142428,
+          "quotation": "On January 24, 2025, representatives of Party 1 advised representatives of Metsera that it did not intend to submit a revised proposal at that time.",
+          "quotation_sha256": "f77c41aa8ecce60f84c62c02acb6ebb6bd57e9801bb165a8b22de90ddeb8e8a3",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        },
+        "producer_model_run_id": "model-run:69f261cf522c5ef7aa4f98b3cc4451d1f87845cbcb86b5a9fe631e0334c0a345",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.0.0",
+        "field_evidence": {
+          "negotiation_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "actors": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "position_owner": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "subject": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "disclosed_position": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "conditions": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "related_event_references": {
+            "origin": "PRIOR_CONTEXT",
+            "evidence_span_ids": [
+              "evidence-span:9803ac5327a754d40c71436691a10661f60eac113d14b2b9e85aebabdb38508a"
+            ]
+          }
+        },
+        "review_state": "PROPOSED",
+        "disposition": "resolved",
+        "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+        "route_provenance": {
+          "router": "BOUNDED_SOURCE_UNIT/V1",
+          "source_unit_id": "source-unit:f2cfbe3bf7c0aaf4437f816967b5a0094a261a31015a0ced86271e33d57aee37",
+          "model_run_id": "model-run:69f261cf522c5ef7aa4f98b3cc4451d1f87845cbcb86b5a9fe631e0334c0a345",
+          "extraction_profile_id": "storylines-process-extraction",
+          "extraction_profile_version": "2.0.0"
+        },
+        "context_field_support": {
+          "related_event_references": [
+            "evidence-span:9803ac5327a754d40c71436691a10661f60eac113d14b2b9e85aebabdb38508a"
+          ]
+        },
+        "supporting_evidence": [
+          {
+            "evidence_span_id": "evidence-span:9803ac5327a754d40c71436691a10661f60eac113d14b2b9e85aebabdb38508a",
+            "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+            "source_unit_id": "source-unit:9fb0a8db49f3fd927f1eee949ff9551dc3ade306050ef338e695e7703d3ad870",
+            "start_byte": 140709,
+            "end_byte": 140927,
+            "quotation": "On January 23, 2025, Party 1 sent to Metsera a non-binding proposal (the “January 23 Party 1 Proposal”) to acquire Metsera for $2.0 billion in cash, representing a price of $21.13 per share of Metsera common stock.",
+            "quotation_sha256": "d5eb602658449459488b52519579e95fe1b10eec9138ef228b7b42cf7232027b",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          }
+        ],
+        "supporting_evidence_span_ids": [
+          "evidence-span:9803ac5327a754d40c71436691a10661f60eac113d14b2b9e85aebabdb38508a"
+        ]
+      }
+    },
+    {
+      "deal": "SecureWorks",
+      "candidate": {
+        "candidate_id": "candidate:44e023d4e92c24f0a773ed0b137a179cc9f8f04873926e8392526b9617c6534e",
+        "concept_id": "governance.decision",
+        "value": {
+          "decision_date": "2024-08-23",
+          "relative_time": "At the meeting",
+          "decision_body": "the Board",
+          "decision_action": "Continue discussions with Thoma Bravo/Sophos, Party B and Party C.",
+          "subject": "A possible Strategic Transaction with Thoma Bravo/Sophos, Party B or Party C",
+          "conditions": [],
+          "related_event_references": []
+        },
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:fbd6395420651b5391f3b4be4d135274b7eb4034c0cff754f4a463b9e72a7da0",
+        "evidence": {
+          "evidence_span_id": "evidence-span:e444be5363b4cff08309d5cef2bc0a09fb8e417e4d0c282bd4fae5043f4e2320",
+          "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+          "source_unit_id": "source-unit:fbd6395420651b5391f3b4be4d135274b7eb4034c0cff754f4a463b9e72a7da0",
+          "start_byte": 125370,
+          "end_byte": 125565,
+          "quotation": "The Board decided that the Company should continue (i) to explore the possibility of a Strategic Transaction, (ii) discussions with Thoma Bravo/Sophos, Party B and Party C in connection therewith",
+          "quotation_sha256": "acd439f593e8304c7d5ded877ac4c2d48efb790011ce2ec74eed1c4e1438e87e",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        },
+        "producer_model_run_id": "model-run:0f2ae2ecc7c969ad83dd81fd5e4792eefbb0ab4145b61373049754821f565a13",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.0.0",
+        "field_evidence": {
+          "decision_date": {
+            "origin": "PRIOR_CONTEXT",
+            "evidence_span_ids": [
+              "evidence-span:c1b330d0a7f7abb33ff26b0bd909ad9e4a72ba6df5c9c55354b8113c56bfdbf1"
+            ]
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "decision_body": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "decision_action": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "subject": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "conditions": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "related_event_references": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        },
+        "review_state": "PROPOSED",
+        "disposition": "resolved",
+        "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+        "route_provenance": {
+          "router": "BOUNDED_SOURCE_UNIT/V1",
+          "source_unit_id": "source-unit:fbd6395420651b5391f3b4be4d135274b7eb4034c0cff754f4a463b9e72a7da0",
+          "model_run_id": "model-run:0f2ae2ecc7c969ad83dd81fd5e4792eefbb0ab4145b61373049754821f565a13",
+          "extraction_profile_id": "storylines-process-extraction",
+          "extraction_profile_version": "2.0.0"
+        },
+        "context_field_support": {
+          "decision_date": [
+            "evidence-span:c1b330d0a7f7abb33ff26b0bd909ad9e4a72ba6df5c9c55354b8113c56bfdbf1"
+          ]
+        },
+        "supporting_evidence": [
+          {
+            "evidence_span_id": "evidence-span:c1b330d0a7f7abb33ff26b0bd909ad9e4a72ba6df5c9c55354b8113c56bfdbf1",
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:0050cd2a0bc30c33f6ef312db187a665b25dacb81d9311a17fc1e5a32cb82a8e",
+            "start_byte": 123067,
+            "end_byte": 123278,
+            "quotation": "On August 23, 2024, the Board held a meeting, with certain members of the Company’s senior management team, the Dell Board Observer and representatives of Morgan Stanley, Piper Sandler and Paul, Weiss present.",
+            "quotation_sha256": "124da41287ea355dfbed2f60fa73b6fe32b5d7c94d08e11b7c72c403a125dec6",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          },
+          {
+            "evidence_span_id": "evidence-span:d05d7b0b31267e088cc08d1c47e0362675c96b385bdce948bdef65b9be877bee",
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:0050cd2a0bc30c33f6ef312db187a665b25dacb81d9311a17fc1e5a32cb82a8e",
+            "start_byte": 123067,
+            "end_byte": 123111,
+            "quotation": "On August 23, 2024, the Board held a meeting",
+            "quotation_sha256": "2a52587d225a63046f68d09dea5a5a590350e55fdd03e2022664bd48a0bf66a7",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          }
+        ],
+        "supporting_evidence_span_ids": [
+          "evidence-span:c1b330d0a7f7abb33ff26b0bd909ad9e4a72ba6df5c9c55354b8113c56bfdbf1",
+          "evidence-span:d05d7b0b31267e088cc08d1c47e0362675c96b385bdce948bdef65b9be877bee"
+        ]
+      }
+    },
+    {
+      "deal": "SecureWorks",
+      "candidate": {
+        "candidate_id": "candidate:8fb10445e058923173c4d6179fc2faaac197d0bde661de6a0b9eb69d6a45d7fd",
+        "concept_id": "process.signing",
+        "value": {
+          "signing_date": "2024-07-27",
+          "relative_time": null,
+          "parties": [
+            "the Company",
+            "Morgan Stanley"
+          ],
+          "agreement_name": "customary indemnification letter agreement",
+          "conditions": [],
+          "related_event_references": []
+        },
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:f9e1a29e6011b927b672a8debf50c447016fbe874146f0d19c5affa44b0514cf",
+        "evidence": {
+          "evidence_span_id": "evidence-span:23e82365cc29f931c01460cecd6fbd71f96aa91e5ca75ed6b055b4efe5114b51",
+          "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+          "source_unit_id": "source-unit:f9e1a29e6011b927b672a8debf50c447016fbe874146f0d19c5affa44b0514cf",
+          "start_byte": 116574,
+          "end_byte": 116932,
+          "quotation": "On July 27, 2024 and July 29, 2024, the Company entered into customary indemnification letter agreements with each of Morgan Stanley and Piper Sandler, respectively, in connection with Piper Sandler’s and Morgan Stanley’s respective roles as the Company’s financial advisor in connection with the Company’s process to explore a Strategic Transaction.",
+          "quotation_sha256": "d8381f3978f43f8c94819764e20d9770af785d85281aadb74333ecc7d026ec7e",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        },
+        "producer_model_run_id": "model-run:7f413bbe49965a5c218afe3e90c53770994e4595ec3f5766409048df2bed44b3",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.0.0",
+        "field_evidence": {
+          "signing_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "parties": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "agreement_name": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "conditions": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "related_event_references": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        },
+        "review_state": "PROPOSED",
+        "disposition": "resolved",
+        "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+        "route_provenance": {
+          "router": "BOUNDED_SOURCE_UNIT/V1",
+          "source_unit_id": "source-unit:f9e1a29e6011b927b672a8debf50c447016fbe874146f0d19c5affa44b0514cf",
+          "model_run_id": "model-run:7f413bbe49965a5c218afe3e90c53770994e4595ec3f5766409048df2bed44b3",
+          "extraction_profile_id": "storylines-process-extraction",
+          "extraction_profile_version": "2.0.0"
+        },
+        "context_field_support": {},
+        "supporting_evidence": [],
+        "supporting_evidence_span_ids": []
+      }
+    },
+    {
+      "deal": "SecureWorks",
+      "candidate": {
+        "candidate_id": "candidate:310c4dd615f648f4ee8f4fd3234c28785f754e2eb23f7f6e499be5d99171f74c",
+        "concept_id": "process.material_event",
+        "value": {
+          "event_date": "2024-05",
+          "relative_time": null,
+          "actors": [
+            "the Company"
+          ],
+          "subject": "Completion of the Business Re-Solutioning Program",
+          "description": "The Business Re-Solutioning Program was completed, with the legacy managed security services business fully wound down.",
+          "conditions": [],
+          "related_event_references": []
+        },
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:e00a92c4c7ab18db559d9a7b0202ae3562c25ae7b44de3a56c3524e619330326",
+        "evidence": {
+          "evidence_span_id": "evidence-span:39d0cde97336ee4674943104252c60a51c14fbfaa72e9402103bac8b7eb880f5",
+          "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+          "source_unit_id": "source-unit:e00a92c4c7ab18db559d9a7b0202ae3562c25ae7b44de3a56c3524e619330326",
+          "start_byte": 109449,
+          "end_byte": 109580,
+          "quotation": "The Business Re-Solutioning Program was completed in May 2024, with the legacy managed security services business fully wound down.",
+          "quotation_sha256": "9d3730821c1adc3a2da6f7f4a1103d66352c0b9ee46654f523f2ae3f6b7a272b",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        },
+        "producer_model_run_id": "model-run:5253c90b51bd172ce3ee14a78bc2eb22ca792d78883116eb606a2ab902cd3080",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.0.0",
+        "field_evidence": {
+          "event_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "actors": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "subject": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "description": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "conditions": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "related_event_references": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        },
+        "review_state": "PROPOSED",
+        "disposition": "resolved",
+        "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+        "route_provenance": {
+          "router": "BOUNDED_SOURCE_UNIT/V1",
+          "source_unit_id": "source-unit:e00a92c4c7ab18db559d9a7b0202ae3562c25ae7b44de3a56c3524e619330326",
+          "model_run_id": "model-run:5253c90b51bd172ce3ee14a78bc2eb22ca792d78883116eb606a2ab902cd3080",
+          "extraction_profile_id": "storylines-process-extraction",
+          "extraction_profile_version": "2.0.0"
+        },
+        "context_field_support": {},
+        "supporting_evidence": [],
+        "supporting_evidence_span_ids": []
+      }
+    },
+    {
+      "deal": "SecureWorks",
+      "candidate": {
+        "candidate_id": "candidate:95efde19a0be75e21650be53bf700fc5e15f9006caed5820cde44d97e0163178",
+        "concept_id": "adviser.engagement",
+        "value": {
+          "engagement_date": "2024-06-25",
+          "adviser": "Morgan Stanley",
+          "client": "the Company",
+          "disclosed_role": "Providing financial advice regarding various strategic and financial matters, including the Company’s periodic review of its strategic alternatives to enhance stockholder value.",
+          "conditions": [],
+          "related_event_reference": null
+        },
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:961d51db003ab6e6f76835dd40680ea735fa4e01c33adfbc7323a3c4d709ec1f",
+        "evidence": {
+          "evidence_span_id": "evidence-span:bdd6a60149c57dd400b30d2f6448471b988b30d68dd80ee2b68e2e560f264fa3",
+          "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+          "source_unit_id": "source-unit:961d51db003ab6e6f76835dd40680ea735fa4e01c33adfbc7323a3c4d709ec1f",
+          "start_byte": 111476,
+          "end_byte": 111765,
+          "quotation": "Beginning on June 25, 2024, at the request of the Company, Morgan Stanley began providing financial advice to the Company regarding various strategic and financial matters, including the Company’s periodic review of its strategic alternatives to enhance stockholder value of the Company.",
+          "quotation_sha256": "2f75539eb3d486f7300be7591eb963a3f6bca7f9dbfc44b9c5578980f132703b",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        },
+        "producer_model_run_id": "model-run:f8d58b4922b6cd8b241ca6fbea278753f172734ad7f31d82f8d945b15c455fde",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.0.0",
+        "field_evidence": {
+          "engagement_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "adviser": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "client": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "disclosed_role": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "conditions": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "related_event_reference": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        },
+        "review_state": "PROPOSED",
+        "disposition": "resolved",
+        "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+        "route_provenance": {
+          "router": "BOUNDED_SOURCE_UNIT/V1",
+          "source_unit_id": "source-unit:961d51db003ab6e6f76835dd40680ea735fa4e01c33adfbc7323a3c4d709ec1f",
+          "model_run_id": "model-run:f8d58b4922b6cd8b241ca6fbea278753f172734ad7f31d82f8d945b15c455fde",
+          "extraction_profile_id": "storylines-process-extraction",
+          "extraction_profile_version": "2.0.0"
+        },
+        "context_field_support": {},
+        "supporting_evidence": [],
+        "supporting_evidence_span_ids": []
+      }
+    },
+    {
+      "deal": "SecureWorks",
+      "candidate": {
+        "candidate_id": "candidate:b011d6273ee82ab04353e7dd116a76e64111c0124cbd9b7cb63fb40e528373f5",
+        "concept_id": "adviser.advice",
+        "value": {
+          "advice_date": "2024-06-21",
+          "relative_time": "At the meeting",
+          "adviser": "Piper Sandler",
+          "recipient": "the Board",
+          "subject": "Cybersecurity market update",
+          "disclosed_substance": "Representatives of Piper Sandler provided the Board with a cybersecurity market update.",
+          "meeting_reference": {
+            "kind": "SOURCE_ANCHOR",
+            "concept_id": "meeting.occurrence",
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:a84677904424c99ee3198f92564cd7ee0bf3f9bcf0beafe21f143a0cf075f607",
+            "evidence_span_id": "evidence-span:3df1efdd1cade5dea2638d4d866ddfb549667e041a1ada38b70ba83b34b50143"
+          }
+        },
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:a84677904424c99ee3198f92564cd7ee0bf3f9bcf0beafe21f143a0cf075f607",
+        "evidence": {
+          "evidence_span_id": "evidence-span:636dc4139ebdecb66e1638ba8eff78d41577201bae2c905a5e26ed4fc19ac8ab",
+          "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+          "source_unit_id": "source-unit:a84677904424c99ee3198f92564cd7ee0bf3f9bcf0beafe21f143a0cf075f607",
+          "start_byte": 110563,
+          "end_byte": 110666,
+          "quotation": "At the meeting, representatives of Piper Sandler provided the Board with a cybersecurity market update.",
+          "quotation_sha256": "862c41e88f5f6fb94a16b6cab5398eb7e4dc804df6b4610fa3ab3687e81bd6c7",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        },
+        "producer_model_run_id": "model-run:e9110a237087d70454d8a28d4041a5bf11d3f636356b50a5b2158e97aacc80f1",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.0.0",
+        "field_evidence": {
+          "advice_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "adviser": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "recipient": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "subject": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "disclosed_substance": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "meeting_reference": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        },
+        "review_state": "PROPOSED",
+        "disposition": "resolved",
+        "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+        "route_provenance": {
+          "router": "BOUNDED_SOURCE_UNIT/V1",
+          "source_unit_id": "source-unit:a84677904424c99ee3198f92564cd7ee0bf3f9bcf0beafe21f143a0cf075f607",
+          "model_run_id": "model-run:e9110a237087d70454d8a28d4041a5bf11d3f636356b50a5b2158e97aacc80f1",
+          "extraction_profile_id": "storylines-process-extraction",
+          "extraction_profile_version": "2.0.0"
+        },
+        "context_field_support": {},
+        "supporting_evidence": [
+          {
+            "evidence_span_id": "evidence-span:3df1efdd1cade5dea2638d4d866ddfb549667e041a1ada38b70ba83b34b50143",
+            "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+            "source_unit_id": "source-unit:a84677904424c99ee3198f92564cd7ee0bf3f9bcf0beafe21f143a0cf075f607",
+            "start_byte": 110404,
+            "end_byte": 110446,
+            "quotation": "On June 21, 2024, the Board held a meeting",
+            "quotation_sha256": "e9a7078cb0311d46af320dc48234361898c672487548ac8be2391cdd3af65d38",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          }
+        ],
+        "supporting_evidence_span_ids": [
+          "evidence-span:3df1efdd1cade5dea2638d4d866ddfb549667e041a1ada38b70ba83b34b50143"
+        ]
+      }
+    },
+    {
+      "deal": "Metsera",
+      "candidate": {
+        "candidate_id": "candidate:1c8cb93e917981e95da3e9453047ace847992b8e7d0ad274ed6859b3e35f4cf2",
+        "concept_id": "process.consideration_calculation",
+        "value": {
+          "calculation_kind": "PRICE",
+          "subject": "Metsera market capitalisation implied by its February 3, 2025 closing share price",
+          "inputs": [
+            {
+              "label": "Closing price of Metsera common stock on February 3, 2025",
+              "input_role": "COMPARISON_PRICE",
+              "amount": "27.80",
+              "currency": "USD",
+              "amount_basis": "PER_SHARE",
+              "payment_timing": null
+            }
+          ],
+          "formula": null,
+          "result_amount": "3100000000",
+          "result_unit": "MONEY",
+          "result_currency": "USD",
+          "result_basis": "AGGREGATE",
+          "conversion_inputs": [],
+          "conversion_formula": null,
+          "result_origin": "SOURCE_REPORTED",
+          "related_event_references": []
+        },
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:2e699e7b186684893e80ea213536f8968c660319c71d15e220e7cf64fd582822",
+        "evidence": {
+          "evidence_span_id": "evidence-span:7e31b1b8876cfbaad07c7daf2411eaa66ad09909e053d7c1b0b53277added291",
+          "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+          "source_unit_id": "source-unit:2e699e7b186684893e80ea213536f8968c660319c71d15e220e7cf64fd582822",
+          "start_byte": 142935,
+          "end_byte": 143099,
+          "quotation": "At the close of trading on February 3, 2025, shares of Metsera common stock closed at a price of $27.80 per share, implying a market capitalization of $3.1 billion.",
+          "quotation_sha256": "22841c3663d8a5247b9bd6e2ad287aa8332d1cc6217b05b842d00cd1ac2ee3df",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        },
+        "producer_model_run_id": "model-run:0f0a35e5c703652fd6347ee2aeee5be410d6fe6329f005766ca893b18747cd55",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.0.0",
+        "field_evidence": {
+          "calculation_kind": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "subject": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "inputs": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "formula": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "result_amount": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "result_unit": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "result_currency": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "result_basis": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "conversion_inputs": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "conversion_formula": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "result_origin": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "related_event_references": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        },
+        "review_state": "PROPOSED",
+        "disposition": "review_queue",
+        "disposition_reason": "KNOWN_CONCEPT_INADEQUATE_PROOF",
+        "route_provenance": {
+          "router": "BOUNDED_SOURCE_UNIT/V1",
+          "source_unit_id": "source-unit:2e699e7b186684893e80ea213536f8968c660319c71d15e220e7cf64fd582822",
+          "model_run_id": "model-run:0f0a35e5c703652fd6347ee2aeee5be410d6fe6329f005766ca893b18747cd55",
+          "extraction_profile_id": "storylines-process-extraction",
+          "extraction_profile_version": "2.0.0"
+        },
+        "context_field_support": {},
+        "supporting_evidence": [],
+        "supporting_evidence_span_ids": []
+      }
+    }
+  ],
+  "reference_endpoints": [
+    {
+      "candidate_id": "candidate:ac9e37169494637bedc564a2f2f965054b9870cd6d0e93cc0d760073c0a97627",
+      "concept_id": "bid.proposal",
+      "value": {
+        "bidder": "Party 1",
+        "target": "Metsera",
+        "proposal_date": "2025-01-23",
+        "consideration": "$2.0 billion in cash, representing a price of $21.13 per share of Metsera common stock",
+        "proposal_label": "January 23 Party 1 Proposal"
+      },
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "source_unit_id": "source-unit:9fb0a8db49f3fd927f1eee949ff9551dc3ade306050ef338e695e7703d3ad870",
+      "evidence": {
+        "evidence_span_id": "evidence-span:9803ac5327a754d40c71436691a10661f60eac113d14b2b9e85aebabdb38508a",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:9fb0a8db49f3fd927f1eee949ff9551dc3ade306050ef338e695e7703d3ad870",
+        "start_byte": 140709,
+        "end_byte": 140927,
+        "quotation": "On January 23, 2025, Party 1 sent to Metsera a non-binding proposal (the “January 23 Party 1 Proposal”) to acquire Metsera for $2.0 billion in cash, representing a price of $21.13 per share of Metsera common stock.",
+        "quotation_sha256": "d5eb602658449459488b52519579e95fe1b10eec9138ef228b7b42cf7232027b",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:a05dba23349448ffb1d298b7e1f82d992fa5e2da91f55b1a58de21e6e1cd8796",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.0.0",
+      "field_evidence": {
+        "bidder": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "target": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "proposal_date": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "consideration": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "proposal_label": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "resolved",
+      "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:9fb0a8db49f3fd927f1eee949ff9551dc3ade306050ef338e695e7703d3ad870",
+        "model_run_id": "model-run:a05dba23349448ffb1d298b7e1f82d992fa5e2da91f55b1a58de21e6e1cd8796",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.0.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    }
+  ],
+  "source_units": [
+    {
+      "source_unit_id": "source-unit:f2cfbe3bf7c0aaf4437f816967b5a0094a261a31015a0ced86271e33d57aee37",
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "start_byte": 142280,
+      "end_byte": 142428,
+      "text_sha256": "f77c41aa8ecce60f84c62c02acb6ebb6bd57e9801bb165a8b22de90ddeb8e8a3",
+      "text": "On January 24, 2025, representatives of Party 1 advised representatives of Metsera that it did not intend to submit a revised proposal at that time."
+    },
+    {
+      "source_unit_id": "source-unit:9fb0a8db49f3fd927f1eee949ff9551dc3ade306050ef338e695e7703d3ad870",
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "start_byte": 140709,
+      "end_byte": 140927,
+      "text_sha256": "d5eb602658449459488b52519579e95fe1b10eec9138ef228b7b42cf7232027b",
+      "text": "On January 23, 2025, Party 1 sent to Metsera a non-binding proposal (the “January 23 Party 1 Proposal”) to acquire Metsera for $2.0 billion in cash, representing a price of $21.13 per share of Metsera common stock."
+    },
+    {
+      "source_unit_id": "source-unit:fbd6395420651b5391f3b4be4d135274b7eb4034c0cff754f4a463b9e72a7da0",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 124623,
+      "end_byte": 126071,
+      "text_sha256": "2b6db4600d2420ed116ed70d941b0c94edc9bf01640740207e9a1f27671ea00b",
+      "text": "At the meeting, the Board and the Company’s senior management team discussed the advantages and disadvantages of a Strategic Transaction to the Company and the Company’s stockholders, potential synergies certain counterparties could realize in connection with a Strategic Transaction, the timing for the counterparties to complete due diligence, the likelihood of the counterparties maintaining or increasing their preliminary valuations, the level of engagement from other potential acquirers that have not yet submitted indications of interest, the timeline to signing and announcement, the ability of the counterparties to finance and consummate a Strategic Transaction and appropriate messaging with respect to each of the counterparties. The Board decided that the Company should continue (i) to explore the possibility of a Strategic Transaction, (ii) discussions with Thoma Bravo/Sophos, Party B and Party C in connection therewith, (iii) to explore the possibility of a Strategic Transaction with Party A given that Party A had said it would pursue equity financing from a third party source and (iv) discussions with Party D in connection therewith only if it revises the Initial Party D IOI to treat all of the Company’s stockholders equally. The Board also instructed Morgan Stanley and Piper Sandler to inform Thoma Bravo/Sophos that, to be a competitive counterparty, Thoma Bravo/Sophos would need to increase its purchase price."
+    },
+    {
+      "source_unit_id": "source-unit:0050cd2a0bc30c33f6ef312db187a665b25dacb81d9311a17fc1e5a32cb82a8e",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 123067,
+      "end_byte": 124601,
+      "text_sha256": "102600f0672033a1f1a1bf55d7af1c203cbcc7c17635f7a42d94ff41c4672482",
+      "text": "On August 23, 2024, the Board held a meeting, with certain members of the Company’s senior management team, the Dell Board Observer and representatives of Morgan Stanley, Piper Sandler and Paul, Weiss present. At the meeting, representatives of Morgan Stanley and Piper Sandler updated the Board on the strategic alternative process and provided an overview of the material terms of each of the Initial IOIs the Company received to date, including (i) the fact that the Initial Party A IOI required Party A to obtain $100 million of additional equity financing commitments (noting that Party A said it would try to obtain, and was in active discussions with potential equity financing sources to obtain, such equity financing from a third party source) and (ii) the fact that Party D proposed to acquire only shares of the Company owned by Dell and that representatives of Morgan Stanley and Piper Sandler had requested Party D to resubmit a revised Initial Party D IOI reflecting an updated price and transaction structure that treats all of the Company’s stockholders equally. It was also noted for the Board that both Party A and Party D submitted Initial IOIs that treated Dell differently from other stockholders of the Company, even though both Party A and Party D had been told that Dell was not willing to pursue a Strategic Transaction that would not treat all of the Company’s stockholders equally and provide all of the Company’s stockholders with the same consideration in exchange for their shares of the Company."
+    },
+    {
+      "source_unit_id": "source-unit:f9e1a29e6011b927b672a8debf50c447016fbe874146f0d19c5affa44b0514cf",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 116574,
+      "end_byte": 116932,
+      "text_sha256": "d8381f3978f43f8c94819764e20d9770af785d85281aadb74333ecc7d026ec7e",
+      "text": "On July 27, 2024 and July 29, 2024, the Company entered into customary indemnification letter agreements with each of Morgan Stanley and Piper Sandler, respectively, in connection with Piper Sandler’s and Morgan Stanley’s respective roles as the Company’s financial advisor in connection with the Company’s process to explore a Strategic Transaction."
+    },
+    {
+      "source_unit_id": "source-unit:e00a92c4c7ab18db559d9a7b0202ae3562c25ae7b44de3a56c3524e619330326",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 109200,
+      "end_byte": 109580,
+      "text_sha256": "e9c5cde7a28718105c81d2f17ee567128a1b674a9feed4fb7b4c5b7b80bd82ec",
+      "text": "From June 2023 to April 2024, the Company, in connection with the Business Re-Solutioning Program, fully phased out its managed security services contracts and transitioned a targeted segment of the Company’s customers to its Taegis XDR platform. The Business Re-Solutioning Program was completed in May 2024, with the legacy managed security services business fully wound down."
+    },
+    {
+      "source_unit_id": "source-unit:961d51db003ab6e6f76835dd40680ea735fa4e01c33adfbc7323a3c4d709ec1f",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 111476,
+      "end_byte": 112236,
+      "text_sha256": "cb30265e170311f13f2acd2bbd7c81ef622a5eeb2f7eee850543b61c68e1730e",
+      "text": "Beginning on June 25, 2024, at the request of the Company, Morgan Stanley began providing financial advice to the Company regarding various strategic and financial matters, including the Company’s periodic review of its strategic alternatives to enhance stockholder value of the Company. The Company invited Morgan Stanley’s perspectives on these matters based on its qualifications, expertise and reputation, including its experience serving as a financial advisor to companies in the Company’s industry in connection with strategic transactions, as well as its knowledge of the Company’s business (based, in part, on Morgan Stanley’s role as an underwriter in the Company’s initial public offering) and the industry in which the Company operates."
+    },
+    {
+      "source_unit_id": "source-unit:a84677904424c99ee3198f92564cd7ee0bf3f9bcf0beafe21f143a0cf075f607",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 110404,
+      "end_byte": 111475,
+      "text_sha256": "b7e27c74851c9178c44b665278c33bbe55f507c57d9b420080894d0121635ebc",
+      "text": "On June 21, 2024, the Board held a meeting, with certain members of the Company’s senior management team, the Dell Board Observer and Piper Sandler present. At the meeting, representatives of Piper Sandler provided the Board with a cybersecurity market update. The Board discussed with representatives of Piper Sandler (i) potential strategic alternatives of the Company to enhance stockholder value and further accelerate market adoption of the Company’s Taegis platform, including a possible Strategic Transaction, and (ii) illustrative timelines in respect of the exploration of potential strategic alternatives, including the possibility of a Strategic Transaction. At the outset of, and on numerous occasions during, the Company’s consideration of a Strategic Transaction, representatives of Dell advised the Board that Dell was not willing to pursue a Strategic Transaction that would not treat all of the Company’s stockholders equally and provide all of the Company’s stockholders with the same consideration in exchange for their shares of the Company."
+    },
+    {
+      "source_unit_id": "source-unit:2e699e7b186684893e80ea213536f8968c660319c71d15e220e7cf64fd582822",
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "start_byte": 142719,
+      "end_byte": 143632,
+      "text_sha256": "be2828a8dd63cd7d7c175528252696df29ccc0ff42ef76a6c9cc418a92aff260",
+      "text": "On February 3, 2025, Metsera completed the initial public offering of Metsera common stock pursuant to which it issued and sold 17,569,444 shares of Metsera common stock at a price to the public of $18.00 per share. At the close of trading on February 3, 2025, shares of Metsera common stock closed at a price of $27.80 per share, implying a market capitalization of $3.1 billion. Goldman Sachs & Co LLC (“Goldman Sachs”) and Guggenheim Securities, LLC (“Guggenheim Securities”) both acted as underwriters in Metsera’s initial public offering and thereafter acted as financial advisors to Metsera and provided advice and analyses to Metsera in respect of the various proposals received and engaged in discussions with potential counterparties. The engagement of both Goldman Sachs and Guggenheim Securities was documented in separate engagement letters with each financial advisor on September 21, 2025."
+    },
+    {
+      "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "start_byte": 139290,
+      "end_byte": 139930,
+      "text_sha256": "298f77b2eb5e5f8020ac6b4e8843f35441c2dece6ab7d48cf1d8011b7e75546a",
+      "text": "Members of Metsera management and the Board regularly review Metsera’s performance and prospects in light of Metsera’s business and developments in the biotechnology and pharmaceutical industries. These reviews have included consideration, from time to time, of potential partnerships, collaborations and other strategic transactions to enhance stockholder value, including potential sale transactions. Such reviews have been accompanied by periodic conversations between senior executives and Board members of Metsera and their counterparts at other companies in such industries regarding such potential transactions and opportunities."
+    },
+    {
+      "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "start_byte": 139931,
+      "end_byte": 140708,
+      "text_sha256": "90d5cc9605ad3a18e11a789c93287aede5546976403933bc4c2d4833892fcc86",
+      "text": "Between 2024 and September 2025, Metsera engaged in discussions regarding strategic transactions with several potential strategic partners and acquirers, including Pfizer and six other major biopharmaceuticals companies referred to as Party 1, Party 2, Party 3, Party 4, Party 5 and Party 6. In connection with these discussions, Metsera first entered into confidentiality agreements with Pfizer on April 22, 2024, Party 1 on January 15, 2025, Party 2 on October 10, 2024, Party 3 on April 16, 2025, Party 4 on September 15, 2025, Party 5 on April 23, 2025 and Party 6 on December 12, 2024, and following the execution of each, the counterparties were provided access to certain due diligence materials. None of these confidentiality agreements contained standstill provisions."
+    },
+    {
+      "source_unit_id": "source-unit:6f08023fdfa7e550ecd6de246e150aad1ee0f73283ee64eb43a044aa32a5bb3d",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 106200,
+      "end_byte": 107099,
+      "text_sha256": "0dcd3a7a3c5b35967c8ec423f9a789a5a64883f8189c8f8b26d999c325551777",
+      "text": "Beginning in March 2023, Piper Sandler has, at the Company’s request and from time to time, discussed with the Company’s senior management and the Board regarding various strategic and financial matters, including the Company’s periodic review of potential strategic alternatives. Representatives of Piper Sandler have periodically interacted, at the Company’s direction and on the Company’s behalf, with third parties that expressed interest in entering into a strategic transaction to acquire the Company (a “Strategic Transaction”). The Board invited Piper Sandler’s perspectives on these matters based on its qualifications, expertise and reputation, including its experience serving as a financial advisor to companies in the Company’s industry in connection with strategic transactions, as well as its knowledge of the business and the industry in which the Company operates."
+    },
+    {
+      "source_unit_id": "source-unit:0a9c76b6804855a2188f5d47a2bb2ab766c37f52699c595ae23a644f4c857f61",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 121954,
+      "end_byte": 123066,
+      "text_sha256": "368aadeb2a92f0daa7c9009b654d2a1a25abc801047b8738e7765ac718ffb9a8",
+      "text": "On August 22, 2024, in consultation with the Company, representatives of Morgan Stanley and Piper Sandler provided Party A with contact information for, and facilitated introductions and discussions with, equity financing sources, direct lenders and potential counterparties who had dropped out of the strategic alternative process (such equity financing sources, direct lenders and potential counterparties, the “Additional Financing Sources”) to provide Party A with possible alternative sources of financing that would treat all stockholders equally and provide all of the Company’s stockholders with the same consideration in exchange for their shares of the Company in connection with the Strategic Transaction. In addition, in response to the Initial Party A IOI and on several occasions throughout the strategic alternative process, representatives of Morgan Stanley indicated to Party A that, if Party A did not quickly close its financing gap, the Company could view Party A’s indications of interest as uncompetitive or unactionable and decide to pursue other strategic options or alternatives."
+    },
+    {
+      "source_unit_id": "source-unit:8b4a767fa74383d69dd321d701818b6ba4f068078d55c7c41b6ee6a4f0127535",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 107796,
+      "end_byte": 108254,
+      "text_sha256": "e1aa5b791aabfac350a7c6c5cc0349e90b43d204918a4658b3164efc94108489",
+      "text": "Between May 4, 2023 and June 17, 2023, seven financial sponsors, including Thoma Bravo, executed customary confidentiality agreements with the Company and met with certain members of the Company’s senior management team to discuss interest in a Strategic Transaction. None of these confidentiality agreements contain a standstill provision or prevent, as of their execution or at this time, the counterparties from making a competing proposal to the Board."
+    },
+    {
+      "source_unit_id": "source-unit:3ec4f7d6cbc65dd017afcdaf844e47956c0cb499cdcf3f5e2ab6e1ffb7e3f31e",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 113854,
+      "end_byte": 114766,
+      "text_sha256": "59076cc25df6cdafb072eab963b70cf10772194e01692f787edd74bf98c63f1e",
+      "text": "Following the authorization granted by the Board during the July 10 Meeting (as resumed on July 12, 2024), Morgan Stanley and Piper Sandler contacted 70 potential financial and strategic counterparties for a Strategic Transaction, including (i) collectively, Thoma Bravo/Sophos, (ii) Party A, (iii) a financial sponsor we refer to as “Party B,” ​(iv) a financial sponsor that we refer to as “Party C” and (v) a portfolio company of a financial sponsor we refer to as “Party D.” Following such outreach, the Company, with assistance from representatives of Paul, Weiss, Rifkind, Wharton & Garrison LLP (“Paul, Weiss”), entered into customary confidentiality agreements with 33 potential counterparties. None of these confidentiality agreements contained a standstill provision or, as of their execution or at this time, prevented the counterparties from making a competing proposal to the Board."
+    }
+  ],
+  "not_yet_observed_in_selected_snapshots": [
+    "process.deal_jump",
+    "adviser.fee",
+    "adviser.opinion",
+    "process.disclosed_interest",
+    "projection.version_count",
+    "process.important_event"
+  ],
+  "recorded_cautions": [
+    {
+      "candidate_id": "candidate:b011d6273ee82ab04353e7dd116a76e64111c0124cbd9b7cb63fb40e528373f5",
+      "code": "RECORDED_FIELD_ORIGIN_NOT_ADJUDICATED",
+      "detail": "The saved advice_date field says CURRENT_EVIDENCE although the primary quotation says only At the meeting; the separate supporting meeting span supplies June 21."
+    },
+    {
+      "candidate_id": "candidate:8fb10445e058923173c4d6179fc2faaac197d0bde661de6a0b9eb69d6a45d7fd",
+      "code": "SPLIT_FROM_MULTI_EVENT_SENTENCE",
+      "detail": "This saved candidate is one agreement from a sentence that states two agreements."
+    }
+  ],
+  "recurring_or_collapsed": [
+    {
+      "deal": "Metsera",
+      "classification": "RECURRING_PATTERN",
+      "candidate_id": "candidate:35ee20fa6fba55138b00d1cfa7b6c1a27c874c4ceebc047e24f0fa4176d7dc57",
+      "concept_id": "process.material_event",
+      "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+      "evidence": {
+        "evidence_span_id": "evidence-span:d54bcf9f16f6ab1e310127844336a7625060066bffc3583030959b164455c571",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+        "start_byte": 139290,
+        "end_byte": 139696,
+        "quotation": "Members of Metsera management and the Board regularly review Metsera’s performance and prospects in light of Metsera’s business and developments in the biotechnology and pharmaceutical industries. These reviews have included consideration, from time to time, of potential partnerships, collaborations and other strategic transactions to enhance stockholder value, including potential sale transactions.",
+        "quotation_sha256": "357aadc9909a2f899d098e12cbfb05481c56f0a74e14e862bda3db9f1b6f3e71",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      }
+    },
+    {
+      "deal": "Metsera",
+      "classification": "RECURRING_PATTERN",
+      "candidate_id": "candidate:30b9a7e00c96680a04f3d84c7f3cc293fa32c0294ab813428974eaba917ac0a8",
+      "concept_id": "contact.event",
+      "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+      "evidence": {
+        "evidence_span_id": "evidence-span:5896eab2cbc301cce6ea74824c0c7f9af2a33e059890f04e137a97f9dff88f86",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+        "start_byte": 139697,
+        "end_byte": 139930,
+        "quotation": "Such reviews have been accompanied by periodic conversations between senior executives and Board members of Metsera and their counterparts at other companies in such industries regarding such potential transactions and opportunities.",
+        "quotation_sha256": "f63939de0be44f11396e56adef15e89b7c6a0f361a46e10882fc8a0d867fcd34",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      }
+    },
+    {
+      "deal": "Metsera",
+      "classification": "COLLAPSED_GROUP",
+      "candidate_id": "candidate:2c8736a46a208aaeb2384b779691253c475cb6099787d8688055c41f64aacda3",
+      "concept_id": "contact.event",
+      "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+      "evidence": {
+        "evidence_span_id": "evidence-span:46a23ee12a724b31f1512fbb37679cf3c9ae7c90b26d49af7350462829f41388",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+        "start_byte": 139931,
+        "end_byte": 140222,
+        "quotation": "Between 2024 and September 2025, Metsera engaged in discussions regarding strategic transactions with several potential strategic partners and acquirers, including Pfizer and six other major biopharmaceuticals companies referred to as Party 1, Party 2, Party 3, Party 4, Party 5 and Party 6.",
+        "quotation_sha256": "9d3a19c6e4fd347c5ec06b87f03a3404027d2159af00489310eb677b3a006b76",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      }
+    },
+    {
+      "deal": "Metsera",
+      "classification": "COLLAPSED_GROUP",
+      "candidate_id": "candidate:289f4cfd7bd8493d27b98f3dbb9f6d784d9c7ed75a857bf59e0a2ac3c60922c8",
+      "concept_id": "process.material_event",
+      "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+      "evidence": {
+        "evidence_span_id": "evidence-span:ff7c6c71ba25a30d9a5e9f7a91af5b79c5382f939801b80368ee973a3d93975a",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+        "start_byte": 140223,
+        "end_byte": 140634,
+        "quotation": "In connection with these discussions, Metsera first entered into confidentiality agreements with Pfizer on April 22, 2024, Party 1 on January 15, 2025, Party 2 on October 10, 2024, Party 3 on April 16, 2025, Party 4 on September 15, 2025, Party 5 on April 23, 2025 and Party 6 on December 12, 2024, and following the execution of each, the counterparties were provided access to certain due diligence materials.",
+        "quotation_sha256": "9f6449867deca8e4c98150b74224fb7cf7e8c521f7ac3f536f1116820fd9b0ec",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      }
+    },
+    {
+      "deal": "SecureWorks",
+      "classification": "RECURRING_PATTERN",
+      "candidate_id": "candidate:ac977bf0dd75b4bd469da4c067a563a96deb40b59afe2741f4c99c4cae67806a",
+      "concept_id": "contact.event",
+      "source_unit_id": "source-unit:6f08023fdfa7e550ecd6de246e150aad1ee0f73283ee64eb43a044aa32a5bb3d",
+      "evidence": {
+        "evidence_span_id": "evidence-span:5fae47b866bd67fb8fd21f1c6a027e8408eff43254c30ab726066458e96c85b4",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:6f08023fdfa7e550ecd6de246e150aad1ee0f73283ee64eb43a044aa32a5bb3d",
+        "start_byte": 106200,
+        "end_byte": 106486,
+        "quotation": "Beginning in March 2023, Piper Sandler has, at the Company’s request and from time to time, discussed with the Company’s senior management and the Board regarding various strategic and financial matters, including the Company’s periodic review of potential strategic alternatives.",
+        "quotation_sha256": "c8c2c4318285c0307a93ac972c4a5bd3f4ae76426f1e7d4a1c15d5f91091cefc",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      }
+    },
+    {
+      "deal": "SecureWorks",
+      "classification": "RECURRING_PATTERN",
+      "candidate_id": "candidate:1388628ca813d1e7a1706334d3a09175036278fc0058e25d5f4cae87ac69ea78",
+      "concept_id": "contact.event",
+      "source_unit_id": "source-unit:6f08023fdfa7e550ecd6de246e150aad1ee0f73283ee64eb43a044aa32a5bb3d",
+      "evidence": {
+        "evidence_span_id": "evidence-span:a18b418df0510700452d4ca9627df9603582445da6041fc861619f085d554677",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:6f08023fdfa7e550ecd6de246e150aad1ee0f73283ee64eb43a044aa32a5bb3d",
+        "start_byte": 106487,
+        "end_byte": 106749,
+        "quotation": "Representatives of Piper Sandler have periodically interacted, at the Company’s direction and on the Company’s behalf, with third parties that expressed interest in entering into a strategic transaction to acquire the Company (a “Strategic Transaction”).",
+        "quotation_sha256": "e7b1d93bddd2a17ec694ab9b0e620c1f7aa30fe33833beb44ab10d74570190f3",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      }
+    },
+    {
+      "deal": "SecureWorks",
+      "classification": "RECURRING_PATTERN",
+      "candidate_id": "candidate:29a83dfd52ee265f52b33cd978ee2d283aad60f139c352cd0c20a271c5a4784d",
+      "concept_id": "negotiation.event",
+      "source_unit_id": "source-unit:0a9c76b6804855a2188f5d47a2bb2ab766c37f52699c595ae23a644f4c857f61",
+      "evidence": {
+        "evidence_span_id": "evidence-span:4661220145a951002ccaf1418a9ceb595035483a6b6cdbec08f0e99554fa69ff",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:0a9c76b6804855a2188f5d47a2bb2ab766c37f52699c595ae23a644f4c857f61",
+        "start_byte": 122677,
+        "end_byte": 123066,
+        "quotation": "In addition, in response to the Initial Party A IOI and on several occasions throughout the strategic alternative process, representatives of Morgan Stanley indicated to Party A that, if Party A did not quickly close its financing gap, the Company could view Party A’s indications of interest as uncompetitive or unactionable and decide to pursue other strategic options or alternatives.",
+        "quotation_sha256": "f95437dc1e9fdc01274ac57ec452c71fe9786931cabc5dabf06a6187bd42ce29",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      }
+    },
+    {
+      "deal": "SecureWorks",
+      "classification": "RECURRING_PATTERN",
+      "candidate_id": "candidate:e3339fbe746ca937a091e031d6ad7e04ed3bb8d4c833c50deb3ab4d0af0ba560",
+      "concept_id": "contact.event",
+      "source_unit_id": "source-unit:0a9c76b6804855a2188f5d47a2bb2ab766c37f52699c595ae23a644f4c857f61",
+      "evidence": {
+        "evidence_span_id": "evidence-span:4661220145a951002ccaf1418a9ceb595035483a6b6cdbec08f0e99554fa69ff",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:0a9c76b6804855a2188f5d47a2bb2ab766c37f52699c595ae23a644f4c857f61",
+        "start_byte": 122677,
+        "end_byte": 123066,
+        "quotation": "In addition, in response to the Initial Party A IOI and on several occasions throughout the strategic alternative process, representatives of Morgan Stanley indicated to Party A that, if Party A did not quickly close its financing gap, the Company could view Party A’s indications of interest as uncompetitive or unactionable and decide to pursue other strategic options or alternatives.",
+        "quotation_sha256": "f95437dc1e9fdc01274ac57ec452c71fe9786931cabc5dabf06a6187bd42ce29",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      }
+    },
+    {
+      "deal": "SecureWorks",
+      "classification": "COLLAPSED_GROUP",
+      "candidate_id": "candidate:19a9a9e047947afc96a6cc128e94a532613bdc9f09ced21b0e98fa9b3fbf25db",
+      "concept_id": "process.signing",
+      "source_unit_id": "source-unit:8b4a767fa74383d69dd321d701818b6ba4f068078d55c7c41b6ee6a4f0127535",
+      "evidence": {
+        "evidence_span_id": "evidence-span:0e3eacdedaa1805a60165a16d86ced202ac138c5569ac71f797e07d01f2c1985",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:8b4a767fa74383d69dd321d701818b6ba4f068078d55c7c41b6ee6a4f0127535",
+        "start_byte": 107796,
+        "end_byte": 107946,
+        "quotation": "Between May 4, 2023 and June 17, 2023, seven financial sponsors, including Thoma Bravo, executed customary confidentiality agreements with the Company",
+        "quotation_sha256": "99cdcfa06755da45e8750643ece0075d2e1986bd54c3674ccc21ea1cd12f5a2b",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      }
+    },
+    {
+      "deal": "SecureWorks",
+      "classification": "COLLAPSED_GROUP",
+      "candidate_id": "candidate:be88d3a1e59f317a40dab356fbb813ec904bad98886f4912021c11b43734437c",
+      "concept_id": "process.signing",
+      "source_unit_id": "source-unit:3ec4f7d6cbc65dd017afcdaf844e47956c0cb499cdcf3f5e2ab6e1ffb7e3f31e",
+      "evidence": {
+        "evidence_span_id": "evidence-span:c9d8a4ac4ce8ba749af3fe581c57213be21cf2f187989a3034ad120cfe280e8a",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:3ec4f7d6cbc65dd017afcdaf844e47956c0cb499cdcf3f5e2ab6e1ffb7e3f31e",
+        "start_byte": 114346,
+        "end_byte": 114573,
+        "quotation": "Following such outreach, the Company, with assistance from representatives of Paul, Weiss, Rifkind, Wharton & Garrison LLP (“Paul, Weiss”), entered into customary confidentiality agreements with 33 potential counterparties.",
+        "quotation_sha256": "b0a0d10139b448448d9e3e3d0ecbac80de9af9d33864d4ac57792ad9d34c7c2a",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      }
+    }
+  ]
+}
+

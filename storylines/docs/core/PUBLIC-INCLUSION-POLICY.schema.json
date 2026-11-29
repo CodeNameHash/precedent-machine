@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "policy_id", "policy_version", "status", "authority", "can_be_satisfied_by_machine", "proposed_on", "decided_on", "approved_by", "rule", "evidence"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "public_inclusion_policy"},
+    "policy_id": {"const": "public-inclusion-policy-v1"},
+    "policy_version": {"const": "1.0.0"},
+    "status": {"enum": ["open", "approved", "rejected"]},
+    "authority": {"const": "Ben Goodchild"},
+    "can_be_satisfied_by_machine": {"const": false},
+    "proposed_on": {"type": "string", "format": "date"},
+    "decided_on": {"type": ["string", "null"], "format": "date"},
+    "approved_by": {"type": ["string", "null"]},
+    "rule": {"type": "string", "minLength": 20},
+    "evidence": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {"$ref": "#/$defs/reference"},
+          {"properties": {"path": {"const": "docs/reports/w6f-discovery-evidence.json"}}}
+        ]
+      }
+    }
+  },
+  "$defs": {"reference": {"type": "object", "additionalProperties": false, "required": ["path", "digest"], "properties": {"path": {"type": "string", "minLength": 1}, "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}}}},
+  "allOf": [{"if": {"properties": {"status": {"const": "open"}}}, "then": {"properties": {"decided_on": {"const": null}, "approved_by": {"const": null}}}, "else": {"properties": {"decided_on": {"type": "string", "format": "date"}, "approved_by": {"const": "ben-goodchild"}, "evidence": {"minItems": 1}}}}]
+}

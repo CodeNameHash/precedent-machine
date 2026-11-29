@@ -1,0 +1,20 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),test=require('node:test'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),dir=path.join(root,'.extract-runs/tiffany-nov21-meeting-extension-20261019'),read=f=>JSON.parse(fs.readFileSync(f));
+test('November21 keeps the best-price assertion and possible withdrawal on its existing meeting only',{skip:!fs.existsSync(path.join(dir,'extension.json'))},()=>{
+ const old=read(path.join(root,'.extract-runs/tiffany-nov3-meeting-extension-20261019/basis.json')),next=read(path.join(dir,'basis.json')),ext=read(path.join(dir,'extension.json'));
+ const id='candidate:8df83963b7cf44237eb1578eafe1b5c26964f54a0c5a583952390fb1f9759e7c',eventId='occurrence:e021e46842e99ecd23d59d17416bb1608b20f4f231cd6ad70ea9e14b9e51bd1e';
+ const normal=x=>Array.isArray(x)?x.map(normal):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).filter(([k])=>!['source_account_id','fact_account_id','membership_id','link_id'].includes(k)).map(([k,v])=>[k,normal(v)])):x;
+ for(const row of old.fact_account.records)if(row.record_ref.record_id!==id)assert.deepEqual(normal(next.fact_account.records.find(r=>r.record_ref.record_id===row.record_ref.record_id)),normal(row));
+ for(const proof of old.fact_account.evidence_catalog)assert.deepEqual(next.fact_account.evidence_catalog.find(e=>e.evidence_span_id===proof.evidence_span_id),proof);
+ const child=next.fact_account.records.find(r=>r.draft_correction_lineage?.original_record_ref.record_id===id),prior=old.fact_account.records.find(r=>r.record_ref.record_id===id);assert(child&&prior);
+ const {related_event_references:oldRefs,...oldValue}=prior.record.value,{related_event_references:refs,...value}=child.record.value;assert.deepEqual(value,oldValue);assert.equal(refs.length,1);assert.equal(refs[0].concept_id,'negotiation.event');assert.equal(oldRefs[0].concept_id,'bid.proposal');assert.equal(child.checks.model.state,'NOT_CHECKED');assert.equal(child.checks.human.state,'NOT_REVIEWED');
+ assert.deepEqual(ext.changed_event_ids,[eventId]);assert.deepEqual(ext.new_event_ids,[]);assert.equal(ext.event_account.events.length,192);
+ const event=ext.event_account.events.find(e=>e.event_id===eventId),before=old.event_account.events.find(e=>e.event_id===eventId);assert.equal(event.anchor.record_ref.concept_id,'meeting.occurrence');assert.deepEqual(normal(event.anchor),normal(before.anchor));assert.deepEqual(normal(event.context),normal(before.context));assert.deepEqual(normal(event.members.slice(0,-1)),normal(before.members));assert.equal(event.members.at(-1).record_ref.record_id,child.record_ref.record_id);assert(!event.members.some(m=>m.record_ref.record_id===refs[0].candidate_id));
+ for(const e of old.event_account.events)if(e.event_id!==eventId)assert.deepEqual(normal(ext.event_account.events.find(n=>n.event_id===e.event_id)),normal(e));
+});
+test('November21 generated wording keeps possible withdrawal and the earlier condition distinct',{skip:!fs.existsSync(path.join(root,'.extract-runs/tiffany-nov21-reading-execution-20261019/batch-00/generation.result.json'))},()=>{
+ const result=read(path.join(root,'.extract-runs/tiffany-nov21-reading-execution-20261019/batch-00/generation.result.json')),request=read(path.join(root,'.extract-runs/tiffany-nov21-reading-execution-20261019/batch-00/request.json'));
+ assert.equal(result.output.proposed_claims.length,1);assert.deepEqual(request.source_units.map(u=>u.index),[49,61]);const row=result.output.proposed_claims[0];assert.equal(row.summary.length,1);assert.match(row.summary[0].text,/Belloni told Farah/);assert.match(row.summary[0].text,/could withdraw and reconsider later/);assert.doesNotMatch(row.summary[0].text,/withdrew|new offer|new proposal/);
+ const detail=row.detail.discussion.map(c=>c.text).join(' ');assert.match(detail,/November 11/);assert.match(detail,/if it could begin confirmatory due diligence/);assert.match(detail,/November 21 passage does not restate that earlier condition/);assert.match(row.limitations[0],/without a year/);
+});

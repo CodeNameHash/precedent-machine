@@ -1,0 +1,10 @@
+{
+  "kind": "FILTER_LIST",
+  "level": "deal",
+  "note": "Deal list by deal-field predicates only: tender-offer structures that ran at least three counterparty tracks. track_count counts leaf tracks per II.4 (cohort children counted, split parents not double-counted).",
+  "deal_filters": [
+    { "field": "structure", "op": "eq", "value": "tender_offer" },
+    { "field": "track_count", "op": "gte", "value": 3 }
+  ],
+  "limit_contract": { "page_size": 50 }
+}

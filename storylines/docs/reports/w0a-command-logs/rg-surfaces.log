@@ -1,0 +1,375 @@
+pnpm-lock.yaml:571:  '@supabase/postgrest-js@2.110.1':
+pnpm-lock.yaml:733:    resolution: {integrity: sha512-BiPI+IrIlwcW4nLLMM21+B1dFPzd55yAVgVGrdgDjNef+ch03GdxrcyaIz8X9SsQirh/kCQ7mviyWlMxdh2D7g==}
+pnpm-lock.yaml:2070:  postgres-array@2.0.0:
+pnpm-lock.yaml:2074:  postgres-bytea@1.0.1:
+pnpm-lock.yaml:2078:  postgres-date@1.0.7:
+pnpm-lock.yaml:2082:  postgres-interval@1.2.0:
+pnpm-lock.yaml:2109:    resolution: {integrity: sha512-/LLMVyas0ljjAtoYiPqYiL8VWXzUUdThrmU5+n20DZv+a+ClRoevUzw5JxU+Ieh5/c87ytoTBV9G1FiKfNJdmg==}
+pnpm-lock.yaml:2457:  undici-types@8.3.0:
+pnpm-lock.yaml:2460:  undici@7.28.0:
+pnpm-lock.yaml:2990:  '@supabase/postgrest-js@2.110.1':
+pnpm-lock.yaml:3008:      '@supabase/postgrest-js': 2.110.1
+pnpm-lock.yaml:3052:      undici-types: 8.3.0
+pnpm-lock.yaml:3454:      undici: 7.28.0
+pnpm-lock.yaml:4579:      postgres-array: 2.0.0
+pnpm-lock.yaml:4580:      postgres-bytea: 1.0.1
+pnpm-lock.yaml:4581:      postgres-date: 1.0.7
+pnpm-lock.yaml:4582:      postgres-interval: 1.2.0
+pnpm-lock.yaml:4654:  postgres-array@2.0.0: {}
+pnpm-lock.yaml:4656:  postgres-bytea@1.0.1: {}
+pnpm-lock.yaml:4658:  postgres-date@1.0.7: {}
+pnpm-lock.yaml:4660:  postgres-interval@1.2.0:
+pnpm-lock.yaml:5125:  undici-types@8.3.0: {}
+pnpm-lock.yaml:5127:  undici@7.28.0: {}
+pages/draft-background.js:34:      const res = await fetch('/api/draft-background', {
+pages/draft-background.js:55:    const res = await fetch('/api/draft-background-export', {
+pages/draft-background.js:85:        chronology; nothing is trusted to the model. Public or synthetic chronologies only until the
+pages/draft-background.js:126:          {busy && <div className="empty"><div>Drafting…</div><div className="why">Two model passes (parse, draft) plus deterministic guards.</div></div>}
+pages/draft-background.js:144:                {' · '}model {result.meta.model}
+pages/draft-background.js:178:                  <div className="dbg-card-q">Excluded from all model prompts and from the draft. Review before disclosure.</div>
+scripts/export-deal-objects.js:13:// Enrichment (default on) is one LLM call per deal over the stored Background
+scripts/export-deal-objects.js:35:const ENRICH_CONCURRENCY = Math.min(4, Number(process.env.DS_CLI_CONCURRENCY || 4));
+scripts/export-deal-objects.js:96:  if (backend) console.log(`Enrichment backend: ${backend.name} (${backend.model}), concurrency ${ENRICH_CONCURRENCY}`);
+scripts/edgar-fetch.js:4://   node scripts/edgar-fetch.js --cik 1382821 --form DEFM14A \
+scripts/edgar-fetch.js:28:    console.error('Usage: edgar-fetch.js --cik <cik> --form <FORM> [--accession <acc>] [--deal-id <id>] [--scope target|acquirer|opposition]');
+scripts/generate-overviews.js:3:// event ids it rests on) via the existing WP3 LLM backend. Idempotent upsert
+scripts/generate-overviews.js:116:    model: `${backend.name}:${backend.model}`,
+scripts/generate-overviews.js:134:  console.log(`backend: ${backend.name} (${backend.model}), generator ${GENERATOR_VERSION}`);
+scripts/extract-seed-corpus.js:113:  console.log(`LLM backend: ${backend.name} (model: ${backend.model}, concurrency: ${backend.concurrency}, batching: ${JSON.stringify(backend.batching)})`);
+lib/query-nl/lexicon.js:5:// with no model in the loop). It is pure in-memory pattern matching over the
+lib/query-nl/lexicon.js:6:// registries loaded by registry.js — no I/O, no model, no corpus scan.
+lib/query-nl/lexicon.js:329:      [/\b(projections?|forecasts?|financial model\w*)\b/],
+lib/query-nl/lexicon.js:448:// what the LLM fallback lane exists to improve on.
+pages/api/draft-background-export.js:1:// WP9 docx export: takes the already-assembled markdown document (no LLM
+scripts/edgar-watch.js:11:const { getSubmissions, listFilings } = require('../lib/edgar');
+scripts/validate-programme-registers.js:171:  'W4-1': { exactCheck: 'node --test tests/w4-1-deal-terms-verifier/*.test.js', integrationDependency: 'W4-0', verificationMode: 'prior_check' },
+scripts/validate-programme-registers.js:251:  'model_or_network',
+scripts/validate-programme-registers.js:267:const W0A_GENERAL_AUDIT_RG_COMMAND = 'rg -n "fetch\\(|axios|got\\(|undici|openai|anthropic|model|LLM|gpt-|Responses|PM_SUPABASE|precedent-machine|deal-terms|edgar|process\\.env|SUPABASE|postgres|new Client\\(|createClient\\(" lib pages scripts package.json next.config.* pnpm-lock.yaml';
+scripts/validate-programme-registers.js:592:  assertExactObjectKeys(seamInventory.completeness, ['routes', 'model_or_network', 'pm_coupling', 'raw_database_access', 'dependency_state', 'corpus_wide_in_memory_serving', 'git_trash_recovery'], 'W0A seam completeness');
+scripts/validate-programme-registers.js:655:    'rg -n "fetch\\(|axios|got\\(|undici|openai|anthropic|model|LLM|gpt-|Responses|PM_SUPABASE|precedent-machine|deal-terms|edgar|process\\.env|SUPABASE|postgres|new Client\\(|createClient\\(" lib pages scripts package.json next.config.* pnpm-lock.yaml',
+scripts/validate-programme-registers.js:707:    model_or_network: () => assertTextContains(generalRgOutput.stdout, 'lib/openai.js', 'W0A model/network audit output'),
+scripts/validate-programme-registers.js:719:  const mappedGeneralPathSet = new Set(seamInventory.seams.filter((seam) => seam.seam_type !== 'route' && ['model_or_network', 'pm_coupling', 'raw_database_access', 'corpus_wide_in_memory_serving'].includes(seam.seam_type)).map((seam) => seam.source_path));
+scripts/validate-programme-registers.js:1018:    'docs/reports/deal-terms-public-expansion-approval.json',
+scripts/validate-programme-registers.js:1726:    approvalPath: 'docs/reports/deal-terms-public-expansion-approval.json',
+scripts/validate-programme-registers.js:1727:    candidatePath: 'docs/reports/deal-terms-public-expansion-candidate.json',
+scripts/validate-programme-registers.js:1835:  { approval_case_id: 'metsera-deal-terms-entry', module: 'deal_terms', surface_fragment: 'Deal Terms' },
+scripts/validate-programme-registers.js:1971:  assert(receipt.live_capture.branch === 'coord/deal-terms', `${label} branch must be coord/deal-terms`);
+scripts/validate-programme-registers.js:1972:  assert(receipt.live_capture.remote_ref === 'origin/coord/deal-terms', `${label} remote_ref must be origin/coord/deal-terms`);
+scripts/validate-programme-registers.js:1977:    ['protocol', 'docs/codex-program/handoffs/deal-terms/PROTOCOL.md'],
+scripts/validate-programme-registers.js:1978:    ['pins', 'docs/codex-program/handoffs/deal-terms/PINS.md']
+scripts/validate-programme-registers.js:1992:      && receipt.message.source_path.startsWith(`docs/codex-program/handoffs/deal-terms/outbox/${rule.message_id}`)
+scripts/validate-programme-registers.js:1994:    `${label} message source_path must stay under the deal-terms outbox for ${rule.message_id}`
+scripts/validate-programme-registers.js:2086:  const receiptSchemaPath = path.join(rootDir, 'docs/contracts/deal-terms-external-delivery-receipt.schema.json');
+scripts/validate-programme-registers.js:2310:  'deal-terms',
+scripts/validate-programme-registers.js:2455:  validateWithSchema(readW10Schema('w10-precedent-machine-gate-receipt.schema.json'), artifact.value, label);
+scripts/validate-programme-registers.js:2491:  assert(coordination.branch === 'coord/deal-terms', `${label} lacks the coord/deal-terms producer branch`);
+scripts/validate-programme-registers.js:3115:    validateWithSchema(readJson(path.join(rootDir, 'docs/contracts/deal-terms-external-delivery-receipt.schema.json')), value, `${pinLabel} receipt`);
+scripts/validate-programme-registers.js:3131:    assert(coordination.repository === 'CodeNameHash/precedent-machine', `${pinLabel} receipt coordination repository is wrong`);
+scripts/validate-programme-registers.js:3132:    assert(coordination.branch === 'coord/deal-terms', `${pinLabel} receipt coordination branch is wrong`);
+scripts/validate-programme-registers.js:3136:    for (const [field, expectedPath] of [['protocol', 'docs/codex-program/handoffs/deal-terms/PROTOCOL.md'], ['pins', 'docs/codex-program/handoffs/deal-terms/PINS.md']]) {
+scripts/validate-programme-registers.js:3452:      const requestPath = 'docs/reports/w13-deal-terms-package-request.json';
+scripts/validate-programme-registers.js:3523:  w12Request: 'docs/reports/w12-deal-terms-package-request.json',
+scripts/validate-programme-registers.js:3524:  w12Binding: 'docs/reports/w12-deal-terms-package-binding.json',
+scripts/validate-programme-registers.js:3530:  w13Request: 'docs/reports/w13-deal-terms-package-request.json',
+scripts/validate-programme-registers.js:3564:  const alwaysAcceptedModules = new Set(['overview', 'documents', 'deal-terms', 'search', 'comparison', 'evidence', 'corrections', 'status', 'alerts']);
+scripts/validate-programme-registers.js:3819:  validateWithSchema(readPublicReportSchema('w12-deal-terms-package-binding.schema.json'), binding, 'W12 package binding');
+scripts/validate-programme-registers.js:4219:    candidateSchemaPath: 'docs/reports/deal-terms-public-expansion-candidate.schema.json',
+scripts/validate-programme-registers.js:4236:    validateWithSchema(readJson(path.join(rootDir, 'docs/reports/deal-terms-public-expansion-commitment.schema.json')), commitment.value, 'Deal Terms public expansion producer commitment');
+scripts/validate-programme-registers.js:4259:      validateWithSchema(readJson(path.join(rootDir, 'docs/contracts/deal-terms-external-delivery-receipt.schema.json')), receipt.value, 'Deal Terms public expansion contract or informational receipt');
+scripts/validate-programme-registers.js:4264:      assert(receipt.value.consumer_derivation?.coordination_evidence?.repository === 'CodeNameHash/precedent-machine', 'Deal Terms public expansion contract or informational receipt coordination repository is wrong');
+scripts/validate-programme-registers.js:4265:      assert(receipt.value.consumer_derivation?.coordination_evidence?.branch === 'coord/deal-terms', 'Deal Terms public expansion contract or informational receipt coordination branch is wrong');
+scripts/validate-programme-registers.js:4275:        ? 'docs/reports/w12-deal-terms-package-request.schema.json'
+scripts/validate-programme-registers.js:4276:        : 'docs/reports/w13-deal-terms-package-request.schema.json';
+scripts/validate-programme-registers.js:4278:      assert(mapping.receipt_schema === 'docs/contracts/deal-terms-external-delivery-receipt.schema.json', `Deal Terms public expansion ${mapping.dependency_id} receipt_schema must be docs/contracts/deal-terms-external-delivery-receipt.schema.json`);
+scripts/validate-programme-registers.js:4398:    DEAL_TERMS_PUBLIC_EXPANSION: 'docs/core/DECISIONS.md#deal-terms-public-expansion',
+scripts/validate-programme-registers.js:4444:  expansionCandidate: 'docs/reports/deal-terms-public-expansion-candidate.json',
+scripts/validate-programme-registers.js:4445:  expansionApproval: 'docs/reports/deal-terms-public-expansion-approval.json',
+scripts/validate-programme-registers.js:4446:  expansionCommitment: 'docs/reports/external-delivery-receipts/deal-terms-public-expansion-commitment.json',
+scripts/validate-programme-registers.js:4500:  'deal-terms',
+pages/api/cron/retry-pm-misses.js:6:  if (process.env.CRON_SECRET && req.headers.authorization !== `Bearer ${process.env.CRON_SECRET}`) {
+pages/api/review-chronology.js:2:// review back. Free-text drafts go through the LLM backend when one is
+pages/api/review-chronology.js:35:    // Only spin up a backend when the draft actually needs LLM parsing.
+pages/api/draft-background.js:4:// (VPC LLM allowlist, privilege committee sign-off) — not yet green.
+scripts/load-vocab-seeds.js:231:    console.error('No DB credentials (SUPABASE_DB_URL or SUPABASE_URL + SUPABASE_DB_PASSWORD).');
+lib/query-nl/failures.js:19:  LLM_DECLINED: 'llm_declined',
+lib/query-nl/failures.js:20:  LLM_PROPOSAL_INVALID: 'llm_proposal_invalid',
+pages/admin/programme.js:1414:      const response = await fetch('/api/admin/programme-proposal', {
+pages/admin/programme.js:1441:      const response = await fetch(`/api/admin/programme-brief?id=${encodeURIComponent(briefId)}`);
+pages/admin/programme.js:1465:      const response = await fetch('/api/admin/programme-features', { headers: { Accept: 'application/json' } });
+pages/admin/programme.js:1670:  return getProgrammeServerSideProps(process.cwd(), process.env);
+lib/pg.js:4:  if (process.env.SUPABASE_DB_URL) return process.env.SUPABASE_DB_URL;
+lib/pg.js:5:  const url = process.env.SUPABASE_URL;
+lib/pg.js:6:  const password = process.env.SUPABASE_DB_PASSWORD;
+lib/pg.js:7:  if (!url || !password) throw new Error('Missing SUPABASE_URL / SUPABASE_DB_PASSWORD');
+lib/pg.js:9:  return `postgresql://postgres:${encodeURIComponent(password)}@db.${ref}.supabase.co:5432/postgres`;
+lib/pg.js:13:  const url = process.env.SUPABASE_URL;
+lib/pg.js:14:  const password = process.env.SUPABASE_DB_PASSWORD;
+lib/pg.js:15:  const region = process.env.SUPABASE_REGION || 'us-west-2';
+lib/pg.js:19:      `postgresql://postgres.${ref}:${encodeURIComponent(password)}@${cluster}-${region}.pooler.supabase.com:5432/postgres`
+lib/pg.js:25:    process.env.SUPABASE_DB_URL || (process.env.SUPABASE_URL && process.env.SUPABASE_DB_PASSWORD)
+lib/pg.js:30:  const candidates = process.env.SUPABASE_DB_URL
+lib/pg.js:31:    ? [process.env.SUPABASE_DB_URL]
+lib/pg.js:35:    const client = new Client({ connectionString: cs, ssl: { rejectUnauthorized: false } });
+scripts/mining-run.js:7://   4 LLM concept discovery    — quarterly (hits the WP3 LLM backend)
+scripts/mining-run.js:12://   node scripts/mining-run.js --level all      # 1,2,3,4 (4 calls the LLM)
+scripts/mining-run.js:144:  const { scored, anomalies, model_version } = scoreCorpus(spans);
+scripts/mining-run.js:147:  console.log(`level 3: scored ${scored.length} spans (${model_version}), ${anomalies.length} anomaly(ies)`);
+scripts/mining-run.js:155:      params: { model_version, anomaly_fraction: ANOMALY_FRACTION },
+scripts/mining-run.js:159:    await persist.upsertPhrasingStats(client, runId, model_version, scored);
+scripts/mining-run.js:211:  console.log(`level 4: ${samples.length} samples -> ${backend.name} (${backend.model})`);
+scripts/mining-run.js:220:      params: { backend: backend.name, model: backend.model, sample_count: samples.length },
+lib/extract/guard.js:2:// Deterministic post-check in code — never delegated to the LLM.
+lib/mining/concepts.js:1:// WP5 Level 4 — bounded LLM concept discovery.
+lib/mining/concepts.js:3:// storyline, asks the WP3 LLM backend (claude CLI / API, no OpenAI) to
+lib/extract/retry.js:1:// Retry with exponential backoff + full jitter for transient LLM/DB failures.
+scripts/canon-query.js:87:  if (llm) console.error(`llm backend: ${llm.name} (${llm.model})`);
+pages/admin/prototype/deal-workflows.js:6:const VIEWS = ['documents', 'sale-process', 'deal-terms', 'pending'];
+pages/admin/prototype/deal-workflows.js:10:  if (process.env.NODE_ENV !== 'development') return { notFound: true };
+pages/admin/prototype/deal-workflows.js:47:  'deal-terms': {
+pages/admin/prototype/deal-workflows.js:618:        {view === 'deal-terms' && correctionOpen ? (
+pages/admin/prototype/deal-workflows.js:631:        {!((view === 'sale-process' && evidenceOpen) || (view === 'deal-terms' && correctionOpen)) ? (
+pages/admin/prototype/deal-workflows.js:712:    if (view === 'deal-terms') {
+lib/extract/dates.js:2:// and normalizes to date_start/date_end deterministically in code — the LLM's
+pages/canon.js:4:// answers inside the spec's latency budget; the LLM steps (query parse,
+pages/canon.js:113:        domain LM) and quarantines phrasing anomalies and unverified extractions. Full LLM synthesis runs via{' '}
+scripts/canon-gate7.js:7:// pipeline (pinned expansion terms, no LLM) so the gate is reproducible.
+scripts/canon-gate7.js:12://   --full prints spans; --llm layers the LLM re-rank (spec step 3) on top
+scripts/canon-gate7.js:28:  if (llm) console.error(`llm rerank backend: ${llm.name} (${llm.model})`);
+lib/extract/parse.js:1:// Defensive parsing + validation of LLM extractor output.
+lib/extract/parse.js:22:/** Parse model text into {events: []}. Returns null when unparseable. */
+lib/extract/parse.js:26:  // Strip markdown fences the model sometimes adds despite instructions.
+lib/extract/parse.js:233:  // stored — the model may not import prices from other paragraphs or derive
+lib/extract/parse.js:276:      // Unknown key with no label: carry the model's key as the proposed
+scripts/resolve/env.js:2:// CLAUDE.md environment trap: the session env injects STALE SUPABASE_* vars
+scripts/resolve/env.js:14:  delete process.env.SUPABASE_URL;
+scripts/resolve/env.js:15:  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+scripts/resolve/env.js:24:  const url = out.SUPABASE_URL;
+scripts/resolve/env.js:25:  const key = out.SUPABASE_SERVICE_ROLE_KEY;
+scripts/resolve/env.js:26:  if (!url || !key) throw new Error('.env.local missing SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY');
+scripts/resolve/env.js:28:    throw new Error(`refusing to run: parsed SUPABASE_URL is not project ${EXPECTED_PROJECT_REF}`);
+lib/query-nl/index.js:10:// embedding lookup, no model call. The LLM lane is an INJECTED HOOK
+lib/query-nl/index.js:14:// default returns null, no live model is called, and the compiler reports which
+lib/query-nl/index.js:227:/* --------------------------------- the LLM lane --------------------------- */
+lib/query-nl/index.js:230: * Default `llmPropose` hook — DESIGNED, STUBBED. No live model is called in
+lib/query-nl/index.js:433:  // 3. LLM lane — designed, injectable, stubbed. Never reached by the lexicon
+lib/query-nl/index.js:450:        reason: REASONS.LLM_PROPOSAL_INVALID,
+lib/query-nl/index.js:461:        reason: REASONS.LLM_PROPOSAL_INVALID,
+pages/review-chronology.js:87:      const res = await fetch('/api/review-chronology', {
+pages/review-chronology.js:103:    const res = await fetch('/api/review-docx', {
+pages/review-chronology.js:138:          <span className="why">Review needs the corpus for norms and comparators. Configure SUPABASE_* env vars.</span>
+pages/api/admin/programme-brief.js:21:    if (process.env.NODE_ENV !== 'development') return reject(res, 404, 'not_found');
+scripts/resolve/run-step8.js:35:const EXPECTED_ACTIONS = Number(process.env.STEP8_EXPECTED_ACTIONS || 1344);
+pages/api/admin/programme-proposal.js:87:    if (process.env.NODE_ENV !== 'development') return reject(res, 404, 'not_found');
+lib/mining/persist.js:54:async function upsertPhrasingStats(client, runId, modelVersion, scored) {
+lib/mining/persist.js:57:      `insert into phrasing_stats (event_id, run_id, model_version, token_count,
+lib/mining/persist.js:61:         run_id = excluded.run_id, model_version = excluded.model_version,
+lib/mining/persist.js:65:      [s.id, runId, modelVersion, s.token_count, s.logprob_per_token, s.perplexity, s.is_anomaly]
+pages/api/admin/programme-features.js:19:    if (process.env.NODE_ENV !== 'development') return reject(res, 404, 'not_found');
+lib/env.js:9:    if (match && !(match[1].trim() in process.env)) {
+lib/env.js:10:      process.env[match[1].trim()] = match[2].trim();
+scripts/enrich/apply-m1-signoff.js:88:      model_id: 'claude-opus-5[1m]',
+pages/classic/[dealId].js:390:            Generated by {overview.model}, {String(overview.generated_at).slice(0, 10)}, from {overview.event_count}{' '}
+pages/classic/[dealId].js:458:      const res = await fetch(`/api/event-history?dealId=${dealId}`);
+lib/extract/llm.js:1:// Pluggable LLM backend for the WP3 extractor.
+lib/extract/llm.js:4://   1. `anthropic-api`  — used automatically iff ANTHROPIC_API_KEY is set.
+lib/extract/llm.js:8:// Override with DS_LLM_BACKEND=cli|api. Model override: DS_LLM_MODEL.
+lib/extract/llm.js:10:// Contract: backend.complete({system, prompt}) -> Promise<string> (raw model
+lib/extract/llm.js:22:const CLI_CONCURRENCY = Number(process.env.DS_CLI_CONCURRENCY || 4);
+lib/extract/llm.js:23:const API_CONCURRENCY = Number(process.env.DS_API_CONCURRENCY || 8);
+lib/extract/llm.js:25:const LLM_RETRIES = Number(process.env.DS_LLM_RETRIES || 2);
+lib/extract/llm.js:26:const START_JITTER_MS = Number(process.env.DS_LLM_JITTER_MS || 400);
+lib/extract/llm.js:31:    maxParas: Number(process.env.DS_MAX_BATCH_PARAS || defaults.maxParas),
+lib/extract/llm.js:32:    maxChars: Number(process.env.DS_MAX_BATCH_CHARS || defaults.maxChars),
+lib/extract/llm.js:55:  return process.env.DS_CLAUDE_BIN || path.join(os.homedir(), '.local', 'bin', 'claude');
+lib/extract/llm.js:58:function runCli({ system, prompt, model }) {
+lib/extract/llm.js:62:      '--model', model,
+lib/extract/llm.js:100:      retries: LLM_RETRIES,
+lib/extract/llm.js:111:// OOM, subscription hiccups); a non-JSON *model reply* is handled upstream by
+lib/extract/llm.js:122:  const model = process.env.DS_LLM_MODEL || 'sonnet';
+lib/extract/llm.js:125:    model,
+lib/extract/llm.js:128:    complete: ({ system, prompt }) => completeWithRetry(limit, () => runCli({ system, prompt, model }), cliRetryable),
+lib/extract/llm.js:134:  const model = process.env.DS_LLM_MODEL || 'claude-sonnet-4-5';
+lib/extract/llm.js:135:  const apiKey = process.env.ANTHROPIC_API_KEY;
+lib/extract/llm.js:137:    name: 'anthropic-api',
+lib/extract/llm.js:138:    model,
+lib/extract/llm.js:142:      const res = await fetch('https://api.anthropic.com/v1/messages', {
+lib/extract/llm.js:147:          'anthropic-version': '2023-06-01',
+lib/extract/llm.js:150:          model,
+lib/extract/llm.js:166:/** Select backend: ANTHROPIC_API_KEY -> API, else CLI. DS_LLM_BACKEND overrides. */
+lib/extract/llm.js:168:  const forced = process.env.DS_LLM_BACKEND;
+lib/extract/llm.js:171:  return process.env.ANTHROPIC_API_KEY ? createApiBackend() : createCliBackend();
+lib/server/deal-page-data.js:81:/** Build ActionInspector view models for a set of action ids, sharing one actor map fetch. */
+lib/db.js:7:  // Never read process.env directly for Supabase credentials: the session env
+lib/db.js:14:  cached = createClient(url, serviceKey, { auth: { persistSession: false } });
+pages/storylines/index.js:78://      -> the deal index below gained precedent-machine's per-column header
+pages/storylines/index.js:303:        <DetailedFilters model={cascadeModel} />
+lib/query-nl/registry.js:221: * Registry summary handed to the LLM fallback hook. Keys only — the hook is
+lib/query-nl/registry.js:222: * constrained to the same vocabulary the lexicon path is (III.0: "LLM tool-call
+lib/server/rest-client.js:35:    const res = await fetch(`${this.base}/${pathq}`, { method: 'GET', headers: this._headers(headers) });
+lib/edgar.js:32:  const ua = process.env.SEC_USER_AGENT;
+lib/edgar.js:37:async function edgarFetch(url, { retries = 3 } = {}) {
+lib/edgar.js:42:      const res = await fetch(url, {
+lib/edgar.js:62:  const res = await edgarFetch(url);
+lib/edgar.js:67:  const res = await edgarFetch(url);
+lib/edgar.js:104:  return `https://www.sec.gov/Archives/edgar/data/${cikNum}/${accNoDashes}/${primaryDocument}`;
+lib/edgar.js:108:  edgarFetch,
+scripts/enrich/apply-stance.js:84:      model_id: 'claude-opus-5[1m]',
+lib/pm.js:7:  const url = process.env.PM_SUPABASE_URL;
+lib/pm.js:8:  const key = process.env.PM_SUPABASE_SERVICE_ROLE_KEY || process.env.PM_SUPABASE_ANON_KEY;
+lib/pm.js:9:  if (!url || !key) throw new Error('Missing PM_SUPABASE_URL / PM_SUPABASE_ANON_KEY');
+lib/pm.js:10:  cached = createClient(url, key, { auth: { persistSession: false } });
+lib/extract/extractor.js:3:// Background paragraphs (WP2's section_paragraphs) -> batch -> LLM ->
+lib/extract/extractor.js:11:// - schema-invalid LLM rows that CANNOT be stored (bad enum, no span) are
+lib/extract/extractor.js:45:/** Greedy batching of paragraphs for one LLM call. Pure. */
+lib/extract/extractor.js:69:  // A parseable expression is authoritative; the LLM's ISO values only
+lib/extract/extractor.js:80: * Turn one parsed+validated LLM batch response into insertable row plans.
+lib/extract/extractor.js:81: * Pure — no DB, no LLM. Exported for fixture tests.
+lib/extract/extractor.js:83: * @param {{events: object[]}} parsed raw parse of the LLM response
+lib/extract/extractor.js:102:    // Locate the cited span; the LLM's offsets are never trusted (we compute
+lib/extract/extractor.js:196: * Apply one batch's parsed LLM output to the DB. Idempotent: events go
+lib/extract/extractor.js:404: * @param {{name:string, model:string, complete:Function, concurrency?:number, batching?:{maxParas?:number, maxChars?:number}}} p.backend LLM backend
+lib/extract/extractor.js:509:  // Fire LLM calls eagerly (the backend limiter enforces concurrency), then
+lib/extract/extractor.js:574:    model: backend.model,
+lib/server/env.js:5:// injects STALE SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY vars for the wrong
+lib/server/env.js:6:// project. process.env is never trusted for these — delete whatever is
+lib/server/env.js:21:const STALE_KEYS = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_ANON_KEY', 'SUPABASE_DB_URL'];
+lib/server/env.js:25:// process.env. Without this snapshot, only the first call in a warm lambda
+lib/server/env.js:40: * carries for SUPABASE_* (it is stale, for a different project).
+lib/server/env.js:61:  // parse there. If Vercel's own project env vars carry SUPABASE_URL /
+lib/server/env.js:62:  // SUPABASE_SERVICE_ROLE_KEY, capture them BEFORE the stale-key wipe below
+lib/server/env.js:65:  // ever activates when (a) process.env.VERCEL is set (Vercel always sets
+lib/server/env.js:70:  const vercelFallback = process.env.VERCEL
+lib/server/env.js:72:        url: process.env.SUPABASE_URL || (vercelCaptured && vercelCaptured.url),
+lib/server/env.js:73:        serviceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || (vercelCaptured && vercelCaptured.serviceKey),
+lib/server/env.js:74:        anonKey: process.env.SUPABASE_ANON_KEY || (vercelCaptured && vercelCaptured.anonKey) || null,
+lib/server/env.js:77:  if (process.env.VERCEL && !vercelCaptured) vercelCaptured = vercelFallback;
+lib/server/env.js:81:  for (const k of STALE_KEYS) delete process.env[k];
+lib/server/env.js:87:          `lib/server/env: refusing to run — Vercel-env SUPABASE_URL does not contain expected project ref "${EXPECTED_PROJECT_REF}"`
+lib/server/env.js:104:  const url = parsed.SUPABASE_URL;
+lib/server/env.js:105:  const serviceKey = parsed.SUPABASE_SERVICE_ROLE_KEY;
+lib/server/env.js:107:    throw new Error('lib/server/env: .env.local missing SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY');
+lib/server/env.js:111:      `lib/server/env: refusing to run — parsed SUPABASE_URL does not contain expected project ref "${EXPECTED_PROJECT_REF}"`
+lib/server/env.js:115:  return { url, serviceKey, anonKey: parsed.SUPABASE_ANON_KEY || null };
+lib/resolve/llm-assist.js:1:// Optional LLM assist for the three §4.2-sanctioned spots: R1 discourse-cue
+lib/resolve/llm-assist.js:3:// shared lib/extract/llm.js backend. Disabled unless DS_RESOLVE_LLM=1 —
+lib/resolve/llm-assist.js:21:  return process.env.DS_RESOLVE_LLM === '1';
+lib/server/merger-brief-adapter.js:48:const PM_DEAL_URL = 'https://precedent-machine.vercel.app/deals/';
+lib/ui/deal-view.js:1:// WP6 deal-view model (definitive two-chart spec): per-bidder stepped price
+scripts/enrich/merge-board-continuations.js:84:  const res = await fetch(objectUrl, {
+scripts/enrich/merge-board-continuations.js:482:    model_id: 'claude-opus-5[1m]',
+lib/trust/report.js:4:// blindly imported): pure read, no LLM. Per deal: % quotes verified (+ failing
+lib/trust/report.js:11:// scripts/trust-report.js prints it as JSON. Nothing here reads process.env and
+lib/resolve/taxonomy.js:1:// Resolver taxonomy — the reviewable/adjustable surface of the v2 model.
+lib/resolve/taxonomy.js:6:// migrations/202607100900_data_model_v2.sql.
+lib/resolve/taxonomy.js:93: * 12 deals; deterministic keyword families + quote-verified LLM sweep).
+scripts/enrich/inherit-anaphora-dates.js:559:    model_id: 'claude-opus-5[1m]',
+lib/server/filing-text.js:54:  const res = await fetch(objectUrl, {
+lib/resolve/agreements.js:4:// language. Pure; optional LLM assist for version_kind only (§6), guarded to
+scripts/enrich/lib-plan.js:11:const CACHE = process.env.ENRICH_CACHE ||
+lib/export/deal-object.js:4:// LLM-enriched fields (premium, unaffectedPrice, matchingPeriodDays, funnel
+lib/export/deal-object.js:1052:/** conflicts[] from the interests model: divided-loyalty facts only. */
+lib/export/deal-object.js:1212:const PM_DEAL_URL = 'https://precedent-machine.vercel.app/deals/';
+lib/export/deal-object.js:1353:      'the v2 interests model resolved no divided-loyalty facts for this deal (deal-mechanic contingencies and voting/support agreements are excluded by design)';
+scripts/extract-status.js:4:// (no DB, no LLM) so it is safe to run while an extraction is in flight.
+scripts/map-corpus.js:7://       map + persist through lib/pg (SUPABASE_DB_URL), one transaction per
+scripts/map-corpus.js:109:      console.error('no DB credentials (SUPABASE_DB_URL); use --input <corpus.json> for offline runs');
+lib/resolve/occurrences.js:3:// LLM calls (an optional `assist` hook is injected by the caller; tests never
+lib/resolve/occurrences.js:161:    // LLM assist (§4.2 R1 + §9 escalation tier 2): discourse-cue
+lib/resolve/occurrences.js:162:    // classification may use LLM assist, searching a wider anchor window.
+lib/resolve/occurrences.js:469:  // Tier 2 (LLM occasion assist) already ran inside resolveContained when an
+lib/resolve/occurrences.js:500: * Candidate (undated mention, dated anchor) pairs for the R1 LLM assist:
+scripts/enrich/pull-corpus.js:11:const OUT = process.env.ENRICH_CACHE || path.join('/tmp/claude-0/-home-user-deal-storylines/e165ad2b-9b5d-51b2-8c7a-a91984e1cbd9/scratchpad', 'corpus');
+scripts/enrich/pull-corpus.js:15:  const r = await fetch(`${url}/storage/v1/object/${p}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+scripts/enrich/apply-enrich.js:66:      model_id: 'claude-opus-5[1m]',
+lib/export/enrich.js:1:// Targeted enrichment pass for the deal-object export (one LLM call per
+lib/export/enrich.js:5:// contains-check (WP3 guard philosophy) rejects anything the model cannot
+lib/export/enrich.js:129:  if (start === -1 || end === -1) throw new Error('no JSON object in LLM response');
+scripts/validate-deal-objects.js:228:      const res = await fetch(d.pmDealUrl, { method: 'GET', redirect: 'follow' });
+lib/resolve/index.js:3:// returns a plan of L2 rows. Pure (no DB, no LLM); persistence lives in
+lib/resolve/index.js:4:// persist.js and the optional LLM assist is injected by the caller.
+lib/resolve/index.js:8:// postures (the approved unified model that replaced bid_terms /
+lib/export/basis.js:40:/** Basis input from an LLM-enriched scalar's _provenance entry. */
+lib/mapping/prelabel.js:2:// Pure: rules over a row's verbatim language; no DB, no LLM. For each
+lib/resolve/constants.js:3:// migrations/202607100900_data_model_v2.sql are the source of truth for enums.
+lib/resolve/constants.js:12://     mention_kind='background_statement'; guarded LLM assist with a wider
+lib/resolve/constants.js:120:// Escalation tier 2: the LLM occasion assist may search this many paragraph
+lib/export/sec-tickers.js:12:  const res = await fetch(TICKERS_URL, {
+lib/export/sec-tickers.js:13:    headers: { 'User-Agent': process.env.SEC_USER_AGENT || 'deal-storylines exporter' },
+lib/mapping/apply-rest.js:24:// never reads process.env (the session environment carries stale credentials
+lib/mapping/apply-rest.js:56:    const res = await fetch(`${this.base}/${pathq}`, {
+lib/resolve/positions.js:1:// R4 — positions + postures (DATA-MODEL-V2 §9 unified positions model).
+lib/resolve/positions.js:4:// no LLM. Dates come from the resolved occurrence graph (R1/R2), so every
+scripts/scan-term-posture-vocabulary.js:8://   2. Optional LLM sweep (--llm): one call per deal over that deal's mention
+scripts/scan-term-posture-vocabulary.js:108:/* ---------------- LLM sweep ---------------- */
+scripts/scan-term-posture-vocabulary.js:128:  console.error(`LLM sweep backend: ${backend.name} (${backend.model})`);
+scripts/scan-term-posture-vocabulary.js:206:  md.push(`Generated ${now} by \`scripts/scan-term-posture-vocabulary.js\` over the ${spans.length} current mention spans (12-deal seed corpus, extractor v0.3.0). Method: deterministic keyword families${doLlm ? ' + one guarded LLM sweep per deal (quotes mechanically verified against spans; unverified quotes are marked and not trusted)' : ''}. This report seeds the \`term_key\` and \`posture_type\` registries in \`lib/resolve/taxonomy.js\` — the registries there are the reviewable source of truth.`);
+scripts/scan-term-posture-vocabulary.js:217:    md.push('## LLM sweep proposals (per deal, quote-verified)');
+lib/resolve/persist.js:140:    // 6. positions + postures (R4, §9 unified model). proposal_group_id is
+scripts/verify-w0a-baseline-closeout.js:692:        axis: 'model_and_network',
+scripts/verify-w0a-baseline-closeout.js:1087:      "rg -n 'fetch\\(|axios|got\\(|undici|openai|anthropic|model|LLM|gpt-|Responses|PM_SUPABASE|precedent-machine|deal-terms|edgar|process\\.env|SUPABASE|postgres|new Client\\(|createClient\\(' lib pages scripts package.json next.config.* pnpm-lock.yaml"
+lib/classify-paragraphs.js:8:// Deviation from spec: the spec suggests a small LLM (Haiku-class). The WP0
+lib/classify-paragraphs.js:9:// env contract defers the LLM runtime decision to WP3 ("unused in WP0-WP2"),
+lib/classify-paragraphs.js:12:// classifyParagraphs to swap in an LLM classifier in WP3 without touching
+lib/query-exec/client.js:5:// reads process.env — the session environment carries stale credentials for a
+lib/ingest.js:9:const { getSubmissions, listFilings, fetchText, primaryDocumentUrl } = require('./edgar');
+lib/draft/parse.js:1:// WP9 method step 1+2: LLM normalizes the chronology into structured items
+lib/draft/parse.js:2:// and classifies each against the WP1 event_type enum. Every LLM claim is
+lib/draft/parse.js:4:// WP3 extraction guard philosophy — never trust the model on provenance).
+lib/draft/parse.js:145:  if (!parsed) throw new Error('chronology parse: model returned unparseable JSON');
+lib/query-exec/typed.js:7:// IV.5 rule 2 (binding): no unlabeled LLM prose on serving surfaces — every
+lib/draft/provenance.js:2:// Deterministic post-check in code, never delegated to the LLM (mirrors the
+scripts/resolve-deal.js:6:// L2 rows (WP7-mirroring semantics in lib/resolve/persist.js). LLM assist is
+scripts/resolve-deal.js:7:// off unless DS_RESOLVE_LLM=1 — deterministic-first per §4.2.
+lib/draft/pipeline.js:5://                                       lines NEVER reach an LLM prompt)
+lib/draft/pipeline.js:6://   3. LLM parse -> items + guard      (LLM, then deterministic re-check)
+lib/draft/pipeline.js:8://   5. LLM draft with sentence cites   (LLM)
+lib/draft/pipeline.js:14:// their inputs; end-to-end regeneration is deterministic modulo the model's
+lib/draft/pipeline.js:38:  // 1-2. Lines + privilege scan (before anything touches the model).
+lib/draft/pipeline.js:75:    model: `${llm.name}/${llm.model}`,
+lib/query-exec/banner.js:124:    // rendered string, never LLM prose.
+lib/draft/drafter.js:1:// WP9 method step 4: assemble the Background draft. The LLM writes prose but
+lib/draft/drafter.js:4:// deterministically. The model never sees privilege-flagged lines — they are
+lib/draft/drafter.js:85:  if (!parsed || !parsed.paragraphs.length) throw new Error('draft: model returned unparseable or empty draft');
+lib/draft/omissions.js:23: * opts.drafterOmissions = [{line_no, reason}] from the draft model;
+lib/draft/privilege.js:2:// Pure regex/rules; no LLM call, nothing outbound. Runs BEFORE any chronology
+lib/draft/privilege.js:3:// content is sent to the model: flagged lines are excluded from every prompt
+lib/admin/programme-server-props.js:4:async function getProgrammeServerSideProps(rootDir, env = process.env) {
+lib/draft/assemble.js:102:    `_Generated ${meta && meta.generatedAt ? meta.generatedAt : new Date().toISOString()} · model ${meta && meta.model ? meta.model : 'n/a'} · norms ${meta && meta.normsVersion ? meta.normsVersion : 'n/a'} · sentences ${guard.sentencesChecked} checked / ${guard.sentencesCited} cited / ${guard.sentencesFlagged} flagged_`,
+lib/query-exec/index.js:9:// process.env: the session environment carries stale Supabase credentials for
+lib/draft/gaps.js:2:// chronology against cohort norms. No LLM involved: presence is judged on
+lib/admin/programme-view-mode.js:22:function getProgrammeViewMode(env = process.env) {
+lib/review/parse.js:7://   2. llm         — free-form text normalized by the LLM backend
+lib/review/parse.js:8://      (lib/extract/llm.js). The LLM only classifies; every item's `text`
+lib/review/parse.js:10://      review never quotes model output as if it were the draft.
+lib/review/parse.js:111: * deal facts only. Deterministic; used when no LLM backend is available. */
+lib/review/parse.js:130:const LLM_SYSTEM = `You normalize a draft M&A Background-section chronology into structured events.
+lib/review/parse.js:141:/** LLM path: classify numbered lines; item text always comes from the
+lib/review/parse.js:142: * source line, never from the model reply. */
+lib/review/parse.js:146:  const reply = await backend.complete({ system: LLM_SYSTEM, prompt: numbered });
+lib/review/parse.js:166: * Order: structured JSON -> LLM (if backend given) -> heuristic fallback.
+lib/review/parse.js:178:      fallback.caveat = `LLM parse unavailable (${err.message}); fell back to keyword parsing — event typing is approximate.`;
+lib/review/parse.js:183:  out.caveat = 'Parsed without an LLM backend; event typing is keyword-based and approximate.';
+lib/review/privilege.js:5:// LLM, nothing outbound) specced in WP10-chronology-reviewer.md §4. The
+lib/review/sequence.js:2:// (no LLM): date-inversion detection is a hard MVP gate (PLAN.md gate 9) and
+lib/review/sequence.js:3:// must not depend on model behavior. Motif comparison reuses WP5 Level 2
+lib/review/review.js:38: * @param {object} [args.backend] LLM backend for free-text parsing (optional)
+lib/publish/summaries.js:9:// IV.5: no LLM prose, no unlabeled derivation — every derived number says how
+lib/publish/load.js:5:// parameters — this module never reads process.env (the session environment
+lib/canon/parse.js:5://   - parseWithLlm(backend, question): the spec's step 1, via the shared LLM
+lib/canon/parse.js:9://     question plus a keyword->event-type/synonym map. Used when no LLM is
+lib/canon/parse.js:81:  if (start === -1 || end <= start) throw new Error('no JSON object in LLM reply');
+lib/canon/parse.js:102:    // union with the deterministic terms so a lazy LLM parse can only add recall
+lib/canon/parse.js:105:    // union of LLM stance facet and deterministic stance facets
+lib/canon/seeds.js:7:// `terms` are deterministic expansion terms — the same vocabulary the LLM
+lib/canon/seeds.js:9:// reproducible without an LLM call. `event_types` are ranking boosts, not
+lib/canon/retrieve.js:6:// deviation): this environment has no embedding endpoint (the LLM backend is
+lib/canon/retrieve.js:8:// the app, so retrieval is Okapi BM25 over the two corpora with LLM query
+lib/canon/pipeline.js:2:// (synthesize). The deterministic core (no LLM) is what the /canon page and
+lib/canon/pipeline.js:3:// the gate-7 harness run; the CLI adds the LLM steps.
+lib/canon/pipeline.js:7:// docs/spec/wp/ENTERPRISE-CLAUDE.md §12 (egress firewall, LLMClient
+lib/canon/pipeline.js:68:    ranked, // raw hits, for the LLM steps
+lib/canon/pipeline.js:76: * With an LLM backend: LLM parse, LLM rerank, LLM synthesis (only when >=
+lib/canon/synthesize.js:1:// WP8 — LLM steps 3 (re-rank) and 4 (synthesis).
+lib/canon/synthesize.js:3:// No-fabrication contract: the LLM never produces quotes or citations. It
+lib/canon/synthesize.js:29:/** LLM re-rank: returns the kept subset (order = LLM's), falling back to the input on any parse failure. */
+lib/storylines/event-title.js:11:// consults a model. A title is a pure function of:

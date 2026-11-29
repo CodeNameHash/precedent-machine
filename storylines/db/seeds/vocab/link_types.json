@@ -1,0 +1,117 @@
+{
+  "registry": "link_types",
+  "vocab_version": "v1.1",
+  "built_from": [
+    "docs/spec/REBUILD-ROADMAP.md Part II.1 (link_types seed list: 13 keys) and II.2 (action_links shape: exactly one non-null target matching link_types.target_kind)"
+  ],
+  "notes": {
+    "recall_class": "All link types start unmeasured; link-recall certification is step 23 (WP-V5-023).",
+    "target_kind_drafting": "II.1 fixes the 13 keys and the target_kind enum {action|track|agreement|process} but does not assign kinds per key; assignments below are drafted from usage in the roadmap and amendments (expires from amendments item 9; part_of from the II.4 cohort split rule; cites_agreement from amendments item 3) and should be confirmed in the step-5 DDL review."
+  },
+  "link_types": [
+    {
+      "key": "responds_to",
+      "definition": "The action answers or reacts to a prior action by the counterparty (e.g. a response or counter to a proposal); concept predicates such as exclusivity_declined require this thread.",
+      "target_kind": "action",
+      "display_label": "Responds to",
+      "status": "active",
+      "recall_class": "unmeasured"
+    },
+    {
+      "key": "supersedes",
+      "definition": "The action replaces a prior action as the operative version — e.g. a revised proposal superseding the previous round; chain length gives the round number for ioi_submitted[revision=revised].",
+      "target_kind": "action",
+      "display_label": "Supersedes",
+      "status": "active",
+      "recall_class": "unmeasured"
+    },
+    {
+      "key": "triggered_by",
+      "definition": "The action was caused or prompted by another action, where the narrative states the causal linkage (e.g. a response 'in response to press reports', or a pause triggered by a walk-away threat).",
+      "target_kind": "action",
+      "display_label": "Triggered by",
+      "status": "active",
+      "recall_class": "unmeasured"
+    },
+    {
+      "key": "implements",
+      "definition": "The action carries out a prior internal authorization or determination (e.g. an advisor's counter implementing board_authorized_action).",
+      "target_kind": "action",
+      "display_label": "Implements",
+      "status": "active",
+      "recall_class": "unmeasured"
+    },
+    {
+      "key": "concurrent_with",
+      "definition": "The action occurred at the same moment or in the same utterance as another action, without either subsuming the other (e.g. a revised bid and its linked exclusivity request from one sentence).",
+      "target_kind": "action",
+      "display_label": "Concurrent with",
+      "status": "active",
+      "recall_class": "unmeasured"
+    },
+    {
+      "key": "part_of",
+      "definition": "Membership in a track — including a cohort child track linked to its parent under the II.4 cohort split rule.",
+      "target_kind": "track",
+      "display_label": "Part of",
+      "status": "active",
+      "recall_class": "unmeasured"
+    },
+    {
+      "key": "matches",
+      "definition": "The action matches a competing proposal — the incumbent's responsive action within a match window pairing with the topping proposal it answers.",
+      "target_kind": "action",
+      "display_label": "Matches",
+      "status": "active",
+      "recall_class": "unmeasured"
+    },
+    {
+      "key": "conditioned_on",
+      "definition": "The action is expressly conditioned on another action or demand (the link-level counterpart of the conditionality attribute, used when the condition is itself a recorded action).",
+      "target_kind": "action",
+      "display_label": "Conditioned on",
+      "status": "active",
+      "recall_class": "unmeasured"
+    },
+    {
+      "key": "withdraws_from",
+      "definition": "The action removes a party from the overall process (party_withdrew_from_process pointing at the process it exits).",
+      "target_kind": "process",
+      "display_label": "Withdraws from",
+      "status": "active",
+      "recall_class": "unmeasured"
+    },
+    {
+      "key": "terminates",
+      "definition": "The action ends an executed agreement (e.g. exclusivity_terminated or merger_agreement_terminated pointing at the agreement it terminates).",
+      "target_kind": "agreement",
+      "display_label": "Terminates",
+      "status": "active",
+      "recall_class": "unmeasured"
+    },
+    {
+      "key": "expires",
+      "definition": "The action marks another action's deadline passing unmet — deadline_lapsed pairing with the deadline_imposed it expires (amendments item 9).",
+      "target_kind": "action",
+      "display_label": "Expires",
+      "status": "active",
+      "recall_class": "unmeasured"
+    },
+    {
+      "key": "retells",
+      "definition": "The mention is a recap, pluperfect narration, or duplicate retelling of a canonical action — prevents double-counting while preserving recap analytics.",
+      "target_kind": "action",
+      "display_label": "Retells",
+      "status": "active",
+      "recall_class": "unmeasured"
+    },
+    {
+      "key": "cites_agreement",
+      "definition": "The action cites an executed agreement as its instrument or subject (e.g. exclusivity_granted citing the executed exclusivity document under boundary rule 6).",
+      "target_kind": "agreement",
+      "display_label": "Cites agreement",
+      "status": "active",
+      "recall_class": "unmeasured"
+    }
+  ]
+}

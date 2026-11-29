@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5B-3",
+  "title": "Owner-routed corrections",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5b-3-owner-routed-corrections",
+  "owner": "correction-route integration agent",
+  "goal": "Build the correction and review-routing seam that sends each rendered fact back to its owning module's correction or review path using released owner metadata, without editing copied values in the Overview layer or taking ownership of module correction or review logic.",
+  "user_visible_result": "A proof user can start a correction or open a review-required fact from any rendered surface and land in the correct owner workflow, with the owner module, fact identity and release context preserved, and with typed refusal when a released fact is not route-eligible.",
+  "in_scope": [
+    "Define the correction and review-route request shape for rendered facts, including owner module, release identity, fact path, occurrence identity and current typed state.",
+    "Map released module-owned facts from W3B, W4, W6B, W6C, W6D and W6E to their owner correction or review endpoints without inline editing in W5B.",
+    "Preserve typed refusal states for owner-no-route, owner-read-only, stale-release, ambiguous-fact-identity, permission-pending and review-route-unavailable outcomes.",
+    "Wire correction entry actions from Overview and integrated module summaries to the owner-route seam only, and wire review-required displayed facts to the owner review seam only.",
+    "Add read-only fixtures and tests for at least one W4-owned fact, one W3B-owned fact, one W6E-owned fact, one valid owner review route, one replay-created review item and one refusal case."
+  ],
+  "out_of_scope": [
+    "Correction storage, mutation semantics, replay logic or review adjudication inside owner modules.",
+    "Evidence-open logic, which remains in W5B-2.",
+    "Readiness, hide and conflict gating, which remain in W5B-4.",
+    "Permission enforcement, which remains in W5B-5.",
+    "Overview field composition or value derivation, which remain in W5B-1."
+  ],
+  "files_owned": [
+    "lib/correction-routing/**",
+    "components/product/deal/corrections/**",
+    "tests/w5b-3-corrections/*.test.js",
+    "tests/fixtures/w5b/correction-routing/**",
+    "docs/workstreams/W5B-3.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W5B.json",
+    "docs/workstreams/W3B.json",
+    "docs/workstreams/W3C.json",
+    "docs/workstreams/W4.json",
+    "docs/workstreams/W6B.json",
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/W6E.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/server/deal-page-data.js",
+    "pages/api/corrections.js",
+    "pages/api/storyline-feedback.js",
+    "pages/review-chronology.js"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W5B-3 entry dated 2026-09-03: send each correction to the fact owner's revision path without editing a copied value.",
+    "W5B parent brief dated 2026-09-03: correction routing remains owner-specific and W5B only brokers the route.",
+    "FEATURES CORE-003 dated 2026-09-03: every accepted correction survives replay, which means correction entry must preserve owner identity and fact identity exactly.",
+    "W3C hardens correction and feedback routes. W5B-3 may consume those protected routes, but must not weaken or bypass them.",
+    "W4, W3B, W6B, W6C, W6D and W6E remain the data owners for released facts and review logic."
+  ],
+  "interfaces": [
+    "A correction route is the owner module's entry point for correction work on one released fact. Example: a Deal Terms fact must route to the Deal Terms correction path, not to a generic Overview edit form.",
+    "A review route is the owner module's entry point for a displayed fact that is present only in a typed review or conflict state. Example: a Sale Process conflict item keeps its owner module and release identity when W5B opens the owner review path.",
+    "W5B-3 must preserve occurrence identity where a module exposes repeated facts. This stops one correction from rewriting a different occurrence of the same field type.",
+    "If a fact is conflict-only or read-only under the owner module's released state, W5B-3 returns a typed refusal or redirect state. It must not open an inline editor as fallback.",
+    "The route seam must be owner-driven and exact. Similar labels or display text are not enough to identify a correction target.",
+    "W5B-5 and W3C enforce access. W5B-3 prepares the route payload and owner mapping only."
+  ],
+  "start_after": [
+    "W3C",
+    "W5A"
+  ],
+  "completion_requires": [
+    "W3B",
+    "W4",
+    "W6B",
+    "W6C",
+    "W6D",
+    "W6E"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A common correction and review-route contract that preserves owner module and released fact identity.",
+    "Owner route mappings for all W5B-integrated released module facts that can expose a correction or review action.",
+    "Fixture-backed proof that correction entry and review entry use owner routes only and return typed refusal where no route is valid."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W5B-3 routes corrections and review-required facts to owner modules and does not permit inline editing of copied Overview values.",
+    "The correction or review-route payload preserves owner module, release identity, fact path and occurrence identity.",
+    "Fixtures cover a valid owner review route, a fact with a correction route but no review route, a conflict-review item that preserves owner, release identity and evidence context, and a replay-created review item that keeps the same owner route contract.",
+    "The brief keeps storage, replay adjudication, review adjudication and permission logic out of scope.",
+    "The owned files do not overlap W5B-1, W5B-2, W5B-4, W5B-5 or W5B-6 ownership."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W5B-3.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w5b-3-corrections/*.test.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact owner correction-route and owner review-route mappings added, the refusal states covered, and any remaining blocker only if one released module exposes a displayed correction-eligible or review-required fact without a sealed owner route contract.",
+  "review_state": "drafted"
+}

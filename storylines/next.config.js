@@ -1,0 +1,89 @@
+const processSourceFiles = [
+  'server-data/metsera-phase1c-process/local-source-bundle.json',
+  'server-data/metsera-phase1c-process/analysis/phase1a-analysis.json',
+  'server-data/metsera-phase1c-process/analysis/candidate-source-audit.json',
+];
+const comparisonPackageFile
+  = 'server-data/ordinary-analysis-comparison/comparison-package.json';
+const inphiReaderFiles = [
+  'server-data/inphi-reviewed-connected-private-20261028-v1/**',
+  'server-data/inphi-compiled-reader-20261031/**',
+  'server-data/inphi-compiled-reader-pin.json',
+  'server-data/completed-reading-packages.json',
+  'server-data/completed-readings/**',
+  'server-data/secureworks-hosted/**',
+];
+const companySummaryFiles=[...inphiReaderFiles,'server-data/compiled-company-profiles.json',
+  ...require('./lib/server/compiled-company-profiles').SOURCE_FILES];
+const dealTermsFiles=['server-data/deal-terms-releases.json','server-data/corpus-published-imports.json','server-data/corpus-published/**',
+  ...require('./lib/server/deal-terms-product').validateConfig(require('./server-data/deal-terms-releases.json')).releases
+    .map(release=>`server-data/deal-terms-store/objects/${release.package_digest}/**`)];
+const processSummaryFiles=[...inphiReaderFiles,'server-data/prepared-process-summaries/**',
+  'lib/server/**','lib/storylines/**','server-data/*.json'];
+const searchInputFiles=[...inphiReaderFiles,'server-data/prepared-search-inputs/**',
+  'lib/**','server-data/*.json'];
+
+/** @type {import('next').NextConfig} */
+module.exports = {
+  reactStrictMode: true,
+  // lib/server/phrasebook-data.js loads lib/query-nl at runtime via a
+  // dynamic (non-webpack) __non_webpack_require__ keyed off process.cwd(),
+  // so Next's automatic output file tracing never sees anything that module
+  // tree depends on. Two gaps confirmed live on Vercel, both fixed here:
+  //   1. registry.js reads db/seeds/vocab/*.json off disk (ENOENT on
+  //      /storylines: ".../var/task/db/seeds/vocab/action_types.json").
+  //   2. ir.js plain-`require()`s the sibling lib/query-ir/validate.js,
+  //      which — because the whole lib/query-nl tree loads outside
+  //      webpack's view — resolves as a REAL Node require against the
+  //      on-disk bundle instead of an inlined module (MODULE_NOT_FOUND:
+  //      "Cannot find module '../query-ir/validate'").
+  // Additive-only include, does not change any runtime path.
+  experimental: {
+    outputFileTracingExcludes: {
+      '/**': [
+        '.extract-runs/**',
+        '.git/**',
+        '.vercel/**',
+        '.next/cache/**',
+        'tmp/**',
+        '.env*',
+        '*.tsbuildinfo',
+      ],
+    },
+    outputFileTracingIncludes: {
+      '/**': ['db/seeds/vocab/**', 'lib/query-ir/validate.js'],
+      '/admin/programme': [
+        'docs/core/ROADMAP.json',
+        'docs/core/FEATURES.json',
+        'docs/workstreams/**',
+        'docs/reports/programme-change-proposal.json',
+        'docs/reports/w9-tranche-plan.json',
+        'docs/reports/w9-completion-evidence.json',
+        'docs/reports/w9-tranches/**',
+        'docs/reports/w13-tranche-plan.json',
+        'docs/reports/w13-completion-evidence.json',
+        'docs/reports/w13-tranches/**',
+      ],
+      '/admin/launch-plan': ['docs/core/PLAN.md'],
+      '/admin/storyline-review': processSourceFiles,
+      '/api/storylines/review': processSourceFiles,
+      '/storylines/compare': [comparisonPackageFile],
+      '/storylines/summary': ['server-data/saved-narrative/**'],
+      '/storylines/deals/[dealId]': [...processSummaryFiles,...dealTermsFiles],
+      '/storylines/deals': [...inphiReaderFiles,...dealTermsFiles],
+      '/storylines/explore': [...searchInputFiles,...dealTermsFiles],
+      '/storylines/companies': [...companySummaryFiles,...dealTermsFiles],
+      '/storylines/companies/[companyId]': [...companySummaryFiles,...dealTermsFiles],
+      '/storylines/terms': [...inphiReaderFiles,...dealTermsFiles],
+      '/storylines/terms/[transactionId]': [...inphiReaderFiles,...dealTermsFiles],
+      '/api/storylines/registered-combined-reading-demand': processSummaryFiles,
+      '/api/storylines/registered-combined-reading-search': inphiReaderFiles,
+      '/api/storylines/registered-combined-reading-notes': inphiReaderFiles,
+      '/api/storylines/analysis-comparison': [comparisonPackageFile],
+      '/api/storylines/analysis-semantic-search': [
+        'server-data/ordinary-analysis-semantic/semantic-package.json',
+        'server-data/ordinary-analysis-semantic/query-authority.json',
+      ],
+    },
+  },
+};

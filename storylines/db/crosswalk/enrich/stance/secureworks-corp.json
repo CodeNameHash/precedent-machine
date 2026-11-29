@@ -1,0 +1,405 @@
+{
+  "deal": "secureworks-corp",
+  "deal_id": "bf31d586-c0bc-4ed2-8d46-e69451a05756",
+  "target": "SecureWorks Corp.",
+  "generated_by": "scripts/enrich/derive-stance.js",
+  "deriver_version": "stance-v1.0.0",
+  "stance_updates": [
+    {
+      "position_id": "9f9ec924-f392-4a34-9b3e-d6959bb06366",
+      "action_id": "73de174d-9b74-53bc-80f7-de7ae5a41256",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "will receive $9.00 per share in the merger"
+    },
+    {
+      "position_id": "97a4d316-4741-48ae-99f5-534b631ef58e",
+      "action_id": "36333a25-8867-5aa5-b846-57331f0ff719",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$7.49 per share"
+    },
+    {
+      "position_id": "9a27564b-4d1c-4b28-9b17-04950d4da433",
+      "action_id": "7afb9d4f-a036-5fce-bac5-cfcc705abb37",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$9.00 per share"
+    },
+    {
+      "position_id": "b71f0a7f-74d3-4752-8eef-3d2954c0c83d",
+      "action_id": "53a95ffa-1eaa-5a71-9da8-7471fcb2c175",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$8.75 per share"
+    },
+    {
+      "position_id": "e27b9562-cf35-47e1-bd2a-d8584d9a00fb",
+      "action_id": "01f8a4b3-8acd-58f6-9377-17704a54e624",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a per share amount in the range of $8.90 to $9.65 per share"
+    },
+    {
+      "position_id": "cc6b7d8f-d319-4dc4-b6f2-5a23d42ea97f",
+      "action_id": "86231705-9a5b-5abf-a7aa-283e7ec2ded6",
+      "action_type": "ioi_submitted",
+      "term_key": "financing_condition",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "required Party A to obtain an additional $100 million of committed equity financing to support the proposed purchase price"
+    },
+    {
+      "position_id": "84936863-aef8-46ac-aa5c-18824703bb6f",
+      "action_id": "21f106b2-e71f-5942-a904-d125c10cc5c6",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "acquire 100% of the outstanding shares of the Company for $7.50 per share"
+    },
+    {
+      "position_id": "14180287-8553-4107-99a5-19471c2769aa",
+      "action_id": "9af0c257-a5e0-58e5-ab07-51c9a0595e5d",
+      "action_type": "ioi_submitted",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "Party D would offer an unspecified special dividend to the Company’s stockholders who would not tender their shares"
+    },
+    {
+      "position_id": "a1db07ca-7682-4c4a-b876-5f6483d32dcd",
+      "action_id": "f13b7ff7-5abf-5afc-97e8-2a45fb3512d6",
+      "action_type": "ioi_submitted",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$200 million of preferred equity that (i) was not convertible into common shares, (ii) did not have a maturity date, (iii) was senior to all other equity interests, (iv) had a 14.00% paid-in-kind interest rate payable to the holder thereof,"
+    },
+    {
+      "position_id": "ab1eb1ab-db18-423f-90e4-204d3ee44193",
+      "action_id": "f13b7ff7-5abf-5afc-97e8-2a45fb3512d6",
+      "action_type": "ioi_submitted",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a 14.00% paid-in-kind interest rate payable to the holder thereof"
+    },
+    {
+      "position_id": "d973d9c2-3b21-48dc-8959-e8fc8eb162da",
+      "action_id": "03bdc823-d9eb-5dcd-8e76-cade60b3791e",
+      "action_type": "board_met",
+      "term_key": "financing_commitment",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "the Initial Party A IOI required Party A to obtain $100 million of additional equity financing commitments"
+    },
+    {
+      "position_id": "5e6a06f1-c30d-4e6c-a488-8e501bf64e61",
+      "action_id": "6e54b583-3fc7-5a16-9b82-712b72fed83f",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$9.00 per share for all other shares of the Company"
+    },
+    {
+      "position_id": "f1e78386-6506-4f22-ac71-7d96e363eb95",
+      "action_id": "8a37795c-78d8-5b60-ae29-046e30b61a05",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "acquire 100% of the outstanding shares of the Company for $9.00 per share"
+    },
+    {
+      "position_id": "693e0495-0ba3-462a-99a3-bcd00ed32232",
+      "action_id": "c978ff99-8a17-5508-937c-94fd43706bd1",
+      "action_type": "board_met",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "Party A’s purchase price was $9.00 per share"
+    },
+    {
+      "position_id": "827e0d22-1745-4ec8-b42c-52f6dca33632",
+      "action_id": "80e0e78e-97aa-5bfe-aa13-7a82f800a49d",
+      "action_type": "board_met",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "increased its offer price from $8.25 per share to $8.35 per share"
+    },
+    {
+      "position_id": "f3573c58-69dc-4c2d-8d4b-583f6f72301c",
+      "action_id": "0e391482-682c-5edc-96a3-fb7e93ff1dbc",
+      "action_type": "approach_made",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$8.35 per share"
+    },
+    {
+      "position_id": "a817e400-ffbf-426f-9729-dfcf02331b3f",
+      "action_id": "21f106b2-e71f-5942-a904-d125c10cc5c6",
+      "action_type": "ioi_submitted",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "would be able to complete due diligence and sign a merger agreement within two weeks"
+    },
+    {
+      "position_id": "3a1d832b-4bb9-4e7e-a8e8-3b4ebd1a1766",
+      "action_id": "50bc9cb6-7b35-599d-92d2-19ba65e79df4",
+      "action_type": "approach_made",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "revised its offer price to $8.50 per share"
+    },
+    {
+      "position_id": "47988886-80fb-4309-8c9c-f7e005848c0d",
+      "action_id": "ec857d41-d365-5ae3-8365-af04e9391323",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a revised term sheet contemplating a preferred equity financing provided by Dell to support a Strategic Transaction"
+    },
+    {
+      "position_id": "0d4bc13c-31ce-4558-9b52-7ce2adc2fff8",
+      "action_id": "93070741-95f0-599f-8b31-6fb89d87bb90",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a preliminary term sheet for a potential preferred equity instrument to support a Strategic Transaction that would provide all stockholders of the Company with the same opportunity to participate equally in such preferred equity financing"
+    },
+    {
+      "position_id": "291108a0-8d51-47fc-b049-6752a725b6ea",
+      "action_id": "da05d1a6-7bc6-5aec-b6d1-8637130c80cd",
+      "action_type": "negotiation_session_held",
+      "term_key": "other",
+      "stance": "rejected",
+      "rule": "lex.unwilling",
+      "evidence": "unwilling to",
+      "value_text": "Dell was unwilling to pursue a Strategic Transaction that would not provide all of the Company’s stockholders with the same opportunity to participate"
+    },
+    {
+      "position_id": "2b66b923-b06b-45d3-a106-399c03d3a04d",
+      "action_id": "f84121e5-90f2-570e-91df-0b5d97347c7d",
+      "action_type": "ioi_submitted",
+      "term_key": "financing_commitment",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "approximately $150 million"
+    },
+    {
+      "position_id": "30b5ce35-b95c-4df1-80d0-36f969402e96",
+      "action_id": "942907d5-7c1d-56e1-8906-56aaa2a24ff0",
+      "action_type": "document_executed",
+      "term_key": "nda_standstill",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "None of these confidentiality agreements contained a standstill provision"
+    },
+    {
+      "position_id": "6a7da9a8-8f48-4c2e-a51b-ba86bfc4cb8d",
+      "action_id": "73de174d-9b74-53bc-80f7-de7ae5a41256",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a one-step merger structure in which the Company’s stockholders can elect to retain their shares of the Company in the merger"
+    },
+    {
+      "position_id": "a2d7eb3e-0646-4aa8-935e-6e87064cba63",
+      "action_id": "6b111944-66d5-540c-adef-4837e1f0c206",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$9.00 per share"
+    },
+    {
+      "position_id": "d44debca-8729-4370-bc77-f0981474ddae",
+      "action_id": "86231705-9a5b-5abf-a7aa-283e7ec2ded6",
+      "action_type": "ioi_submitted",
+      "term_key": "rollover",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "such equity financing be funded by $100 million of equity rollover by Dell and the Company’s management team"
+    },
+    {
+      "position_id": "d0841a0c-35a3-420a-a904-c18e86a5b747",
+      "action_id": "a771ed31-2395-59ef-853b-4795f57f0862",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a one-step merger with a “sign and consent” structure in which Dell would provide, in accordance with the DGCL, a written consent approving the merger as the majority stockholder of the Company immediately after the execution of the merger "
+    },
+    {
+      "position_id": "5ac749f3-ef74-4bbd-96b5-4dd82f1d12ef",
+      "action_id": "21f106b2-e71f-5942-a904-d125c10cc5c6",
+      "action_type": "ioi_submitted",
+      "term_key": "financing_commitment",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "expected to fund the purchase price using cash on Sophos’ balance sheet and incremental debt from its lending partners"
+    },
+    {
+      "position_id": "cd202577-b49c-477a-9aef-d46375cb337b",
+      "action_id": "492e11b4-1b92-573d-8e10-e8bafb0fcebb",
+      "action_type": "draft_exchanged",
+      "term_key": "stockholder_approval_mechanics",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a one-step merger with a “sign and consent” structure whereby Dell would provide, in accordance with the DGCL, a written consent approving the merger as the majority stockholder of the Company immediately after the execution of the merger a"
+    },
+    {
+      "position_id": "9c239eb3-db17-4343-afcf-6d74b00c23b9",
+      "action_id": "5bace538-e3e1-5434-8915-496cfd87fed2",
+      "action_type": "document_executed",
+      "term_key": "nda_standstill",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "None of these confidentiality agreements contain a standstill provision or prevent, as of their execution or at this time, the counterparties from making a competing proposal to the Board."
+    },
+    {
+      "position_id": "9bf6bc86-ca28-4a0e-bccb-8f5bb07a1fe4",
+      "action_id": "2dd93dd0-08e8-5d12-9b07-d2c3c3b998a0",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "the draft merger agreement contemplated a two-step tender offer structure where the counterparty would launch a tender offer to acquire shares of the Company, including the shares held by Dell, followed by a back-end merger, without a stock"
+    },
+    {
+      "position_id": "8cb7d0a9-69c7-4858-9015-0f761c7470bf",
+      "action_id": "6e54b583-3fc7-5a16-9b82-712b72fed83f",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$7.50 per share for all shares of the Company owned by Dell"
+    },
+    {
+      "position_id": "1e139064-0eab-4e75-a2b0-30d27b5204a5",
+      "action_id": "ca2d2b83-cd78-5ac3-8266-df96a884695c",
+      "action_type": "board_met",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "increased its offer price from $8.35 per share to $8.50 per share"
+    },
+    {
+      "position_id": "11a637a9-0fea-4745-bd0b-9afb5bdb5432",
+      "action_id": "7c845ac2-69ef-5e61-ba37-e88400bdf96d",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$8.25 per share for all of the Company’s shares"
+    },
+    {
+      "position_id": "647b2b03-7d64-4098-a284-00fe1f7af787",
+      "action_id": "7afb9d4f-a036-5fce-bac5-cfcc705abb37",
+      "action_type": "ioi_submitted",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "In order to preserve the Company’s publicly listed status, the Revised Party D IOI provided that stockholders of the Company who would not tender their shares in the contemplated tender offer would remain stockholders of the Company followi"
+    }
+  ],
+  "left_null": [
+    {
+      "position_id": "8a38eef1-007d-49fc-8100-6638acd085e6",
+      "action_id": "70149d15-a11a-58ee-bcf8-d05e6227faf0",
+      "action_type": "fairness_opinion_delivered",
+      "term_key": "price_per_share",
+      "stance": null,
+      "rule": "null.advisory_not_a_party_stance",
+      "evidence": null,
+      "value_text": "$8.50 per share cash consideration",
+      "reason": "advisory_not_a_party_stance"
+    },
+    {
+      "position_id": "7bf0aa14-7b89-4c9d-9b58-ccb50b03599e",
+      "action_id": null,
+      "action_type": null,
+      "term_key": "other",
+      "stance": null,
+      "rule": "null.no_owning_action",
+      "evidence": null,
+      "value_text": "Dell was not willing to pursue a Strategic Transaction that would not treat all of the Company’s stockholders equally and provide all of the Company’s stockholders with the same consideration in exchange for their shares of the Company",
+      "reason": "no_owning_action"
+    },
+    {
+      "position_id": "59ef4e46-aea8-4d37-95b7-95a67895879b",
+      "action_id": "969c4411-4ad5-5fa8-b4b8-5e1f6776273d",
+      "action_type": "negotiation_session_held",
+      "term_key": "other",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "asked Party D to revise the Revised Party D IOI such that it treats all of the Company’s stockholders equally and provides all of the Company’s stockholders with the same opportunity to receive cash in exchange for their shares of the Compa",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "1828d450-a5a7-4363-b747-01e42e725db9",
+      "action_id": "2b54eccb-cab4-5539-afed-dc65327188df",
+      "action_type": "fairness_opinion_delivered",
+      "term_key": "price_per_share",
+      "stance": null,
+      "rule": "null.advisory_not_a_party_stance",
+      "evidence": null,
+      "value_text": "$8.50 per share cash consideration",
+      "reason": "advisory_not_a_party_stance"
+    }
+  ]
+}

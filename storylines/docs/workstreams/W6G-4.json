@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6G-4",
+  "title": "Duplicate-byte detection",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6g-4-duplicate-byte-detection",
+  "owner": "document-history agent",
+  "goal": "Build the fourth post-proof document-history child by detecting duplicate-byte and duplicate-document identity cases under the sealed W6G-1 relationship contract, while distinguishing same bytes, same filing member and distinct amended content, and without classifying amendments, building temporal graph logic or discovering filings.",
+  "user_visible_result": "After the internal proof, the system can show when two discovered records are the same filing member, when they have identical admitted bytes despite distinct source identities, and when they are distinct content that must not be collapsed into a duplicate result.",
+  "in_scope": [
+    "Consume discovered filing identities and document identities from W6F outputs and evaluate duplicate-byte and duplicate-document identity outcomes under the W6G-1 edge contract.",
+    "Detect the case where two discovered records refer to the same filing member. Example: the same accession number, SEC document name and sequence appear through two ingestion paths or repeated observations.",
+    "Detect the case where two distinct discovered records carry identical admitted-byte digests while preserving both source identities.",
+    "Detect the case where two related records are distinct content and must not be treated as duplicates. Example: an amended agreement filed under the same transaction path has a different admitted-byte digest and remains separate content even if the title is similar.",
+    "Define typed outcomes for same-filing-member, duplicate-bytes, distinct-content, ambiguous and unsupported cases.",
+    "Add replayable fixture coverage for at least one same-filing-member case, one duplicate-bytes case across distinct accessions, one distinct-content case with similar labels, one ambiguous identity case and one unsupported source-shape case."
+  ],
+  "out_of_scope": [
+    "Filing amendment or filing supplement classification, which belongs to W6G-2.",
+    "Instrument amendment or document restatement classification, which belongs to W6G-3.",
+    "Temporal-effect graph assembly, supersession publication or operative-version logic, which belongs to W6G-5.",
+    "Discovery receipt capture, SEC fetching, transaction binding, intra-filing document discovery or replay against reviewed manifests, which remain in W6F and its children.",
+    "Manual legal review, reviewed-manifest edits or any rule that discards one duplicate record as the operative version."
+  ],
+  "files_owned": [
+    "lib/discovery/duplicate-byte-detector.js",
+    "lib/discovery/duplicate-document-identity.js",
+    "tests/discovery/duplicate-byte-detector.test.js",
+    "tests/discovery/duplicate-document-identity.test.js",
+    "tests/fixtures/discovery/duplicate-relationships/**",
+    "docs/workstreams/W6G-4.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6G.json",
+    "docs/workstreams/W6G-1.json",
+    "docs/workstreams/W6G-2.json",
+    "docs/workstreams/W6G-3.json",
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W6F-1.json",
+    "docs/workstreams/W6F-3.json",
+    "docs/workstreams/W6F-4.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/discovery/relationship-contract.js",
+    "lib/discovery/relationship-edge-kinds.js",
+    "lib/discovery/sec-discovery-ledger.js",
+    "lib/discovery/intra-filing-documents.js"
+  ],
+  "pinned_inputs": [
+    "W6G parent brief dated 2026-09-03: duplicate-byte repeats are a separate machine output and must preserve distinct discovered identities.",
+    "W6G-1 brief dated 2026-09-03: duplicate-bytes is a sealed edge kind, and edge outputs must preserve exact endpoints and basis fields.",
+    "W6G-2 and W6G-3 briefs dated 2026-09-03: amendment and restatement classification live in separate children, so duplicate detection must not classify a content change as an amendment or restatement.",
+    "W6F briefs dated 2026-09-03: discovery outputs preserve filing identity, optional document identity and admitted-byte lineage before any history classification begins.",
+    "W6A brief dated 2026-09-03: the reviewed proof manifest distinguishes duplicate bytes from filing amendment, supplement, instrument amendment and restatement labels."
+  ],
+  "interfaces": [
+    "W6G-4 consumes discovered filing and document records and emits only duplicate-identity outcomes or the W6G-1 duplicate-bytes edge. It does not emit amendment, supplement or restatement edges.",
+    "A same-filing-member result means two records resolve to the same filing member identity. Example: the same accession number, SEC document name and sequence identify the same member even if retrieved twice.",
+    "A duplicate-bytes result means two distinct discovered records have identical admitted-byte digests. It preserves both source identities and does not decide which one is operative.",
+    "A distinct-content result is valid output. It means the records are not duplicates under identity or byte rules, even if names, dates or transaction context are similar.",
+    "An ambiguous result is valid output. It means the available identity fields do not let the detector separate same-filing-member from distinct records safely.",
+    "An unsupported result is valid output. It means the records lack the minimum sealed identity or byte fields required for deterministic duplicate detection.",
+    "The detector must not collapse distinct amended content into duplicate status just because one title reuses an earlier agreement name.",
+    "Detection order is fixed. Check accession-bound same-filing-member identity first. Only if the records are not the same member may the detector emit duplicate-bytes across distinct identities.",
+    "W6G-5 may later consume duplicate outcomes while assembling temporal or supersession views, but W6G-4 must not publish graph or operative-version logic."
+  ],
+  "start_after": [
+    "W6G-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W6G-4 brief that defines deterministic duplicate-byte and duplicate-document identity detection under the sealed relationship contract.",
+    "A duplicate-detection contract with typed same-filing-member, duplicate-bytes, distinct-content, ambiguous and unsupported outcomes.",
+    "Behavioural fixture coverage that proves duplicate detection stays separate from amendment and restatement classification."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6G-4 starts after W6G-1 and owns duplicate-byte and duplicate-document identity detection only.",
+    "The brief distinguishes same-filing-member, duplicate-bytes and distinct-content outcomes, and does not classify amendments, supplements or restatements.",
+    "The brief preserves exact endpoint identity and admitted-byte basis fields for duplicate outcomes.",
+    "The brief requires a fixture where identical bytes across different accessions remain duplicate-bytes, not same-filing-member.",
+    "The brief defines typed ambiguous and unsupported outcomes instead of collapsing uncertain cases into duplicates.",
+    "The brief uses non-overlapping owned files relative to W6G-1, W6G-2, W6G-3 and W6G-5."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6G-4.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/discovery/duplicate-byte-detector.test.js tests/discovery/duplicate-document-identity.test.js",
+    "node scripts/validate-programme-registers.js",
+    "CI=true pnpm test",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact duplicate-detection tests run with outcomes, the deterministic outcome types implemented, and one exact blocker only if repository evidence is insufficient to keep duplicate identity separate from amended content.",
+  "review_state": "drafted"
+}

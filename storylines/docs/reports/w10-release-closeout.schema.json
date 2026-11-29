@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deal-storylines.local/schemas/w10-release-closeout-v1.json",
+  "title": "W10 technical release closeout",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "can_satisfy_approval", "candidate_id", "closed_at", "deal_ids", "required_proof_feature_ids", "readiness_summary", "open_findings", "workflow_summary", "runtime_result", "reserve", "state"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "w10_release_closeout"},
+    "can_satisfy_approval": {"const": false},
+    "candidate_id": {"$ref": "#/$defs/digest"},
+    "closed_at": {"type": "string", "format": "date-time"},
+    "deal_ids": {"$ref": "#/$defs/exact50"},
+    "required_proof_feature_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "readiness_summary": {"type": "object", "additionalProperties": false, "required": ["expected_pairs", "ready_pairs", "blocking_pairs"], "properties": {"expected_pairs": {"type": "integer", "minimum": 1}, "ready_pairs": {"type": "integer", "minimum": 0}, "blocking_pairs": {"type": "integer", "minimum": 0}}},
+    "open_findings": {"type": "object", "additionalProperties": false, "required": ["critical", "high", "medium", "low"], "properties": {"critical": {"type": "integer", "minimum": 0}, "high": {"type": "integer", "minimum": 0}, "medium": {"type": "integer", "minimum": 0}, "low": {"type": "integer", "minimum": 0}}},
+    "workflow_summary": {"type": "object", "additionalProperties": false, "required": ["required", "passed", "defect", "narrow_legal_question", "pending"], "properties": {"required": {"const": 14}, "passed": {"type": "integer", "minimum": 0, "maximum": 14}, "defect": {"type": "integer", "minimum": 0}, "narrow_legal_question": {"type": "integer", "minimum": 0}, "pending": {"type": "integer", "minimum": 0}}},
+    "runtime_result": {"enum": ["pass", "fail"]},
+    "reserve": {"$ref": "#/$defs/reference"},
+    "state": {"enum": ["ready_for_ben_approval", "blocked"]}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"state": {"const": "ready_for_ben_approval"}}, "required": ["state"]},
+      "then": {
+        "properties": {
+          "readiness_summary": {"properties": {"blocking_pairs": {"const": 0}}},
+          "open_findings": {"properties": {"critical": {"const": 0}, "high": {"const": 0}}},
+          "workflow_summary": {"properties": {"passed": {"const": 14}, "defect": {"const": 0}, "narrow_legal_question": {"const": 0}, "pending": {"const": 0}}},
+          "runtime_result": {"const": "pass"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "path": {"type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"},
+    "reference": {"type": "object", "additionalProperties": false, "required": ["path", "digest"], "properties": {"path": {"$ref": "#/$defs/path"}, "digest": {"$ref": "#/$defs/digest"}}},
+    "exact50": {"type": "array", "minItems": 50, "maxItems": 50, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+  }
+}

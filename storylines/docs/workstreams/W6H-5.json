@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6H-5",
+  "title": "Module consumer handshakes",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6h-5-module-consumer-handshakes",
+  "owner": "shared parsing integration agent",
+  "goal": "Prove that downstream proof-stage modules consume the shared W6H section and table envelopes through one common seam, so closing, opinions, management and Overview work do not fork independent parsers for the same proof documents.",
+  "user_visible_result": "Specialist modules can build on one shared section and table foundation, so evidence handling stays consistent across modules and later work does not drift into incompatible parser behaviour.",
+  "in_scope": [
+    "Create the shared consumer handshake seam that downstream module workstreams can call for named sections and tables without touching raw parser internals.",
+    "Prove, through targeted tests or integration fixtures, that at least the planned W6B, W6C, W6D and W6E consumers can consume the shared envelopes without inventing local parser shapes.",
+    "Record the exact shared parser contract that downstream modules may rely on, limited to code-level handshake seams and tests inside the owned files.",
+    "Add targeted hostile behavioural tests at the shared W6H API that reject incompatible module-local parser shapes and prove the planned consumers work through the common seam.",
+    "Reject any consumer-local coordinate conversion, quote rewriting, source-unit concatenation or provenance loss at the shared seam.",
+    "Keep this child limited to handshake proof. It must not implement the downstream modules' substantive fact logic."
+  ],
+  "out_of_scope": [
+    "Changing the shared result-envelope contract, section locator, table parser or fixture-pack files owned by W6H-1 through W6H-4.",
+    "Implementing closing-status logic, opinions extraction, management-interest extraction or Overview fact extraction.",
+    "UI display, route wiring, manifest curation, source admission or public-scale automation."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6H-5.json",
+    "lib/source-units/index.js",
+    "tests/source-units/module-consumers.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6H-1.json",
+    "docs/workstreams/W6H-2.json",
+    "docs/workstreams/W6H-3.json",
+    "docs/workstreams/W6H-4.json",
+    "docs/workstreams/W6B.json",
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/W6E.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json",
+    "lib/source-units/result-envelope.js",
+    "lib/source-units/section-locator.js",
+    "lib/source-units/table-parser.js",
+    "lib/server/deal-page-data.js",
+    "lib/query-exec/kinds/deal-view.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W6H-1.json",
+    "docs/workstreams/W6H-2.json",
+    "docs/workstreams/W6H-3.json",
+    "docs/workstreams/W6H-4.json",
+    "docs/workstreams/W6B.json",
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/W6E.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md"
+  ],
+  "interfaces": [
+    "This child consumes and exposes the shared W6H parser seams. It must not redefine the result-envelope or parser contracts.",
+    "A consumer handshake is the narrow code seam that a downstream module calls to request named sections or parsed tables. Example: ask for `background` sections from one admitted proxy document, or ask for disclosure tables from one interests section.",
+    "The handshake must preserve the shared typed states and evidence envelopes. It must not flatten them into module-local booleans or raw strings.",
+    "The handshake preserves one-source-unit evidence, verbatim quote, byte range and any provenance-route constant unchanged. It must not join source units or re-slice text under a second coordinate system.",
+    "Tests must exercise the public shared seam. They must not inspect source text or assert an import list.",
+    "The handshake may expose only the minimum stable surface needed for downstream modules. It must not turn this child into one broad specialist integration branch."
+  ],
+  "start_after": [
+    "W6H-4"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "One shared consumer-facing source-unit entry seam for downstream proof-stage modules.",
+    "Targeted consumer tests that prove shared-envelope compatibility for the planned W6B, W6C, W6D and W6E consumers without implementing their fact logic.",
+    "Behavioural coverage that rejects incompatible consumer expectations at the shared API.",
+    "Hostile seam tests that fail on consumer-local coordinate rebasing, dropped quote or byte evidence, cross-source-unit joins and lost provenance routes."
+  ],
+  "acceptance_criteria": [
+    "A downstream consumer can request named sections or parsed tables through one shared W6H seam and receive the shared typed envelopes unchanged.",
+    "Tests prove that planned W6B, W6C, W6D and W6E consumers can bind to the shared seam without redefining parser output shape.",
+    "A behavioural test fails when a planned consumer supplies or expects a parser-specific local return shape outside the shared contract.",
+    "A behavioural test fails when a consumer rebases local coordinates itself, rewrites the verbatim quote, joins two source units into one finding or drops the upstream provenance route.",
+    "The child keeps to handshake proof only and does not take ownership of downstream module logic.",
+    "The child does not edit any files owned by W6H-1 through W6H-4 or the downstream workstream branches."
+  ],
+  "acceptance_commands": [
+    "node --test tests/source-units/module-consumers.test.js",
+    "pnpm typecheck",
+    "CI=true pnpm test"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact shared consumer seam exposed, the downstream modules proved against it, the commands run with pass or fail status, and any remaining consumer assumption that later module branches must honour. Name exact files only.",
+  "review_state": "drafted"
+}

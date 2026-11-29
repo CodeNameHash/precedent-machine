@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W11-3",
+  "title": "Delivery ledger, retry and idempotency",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w11-3-delivery-ledger-retry-idempotency",
+  "owner": "public delivery control agent",
+  "goal": "Create the third W11 child by adding delivery ledger, retry policy and idempotent alert-delivery handling for public alerts, using released live-update signals rather than duplicate trigger recreation.",
+  "user_visible_result": "Public alerts keep one truthful delivery history with explicit delivered, suppressed, duplicate, stale-source and failed states instead of silent loss or double delivery.",
+  "in_scope": [
+    "Create the public alert delivery schema and migration pair.",
+    "Add delivery-ledger, alert-delivery and retry-policy helpers.",
+    "Prove idempotent delivery history, duplicate suppression and bounded retry behaviour with focused tests."
+  ],
+  "out_of_scope": [
+    "Public subscription state, which belongs to W11-2.",
+    "Released intake consumers, monitoring and rollback, which belong to W11-4.",
+    "Hostile security and operations proof, which belongs to W11-5."
+  ],
+  "files_owned": [
+    "docs/workstreams/W11-3.json",
+    "migrations/202609040003_public_alert_delivery.sql",
+    "migrations/202609040003_public_alert_delivery_down.sql",
+    "lib/public-ops/alert-delivery.js",
+    "lib/public-ops/retry-policy.js",
+    "lib/public-ops/delivery-ledger.js",
+    "tests/w11-public-ops/delivery-idempotency.test.js",
+    "tests/w11-public-ops/retry-policy.test.js",
+    "tests/w11-public-ops/replay-deduplication.test.js",
+    "tests/fixtures/public-ops/delivery/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W11-2.json",
+    "docs/workstreams/W6I.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md"
+  ],
+  "pinned_inputs": [
+    "W6I owns released live document-update outputs. W11-3 consumes released trigger state and does not recreate filing discovery or update detection.",
+    "Alert suppression is a typed outcome, not a silent drop.",
+    "Retry behaviour must preserve one delivery history rather than creating a second logical alert."
+  ],
+  "interfaces": [
+    "A delivery ledger is the stored history for one alert attempt chain. Example: queued, delivered, suppressed-duplicate, suppressed-stale-source, failed and retried.",
+    "Idempotency means the same trigger and subscription pair cannot create two independent logical deliveries.",
+    "W11-3 owns delivery control state only. Monitoring and rollback are owned by W11-4."
+  ],
+  "start_after": [
+    "W11-2"
+  ],
+  "completion_requires": [
+    "W6I"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "Migration files for public alert delivery state.",
+    "Delivery-ledger, alert-delivery and retry-policy helpers.",
+    "Focused delivery idempotency, retry and duplicate-replay tests."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed migration, helper, test and fixture paths because they do not yet exist in the repository.",
+    "One released trigger and matching subscription produce at most one logical alert-delivery chain.",
+    "Duplicate and stale triggers remain visible as typed suppressed outcomes.",
+    "Retry behaviour preserves one delivery history and does not create a second alert chain.",
+    "The task consumes released W6I trigger outputs and does not recreate discovery or filing classification logic."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W11-3.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w11-public-ops/delivery-idempotency.test.js tests/w11-public-ops/retry-policy.test.js tests/w11-public-ops/replay-deduplication.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the typed delivery outcomes covered, the exact tests run and one exact blocker only if repository evidence is insufficient to add idempotent delivery control without reopening W6I producer logic.",
+  "review_state": "drafted"
+}

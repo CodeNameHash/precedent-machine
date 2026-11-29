@@ -1,0 +1,87 @@
+{
+  "_source": "Live corpus rows from Prometheus DEFM14A: process paused 2022-12-10, resumed 2023-01-12 (33 days).",
+  "deal": {
+    "deal_id": "fixture:prometheus",
+    "target": "Prometheus Biosciences, Inc.",
+    "acquirer": "Merck & Co., Inc.",
+    "announce_date": "2023-04-15"
+  },
+  "events": [
+    {
+      "id": "cb066b9c-e98a-40b1-860a-3c1ac932d22b",
+      "event_type": "process_paused",
+      "date_start": "2022-12-10",
+      "date_end": "2022-12-10",
+      "date_expression": "between December 10, 2022 and December 11, 2022",
+      "verbatim_span": "between December 10, 2022 and December 11, 2022, Mr. McKenna contacted each of the previously interested parties to inform them that Prometheus was no longer moving forward with a formal process for potential partnership opportunities and would be shutting down access to the virtual data room",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "9696934d-0d26-4506-a641-dff896d67484",
+          "name": "Goldman Sachs",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "43af0329-b90e-46f8-bb76-89bb59f46530",
+          "name": "Mr. McKenna",
+          "role": "management",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "03630289-b62d-410d-a047-b81cc6fd8e7e",
+          "name": "Prometheus",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "8f63a768-ee34-44ee-a43d-14731cc13add",
+          "name": "Centerview",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "47b3730c-8205-435b-b49d-1835c86c890a",
+      "event_type": "process_resumed",
+      "date_start": "2023-01-12",
+      "date_end": "2023-01-12",
+      "date_expression": "January 12, 2023",
+      "verbatim_span": "interested parties had their access to the virtual data room restored, with Merck receiving access on January 12, 2023",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "03630289-b62d-410d-a047-b81cc6fd8e7e",
+          "name": "Prometheus",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "0818481a-da69-4728-af3c-f3f429b41fc0",
+          "name": "Merck",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

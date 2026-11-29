@@ -1,0 +1,87 @@
+{
+  "fixture": "forest-city",
+  "deal_id": "forest-city-brookfield",
+  "source": "docs/spec/research/corpus-mapping-report.md — Forest City per-deal highlight (announced strategic process; 44-party outreach with AGGREGATE actor; '19 of the 44 contacted parties…executed confidentiality agreements'; activist parallel track; FULL process termination -> standalone -> unsolicited restart at LOWER price $24.50 vs $25.00; 7-5 approval).",
+  "notes": [
+    "HAND-WRITTEN expectation per WP-V5-012 step 1 — from the report's narrative facts, not builder output.",
+    "Cohort split rule under test (II.4): outreach to 44 creates a cohort root track (cardinality 44); the 19-party NDA execution spawns a CHILD cohort track (cardinality 19, parent set, part_of link to the parent); the parent's remainder (25) is annotated on its label; deal-level phase counts sum over leaf tracks only.",
+    "Activist parallel track: proxy_contest_threatened (Starboard/Scopia) creates a track with NO phase claims — none of the F16 types opens or closes a phase (conservative); the settlement is document_executed with a non-merger agreement_type (base entry: no phase effect).",
+    "AMBIGUITY RESOLUTIONS: (1) 'FULL process termination' is discussions_terminated with attrs.scope='process' — the qualified transition entry carries the deal-level concluded_standalone effect (a track-only termination must NOT conclude the deal, cf. TopBuild). (2) deal_phases has no 'reopened' value — the unsolicited restart CLOSES concluded_standalone and re-opens quiet_exploration (bilateral, unannounced), then signed. (3) Dates are month-level approximations from the report's sequence; the outreach is date_kind=interval to exercise fuzzy boundaries.",
+    "conditional_on_row: discussions_resumed is systematically under-extracted (≈2 vs 22 pauses); expectations whose bounds depend on a-resume carry requires_rows so the test skips-with-note if the row is absent."
+  ],
+  "parties": {
+    "p-fc": "Forest City (target)",
+    "p-brookfield": "Brookfield",
+    "p-cohort": "Contacted parties (aggregate cohort actor)",
+    "p-starboard": "Starboard/Scopia (activists)"
+  },
+  "input_actions": [
+    { "id": "a-review", "action_type": "strategic_review_initiated", "attrs": {}, "date_kind": "stated", "occurred_on": "2016-09-12",
+      "participants": [ { "party_id": "p-fc", "role": "actor", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-outreach", "action_type": "market_check_outreach_made", "attrs": { "check_type": "hard" }, "date_kind": "interval", "date_lo": "2017-01-01", "date_hi": "2017-01-31",
+      "participants": [ { "party_id": "p-fc", "role": "actor", "side": "target", "cardinality": 1 }, { "party_id": "p-cohort", "role": "counterparty", "side": "bidder", "cardinality": 44, "cohort_note": "44 potential counterparties contacted" } ] },
+    { "id": "a-ndas", "action_type": "document_executed", "attrs": {}, "agreement_type": "nda", "date_kind": "stated", "occurred_on": "2017-02-28",
+      "participants": [ { "party_id": "p-fc", "role": "actor", "side": "target", "cardinality": 1 }, { "party_id": "p-cohort", "role": "counterparty", "side": "bidder", "cardinality": 19, "cohort_note": "Nineteen of the 44 contacted parties executed confidentiality agreements" } ] },
+    { "id": "a-bf-approach", "action_type": "approach_made", "attrs": { "first_contact": true }, "date_kind": "stated", "occurred_on": "2017-06-15",
+      "participants": [ { "party_id": "p-brookfield", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-fc", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-process-letter", "action_type": "process_letter_issued", "attrs": {}, "date_kind": "stated", "occurred_on": "2017-08-01",
+      "participants": [ { "party_id": "p-fc", "role": "actor", "side": "target", "cardinality": 1 }, { "party_id": "p-brookfield", "role": "counterparty", "side": "bidder", "cardinality": 1 } ] },
+    { "id": "a-bf-ioi1", "action_type": "ioi_submitted", "attrs": { "revision": "initial" }, "date_kind": "stated", "occurred_on": "2017-09-15",
+      "participants": [ { "party_id": "p-brookfield", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-fc", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-leak", "action_type": "media_report_published", "attrs": {}, "date_kind": "stated", "occurred_on": "2017-10-05",
+      "participants": [] },
+    { "id": "a-activist", "action_type": "proxy_contest_threatened", "attrs": {}, "date_kind": "stated", "occurred_on": "2017-11-01",
+      "participants": [ { "party_id": "p-starboard", "role": "actor", "side": "activist", "cardinality": 1 }, { "party_id": "p-fc", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-settle", "action_type": "document_executed", "attrs": {}, "agreement_type": "settlement", "date_kind": "stated", "occurred_on": "2018-01-10",
+      "participants": [ { "party_id": "p-fc", "role": "actor", "side": "target", "cardinality": 1 }, { "party_id": "p-starboard", "role": "counterparty", "side": "activist", "cardinality": 1 } ] },
+    { "id": "a-term", "action_type": "discussions_terminated", "attrs": { "scope": "process", "cause": "process terminated; continued standalone plan" }, "date_kind": "stated", "occurred_on": "2018-03-15",
+      "participants": [ { "party_id": "p-fc", "role": "actor", "side": "target", "cardinality": 1 }, { "party_id": "p-brookfield", "role": "counterparty", "side": "bidder", "cardinality": 1 } ] },
+    { "id": "a-resume", "action_type": "discussions_resumed", "attrs": {}, "date_kind": "stated", "occurred_on": "2018-06-01",
+      "participants": [ { "party_id": "p-brookfield", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-fc", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-bf-ioi2", "action_type": "ioi_submitted", "attrs": { "revision": "revised", "solicited": "unsolicited" }, "date_kind": "stated", "occurred_on": "2018-06-20",
+      "participants": [ { "party_id": "p-brookfield", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-fc", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-board-approve", "action_type": "board_determination_made", "attrs": {}, "date_kind": "stated", "occurred_on": "2018-07-29",
+      "participants": [ { "party_id": "p-fc", "role": "actor", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-sign", "action_type": "document_executed", "attrs": {}, "agreement_type": "merger_agreement", "date_kind": "stated", "occurred_on": "2018-07-30",
+      "participants": [ { "party_id": "p-brookfield", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-fc", "role": "actor", "side": "target", "cardinality": 1 } ] }
+  ],
+  "input_retells": [],
+  "expected": {
+    "tracks": [
+      { "key": "cohort:p-cohort", "counterparty_party_id": "p-cohort", "is_cohort": true, "cardinality": 44, "parent_key": null, "has_children": true, "label_contains": "remainder 25" },
+      { "key": "cohort:p-cohort:19", "counterparty_party_id": "p-cohort", "is_cohort": true, "cardinality": 19, "parent_key": "cohort:p-cohort" },
+      { "key": "party:p-brookfield", "counterparty_party_id": "p-brookfield", "is_cohort": false, "cardinality": null, "parent_key": null },
+      { "key": "party:p-starboard", "counterparty_party_id": "p-starboard", "is_cohort": false, "cardinality": null, "parent_key": null }
+    ],
+    "leaf_track_keys": [ "cohort:p-cohort:19", "party:p-brookfield", "party:p-starboard" ],
+    "part_of_links": [
+      { "from": "a-ndas", "to_track": "cohort:p-cohort", "why": "II.4 cohort split rule: the child-spawning action is linked part_of the parent cohort track" }
+    ],
+    "track_phases": {
+      "cohort:p-cohort": [
+        { "phase": "contacted", "round": null, "start": { "lo": "2017-01-01", "hi": "2017-01-31", "action": "a-outreach" }, "end": null, "certainty": "fuzzy" }
+      ],
+      "cohort:p-cohort:19": [
+        { "phase": "nda_diligence", "round": null, "start": { "lo": "2017-02-28", "hi": "2017-02-28", "action": "a-ndas" }, "end": null, "certainty": "firm" }
+      ],
+      "party:p-brookfield": [
+        { "phase": "contacted", "round": null, "start": { "lo": "2017-06-15", "hi": "2017-06-15", "action": "a-bf-approach" }, "end": { "lo": "2017-08-01", "hi": "2017-08-01", "action": "a-process-letter" }, "certainty": "firm" },
+        { "phase": "bidding", "round": 1, "start": { "lo": "2017-08-01", "hi": "2017-08-01", "action": "a-process-letter" }, "end": { "lo": "2018-03-15", "hi": "2018-03-15", "action": "a-term" }, "certainty": "firm" },
+        { "phase": "terminated", "round": null, "start": { "lo": "2018-03-15", "hi": "2018-03-15", "action": "a-term" }, "end": { "lo": "2018-06-01", "hi": "2018-06-01", "action": "a-resume" }, "certainty": "firm", "conditional_on_row": true, "requires_rows": [ "a-resume" ] },
+        { "phase": "contacted", "round": null, "start": { "lo": "2018-06-01", "hi": "2018-06-01", "action": "a-resume" }, "end": { "lo": "2018-06-20", "hi": "2018-06-20", "action": "a-bf-ioi2" }, "certainty": "firm", "conditional_on_row": true, "requires_rows": [ "a-resume" ] },
+        { "phase": "bidding", "round": 2, "start": { "lo": "2018-06-20", "hi": "2018-06-20", "action": "a-bf-ioi2" }, "end": { "lo": "2018-07-30", "hi": "2018-07-30", "action": "a-sign" }, "certainty": "firm" },
+        { "phase": "signed", "round": null, "start": { "lo": "2018-07-30", "hi": "2018-07-30", "action": "a-sign" }, "end": null, "certainty": "firm" }
+      ],
+      "party:p-starboard": []
+    },
+    "deal_phases": [
+      { "phase": "announced_process", "start": { "lo": "2016-09-12", "hi": "2016-09-12" }, "end": { "lo": "2018-03-15", "hi": "2018-03-15" }, "certainty": "firm" },
+      { "phase": "concluded_standalone", "start": { "lo": "2018-03-15", "hi": "2018-03-15" }, "end": { "lo": "2018-06-01", "hi": "2018-06-01" }, "certainty": "firm", "conditional_on_row": true, "requires_rows": [ "a-resume" ] },
+      { "phase": "quiet_exploration", "start": { "lo": "2018-06-01", "hi": "2018-06-01" }, "end": { "lo": "2018-07-30", "hi": "2018-07-30" }, "certainty": "firm", "conditional_on_row": true, "requires_rows": [ "a-resume" ] },
+      { "phase": "signed", "start": { "lo": "2018-07-30", "hi": "2018-07-30" }, "end": null, "certainty": "firm" }
+    ],
+    "links": [
+      { "from": "a-bf-ioi2", "type": "supersedes", "to": "a-bf-ioi1", "why": "unsolicited restart at LOWER price ($24.50 vs $25.00) is a revised proposal superseding the pre-termination bid — round number from chain length" }
+    ]
+  }
+}

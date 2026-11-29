@@ -1,0 +1,58 @@
+{
+  "schema": "reviewed-proposal-recipients/1",
+  "reading_revision": "46663538a72a49ab6cea28d4b8754ea9b3a99fd380616b79a25673bccd5d5845",
+  "reviewer_kind": "AGENT_SOURCE_REVIEW",
+  "human_review": "NOT_REVIEWED",
+  "fact_acceptance": false,
+  "relations": [
+    {
+      "kind": "PROPOSAL_RECIPIENT",
+      "event_id": "occurrence:179577ff7fbfec5189f3963e22b130dfac26c6c563ba978979c105e45437ca9a",
+      "detail_id": "combined-event-detail:3890c1bcce41ead6a7cdc4e5055266b8936dd32faaab187c42ecebb0a7e4349f",
+      "author": "Metsera",
+      "recipient": "Pfizer",
+      "recipient_actor": "Pfizer representatives",
+      "actors": ["Metsera representatives", "Pfizer representatives"],
+      "disclosed_position": "Metsera made a written counterproposal that Pfizer acquire Metsera for up to $82.50 per share: $47.50 in cash plus one non-tradeable CVR representing the right to receive up to $35.00 in cash.",
+      "record_ref": {
+        "occurrence_id": "occurrence:179577ff7fbfec5189f3963e22b130dfac26c6c563ba978979c105e45437ca9a",
+        "concept_id": "negotiation.event",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:bbb8f08ac2030715d67bf5c97cb364e83309c3ee79bf539478b872c3ec70f504",
+        "selected_revision_id": "revision:772a93d50009650ba99711a99ba72ffd1b3d8b81f98c8ab4ef899086d50f6d58"
+      },
+      "evidence_span_id": "evidence-span:6ca7b87319f6cadc86efe51867b8997ab6e6959cd21e6ff5d458f5e2b9ffdfd2",
+      "quotation": "representatives of Metsera made a written counterproposal to representatives of Pfizer",
+      "source": {
+        "index": 65,
+        "source_unit_id": "source-unit:51ed43b89548ecaaadc7db2567b0eca44dbba674ded1897e5e22dc93e5697050",
+        "sha256": "9874e9e49d9830496f6c3cf39c3dfb3cdc83148ac565b30ba953c5a3d1bac71d"
+      }
+    },
+    {
+      "kind": "PROPOSAL_RECIPIENT",
+      "event_id": "occurrence:8a53c790d2b36396e47fad127bab411137984c2d1602718b572a5657d80b3af6",
+      "detail_id": "combined-event-detail:7b6c4c43b3f69fccb07c2730f1bce8e9e098b83d2d08d1e3897acf44a110e076",
+      "author": "Metsera",
+      "recipient": "Party 1",
+      "recipient_actor": "representatives of Party 1",
+      "actors": ["representatives of Metsera", "representatives of Party 1"],
+      "disclosed_position": "Metsera informed Party 1 that upfront cash consideration would need to be at least $50.00 per share in order to be considered for a potential strategic transaction.",
+      "record_ref": {
+        "occurrence_id": "occurrence:8a53c790d2b36396e47fad127bab411137984c2d1602718b572a5657d80b3af6",
+        "concept_id": "negotiation.event",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:4d882858b2bd8d2015f14ed218b7a9a3638a30a71a8e78e3e3a79af8b2b513eb",
+        "selected_revision_id": "revision:dbcecf9d662abba32a45d9f4211afe1669c36e6de0b3d4eaccb4c5ac43928db2"
+      },
+      "evidence_span_id": "evidence-span:bf619d30fe6a553e6941116cdc7ecd259be11759f7d09c0a5339e05d30f0d233",
+      "quotation": "the representatives of Metsera informed the representatives of Party 1 that the upfront cash consideration would need to be at least $50.00 per share in order to be considered for a potential strategic transaction",
+      "source": {
+        "index": 78,
+        "source_unit_id": "source-unit:1db32237a938d0ab127896502e8ba993f401038b217c5a819ae9ab34827c292c",
+        "sha256": "a38ea9dc73b7111b748baeea31b458b901afdeb7fa2f7184ad84c48370c16e5e"
+      }
+    }
+  ],
+  "review_id": "proposal-recipient-review:e9770ae01f9cebf4a199d28b16decf047f2f80024ad8f1bd76d1d17afa27fe66"
+}

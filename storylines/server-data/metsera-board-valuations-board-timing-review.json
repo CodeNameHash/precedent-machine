@@ -1,0 +1,213 @@
+{
+  "schema": "reviewed-board-timing-labels/1",
+  "reading_revision": "46663538a72a49ab6cea28d4b8754ea9b3a99fd380616b79a25673bccd5d5845",
+  "reviewer_kind": "AGENT_SOURCE_REVIEW",
+  "fact_acceptance": false,
+  "human_review": "NOT_REVIEWED",
+  "entries": [
+    {
+      "event_id": "occurrence:801af09b63511473301f4359b94d526197229e338bec51a2822398ccd8b6d010",
+      "detail_id": "combined-event-detail:04571ac647cca55da620fbb759e30b00273a3930db042a25a372d222ecd7a846",
+      "date": {
+        "label": "2025-01-23",
+        "start": "2025-01-23",
+        "end": "2025-01-23",
+        "precision": "DAY"
+      },
+      "label": "Later",
+      "record_ref": {
+        "occurrence_id": "occurrence:801af09b63511473301f4359b94d526197229e338bec51a2822398ccd8b6d010",
+        "concept_id": "meeting.occurrence",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:4957a3eba9679f7535d750b32561e153d6258c0ee318ed75e69f3ed4286bca1e",
+        "selected_revision_id": "revision:03fc155dfda361f0ef99526df2a6fe60ed7149b4c3a40ad1891e6de7f6ccfd36"
+      },
+      "meeting": {
+        "meeting_date": "2025-01-23",
+        "meeting_label": "Board meeting later on January 23 to review the January 23 Party 1 Proposal"
+      },
+      "evidence_span_id": "evidence-span:9a4c29cc7afc4e7d67e90e23d2ec6273430164f83c2c51ccfb8e1da8fc793210",
+      "quotation": "Later on January 23, 2025, the Board held a meeting",
+      "source": {
+        "index": 4,
+        "source_unit_id": "source-unit:a416aafa2d9113864b1d3787f6b3bb509e93bb782847bb9d69e2ca2a14f037bf",
+        "sha256": "07beb77890412a6b96dbd081a220258bc4fdbff18b9f0d20b301130aaef9f66c"
+      }
+    },
+    {
+      "event_id": "occurrence:dfb4a759a3ad178240bb8000a86e21fa6c5fec19197d7ad154c78d744e61b70c",
+      "detail_id": "combined-event-detail:688c89b7b67d6facd0ea0653841d13bab1e6d77858b8eec8ffa11a0e31eef118",
+      "date": {
+        "label": "2025-08-15",
+        "start": "2025-08-15",
+        "end": "2025-08-15",
+        "precision": "DAY"
+      },
+      "label": "Later",
+      "record_ref": {
+        "occurrence_id": "occurrence:dfb4a759a3ad178240bb8000a86e21fa6c5fec19197d7ad154c78d744e61b70c",
+        "concept_id": "meeting.occurrence",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:ca6c0b82b8e9b870e5433ef6fc652363ed845dcc5f35823ea10a99fce953b61b",
+        "selected_revision_id": "revision:38cdec23f5eac2271282077fd3464ec4f3add9ae58e850e7755a36ac52c82225"
+      },
+      "meeting": {
+        "meeting_date": "2025-08-15",
+        "meeting_label": "Later Metsera Board meeting concerning the August 15 Party 1 Call"
+      },
+      "evidence_span_id": "evidence-span:30b96c658f14e4595113b38201d24f7bbafd257e158a011183fcb5131c3ad613",
+      "quotation": "Later on August 15, the Board held a meeting",
+      "source": {
+        "index": 26,
+        "source_unit_id": "source-unit:8a26cbddcee21a00b01bd49b5308392fe79e2f5f9f22be6ec0219d2d310bef50",
+        "sha256": "4c18ef7e59ae7c4ef12db8732f9c697fb905ba6b2c10b221a297462b01015ff2"
+      }
+    },
+    {
+      "event_id": "occurrence:111750c8fb7912320398d94a132d3109e45b40c5d484f8380b237bfce96991f1",
+      "detail_id": "combined-event-detail:97facd50533b71deebe3ab04b0be978e9b0d92473e35b9507be0c9203220b34a",
+      "date": {
+        "label": "2025-08-16",
+        "start": "2025-08-16",
+        "end": "2025-08-16",
+        "precision": "DAY"
+      },
+      "label": "Later",
+      "record_ref": {
+        "occurrence_id": "occurrence:111750c8fb7912320398d94a132d3109e45b40c5d484f8380b237bfce96991f1",
+        "concept_id": "meeting.occurrence",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:554e3e97e6d9373b23ce02ffb8a2293a1c0cff69c2bd0605ec2af22ca3856c29",
+        "selected_revision_id": "revision:d9f0df6037319e6f7386b7aba1b90bc7dc537d3017b9d4893e272f6c07769a8c"
+      },
+      "meeting": {
+        "meeting_date": "2025-08-16",
+        "meeting_label": "Later August 16 Board meeting"
+      },
+      "evidence_span_id": "evidence-span:4de147415e7f0cbe2092f00dbb043990dcfa8cff5ba43742590843f058082659",
+      "quotation": "Later on August 16, 2025, the Board held a meeting",
+      "source": {
+        "index": 31,
+        "source_unit_id": "source-unit:9aa8dc93230f486e5b0d86e236e9aa30d684ae48ffbcbb4d20984eba3f45c3f5",
+        "sha256": "b88c73c5a27c239aeef38622bec6fadd2bc3bdec37b12f12f9f06a9a6b77825c"
+      }
+    },
+    {
+      "event_id": "occurrence:226aa43b3c650203d60a57f60fe7bcd58eeac19f4a7e0e8a675575d9cd3f98d7",
+      "detail_id": "combined-event-detail:f8844868e8868ac814206a7dd239d465d69ecb8f81297eacd504bef1ed461620",
+      "date": {
+        "label": "2025-09-08",
+        "start": "2025-09-08",
+        "end": "2025-09-08",
+        "precision": "DAY"
+      },
+      "label": "Later",
+      "record_ref": {
+        "occurrence_id": "occurrence:226aa43b3c650203d60a57f60fe7bcd58eeac19f4a7e0e8a675575d9cd3f98d7",
+        "concept_id": "meeting.occurrence",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:28c199e0624eef9e8edaf73dffdbc64cffab1957daeebe0d8af1b43905b7cdf8",
+        "selected_revision_id": "revision:0b4ad8ac7f6ba4726558af94402fc7be8ef89a3479cc89667116be6b14e184ae"
+      },
+      "meeting": {
+        "meeting_date": "2025-09-08",
+        "meeting_label": "Board meeting later on September 8, 2025"
+      },
+      "evidence_span_id": "evidence-span:02c57f289fbb316600ef48dc56f1d13277d91a47c264734641bc0ee42cfa3e65",
+      "quotation": "Later on September 8, 2025, the Board held a meeting",
+      "source": {
+        "index": 50,
+        "source_unit_id": "source-unit:62ab7fb13fd0d6042ae54498728a737892d4ce3dceb9a94b0191ac8804a9174a",
+        "sha256": "17bb8c5ce80e32ad5c66c6ca443696a8c4ce734c9ed989027d9264fcaf242aa6"
+      }
+    },
+    {
+      "event_id": "occurrence:dfe645d55d7a2ef3219f009771585c6534c03eab31d031e8258f8a83329de9d2",
+      "detail_id": "combined-event-detail:371c34139b1ddda3f62c0ae600170cf5fd5a712a2b937383ddfd8179cb26d43a",
+      "date": {
+        "label": "2025-09-14",
+        "start": "2025-09-14",
+        "end": "2025-09-14",
+        "precision": "DAY"
+      },
+      "label": "Later",
+      "record_ref": {
+        "occurrence_id": "occurrence:dfe645d55d7a2ef3219f009771585c6534c03eab31d031e8258f8a83329de9d2",
+        "concept_id": "meeting.occurrence",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:4700041bf5e251bbf3ab608612ad0989a544b466b98b576059f2ad10494942b5",
+        "selected_revision_id": "revision:8dd80e1e581162ad03d90a75d93b502b1581b2a2686251be0bc8fd2ac819441d"
+      },
+      "meeting": {
+        "meeting_date": "2025-09-14",
+        "meeting_label": "Later September 14, 2025 Board meeting"
+      },
+      "evidence_span_id": "evidence-span:7cfe2081a92cc6b0cdf644a8921eff1395f77638532f533f1cb806acea05f6d9",
+      "quotation": "Later on September 14, 2025, the Board held a meeting",
+      "source": {
+        "index": 67,
+        "source_unit_id": "source-unit:1852b603d64a477457ef604469f64c61d3ba032fff6ff318d5b714beceb1fc4b",
+        "sha256": "4cf450c4b3e1e4fb1a51e2707b4b9c33064a31f858a852339c33260edb402bea"
+      }
+    },
+    {
+      "event_id": "occurrence:7cd4bc65394fb71c2d431bc766ce0639c04ee468b2e8c1ae7ce71ac4744d57c2",
+      "detail_id": "combined-event-detail:8f76e869b13a76a3f0c4cee45a5f39277a4e35466bb7adcf515e53f04ebd5a0e",
+      "date": {
+        "label": "2025-09-21",
+        "start": "2025-09-21",
+        "end": "2025-09-21",
+        "precision": "DAY"
+      },
+      "label": "Evening",
+      "record_ref": {
+        "occurrence_id": "occurrence:7cd4bc65394fb71c2d431bc766ce0639c04ee468b2e8c1ae7ce71ac4744d57c2",
+        "concept_id": "meeting.occurrence",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:d010eeff02c08f4b67b22698225c8a25fcc59d73072744c9b5c79eb6953cd07a",
+        "selected_revision_id": "revision:9694cb8fa5817cb0c418a8a9805b8bef0e3150cc9fa4850ad53e378470061b67"
+      },
+      "meeting": {
+        "meeting_date": "2025-09-21",
+        "meeting_label": "Evening Board meeting concerning negotiations with Pfizer and Party 1."
+      },
+      "evidence_span_id": "evidence-span:cd0f5e7bcb91b589b4c90541842149d709989846bf9b8115bb999a03dbaf86e4",
+      "quotation": "In the evening of September 21, 2025, the Board held a meeting",
+      "source": {
+        "index": 84,
+        "source_unit_id": "source-unit:1bda8245366aeca9707b4174ac246fb0b2afac4e2a5141c1adb8034440314506",
+        "sha256": "08b4b3b0aa6774c140a9ac15a764863100c96ecd9b85413323fb1d14becc7754"
+      }
+    },
+    {
+      "event_id": "occurrence:1997a72e8b581fa2ec107f2b852a4cb9ac5b78439c092df090396834afe4182f",
+      "detail_id": "combined-event-detail:09479a3a166da84bf9673bb865f5e61feb7b55847c1dbaaf2facef602bbb0d71",
+      "date": {
+        "label": "2025-09-21",
+        "start": "2025-09-21",
+        "end": "2025-09-21",
+        "precision": "DAY"
+      },
+      "label": "Later in the evening",
+      "record_ref": {
+        "occurrence_id": "occurrence:1997a72e8b581fa2ec107f2b852a4cb9ac5b78439c092df090396834afe4182f",
+        "concept_id": "meeting.occurrence",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:d2f16543d13f8c904808fb6dffb63deff7b09c8910fcff03b50fce15abb7b494",
+        "selected_revision_id": "revision:ec5abfc13249ab982bfc6d2b951661c5fd79471e5503e19df391ea26c0266f23"
+      },
+      "meeting": {
+        "meeting_date": "2025-09-21",
+        "meeting_label": "Board meeting still later in the evening of September 21, 2025"
+      },
+      "evidence_span_id": "evidence-span:0106d64549fbfc2ca5afa7911ef483cf2a2c20a5730cd8aa47f5ea5cc9025c28",
+      "quotation": "Still later in the evening of September 21, 2025, the Board held a meeting",
+      "source": {
+        "index": 89,
+        "source_unit_id": "source-unit:ae3265e730b9da7236b4dbc2a703c1d929308850a404d9fcc2fef8c684fba3f3",
+        "sha256": "a5f5ed16553ae65c49e954e036376c5809dfefa7b1babc2904e383b4bc15a15a"
+      }
+    }
+  ],
+  "review_id": "board-timing-presentation-review:f11554d2a3fc7a88db98d6763b5c92e1d4b6dea214948ad812a8145230a73523"
+}

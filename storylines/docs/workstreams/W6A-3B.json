@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6A-3B",
+  "title": "Proof-source admission repair and closure",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6a-3b-admission-repair",
+  "owner": "proof source repair agent",
+  "goal": "Resolve every typed W6A-3A refusal, missing source, stale source or failed admission through versioned manual selection corrections, then seal an exact admission closure before independent review starts.",
+  "user_visible_result": "Every manually selected proof source is admitted with exact byte evidence, replaced through a visible reviewed revision, or retained as a terminal typed gap. No failed admission disappears.",
+  "in_scope": [
+    "Consume the exact W6A-3 manifest and W6A-3A admission ledger and repair requests without changing the fixed 50 transactions.",
+    "Record append-only selection revisions that name the prior source, revised source or terminal gap, reason, reviewer, evidence and supersession direction.",
+    "Re-run the sealed W3A admission path for a revised source and bind each repair attempt to its exact receipt and byte digest.",
+    "Produce an admission closure that covers every selected source and every repair request exactly once with terminal admitted, replaced_with_admitted_source or reviewed_terminal_gap state.",
+    "Keep every prior source and failed attempt in history. A later revision changes active state but never deletes evidence."
+  ],
+  "out_of_scope": [
+    "Changing the fixed 50-deal membership.",
+    "Automated source discovery or post-proof polling.",
+    "Changing W3A admission semantics or making document-role legal decisions.",
+    "Independent review outcomes, which belong to W6A-4."
+  ],
+  "files_owned": [
+    "db/crosswalk/proof-source-active-view.json",
+    "db/crosswalk/proof-source-active-view.schema.json",
+    "db/crosswalk/proof-source-selection-revisions.json",
+    "db/crosswalk/proof-source-selection-revisions.schema.json",
+    "db/crosswalk/proof-source-admission-closure.json",
+    "db/crosswalk/proof-source-admission-closure.schema.json",
+    "scripts/validate-proof-source-admission-closure.js",
+    "tests/w6a-3b-admission-repair.test.js",
+    "tests/fixtures/proof-source-admission-repair/**",
+    "docs/workstreams/W6A-3B.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6A-3.json",
+    "docs/workstreams/W6A-3A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "db/crosswalk/proof-corpus-selection.json",
+    "db/crosswalk/proof-source-manifest.json",
+    "db/crosswalk/proof-source-manifest.schema.json",
+    "db/crosswalk/proof-source-admission.json",
+    "docs/reports/proof-source-admission-run.json",
+    "scripts/admit-proof-source-manifest.js"
+  ],
+  "pinned_inputs": [
+    "The first 50 source set is selected manually. Automated discovery remains after internal proof.",
+    "W6A-3A preserves every refusal and emits one repair request per non-admitted source.",
+    "A source replacement is a new versioned selection. It does not erase the original source, attempt or refusal."
+  ],
+  "interfaces": [
+    "The repair key is the W6A-3A repair_request_id. Each key has one ordered attempt history and one terminal closure row.",
+    "The W6A-3 manifest is immutable input. A revision preserves stable transaction and expected-role identity while giving a replacement source a new source identity in the derived active view.",
+    "W6A-4 can review only the active-view version named by the closure record."
+  ],
+  "start_after": [
+    "W6A-3A"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "Versioned proof-source selection revisions and a derived active view with exact prior and replacement identities.",
+    "A content-addressed admission closure covering all manifest sources and repair requests.",
+    "A verifier and hostile tests for stale, missing, duplicate, silently replaced and non-terminal repair states.",
+    "This task creates every absent active-view, revision, closure, schema, verifier, fixture and test path listed in files_owned."
+  ],
+  "acceptance_criteria": [
+    "Every W6A-3A repair request appears exactly once in the closure and has a complete ordered attempt history.",
+    "Every active source is admitted through W3A. Every terminal gap has reviewer evidence and remains visible to W6A-4.",
+    "The verifier rejects a stale manifest or admission digest, a refusal without repair, a replacement that deletes its predecessor, reversed supersession and a source outside the fixed 50.",
+    "The verifier rejects a source marked admitted when its exact receipt or admitted-byte digest does not match.",
+    "W6A-3B reads but never owns or mutates the W6A-3 source manifest."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6A-3B.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-proof-source-admission-closure.js db/crosswalk/proof-source-admission-closure.json",
+    "CI=true node --test tests/w6a-3b-admission-repair.test.js",
+    "git diff --check 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb...HEAD"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch, head SHA, closure digest, counts by terminal state, all changed source identities, commands and outcomes, and any remaining legal classification question.",
+  "review_state": "drafted"
+}

@@ -1,0 +1,145 @@
+{
+  "_source": "Live corpus rows extracted from Metsera, Inc. DEFM14A + DEFA14A supplement (2025), Background of the Merger and Update thereto.",
+  "deal": {
+    "deal_id": "fixture:metsera",
+    "target": "Metsera, Inc.",
+    "acquirer": "Pfizer Inc.",
+    "announce_date": "2025-09-22"
+  },
+  "events": [
+    {
+      "id": "da3c044c-5527-43a1-bf06-c2107a10c693",
+      "event_type": "indication_received",
+      "date_start": "2025-06-02",
+      "date_end": "2025-06-02",
+      "date_expression": "June 2, 2025",
+      "verbatim_span": "On June 2, 2025, Pfizer sent to Metsera a non-binding proposal (the “June 2 Pfizer Proposal”) to acquire Metsera for $30.00 per share of Metsera common stock in cash.",
+      "price_per_share": 30,
+      "price_total_usd": null,
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "30f2eb8c-6908-4a3e-8f0b-6dd07b4bec4d",
+          "name": "Pfizer",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "30b1523d-037a-4ee9-a60c-82f25ab9f35b",
+          "name": "Metsera",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "5abbef79-45d1-41ec-90a5-6be62fcf3cfa",
+      "event_type": "indication_received",
+      "date_start": "2025-08-11",
+      "date_end": "2025-08-11",
+      "date_expression": "August 11",
+      "verbatim_span": "Party 2 proposed (the “August 11 Party 2 Proposal,” and together with the August 11 Pfizer Proposal, the “August 11 Proposals”) to acquire Metsera for up to $90.00 per share of Metsera common stock, consisting of (i) $45.00 in an unspecified mix of Party 2 stock and cash, plus (ii) one non-tradeable CVR representing the right to receive up to $45.00 in an unspecified mix of Party 2 stock and cash payable upon the achievement of certain clinical development milestones with no specific deadlines.",
+      "price_per_share": 90,
+      "price_total_usd": null,
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "cc12f260-75ee-4887-a020-87098d6c4c37",
+          "name": "Party 2",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "30b1523d-037a-4ee9-a60c-82f25ab9f35b",
+          "name": "Metsera",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "c796461d-62d3-4f9b-9efb-38940149db30",
+      "event_type": "agreement_signed",
+      "date_start": "2025-09-21",
+      "date_end": "2025-09-21",
+      "date_expression": "September 21 Board meeting",
+      "verbatim_span": "Following the conclusion of the September 21 Board meeting, Metsera, Pfizer and Merger Sub executed and delivered the Merger Agreement and Metsera, Pfizer and the stockholder parties thereto executed and delivered the Voting and Support Agreements.",
+      "price_per_share": null,
+      "price_total_usd": null,
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "30b1523d-037a-4ee9-a60c-82f25ab9f35b",
+          "name": "Metsera",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "30f2eb8c-6908-4a3e-8f0b-6dd07b4bec4d",
+          "name": "Pfizer",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "d148a88b-2acc-4347-a17e-1a2bc3f3ce39",
+          "name": "Merger Sub",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "5c54e5f9-cb58-42a2-a930-5026eaf5cb83",
+      "event_type": "outreach_by_bidder",
+      "date_start": "2025-10-25",
+      "date_end": "2025-10-25",
+      "date_expression": "October 25, 2025",
+      "verbatim_span": "On October 25, 2025, Novo Nordisk sent to Metsera an unsolicited non-binding proposal (which we refer to as the “October 25 Novo Nordisk Proposal”) to acquire Metsera for up to $77.75 per share of Metsera common stock in a transaction in which:",
+      "price_per_share": 77.75,
+      "price_total_usd": null,
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "44a89cfe-7411-4334-b498-75203c13db24",
+          "name": "Novo Nordisk",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "30b1523d-037a-4ee9-a60c-82f25ab9f35b",
+          "name": "Metsera",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    },
+    {
+      "form_type": "DEFA14A",
+      "filing_scope": "target"
+    }
+  ]
+}

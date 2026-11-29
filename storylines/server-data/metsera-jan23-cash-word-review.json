@@ -1,0 +1,82 @@
+{
+  "schema": "reviewed-consideration-word/1",
+  "reviewer_kind": "AGENT_SOURCE_REVIEW",
+  "human_review": "NOT_REVIEWED",
+  "fact_acceptance": false,
+  "event_id": "occurrence:84112bf4076416eed3b655b64b81dd7e8007371ec2f326ac0a65839f1f097190",
+  "detail_id": "combined-event-detail:494e3964b20c0d888cede93c152e5f6bf54756091c26d975cd710efb6fed8b3b",
+  "reading_revision": "46663538a72a49ab6cea28d4b8754ea9b3a99fd380616b79a25673bccd5d5845",
+  "term": {
+    "label": "Consideration",
+    "prefix": null,
+    "emphasis": null,
+    "text": "$2 billion cash, representing $21.13/common share.",
+    "previous": null,
+    "record_ids": [
+      "combined-event-claim:c9a1c508e6750e82ad9bdfd285e27890be17a59bf3788e35e6f8f9a64ddc67c3"
+    ],
+    "source_units": [
+      2
+    ]
+  },
+  "claim": {
+    "claim_id": "combined-event-claim:c9a1c508e6750e82ad9bdfd285e27890be17a59bf3788e35e6f8f9a64ddc67c3",
+    "text": "$2 billion cash, representing $21.13/common share.",
+    "placement": {
+      "claim_id": "combined-event-claim:c9a1c508e6750e82ad9bdfd285e27890be17a59bf3788e35e6f8f9a64ddc67c3",
+      "detail_section": "terms",
+      "card_role": "PROPOSAL_TERM",
+      "term_label": "CONSIDERATION"
+    },
+    "references": [
+      {
+        "record_ref": {
+          "occurrence_id": "occurrence:84112bf4076416eed3b655b64b81dd7e8007371ec2f326ac0a65839f1f097190",
+          "concept_id": "bid.proposal",
+          "record_kind": "DRAFT_PROPOSAL",
+          "record_id": "candidate:c345c3cb5fe85aacc8e83e3ea83b62848ebf226b656405ec4309b6ff5570227d",
+          "selected_revision_id": "revision:32987ee0b9b4fcb458cc8c2507a1bbee47f039246f59f66e0c5968200b411ec3"
+        },
+        "evidence_span_ids": [
+          "evidence-span:f90a551e55958eaa261831e1076d660a6393ec3fc410dc75826204afe5eead98"
+        ],
+        "source_indices": [
+          2
+        ],
+        "owner_event_id": "occurrence:84112bf4076416eed3b655b64b81dd7e8007371ec2f326ac0a65839f1f097190"
+      }
+    ],
+    "owner_event_id": "occurrence:84112bf4076416eed3b655b64b81dd7e8007371ec2f326ac0a65839f1f097190",
+    "status": "PROPOSED_SOURCE_BOUND_CLAIM"
+  },
+  "record_ref": {
+    "occurrence_id": "occurrence:84112bf4076416eed3b655b64b81dd7e8007371ec2f326ac0a65839f1f097190",
+    "concept_id": "bid.proposal",
+    "record_kind": "DRAFT_PROPOSAL",
+    "record_id": "candidate:c345c3cb5fe85aacc8e83e3ea83b62848ebf226b656405ec4309b6ff5570227d",
+    "selected_revision_id": "revision:32987ee0b9b4fcb458cc8c2507a1bbee47f039246f59f66e0c5968200b411ec3"
+  },
+  "record_value": {
+    "bidder": "Party 1",
+    "consideration": "$2.0 billion in cash, representing $21.13 per share of Metsera common stock",
+    "proposal_date": "2025-01-23",
+    "proposal_label": "January 23 Party 1 Proposal",
+    "source_binding_characterisation": "non-binding proposal",
+    "target": "Metsera"
+  },
+  "evidence": {
+    "schema": "storylines-scoped-evidence/1.0.0",
+    "read_scope": {
+      "analysis_run_id": "analysis-run:4d4781f8d39f1911b2693ae114291208d1bfaf0c206cc098c55364e217a645a2"
+    },
+    "evidence_span_id": "evidence-span:f90a551e55958eaa261831e1076d660a6393ec3fc410dc75826204afe5eead98",
+    "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+    "source_unit_id": "source-unit:5c16aeaf3851f59d21ec13f27ba5f652b0c995da46b29c0f4a810d3bdd0da852",
+    "start_byte": 140709,
+    "end_byte": 140927,
+    "quotation": "On January 23, 2025, Party 1 sent to Metsera a non-binding proposal (the “January 23 Party 1 Proposal”) to acquire Metsera for $2.0 billion in cash, representing a price of $21.13 per share of Metsera common stock.",
+    "source_index": 2
+  },
+  "word": "cash",
+  "source_phrase": "$2.0 billion in cash"
+}

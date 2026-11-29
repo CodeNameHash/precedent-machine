@@ -1,0 +1,967 @@
+{
+  "review_id": "board-topic-presentation-review:5d3da08b952de0a598d10d7e904fb39f131b75e095079284ce10aa718f1e3bc0",
+  "schema": "reviewed-board-topic-labels/1",
+  "reading_revision": "900c268cdd6005465af601e0609335b175593d2a9dfffd03a8c58c54c01f4a58",
+  "reviewer_kind": "AGENT_SOURCE_REVIEW",
+  "fact_acceptance": false,
+  "human_review": "NOT_REVIEWED",
+  "entries": [
+    {
+      "event_id": "occurrence:33aa41e62ce21aa569cda7c78a7e36e010337a1fff1cc6c00d36023e696aa73e",
+      "detail_id": "combined-event-detail:d632dbab40c107600dada162df5550c9049b3bc692eb4c7a1aad223c37019729",
+      "label": "Potential financial advisers",
+      "original_subjects_sha256": "8371d2f5e9248a6bc0eaf3ea546fdba160325272081274081f154db9f444f43e",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:083f6741dd74c83b6bd6886bdead394c3d3dfd3a766397f6ef2b51ae0e439125",
+          "quotation_sha256": "68a0ac81884908bc2039c3f8511c89dba86cf68d16c2a58a021cc6fa923d92e5",
+          "source": {
+            "index": 6,
+            "source_unit_id": "source-unit:309ddf334eddb93294d07cb6991bbb78946dd2eca84657ed2bf915ce20f42462",
+            "sha256": "bb97c25541bb9748ee870893da5b2f29a959bb27bb44ab970cdc5dd07915cf5f"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:a01e26b45949063eddd5bd5db784af7b205e86e1f3b1ef9b133df4ff5ffba6a7",
+          "quotation_sha256": "d5a4491d4f736424f7536240767253dbc5145ffebfc8e7eef02e6803f075adfa",
+          "source": {
+            "index": 6,
+            "source_unit_id": "source-unit:309ddf334eddb93294d07cb6991bbb78946dd2eca84657ed2bf915ce20f42462",
+            "sha256": "bb97c25541bb9748ee870893da5b2f29a959bb27bb44ab970cdc5dd07915cf5f"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:1ab3676a0f84e956ad12b246b94ff2af49ac547162cdade1d99af4fd324f73dd",
+          "quotation_sha256": "299eac5132472020d788da374fa2b15f20647420cfd30046a1f2398148353de4",
+          "source": {
+            "index": 6,
+            "source_unit_id": "source-unit:309ddf334eddb93294d07cb6991bbb78946dd2eca84657ed2bf915ce20f42462",
+            "sha256": "bb97c25541bb9748ee870893da5b2f29a959bb27bb44ab970cdc5dd07915cf5f"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:80cd27aedf09bd696f7bddba02e0aac51f23759e88a1f38f8e9fed703dd5344d",
+      "detail_id": "combined-event-detail:b274eab6f273c1e603a4de7865d69d3b6cb6919b2fbfcfb5004c45788a067373",
+      "label": "Fiduciary duties and strategic alternatives",
+      "original_subjects_sha256": "f6a2902e39f2e27f01e4ed6f332377a22a467871cee6f9af6629cbd9c3c688c0",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:1b8215f4e402c92b3037f3d2fdff5fc13a86647906a6fbfe01206f9ba7573601",
+          "quotation_sha256": "64c970afdd00b6d2b411636f838b033d7673bb9d93dac18338c0f1922f4a86e2",
+          "source": {
+            "index": 9,
+            "source_unit_id": "source-unit:a17e6d8ed051be0d276f1cdeff44779815ff2d05ae4e3a31f0efef34f42c9d7e",
+            "sha256": "64c970afdd00b6d2b411636f838b033d7673bb9d93dac18338c0f1922f4a86e2"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:e3c9de4af9cb941046bf8d8bb87396ec58facf862754deed66f298ddd8c28aeb",
+          "quotation_sha256": "2ea4af3dac340930fe72e132ea9b427f44ed7060314054d6874318d2b4ede40a",
+          "source": {
+            "index": 9,
+            "source_unit_id": "source-unit:a17e6d8ed051be0d276f1cdeff44779815ff2d05ae4e3a31f0efef34f42c9d7e",
+            "sha256": "64c970afdd00b6d2b411636f838b033d7673bb9d93dac18338c0f1922f4a86e2"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:289c247058df1a9f5836cc745f593ad0c7f51b3be7de4ecd2579ca580f0ac89b",
+          "quotation_sha256": "a603df68d070a928d1a2d3c9b1bf4ea9be313426aa8d9ad110db3a9fd0c867ee",
+          "source": {
+            "index": 12,
+            "source_unit_id": "source-unit:ae63991f7f05ed4fb56d0157ddcd721267dfb3dfe35e908097f4f5da4bf87879",
+            "sha256": "03de8e862880327dcd7430a65e27c4ad3b100d2af37925d4941e9f72efc0eee3"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:cbaeb81aa340c96063f818962c97fdbefa012ebfb99c29a2eb911ddf52d92aa7",
+      "detail_id": "combined-event-detail:829669cfd00d59ff1ae908a4563391e4a4c7ce490971157ec1840cec2bac92bb",
+      "label": "Financial adviser engagements",
+      "original_subjects_sha256": "125211b26b37bbf8bf687f7a78fb14f8b2927e0cd8682ac6fe60b9190437ec42",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:71b244030a2f7f570a177ab61538e88fa90dc4f78f451671d789e7b82f2cbf4d",
+          "quotation_sha256": "255f15e2470c6363a90fa5c8ca07807e10085c03b7a2076b5ce7ac1bae9cb38e",
+          "source": {
+            "index": 15,
+            "source_unit_id": "source-unit:f34284d886621317f47b1910c1b4c92ed4cd7dbd21c28e353fb0f024d164b309",
+            "sha256": "3a94b93eca697a396418ff9c4017957fbe4868fbea2a6117a4e944bb1d8806cf"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:6965f92cacdffd1883f1ba59d3b2d608f7776785361dc10576e3a5c0bb63fb74",
+          "quotation_sha256": "686f20240dea66505642b38b29b9678bb02379817a47c89167c3932d170ceacc",
+          "source": {
+            "index": 15,
+            "source_unit_id": "source-unit:f34284d886621317f47b1910c1b4c92ed4cd7dbd21c28e353fb0f024d164b309",
+            "sha256": "3a94b93eca697a396418ff9c4017957fbe4868fbea2a6117a4e944bb1d8806cf"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:632cde20e6a146e384a2a1b3d341f3fe3b8e462c982870328e5c5cec7534dabb",
+          "quotation_sha256": "6435fc4424b82f9727dea57b23676288efd692ce1d145c41e0c27935c5338d44",
+          "source": {
+            "index": 15,
+            "source_unit_id": "source-unit:f34284d886621317f47b1910c1b4c92ed4cd7dbd21c28e353fb0f024d164b309",
+            "sha256": "3a94b93eca697a396418ff9c4017957fbe4868fbea2a6117a4e944bb1d8806cf"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:8ab248b3227c2393e3500d7b4b648f8976313c73bc40415128a12a508bef1fd3",
+      "detail_id": "combined-event-detail:e41b1f4c93b17fae339985ee99f5e17a8108e4aacbcc24e19960ba07dc8ffc95",
+      "label": "Proposal assessment and strategic plan",
+      "original_subjects_sha256": "b3d2e1a4d8cd69660eaad783b3d6d72a7e880d802c7c1239d6612d82b94cd08f",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:461695349e43d83384ea35ea53d367eb96ae51a1d02b7dd940ef950cd1b9acd6",
+          "quotation_sha256": "10c0e4b7076d7f7ac16f7c56ef1c64c8334ff2faf1ac1610565b1bab3ad6fc51",
+          "source": {
+            "index": 23,
+            "source_unit_id": "source-unit:bf516afb9126432722cd6985c9e53a327e17022b48fb8a73f5ae6d3f25845cc2",
+            "sha256": "3d6793e764d64d5582b76f694d0504f1c67541023bec49fd56fc53077dca966d"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:44e9c0490708a80478d6b50df8dea82fa4f85f602d0abe5dd4ca59efff732b0d",
+          "quotation_sha256": "251766c5ec55e4c07ce39b62fbff00a70efc69f68b29b2149ead8e6486f81932",
+          "source": {
+            "index": 20,
+            "source_unit_id": "source-unit:2830fc964822570649ebaa26e14ff480b74e901b17107501e1b8ba415d49ad9b",
+            "sha256": "d55f3782546e517b0b7c0d4d2f936e73145613ad5a8278815941ba7c175cc46d"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:36adc6e913d6eaff738d4861e6548726ddb377092fd4755184e68f80a002d496",
+          "quotation_sha256": "3849afe274206e7a5859ee4a3d76f793318ff8cf5e46a92750711c35d1600534",
+          "source": {
+            "index": 23,
+            "source_unit_id": "source-unit:bf516afb9126432722cd6985c9e53a327e17022b48fb8a73f5ae6d3f25845cc2",
+            "sha256": "3d6793e764d64d5582b76f694d0504f1c67541023bec49fd56fc53077dca966d"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:eeba6d5586bcbae645bfd12c9db0316329a669999116e5c9166d3df485ec045b",
+          "quotation_sha256": "7a7bc5f745dd66684a6a9e2c5dd2386c5b487743ceae51c74c91612bbd29aab8",
+          "source": {
+            "index": 5,
+            "source_unit_id": "source-unit:7234c36190454526bab75124133d5be63e56f7a805ecfff14069821bdb3d4c36",
+            "sha256": "539cb5fa9b8ab30de2b91a0f88229e6afd5ff18b62716f36efca031e2584b217"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:b8e69686ba317fb0ada900921e2c164758e8fe75dbf5a6d216691edd6722bf10",
+          "quotation_sha256": "7c884756963b99d0d63ff86bda47a121241de11cf88967a2a3f89494893ad56a",
+          "source": {
+            "index": 23,
+            "source_unit_id": "source-unit:bf516afb9126432722cd6985c9e53a327e17022b48fb8a73f5ae6d3f25845cc2",
+            "sha256": "3d6793e764d64d5582b76f694d0504f1c67541023bec49fd56fc53077dca966d"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:6f181cf4b48ce6f04e1549340cc5b3f5f53a2c08deb9be7adba1bd31368647a3",
+      "detail_id": "combined-event-detail:bc30073c6a70440fd53728ad9b2e85a1dfdeff80a435a52d33f752addb2ca3f1",
+      "label": "Financial adviser fees",
+      "original_subjects_sha256": "c17e393dba6f7895eba285e05e864b86da6801f02ca90ec649263de22aa4a48b",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:7e203c53943c409e3f1bc3154370909ec2a6c411a75e4bf1834e36a0b0ef6857",
+          "quotation_sha256": "a9080331202bcaf6f265a02bec3c012fb1d4375606623e9d394d2610f6913fa2",
+          "source": {
+            "index": 23,
+            "source_unit_id": "source-unit:bf516afb9126432722cd6985c9e53a327e17022b48fb8a73f5ae6d3f25845cc2",
+            "sha256": "3d6793e764d64d5582b76f694d0504f1c67541023bec49fd56fc53077dca966d"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:44e9c0490708a80478d6b50df8dea82fa4f85f602d0abe5dd4ca59efff732b0d",
+          "quotation_sha256": "251766c5ec55e4c07ce39b62fbff00a70efc69f68b29b2149ead8e6486f81932",
+          "source": {
+            "index": 20,
+            "source_unit_id": "source-unit:2830fc964822570649ebaa26e14ff480b74e901b17107501e1b8ba415d49ad9b",
+            "sha256": "d55f3782546e517b0b7c0d4d2f936e73145613ad5a8278815941ba7c175cc46d"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:8c838f015e1f0f4d0aaad6b040932f41798bac8ce4d28c4c0997f10c89df89cd",
+      "detail_id": "combined-event-detail:9afd3d2a33f62f21bf9a1a170b1e976a35da7f3d3a277c0f03f8b7444a416db9",
+      "label": "Financial adviser engagement terms",
+      "original_subjects_sha256": "9e961594e77ad111a8f658fdc9db6e2113f0111d762d656e4ca116694e6c4d8b",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:9e02f381299b151a0b2194b0001f607c89590968004ac8c875e763be80488d32",
+          "quotation_sha256": "9b4b3d5772467625341d58a8d94de2f0d614faedf1659bfc9fdee983173ced00",
+          "source": {
+            "index": 34,
+            "source_unit_id": "source-unit:a38df794a357a83b070a5c9ecbcb6f8dc6b4474803104fe6b8c7c346fcb5d3fb",
+            "sha256": "9a57a2f8bbfb1e315ee06c831cef3e02bbc363ba8bddf0d0c964bf7d77f59fae"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:c349bb742cb9ded5aea53bed9acae52a1439cf235164b047b6f1ee57ac1a1ed1",
+          "quotation_sha256": "8242207d0e356efa9866a73d2427141a773246ca652096bee75060a5be6ca9a6",
+          "source": {
+            "index": 34,
+            "source_unit_id": "source-unit:a38df794a357a83b070a5c9ecbcb6f8dc6b4474803104fe6b8c7c346fcb5d3fb",
+            "sha256": "9a57a2f8bbfb1e315ee06c831cef3e02bbc363ba8bddf0d0c964bf7d77f59fae"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:0b38cfffbb4560a642716ab024698141c62b4f4dd660160aed2abcd70c2451fd",
+      "detail_id": "combined-event-detail:b9b9eb98bc1e149f2b3db15edbecf29bdd7d7a6faf86ff99cde62e72b1305e2f",
+      "label": "Advisers, projections and strategic alternatives",
+      "original_subjects_sha256": "62ac2a5b9f396df581320a3f0c4c378c1a665d1c3db2e7f169a3a9702f0b8995",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:68f6c40f230a67429a361ab2559ffe49e4b7dccc5d9a8b1e1121eaf6cfbfc6db",
+          "quotation_sha256": "476bab6ae00f99297f31a207afbb920bd7f994e443babbb78e5961fe9caf2745",
+          "source": {
+            "index": 35,
+            "source_unit_id": "source-unit:60e85e84ef6462f23da839febb8a21af34211544ea2573af8700ec1a50a75694",
+            "sha256": "206702848fdb18b34b2eb41e2584b7875ec3e03c7c13ee5d2076e708634ad8f0"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:5cec4cd5da6357796fb874957d075e0a9248f52be8df8ee4ccc009e71abdc4c9",
+          "quotation_sha256": "626173be06cff77604afd4e37a40ce597d69186b0b8c435ff8636abd2615f8a1",
+          "source": {
+            "index": 35,
+            "source_unit_id": "source-unit:60e85e84ef6462f23da839febb8a21af34211544ea2573af8700ec1a50a75694",
+            "sha256": "206702848fdb18b34b2eb41e2584b7875ec3e03c7c13ee5d2076e708634ad8f0"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:e597d140009596615912f9083955344c2efba2a88a56dd2b021da4fef5128aab",
+          "quotation_sha256": "4433f4559cf9495610e0e81474a37d8c7998c9a689fccd7c4aeb2de20c65e678",
+          "source": {
+            "index": 35,
+            "source_unit_id": "source-unit:60e85e84ef6462f23da839febb8a21af34211544ea2573af8700ec1a50a75694",
+            "sha256": "206702848fdb18b34b2eb41e2584b7875ec3e03c7c13ee5d2076e708634ad8f0"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:3d008b9866970292a2bdf02eafe10aa0013ab4c01aae3146a81979bd0df4466b",
+          "quotation_sha256": "925c14160ce6ec5f26b2f55d6dd6dec89bdda29bc2ac181da8eef5e680da48d7",
+          "source": {
+            "index": 35,
+            "source_unit_id": "source-unit:60e85e84ef6462f23da839febb8a21af34211544ea2573af8700ec1a50a75694",
+            "sha256": "206702848fdb18b34b2eb41e2584b7875ec3e03c7c13ee5d2076e708634ad8f0"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:8e1162807b3d09e7c9b3700d00d7cf74b69bc076d6df2946b738126ea07579d9",
+          "quotation_sha256": "02b47de829420456f1482fe3ab0d8b48e674435ff332aa244f9f142c5fef0f43",
+          "source": {
+            "index": 35,
+            "source_unit_id": "source-unit:60e85e84ef6462f23da839febb8a21af34211544ea2573af8700ec1a50a75694",
+            "sha256": "206702848fdb18b34b2eb41e2584b7875ec3e03c7c13ee5d2076e708634ad8f0"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:76493010cfc89a43e5094953764b8e1b8b13847cd9d4d538439b9c08697ca37d",
+          "quotation_sha256": "0816eba97279a5bf49147fa60ac38283dc2e38071ab1e3d96ec7a94e119feeb7",
+          "source": {
+            "index": 35,
+            "source_unit_id": "source-unit:60e85e84ef6462f23da839febb8a21af34211544ea2573af8700ec1a50a75694",
+            "sha256": "206702848fdb18b34b2eb41e2584b7875ec3e03c7c13ee5d2076e708634ad8f0"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:eeba6d5586bcbae645bfd12c9db0316329a669999116e5c9166d3df485ec045b",
+          "quotation_sha256": "7a7bc5f745dd66684a6a9e2c5dd2386c5b487743ceae51c74c91612bbd29aab8",
+          "source": {
+            "index": 5,
+            "source_unit_id": "source-unit:7234c36190454526bab75124133d5be63e56f7a805ecfff14069821bdb3d4c36",
+            "sha256": "539cb5fa9b8ab30de2b91a0f88229e6afd5ff18b62716f36efca031e2584b217"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:0d926f09e27f69c1e69b9d70e83ad83d4fb5b9aa9a8b519f9b4305adda40933e",
+          "quotation_sha256": "e1bf6251b1456737fe9ef14faf75ee0feec3e0822e4b2a446b32d88bdcdaeb72",
+          "source": {
+            "index": 35,
+            "source_unit_id": "source-unit:60e85e84ef6462f23da839febb8a21af34211544ea2573af8700ec1a50a75694",
+            "sha256": "206702848fdb18b34b2eb41e2584b7875ec3e03c7c13ee5d2076e708634ad8f0"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:058a7d7ecd11bdc0aead03ca47843542d8b9f6d0bbefa4d27c0c6b9ad1e57d1b",
+          "quotation_sha256": "36f583b1f4d22b28da1b64fa0eb5519806185ca7570082622c99171272e0a6ca",
+          "source": {
+            "index": 35,
+            "source_unit_id": "source-unit:60e85e84ef6462f23da839febb8a21af34211544ea2573af8700ec1a50a75694",
+            "sha256": "206702848fdb18b34b2eb41e2584b7875ec3e03c7c13ee5d2076e708634ad8f0"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:50f4b0e602513086b1ddeb15791962fbfe8e5e25b82c44999a156091d38b46e9",
+          "quotation_sha256": "17b511e63c8effda4140e8fc0af84c4f451de4cb0942c0013eb946f550af70f9",
+          "source": {
+            "index": 35,
+            "source_unit_id": "source-unit:60e85e84ef6462f23da839febb8a21af34211544ea2573af8700ec1a50a75694",
+            "sha256": "206702848fdb18b34b2eb41e2584b7875ec3e03c7c13ee5d2076e708634ad8f0"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:c83214e4b77dd800ac7df461fec309d94c32fd7204856cb41251a9396f910e27",
+          "quotation_sha256": "8092e4cf0b6ed211373fc95344eab7c7a8fb8b9cea6a20a02adace2cab2e070d",
+          "source": {
+            "index": 35,
+            "source_unit_id": "source-unit:60e85e84ef6462f23da839febb8a21af34211544ea2573af8700ec1a50a75694",
+            "sha256": "206702848fdb18b34b2eb41e2584b7875ec3e03c7c13ee5d2076e708634ad8f0"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:db2d9781404b6fcb8857564c6118b6097d8ad0bb45c6269e10360a9fdca7804a",
+          "quotation_sha256": "883e0e1f534f53af79588bc285de92f5eb61bc7405365d0dcce60a04793d951d",
+          "source": {
+            "index": 35,
+            "source_unit_id": "source-unit:60e85e84ef6462f23da839febb8a21af34211544ea2573af8700ec1a50a75694",
+            "sha256": "206702848fdb18b34b2eb41e2584b7875ec3e03c7c13ee5d2076e708634ad8f0"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:f82a34eb6475327213c1aec2edf908c124f922c72c838c03609786d2a988eb17",
+          "quotation_sha256": "728cac359206eb8f05c440b6e83ff8d15f90bfec5fb955f72d5d2693f28cffb8",
+          "source": {
+            "index": 35,
+            "source_unit_id": "source-unit:60e85e84ef6462f23da839febb8a21af34211544ea2573af8700ec1a50a75694",
+            "sha256": "206702848fdb18b34b2eb41e2584b7875ec3e03c7c13ee5d2076e708634ad8f0"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:754e44d444a3e1c3f830f41bfecfbe0b290e4778538b46a06e13eef28f77d142",
+          "quotation_sha256": "07bab023e9ecb630425e4221d429ffe757ca64846444c8736e6101a0d34055dc",
+          "source": {
+            "index": 35,
+            "source_unit_id": "source-unit:60e85e84ef6462f23da839febb8a21af34211544ea2573af8700ec1a50a75694",
+            "sha256": "206702848fdb18b34b2eb41e2584b7875ec3e03c7c13ee5d2076e708634ad8f0"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:07cbb46744e63117aa6b8aa32a9d13953fcd22139fcd0fb02c3baa0e6bbb5669",
+          "quotation_sha256": "97b7a43a131b242203ae499fa056f754a968afcd56b8e8e36ef3f569143a3bd5",
+          "source": {
+            "index": 35,
+            "source_unit_id": "source-unit:60e85e84ef6462f23da839febb8a21af34211544ea2573af8700ec1a50a75694",
+            "sha256": "206702848fdb18b34b2eb41e2584b7875ec3e03c7c13ee5d2076e708634ad8f0"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:1c36f963e64565c3b3171dde9b67d849c2413d9fb70e30d88403a4182676fc58",
+          "quotation_sha256": "fe4d0d29f301c0e74464dfa78439f4b2e2b85904497e378c27448e97621fb39a",
+          "source": {
+            "index": 35,
+            "source_unit_id": "source-unit:60e85e84ef6462f23da839febb8a21af34211544ea2573af8700ec1a50a75694",
+            "sha256": "206702848fdb18b34b2eb41e2584b7875ec3e03c7c13ee5d2076e708634ad8f0"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:02c06a2cca3d89e21999a28eaf80b285dfc619f13c50f0c82605ef82f0042b44",
+          "quotation_sha256": "6bf8a31de692df6730a5b1973fb77e0aabb26bd6c6e1abd8dd3fa66439da7d71",
+          "source": {
+            "index": 35,
+            "source_unit_id": "source-unit:60e85e84ef6462f23da839febb8a21af34211544ea2573af8700ec1a50a75694",
+            "sha256": "206702848fdb18b34b2eb41e2584b7875ec3e03c7c13ee5d2076e708634ad8f0"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:83182f77d0ae2e819f91d71bc86d1a76c3969fba7724f3959ca25931f78e80eb",
+          "quotation_sha256": "1e53f7296114abe90b90e6ab382975336bf80d3c9206da6f9800b62e9ce0b8b3",
+          "source": {
+            "index": 35,
+            "source_unit_id": "source-unit:60e85e84ef6462f23da839febb8a21af34211544ea2573af8700ec1a50a75694",
+            "sha256": "206702848fdb18b34b2eb41e2584b7875ec3e03c7c13ee5d2076e708634ad8f0"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:f5710406a3859bf08f12f116d600cadf4362313bc71202b44c8f604d30edc48a",
+      "detail_id": "combined-event-detail:7f2f69f07e0e4e98f573ed4f4a66d6b8eecafb0292a3ef2e4defbea8e43caa1b",
+      "label": "Reported response to the $120 proposal",
+      "original_subjects_sha256": "ac6210fc266a43d9ba488c01d643ff7a1071d8a0a793fb6d85113642931ba87e",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:e7cfffdc6a61681b2f1427d3c2f228cebfbc2b0039f12f5b67b4a97d54534024",
+          "quotation_sha256": "60b71a1b990ac38f8945409dce61acbae6782369493ad13c75743525da9fefab",
+          "source": {
+            "index": 44,
+            "source_unit_id": "source-unit:b30d616f4826b9b3b95d89ad2c6f0e6f786c9a4f0829527e3780f473264cf82d",
+            "sha256": "5169bbbf08e47005be5be34540d279a77cca13d5297c43dc3b0f8a7e374bbc5c"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:eeba6d5586bcbae645bfd12c9db0316329a669999116e5c9166d3df485ec045b",
+          "quotation_sha256": "7a7bc5f745dd66684a6a9e2c5dd2386c5b487743ceae51c74c91612bbd29aab8",
+          "source": {
+            "index": 5,
+            "source_unit_id": "source-unit:7234c36190454526bab75124133d5be63e56f7a805ecfff14069821bdb3d4c36",
+            "sha256": "539cb5fa9b8ab30de2b91a0f88229e6afd5ff18b62716f36efca031e2584b217"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:eeec7d309da9960f1304491de688d6a0a1b6bfde6ba7ddf1fd9b6d1c41ab615a",
+      "detail_id": "combined-event-detail:0b89c498a86105e91653bce17c39b8d12dde2001a276b2c7efaa82ec6403ab0a",
+      "label": "$130 proposal and Goldman Sachs engagement",
+      "original_subjects_sha256": "ab033bb699850bad757cb9ca82328a5b99edb6499eb1109dce94d0aaca1f3446",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:8289ceb7a14ce9a9e8e74add3948cc5f8b2f149575ddbfe5ab3e7d437640208f",
+          "quotation_sha256": "79bacfbc58f644a6d4c95e003303813e22ad58060e17fd8505934bdd9259e102",
+          "source": {
+            "index": 50,
+            "source_unit_id": "source-unit:890b8fab50f295e0455df978934c796141511cc04e32f662d861a3623aac82b7",
+            "sha256": "a3b386509cc5aa425e6e65dc7c2a85f149b45503c3ccaf8ac47df40c8594d7cb"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:ffe91f2c6bc00a4b07b412c60c6ec8c13b514b8bb1f74ebbbf34a4148963dfe4",
+          "quotation_sha256": "7bc13c062bd34deb1c9508d378643f0fee20d91508d960536033d6a1eabfe0c2",
+          "source": {
+            "index": 50,
+            "source_unit_id": "source-unit:890b8fab50f295e0455df978934c796141511cc04e32f662d861a3623aac82b7",
+            "sha256": "a3b386509cc5aa425e6e65dc7c2a85f149b45503c3ccaf8ac47df40c8594d7cb"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:37040b0bcc1b4736bcf2b033e2cd5ad15c9163fb280a3d759cca22a67567df9d",
+          "quotation_sha256": "dc1ac576b964fc36522c8621fed5e58528dc620bf5747df78edb73b9bc92bf72",
+          "source": {
+            "index": 50,
+            "source_unit_id": "source-unit:890b8fab50f295e0455df978934c796141511cc04e32f662d861a3623aac82b7",
+            "sha256": "a3b386509cc5aa425e6e65dc7c2a85f149b45503c3ccaf8ac47df40c8594d7cb"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:0932eee50767d71fd491c2e5bb1052e844d9f952e895f61d64d9b2ef3ecca6a8",
+      "detail_id": "combined-event-detail:234f114c640c92829021432151a678f2d83a325398492b8e6694d4b38135e01a",
+      "label": "Open merger agreement issues",
+      "original_subjects_sha256": "7ef00dee815a8c7381dc1db9b8044f6e7509374d8194412362cc333ed4d796f5",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:01e5ba388c5a2a580387aa659cb3e74fa11aa75e8be5cda3054d11548ca6fd6f",
+          "quotation_sha256": "ac598a777d841982854dbb1542518b1d3c1795374fd98e608b527450b1a66170",
+          "source": {
+            "index": 67,
+            "source_unit_id": "source-unit:6f057aea23ce424b4c136b8144aba057bc208f6b27105e92509637eccc775e76",
+            "sha256": "2f259b284d328324a509045fcbbdb647047d5ba24a5d441c60ceaa6990b59563"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:e438758f70a02d31e85b7c0465c714e64d13d856da9236d609a8207a7b3610f1",
+          "quotation_sha256": "a1693ee4cae5399204c82ecc966305d4bcbb4a3b9546461609e37f2a00bae0e1",
+          "source": {
+            "index": 64,
+            "source_unit_id": "source-unit:2a3e9e2a36260c66b0a055badd1e05b50a765069a6537d3d9e426bf7865648a6",
+            "sha256": "42ce941e1c8113810e117e61d20ec87d34e07211b18317a8c3f2ba4d1ba9e377"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:55e83585de229d8eeb919ab8652a5f86b909ec6c98c7124909f395a89dbd6a5d",
+          "quotation_sha256": "dfc5ae995ea325de7ba631bae61c18d5739806e34b5ed0e4ba28c008fc3fdfde",
+          "source": {
+            "index": 67,
+            "source_unit_id": "source-unit:6f057aea23ce424b4c136b8144aba057bc208f6b27105e92509637eccc775e76",
+            "sha256": "2f259b284d328324a509045fcbbdb647047d5ba24a5d441c60ceaa6990b59563"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:1775d304a1c368c5e166d80ccd174ebd3816bd70d74f85730273b6a8a8857e6d",
+      "detail_id": "combined-event-detail:d017741168eaefb5cc3df6e12482f623e5663bd98e7df148ef4dd05b0199db62",
+      "label": "Morning merger agreement review",
+      "original_subjects_sha256": "d2ad22821ba204e1ad96052c7b9be6db6abc2cc31fb9a670403bb6490cb162d7",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:90482b52773e569bd80a4ea2c2c405b3397d54d2dbbfe8f7fa5597fc85e9ab7f",
+          "quotation_sha256": "3a2fa89751726cbfc663c76e8964b0b20057c5f41fea5e3fbda3505d06ab5468",
+          "source": {
+            "index": 69,
+            "source_unit_id": "source-unit:7b20fefb9782a65dfeefaa7a17277ae31169bed535575acc736d0ff1a0186ff5",
+            "sha256": "0ca8118e7c7174dd0becb297b455e4d97338730a92ae021e32c0f60a8d7ecbeb"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:e75c3657be19c457610c663412bc9cb6130f639eba06509f51ebbad71c125581",
+          "quotation_sha256": "5e05f4b2a62a86d5657fb131742120fd4bf4843a8528eb89bb642af55e3eae85",
+          "source": {
+            "index": 69,
+            "source_unit_id": "source-unit:7b20fefb9782a65dfeefaa7a17277ae31169bed535575acc736d0ff1a0186ff5",
+            "sha256": "0ca8118e7c7174dd0becb297b455e4d97338730a92ae021e32c0f60a8d7ecbeb"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:fecc312a429615d10ad63110f479b64360ea7a6b45548049efda87cdf596bd2d",
+          "quotation_sha256": "732ab91693d129ce828927fddbd58acab7c5b0966d0cfa242d3c6a264a765ebc",
+          "source": {
+            "index": 69,
+            "source_unit_id": "source-unit:7b20fefb9782a65dfeefaa7a17277ae31169bed535575acc736d0ff1a0186ff5",
+            "sha256": "0ca8118e7c7174dd0becb297b455e4d97338730a92ae021e32c0f60a8d7ecbeb"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:3e673119c9ea75950c6e8dba940ecf655891b512a2920869e7c4b9ccd0736f5f",
+          "quotation_sha256": "d560d6e81d279773c43c7e2ee09bb283b13096be6b6854c7fdcb2b8ce5612485",
+          "source": {
+            "index": 69,
+            "source_unit_id": "source-unit:7b20fefb9782a65dfeefaa7a17277ae31169bed535575acc736d0ff1a0186ff5",
+            "sha256": "0ca8118e7c7174dd0becb297b455e4d97338730a92ae021e32c0f60a8d7ecbeb"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:aa4734e6488650423f9e4385f01098e1194379a97053129a009403b5dfdec04e",
+          "quotation_sha256": "fb96ff3abfbfa82261569e728cc36bb50da258ab957175435e3b66ee663b81b8",
+          "source": {
+            "index": 69,
+            "source_unit_id": "source-unit:7b20fefb9782a65dfeefaa7a17277ae31169bed535575acc736d0ff1a0186ff5",
+            "sha256": "0ca8118e7c7174dd0becb297b455e4d97338730a92ae021e32c0f60a8d7ecbeb"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:b29a5fa409ab9de87532d6ad0795cd34174da67d1c96323fc84b580100b5e0fa",
+          "quotation_sha256": "43483c4c21c2e449f131983ed7c8ee2d00b1ca87ca550b2fda7f7948e346032b",
+          "source": {
+            "index": 69,
+            "source_unit_id": "source-unit:7b20fefb9782a65dfeefaa7a17277ae31169bed535575acc736d0ff1a0186ff5",
+            "sha256": "0ca8118e7c7174dd0becb297b455e4d97338730a92ae021e32c0f60a8d7ecbeb"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:94ef53d0b7b7b7ff874cd5411f1a8abaf3b83eb595a2708acb822b9e68cd2f18",
+          "quotation_sha256": "a55ca8415833da6449b8d512fb7dfb18251b99aa8f0d487bbf279b8f812e69a9",
+          "source": {
+            "index": 69,
+            "source_unit_id": "source-unit:7b20fefb9782a65dfeefaa7a17277ae31169bed535575acc736d0ff1a0186ff5",
+            "sha256": "0ca8118e7c7174dd0becb297b455e4d97338730a92ae021e32c0f60a8d7ecbeb"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:1cf80c6cf3353c69f6a029678fab3c20b5df08013ae91117a154793e0c47e964",
+      "detail_id": "combined-event-detail:5f27a24f8d08b6af2d8160e045f49338bbb97edb88867a16c7a1bbe642a189aa",
+      "label": "Later merger agreement approval",
+      "original_subjects_sha256": "5592a53f7f35957d190757eed93c668c6017b3891a0695155c1df9552d314abb",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:0ee476a2ebd60834e6906a96cf55d5000a256922e9caea1d4c73d5e967236e7d",
+          "quotation_sha256": "d1f6c59b27b778b5d7b3da7e3244387e9fb88538deeed701b755535ad36eab72",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:1536eed27624f54a7065ad00b1a1f63330b559a12d34ed012e869eccbc95d06b",
+          "quotation_sha256": "65c6582a8dd0e5376bc70d1de63c4703f5fb7cebfdab56f1688fb077a299852c",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:fd22b6b98e4eecc23cb44c7848d025c4126e1944bed9c1a5271122d6b5b7079d",
+          "quotation_sha256": "a90c29b0ef1320be16f45f831f0bfb609ee5c5be34f4d661caf621d01de67a5f",
+          "source": {
+            "index": 75,
+            "source_unit_id": "source-unit:a13e70d5ffc65957b4702d671652fa5279f0032009507a3c56c0887d10c1289b",
+            "sha256": "f28d4fe489288ee85e4a1d273d39cd76a4b23a1514d825da5cc9844813969399"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:7d0326fff7c8ebf1e4c3d434a2e93d12cc90d4b0748734ae30965b384415cb4b",
+          "quotation_sha256": "cdc791f249cdeb412036f6e60f356c0d3d5265b256c5f56b32b0ab28c920f0b0",
+          "source": {
+            "index": 75,
+            "source_unit_id": "source-unit:a13e70d5ffc65957b4702d671652fa5279f0032009507a3c56c0887d10c1289b",
+            "sha256": "f28d4fe489288ee85e4a1d273d39cd76a4b23a1514d825da5cc9844813969399"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:1d7a7b1c00f7f3d7c42c3888c9eaf1472a73c49534f0d6cff9b9997d71d5a8dc",
+          "quotation_sha256": "773f0da9dd2f3faa03287571d4243f3200b12e556563bad6374fbd506a075c88",
+          "source": {
+            "index": 75,
+            "source_unit_id": "source-unit:a13e70d5ffc65957b4702d671652fa5279f0032009507a3c56c0887d10c1289b",
+            "sha256": "f28d4fe489288ee85e4a1d273d39cd76a4b23a1514d825da5cc9844813969399"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:97ca7fcb4b8f5957590430890032d83baeda672f6a67b89aa53faf2666d4fcf7",
+          "quotation_sha256": "e70c91370a79938d06dfdf0fd763b204de232a04c9c354eb1277907cfb903e3e",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:0e2fc0d0bac13120d59de830e1cb0bbe8ec35703e057d24dedd19ee541627c45",
+          "quotation_sha256": "c28b7afc83e5c1d39c9256bccc7d5496279e28ef36b5e9d204669a79a3ca4cd7",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:bcb5ec5c67a8ada06b2045158203d5c576bd0b7e9745bccdf2f0322b6e567a3b",
+          "quotation_sha256": "375ea6f685a10481bdf845eb9b637043711b9a8d78fa528afb956d396f814c0e",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:a64edd36bce4d815a2090fe45cc8ae092c73eaf6977b245cb6f0d5f0b7338ade",
+          "quotation_sha256": "433870aa4c067de4809d211e68d5f8fa6e1a34db16f1d7c519c3d8236c69bf7b",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:c827be7c6055bbf1400e284bd4652645b8b1a07e35e226fd8df7667b2bffd4cf",
+          "quotation_sha256": "e78c66d15d7ba49b2de0cf787627fa1eb582e5a6337c3eeb21758a897f92c0d9",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:81e0fa6028e42f084b0337a2d3c54034a686db72a67dc79fae070404a3f58839",
+          "quotation_sha256": "86f5cd16d7f8fd6911fbb870b1499397988ced731b2469490148ef1f664373b6",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:9fee7b85df6ae79eda70147064dd0e1d6f41aea008370a85b09dcf0bd00f4b65",
+          "quotation_sha256": "e561715424892be6d97cb24091fb473ada6f1db2d80ba3ed5748a198da54a8b9",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:caf3da68bed18607de9b606f23c7f5793f815f948ae1722d285fc90cfc3767b8",
+          "quotation_sha256": "1575b96a7eb577ee15e91cf44eb8048d1e81319caafd1214147fd5e3b15f3ffb",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:c141dc8ad9934da9d1adaab8b8188f13b8acbad60cfc6d58dac19006794fa089",
+          "quotation_sha256": "1b09f7a69ac6818f2312f879e9bad1581e9ee965d1152d83f6e92497806480be",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:27e8c460e164682a11e8d028b54887b50f522108236de6c29e84188ae82c8e18",
+          "quotation_sha256": "742f7ba6e4285d947b2a1eee62648efffac03fb30c85c2f28d700227becfeb36",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:1c095f0de299f1b5d4e04dc6852b8c4766391003cc83adf3bdf18d79d118fe3f",
+          "quotation_sha256": "1a1f439ec9c7a86337758223eae039377be8d195d01ba628b39660aae3d07527",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:bda481d043d15ea659951f80a04d0fb31a71d0497d16b93b5c634ce352bcc6a7",
+          "quotation_sha256": "c924c2d1418a4627865aa62e1dba85c56565f8cd3c41ebcf3930f69bca10d2a6",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:3dfa8fd0d6dc8700519167caf4b2d18a5098ea0eaea83f1a07a646b18ff8bc6c",
+          "quotation_sha256": "9a9476264ec08e06951cb0f9b2903abe8d8d5743c46c792ce10df78101942b39",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:0f63f33a1ce458aeb44655a64780cac28b0803d9571b4cdca4eb6dbc8104639e",
+          "quotation_sha256": "7e2efeffc72d70f44e4b7e30207890688d2174b86da946466dd8050a6de068f0",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:139806259b75a6dcb4cbf341efcee38506452b88812768461e53c705242e8b0a",
+          "quotation_sha256": "147e7023977ace556f5c0d3f75782acf9f0c8e2e72991c0cab73d60b4b3485e1",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:b5bee5fe1e13d79cee826e97580486a9da9678216e216a1d3b1a8101e4052f09",
+          "quotation_sha256": "4bceb4db28a8169f26557c6810b899b563131a1c1c987af99ed44a2b3b65f000",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:742cb7d983b171226dc5b7a93b98fdf6ce2f03a8c5c5e8053ee62a1d2c98da3d",
+          "quotation_sha256": "2807559d64bec87bebe081f4fefac4bd19d0f4da56c3e147943f316270cdfcbb",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:d67a4f6c2c689232835c1161fe317dd0f4db1c8a9c29b267ff3fb59e0514681c",
+          "quotation_sha256": "5e5dcbbd4b246af1a7c6bfe99829c687220243e7da7618ff0225a122655f302e",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:15ca1dfda24144063d1add9bd42e7f1e81ec92efae8cb356bb1743538d0b9048",
+          "quotation_sha256": "ce841d5c1347945556a2e5f710ec5fe595fa077d26c2c00613a25c90b62d40a1",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:2cef5edde417a92c8d9e975b1342777f4bb881343ad52a6b8ce0b638c1ad6d4d",
+          "quotation_sha256": "0a7a7207af7e3f8b0eb8bd929ff13e38b442a62e8ea31652b29a4a1d9ca8e520",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:11fad28ce9ecc36290d73668ef926c8e8e68e7f19549c91dc16261ed88b96d27",
+          "quotation_sha256": "9931e1adeea1fe438e5aa26aa380e1db3bb323308bf2caf7e3e5887599a22192",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:9719c0ce8d5d2422ca3b80add2874a6e74fddd9853b38653a1b9cb09412ce927",
+          "quotation_sha256": "760058aded244f42c1add5c08bd0d176de66264e688441b858f0842e09e3e197",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:94dfddc19d0016e3e84d8762fa27bda30cb5552176f137b2ae22bef05ab737b9",
+          "quotation_sha256": "f8b0aa347cb805765c5cf8a99c1f9651e98478e53cc3eae63b23ec460a72f57a",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:645c65f0d64fdb2e47b1d98fc47eb035ecedda9688758911c5c2836a38fd746e",
+          "quotation_sha256": "453febc6f04df136d68c263b84944d5e6e993a07eb16c950411d80cd3216ff93",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:2c8d9671dec0f15423c0c252b967b92b700942602083dd675f99a01d1094b084",
+          "quotation_sha256": "9b5d5357c99085d00ab089698b17a212a30d2484da0b214551bfb3248aace40f",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:c7e0aafc71e786c1f1d3062e9624b8553754378f9923857aae026cce5aa614c6",
+          "quotation_sha256": "d26b0ec9c34bd139a61443e7dee268c68b039fbdb3b806b0ef5c3164bbea03cb",
+          "source": {
+            "index": 75,
+            "source_unit_id": "source-unit:a13e70d5ffc65957b4702d671652fa5279f0032009507a3c56c0887d10c1289b",
+            "sha256": "f28d4fe489288ee85e4a1d273d39cd76a4b23a1514d825da5cc9844813969399"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:67d71156fd0a5c3c7f6d9999aa4b8ffa34a51030148c2144c70a8553c8cbf1ec",
+          "quotation_sha256": "d0d9b647026ee5ae7db31c654d5a2ed64d28d5e40113e080b3c9954e586e5e4d",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:7b8601fa265c1f7023ce91545dfaa94d167be2a8b03c74437298c20861a5d493",
+          "quotation_sha256": "af02497cd81c8d48c995e3ec94f3ed684d3576219347610b74a56c20aec5fec7",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:a76fe7839aa1ecf1ac31338760f7a45cd2157bc5c46114c4e7e96f8b3d0b96e2",
+            "sha256": "f1db939e632efcfb0133f4cf36a371afc5873f12624f9048a0da08a7fb094ea4"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:17ec7cb3786eaf6b5a4528eb0ae1a81b3f3e7ef41a2ee64f013e5c1af8c545aa",
+      "detail_id": "combined-event-detail:50c3dba3a928a40c934aa10cd88a8d3c4b5be700dd8ff6e7d44067caaca8d75b",
+      "label": "Outside-date extension",
+      "original_subjects_sha256": "13306f284518b400aab60db523408f57739e6cc56a3bae140274aaeb0448e399",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:836bffd33af810fa2fc1cbc5dec2fb3fb086e4f64dbbcb0214a954f4229edaeb",
+          "quotation_sha256": "5225c266e0da13342fa04e5cc211419891a0c42c44ae84dcebd89d81e86a27e2",
+          "source": {
+            "index": 110,
+            "source_unit_id": "source-unit:ed8cf8fb62e66f2681c6721c3f027d087e7f6f7d9c67d5b41074ae4d3c0efd18",
+            "sha256": "31e3229ab6ba1c2891b4bc0bab9238db9e7554c358dac88ca3cfdd003661b74f"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:606ef7733684be42ac4abc05ffbe10de00348392717af3458665e136e3029310",
+      "detail_id": "combined-event-detail:af10468db8766d00e1f35ae6464066affbd9ecd2c3d45cb8d81fcfacea29de3b",
+      "label": "Merger completion and French Ministry letter",
+      "original_subjects_sha256": "b787f87b7df8f92ce24b54824789d14a864aecd54a590e2886a0a9732ce1bff3",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:3155091c827d342ca57c1112e2d1a7280f4724494e763287ad905090035954ca",
+          "quotation_sha256": "fe0bc2be7658b81df8c08e6f6610031cef0b26d845feda1bd58ef574243a7760",
+          "source": {
+            "index": 111,
+            "source_unit_id": "source-unit:3adb10009cd5418d59ecb5ad572bf212c2a2c374dd1b9b222976c93fdc79cc28",
+            "sha256": "fe0bc2be7658b81df8c08e6f6610031cef0b26d845feda1bd58ef574243a7760"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:046abc6120073634b4f8350061d170086ff3f58139019c34011a72c071f95333",
+      "detail_id": "combined-event-detail:44421ffa1db396aea93e3d2742a85534cd8aa62b87b5e49c24da39ec140e19ff",
+      "label": "Amended merger and settlement agreements",
+      "original_subjects_sha256": "6016becd9516cf0f2fbbf4e4a20e6512cc555e8b37e61011b178e0c0a29edb29",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:deb72b6cf9b3447a67dc2b6bcd9f92e4ba7820687cfce2fdf742125522ffd902",
+          "quotation_sha256": "4dcd2f264fc80feb11baf22667def008e0b8a70ac8b3214b8d35420a75bf9ac0",
+          "source": {
+            "index": 138,
+            "source_unit_id": "source-unit:a1095b21cd960b309166e7b959288890d65da4f0af703865d6904349a912a38b",
+            "sha256": "0df9a7017a58afe0101c8837d1fbdf235cb99df0f0c77a0c1ed72b269ac65613"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:bcef3d23a303422304cc919cae163e77957cd7dd29972186d3015a56fc929d35",
+          "quotation_sha256": "444a06ac34e380b7bf93da2400c2564d8966eb2389d5b538db6d501751082694",
+          "source": {
+            "index": 138,
+            "source_unit_id": "source-unit:a1095b21cd960b309166e7b959288890d65da4f0af703865d6904349a912a38b",
+            "sha256": "0df9a7017a58afe0101c8837d1fbdf235cb99df0f0c77a0c1ed72b269ac65613"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:2d9274ebac483a60e6559183767b430dc1f8d1dfc957b2b7b6f3ac1a507e62cc",
+          "quotation_sha256": "2f8aab378d34e4702893adf6b849f46b38be013882419b53f35892b3222faecd",
+          "source": {
+            "index": 138,
+            "source_unit_id": "source-unit:a1095b21cd960b309166e7b959288890d65da4f0af703865d6904349a912a38b",
+            "sha256": "0df9a7017a58afe0101c8837d1fbdf235cb99df0f0c77a0c1ed72b269ac65613"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:84e420f9fb6c46eda65e3a4080d4275f98358a921db7ea4761c23ce9d5cbcb55",
+          "quotation_sha256": "5fce1db4939ca66d91e8a0354e5387fe84f4b991ba784e6550d27577b7fb16a1",
+          "source": {
+            "index": 138,
+            "source_unit_id": "source-unit:a1095b21cd960b309166e7b959288890d65da4f0af703865d6904349a912a38b",
+            "sha256": "0df9a7017a58afe0101c8837d1fbdf235cb99df0f0c77a0c1ed72b269ac65613"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:8ded9334fc799434fb19ae67851bf60bbe06179f88e3518989d3045ec1a1b02f",
+          "quotation_sha256": "c9423123b06170d697bd716fa2d63abf307910a27ca447f315a3d24ad2656671",
+          "source": {
+            "index": 138,
+            "source_unit_id": "source-unit:a1095b21cd960b309166e7b959288890d65da4f0af703865d6904349a912a38b",
+            "sha256": "0df9a7017a58afe0101c8837d1fbdf235cb99df0f0c77a0c1ed72b269ac65613"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:5d70c853537d2f081adaa320427c8407c8f459f2ab6f18e0424c3a1f423eaa88",
+          "quotation_sha256": "a73342e8a5b0cc01388f450fe4275142b52e669dcf1c871c77e954ec1a2741d2",
+          "source": {
+            "index": 138,
+            "source_unit_id": "source-unit:a1095b21cd960b309166e7b959288890d65da4f0af703865d6904349a912a38b",
+            "sha256": "0df9a7017a58afe0101c8837d1fbdf235cb99df0f0c77a0c1ed72b269ac65613"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:39260ce72932e5e33b51c7a28d3a72dc4de38203234941d59f3e470f873cab9c",
+          "quotation_sha256": "8ff8170dfcdbacad8f40683b91efb546ed345de6b8e15053d3de0050dff8783b",
+          "source": {
+            "index": 138,
+            "source_unit_id": "source-unit:a1095b21cd960b309166e7b959288890d65da4f0af703865d6904349a912a38b",
+            "sha256": "0df9a7017a58afe0101c8837d1fbdf235cb99df0f0c77a0c1ed72b269ac65613"
+          }
+        }
+      ]
+    }
+  ]
+}

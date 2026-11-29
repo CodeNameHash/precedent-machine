@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3B-2",
+  "title": "Correction overlay and replay safety",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3b-2-correction-overlay-replay-safety",
+  "owner": "sale process agent",
+  "goal": "Build the second W3B child contract for human Sale Process corrections and deterministic replay survival, so accepted human changes persist across re-runs while the underlying occurrence identity from W3B-1 stays stable and changed answers become revisions.",
+  "user_visible_result": "Human corrections to Sale Process records survive re-extraction and replay instead of being overwritten, dropped, or silently rebound to the wrong occurrence.",
+  "in_scope": [
+    "Consume the stable native occurrence and revision spine from W3B-1 and add the human correction path for Sale Process-owned records only.",
+    "Define how accepted human corrections attach to an occurrence or governed absence scope, with append-only history that records author, time, reason, before and after state, and evidence.",
+    "Preserve the rule that occurrence identity stays stable while a changed answer, evidence set, or typed state creates a new revision or a typed review outcome.",
+    "Implement deterministic re-run survival and rematch behaviour for accepted corrections, including exact match reuse, explicit review when the source occurrence cannot be matched exactly, and refusal of nearest-match silent application.",
+    "Add targeted behavioural tests for correction capture, human-created replacement rows or overlays, deterministic rematch policy, and preservation of accepted corrections through deterministic replay."
+  ],
+  "out_of_scope": [
+    "Initial native occurrence identity and base revision persistence. Those belong to W3B-1.",
+    "Publication outputs, compare or search feeds, route integration, or legacy bridge retirement. Those belong to W3B-3, W3B-4 and W3B-6.",
+    "Review UI, review route composition, DOCX review output, or drafting behaviour. Those belong to later W3B children or existing read-only regression boundaries.",
+    "Source admission, canonical bytes, byte coordinates, hostile fixtures, or legacy evidence relocation. Those belong to W3A and its children.",
+    "Shared parsing, section extraction, Deal Terms package logic, or cross-module query composition."
+  ],
+  "files_owned": [
+    "docs/workstreams/W3B-2.json",
+    "lib/feedback/corrections.js",
+    "lib/feedback/reextract.js",
+    "lib/feedback/evalset.js",
+    "tests/feedback-corrections.test.js",
+    "tests/w3b-2-replay-safety.test.js",
+    "tests/feedback-evalset.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W3B.json",
+    "docs/workstreams/W3B-1.json",
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/W3A-1.json",
+    "docs/workstreams/W3A-2.json",
+    "docs/workstreams/W3A-3.json",
+    "docs/workstreams/W3A-4.json",
+    "docs/workstreams/W3A-5.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "lib/resolve/occurrences.js",
+    "lib/resolve/index.js",
+    "lib/resolve/load.js",
+    "lib/resolve/persist.js",
+    "lib/mapping/lineage.js",
+    "lib/mapping/map-corpus.js",
+    "lib/publish/**",
+    "lib/review/**",
+    "lib/draft/**",
+    "tests/resolve-canonical.test.js",
+    "tests/resolve-positions.test.js",
+    "tests/mapping/lineage.test.js",
+    "tests/feedback-reextract.test.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3B.json",
+    "docs/workstreams/W3B-1.json",
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/W3A-1.json",
+    "docs/workstreams/W3A-2.json",
+    "docs/workstreams/W3A-3.json",
+    "docs/workstreams/W3A-4.json",
+    "docs/workstreams/W3A-5.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "lib/feedback/corrections.js",
+    "lib/feedback/reextract.js",
+    "lib/feedback/evalset.js",
+    "tests/feedback-corrections.test.js",
+    "tests/w3b-2-replay-safety.test.js",
+    "tests/feedback-evalset.test.js"
+  ],
+  "interfaces": [
+    "This child owns human correction capture and deterministic replay survival only. It must not redefine the base occurrence identity contract from W3B-1.",
+    "A correction is an append-only overlay or revision-bearing change on an occurrence or governed absence scope. It never overwrites the extraction record in place.",
+    "When a human correction changes the answer, evidence, or typed state for an existing occurrence, the system must preserve the same occurrence identity and record a new revision or explicit replacement chain.",
+    "Replay applies accepted corrections after new extraction. If the source occurrence cannot be matched exactly, the correction enters review with both old and new evidence. It is never silently dropped or applied to the nearest answer.",
+    "Human correction survival may use current correction tables, human version tags, eval fixtures, or edit-overlay seams, but this child must keep the result deterministic and typed rather than UI-specific."
+  ],
+  "start_after": [
+    "W3B-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked human correction contract for Sale Process-owned records that preserves append-only history and ties each accepted correction to a stable occurrence identity from W3B-1.",
+    "A deterministic replay or re-extraction survival path that reapplies accepted corrections when exact rematch is possible and routes non-exact cases into review.",
+    "Targeted tests that prove correction capture, exact survival across re-runs, and failure-closed handling for unmatched or ambiguous rematch cases, using a W3B-2 namespaced replay-safety proof file.",
+    "A short handoff note that names the exact correction and replay seams W3B-3, W3B-5 and W3B-6 must consume."
+  ],
+  "acceptance_criteria": [
+    "Accepted human corrections survive re-runs and re-extraction without changing the underlying occurrence identity for the same Sale Process happening.",
+    "When a correction changes the answer, evidence, or typed state, the system records append-only history through a successor row, overlay, or revision-bearing chain instead of overwriting the old record.",
+    "A non-exact re-run rematch does not silently apply a correction to the nearest candidate. It produces an explicit review outcome with old and new evidence available.",
+    "The correction path preserves typed states and byte-evidence references from W3A rather than flattening them into untyped booleans or character-offset-only records.",
+    "The child does not take ownership of W3B-1 identity persistence, publication files, review UI files, or drafting files."
+  ],
+  "acceptance_commands": [
+    "node scripts/validate-programme-registers.js",
+    "node --test tests/feedback-corrections.test.js tests/w3b-2-replay-safety.test.js tests/feedback-evalset.test.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact correction, replay, and rematch helpers added or changed, the typed review or refusal outcomes now preserved, the commands run with pass or fail status, and any remaining dependency on the old bridge or event-only correction path that W3B-3 or W3B-5 must remove. Name exact files and functions only.",
+  "review_state": "drafted"
+}

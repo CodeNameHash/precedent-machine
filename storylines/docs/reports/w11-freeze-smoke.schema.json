@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deal-storylines.local/schemas/w11-freeze-smoke-v1.json",
+  "title": "W11 freeze smoke evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "checked_at",
+    "package_identity",
+    "cases",
+    "result"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "w11_freeze_smoke"
+    },
+    "checked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "package_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "module",
+        "data",
+        "deal_terms_package"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/packageSlot"
+        },
+        "module": {
+          "$ref": "#/$defs/packageSlot"
+        },
+        "data": {
+          "$ref": "#/$defs/packageSlot"
+        },
+        "deal_terms_package": {
+          "$ref": "#/$defs/packageSlot"
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "result",
+          "evidence"
+        ],
+        "properties": {
+          "case_id": {
+            "enum": [
+              "package-identity",
+              "hostile-proof-bind",
+              "bounded-state"
+            ]
+          },
+          "result": {
+            "const": "pass"
+          },
+          "evidence": {
+            "$ref": "#/$defs/reference"
+          }
+        }
+      }
+    },
+    "result": {
+      "const": "pass"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "packageSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    }
+  }
+}

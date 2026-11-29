@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6F-3",
+  "title": "Final filing-to-deal binding and refusal states",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6f-3-final-binding",
+  "owner": "document intake automation agent",
+  "goal": "Build the third post-proof SEC discovery child by turning deterministic candidate outcomes into a final filing-to-deal binding or a typed refusal state, while never guessing, keeping legal-role ambiguity in review, and avoiding overlap with discovery or candidate-generation ownership.",
+  "user_visible_result": "After the internal proof, the system can bind a discovered SEC filing to one governed deal identity across target-filed, issuer-filed and tender-path cases when the deterministic candidate evidence is sufficient, or emit a typed refusal that preserves ambiguity or insufficiency for later review instead of silently choosing.",
+  "in_scope": [
+    "Consume ordered candidate outcomes from W6F-2 and decide whether one discovered SEC filing may bind to one final deal identity under deterministic rules across target-filed, issuer-filed and tender-path discovery shapes.",
+    "Emit typed final outcomes for bound, ambiguous, insufficient-basis, conflicting-basis and no-candidate cases, with the deciding rule and candidate evidence preserved.",
+    "Keep legal-role ambiguity in review rather than in binding. Example: a filing can bind to one deal while the identity of a specific attached exhibit or its legal role remains unresolved for later review.",
+    "Require deterministic refusal behaviour. If two candidates remain materially tied under the approved rule order, W6F-3 must emit an ambiguity refusal rather than pick one.",
+    "Add replayable behavioural fixture coverage for one clear target-filed binding case, one issuer-filed registration binding case, one tender-path recommendation case, one ambiguity case, one no-candidate case and one case where document-role uncertainty does not block filing-to-deal binding."
+  ],
+  "out_of_scope": [
+    "Discovery receipt capture and candidate-ledger recording, which remain in W6F-1.",
+    "Candidate-set generation and ordering, which remain in W6F-2.",
+    "Legal document-role decisions, legal review of exhibits or final review resolution.",
+    "Amendment, supersession, supplement, duplicate-byte or completeness logic, which belong to W6G and W6I.",
+    "Any probabilistic, model-driven or nearest-guess binding step."
+  ],
+  "files_owned": [
+    "lib/discovery/final-binding.js",
+    "lib/discovery/binding-refusals.js",
+    "tests/discovery/final-binding.test.js",
+    "tests/discovery/binding-refusals.test.js",
+    "tests/fixtures/discovery/final-binding/**",
+    "docs/workstreams/W6F-3.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W6F-1.json",
+    "docs/workstreams/W6F-2.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/discovery/transaction-candidates.js",
+    "lib/discovery/candidate-basis.js",
+    "lib/discovery/sec-discovery-ledger.js",
+    "lib/resolve-deal.js"
+  ],
+  "pinned_inputs": [
+    "W6F parent brief dated 2026-09-03: binding is a candidate state until the deterministic binding child either binds or preserves ambiguity for later review.",
+    "W6F-1 brief dated 2026-09-03: discovered filings and filing documents are machine candidates with source identity and terminal discovery state only.",
+    "W6F-2 brief dated 2026-09-03: candidate generation is deterministic, ordered and explainable, but stops before final binding.",
+    "TECHNICAL-SPEC dated 2026-09-03: shared canonical deal identities and aliases are governed identities, and automation must not silently remint a different deal when an alias changes."
+  ],
+  "interfaces": [
+    "W6F-3 consumes the ordered candidate set from W6F-2 and returns either one final binding or one typed refusal state. It does not recalculate discovery or candidate-generation rules.",
+    "A final binding is allowed only when one candidate wins under deterministic rule order with sufficient basis recorded in the result.",
+    "A refusal is a first-class output. Example: two equal-strength candidates, no candidate, or conflicting identity signals must stay explicit as typed refusals rather than silent fallback.",
+    "Legal document-role ambiguity stays outside this child. A filing may bind to a deal even if a later workstream must still review whether a discovered document is the merger agreement, a supplement or another instrument.",
+    "W6F-4 may discover primary documents and exhibits after binding, but W6F-3 must not infer legal role from filing text or exhibit names.",
+    "Issuer-side registration evidence, target-side recommendation evidence and tender-path role differences must all be bindable under the same deterministic refusal-first contract."
+  ],
+  "start_after": [
+    "W6F-2"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W6F-3 brief that defines deterministic final binding, typed refusal states and the separation from legal-role review.",
+    "A replayable final-binding contract for discovered SEC filings that preserves deciding rule, candidate evidence and refusal basis.",
+    "Behavioural fixture coverage that proves W6F-3 never guesses and can bind a filing even when separate legal-role review remains open, including issuer-filed registration and tender-path cases."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6F-3 consumes W6F-2 candidate outcomes and is separate from discovery and candidate generation.",
+    "The brief requires deterministic final binding or typed refusal states, including ambiguity, insufficient basis, conflicting basis and no-candidate outcomes.",
+    "The brief forbids legal document-role decisions and any guessing step inside W6F-3.",
+    "The brief keeps legal-role ambiguity in review and allows filing-to-deal binding to remain narrower than later document-role classification.",
+    "The brief requires fixtures where issuer-side registration evidence and tender-path recommendation evidence bind correctly without target-name guessing.",
+    "The brief uses non-overlapping owned files relative to W6F-1 and W6F-2."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6F-3.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/discovery/final-binding.test.js tests/discovery/binding-refusals.test.js",
+    "node scripts/validate-programme-registers.js",
+    "CI=true pnpm test",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact final-binding and refusal tests run with outcomes, the deterministic rule order and refusal states implemented, and one exact blocker only if repository evidence is insufficient to decide whether a deterministic bind rule is stronger than refusal.",
+  "review_state": "drafted"
+}

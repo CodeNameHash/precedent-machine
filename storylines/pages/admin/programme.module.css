@@ -1,0 +1,1132 @@
+.shell {
+  min-height: 100vh;
+  background: #f4f4f2;
+  color: #111;
+  font-family: var(--mtx-font-sans, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif);
+}
+
+.rail {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 172px;
+  padding: 24px 18px;
+  background: #111;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  z-index: 20;
+}
+
+.brand {
+  font-size: 13px;
+  line-height: 1.15;
+  letter-spacing: .08em;
+  font-weight: 700;
+  padding-bottom: 28px;
+  border-bottom: 1px solid #444;
+}
+
+.rail nav {
+  display: grid;
+  margin-top: 22px;
+}
+
+.rail nav button {
+  border: 0;
+  border-bottom: 1px solid #333;
+  background: transparent;
+  color: #aaa;
+  padding: 14px 0;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.rail nav button:hover,
+.rail nav .activeNav {
+  color: #fff;
+}
+
+.rail nav .activeNav::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  border-top: 2px solid #fff;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.railFoot {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid #444;
+  display: grid;
+  gap: 5px;
+  text-transform: capitalize;
+}
+
+.railFoot span {
+  color: #888;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.main {
+  margin-left: 172px;
+  min-width: 0;
+}
+
+.header {
+  min-height: 106px;
+  padding: 26px 32px 22px;
+  background: #fff;
+  border-bottom: 1px solid #bbb;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  color: #666;
+  font-size: 10px;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.header h1,
+.inspector h2,
+.ideaForm h2 {
+  margin: 0;
+  font-weight: 600;
+}
+
+.header h1 {
+  font-size: 30px;
+  letter-spacing: -.035em;
+}
+
+.exportButton,
+.secondaryButton,
+.ideaForm button,
+.promptButton,
+.resetButton {
+  border: 1px solid #111;
+  background: #111;
+  color: #fff;
+  padding: 10px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.secondaryButton {
+  background: #fff;
+  color: #111;
+}
+
+.exportButton:disabled,
+.secondaryButton:disabled {
+  background: #fff;
+  color: #999;
+  border-color: #ccc;
+  cursor: default;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(80px, 1fr));
+  background: #fff;
+  border-bottom: 1px solid #bbb;
+}
+
+.metrics div {
+  padding: 16px 24px;
+  border-right: 1px solid #ddd;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.metrics strong {
+  font-size: 21px;
+}
+
+.metrics span {
+  color: #666;
+  font-size: 12px;
+}
+
+.blocker {
+  padding: 13px 32px;
+  background: #e8e8e4;
+  border-bottom: 1px solid #bbb;
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.blocker strong {
+  white-space: nowrap;
+}
+
+.programmeLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  padding: 11px 32px;
+  border-bottom: 1px solid #bbb;
+  background: #fff;
+  color: #555;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.programmeLegend strong {
+  color: #111;
+  margin-right: 4px;
+}
+
+.gateStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(210px, 1fr));
+  background: #fff;
+  border-bottom: 1px solid #aaa;
+  overflow-x: auto;
+}
+
+.gateStrip button {
+  min-width: 210px;
+  padding: 16px 20px;
+  background: #fff;
+  border: 0;
+  border-right: 1px solid #ccc;
+  color: #111;
+  text-align: left;
+  cursor: pointer;
+  display: grid;
+  gap: 5px;
+}
+
+.gateStrip button:hover,
+.gateStrip .activeGate {
+  background: #111;
+  color: #fff;
+}
+
+.gateStrip span,
+.gateStrip small {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+
+.gateStrip small {
+  color: #777;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.gateStrip .activeGate small {
+  color: #aaa;
+}
+
+.toolbar {
+  padding: 12px 20px;
+  border-bottom: 1px solid #bbb;
+  background: #f4f4f2;
+  display: flex;
+  gap: 10px;
+}
+
+.toolbar input {
+  width: min(460px, 100%);
+  border: 1px solid #aaa;
+  background: #fff;
+  padding: 10px 12px;
+  font: inherit;
+}
+
+.toolbar button,
+.inspectorHead button,
+.subnav button {
+  border: 1px solid #777;
+  background: #fff;
+  color: #111;
+  padding: 7px 10px;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.workspace {
+  display: grid;
+  min-width: 0;
+}
+
+.workspace.withInspector {
+  grid-template-columns: minmax(0, 1fr) 360px;
+}
+
+.canvas {
+  min-width: 0;
+}
+
+.flowScroll,
+.tableWrap {
+  overflow: auto;
+  min-height: 560px;
+}
+
+.flowDecisionCallout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border: 1px solid #cfcfc7;
+  background: #fff;
+  font-size: 11px;
+}
+
+.flowDecisionCallout span {
+  color: #666;
+}
+
+.flowDecisionCallout button,
+.inlineDecisionLink {
+  border: 1px solid #777;
+  background: #fff;
+  color: #111;
+  padding: 6px 9px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.flowGrid {
+  min-width: 1120px;
+  display: grid;
+  grid-template-columns: 170px repeat(4, minmax(235px, 1fr));
+  align-items: stretch;
+}
+
+.laneRow {
+  display: contents;
+}
+
+.flowCell {
+  border-right: 1px solid #ccc;
+  border-bottom: 1px solid #ccc;
+}
+
+.laneCorner,
+.gateHead {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: #ddd;
+  padding: 11px 12px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+
+.laneCorner {
+  left: 0;
+  z-index: 6;
+}
+
+.gateHead {
+  display: flex;
+  gap: 8px;
+}
+
+.laneHead {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: #efefec;
+  padding: 14px 12px;
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.laneHead span {
+  color: #777;
+  font-size: 10px;
+}
+
+.gateCell {
+  padding: 10px;
+  background: #f8f8f6;
+  min-height: 66px;
+}
+
+.emptyGateCell {
+}
+
+.gateCellHeader {
+  display: none;
+}
+
+.gateCellHeader span,
+.gateCellHeader strong {
+  display: block;
+}
+
+.gateCellHeader span {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: #666;
+}
+
+.gateCellHeader strong {
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.flowStep {
+  display: grid;
+  justify-items: stretch;
+}
+
+.taskCluster {
+  display: grid;
+  gap: 6px;
+}
+
+.taskCard {
+  width: 100%;
+  border: 1px solid #999;
+  border-left: 4px solid #777;
+  background: #fff;
+  color: #111;
+  padding: 10px;
+  text-align: left;
+  cursor: pointer;
+  display: grid;
+  gap: 8px;
+}
+
+.taskCard:hover,
+.taskCard.selected {
+  border-color: #111;
+  outline: 1px solid #111;
+}
+
+.taskCard.status_complete { border-left-color: #111; }
+.taskCard.status_not_started { border-left-color: #999; }
+.taskCard.status_in_progress { border-left-color: #555; }
+.taskCard.status_blocked { border-left-color: #111; background: #e8e8e4; }
+.taskCard.status_external { border-left-style: double; }
+.groupCard {
+  background: linear-gradient(180deg, #fff 0%, #f2f2ed 100%);
+}
+
+.taskTopline {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #666;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.taskTopline strong {
+  color: #111;
+}
+
+.taskName {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.taskSummary {
+  font-size: 11px;
+  line-height: 1.4;
+  color: #222;
+}
+
+.taskTiming,
+.taskDependency,
+.taskDetail,
+.taskBlocker,
+.changedMark {
+  font-size: 10px;
+  color: #666;
+}
+
+.taskDependency {
+  padding-top: 6px;
+  border-top: 1px solid #ddd;
+}
+
+.taskDetail {
+  line-height: 1.4;
+}
+
+.taskBlocker {
+  color: #111;
+  line-height: 1.4;
+}
+
+.dependencyChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dependencyChip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #bbb;
+  padding: 2px 6px;
+  font-size: 9px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: #555;
+  background: #f8f8f6;
+}
+
+.changedMark {
+  color: #111;
+  text-decoration: underline;
+}
+
+.childToggle,
+.inlineChildToggle {
+  border: 1px solid #aaa;
+  background: #fff;
+  color: #555;
+  padding: 4px 7px;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.childToggle {
+  justify-self: start;
+  font-size: 10px;
+}
+
+.inlineChildToggle {
+  display: block;
+  margin-top: 6px;
+  font-size: 10px;
+}
+
+.childRail {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  padding-left: 16px;
+  border-left: 1px solid #c9c9c2;
+}
+
+.childCard {
+  display: grid;
+  gap: 3px;
+  padding: 9px 10px;
+  border: 1px solid #d4d4ce;
+  background: #fcfcfa;
+  font-size: 11px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.childCard:hover,
+.childCard.selectedChild {
+  border-color: #111;
+  outline: 1px solid #111;
+}
+
+.childCard strong {
+  font-size: 10px;
+  letter-spacing: .04em;
+}
+
+.childCard span {
+  line-height: 1.35;
+}
+
+.childSummary {
+  font-size: 11px;
+  line-height: 1.4;
+  color: #222;
+}
+
+.childCard small {
+  color: #666;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.childList p {
+  margin: 5px 0 0;
+}
+
+.childTableRow {
+  background: #f8f8f4;
+}
+
+.childTableRow td:first-child {
+  padding-left: 34px;
+}
+
+.childTableRow td:nth-child(2) {
+  font-weight: 600;
+}
+
+.inspector,
+.inspectorEmpty {
+  position: sticky;
+  top: 0;
+  height: calc(100vh - 0px);
+  overflow-y: auto;
+  padding: 22px;
+  background: #fff;
+  border-left: 1px solid #999;
+}
+
+.inspectorEmpty {
+  color: #777;
+}
+
+.inspectorEmpty p {
+  color: #111;
+  font-weight: 600;
+}
+
+.inspectorHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 20px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #bbb;
+}
+
+.inspector h2,
+.ideaForm h2 {
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.inspector label,
+.ideaForm label {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+  color: #555;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.inspector input,
+.inspector select,
+.inspector textarea,
+.ideaForm input,
+.ideaForm select,
+.ideaForm textarea {
+  width: 100%;
+  border: 1px solid #999;
+  border-radius: 0;
+  background: #fff;
+  color: #111;
+  padding: 9px 10px;
+  font: 12px/1.4 var(--mtx-font-sans, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif);
+}
+
+.fieldPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.referenceBlock {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #bbb;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.referenceBlock > span,
+.dependencyLine span {
+  color: #777;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.referenceBlock p {
+  margin: 5px 0 14px;
+}
+
+.readOnlyGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.readOnlyField {
+  padding: 10px;
+  border: 1px solid #d9d9d3;
+  background: #f8f8f6;
+}
+
+.readOnlyField span {
+  color: #777;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.readOnlyField p {
+  margin: 6px 0 0;
+  color: #111;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.fieldHint {
+  margin: 8px 0 0;
+  color: #666;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.dependencyLine {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.resetButton {
+  margin-top: 10px;
+  background: #fff;
+  color: #111;
+}
+
+.promptButton {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.promptButton:disabled {
+  background: #fff;
+  color: #777;
+  border-color: #bbb;
+  cursor: default;
+}
+
+.taskTable {
+  width: 100%;
+  min-width: 960px;
+  border-collapse: collapse;
+  background: #fff;
+  font-size: 12px;
+}
+
+.taskTable th,
+.taskTable td {
+  padding: 12px 14px;
+  border-right: 1px solid #ddd;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+  vertical-align: top;
+}
+
+.taskTable th {
+  position: sticky;
+  top: 0;
+  background: #ddd;
+  z-index: 2;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.taskTable tbody tr {
+  cursor: pointer;
+}
+
+.taskTable tbody tr:hover,
+.taskTable .activeRow {
+  background: #ecece8;
+}
+
+.taskTable td i {
+  display: block;
+  margin-top: 4px;
+  font-size: 9px;
+  font-style: normal;
+  text-decoration: underline;
+}
+
+.featureLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  min-height: 580px;
+}
+
+.decisionLayout {
+  min-height: 580px;
+}
+
+.decisionIntro {
+  display: grid;
+  gap: 4px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #bbb;
+  background: #fff;
+  font-size: 12px;
+}
+
+.decisionIntro span {
+  color: #666;
+  font-size: 11px;
+}
+
+.decisionSummary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: #fff;
+  border-bottom: 1px solid #bbb;
+}
+
+.decisionSummary div {
+  padding: 14px 20px;
+  border-right: 1px solid #ddd;
+  display: grid;
+  gap: 4px;
+}
+
+.decisionSummary strong {
+  font-size: 20px;
+}
+
+.decisionSummary span {
+  color: #666;
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.decisionTable article {
+  border-bottom: 1px solid #ccc;
+  background: #fff;
+  font-size: 11px;
+}
+
+.decisionCardExpanded {
+  background: #f8f8f6;
+}
+
+.decisionToggle {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #111;
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) 180px;
+  gap: 16px;
+  padding: 15px 20px;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.decisionToggle:hover,
+.decisionCardExpanded .decisionToggle {
+  background: #f8f8f6;
+}
+
+.decisionTable h3,
+.decisionTable p {
+  margin: 0;
+}
+
+.decisionTable h3 {
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.decisionTable p {
+  color: #666;
+  line-height: 1.4;
+}
+
+.decisionToggle > div:last-child {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+}
+
+.decisionToggle > div:last-child span {
+  color: #777;
+}
+
+.decisionInspector {
+  padding: 0 20px 18px 110px;
+  display: grid;
+  gap: 14px;
+  border-top: 1px solid #ddd;
+}
+
+.inlineDecisionLink {
+  justify-self: start;
+}
+
+.featureIntro {
+  display: grid;
+  gap: 4px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #bbb;
+  background: #fff;
+  font-size: 12px;
+}
+
+.featureIntro span {
+  color: #666;
+  font-size: 11px;
+}
+
+.subnav {
+  padding: 14px 20px;
+  border-bottom: 1px solid #bbb;
+  background: #fff;
+  display: flex;
+  gap: 18px;
+}
+
+.subnav button {
+  color: #777;
+  text-transform: capitalize;
+}
+
+.subnav .activeSubnav {
+  color: #111;
+  border-color: #111;
+  box-shadow: inset 0 -2px 0 #111;
+}
+
+.featureTable article {
+  border-bottom: 1px solid #ccc;
+  background: #fff;
+  font-size: 11px;
+}
+
+.featureCardExpanded {
+  background: #f8f8f6;
+}
+
+.featureToggle {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #111;
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) 150px;
+  gap: 16px;
+  padding: 15px 20px;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.featureToggle:hover,
+.featureCardExpanded .featureToggle {
+  background: #f8f8f6;
+}
+
+.featureTable h3,
+.featureTable p {
+  margin: 0;
+}
+
+.featureTable h3 {
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.featureTable p {
+  color: #666;
+  line-height: 1.4;
+}
+
+.featureToggle > div:last-child {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  text-transform: capitalize;
+}
+
+.featureToggle > div:last-child span {
+  color: #777;
+}
+
+.featureInspector {
+  padding: 0 20px 18px 98px;
+  display: grid;
+  gap: 14px;
+  border-top: 1px solid #ddd;
+}
+
+.featureMetaGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+}
+
+.featureMetaGrid span,
+.featureRuleBlock span {
+  color: #777;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.featureMetaGrid p,
+.featureRuleBlock p {
+  margin: 5px 0 0;
+  color: #111;
+  line-height: 1.5;
+}
+
+.featureRuleBlock {
+  padding-top: 12px;
+  border-top: 1px solid #e0e0da;
+}
+
+.ideaForm {
+  padding: 22px;
+  background: #efefec;
+  border-left: 1px solid #aaa;
+}
+
+.ideaForm h2 {
+  margin-bottom: 20px;
+}
+
+@media (max-width: 900px) {
+  .rail {
+    position: static;
+    width: auto;
+    min-height: 0;
+    padding: 14px 18px;
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+  }
+  .brand { border: 0; padding: 0; }
+  .rail nav { display: flex; margin: 0; gap: 16px; }
+  .rail nav button { border: 0; padding: 8px 0; }
+  .railFoot { display: none; }
+  .main { margin-left: 0; }
+  .header { padding: 22px 20px; }
+  .metrics { grid-template-columns: repeat(3, 1fr); }
+  .blocker { padding: 13px 20px; display: grid; }
+  .workspace.withInspector { grid-template-columns: 1fr; }
+  .inspector { position: fixed; inset: 0 0 0 auto; width: min(390px, 92vw); z-index: 30; box-shadow: -12px 0 35px rgba(0, 0, 0, .16); }
+  .featureLayout { grid-template-columns: 1fr; }
+  .decisionSummary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ideaForm { border-left: 0; border-top: 1px solid #aaa; }
+  .flowScroll {
+    overflow-x: hidden;
+  }
+  .flowGrid {
+    min-width: 0;
+    display: block;
+  }
+  .laneCorner,
+  .gateHead {
+    display: none;
+  }
+  .laneRow {
+    display: grid;
+    gap: 0;
+    margin-bottom: 18px;
+    border: 1px solid #ccc;
+    background: #fff;
+  }
+  .laneHead {
+    position: static;
+    border-right: 0;
+    border-bottom: 1px solid #ccc;
+    padding: 14px 16px;
+  }
+  .flowCell {
+    border-right: 0;
+  }
+  .gateCell,
+  .emptyGateCell {
+    min-height: 0;
+    padding: 0;
+    background: #fff;
+  }
+  .emptyGateCell {
+    display: none;
+  }
+  .gateCellHeader {
+    display: grid;
+    gap: 4px;
+    padding: 12px 16px 0;
+  }
+  .flowStep {
+    padding: 10px 16px 16px;
+  }
+  .taskCluster,
+  .taskCard,
+  .childRail,
+  .childCard {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 620px) {
+  .rail { align-items: flex-start; }
+  .rail nav { margin-left: auto; }
+  .rail nav .activeNav::before { display: none; }
+  .header { align-items: stretch; flex-direction: column; }
+  .metrics { grid-template-columns: repeat(2, 1fr); }
+  .gateStrip { grid-template-columns: repeat(4, 220px); }
+  .rail {
+    gap: 12px;
+  }
+  .rail nav {
+    flex-wrap: wrap;
+    gap: 10px 14px;
+  }
+  .featureToggle { grid-template-columns: 58px minmax(0, 1fr); }
+  .decisionToggle { grid-template-columns: 70px minmax(0, 1fr); }
+  .featureToggle > div:last-child { grid-column: 2; }
+  .decisionToggle > div:last-child { grid-column: 2; }
+  .featureInspector { padding-left: 20px; }
+  .decisionInspector { padding-left: 20px; }
+  .featureMetaGrid { grid-template-columns: 1fr; }
+  .readOnlyGrid { grid-template-columns: 1fr; }
+}

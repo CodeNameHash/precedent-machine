@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W9-3",
+  "title": "Exact-once fixed-50 reconciliation",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w9-3-exact-once-fixed-50-reconciliation",
+  "owner": "reconciliation agent",
+  "goal": "Reconcile every generated tranche member into exact-once processing and review ledgers, so W9 has truthful per-member accounting before final closeout and measurement.",
+  "user_visible_result": "The programme has exact-once fixed-50 ledgers that show which members are accounted for and which members still block closeout.",
+  "in_scope": [
+    "Own the fixed-50 processing ledger and review ledger.",
+    "Reconcile all generated tranche member outcomes against the frozen approved 50.",
+    "Record which members remain in repair-pending, review-required, review-rejected, source-missing or failed state so W9-4 can derive truthful parent closeout.",
+    "Verify every result against the frozen-universe digest, tranche-plan digest, DA-R50 receipt and per-member evidence path and recomputed digest."
+  ],
+  "out_of_scope": [
+    "Approved-50 freezing and tranche-plan generation, which belong to W9-1.",
+    "Runner mechanics, which belong to W9-2.",
+    "Completion reduction, measurements, forecast and closeout, which belong to W9-4."
+  ],
+  "files_owned": [
+    "docs/workstreams/W9-3.json",
+    "docs/reports/fixed-50-processing-ledger.json",
+    "docs/reports/fixed-50-review-ledger.json",
+    "scripts/gates/verify-fixed-50-reconciliation.js",
+    "tests/gates/fixed-50-reconciliation.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W9.json",
+    "docs/workstreams/W9-1.json",
+    "docs/workstreams/W9-2.json",
+    "docs/workstreams/W9-4.json",
+    "docs/core/ROADMAP.json",
+    "docs/PLAN.md",
+    "docs/reports/w9-tranche-plan.json",
+    "docs/reports/w9-frozen-universe.json",
+    "docs/reports/w9-tranches/**",
+    "docs/reports/external-delivery-receipts/DA-R50/**",
+    "docs/core/PRODUCT.md",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "The frozen approved 50 and generated tranche membership come from W9-1.",
+    "Generated tranche execution mechanics come from W9-2.",
+    "W9-3 must not claim parent completion. It provides exact-once per-member accounting for W9-4 closeout."
+  ],
+  "interfaces": [
+    "A processing ledger is one machine-readable record of per-member execution accounting.",
+    "A review ledger is one machine-readable record of per-member review state and required follow-up.",
+    "Reconciliation rejects missing, duplicate and out-of-universe members, stale or unsafe evidence and any DA-R50 receipt mismatch."
+  ],
+  "start_after": [
+    "W9-1",
+    "W9-2"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A machine-readable processing ledger with exact-once accounting for every approved member.",
+    "A machine-readable review ledger for every member that needs review or follow-up.",
+    "A child-owned reconciliation verifier and targeted behavioural test that reject duplicate, missing or out-of-universe members, stale evidence digests and DA-R50 receipt mismatches."
+  ],
+  "acceptance_criteria": [
+    "The ledgers reconcile exactly to the frozen approved 50 with no missing, extra or duplicate member.",
+    "The ledgers record each non-ready member state needed for W9-4 completion reduction and closeout.",
+    "Every included member appears exactly once and retains a validated evidence path and digest under the frozen universe, plan and DA-R50 receipt identities.",
+    "The child-owned verifier fails if any generated tranche result is missing from the ledgers, counted twice, outside the frozen universe, or bound to stale evidence or a mismatched DA-R50 receipt.",
+    "The owned files do not overlap W9-1, W9-2 or W9-4."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W9-3.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/gates/verify-fixed-50-reconciliation.js",
+    "node --test tests/gates/fixed-50-reconciliation.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the processing and review ledgers defined, and every acceptance command with pass or fail status.",
+  "review_state": "drafted"
+}

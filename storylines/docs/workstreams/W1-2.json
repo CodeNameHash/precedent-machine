@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W1-2",
+  "title": "Prototype and programme demo surfaces",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w1-2-prototype-demo-surfaces",
+  "owner": "prototype demo agent",
+  "goal": "Build and bind the Ben-visible W1 proof surfaces, so the proof horizon has one clear admin status surface, one workflow prototype surface and one demonstration pack for review.",
+  "user_visible_result": "Ben can inspect one local programme surface and one fixture-only workflow prototype pack that show the exact W1 scope and required lawyer workflows.",
+  "in_scope": [
+    "Own the local-only admin programme surface that reads the machine registers and shows internal-proof feature and dependency state without mixing external work into internal counts.",
+    "Own the development-only workflow prototype route and its structurally distinct variants.",
+    "Own the static Metsera preview artefact and the demo note that names each required lawyer workflow.",
+    "Own the W1 workflow pack description for the fixed approval cases that cover the full Closing Status destination, the Opinions and Projections destination, the Management and Interests destination, cross-deal search and comparison, and the real internal sign-in and session boundary.",
+    "Show scope, workflow and interface shape only, without claiming live mutation, live Deal Terms ownership or factual approval."
+  ],
+  "out_of_scope": [
+    "Changing core proof-scope documents, which belong to W1-1.",
+    "Owning the candidate manifest, validator semantics or stale-on-change logic, which belong to W1-3.",
+    "Owning technical closeout or the separate Ben approval record, which belong to W1-4 and direct Ben action."
+  ],
+  "interfaces": [
+    "The admin programme page is evidence UI. It is not the durable source of truth. The source of truth stays in the machine-readable registers.",
+    "A prototype surface is fixture-only and development-only. It cannot imply live data, live correction mutation, admitted evidence or external package ownership.",
+    "A demo pack is a Ben-visible explanation of the exact W1 scope. It is not an approval record.",
+    "The W1 workflow pack must name fixed approval_case_id coverage for the full Closing Status destination, Opinions and Projections, Management and Interests, cross-deal search and comparison, and the real internal sign-in and session boundary. W1-2 describes those workflows but does not own the candidate manifest or Ben approval."
+  ],
+  "start_after": [
+    "W1-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch, exact head commit SHA, the demo surfaces created or updated, the workflows covered, every acceptance command with pass or fail status, any remaining risk or blocker, and one exact blocker or legal question only if work cannot continue.",
+  "review_state": "checked",
+  "reviewed_by": "codex",
+  "reviewed_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+  "required_outputs": [
+    "Machine-readable W1-2 brief checked against docs/workstreams/BRIEF-SCHEMA.json.",
+    "A Ben-visible scope and interface demonstration with the local prototype, worked Metsera example and each required lawyer workflow.",
+    "A local-only admin programme surface that reads current registers and shows internal-proof scope and dependency state without polluting internal counts with external work.",
+    "A demo note that names the W1 workflow pack and its limits.",
+    "A workflow-pack description that explicitly includes the full Closing Status destination, Opinions and Projections, Management and Interests, cross-deal search and comparison, and the real internal sign-in and session boundary."
+  ],
+  "acceptance_criteria": [
+    "The prototype and demo surfaces keep one clear reading order, one left navigation and equal party prominence where the shell requires it.",
+    "The Sale Process view remains source-text-first and does not replace disclosure text with an AI summary.",
+    "The Documents view distinguishes filing amendments from agreement or instrument amendments.",
+    "The Deal Terms and correction flows stay visibly fixture-only or mock-only and do not imply live mutation or local authorship of external Deal Terms output.",
+    "The admin programme surface reads machine registers, keeps internal roadmap counts internal-only and surfaces external dependencies separately.",
+    "The W1 workflow pack explicitly names fixed approval coverage for the full Closing Status destination, the Opinions and Projections destination, the Management and Interests destination, cross-deal search and comparison, and the real internal sign-in and session boundary."
+  ],
+  "files_owned": [
+    "docs/workstreams/W1-2.json",
+    "pages/admin/programme.js",
+    "pages/admin/programme.module.css",
+    "pages/admin/prototype/deal-workflows.js",
+    "pages/admin/prototype/deal-workflows.module.css",
+    "public/prototypes/metsera-pfizer-overview-preview.html",
+    "docs/review/w1-scope-and-interface-demo.md",
+    "tests/w1-2-prototype.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W1.json",
+    "docs/workstreams/W1-1.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/reports/w1-worked-examples.json",
+    "docs/reports/w1-approval-gate.json"
+  ],
+  "pinned_inputs": [
+    "The W1 proof-horizon scope documents aligned by W1-1.",
+    "The current Metsera / Pfizer design basis already captured in W1 artefacts.",
+    "Ben's rule that the main roadmap shows only work we run, and external dependencies must not pollute internal task counts."
+  ],
+  "acceptance_commands": [
+    "node scripts/validate-programme-registers.js",
+    "NODE_OPTIONS='--require=./tests/helpers/ci-no-network-guard.cjs' node --test tests/w1-2-prototype.test.js"
+  ]
+}

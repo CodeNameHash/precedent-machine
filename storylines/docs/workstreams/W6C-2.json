@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6C-2",
+  "title": "Adviser, fee and opinion extraction",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6c-2-adviser-fee-opinion-extraction",
+  "owner": "opinions extraction agent",
+  "goal": "Extract adviser identity, adviser role, advised-party attribution, disclosed fee items, opinion existence, opinion date and opinion provider from the approved proof source set using sealed W6C contracts and W6H source units only, without extracting analysis details, projection metrics or adviser-form comparisons.",
+  "user_visible_result": "The proof module can show who advised each party, which side attribution is disclosed or ambiguous, what fee items are disclosed, whether an opinion exists, who gave it and when it was delivered, each with exact evidence and typed states rather than one flattened adviser summary.",
+  "in_scope": [
+    "Consume the approved proof-source manifest from W6A and section or table units from W6H to extract adviser identities, roles, fee items, opinion existence, opinion date and opinion provider.",
+    "Support repeated advisers, repeated fee items and repeated opinions in one deal while preserving occurrence identity and direct evidence per item.",
+    "Capture adviser-to-party attribution only where the source discloses it. If attribution is not disclosed, return a typed ambiguous or not disclosed result rather than infer the side from context.",
+    "Capture exact evidence for each fee item, including table-cell or passage identity, fee type where disclosed and amount or range where disclosed.",
+    "Return typed states for absent, not disclosed, ambiguous, conflicting, source missing and failed extraction cases.",
+    "Add extraction fixtures and tests for at least one deal with multiple advisers, one with multiple fee items, one with more than one opinion provider or opinion date reference, one with ambiguous side attribution, one where the same firm appears for different parties without collapse and one typed absence case."
+  ],
+  "out_of_scope": [
+    "Analysis extraction, which remains in W6C-3.",
+    "Projection-set extraction and change comparison, which remain in W6C-4 and W6C-5.",
+    "Publication and review queue implementation, which remain in W6C-6 and W6C-7.",
+    "Adviser-form comparison, unusual drafting variance analysis or future adviser library work.",
+    "Fresh document discovery, fresh section location or table parsing beyond W6A and W6H outputs."
+  ],
+  "files_owned": [
+    "lib/opinions/extract.js",
+    "lib/opinions/resolve.js",
+    "lib/opinions/extract-advisers.js",
+    "lib/opinions/extract-fees.js",
+    "lib/opinions/extract-opinions.js",
+    "tests/w6c-2-extraction/advisers-fees-opinions.test.js",
+    "tests/w6c-2-extraction/*.test.js",
+    "tests/fixtures/w6c/adviser-fee-opinion/**",
+    "docs/workstreams/W6C-2.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6C-1.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6H.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/FEATURES.json",
+    "lib/locate-sections.js",
+    "lib/review/parse.js"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W6C-2 entry dated 2026-09-03: extract advisers, roles, fees, opinion existence, date and provider.",
+    "W6C parent brief dated 2026-09-03: every adviser, opinion status, date and fee has direct evidence and unit.",
+    "PRODUCT dated 2026-09-03: advisers must remain under the party they advise, and the internal proof records fees, opinion existence and date, and opinion provider.",
+    "TECHNICAL-SPEC dated 2026-09-03: each module fact uses direct evidence from admitted proof documents and must preserve typed states.",
+    "W6A is the source-of-truth proof manifest and W6H is the only approved section-and-table unit source."
+  ],
+  "interfaces": [
+    "W6C-2 consumes only approved W6A documents and W6H units. If the source set lacks the needed proxy section or fee table, the result must stay source missing or not disclosed.",
+    "Adviser identity is separate from adviser role and side attribution. Example: one bank can be present as an adviser identity even when the disclosure is unclear about whether it advised the target, the acquirer or both.",
+    "A disclosed fee item is direct evidence, not a derived total. W6C-2 may capture each line item separately, but it must not add them unless the source itself states a total.",
+    "Opinion existence is a typed fact. If the document says an adviser rendered an oral opinion, that is present. If the document says no opinion was obtained, that is also a typed result. Silence is not a present or absent opinion without a governed scope rule.",
+    "W6C-7 later handles conflict review. W6C-2 must preserve competing disclosed dates, providers or fee passages instead of choosing one silently."
+  ],
+  "start_after": [
+    "W6C-1"
+  ],
+  "completion_requires": [
+    "W6A",
+    "W6H"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "Extraction logic for adviser identities, roles, advised-party attribution, fee items, opinion existence, opinion date and opinion provider.",
+    "Fixture-backed proof that repeated advisers, repeated fees and repeated opinions stay as separate occurrences with direct evidence.",
+    "Typed non-result handling for ambiguous side attribution, missing source units and conflicting source passages."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6C-2 extracts advisers, adviser-side attribution, fees and core opinion facts only and depends on W6C-1, W6A and W6H.",
+    "The brief requires direct evidence per extracted adviser, fee item, opinion provider and opinion date.",
+    "The brief forbids analysis extraction, projection extraction, document discovery and adviser-form comparison.",
+    "The brief preserves repeated occurrences and typed states instead of collapsing them into one adviser summary.",
+    "Tests cover ambiguous side attribution, the same firm appearing for different parties without collapse, named lawyer where disclosed and a typed absent adviser disclosure that is not inferred.",
+    "The owned files do not overlap W6C-1 or W6C-3 through W6C-7 ownership."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6C-2.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w6c-2-extraction/*.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact adviser, advised-party, fee and opinion fields extracted, the repeated-occurrence and side-attribution cases covered, and any remaining blocker only if one required W6A proof document role is insufficient to extract a required W6C-2 fact without new legal judgement.",
+  "review_state": "drafted"
+}

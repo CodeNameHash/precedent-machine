@@ -1,0 +1,352 @@
+{
+  "deal": "topbuild-corp",
+  "deal_id": "7dc3a05f-b170-4d59-a255-b7103cca16e1",
+  "target": "TopBuild Corp.",
+  "generated_by": "scripts/enrich/derive-stance.js",
+  "deriver_version": "stance-v1.0.0",
+  "stance_updates": [
+    {
+      "position_id": "113d65c6-878b-486c-86f2-3ac150a81e26",
+      "action_id": "6e90bebf-8bde-53b5-b689-36bf6d7902c1",
+      "action_type": "ioi_submitted",
+      "term_key": "governance_social_terms",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an offer for TopBuild to designate one member to the QXO board, subject to QXO’s approval of TopBuild’s nominee"
+    },
+    {
+      "position_id": "f4adb803-70dc-4492-9503-ceaef1375f07",
+      "action_id": "8cb7e9df-e9cf-5784-879e-697b31f5cdc6",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "composed of $175 per share in cash and $325 per share in QXO shares"
+    },
+    {
+      "position_id": "61e96f94-d2f8-42cd-94bd-21503952e466",
+      "action_id": "e1236a06-ffce-5434-ae91-61eaf3dbe2ba",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "countered",
+      "rule": "lex.increased",
+      "evidence": "increased the",
+      "value_text": "increased the amount of cash consideration from $175 per share to $192 per share"
+    },
+    {
+      "position_id": "f3bad474-ed48-4996-840c-42126e214b34",
+      "action_id": "a6b4cc14-3df0-5f21-bb92-efda5bfa9504",
+      "action_type": "draft_exchanged",
+      "term_key": "treatment_of_awards",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "the rollover of TopBuild equity awards into corresponding equity awards of QXO"
+    },
+    {
+      "position_id": "951e8a62-83b1-4220-9e4b-360ca9bc2814",
+      "action_id": "6ec428b8-d445-592d-9e30-9b7751ac11f9",
+      "action_type": "draft_exchanged",
+      "term_key": "stockholder_approval_mechanics",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "reciprocal “force the vote” provisions requiring that, in the case of TopBuild, TopBuild submit the adoption of the merger agreement or, in the case of QXO, QXO submit the QXO share issuance proposal, to its stockholders notwithstanding any"
+    },
+    {
+      "position_id": "016a112f-3df4-4090-adfa-d2e69bd2b9a8",
+      "action_id": "95b866af-73f6-5ec4-9826-6db4527706f7",
+      "action_type": "ioi_submitted",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "with a proposal to set the fixed exchange ratio of the stock component closer to signing a definitive agreement"
+    },
+    {
+      "position_id": "a91d75d7-1e18-4fab-bc09-e8e9365683c0",
+      "action_id": "7607fec1-d5c8-5b6a-897e-f16bde3518d2",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "increase the cash component of the January 29 Proposal to $227.25 per share, or 45% of the total consideration of $505 per share"
+    },
+    {
+      "position_id": "b14540c0-33a6-447e-84db-6dcf00b133ec",
+      "action_id": "9b1c4ea2-d6b1-56d1-ab9b-04ffafad9327",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$390 per share"
+    },
+    {
+      "position_id": "b7f46831-77f0-46b0-9a14-cc204b1d561c",
+      "action_id": "6e90bebf-8bde-53b5-b689-36bf6d7902c1",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$227.25 in cash per share and 11.110 shares of QXO common stock"
+    },
+    {
+      "position_id": "def2cec9-a057-49ee-890a-792f2c3b5609",
+      "action_id": "6e90bebf-8bde-53b5-b689-36bf6d7902c1",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$505 per share"
+    },
+    {
+      "position_id": "49c216a7-85ed-475c-987d-79ea065d21f9",
+      "action_id": "9b1c4ea2-d6b1-56d1-ab9b-04ffafad9327",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an all-stock transaction"
+    },
+    {
+      "position_id": "cf15a2bb-1ca5-4bc4-a84b-6fb1898796a1",
+      "action_id": "d3b3268b-291d-5915-a8d7-3f6a7029877e",
+      "action_type": "board_met",
+      "term_key": "consideration_mix",
+      "stance": "rejected",
+      "rule": "lex.inadequate",
+      "evidence": "inadequate",
+      "value_text": "the TopBuild board continued to view the January 29 Proposal as inadequate due to insufficient cash component of the purchase price"
+    },
+    {
+      "position_id": "fb594396-ac0f-4777-8647-0ec1197cca02",
+      "action_id": "b6bd162b-43b3-5cf6-b23c-fd6828156583",
+      "action_type": "board_met",
+      "term_key": "consideration_mix",
+      "stance": "countered",
+      "rule": "lex.suggestion_to_increase",
+      "evidence": "suggestion was to increase",
+      "value_text": "the TopBuild board’s suggestion was to increase the proportion of cash consideration"
+    },
+    {
+      "position_id": "41762402-a509-43ed-becd-73d80137ae19",
+      "action_id": "36ca124a-0c8c-5822-8466-c33ba97b4c0a",
+      "action_type": "document_executed",
+      "term_key": "confidentiality_terms",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "did not include a ‘standstill’ or similar restriction limiting the ability of either party to make a proposal regarding a potential transaction"
+    },
+    {
+      "position_id": "ee7b7231-4b54-4fd0-86de-2dd078a2c96b",
+      "action_id": "7fbbdc59-bf65-5967-8866-9300cb911871",
+      "action_type": "negotiation_session_held",
+      "term_key": "consideration_mix",
+      "stance": "countered",
+      "rule": "lex.should_be_increased",
+      "evidence": "should be increased",
+      "value_text": "the cash component of the purchase price should be increased"
+    },
+    {
+      "position_id": "9695e7f8-ee15-4d81-855a-18807683f345",
+      "action_id": "e1236a06-ffce-5434-ae91-61eaf3dbe2ba",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$505 per TopBuild share"
+    },
+    {
+      "position_id": "2fbba846-ff5c-4d4c-b322-aaf71559af54",
+      "action_id": "cbed2bbf-3e1f-58d1-af84-b56ee1e83283",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$227.25 in cash per share and 10.703 QXO shares for each TopBuild share"
+    },
+    {
+      "position_id": "5bf696b8-56e5-41fd-93db-1f92f20104d3",
+      "action_id": "95b866af-73f6-5ec4-9826-6db4527706f7",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$505 per share"
+    },
+    {
+      "position_id": "8aa4cef1-f659-4eab-ba79-3a5e2e710df8",
+      "action_id": "a6b4cc14-3df0-5f21-bb92-efda5bfa9504",
+      "action_type": "draft_exchanged",
+      "term_key": "antitrust_efforts",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a requirement that each party use reasonable best efforts to obtain required regulatory approvals"
+    },
+    {
+      "position_id": "bd660636-ef08-4305-9551-523a7d3146ed",
+      "action_id": "7314e267-08dd-5bd3-8891-53d6b1c157a0",
+      "action_type": "negotiation_session_held",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "$227.25 in cash per share and $277.75 per share in QXO common stock"
+    },
+    {
+      "position_id": "2d41aa09-2da3-40df-b2c0-106e9fdfecc1",
+      "action_id": "cbed2bbf-3e1f-58d1-af84-b56ee1e83283",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "to acquire TopBuild for $505 per share"
+    },
+    {
+      "position_id": "c8bb00ed-126b-4ad0-8613-9d51f8114009",
+      "action_id": "a6b4cc14-3df0-5f21-bb92-efda5bfa9504",
+      "action_type": "draft_exchanged",
+      "term_key": "reverse_termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "no reverse termination fee payable by QXO in the event of a failure to obtain such approvals"
+    },
+    {
+      "position_id": "a09d28fd-f9c2-4cdf-a588-e9232564c4b7",
+      "action_id": "6ec428b8-d445-592d-9e30-9b7751ac11f9",
+      "action_type": "draft_exchanged",
+      "term_key": "no_shop",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "customary reciprocal non-solicit obligations with respect to alternative proposals"
+    },
+    {
+      "position_id": "3f17119b-7de7-4c77-9ce1-a8240003b963",
+      "action_id": "6ec428b8-d445-592d-9e30-9b7751ac11f9",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a reciprocal termination fee equal to 5.0% of each party’s implied equity value in the transaction"
+    },
+    {
+      "position_id": "55de5d7c-41f8-4466-8784-9e480254f668",
+      "action_id": "6fb862cb-f6bf-5ed6-8be6-f41c05ad8ee7",
+      "action_type": "draft_exchanged",
+      "term_key": "governance_social_terms",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "the appointment of a number of TopBuild directors to the QXO board at closing"
+    },
+    {
+      "position_id": "c4a05d88-0bb7-4aa0-8d63-58a998c89238",
+      "action_id": "6fb862cb-f6bf-5ed6-8be6-f41c05ad8ee7",
+      "action_type": "draft_exchanged",
+      "term_key": "voting_support",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "that the supporting stockholder enter into a voting agreement to vote for the QXO share issuance proposal at the QXO stockholder meeting"
+    },
+    {
+      "position_id": "ce5bd4d5-df6a-4708-a16a-9447558a7b7e",
+      "action_id": "544275b9-ecf6-504e-91ab-ff58ec044082",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "rejected",
+      "rule": "lex.rejected",
+      "evidence": "rejection",
+      "value_text": "a rejection of the reciprocal termination fee of 5.0% proposed in Paul, Weiss’s initial draft"
+    },
+    {
+      "position_id": "9c45143b-0d82-4643-956c-8c5d3fc3bd65",
+      "action_id": "544275b9-ecf6-504e-91ab-ff58ec044082",
+      "action_type": "draft_exchanged",
+      "term_key": "reverse_termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "the addition of a reverse termination fee payable by QXO in the event of a failure to obtain required regulatory approvals"
+    },
+    {
+      "position_id": "c40cf2b6-69e7-49c0-901a-729c4f16dc18",
+      "action_id": "544275b9-ecf6-504e-91ab-ff58ec044082",
+      "action_type": "draft_exchanged",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "the addition of a cash-and-stock election mechanism for TopBuild stockholders"
+    },
+    {
+      "position_id": "e3d0eaa8-0165-4209-a379-9b95d97a44a0",
+      "action_id": "544275b9-ecf6-504e-91ab-ff58ec044082",
+      "action_type": "draft_exchanged",
+      "term_key": "antitrust_efforts",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a heightened regulatory efforts standard requiring QXO to take all actions necessary to obtain required regulatory clearances, including divestitures and the defense of any litigation challenging the potential transaction"
+    },
+    {
+      "position_id": "1c178638-2956-47a4-91cd-f17304f71c79",
+      "action_id": "95b866af-73f6-5ec4-9826-6db4527706f7",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "composed of $227.25 in cash and $277.75 in QXO common stock"
+    },
+    {
+      "position_id": "34d01449-9088-4062-b582-e6f2548d3f13",
+      "action_id": "8cb7e9df-e9cf-5784-879e-697b31f5cdc6",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$500 per share"
+    },
+    {
+      "position_id": "b5694701-d3a5-440c-a918-28caa2921321",
+      "action_id": "7314e267-08dd-5bd3-8891-53d6b1c157a0",
+      "action_type": "negotiation_session_held",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "the proposed acquisition of TopBuild for $505 per share, composed of $227.25 in cash per share and $277.75 per share in QXO common stock"
+    }
+  ],
+  "left_null": [
+    {
+      "position_id": "56f338dc-bed2-4989-827d-3fe72c00bff3",
+      "action_id": "89bd90f5-d4c4-51e6-ac6b-a055b11fa26c",
+      "action_type": "board_met",
+      "term_key": "price_per_share",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "$505 per TopBuild share",
+      "reason": "deliberative_no_speech_act"
+    }
+  ]
+}

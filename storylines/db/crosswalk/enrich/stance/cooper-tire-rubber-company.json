@@ -1,0 +1,164 @@
+{
+  "deal": "cooper-tire-rubber-company",
+  "deal_id": "cf32899a-37c6-4147-8350-4a2e132a30db",
+  "target": "Cooper Tire & Rubber Company",
+  "generated_by": "scripts/enrich/derive-stance.js",
+  "deriver_version": "stance-v1.0.0",
+  "stance_updates": [
+    {
+      "position_id": "672fdf59-4447-43fc-baca-7a0743deae3c",
+      "action_id": "5e831423-d851-51b9-9a48-ef287755ac50",
+      "action_type": "approach_made",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$45.50 per share"
+    },
+    {
+      "position_id": "97414054-ae0b-4d2c-8e67-5b11d35a1c2f",
+      "action_id": "f3bfc66d-3586-525a-a683-ab56462106f9",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$53.50"
+    },
+    {
+      "position_id": "ba97e2bd-5709-4b06-9d4b-efde68a37182",
+      "action_id": "17f49929-f5bd-5618-a238-2c58c00ac863",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$52.50 per share"
+    },
+    {
+      "position_id": "a24cb473-f674-46ae-962a-e25c4b83530d",
+      "action_id": "ab6730bd-916f-5c58-85c7-8222abfd4487",
+      "action_type": "negotiation_session_held",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "$53.50"
+    },
+    {
+      "position_id": "2f2ad606-0542-40f7-83c9-de4cf66a72bc",
+      "action_id": "4804da4e-a851-5ff7-9716-243ecc884d35",
+      "action_type": "document_executed",
+      "term_key": "nda_standstill",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "included customary non-disclosure provisions and a standstill arrangement"
+    },
+    {
+      "position_id": "28222a0a-924c-4673-8887-9018984955f8",
+      "action_id": "713d3586-f1fd-5454-a270-8d15ef973f07",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a value of a $44.00 per share of Cooper Tire common stock"
+    },
+    {
+      "position_id": "0c2caeb8-2c10-4ecc-83e6-5b53cb9b5e57",
+      "action_id": "1de54611-ae69-5486-974d-c7527a25e9ef",
+      "action_type": "approach_made",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "cash and stock offer"
+    },
+    {
+      "position_id": "ade9e8ce-e1bb-4b2f-9422-f9126ba58d1e",
+      "action_id": "5e831423-d851-51b9-9a48-ef287755ac50",
+      "action_type": "approach_made",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "consisting of cash and stock consideration"
+    },
+    {
+      "position_id": "4a7e6369-cff0-4651-ad63-bff3597f9347",
+      "action_id": "c3f3ca98-8668-55f6-b063-5119a516f08b",
+      "action_type": "approach_made",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "willingness to base the share consideration portion of the offer price on the ten-day weighted average stock price of Goodyear common stock, which as of the close of business on such date was $13.56"
+    },
+    {
+      "position_id": "a51a2828-9ccb-4d86-b750-c249b99bc4fd",
+      "action_id": "713d3586-f1fd-5454-a270-8d15ef973f07",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$35.21 in cash and 0.914 of a share of Goodyear common stock in exchange for each Cooper Tire share"
+    },
+    {
+      "position_id": "988b0b71-440e-484e-8582-cd6ef256958c",
+      "action_id": "26583bb6-1cc2-52b4-b7a1-00a979ecd65b",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "approximately $44.00 per Cooper Tire share based on Goodyear’s then-current share price"
+    },
+    {
+      "position_id": "386ff2f4-1f1a-4051-84dd-24e606e81972",
+      "action_id": "f3bfc66d-3586-525a-a683-ab56462106f9",
+      "action_type": "ioi_submitted",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "Cooper Tire’s desire for assurances on closing certainty"
+    }
+  ],
+  "left_null": [
+    {
+      "position_id": "40f371b9-71eb-4a8c-a20b-f388fd0dcc8a",
+      "action_id": "c56df613-f6b2-5275-8fdd-f4c32bc825c7",
+      "action_type": "negotiation_session_held",
+      "term_key": "consideration_mix",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "$41.75 per share in cash and 0.907 of a share of Goodyear common stock",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "e9787749-e6c2-4299-b69a-dba631166f15",
+      "action_id": "c56df613-f6b2-5275-8fdd-f4c32bc825c7",
+      "action_type": "negotiation_session_held",
+      "term_key": "price_per_share",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "$41.75 per share in cash and 0.907 of a share of Goodyear common stock",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "e11ed6c4-f836-470d-a278-e57403ec1448",
+      "action_id": "4e14c37e-2a8c-51b5-9008-c88a2398bec1",
+      "action_type": "negotiation_session_held",
+      "term_key": "nda_standstill",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "an 18-month standstill provision",
+      "reason": "deliberative_no_speech_act"
+    }
+  ]
+}

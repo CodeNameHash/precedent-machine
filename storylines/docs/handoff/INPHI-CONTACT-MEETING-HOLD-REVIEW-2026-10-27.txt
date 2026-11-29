@@ -1,0 +1,42 @@
+INPHI CONTACT AND MEETING HOLD REVIEW
+27 October 2026. Read-only source review. No correction selected or applied.
+
+Evidence
+Final audit SHA256: 25f6fee10b6d7d0446c3e9de61bcda9ef2b271c72c0da1a551eb57e90d615055.
+Snapshot: analysis-snapshot:c5580ffdd48b151df97ecf5bb45184f55bbe609daa29366401b9039c66636365.
+Canonical source: .extract-runs/inphi-ordinary214-audit27-20261020-v2/registry/intake/7d2f750640528fa469ea536d709002bf53dfa84f1fe5050c8990f5bce0f003f0/source/local-source-bundle.json.
+Indices below are zero-based. Read complete units 2-4, 16-18 and 65-67, and the four original candidate values. This is not a full filing completeness review.
+
+1. Undated meeting: source information is limited, not an omitted exact date.
+Candidate: candidate:9b649c93e8800eb2ee65a4b2ac24f9574e96820fe3e80cf9111f47e146bb9fda.
+Source 3: source-unit:4272e14c3d42a4a2d0d50ca6bb9647b0870c7066d2ebc59fd86df87d15f435f4.
+Text SHA256: 3478738d87237f5ac08278450bf4493c8a7a2c0573ec34fe76fc1d688e801ab3.
+Quote: "In September 2017, Dr. Tamer and Mr. Murphy had a meeting". A separate sentence says: "Shortly thereafter, Dr. Tamer met with Gary Ignatin".
+The held meeting is the second meeting. Its /meeting_date is null. Its /meeting_label already preserves the relative sequence. Unit 2 concerns discussions from time to time; unit 4 begins a different March 2018 contact. Neither supplies the second meeting's date. Do not copy September 2017 from the first meeting or invent a day.
+The current completeness rule requires meeting_date (phase1c-process-profile.js:64), although the schema permits null. This is a representation/completeness limitation for an expressly reported undated meeting, not a factual extraction omission. No value correction proposed. A future explicit relative-time meeting contract could preserve this disclosure without fabricating a calendar date; its identity and ownership effects need tests before adoption.
+
+2. Meeting detail: clear missing ownership reference, already covered by a supported proposal.
+Candidate: candidate:e32631527b7011a04c1c7e26cd9920ea602dbb6e8547486312a3e8583c62656a.
+Same source 3 and text hash. Quote: "Shortly thereafter, Dr. Tamer met with Gary Ignatin, Senior Vice President Corporate Development of Marvell, to discuss Inphi’s products, markets and customers and the possibility of a potential strategic transaction."
+Original /occurrence_scope is MEETING_DETAIL but /meeting_reference is null. The discussion and its meeting have the same exact evidence:
+evidence-span:83b908feec9e8e82b1fed84a737434d9dd12ab346da041ed7c8e106d2b357e18.
+Minimum source-supported correction is the existing proposal candidate-source-audit-proposal:291e77355d3f2b846d8fa0e6bf26496ab0e9163bfab3931e6c22a5dcb64a2a3b: reference that current meeting. Keep the earlier Tamer-Murphy meeting evidence-span:4bc800ecec5d755d61377090ed4b555c806742236f9f132a84ed77b38d384703 as related history only. Keep event_date null and relative_time "Shortly thereafter". Do not merge the meetings. See INPHI-REMAINING-CORRECTIONS-REVIEW-2026-10-27.txt for whole-value review. Fixing this reference does not itself remove the separate meeting-date hold.
+
+3. Strategic-party contact: no express contact date; adjacent dates must not be inherited.
+Candidate: candidate:50abdf4aeabab05c220948bd28594ab77a08d42a787c338145dc12698c2d329d.
+Source 17: source-unit:423689942bde518d0d52452107d7b335f409fc46d2708b43495fb606a1da42e5.
+Text SHA256: 61007ff91a53be1361ae8f95fda83c24108f778b4d5de86462d72cc81f1f6821.
+Quote: "The Inphi Board also determined that Dr. Tamer should reach out to one potential strategic party that was not contacted in 2019." Later in that paragraph: "Dr. Tamer had a conversation with the chief executive officer of such strategic party and they did not express any interest in proceeding with a strategic transaction with Inphi."
+Original /contact_date and /relative_time are null. The actors, subject, lack of interest and reference to the Board direction are retained. The paragraph dates the Board meeting September 21, not expressly the later narrated conversation. Unit 16 concerns September 20 NDA execution. Unit 18 says "Later on September 21, 2020" for a separate Inphi-Marvell management meeting. That phrase does not date the strategic-party conversation or establish that it occurred before the management meeting.
+The narrative suggests implementation of the Board direction, but supplies no express timing phrase for this conversation. Adding "following the September 21 Board direction" would be an interpretive chronology, not a mechanical recovery of omitted words. No factual correction proposed. Preserve unknown timing and the existing Board link. The current contact completeness rule requires a date or relative_time (phase2-process-profile.js:61-64); a future policy for expressly reported undated contacts is distinct from repairing this source value.
+
+4. Diligence calls: participants missing from disclosure; plural activity also limits classification.
+Candidate: candidate:90eb4398e379cb962dfc4218a816998181582215fa96c02b2a584ad61a73b6e2.
+Source 66: source-unit:e6d76db82c13d84c75372b14946cb9b1eeabb005b0513767fb6853dc317b4cd4.
+Text SHA256: da160d7d72966f424f29a072b526b42e050b0724ed0e2737c0636a71759ea028.
+Quote: "On October 26, 2020, representatives of Hogan Lovells delivered comments on Inphi’s draft disclosure schedule to the Merger Agreement, due diligence calls were held and representatives of Inphi’s and Marvell’s respective internal legal teams, Pillsbury and Hogan Lovells continued to negotiate".
+Original /actors is []; /contact_date is October 26, 2020; /contact_form is Calls; /subject is Due diligence. The passive clause names no participants. Hogan Lovells is the subject of delivery, while the legal teams and counsel are the subjects of negotiation. Do not transfer either set into the intervening diligence clause. Unit 65 concerns October 25 negotiations. Unit 67 concerns separate October 26-27 telephone discussions between Marvell's nominating and governance committee and Tamer. Neither supplies the diligence-call participants.
+No actor correction proposed. Preserve the disclosed date, plural calls, unknown count and unknown participants. The current contact contract requires actors and describes one contact (phase2-process-profile.js:61-64). A later reviewed aggregate-activity classification may preserve the reported calls, but must not invent a single event, count or participants. This is a classification/completeness issue, not evidence that the calls did not occur. The saved audit's UNCERTAIN concept result remains unchanged.
+
+Result
+One clear mechanical omission: the meeting-detail ownership reference, already addressed by an unapplied, independently source-reviewed proposal. Three remaining holds concern unknown timing, unknown participants or current completeness/classification rules. No safe exact-date or actor fill is supported by the inspected neighbouring paragraphs. No opinion review duplicated. No saved source, candidate, audit, hold or qualification changed.

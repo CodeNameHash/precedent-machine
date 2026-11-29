@@ -1,0 +1,185 @@
+/* WP-V5-017 — design tokens, CSS custom-property mirror.
+ *
+ * Hand-kept in parity with components/chrome/tokens.js (the JS source of
+ * truth; tests/ui/tokens.test.js asserts the two agree). Every chrome/
+ * evidence/deal/phrasebook stylesheet reads these vars — no component file
+ * hardcodes a hex, a px font-size, or a border-radius.
+ *
+ * Design-polish reversal (Ben, 2026-07-25): this file used to force a
+ * monochrome, sharp-corner "Mergertrace" look built from a design brief
+ * rather than from the app Ben actually uses. It now mirrors the legacy
+ * Corpus skin's palette (styles/globals.css — paper/ink/accent-blue) and
+ * restores rounded corners, so /storylines reads as the same product as
+ * pages/index.js, pages/deals/[dealId].js, and pages/query.js. Fonts stay
+ * self-hosted (Tinos/Inter/IBM Plex Mono) rather than switching to a live
+ * Google Fonts @import (that caused a render-blocking hang previously) —
+ * they're close analogs to the legacy serif wordmark + Hanken Grotesk body.
+ */
+
+:root {
+  /* fonts */
+  --mtx-font-serif: 'Tinos', Georgia, 'Times New Roman', serif;
+  --mtx-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --mtx-font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* ink scale + accent — matches styles/globals.css's paper/ink/accent vars
+     exactly (same hex values), one ink language across the whole app */
+  --mtx-paper: #fafaf9;
+  --mtx-surface: #ffffff;
+  --mtx-ink-900: #1a1a18;
+  --mtx-ink-700: #44423e;
+  --mtx-ink-500: #6d6b66;
+  --mtx-ink-300: #a6a39d;
+  --mtx-ink-100: #e8e7e3;
+  --mtx-line: #e8e7e3;
+  --mtx-accent: #1b3fa0;
+  --mtx-accent-deep: #142e78;
+  --mtx-accent-soft: color-mix(in srgb, var(--mtx-accent) 10%, transparent);
+  --mtx-buyer: #2f6b43;
+  --mtx-seller: #9a3326;
+  --mtx-warn: #b5862e;
+  --mtx-warn-soft: color-mix(in srgb, #b5862e 12%, transparent);
+
+  /* rounded corners, matching the legacy Corpus skin's card/chip radii */
+  --mtx-radius: 10px;
+  --mtx-radius-sm: 6px;
+  --mtx-radius-md: 10px;
+  --mtx-radius-lg: 13px;
+  --mtx-radius-pill: 999px;
+
+  /* 4px base spacing scale */
+  --mtx-space-1: 4px;
+  --mtx-space-2: 8px;
+  --mtx-space-3: 12px;
+  --mtx-space-4: 16px;
+  --mtx-space-5: 24px;
+  --mtx-space-6: 32px;
+  --mtx-space-7: 48px;
+  --mtx-space-8: 64px;
+
+  /* chrome geometry */
+  --mtx-header-height: 64px;
+  --mtx-content-max-width: 1120px;
+  --mtx-content-padding: 24px;
+
+  color-scheme: light;
+}
+
+/* Dark-mode parity: mirrors the legacy shadcn `.dark` HSL values
+ * (styles/tailwind.css) translated into this file's ink/paper language, so
+ * /storylines is legible whether the OS/browser prefers dark or the app's
+ * own `.dark` class (Tailwind darkMode: 'class') is set on a parent. Every
+ * component under components/chrome/* reads only these custom properties —
+ * never a literal hex — so both themes fall out of this one block. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mtx-paper: #0f0f0e;
+    --mtx-surface: #1a1a18;
+    --mtx-ink-900: #f2f1ee;
+    --mtx-ink-700: #cfcdc7;
+    --mtx-ink-500: #a3a099;
+    --mtx-ink-300: #726f68;
+    --mtx-ink-100: #33322e;
+    --mtx-line: #33322e;
+    --mtx-accent: #7d9dff;
+    --mtx-accent-deep: #a9c0ff;
+    --mtx-accent-soft: color-mix(in srgb, var(--mtx-accent) 16%, transparent);
+    --mtx-buyer: #5fbf83;
+    --mtx-seller: #e08874;
+    --mtx-warn: #dcae5c;
+    --mtx-warn-soft: color-mix(in srgb, #dcae5c 16%, transparent);
+    color-scheme: dark;
+  }
+}
+
+/* Explicit override in either direction — wins over the media query so a
+ * future in-app theme toggle (Tailwind's `.dark` on <html>, or a
+ * data-theme attribute) is respected instead of only following the OS. */
+:root[data-theme='dark'],
+html.dark {
+  --mtx-paper: #0f0f0e;
+  --mtx-surface: #1a1a18;
+  --mtx-ink-900: #f2f1ee;
+  --mtx-ink-700: #cfcdc7;
+  --mtx-ink-500: #a3a099;
+  --mtx-ink-300: #726f68;
+  --mtx-ink-100: #33322e;
+  --mtx-line: #33322e;
+  --mtx-accent: #7d9dff;
+  --mtx-accent-deep: #a9c0ff;
+  --mtx-accent-soft: color-mix(in srgb, var(--mtx-accent) 16%, transparent);
+  --mtx-buyer: #5fbf83;
+  --mtx-seller: #e08874;
+  --mtx-warn: #dcae5c;
+  --mtx-warn-soft: color-mix(in srgb, #dcae5c 16%, transparent);
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --mtx-paper: #fafaf9;
+  --mtx-surface: #ffffff;
+  --mtx-ink-900: #1a1a18;
+  --mtx-ink-700: #44423e;
+  --mtx-ink-500: #6d6b66;
+  --mtx-ink-300: #a6a39d;
+  --mtx-ink-100: #e8e7e3;
+  --mtx-line: #e8e7e3;
+  --mtx-accent: #1b3fa0;
+  --mtx-accent-deep: #142e78;
+  --mtx-accent-soft: color-mix(in srgb, var(--mtx-accent) 10%, transparent);
+  --mtx-buyer: #2f6b43;
+  --mtx-seller: #9a3326;
+  --mtx-warn: #b5862e;
+  --mtx-warn-soft: color-mix(in srgb, #b5862e 12%, transparent);
+  color-scheme: light;
+}
+
+.mtx-scope {
+  background: var(--mtx-paper);
+  color: var(--mtx-ink-900);
+  font-family: var(--mtx-font-sans);
+}
+
+/* Design-polish reversal follow-up (Ben, 2026-07-25): the deals index went
+ * back to the legacy Deal Repo table (components/legacy/DealTable.jsx),
+ * reused wholesale from pages/index.js — which means its cells read the
+ * Tailwind shadcn tokens (--background/--foreground/--muted-foreground/
+ * --brand, styles/tailwind.css), NOT the --mtx-* vars above. Those Tailwind
+ * tokens only flip for dark mode via an explicit `.dark` class (never a
+ * prefers-color-scheme media query), while `.mtx-scope` (every
+ * pages/storylines/* page, including the reworked deals index) DOES follow
+ * the OS preference for its own --mtx-* vars. Nested inside `.mtx-scope`
+ * with no `.dark` class present, that mismatch left the legacy table's
+ * near-black `text-foreground` cells rendering on the mtx-scope's
+ * OS-dark background — illegible. Scoped (not global) parity fix: mirror
+ * styles/tailwind.css's `.dark` values onto the Tailwind tokens only when
+ * nested in `.mtx-scope`, using the same three trigger conditions
+ * `.mtx-scope` itself already uses (OS preference, and both explicit
+ * data-theme overrides) — pages/index.js and the rest of the legacy shell
+ * are untouched, this never applies outside `.mtx-scope`. */
+@media (prefers-color-scheme: dark) {
+  .mtx-scope {
+    --background: 0 0% 3.9%;
+    --foreground: 0 0% 98%;
+    --muted: 0 0% 14.9%;
+    --muted-foreground: 0 0% 63.9%;
+    --border: 0 0% 14.9%;
+  }
+}
+
+:root[data-theme='dark'] .mtx-scope,
+html.dark .mtx-scope {
+  --background: 0 0% 3.9%;
+  --foreground: 0 0% 98%;
+  --muted: 0 0% 14.9%;
+  --muted-foreground: 0 0% 63.9%;
+  --border: 0 0% 14.9%;
+}
+
+:root[data-theme='light'] .mtx-scope {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 7%;
+  --muted: 0 0% 96.1%;
+  --muted-foreground: 0 0% 42%;
+  --border: 0 0% 86%;
+}

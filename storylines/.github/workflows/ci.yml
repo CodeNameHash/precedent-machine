@@ -1,0 +1,51 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Active product behaviour, prevents ungrounded snapshots, unsafe package display and checklist drift
+        run: pnpm test
+      - name: Production build, prevents an unshippable application bundle
+        run: pnpm build
+      - name: Authentication and secret boundaries, prevents a public checklist route and browser credential exposure
+        run: pnpm test:auth
+
+  macos-worker:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Verify native macOS test host
+        run: node -e "require('node:assert/strict').equal(process.platform, 'darwin')"
+      - name: Native supervisor ownership and service configuration
+        env:
+          NODE_OPTIONS: --require=./tests/helpers/ci-no-network-guard.cjs
+        run: >-
+          node --test
+          tests/ordinary-analysis-service-supervisor-process.test.js
+          tests/ordinary-analysis-supervisor-launch-agent.test.js
+          tests/run-ordinary-analysis-service-supervisor-cli.test.js
+          tests/private-kernel-lock.test.js
+          tests/local-analysis-runner.test.js
+          tests/ordinary-analysis-kernel-lock-recovery.test.js
+          tests/ordinary-analysis-worker.test.js
+          tests/phase1a-content-addressed-store.test.js
+          tests/phase1c-candidate-source-audit-store.test.js
+          tests/phase1c-saved-source-audit.test.js

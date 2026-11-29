@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "kind": "w1_scope_lock",
+  "created_at": "2026-09-04T12:00:00Z",
+  "locked_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+  "proof_features_artifact": {
+    "path": "docs/core/FEATURES.json",
+    "digest": "sha256:0247b9ec8c59fe72b07bf0f018a2f423bab20af10ae33aa5759c3b0fc78c25e7"
+  },
+  "feature_classification": [
+    {
+      "feature_id": "CORE-001",
+      "classification": "Ben judges now",
+      "reason": "Cross-deal search and comparison is a direct W1 review case."
+    },
+    {
+      "feature_id": "CORE-002",
+      "classification": "Ben judges now",
+      "reason": "Overview hierarchy and shell shape are direct W1 review cases."
+    },
+    {
+      "feature_id": "CORE-003",
+      "classification": "Ben judges now",
+      "reason": "Evidence opening and correction routing are direct W1 review cases."
+    },
+    {
+      "feature_id": "CORE-004",
+      "classification": "Ben judges now",
+      "reason": "The signed-but-not-closed tracker is a direct W1 review case."
+    },
+    {
+      "feature_id": "CORE-005",
+      "classification": "context only",
+      "reason": "Entity histories stay in proof scope but are not a separate W1 approval question."
+    },
+    {
+      "feature_id": "CORE-006",
+      "classification": "Ben judges now",
+      "reason": "Overview-owned transaction and governance facts are part of the approved Overview field lock."
+    },
+    {
+      "feature_id": "CORE-007",
+      "classification": "Ben judges now",
+      "reason": "Documents and amendment-chain behaviour is a direct W1 review case."
+    },
+    {
+      "feature_id": "CORE-010",
+      "classification": "context only",
+      "reason": "Trust reporting stays in proof scope but does not change the shell or module approval questions."
+    },
+    {
+      "feature_id": "CORE-011",
+      "classification": "deferred",
+      "reason": "Citation exports remain a proof feature but W7-7 owns the later execution and review surface."
+    },
+    {
+      "feature_id": "CORE-012",
+      "classification": "deferred",
+      "reason": "Saved-query and share-state behaviour remains a proof feature but W7-8 owns the later execution and review surface."
+    },
+    {
+      "feature_id": "DA-001",
+      "classification": "Ben judges now",
+      "reason": "Deal Terms entry and summary ownership are direct W1 review cases."
+    },
+    {
+      "feature_id": "DA-002",
+      "classification": "Ben judges now",
+      "reason": "Provision analysis is part of the visible Deal Terms destination Ben reviews now."
+    },
+    {
+      "feature_id": "DA-003",
+      "classification": "Ben judges now",
+      "reason": "Deal Terms search and comparison are part of the visible module scope Ben reviews now."
+    },
+    {
+      "feature_id": "ST-001",
+      "classification": "Ben judges now",
+      "reason": "The source-text-first disclosure reader is a direct W1 review case."
+    },
+    {
+      "feature_id": "ST-002",
+      "classification": "Ben judges now",
+      "reason": "Bidders, bids, price path, exclusivity and deal jumps are part of the visible Sale Process scope Ben reviews now."
+    },
+    {
+      "feature_id": "ST-003",
+      "classification": "Ben judges now",
+      "reason": "Sale Process search and comparison stay inside the direct visible-module review set."
+    },
+    {
+      "feature_id": "ST-004",
+      "classification": "Ben judges now",
+      "reason": "People, adviser and counsel context appears in the visible Sale Process and Overview module scope."
+    },
+    {
+      "feature_id": "ST-005",
+      "classification": "Ben judges now",
+      "reason": "The precedent-situation index is part of the visible Sale Process retrieval scope Ben reviews now."
+    },
+    {
+      "feature_id": "ST-006",
+      "classification": "Ben judges now",
+      "reason": "Board and committee meeting coverage sits inside the visible Sale Process destination."
+    },
+    {
+      "feature_id": "ST-007",
+      "classification": "Ben judges now",
+      "reason": "Conflict disclosures and clearances drive visible Overview attention and Sale Process scope."
+    },
+    {
+      "feature_id": "FA-001",
+      "classification": "Ben judges now",
+      "reason": "Opinions, fees and opinion status are direct visible-module questions in W1."
+    },
+    {
+      "feature_id": "FA-002",
+      "classification": "Ben judges now",
+      "reason": "Opinion analyses and projection versions are direct visible-module questions in W1."
+    },
+    {
+      "feature_id": "EE-001",
+      "classification": "Ben judges now",
+      "reason": "Management and Interests is a named W1 destination for direct review."
+    },
+    {
+      "feature_id": "OPS-001",
+      "classification": "mechanical team decision",
+      "reason": "Real internal sign-in remains required, but the auth contract itself is not a Ben scope disposition."
+    },
+    {
+      "feature_id": "OPS-004",
+      "classification": "mechanical team decision",
+      "reason": "Runtime dependency hardening is required proof infrastructure, not a product-scope approval question."
+    }
+  ],
+  "core_documents": [
+    {
+      "path": "docs/PLAN.md",
+      "digest": "sha256:83fd065311ba78d492646b422c13c3faa12046abfa37b32d48a6455e56501d16"
+    },
+    {
+      "path": "docs/core/PRODUCT.md",
+      "digest": "sha256:5e8a963b35f06ce577a9f2067e8b7082aaa5b4235da214d2121d28cbccf7d684"
+    },
+    {
+      "path": "docs/core/FEATURES.json",
+      "digest": "sha256:0247b9ec8c59fe72b07bf0f018a2f423bab20af10ae33aa5759c3b0fc78c25e7"
+    },
+    {
+      "path": "docs/core/ROADMAP.json",
+      "digest": "sha256:43896ee633eef4e6ed12d98afa78b8d30e5b25d983c9c786e658a6a1631ec0c6"
+    },
+    {
+      "path": "docs/core/DECISIONS.md",
+      "digest": "sha256:e7258cd2bf1f821b168b9c08574ae055f385defc19579a782b315ff3f6030ac2"
+    },
+    {
+      "path": "docs/core/PROOF-CORPUS-PROPOSAL.json",
+      "digest": "sha256:3a5e3ef8443f80d0eb56ee6ffdcfc59e9c4210a218c2e0e570b8ba0912c146e8"
+    }
+  ],
+  "route_port_table": [
+    {
+      "route_path": "/prototypes/metsera-pfizer-overview-preview.html",
+      "port": 4174,
+      "classification": "production_disabled",
+      "evidence_contract": {
+        "path": "public/prototypes/metsera-pfizer-overview-preview.html",
+        "digest": "sha256:7dbf3611963c761be0626f44120532c4c94de919ac4f940b5381a4daf363f55a"
+      }
+    },
+    {
+      "route_path": "/admin/prototype/deal-workflows",
+      "port": 4174,
+      "classification": "production_disabled",
+      "evidence_contract": {
+        "path": "pages/admin/prototype/deal-workflows.js",
+        "digest": "sha256:fe52a7172fcb11584a81414d4485f842a6fc383571ad8dbcbf7a90cabc9d8f50"
+      }
+    },
+    {
+      "route_path": "/admin/programme",
+      "port": 4174,
+      "classification": "production_disabled",
+      "evidence_contract": {
+        "path": "pages/admin/programme.js",
+        "digest": "sha256:7b388efdc45f5155475326d610ec4cbeef1ef3c0b5fbbe57c072b2770f86499b"
+      }
+    },
+    {
+      "route_path": "/query",
+      "port": 4174,
+      "classification": "gap_mapped",
+      "evidence_contract": {
+        "path": "pages/query.js",
+        "digest": "sha256:79e0de1826aecbfcc79db5c786008d5c0a92aa3f747b34c85e2b900f2d5d8dc4"
+      }
+    },
+    {
+      "route_path": "/auth/sign-in",
+      "port": 4174,
+      "classification": "gap_mapped",
+      "evidence_contract": {
+        "path": "docs/workstreams/W3C-8.json",
+        "digest": "sha256:f1332a43a444bc3088d21425b032564f9f53ab7bc5ad8bd61093ad22230edd9f"
+      }
+    }
+  ],
+  "evidence_example": {
+    "path": "docs/reports/w1-worked-examples.json",
+    "digest": "sha256:afafaa9718d340791580d0f8a62a7f752ea0cdef96b2f49627a01d35329a5e8d"
+  },
+  "open_decisions": [
+    {
+      "decision_id": "D-W1-SCOPE-INTERFACE",
+      "status": "open",
+      "reason": "W1-3 must freeze the exact candidate before Ben can record a direct disposition."
+    },
+    {
+      "decision_id": "D-PROOF-QUALITY",
+      "status": "open",
+      "reason": "The single four-case proof-quality policy remains a direct Ben decision outside W1-1 write authority."
+    },
+    {
+      "decision_id": "D-PROOF-CORPUS-50",
+      "status": "open",
+      "reason": "The proposed 50-deal package remains planning input until W6A creates the reviewed candidate and Ben approves it."
+    },
+    {
+      "decision_id": "D-PUBLIC-PRODUCT-POLICY",
+      "status": "open",
+      "reason": "Public access and login remain open public-scale policy and do not block internal proof."
+    },
+    {
+      "decision_id": "D-PUBLIC-INCLUSION",
+      "status": "open",
+      "reason": "The 2010-present machine inclusion rule remains open public-scale policy and does not block internal proof."
+    }
+  ],
+  "notes": [
+    "The first 50 proof deals use manual filing selection and review.",
+    "Automated SEC discovery, amendment intelligence and continuous monitoring stay on the post-W10 public-scale path.",
+    "Filing amendments, agreement amendments, supplements, duplicate bytes and competing signed transactions remain distinct planning facts before W2 seals shared contract fields.",
+    "This lock binds the current committed scope snapshot. Later working-tree status updates do not alter the bound digests until a commit records them."
+  ],
+  "candidate_id": "sha256:2c69a2a3428115281dd0d23e99a90713c2ac5dab9f31b700bd79e6058bd4f3e9"
+}

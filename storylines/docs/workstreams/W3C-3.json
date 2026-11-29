@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3C-3",
+  "title": "Review and trust route guards",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3c-3-review-trust-route-guards",
+  "owner": "application security agent",
+  "goal": "Apply the shared fail-closed guard layer from W3C-1 to the internal review and trust routes, so attorney review tooling and trust reports deny anonymous, wrong-role or misconfigured access through typed refusals without re-owning review policy, trust computation, private deal reads or bounded serving.",
+  "user_visible_result": "The review chronology page and APIs, plus the trust report routes, open only for authorised internal users and return typed fail-closed denials when session state, role or auth configuration is missing.",
+  "in_scope": [
+    "Adopt the shared W3C-1 guard primitives in `pages/review-chronology.js`, `pages/api/review-chronology.js`, `pages/api/review-docx.js`, `pages/api/trust/report.js` and `pages/storylines/trust.js` only.",
+    "Define the route-level role policy for the owned review and trust routes only. Review routes must require a reviewer-capable internal role. Trust routes must reuse the same existing reviewer-capable role or a stricter already-defined superset from W3C-1, and this child must not mint a new trust-only role vocabulary.",
+    "Map the W3C-1 typed refusal contract to stable route outcomes for page and API entry points. Anonymous, authenticated-but-unauthorised and misconfigured cases must stay distinguishable.",
+    "Preserve existing review and trust business logic after guard success. This child may wrap route entry points or server-side props, but it must not redesign chronology review logic, DOCX rendering, trust-report calculation or their payload shapes.",
+    "Add targeted route regression tests that prove fail-closed denial for missing auth, wrong role and missing auth configuration, and that prove authorised access still reaches the existing review and trust handlers.",
+    "Require every current review and trust page or API named by the final W3C-7 inventory to use these guards or carry an explicit production-disabled classification. No review or trust route may be left unclassified."
+  ],
+  "out_of_scope": [
+    "Shared session loading, refusal-tag design, role comparison helpers or configuration-check primitives. Those belong to W3C-1.",
+    "Correction, feedback or cron route hardening. That belongs to W3C-2.",
+    "Private deal reads, span-context reads, deal-page guards, bounded serving, pagination, cache rules or any corpus-scope loader changes. Those belong to W3C-4, W3C-5 and W3C-6.",
+    "Review-state taxonomy, legal review decision policy, trust-report scoring logic, DOCX format changes, UI redesign or any change to user-facing copy beyond denial handling.",
+    "Auth-provider setup, secret provisioning, identity-store wiring, database policy or audit-log expansion."
+  ],
+  "files_owned": [
+    "docs/workstreams/W3C-3.json",
+    "pages/review-chronology.js",
+    "pages/api/review-chronology.js",
+    "pages/api/review-docx.js",
+    "pages/api/trust/report.js",
+    "pages/storylines/trust.js",
+    "tests/w3c-auth/review-trust-routes.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3C.json",
+    "docs/workstreams/W3C-1.json",
+    "docs/workstreams/W3C-2.json",
+    "docs/workstreams/W3B-5.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/server/internal-auth.js",
+    "lib/server/internal-route-guards.js",
+    "lib/review/load.js",
+    "lib/review/review.js",
+    "lib/review/docx.js",
+    "lib/trust/report.js",
+    "lib/server/data-layer.js",
+    "tests/review-gate9.test.js",
+    "tests/review-units.test.js",
+    "tests/draft-docx.test.js",
+    "tests/publisher/trust-report.test.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3C.json",
+    "docs/workstreams/W3C-1.json",
+    "docs/workstreams/W3C-2.json",
+    "docs/workstreams/W3B-5.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "pages/review-chronology.js",
+    "pages/api/review-chronology.js",
+    "pages/api/review-docx.js",
+    "pages/api/trust/report.js",
+    "pages/storylines/trust.js",
+    "W3C parent brief dated 2026-09-03 says private review and trust routes must fail closed when authentication or configuration is absent, while private deal reads and bounded serving are separate child ownership.",
+    "W3C-1 dated 2026-09-03 owns the shared typed session, role and configuration guard seam that later W3C children must consume rather than replace.",
+    "W3B-5 dated 2026-09-03 says Sale Process review workflow depends on W3C for guarded review access and does not re-own auth, route guards or legal review policy."
+  ],
+  "interfaces": [
+    "This child consumes W3C-1 guard helpers as read-only input. It must not redefine session states, refusal tags, or configuration-check semantics.",
+    "A review route is an internal attorney-tooling entry point for chronology review. In this child, that means `pages/review-chronology.js`, `pages/api/review-chronology.js` and `pages/api/review-docx.js` only.",
+    "A trust route is an internal audit entry point for trust-report reads. In this child, that means `pages/api/trust/report.js` and `pages/storylines/trust.js` only.",
+    "A reviewer-capable role is the minimum internal role class allowed to open review tooling. Trust routes must reuse that same role or a stricter already-defined W3C-1 superset, but this child must not create a new policy class that later work must interpret.",
+    "Regression tests in this child stay route-focused. They prove guard adoption at the page or HTTP handler boundary and do not re-test the shared guard seam's internal logic from W3C-1 or the substantive review or trust computations owned elsewhere.",
+    "W3C-7 is the final inventory owner. This child must return the exact guarded or production-disabled classification and proof path for each review and trust route so W3C-7 can verify the complete route set without guessing."
+  ],
+  "start_after": [
+    "W3C-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W3C-3 brief that limits ownership to review and trust route adoption of the shared fail-closed guards.",
+    "A route-hardening contract for `pages/review-chronology.js`, `pages/api/review-chronology.js`, `pages/api/review-docx.js`, `pages/api/trust/report.js` and `pages/storylines/trust.js`, including route-level role policy and typed refusal mapping.",
+    "Namespaced route regression tests that prove anonymous denial, wrong-role denial, missing-config denial and guarded success-path preservation for the owned review and trust routes.",
+    "A route classification handoff for every owned review and trust page and API, suitable for exact inclusion in the W3C-7 inventory."
+  ],
+  "acceptance_criteria": [
+    "The brief adopts W3C-1 shared guards for the owned review and trust routes only.",
+    "The brief keeps shared guard primitives, mutation or cron routes, private deal reads, bounded serving, UI redesign, provider setup and database policy out of scope.",
+    "The brief requires typed refusal handling for anonymous, unauthorised and misconfigured cases instead of a generic denial path.",
+    "The brief reuses the shared reviewer-capable role vocabulary for review routes and does not invent new legal review decision policy or a new trust-only role class.",
+    "Every owned review and trust route is guarded or production-disabled and returns its exact classification and proof path for W3C-7 verification.",
+    "Validation passes for the new child brief and the updated `W3C-3` roadmap metadata."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W3C-3.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w3c-auth/review-trust-routes.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact W3C-1 helper functions and refusal tags consumed by the owned review and trust routes, the route-level role rule adopted for each route family, the validation commands run with pass or fail status, and one exact blocker only if repository evidence is insufficient to decide whether trust routes may reuse the review role or must consume a stricter already-defined W3C-1 superset.",
+  "review_state": "drafted"
+}

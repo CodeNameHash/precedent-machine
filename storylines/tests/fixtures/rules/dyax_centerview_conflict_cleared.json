@@ -1,0 +1,31 @@
+{
+  "_source": "APPENDIX-fixtures.md fixture dyax_centerview_conflict_cleared — Dyax DEFM14A (2015-12-14), Background.",
+  "deal": {
+    "deal_id": "fixture:dyax",
+    "target": "Dyax Corp.",
+    "acquirer": "Shire plc",
+    "announce_date": "2015-11-02"
+  },
+  "events": [
+    {
+      "id": "dyax-cv-cleared",
+      "event_type": "financial_advisor_conflict_cleared",
+      "date_start": null,
+      "verbatim_span": "A representative of Centerview confirmed for the board of directors that it had done no prior work for Shire and was not engaged on any current assignment for Shire. In addition, a representative of Centerview reviewed its prior relationships and work for the other parties who had been identified as potentially interested parties in a transaction with Dyax, and confirmed that neither Centerview nor any of the members of the Centerview team working with Dyax owned any securities in Dyax, Shire",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "dyax-centerview",
+          "name": "Centerview",
+          "role": "target_financial_advisor"
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

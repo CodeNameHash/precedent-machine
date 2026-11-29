@@ -1,0 +1,22 @@
+name: reverse_termination_fee_present
+version: 1
+description: |
+  The deal carries a reverse termination fee (buyer pays on failure,
+  typically regulatory).
+severity:
+  base: 0.4
+match:
+  all:
+    - select: termination_fees
+      as: reverse_fee
+      where: { direction: buyer_pays }
+fires_storyline:
+  headline_template: "{acquirer} is on the hook for a reverse termination fee in the {target} deal."
+  cite: [reverse_fee]
+tests:
+  positive:
+    - fixture: skywater_reverse_termination_fee
+      expected_severity_min: 0.4
+  negative:
+    - fixture: kraft_quiet
+      note: "target-pays fees only; no reverse termination fee"

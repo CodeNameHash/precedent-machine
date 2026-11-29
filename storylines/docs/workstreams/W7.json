@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W7",
+  "title": "Cross-module search and comparison",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w7-cross-module-search",
+  "owner": "search and comparison agent",
+  "goal": "Build the internal-proof search and comparison layer for the fixed 50 deals by accepting natural-language and structured filters, routing them across module-owned indexes, returning exact evidence-backed results or typed refusals, and keeping ranking and presentation behaviour owned by the consumer layer rather than the producing modules.",
+  "user_visible_result": "The product can answer proof queries across all 50 deals for Deal Terms concepts, Sale Process concepts, and company, adviser, firm, lawyer, director and officer histories, with exact evidence, stable comparison results, deterministic tie-breaks and explicit typed refusals when a module does not have the required released data.",
+  "in_scope": [
+    "Accept natural-language queries and structured filters for the internal-proof corpus, including deal, party, adviser, concept, module, date and state filters where the underlying module has released indexed data.",
+    "Show the compiled typed query, explicit normalisations, unmatched fragments and alternate governed readings before execution, then preserve that same query and release identity with the result set.",
+    "Route each query to module-owned indexes only. Example: Deal Terms concept search must use the released Deal Terms index, and Sale Process concept search must use released Sale Process actions, tracks and phrases.",
+    "Return exact result evidence, release identity, fact state and source module for each hit, with no inferred answer from a module that does not publish the needed data.",
+    "Support proof comparison flows across all 50 deals for Deal Terms and Sale Process concepts, plus company, adviser, firm, lawyer, director and officer history views based on shared identities and module-backed relationships.",
+    "Define deterministic tie-break rules for equal or near-equal matches so the same query over the same released inputs returns the same result order.",
+    "Define typed refusal states for unavailable module data, unsupported query shapes, ambiguous identity resolution, missing released index data and no-match outcomes.",
+    "Preserve the existing proof-capable trust report, first-class coverage disclosure, citation-bearing result export, and saved or shareable query state as explicit product features."
+  ],
+  "out_of_scope": [
+    "Producer-side ranking, extraction, correction ownership or release generation inside Deal Terms, Sale Process or any other producing module.",
+    "Inference from unindexed text, unavailable module data, unreleased drafts or cross-module synthesis that invents a fact not published by a producing module.",
+    "Public-scale search, alerts, live monitor features or any work that depends on post-W10 automated SEC discovery.",
+    "Future advanced comparison analytics beyond proof search and comparison, including unusualness scoring or predictive suggestions."
+  ],
+  "files_owned": [
+    "docs/workstreams/W7.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W7 entry dated 2026-09-03: proof query set and module-owned index integration, after W2R and depending on W3B, W4, W6B, W6C, W6D, W6E and DA-R5W.",
+    "FEATURES CORE-001 dated 2026-09-03: each search result carries module, release, fact state and evidence, and the proof query set must return expected typed results or typed refusals across all 50 deals.",
+    "FEATURES CORE-005 dated 2026-09-03: company, adviser, firm, lawyer, director and officer histories must link each relationship to its deal and source fact.",
+    "FEATURES DA-002 dated 2026-09-03: Deal Terms search and comparison uses the released Deal Terms index, and Deal Terms keeps correction ownership.",
+    "FEATURES ST-003 dated 2026-09-03: Sale Process search and comparison uses published actions, tracks and phrases, and correction changes the next published revision without rewriting history."
+  ],
+  "interfaces": [
+    "W7 is the consumer-owned query router and result combiner. Producing modules own extraction, correction and index publication. W7 must not rewrite module facts or invent fallback facts from raw source text.",
+    "Each result must preserve module identity, release identity, fact state and exact evidence handle. Example: a Deal Terms result links to the released provision occurrence, while a Sale Process result links to the released action or phrase evidence.",
+    "If a module does not publish the data needed for a query, W7 must return a typed refusal or typed unavailable state, not an inferred answer from another module or from unreleased data.",
+    "Structured filters must narrow only on released indexed fields. Natural-language parsing may map user words to those fields, but it must not enlarge the fact scope beyond what the producing modules release.",
+    "Ranking and presentation remain consumer-owned. Producing modules may expose match candidates and evidence, but W7 owns deterministic tie-breaks and final result ordering for the proof product."
+    ,"The proof product shows the typed query for lawyer review before execution and preserves it after execution. It does not require or expose raw SQL."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [
+    "W3B",
+    "W4",
+    "W6B",
+    "W6C",
+    "W6D",
+    "W6E",
+    "W3C",
+    "DA-R5W"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A consumer-side query router and result contract for natural-language and structured proof queries.",
+    "A consumer-side query and result contract for natural-language and structured proof queries across Deal Terms, Sale Process, and company, adviser, firm, lawyer, director and officer history.",
+    "A proof-safe rule set that forbids inference from unavailable module data and keeps correction and release ownership with the producing modules.",
+    "Trust-aware result presentation, citation-preserving export and saved-query behaviour tied to the exact typed query and release state, each owned by one executable child."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W7 covers natural-language and structured filters, module-owned indexes, exact evidence, typed refusals, Deal Terms and Sale Process concept search and comparison across all 50 deals, and company, adviser, firm, lawyer, director and officer history.",
+    "The brief requires that no answer is inferred from unavailable, unreleased or unindexed module data, and that unavailable cases return typed refusals or typed unavailable states.",
+    "The brief keeps ranking consumer-owned and defines deterministic tie-break behaviour for equal or near-equal matches over the same released inputs.",
+    "The brief preserves producing-module ownership for extraction, correction and released index contents, while W7 owns routing, combination and proof result ordering.",
+    "The brief makes exact evidence and released fact state mandatory on returned hits, not optional decoration.",
+    "Natural-language queries expose their compiled typed form before execution and preserve the same form, normalisations and release identity with the results.",
+    "Trust and coverage states are visible rather than hidden metadata, citation exports preserve evidence and release identity, and saved queries restore the same typed request or refusal path."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W7.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, and any remaining blocker only if the blocker is a real legal judgement about whether a result type is in scope or whether two legally distinct concepts should be treated as one searchable concept.",
+  "review_state": "drafted"
+}

@@ -1,0 +1,23 @@
+Bounded final Inphi source review, 27 October 2026
+
+Run: .extract-runs/inphi-ordinary214-audit27-20261020-v2
+Root-reported batch35 READY result SHA: c3e361659a94db00616a0ab20f5d514efc9c3292d5e5e42a6d3520266038c537
+Audit: candidate-source-audit:9673e2dafd5d02bd35ca156391fca18e81537c31f0207e784df184220a077b80
+Snapshot: analysis-snapshot:c5580ffdd48b151df97ecf5bb45184f55bbe609daa29366401b9039c66636365
+Saved audit run is ready with 60 completed groups. Audit coverage remains PARTIAL. Completion is not acceptance.
+
+Final groups58–59: ten targets, all concept SUPPORTED. One unsupported field, two proposed whole-value changes. All116 citation occurrences match canonical source text:81 in group58,35 in group59. Citation matching does not itself prove meaning.
+
+Group58 identifies one Qatalyst opinion split across sources73–74, not two deliveries. Candidates:
+candidate:e56d0355a718e8a1cf83cf862ea864193957a0b868fe25dd0b39b852a393e0aa
+candidate:73da7f347cbf3aef95842dce0138df5a104f10f57970d3e12063591b2f05b8cc
+The second /disclosed_conclusion is UNSUPPORTED: it changes consideration 'to be received' into 'received' and omits the date and assumptions. Both proposed values restore the October28 date, oral opinion subsequently confirmed in writing, financial fairness conclusion, assumptions and exclusion of Marvell/affiliates. The source does not state a written-opinion date, and both proposals leave it null.
+Both final proposals have SOURCE_AUDIT_PROPOSAL_VALUE_INVALID. Neither is a valid applied correction. Original values remain in the saved audit. The first has SOURCE_AUDIT_PROPOSAL_INVALID; the second also has FIELD_SUPPORT_INCOMPLETE. Same-opinion grouping remains necessary if a later authorised correction is validated. No automatic merge or acceptance was performed.
+
+Group59 has five supported targets, no proposed changes. October28 Board approval to execute remains distinct from October29 document delivery and subsequent execution by both parties. Later that morning's joint announcement is not closing. The final source preserves this sequence. No new source-meaning issue found.
+
+Group58 also preserves: no updates to the conflicts letter is not no conflicts; October28 confirmation is separate from October15 review; financial analyses and legal briefings do not acquire substantive advice merely because a separate fairness opinion is stated.
+
+Previously identified group54 truncated source ID is correctly held in the final audit. Candidate ee0a089411151e93b2ff6733e23ccec0fe01ad2314544a9f53b322ccbf7e65a7 /negotiation_date has SOURCE_AUDIT_CITATION_OUTSIDE_BATCH; its verified support omits that field. Final issues include FIELD_SUPPORT_INCOMPLETE and SOURCE_AUDIT_FINDING_INVALID. Raw retention was not validation acceptance.
+
+No model calls, reruns, source edits, selections or acceptance in this review. No substantive legal question identified. Remaining work is technical validation and explicitly authorised correction/grouping, preserving all existing holds and uncertainty.

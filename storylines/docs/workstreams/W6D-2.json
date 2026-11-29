@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6D-2",
+  "title": "Agreement-treatment linking",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6d-2-agreement-treatment-linking",
+  "owner": "deal-terms linking agent",
+  "goal": "Build the second W6D child by linking released W4 Deal Terms treatment outputs into the W6D contract without copying, rewriting or re-resolving Deal Terms meaning, so Management and Interests can consume agreement treatment as governed upstream input.",
+  "user_visible_result": "Management and Interests can load released Deal Terms treatment facts for award classes and arrangement classes through one exact link layer, with source identity and typed refusal states when W4 does not supply a needed treatment fact.",
+  "in_scope": [
+    "Define the W4-to-W6D linking layer for agreement treatment facts, using the W6D-1 contract and the released W4 package as the only treatment source.",
+    "Map released W4 treatment facts into W6D treatment classes such as cash-out, vesting, rollover, retained equity, gross-up, cutback and related agreement-defined treatment states where the upstream package supports them.",
+    "Preserve upstream identity, evidence and release lineage for each linked treatment fact so W6D does not become a second authority for Deal Terms meaning.",
+    "Define typed refusal states when W4 has no released treatment fact, has an incompatible package version or has a treatment fact outside W6D proof scope.",
+    "Add link-layer tests and fixtures that prove the child consumes released W4 output without copying Deal Terms logic into W6D."
+  ],
+  "out_of_scope": [
+    "Changing the W6D contract owned by W6D-1.",
+    "Extracting disclosure facts from W6A or W6H inputs, which belongs to W6D-3.",
+    "Resolving named people or duplicate arrangements, which belongs to W6D-4.",
+    "Conflict-review logic, which belongs to W6D-5.",
+    "Publication and readiness output, which belong to W6D-6.",
+    "Any rewrite of Deal Terms semantics, drafting, tax advice or invented estimates."
+  ],
+  "files_owned": [
+    "lib/management-interests/link-treatment.js",
+    "lib/management-interests/w4-treatment-map.js",
+    "tests/w6d-2-agreement-treatment-linking.test.js",
+    "tests/fixtures/w6d-2/**",
+    "docs/workstreams/W6D-2.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W4.json",
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/W6D-1.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/management-interests/fact-contract.js",
+    "lib/server/merger-brief-adapter.js",
+    "lib/resolve/agreements.js",
+    "lib/resolve/packages.js"
+  ],
+  "pinned_inputs": [
+    "W6D parent brief dated 2026-09-03: W4 is the released Deal Terms source for agreement-defined treatment and W6D may consume, but must not rewrite, those outputs.",
+    "TECHNICAL-SPEC dated 2026-09-03: each Deal Terms package keeps exact document identity, typed semantic states and release lineage.",
+    "The internal proof scope includes award-class agreement treatment and retained-equity treatment where disclosed or governed by released W4 terms.",
+    "W6D-2 links only released W4 outputs. It does not inspect unreleased producer internals or invent treatment facts that W4 does not publish."
+  ],
+  "interfaces": [
+    "A linked treatment fact is a W6D view of a released W4 fact. The W4 package remains the source of legal meaning.",
+    "If W4 does not release a needed treatment fact, W6D-2 returns a typed refusal or missing-treatment input state. It does not parse the merger agreement itself to fill the gap.",
+    "Retained equity and rollover must remain separate treatment classes. One means the award remains outstanding or converts into a continuing equity position, while the other means the holder exchanges into acquirer or surviving-company equity.",
+    "Gross-up, cutback and Section 280G treatment may exist as agreement-linked facts only if the released W4 package exposes them under governed upstream meaning.",
+    "W6D-2 owns the link seam only. It must not publish the module or resolve person-level disclosure conflicts."
+  ],
+  "start_after": [
+    "W6D-1"
+  ],
+  "completion_requires": [
+    "W4"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W6D-2 brief that defines the released W4 agreement-treatment link layer for W6D.",
+    "A mapping layer that links released W4 treatment facts into W6D treatment classes without copying Deal Terms logic.",
+    "Tests and fixtures that prove missing or incompatible W4 inputs return typed refusal states instead of local re-interpretation."
+  ],
+  "acceptance_criteria": [
+    "The brief uses W4 as the only source of agreement treatment meaning.",
+    "The brief covers award-class treatment, including retained equity where supported, without rewriting W4 semantics.",
+    "The brief defines typed refusal or missing-treatment states for absent or incompatible W4 outputs.",
+    "The brief uses exact non-overlapping owned files relative to W6D-1 and W6D-3 through W6D-6.",
+    "The brief excludes disclosure extraction, person resolution, conflict review, publication, tax advice and drafting."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6D-2.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w6d-2-agreement-treatment-linking.test.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact W4 treatment classes linked, the typed refusal states implemented, the tests run with outcomes and one exact blocker only if repository evidence is insufficient to map one released W4 fact without copying Deal Terms semantics.",
+  "review_state": "drafted"
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "candidate_id", "created_at", "selection", "manifest", "review", "member_ids", "approval_cases"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "proof_corpus_50_candidate"},
+    "candidate_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "selection": {"$ref": "#/$defs/reference"},
+    "manifest": {"$ref": "#/$defs/reference"},
+    "review": {"$ref": "#/$defs/reference"},
+    "member_ids": {
+      "type": "array",
+      "minItems": 50,
+      "maxItems": 50,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "approval_cases": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["approval_case_id", "required"],
+        "properties": {
+          "approval_case_id": {"type": "string", "minLength": 1},
+          "required": {"const": true}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "digest"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const {contentId}=require('../../lib/storylines/phase0-analysis');
+const {buildCombinedReadingSummaryRepairRequest,applyCombinedReadingSummaryRepair,OUTPUT_SCHEMA}=require('../../lib/server/combined-reading-summary-repair');
+const root=path.resolve(__dirname,'../..'),dir=path.join(root,'.extract-runs/tiffany-negotiation-two-meeting-execution-20261019-v3/batch-00'),hash=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+const files=['request.json','generation.result.json'].map(n=>path.join(dir,n)),pins=Object.fromEntries(files.map(f=>[f,hash(f)]));
+const [generation,result]=files.map(f=>JSON.parse(fs.readFileSync(f))),event_id='occurrence:867e034a219da3c79cd3f2c44323bf17decb9b199a247c38fb6d9f501c46124e';
+const rationale='Preserve the fourth-quarter-dividend pairing with $131.50 in the visible summary, together with continued litigation. This remains an instruction to explore settlement, not an agreed offer.';
+const request=buildCombinedReadingSummaryRepairRequest({generation_request:generation,draft:result.output,event_ids:[event_id],issue_categories:[{event_id,category:rationale,source_indices:[131,133]}]});
+const event=result.output.proposed_claims.find(e=>e.event_id===event_id),summary=structuredClone(event.summary),old=structuredClone(summary[1]);assert.equal(old.text,'It instructed the Company and its advisers to continue exploring settlement with Parent based on the $131.50 proposal while continuing litigation.');
+summary[1].text='The Board instructed continued settlement exploration based on $131.50 per share paired with permission for a fourth-quarter dividend, while continuing litigation.';
+summary[1].references[0].evidence_span_ids.push('evidence-span:36579548217bda30370c17c421ac85bc0b639c6373ffd7a50713dc7c057aeb04');
+const output={schema:OUTPUT_SCHEMA,request_id:request.request_id,summaries:[{event_id,summary}]},applied=applyCombinedReadingSummaryRepair(output,request);
+const reviewBody={schema:'agent-summary-presentation-review/1',request_id:request.request_id,original_request_id:generation.request_id,input_hashes:pins,original_row:old,replacement_row:summary[1],rationale,source_indices:[131,133],source_semantics:'AGENT_SOURCE_REVIEWED',human_review:'NOT_REVIEWED',provider_calls:0,fact_acceptance:false};
+const review={...reviewBody,review_id:contentId('agent-summary-presentation-review',reviewBody)},destination=path.join(root,'.extract-runs/tiffany-negotiation-summary-correction-20261019');assert(!fs.existsSync(destination));
+for(const [file,sha]of Object.entries(pins))assert.equal(hash(file),sha);fs.mkdirSync(destination,{mode:0o700});for(const [name,value]of Object.entries({request,output,successor:applied.successor,lineage:applied.lineage,review}))fs.writeFileSync(path.join(destination,name+'.json'),JSON.stringify(value,null,2)+'\n',{flag:'wx',mode:0o600});
+console.log(JSON.stringify({review_id:review.review_id,provider_calls:0}));

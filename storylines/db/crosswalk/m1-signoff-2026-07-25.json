@@ -1,0 +1,151 @@
+{
+  "packet": "m1-signoff",
+  "cause_ref_token": "ben-signoff-2026-07-25",
+  "approved_by": "Ben Goodchild",
+  "approved_on": "2026-07-25",
+  "source": "Ben's M1 gate sign-off export, 2026-07-25. Per CLAUDE.md Principle 7 this export IS the owner approval for the vocabulary changes recorded here; no agent invented an action type, attribute dimension or value in this pass.",
+  "note": "Pure data document. scripts/enrich/apply-m1-signoff.js is the only consumer; it applies this over PostgREST with one pipeline_runs receipt, produced_by_run_id on every written row, and exactly one l2_revisions row per row_version bump.",
+
+  "vocab": {
+    "attribute_dimension_inserts": ["notice_basis", "information_kind", "information_detail"],
+    "attribute_registry_inserts": {
+      "information_kind": ["new_data", "previously_shared", "forecasts", "clinical_data", "other"]
+    },
+    "action_type_status_flips": [
+      {
+        "key": "strategic_review_initiated",
+        "from": "proposed",
+        "to": "active",
+        "why": "Ben: APPROVED for activation at the M1 sign-off. Classifier-sensitive write (registry status field) — the applier attempts it once and records it as BLOCKED rather than retrying variations."
+      }
+    ],
+    "not_activated": [
+      {
+        "key": "deadline_lapsed",
+        "stays": "proposed",
+        "why": "Ben: \"these are deadlines being imposed.\" Both candidate rows are retired in this pass, so the type carries zero rows and must not be activated."
+      }
+    ]
+  },
+
+  "updates": [
+    {
+      "id": "5293c0e2",
+      "deal": "metsera-inc",
+      "ruling": 1,
+      "attrs_set": { "notice_basis": "Metsera’s obligations under the Original Merger Agreement" },
+      "why": "Ruling 1 — notice_basis is free text (Ben's choice over the enum). The row's own span says Metsera \"notified Pfizer of the receipt of the October 25 Novo Nordisk Proposal\"; the immediately preceding narrative gives the basis verbatim — Paul, Weiss \"described to the Board … Metsera’s obligations under the Original Merger Agreement\", and the Board resolved to \"promptly inform Pfizer\" on that footing. Transcribed, not normalised: the filing never uses the word 'non-solicit', so the PENDING-VOCAB item's illustrative value non_solicit is NOT written."
+    },
+    {
+      "id": "f31cd533",
+      "deal": "metsera-inc",
+      "ruling": 1,
+      "attrs_set": { "notice_basis": "certain determinations otherwise required by the Original Merger Agreement" },
+      "why": "Ruling 1 — the waiver leg of the same span (\"negotiated a waiver to participate in discussions and negotiations with Novo Nordisk … which was executed that evening\"). The basis is quoted verbatim from the Board resolution in the context window: a waiver \"so that Metsera could enter into discussions and negotiations with Novo Nordisk without making certain determinations otherwise required by the Original Merger Agreement\"."
+    },
+    {
+      "id": "3988bbe1",
+      "deal": "redfin-corporation",
+      "ruling": 2,
+      "action_type": "special_committee_formed",
+      "why": "Ruling 2 caveat — Ben: \"redfin is just forming a committee to do the review\". The span is committee FORMATION, not review INITIATION: \"on December 12, 2024, the Redfin Board established the Strategic Matters Committee, consisting entirely of independent and disinterested directors of Redfin.\" The registry already carries special_committee_formed (active, F5) — 'The board forms a special committee, typically to address conflicts or run the process' — so the faithful type exists and NO pending-vocab item 'committee_formed' is minted. Context confirms the committee's purpose was to direct and supervise the strategic-alternatives process, and that it \"was not created to address any actual or perceived conflict of interest\" — the definition's 'typically' clause, not a requirement."
+    },
+    {
+      "id": "f59c7d7b",
+      "deal": "envestnet-inc",
+      "ruling": "4a",
+      "action_type": "process_update_given",
+      "clear_pending": true,
+      "why": "Ruling 4a — Ben: \"this is reaching out to them again about a process / diligence matter\". NOT approach_made: no transaction discussions are opened or reopened. Financial Sponsor A had withdrawn the previous day (June 12 Letter, already typed party_withdrew_from_process e5e1544e) complaining it \"had not received sufficient information or access to Company management during diligence\"; the span is Morgan Stanley working that diligence complaint — \"contacted Financial Sponsor A to discuss additional detail on what information Financial Sponsor A felt had not been provided\" — and the very next sentence confirms the workstream character (\"a follow up email … containing responses to, and next steps on, Financial Sponsor A’s due diligence\"). process_update_given is the registry type the span supports: 'A party conveys the status of the process itself to a counterparty — drafting or workstream status … timetable or next-step information — without stating or responding to transaction terms.'"
+    },
+    {
+      "id": "61f7e60d",
+      "deal": "envestnet-inc",
+      "ruling": "4b",
+      "attrs_set": { "first_contact": "false" },
+      "clear_pending": true,
+      "why": "Ruling 4b — Ben: \"its both\". The approach leg is kept as approach_made and stamped first_contact=false per BR-10 (a prior withdrawal for the same party-pair makes the re-contact approach_made[first_contact=false]). The second payload is co-emitted below on the same span with a concurrent_with link, per the BR-8 multi-payload discipline."
+    },
+    {
+      "id": "77f69dd5",
+      "deal": "topbuild-corp",
+      "ruling": "4c",
+      "clear_pending": true,
+      "why": "Ruling 4c — Ben confirmed approach_made. Type unchanged; only the pending_adjudication guard is cleared."
+    },
+    {
+      "id": "0b241769",
+      "deal": "metsera-inc",
+      "ruling": "4d",
+      "attrs_set": {
+        "information_kind": ["new_data", "clinical_data"],
+        "information_detail": "new, non-public, clinical data"
+      },
+      "clear_pending": true,
+      "why": "Ruling 4d — Ben confirmed diligence_information_provided and asked to \"make sure there is a sub type of new data to be clear on what is being provided\". Span: \"representatives of Metsera shared new, non-public, clinical data with representatives of Pfizer and Party 1.\" The clause states both facets, so the multi-valued information_kind carries both rather than dropping one; information_detail preserves the filing's wording."
+    },
+    {
+      "id": "640c9485",
+      "deal": "forest-city-realty-trust-inc",
+      "ruling": "4e",
+      "clear_pending": true,
+      "why": "Ruling 4e — Ben confirmed approach_made. Type unchanged; only the pending_adjudication guard is cleared. The existing on_behalf_of=committee attr is preserved."
+    }
+  ],
+
+  "new_actions": [
+    {
+      "key": "envestnet-fsa-2024-06-21-withdrawal",
+      "deal": "envestnet-inc",
+      "ruling": "4b",
+      "same_span_as": "61f7e60d",
+      "ordinal": 1,
+      "action_type": "party_withdrew_from_process",
+      "occurred_on": "2024-06-21",
+      "date_kind": "stated",
+      "attrs": { "firmness": "definitive", "withdrawal_mode": "stated" },
+      "confidence": 0.85,
+      "why": "Ruling 4b co-emission — the second payload the artifact's question posed against the approach. The span carries two acts: Mr. Fox's contact (approach_made, kept) and Financial Sponsor A's answer, \"that Financial Sponsor A was not in a position to make a revised offer for the Company\" — the sponsor declining to continue in the bid process. party_withdrew_from_process is the registry key that fits ('One party exits a formal multi-party process while the process itself continues'): Envestnet ran a formal process (round-two proposals in evidence), and this pass mirrors the two sibling Financial Sponsor A rows on the same track — e5e1544e (June 12 Letter) and b60fb81c (June 17 re-affirmation) — which carry exactly firmness=definitive + withdrawal_mode=stated and, like this one, no withdraws_from link. interest_declined_at_outreach was rejected on its own definition ('before any indication of interest or diligence begins' — Financial Sponsor A had completed diligence and bid), and bid_withdrawn was rejected because the proposal it would withdraw was already withdrawn on June 12."
+    }
+  ],
+
+  "new_links": [
+    {
+      "from": "61f7e60d",
+      "to_new_action": "envestnet-fsa-2024-06-21-withdrawal",
+      "link_type": "concurrent_with",
+      "confidence": 0.9,
+      "why": "BR-8 multi-payload discipline: two actions narrated in one utterance, neither subsuming the other."
+    }
+  ],
+
+  "supersedes": [
+    {
+      "id": "a6b401bf",
+      "deal": "metsera-inc",
+      "ruling": 3,
+      "superseded_by": "b205b210",
+      "reason": "ben-signoff-2026-07-25: deadline_lapsed retired — Ben ruled \"these are deadlines being imposed\". The retype to deadline_imposed would have duplicated an existing row exactly: b205b210 already carries deadline_imposed on the identical filing_version_id and char range 72393-72515, same span (\"The November 3 Pfizer Proposal stated that it would be void if not accepted by 9:00 a.m. Eastern Time on November 4, 2025.\") and identical attrs {deadline_date: November 4, 2025; deadline_subject: response; deadline_bindingness: firm}. Per the packet's duplicate rule the inferred lapse row is superseded rather than retyped."
+    },
+    {
+      "id": "66d6741a",
+      "deal": "metsera-inc",
+      "ruling": 3,
+      "superseded_by": "5dd41e53",
+      "reason": "ben-signoff-2026-07-25: deadline_lapsed retired — Ben ruled \"these are deadlines being imposed\". 5dd41e53 already carries deadline_imposed on the identical filing_version_id and char range 74928-75057, same span (\"The November 4 Novo Nordisk Proposal stated that it would be void if not accepted by November 6, 2025 at 10:00 a.m. Eastern Time.\") and identical attrs. The inferred lapse row is superseded rather than retyped."
+    }
+  ],
+
+  "link_supersedes": [
+    {
+      "id": "b5707b40",
+      "ruling": 3,
+      "reason": "ben-signoff-2026-07-25: expires link retired with its from-side. link_types.expires is defined as 'deadline_lapsed pairing with the deadline_imposed it expires' (amendments item 9); its from_action_id a6b401bf is superseded in this pass and deadline_lapsed now carries zero rows, so no faithful expires link can exist. The earlier review's note that one of the two links should be repointed from 5dd41e53 to b205b210 is subsumed: both links are retired, leaving zero dangling references."
+    },
+    {
+      "id": "4ccf398b",
+      "ruling": 3,
+      "reason": "ben-signoff-2026-07-25: expires link retired with its from-side (66d6741a superseded; deadline_lapsed carries zero rows)."
+    }
+  ]
+}

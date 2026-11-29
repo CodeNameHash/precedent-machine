@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deal-storylines.local/schemas/ai-eval-record-v1.json",
+  "title": "Recorded AI evaluation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "can_satisfy_approval", "eval_id", "candidate_id", "workstream_id", "feature_id", "created_at", "provider", "model", "prompt_digest", "rubric_digest", "input_digest", "output_digest", "raw_receipt_digest", "evaluator_commit", "response_fixture_path", "replay_hashes", "result"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "ai_evaluation"},
+    "can_satisfy_approval": {"const": false},
+    "eval_id": {"type": "string", "minLength": 1},
+    "candidate_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "workstream_id": {"type": "string", "minLength": 1},
+    "feature_id": {"type": ["string", "null"]},
+    "created_at": {"type": "string", "format": "date-time"},
+    "provider": {"type": "string", "minLength": 1},
+    "model": {"type": "string", "minLength": 1},
+    "model_revision": {"type": ["string", "null"]},
+    "provider_response_id": {"type": ["string", "null"]},
+    "prompt_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "rubric_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "input_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "output_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "raw_receipt_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "evaluator_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "response_fixture_path": {"type": "string", "minLength": 1},
+    "replay_hashes": {"type": "array", "minItems": 2, "items": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}},
+    "result": {"enum": ["pass", "fail", "error"]},
+    "failure_codes": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+  }
+}

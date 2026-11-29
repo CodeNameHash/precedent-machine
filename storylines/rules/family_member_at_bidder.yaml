@@ -1,0 +1,25 @@
+name: family_member_at_bidder
+version: 1
+description: |
+  A family-member relationship is disclosed where the family member sits on
+  the bidder side (Apogee pattern: target director's ex-spouse employed at
+  the bidder).
+severity:
+  base: 0.6
+match:
+  all:
+    - select: events
+      as: family_disclosure
+      where: { event_type: family_member_relationship_disclosed }
+      actor_role_any_of: [bidder, bidder_financial_advisor, bidder_legal_counsel]
+      actor_related_party_type_matches_any: ['famil', 'spouse', 'sibling', 'child', 'parent']
+fires_storyline:
+  headline_template: "A {target} insider's family member sits on the bidder side of the deal."
+  cite: [family_disclosure]
+tests:
+  positive:
+    - fixture: family_at_bidder_structural
+      expected_severity_min: 0.6
+  negative:
+    - fixture: forest_city_family
+      note: "family relationship disclosed is target-side (founding family director), no bidder-side actor"

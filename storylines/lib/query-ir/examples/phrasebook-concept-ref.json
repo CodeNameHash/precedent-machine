@@ -1,0 +1,7 @@
+{
+  "kind": "PHRASEBOOK",
+  "level": "deal",
+  "concept_ref": "process_ended",
+  "note": "NL golden suite #2: 'How does one phrase ending a process?' The query carries only the concept key; the executor expands it server-side to the owner-approved compiled_predicate at the pinned concept version (discussions_terminated UNION party_withdrew_from_process UNION bid_withdrawn) and stamps the concept version into the result payload. concept_ref and select are mutually exclusive.",
+  "limit_contract": { "page_size": 20, "per_deal_cap": 2 }
+}

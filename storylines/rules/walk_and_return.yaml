@@ -1,0 +1,33 @@
+name: walk_and_return
+version: 1
+description: |
+  The process pauses for 30+ days and later resumes with at least one shared
+  actor across the pause and resume events (a party walks, then returns).
+  v1 note: extraction attaches the target to most process events, so
+  same_actor means "any shared actor", not strictly the walking bidder.
+severity:
+  base: 0.5
+match:
+  all:
+    - sequence:
+        first:
+          select: events
+          as: pause
+          where: { event_type: process_paused }
+        then:
+          select: events
+          as: resume
+          where: { event_type: process_resumed }
+        same_actor: true
+        min_days_between: 30
+fires_storyline:
+  headline_template: "Talks around {target} paused on {date:pause} and resumed on {date:resume} — a walk-and-return."
+  cite: [pause, resume]
+  roles: { pause: trigger, resume: aftermath }
+tests:
+  positive:
+    - fixture: prometheus_walk_and_return
+      expected_severity_min: 0.5
+  negative:
+    - fixture: covance_pause_no_return
+      note: "negotiations terminated and never resumed via a process_resumed event"

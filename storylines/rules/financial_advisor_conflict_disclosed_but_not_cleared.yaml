@@ -1,0 +1,30 @@
+name: financial_advisor_conflict_disclosed_but_not_cleared
+version: 1
+description: |
+  A financial advisor conflict is disclosed with no paired clearance event
+  within 30 days. Undated companions pair conservatively (treated as
+  clearing), so bad dates cannot create a false alarm.
+severity:
+  base: 0.7
+match:
+  all:
+    - select: events
+      as: conflict
+      where: { event_type: financial_advisor_conflict_disclosed }
+    - none:
+        select: events
+        where: { event_type: financial_advisor_conflict_cleared }
+        within_days_of: conflict
+        days: 30
+fires_storyline:
+  headline_template: "A financial advisor conflict at {target} was disclosed but never cleared on the record."
+  cite: [conflict]
+tests:
+  positive:
+    - fixture: redfin_conflict_disclosed_uncleared
+      expected_severity_min: 0.7
+  negative:
+    - fixture: covance_goldman_conflict_pair
+      note: "Covance-style ambiguity: disclosure paired with a clearance"
+    - fixture: dyax_centerview_conflict_cleared
+      note: "positive clearance only; nothing disclosed as a live conflict"

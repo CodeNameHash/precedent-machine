@@ -1,0 +1,74 @@
+{
+  "_source": "APPENDIX-fixtures.md fixture redfin_disclosure_letter — Redfin DEFM14A (2025-05-05). Letter delivered, companion actor_relationships intentionally empty (contents not in Background). Fee rows are the real full-tier-only rows.",
+  "deal": {
+    "deal_id": "fixture:redfin",
+    "target": "Redfin Corporation",
+    "acquirer": "Rocket Companies, Inc.",
+    "announce_date": "2025-03-09"
+  },
+  "events": [
+    {
+      "id": "redfin-letter-1",
+      "event_type": "financial_advisor_disclosure_letter_delivered",
+      "date_start": "2025-02-19",
+      "verbatim_span": "On February 19, 2025, representatives of Goldman Sachs sent Redfin a customary disclosure letter regarding its relationships with Rocket and other relevant parties.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "redfin-gs",
+          "name": "Goldman Sachs",
+          "role": "target_financial_advisor"
+        },
+        {
+          "actor_id": "redfin-target",
+          "name": "Redfin",
+          "role": "target"
+        },
+        {
+          "actor_id": "redfin-rocket",
+          "name": "Rocket",
+          "role": "bidder"
+        }
+      ]
+    }
+  ],
+  "actor_relationships": [],
+  "termination_fees": [
+    {
+      "id": "7fe71327-8453-4d2f-a9f9-0c9495cae521",
+      "direction": "target_pays",
+      "tier": "full",
+      "amount_usd": null,
+      "amount_pct_of_equity": "2.5",
+      "trigger_description": "Termination fee payable by Redfin under certain circumstances equal to 2.5% of the implied equity value of the transaction",
+      "source_event_id": "df915118-a7c9-4015-8db8-d5e05f950d51",
+      "verbatim_span": "Later that evening, representatives of Fenwick delivered an initial draft of the Merger Agreement to representatives of Paul, Weiss, which, among other provisions, included (i) a termination fee payable by Redfin under certain circumstances equal to 2.5% of the implied equity value of the transaction (the “Redfin Termination Fee”), (ii) an affirmative obligation for Rocket to refrain from engaging in any transaction that would reasonably be expected to impair, materially delay or prevent the obtaining of required antitrust approvals, and (iii) a provision stating that the transaction will be structured as a reorganization under Section 368(a) of the Code."
+    },
+    {
+      "id": "c3961715-b765-4dfc-b493-3edb427d767a",
+      "direction": "target_pays",
+      "tier": "full",
+      "amount_usd": null,
+      "amount_pct_of_equity": "3.75",
+      "trigger_description": "Redfin Termination Fee proposed increase in revised Merger Agreement draft",
+      "source_event_id": "6d0941c7-05eb-4c3c-ac1a-323305c4eeaa",
+      "verbatim_span": "On February 20, 2025, representatives of Paul, Weiss delivered to representatives of Fenwick a revised draft of the Merger Agreement, proposing, among other terms, (i) increasing the Redfin Termination Fee to 3.75% of the implied fully diluted equity value of the contemplated transaction, and (ii) providing that the collapse of Rocket’s “Up-C” structure would be completed prior to closing pursuant to a Transaction Agreement that would be entered into by Rocket prior to signing of the Merger Agreement."
+    },
+    {
+      "id": "6aacb8fd-8930-4a59-9971-0addcb9a8b2d",
+      "direction": "target_pays",
+      "tier": "full",
+      "amount_usd": null,
+      "amount_pct_of_equity": "2.85",
+      "trigger_description": "adjusted the Redfin Termination Fee to 2.85% of the implied fully diluted equity value of the transaction, calculated using the treasury stock method",
+      "source_event_id": "6774d607-196c-4a3d-811b-7c6c71948a37",
+      "verbatim_span": "Later that same day, representatives of Fenwick delivered a revised draft of the Merger Agreement to representatives of Paul, Weiss, which, among other changes, (i) adjusted the Redfin Termination Fee to 2.85% of the implied fully diluted equity value of the transaction, calculated using the treasury stock method and (ii) indicated that Redfin expected to discuss the exchange ratio structure."
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

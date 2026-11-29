@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deal-storylines.local/schemas/public-release-verification-v1.json",
+  "title": "W14 public release verification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "candidate_id",
+    "verified_at",
+    "approval_candidate",
+    "approval",
+    "released_candidate",
+    "rollback",
+    "live_url",
+    "http_result",
+    "http_receipt",
+    "observed_identity",
+    "live_identity_receipt",
+    "cutover_receipt",
+    "rollback_exercise",
+    "verification_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "public_release_verification"
+    },
+    "candidate_id": {
+      "$ref": "#/$defs/digest"
+    },
+    "verified_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "approval_candidate": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/public-release-approval-candidate.json"
+            }
+          }
+        }
+      ]
+    },
+    "approval": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/public-release-approval.json"
+            }
+          }
+        }
+      ]
+    },
+    "released_candidate": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/public-release-candidate.json"
+            }
+          }
+        }
+      ]
+    },
+    "rollback": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/public-release-rollback.json"
+            }
+          }
+        }
+      ]
+    },
+    "live_url": {
+      "type": "string",
+      "pattern": "^https?://.+$"
+    },
+    "http_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status_code",
+        "ok"
+      ],
+      "properties": {
+        "status_code": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "ok": {
+          "const": true
+        }
+      }
+    },
+    "http_receipt": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/public-release-http-receipt.json"
+            }
+          }
+        }
+      ]
+    },
+    "observed_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "module",
+        "data",
+        "deal_terms_package"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/namedIdentity"
+        },
+        "module": {
+          "$ref": "#/$defs/namedIdentity"
+        },
+        "data": {
+          "$ref": "#/$defs/namedIdentity"
+        },
+        "deal_terms_package": {
+          "$ref": "#/$defs/namedIdentity"
+        }
+      }
+    },
+    "live_identity_receipt": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/public-release-live-identity-receipt.json"
+            }
+          }
+        }
+      ]
+    },
+    "cutover_receipt": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/public-release-cutover-receipt.json"
+            }
+          }
+        }
+      ]
+    },
+    "rollback_exercise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "exercised_at",
+        "evidence",
+        "result_receipt"
+      ],
+      "properties": {
+        "status": {
+          "const": "exercised"
+        },
+        "exercised_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidence": {
+          "$ref": "#/$defs/reference"
+        },
+        "result_receipt": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/reference"
+            },
+            {
+              "properties": {
+                "path": {
+                  "const": "docs/reports/public-release-rollback-result.json"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "verification_status": {
+      "enum": [
+        "verified",
+        "blocked"
+      ]
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "namedIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    }
+  }
+}
