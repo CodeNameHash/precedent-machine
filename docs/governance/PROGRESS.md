@@ -221,3 +221,53 @@ fixed: `require.resolve` references being missed by the orphan rule,
 down-migration directories being read as enum sources, and three wrong counts
 in these documents. Before merge, an independent reviewer should check at
 least ADR 0004's API row change and the deletion list in round 1.
+
+## Independent review of this round (2026-11-29)
+
+A reviewer that did not write this work examined `6d43566..77c49f1`. The API
+route and the export script emit identical bytes, the three deletions have no
+user, the service-command move is clean, and no committed data artefact
+changed. It also found that this record claims more than the work delivers.
+Those claims are corrected here rather than rewritten above.
+
+- **This round is not behaviour-preserving in two places.** The older home
+  page's props gain two fields (`cvrs`, `storylinesDealUrl`), and the prepared
+  search cache is unusable until recompiled (0 of 12 deals), because its index
+  pins every file under `lib/`. Search falls back to live computation, which
+  for one deal needs the private reading package. A build that runs the
+  compile steps regenerates the index.
+- **A guard removed by the summary-row change is restored.** A row with a
+  missing optional field would have made the older home page fail to
+  serialise its props. `lib/ui/deal-objects.js` turns undefined into null
+  again.
+- **The configuration test does not see every read.** It matches `env.NAME`
+  and `env['NAME']` only. It misses `STORYLINES_REVIEWER_SECRET_HASH_OVERRIDES_JSON`
+  (an authentication variable, read through a constant),
+  `STORYLINES_ANALYSIS_SERVICE_MAX_ITERATIONS` (required by the service) and
+  `CODEX_HOME`, none of which is in `.env.local.template`. Two more files read
+  the analysis-job database variables through key lists and are not recorded
+  as readers. "Every variable the app reads is listed" and "owner files are
+  the only readers" are therefore not yet true.
+- **The boundary test is weaker than ADR 0001 says.** The browser-safety rule
+  checks direct imports only, and one `lib/client` module already reaches
+  `lib/server` through `lib/storylines`. Imports made through
+  `__non_webpack_require__`, `createRequire` or a variable are invisible, so
+  the real `lib/server` to `lib/query-nl` dependency is unrecorded. The package
+  allow-list is per package, so a new `lib/storylines` to `lib/server` import
+  passes. Twenty-nine scripts and `next.config.js` are outside the graph.
+- **The vocabulary test compares sets, not order**, and covers three copies of
+  the event-type list; three other per-value tables are unchecked. The header
+  in `lib/ui/constants.js` calls the UI's ordering drift, but it is the
+  database's order; `lib/extract/constants.js` is the one that differs.
+- **Parts of the deal-object test cannot fail**: one assertion compares a
+  value with itself, and two are satisfied by a comment or evaded by a spread.
+- **The new test group runs first and the runner stops at the first failing
+  group.** A stray untracked file under `lib/` now stops every other group.
+- **Two edited files are reserved by workstream briefs that have not started**
+  (`pages/api/deal-objects.js`, `lib/ui/deal-objects.js`).
+- **Counts in `ARCHITECTURE-MAP.md` section 1 are partly wrong** (`lib/server`
+  365, test files 1,160, migrations 32).
+- **Task-pool item P7 should not be read as "safe to delete"** for
+  `scripts/import-corpus-published.cjs` and
+  `scripts/build-inphi-compiled-reader.cjs`, which appear to produce committed
+  artefacts.
