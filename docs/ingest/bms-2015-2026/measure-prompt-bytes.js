@@ -121,19 +121,20 @@ function miratiCommonShareSupplement(sourceDocument, closure) {
 // These fixed answers make each profile assemble the same routed family.
 // Stop the real adapter at the extraction transport boundary before any answer
 // or legal fact is generated. No credentials, client initialization or writes.
-function offlineTransport(family, checks, measurement, stop, sourceDocument) {
+function offlineTransport(family, checks, measurement, stop, sourceDocument, observe) {
   return { messages: { async create(request) {
     const content = request.messages[0].content;
     const message = JSON.parse(content);
     measurement.bytes[message.call_kind] = Buffer.byteLength(content) + Buffer.byteLength(request.system);
+    if (observe) observe(measurement, message, request.system);
     if (message.call_kind === 'EXTRACTION') {
       const closure = message.source_closure;
       assert.ok(!closure.extraction_part, 'sample must fit one extraction request');
       measurement.literal_present = Object.fromEntries(checks.map(text => [text, JSON.stringify(closure).includes(text)]));
-      if (measurement.deal === 'mirati-therapeutics' && measurement.section === '1.5') {
+      if (measurement.deal === 'mirati-therapeutics' && measurement.section === '1.5' && (!measurement.cohort || measurement.variant === 'default')) {
         measurement.common_share_definition_supplement_bytes = miratiCommonShareSupplement(sourceDocument, closure);
       }
-      if (measurement.cohort) {
+      if (measurement.cohort && measurement.variant === 'default') {
         measurement.encoding_trials = require('./compare-span-encodings').compareEncodings(message, request.system, sourceDocument, wordingControls[measurement.deal]);
       }
       measurement.full_references = closure.cross_references.filter(span => span.exact_text).length;
@@ -154,7 +155,7 @@ function offlineTransport(family, checks, measurement, stop, sourceDocument) {
   } } };
 }
 
-async function main(directory, encodingsOnly = false) {
+async function measure(directory, encodingsOnly = false, observe, overrideProfiles) {
   if (!directory) throw Error('Usage: node measure-prompt-bytes.js <prepared-deal-directory>');
   const results = [];
   for (const [deal, section, family, checks] of (encodingsOnly ? [...samples, ...heldOut] : samples)) {
@@ -162,12 +163,12 @@ async function main(directory, encodingsOnly = false) {
     const sourceDocument = read('source'), agreementStructure = read('structure');
     const node = agreementStructure.nodes.find(item => item.kind === 'SECTION' && item.reference === section);
     assert.ok(node, 'missing ' + deal + ' section ' + section);
-    for (const [variant, requestProfile] of Object.entries(encodingsOnly ? {default: profiles.default} : profiles)) {
+    for (const [variant, requestProfile] of Object.entries(overrideProfiles || (encodingsOnly ? {default: profiles.default} : profiles))) {
       const measurement = {deal, section, family, variant, raw_sha256:sourceDocument.raw_sha256, bytes:{}};
       if (encodingsOnly) measurement.cohort = heldOut.some(([key]) => key === deal) ? 'held_out' : 'initial';
       const stop = Error('Measured extraction input');
       const model = createClaudeCliProductModel({ modelConfig: CLAUDE_CLI_SONNET_MODEL_CONFIG,
-        client: offlineTransport(family, checks, measurement, stop, sourceDocument) });
+        client: offlineTransport(family, checks, measurement, stop, sourceDocument, observe) });
       const draft = buildAgreementSectionDraft({
         sourceDocument, agreementStructure, legalSchema, tableShapes, node, model,
         requestProfile, longSectionSplit: LONG_SECTION_SPLIT,
@@ -186,7 +187,11 @@ async function main(directory, encodingsOnly = false) {
       results.push(measurement);
     }
   }
-  console.log(JSON.stringify(results, null, 2));
+  return results;
 }
 
-main(process.argv[2], process.argv[3] === '--encodings').catch(error => { console.error(error); process.exitCode = 1; });
+module.exports = {measure};
+if (require.main === module) {
+  measure(process.argv[2], process.argv[3] === '--encodings').then(results => console.log(JSON.stringify(results, null, 2)))
+    .catch(error => { console.error(error); process.exitCode = 1; });
+}
