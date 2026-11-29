@@ -1,5 +1,12 @@
 # Codebase guide
 
+> **Routes moved, 2026-11-29.** This module is now served by the Precedent
+> Machine app. Page files named below as `pages/...` are at
+> `pages/storylines/...` in the repository root, and every route is under
+> `/storylines` or `/api/storylines`. `docs/INTEGRATION.md` has the full
+> old-to-new route table. Paths under `lib/`, `scripts/` and `tests/` are
+> unchanged, relative to `storylines/`.
+
 Snapshot prepared: 2026-09-04 at
 `dd3405dc1365d5b51cdecc58289e1f5a6198a30c`. The machine-readable W0A
 evidence derives its 28 non-wrapper routes from that source commit, records the

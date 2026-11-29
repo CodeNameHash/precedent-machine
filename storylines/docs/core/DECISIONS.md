@@ -3,6 +3,36 @@
 This file records Ben's product and legal decisions. Add a date, the decision,
 its practical effect, and any superseded decision.
 
+## 2026-11-29: one application; two data pipelines
+
+Ben asked for the two repositories to be integrated into one product that
+people use as one application, and confirmed the plan to do it with "Ok".
+
+Decision: Deal Terms and Sale Process are served by one web application, the
+Precedent Machine app. Deal Storylines is folded into that repository under
+`storylines/`. Sale Process pages are served under `/storylines` and its API
+routes under `/api/storylines`, behind the application's one session gate,
+under one masthead and one list of product sections.
+
+What stays separate: the two source-to-data pipelines and the two databases.
+Sale Process still consumes Deal Terms data only through the versioned,
+content-addressed release contract, and no change here merges a database.
+
+Supersedes, in part, "One modular deal product" (2026-09-03). Its instruction
+"Do not merge module runtimes or databases merely to make the interface look
+unified" now reads: do not merge the databases or the pipelines. The web
+runtime is merged. Its naming and shared-identity rulings stand unchanged.
+
+Supersedes the repository-boundary rules that Precedent Machine is read-only
+from this programme and that the two share no runtime code, CI or credentials
+(`docs/core/OPERATING-RULES.md`, `CLAUDE.md`). Those rules were written for two
+repositories and are restated there for one.
+
+Effect: `docs/INTEGRATION.md` records how the two are joined, the rules that
+keep them joined, and what is still open. The largest open item is login: a
+Sale Process reviewer page still asks for its own reviewer credentials after
+the application's login.
+
 ## 2026-09-13: combined private Sale Process product
 
 Ben approved the combined extraction and presentation plan in

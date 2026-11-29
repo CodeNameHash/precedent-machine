@@ -34,15 +34,29 @@ higher-authority core document.
 
 ## Repository boundaries
 
-- Work only in this repository unless the brief names another writable target.
-- Precedent Machine is read-only. Never add or change a file in its working
-  tree. Never commit, push, or open a pull request against it.
-- Copy or adapt Precedent Machine technology only from the pinned commit named
-  in the approved brief.
+Since 2026-11-29 this programme lives inside the Precedent Machine repository,
+under `storylines/` (`docs/core/DECISIONS.md`, "one application; two data
+pipelines"). Its pages are at `pages/storylines/` and its API routes at
+`pages/api/storylines/` in the repository root. `docs/INTEGRATION.md` is the
+record of the join.
+
+- Sale Process work stays inside `storylines/`, `pages/storylines/` and
+  `pages/api/storylines/`. A change to a file outside them is a change to the
+  host application or to Deal Terms: say so in the brief and follow the host's
+  `docs/core/OPERATING-RULES.md`.
+- The web runtime, the login, the masthead, the design tokens, the build and
+  CI are shared with the host. The databases and the pipelines are not.
 - Consume Deal Terms data only through a versioned, content-addressed
-  release contract.
-- Do not share runtime code, a database, CI, or credentials with Precedent
-  Machine.
+  release contract. Do not read the agreement database or a Deal Terms module
+  directly from Sale Process code, except through `lib/pm.js` for deal
+  identity.
+- The pinned `@precedent-machine/shared-source-core` release is vendored at
+  `packages/shared-source-core` in the repository root, from the pinned
+  commit. Change it only by re-vendoring a named release.
+- Never read or change the bare `SUPABASE_*` environment variables. They are
+  the agreement database. Sale Process credentials come from `lib/server/env.js`.
+- Resolve every on-disk path through `lib/root.js`. Do not call
+  `process.cwd()` to find a Sale Process file.
 
 ### Deal Terms Git channel
 

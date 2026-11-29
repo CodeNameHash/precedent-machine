@@ -14,10 +14,12 @@ subagent inherit the session model by default.
 An Agent call with no `model` param is a bug — fix it before launching.
 
 ## Environment traps (verified this project)
-- The session env injects STALE `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY`
-  vars for the wrong project. Always parse `.env.local` directly; never
-  trust `process.env` for Supabase credentials; `lib/env.js` defers to
-  pre-set vars, so it inherits the trap.
+- The bare `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` variables are NOT this
+  programme's database: in the host app they are the agreement database, and
+  a sandbox may inject another project's stale values. Never read, set or
+  delete them. Sale Process credentials come only from `lib/server/env.js`
+  (this directory's own `.env.local`, or `STORYLINES_SUPABASE_*`). `lib/env.js`
+  defers to pre-set vars, so it inherits the trap.
 - Raw Postgres (5432) is unreachable from this sandbox (IPv6-only direct
   host; pooler blocked by classifier for inline creds). Use PostgREST with
   keys from `.env.local`, or the Supabase MCP when connected.
@@ -50,8 +52,11 @@ piece of static UI text must earn its place or be deleted.
   priority over stale status statements in older milestone documents.
 - One agent owns one workstream branch. A workstream can contain several
   related implementation steps. Follow docs/core/OPERATING-RULES.md.
-- Precedent Machine is read-only. Never commit to it, push to it, open a pull
-  request against it, or add files to its working tree.
+- This programme now lives inside the Precedent Machine repository, under
+  `storylines/` (decision of 2026-11-29). Keep Sale Process work inside
+  `storylines/`, `pages/storylines/` and `pages/api/storylines/`; a change
+  outside them is a host or Deal Terms change and follows the host's rules.
+  The databases and pipelines stay separate. Read `docs/INTEGRATION.md`.
 - Vocabulary changes only via Ben-approved seeds (Principle 7); agents
   never invent action types/attrs/concepts.
 - Every DB write carries produced_by_run_id + l2_revisions row; every
