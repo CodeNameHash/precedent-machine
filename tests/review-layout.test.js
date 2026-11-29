@@ -1,6 +1,6 @@
 /* Metsera fb2 block 4 — global review-page layout.
    Run: npm test
-   Section order: Structure → Consideration → Reps → MAE → Material Contracts
+   Section order: Structure → Consideration → Reps → Material Contracts → MAE
    → IOC → No-Sol → Antitrust → Closing Conditions → Termination Rights →
    Termination Fees → rest; Seller/Target sections before Buyer/Parent. */
 const test = require('node:test');
@@ -8,31 +8,18 @@ const assert = require('node:assert/strict');
 const path = require('path');
 const fs = require('fs');
 
-let groupsMod;
-test.before(async () => {
-  groupsMod = await import(path.join('..', 'lib', 'sidebar-groups.js'));
-});
+const { registerJsxLoader } = require('./helpers/jsx-loader');
 
-const EXPECTED_ORDER = [
-  'Structure & Mechanics',
-  'Consideration',
-  'Representations',
-  'Material Adverse Effect',
-  'Material Contracts',
-  'Interim Operating Covenants',
-  'No-Solicitation / No-Shop',
-  'Antitrust / Regulatory',
-  'SEC Filing / Meeting Requirements',
-  'Conditions to Closing',
-  'Termination Rights',
-  'Termination Fees',
-];
+// components/review/shared.js is the one source of the sidebar grouping
+// tables; it is loaded through the shared test loader rather than read as
+// text. (A plain-JS mirror, lib/sidebar-groups.js, had drifted from it and
+// was deleted with no application caller: docs/governance/PROGRESS.md.)
+registerJsxLoader({ projectEsm: true });
+const { SIDEBAR_GROUPS } = require('../components/review/shared.js');
 
 // F4 O1 (Feedback round 4): the REVIEW page moves Material Contracts to
 // render immediately under Reps, ahead of MAE (it's a Company-reps
-// checklist). lib/sidebar-groups.js feeds the separate compare.js page and
-// is untouched by this change, so its own order (EXPECTED_ORDER above)
-// stays pinned to the pre-O1 reading order.
+// checklist).
 const EXPECTED_ORDER_REVIEW_PAGE = [
   'Structure & Mechanics',
   'Consideration',
@@ -48,9 +35,9 @@ const EXPECTED_ORDER_REVIEW_PAGE = [
   'Termination Fees',
 ];
 
-test('4a: lib/sidebar-groups.js group order matches the canonical reading order', () => {
-  const labels = groupsMod.SIDEBAR_GROUPS.map((g) => g.label);
-  assert.deepEqual(labels.slice(0, EXPECTED_ORDER.length), EXPECTED_ORDER);
+test('4a: components/review/shared.js exports SIDEBAR_GROUPS in the review page reading order', () => {
+  const labels = SIDEBAR_GROUPS.map((g) => g.label);
+  assert.deepEqual(labels.slice(0, EXPECTED_ORDER_REVIEW_PAGE.length), EXPECTED_ORDER_REVIEW_PAGE);
 });
 
 test('4a: components/review/shared.js SIDEBAR_GROUPS keeps the same order', () => {
@@ -82,7 +69,7 @@ test('4a: components/review/shared.js SIDEBAR_GROUPS keeps the same order', () =
 });
 
 test('4b: seller/target children come before buyer/parent in every split group', () => {
-  for (const g of groupsMod.SIDEBAR_GROUPS) {
+  for (const g of SIDEBAR_GROUPS) {
     if (!Array.isArray(g.children)) continue;
     const target = g.children.findIndex((c) => /company|target/i.test(c.label));
     const buyer = g.children.findIndex((c) => /buyer|parent/i.test(c.label));
@@ -163,7 +150,7 @@ test('sidebar section clicks and direct links scroll without filtering the page'
 
 test('MAE definition side detection reads the defined term before generic category/code', () => {
   const reviewSrc = fs.readFileSync(path.join(__dirname, '..', 'pages', 'review-v1', '[id].js'), 'utf8');
-  const sidebarSrc = fs.readFileSync(path.join(__dirname, '..', 'lib', 'sidebar-groups.js'), 'utf8');
+  const sidebarSrc = fs.readFileSync(path.join(__dirname, '..', 'components', 'review', 'shared.js'), 'utf8');
   const start = reviewSrc.indexOf('function maeDefinitionSide(p)');
   assert.ok(start > 0);
   const body = reviewSrc.slice(start, reviewSrc.indexOf('/* P8 item 3', start));
