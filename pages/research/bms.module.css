@@ -1,0 +1,50 @@
+.page { max-width: 101rem; margin: auto; padding: 1.3rem clamp(1rem,3.4vw,3.75rem) 4rem; }
+.page a { color: var(--bio-blue); text-underline-offset: 3px; }
+.back { font-size: .86rem; text-decoration: underline; }
+.header { margin: 1.8rem 0 1.5rem; }
+.kicker,.classification { font: 500 .75rem/1.4 'IBM Plex Mono',monospace; letter-spacing: .08em; text-transform: uppercase; color: #466484; }
+.header h1,.unavailable h1,.record h2,.record h3,.index h2 { font: 400 2rem/1.08 Tinos,Georgia,serif; letter-spacing: -.035em; }
+.header h1,.unavailable h1 { font-size: clamp(2.75rem,4.5vw,4.85rem); margin: .4rem 0 .7rem; }
+.header>p:last-child { color: var(--bio-muted); font-size: 1rem; line-height: 1.55; max-width: 76ch; }
+.tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid #9eafbe; gap: 0 1.5rem; }
+.tabs a { display: flex; align-items: baseline; gap: .4rem; padding: .55rem 0; font-size: .91rem; font-weight: 550; white-space: nowrap; text-decoration: none; border-bottom: 3px solid transparent; }
+.tabs a[aria-current] { color: var(--bio-ink); border-color: var(--bio-blue); }
+.tabs span,.index h2 span,.indexToggle span { font: 500 .75rem/1.3 'IBM Plex Mono',monospace; color: var(--bio-muted); }
+.workspace { display: grid; grid-template-columns: minmax(13.5rem,24%) minmax(0,1fr); align-items: start; gap: clamp(1.2rem,3vw,3.5rem); padding-top: 1.65rem; }
+.index { position: sticky; top: 1rem; min-width: 0; }
+.index h2 { display: flex; align-items: baseline; gap: .55rem; margin: 0 0 .7rem; font-size: 1.5rem; }
+.entries { max-height: calc(100vh - 5rem); overflow-y: auto; padding-right: .2rem; }
+.entries a { display: block; border-bottom: 1px solid var(--bio-line); border-left: 3px solid transparent; padding: .65rem .8rem; font-size: .94rem; line-height: 1.35; text-decoration: none; color: var(--bio-ink); }
+.entries small { display: block; margin-top: .2rem; color: var(--bio-muted); font-size: .77rem; }
+.entries a[aria-current],.entries a:hover { background: #e8eff6; border-left-color: var(--bio-blue); color: var(--bio-blue); }
+.indexToggle { display: none; }
+.record { min-width: 0; max-width: 67rem; border-top: 2px solid #294b70; background: white; padding: clamp(1rem,2.5vw,2.5rem); }
+.record h2 { font-size: clamp(2.1rem,3.4vw,3.5rem); margin: .4rem 0 .85rem; }
+.record h3 { font-size: 1.5rem; margin: 0 0 .5rem; }
+.record p { max-width: 79ch; font-size: 1rem; line-height: 1.55; white-space: pre-line; }
+.dates { display: flex; flex-wrap: wrap; gap: .7rem 2rem; margin: 0 0 1.35rem; }
+.dates dt { margin-bottom: .15rem; font-size: .8rem; color: var(--bio-muted); }
+.dates dd { font: 500 .86rem/1.5 'IBM Plex Mono',monospace; }
+.economics { padding: 1rem 1.15rem; border-left: 3px solid #6d96bf; background: #ecf2f8; }
+.economics a { display: inline-block; margin-top: .45rem; font-size: .82rem; text-decoration: underline; }
+.economics p { color: #183d60; font-weight: 550; }
+.section,.sources { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--bio-line); }
+.inlineSources { display: flex; flex-wrap: wrap; gap: .25rem 1.2rem; margin: .55rem 0 0; }
+.inlineSources li,.sources ul { list-style: none; padding: 0; }
+.section a,.sources a { text-decoration: underline; font-size: .875rem; }
+.sources ul { display:grid; gap: .37rem; }
+@media(max-width:680px) {
+  .page { padding-top: .8rem; }
+  .header { margin: 1.05rem 0; }
+  .header h1 { font-size: 2.65rem; }
+  .tabs { gap: 0 .8rem; }
+  .tabs a { font-size: .83rem; gap: .22rem; }
+  .workspace { grid-template-columns: minmax(0,1fr); gap: .8rem; padding-top: .8rem; }
+  .index { position: static; }
+  .index h2 { display: none; }
+  .indexToggle { display: flex; width: 100%; justify-content: space-between; padding: .55rem .75rem; align-items: baseline; font-size: .9rem; font-weight: 550; background: #e5edf5; border-left: 3px solid #789cc2; color: var(--bio-ink); cursor: pointer; }
+  .entries[data-open=false] { display: none; }
+  .entries { max-height: 48vh; padding-right: 0; }
+  .record { padding: 1rem; }
+  .dates { gap: .6rem 1.1rem; margin-bottom: 1rem; }
+}

@@ -54,6 +54,12 @@
 .sort { display: inline-flex; align-items: center; gap: .4rem; flex-shrink: 0; }
 .sort select { border: 0; background: transparent; width: auto; padding: .2rem 0; max-width: 10rem; }
 .clear { color: var(--bio-blue); margin-left: .6rem; text-decoration: underline; text-underline-offset: 2px; }
+.collectionScope { margin-top: .3rem; color: var(--bio-muted); font-size: .83rem; line-height: 1.5; }
+.related { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .55rem 1.5rem; padding: .7rem .85rem; margin-top: 1rem; border-left: 3px solid #799fc7; background: #e8eff6; font-size: .9rem; line-height: 1.45; }
+.related p { color: var(--bio-muted); font-size: .84rem; }
+.related ul { margin: 0; padding: 0; list-style: none; }
+.related a { color: var(--bio-blue); text-decoration: underline; text-underline-offset: 2px; }
+.related small { margin-left: .45rem; color: var(--bio-muted); }
 .table { width: 100%; border-collapse: collapse; background: white; }
 .table thead { background: #e3eaf1; }
 .table th, .table td { text-align: left; padding: .67rem .8rem; border-bottom: 1px solid #d7dfe6; vertical-align: middle; }
