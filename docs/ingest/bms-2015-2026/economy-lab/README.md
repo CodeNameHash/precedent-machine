@@ -29,7 +29,11 @@ Mirati §1.5, RayzeBio §8.2 and Karuna §7.1 are the initial cases. Celgene §2
 
 The default cost baseline is the earlier inline Sonnet configuration. The CLI adapter captures actual system and user request inputs locally. It supplies the specified family when a routing answer is needed and stops when extraction would begin. The seven additional builder profiles go through the same draft builder. Representation candidates reconstruct the entire captured message. Experimental encodings other than the two reference variants omit the explanation a reader would need, so their byte savings are optimistic. Queue scenarios inject explicit duplicate requests, edits, partial failures or a known reset. Their assumptions are visible beside each result. No elapsed model time, accepted fact counts, subscription quota, billed tokens, queue incidence or paid savings can be inferred from these byte measurements.
 
-From the research repository, pass the directory containing the pinned per-deal intake packages. The runner verifies the raw and canonical digests recorded for the seven agreements. Each deal directory contains `source.json.gz`, `structure.json.gz` and the canonical UTF-8 `canonical.txt`. It writes JSON to standard output.
+From the research repository, pass the directory containing the pinned per-deal intake packages. The runner verifies the raw and canonical digests recorded for the seven agreements. Each deal directory contains `source.json.gz`, `structure.json.gz` and the canonical UTF-8 `canonical.txt`. It writes JSON to standard output. To rebuild the packages, save each original SEC exhibit as `<raw-directory>/<target>/raw.htm` using the names and URLs in the [filing manifest](../source-verification.json). The preparation command checks both hashes for every source and creates a new directory.
+
+```sh
+node docs/ingest/bms-2015-2026/economy-lab/prepare.js /path/to/raw /path/to/new-prepared-directory
+```
 
 ```sh
 node docs/ingest/bms-2015-2026/economy-lab/run.js /workspace/bms-prep > /tmp/bms-economy.json
