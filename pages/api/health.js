@@ -1,3 +1,6 @@
+import { DEFAULT_VERSION } from '../../lib/product/legal-schema-selection.js';
+import { productDatabaseUrl, productServiceRoleKey } from '../../lib/product/product-database-env.js';
+
 // What this deployment is, without a session (work package 53, plan finding
 // (289)): the commit Vercel built, the Supabase project it talks to (the ref
 // only, never a key) and the schema version new submissions use. It exists
@@ -21,7 +24,7 @@ export default function handleHealth(req, res) {
   // Two databases (work package 53, finding (291)): the V1 corpus pages read
   // one project, the product another, so health names both.
   const v1Url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '';
-  const productUrl = process.env.PRODUCT_SUPABASE_URL || v1Url;
+  const productUrl = productDatabaseUrl() || '';
   const supabaseRef = refOf(productUrl);
   res.setHeader('Cache-Control', 'private, no-store');
   return res.status(200).json({
@@ -32,12 +35,12 @@ export default function handleHealth(req, res) {
     // The product database first (what /review and /compare read), then the
     // V1 corpus database behind the index and deal pages.
     supabase_ref: supabaseRef,
-    key_kind: kindOf(process.env.PRODUCT_SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY),
+    key_kind: kindOf(productServiceRoleKey()),
     v1_ref: refOf(v1Url),
     v1_key_kind: kindOf(process.env.SUPABASE_SERVICE_ROLE_KEY),
     // The effective version the routes will use, not merely the env: with the
     // variable unset the selection module falls back to its default.
     schema: process.env.NEXT_PUBLIC_PRODUCT_LEGAL_SCHEMA_VERSION || process.env.PRODUCT_LEGAL_SCHEMA_VERSION
-      || require('../../lib/product/legal-schema-selection').DEFAULT_VERSION || null,
+      || DEFAULT_VERSION,
   });
 }
