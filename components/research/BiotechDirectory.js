@@ -130,6 +130,11 @@ function ResearchLinks({ data }) {
       <details className={styles.scopeNote}><summary>Which deals are included?</summary><p>The source collection covers public biotechnology and pharmaceutical targets, including diagnostics and radiopharma. Competing bids appear as separate transactions.</p></details>
     </div>
     <div className={styles.asideGroup}>
+      <h2>Acquirer research</h2>
+      <Link prefetch={false} className={styles.textLink} href="/research/bms">Bristol Myers Squibb acquisitions</Link>
+      <p className={styles.collectionScope}>Public benchmark deals and supplemental private targets.</p>
+    </div>
+    <div className={styles.asideGroup}>
       <h2>Research by question</h2>
       <ul className={styles.topics}>
         <li><Link prefetch={false} href="/research/compare?view=premiums">How do premiums compare?</Link></li>
@@ -144,6 +149,20 @@ function ResearchLinks({ data }) {
       <Link prefetch={false} className={styles.textLink} href="/research/seed?view=fields&status=conflict">Inspect differences</Link>
     </div>}
     </div>
+  </aside>;
+}
+
+function SupplementalMatches({ suggestion }) {
+  if (!suggestion) return null;
+  const { size, privateCount, targets } = suggestion;
+  return <aside aria-label="Supplemental BMS research" className={styles.related}>
+    <div><strong>BMS acquisition collection</strong>
+      <p>{targets.length ? 'Private-target research matching this company search.' : `The collection includes ${privateCount} privately held targets outside the public benchmark.`}</p>
+    </div>
+    {targets.length ? <ul>{targets.map(row => <li key={row.slug}>
+      <Link prefetch={false} href={{pathname:'/research/bms',query:{type:'private',target:row.slug}}}>{row.target}</Link>
+      <small>{row.announced.slice(0,4)}</small></li>)}</ul>
+      : <Link prefetch={false} href="/research/bms">See all {size} BMS acquisitions</Link>}
   </aside>;
 }
 
@@ -176,6 +195,7 @@ export default function BiotechDirectory({ initial }) {
         <section aria-labelledby="directory-heading" className={styles.list}>
           <div className={styles.sectionTitle}><h2 id="directory-heading">Deal directory</h2></div>
           <Filters key={JSON.stringify(filters)} data={initial} onChange={changes => go(changes, true)} />
+          <SupplementalMatches suggestion={initial.supplemental} />
           <div className={styles.tools}>
             <div role="status">{count ? <><strong>{formatter.format((page - 1) * pageSize + 1)}–{formatter.format(Math.min(page * pageSize, count))}</strong> of {formatter.format(count)} deals</> : '0 matching deals'}
               {filtered && <Link className={styles.clear} prefetch={false} scroll={false} href={path}>Clear filters</Link>}
@@ -184,7 +204,7 @@ export default function BiotechDirectory({ initial }) {
               <select aria-label="Sort deals" value={filters.sort} onChange={event => go({ sort: event.target.value })}>{Object.entries(sortChoices).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>
             </label>
           </div>
-          {count ? <Transactions data={initial} /> : <div className={styles.empty}><h3>No matching deals</h3><p>Change a filter or search for another buyer or target.</p></div>}
+          {count ? <Transactions data={initial} /> : <div className={styles.empty}><h3>{initial.supplemental ? 'No matching public-target deals' : 'No matching deals'}</h3><p>Change a filter or search for another buyer or target.</p></div>}
           {pages > 1 && <nav aria-label="Directory pages" className={styles.pages}>
             {page > 1 ? <Link prefetch={false} href={directoryHref(filters, { page: page - 1 })}>Previous</Link> : <span aria-disabled="true">Previous</span>}
             <span>Page {page} of {pages}</span>

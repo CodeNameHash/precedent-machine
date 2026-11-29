@@ -7,6 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 const { readDirectory } = require('../lib/research/biotech-directory');
+const { bmsCollectionSize, privateBmsTargets } = require('../lib/research/bms-acquisitions');
 
 test('directory covers eligible source deals, separates raw documents from readings, and preserves disputed equity', t => {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'research-directory-'));
@@ -30,6 +31,14 @@ test('directory covers eligible source deals, separates raw documents from readi
 
   const before = readDirectory(filename);
   assert.equal(before.count, 2);
+  const privateTarget = privateBmsTargets()[0];
+  const privateSearch = readDirectory(filename, { q: privateTarget.target });
+  assert.equal(privateSearch.count, 0);
+  assert.equal(privateSearch.stats.deals, before.stats.deals);
+  assert.deepEqual(privateSearch.supplemental.targets, [privateTarget]);
+  const buyerSearch = readDirectory(filename, { q: 'BMS' });
+  assert.equal(buyerSearch.count, 0);
+  assert.equal(buyerSearch.supplemental.size, bmsCollectionSize);
   assert.equal(before.stats.fields, 3);
   assert.equal(before.stats.documents, 0);
   assert.equal(before.stats.agreements, 1);
