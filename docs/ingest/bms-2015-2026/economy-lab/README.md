@@ -38,6 +38,7 @@ node docs/ingest/bms-2015-2026/economy-lab/prepare.js /path/to/raw /path/to/new-
 ```sh
 node docs/ingest/bms-2015-2026/economy-lab/run.js /workspace/bms-prep > /tmp/bms-economy.json
 cmp /tmp/bms-economy.json docs/ingest/bms-2015-2026/economy-lab/results.json
+node docs/ingest/bms-2015-2026/economy-lab/check-engine.js /path/to/worker-checkout /workspace/bms-prep
 ```
 
 A prospective calibration can pair inline and compact on the same model and source, with identical routing and an independent reviewer. Charge failed attempts and cache traffic to each arm and count correctly cited accepted facts per metered input and output token. The request and reader trials support the narrow exact-reference representation. Its effect on subscription usage and accepted production extractions still requires observed provider results.
