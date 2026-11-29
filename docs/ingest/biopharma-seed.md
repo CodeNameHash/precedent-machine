@@ -32,3 +32,17 @@ Supply zero or more `--evidence` files. Each contains a JSON array. The database
 Supplied checks and independent evidence have separate provenance. A later explicit correction in the workbook can close a historical difference and retains the earlier values. A source-reported open difference survives a new matching observation. Identical collections in the JSON backup and HTML snapshot are one export lineage. An agreement reading keeps its author’s draft status and cited text.
 
 An optional `--links` file contains a JSON array of records with the same deal identity fields and a `links` array of `{ "label": "Sale Process", "url": "/storylines/deals/…" }`. Use the specific registered reading and revision. A buyer in a competing bid has its own deal identity.
+
+## Compare deals and open a field's source
+
+Open **Compare terms** from the research directory. Select a premium benchmark, filter by year, target or buyer, deal status, or adviser role and firm. The table retains separate bids on the same target. Its median counts the numeric values for the selected benchmark and omits disputed and missing values. Each populated cell opens the underlying field. Independently sourced adviser names can fill an empty source field and retain their provenance.
+
+To deliver an offline copy from a completed import, export the SQLite database to a private destination. The resulting HTML embeds deal and field data and can be opened in a browser without a running application. Its public evidence links require internet access when opened.
+
+```sh
+python3 scripts/registry/export-seed-explorer.py \
+  --database /private/research/precedents.sqlite \
+  --output /private/research/precedents.html
+```
+
+For the seven BMS agreements, the [agreement reader](bms-2015-2026/export-agreement-readings.py) emits draft observations for matched seed deals. It verifies the canonical document hash and each cited UTF-8 byte range before emitting the wording, summary and source location. Pass the resulting JSON as an additional evidence input.
