@@ -1067,3 +1067,27 @@ test('rejects missing or malformed inputs instead of silently misbehaving', () =
   assert.throws(() => sectionizeAdmittedSource({ source_text: 'hello' }), DeterministicSectionizerError);
   assert.throws(() => sectionizeAdmittedSource({ source_text: 123, document_hash: DOC_HASH }), DeterministicSectionizerError);
 });
+
+test('enacted numbered divisions enclose bare clauses and exclude the contents and exhibit articles', () => {
+  for (const firstHeading of ['SECTION 1. THE OFFER', 'SECTION 1\nTHE OFFER']) {
+    const text = [
+      'TABLE OF CONTENTS', 'SECTION 1. THE OFFER 2', '1.1', 'The Offer 2',
+      'The parties, intending to be legally bound, agree as follows:',
+      firstHeading, '1.1 The Offer. Parent shall make the Offer.',
+      '1.2 Company Actions', '(a) The Company shall notify its shareholders.',
+      'SECTION 2. MERGER TRANSACTION', '2.1 Closing. The parties shall close on Monday.',
+      'IN WITNESS WHEREOF, the parties have executed this Agreement.',
+      'EXHIBIT A', 'FORM OF RIGHTS AGREEMENT', 'ARTICLE I', 'DEFINITIONS',
+      'Section 1.01. Rights. Each holder receives one right.',
+    ].join('\n');
+    const tree = sectionizeAdmittedSource({ source_text: text, document_hash: DOC_HASH });
+    const divisions = tree.nodes.filter(node => node.kind === 'ARTICLE' && node.depth === 1);
+    assert.deepEqual(divisions.map(node => node.reference), ['SECTION 1', 'SECTION 2']);
+    assert.equal(divisions[0].start, text.indexOf(firstHeading, text.indexOf('agree as follows:')));
+    for (const [division, ref] of [[0, '1.1'], [0, '1.2'], [1, '2.1']]) {
+      const node = findSectionByReference(tree, ref);
+      assert.equal(node.parent_section_id, divisions[division].section_id);
+    }
+    assertRoundTripsExactly(tree, text, 'numbered divisions');
+  }
+});
