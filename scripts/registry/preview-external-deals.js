@@ -107,7 +107,7 @@ function match(row, config, references) {
   return {status:compatible.length === 1 ? 'POSSIBLE_MATCH' : 'AMBIGUOUS', candidates};
 }
 
-async function* readRows(filename, hash) {
+async function* readRows(filename, hash, config) {
   if (path.extname(filename).toLowerCase() === '.json') {
     // Keep JSON numbers in their original decimal representation, including
     // long identifiers and trailing zeroes in vendor-reported percentages.
@@ -120,7 +120,9 @@ async function* readRows(filename, hash) {
     return;
   }
   if (path.extname(filename).toLowerCase() !== '.csv') throw Error('Expected a .csv or .json export');
-  const child = spawn('python3', [path.join(__dirname, 'csv-to-json-lines.py')], {stdio:['pipe','pipe','inherit']});
+  const {facts, eligible_types, ...identityColumns} = config;
+  const headers = new Set([...Object.values(identityColumns), ...Object.values(facts)]);
+  const child = spawn('python3', [path.join(__dirname, 'csv-to-json-lines.py'), ...headers], {stdio:['pipe','pipe','inherit']});
   // Feed the same bytes to the digest and the CSV decoder. The source hash is
   // emitted after successful decoding, so a partial stream has no summary.
   const hashing = new Transform({
@@ -162,7 +164,7 @@ async function main(args = process.argv.slice(2), write = emit) {
   const counts = {}, ids = new Map(), seenFacts = new Map();
   let duplicateCount = 0, conflictCount = 0;
   let number = 0;
-  for await (const row of readRows(values.input, sourceHash)) {
+  for await (const row of readRows(values.input, sourceHash, config)) {
     number++;
     if (!row || Array.isArray(row) || typeof row !== 'object') throw Error('Expected object in record ' + number);
     const result = match(row, config, references);

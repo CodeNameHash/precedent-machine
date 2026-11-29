@@ -58,6 +58,7 @@ test('preview preserves source values, reports conflicts and duplicate IDs, read
   assert.equal(first.facts.premium.value,'15.00%');
   assert.equal(first.facts.counsel.value,'Smith, "X"\nand Associates');
   assert.equal(second.source_row.ID,'0002');
+  assert.equal(second.facts.counsel.value,'');
   assert.deepEqual(second.conflicts,[{field:'premium',first_record:1}]);
   assert.equal(second.duplicate_id_of,1);
   assert.equal(summary.duplicate_ids,1);
@@ -66,6 +67,28 @@ test('preview preserves source values, reports conflicts and duplicate IDs, read
   output.length = 0;
   await assert.rejects(run, /CSV decoding failed/);
   assert.ok(output.every(row => row.type !== 'summary'));
+});
+
+test('CSV requires configured party and fact headers even without data rows, while JSON allows absent values', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'preview-headers-'));
+  t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
+  const config = path.join(dir, 'mapping.json');
+  const csv = path.join(dir, 'deals.csv'), json = path.join(dir, 'deals.json');
+  fs.writeFileSync(config, JSON.stringify({facts:{premium:'Premium', counsel:'Legal adviser'}}));
+  const rows = [];
+  const run = input => main(['--input',input,'--columns',config], row => rows.push(row));
+  fs.writeFileSync(csv, 'target,acquirer,announced_on,Premium,Legal advisor\n');
+  await assert.rejects(() => run(csv), /CSV decoding failed/);
+  assert.deepEqual(rows.map(row => row.type), ['source']);
+  rows.length = 0;
+  fs.writeFileSync(csv, 'target,acquirer,Premium,Legal adviser\n');
+  await assert.rejects(() => run(csv), /CSV decoding failed/);
+  assert.deepEqual(rows.map(row => row.type), ['source']);
+  rows.length = 0;
+  fs.writeFileSync(json, JSON.stringify([{...source, Premium:null}]));
+  await run(json);
+  assert.deepEqual(rows[1].facts, {premium:{column:'Premium',value:null}});
+  assert.equal(rows[2].records, 1);
 });
 
 test('JSON export preserves precise numeric tokens and structured adviser data', async t => {

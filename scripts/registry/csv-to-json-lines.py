@@ -9,6 +9,9 @@ reader = csv.reader(io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8-sig", new
 header = next(reader, [])
 if not header or any(not key.strip() for key in header) or len(header) != len(set(header)):
     sys.exit("CSV requires distinct nonempty column headers")
+missing = sorted(set(sys.argv[1:]).difference(header))
+if missing:
+    sys.exit("Missing configured CSV headers: " + json.dumps(missing, ensure_ascii=False))
 for row in reader:
     if not row:
         continue
