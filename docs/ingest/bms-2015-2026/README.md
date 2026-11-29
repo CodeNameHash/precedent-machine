@@ -56,3 +56,5 @@ Map the actual headers once the file is available. For example, a feed with one 
 ```
 
 Use the final summary to confirm successful completion, source file SHA-256, row counts and exceptions. A possible match is a review candidate. A different buyer, a rival offer or an inconsistent supplied transaction ID needs reconciliation. For a mixed feed, map `deal_type` and `eligible_types` to its own transaction classifications. The BMS test used 100,000 synthetic CSV records with distinct external IDs across the 14 catalogue targets, consumed the full JSONL output and finished in 9.05 seconds with zero model calls. This test measures local throughput on repetitive data. The vendor's actual row count, match rate, premium definitions and coverage remain unknown.
+
+[Provision-level simulations](provision-simulations.md) trace evidence into table cells and measure the wording retained by shorter requests.
