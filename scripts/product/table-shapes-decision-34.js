@@ -963,7 +963,13 @@ function applyTerminationFees(doc) {
     ],
     numberColumns: [
       { column_id: 'amount', header: 'Amount', render: 'value', value_kind: 'AMOUNT', fill_from: ['AMOUNT'], addition: true, reason: `${why} The fee amount.` },
-      { ...payer, addition: true, reason: `${why} Who pays.` },
+      {
+        ...payer, addition: true, reason: `${why} Who pays.`,
+        vocabulary_by_row: {
+          'Company termination fee': ['COMPANY'],
+          'Reverse termination fee': ['PARENT'],
+        },
+      },
       { column_id: 'trigger', header: 'Triggers', render: 'vocabulary', vocabulary: triggers, fill_from: ['TRIGGER', 'CONDITION', 'CROSS_REFERENCE'], addition: true, reason: `${why} One cell per termination scenario that triggers the fee.` },
     ],
     reason: why,

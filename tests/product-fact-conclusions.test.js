@@ -651,7 +651,7 @@ test('defaultConclusions places the no-shop savings clause on its row by words_r
     components: [component('c1', 'ACTOR', 'Parent and Merger Sub'), component('c2', 'OPERATION', 'acknowledge and agree'), component('c3', 'OBJECT', 'any determination or action by the Company or the Company Board'), component('c4', 'CONDITION', 'in accordance with Section 5.2(c)'), component('c5', 'TERM', 'shall not be deemed to be a breach or violation of this Section 5.2(a)')],
   };
   const readout = defaultConclusions(savings, tableShapes);
-  assert.equal(readout.table_key, 'nosol-fiduciary-table');
+  assert.equal(readout?.table_key, 'nosol-fiduciary-table');
   assert.equal(readout.row_label, 'Fiduciary actions are not a breach');
   assert.equal(readout.rule, 'words_rows');
   assert.deepEqual(readout.cells.find((cell) => cell.column_id === 'provision'), { column_id: 'provision', code: 'YES', component_ids: ['c5'] }, 'Yes, citing the words that say so');
@@ -723,7 +723,7 @@ test('refineCodesByWords sharpens REQUIRED to REQUIRED_IMMEDIATELY on "immediate
     components: [component('d1', 'ACTOR', 'the Company'), component('d2', 'OPERATION', 'shall immediately discontinue access'), component('d3', 'OBJECT', 'any physical or electronic data room')],
   };
   const refined = refineCodesByWords(dataRoom, core, { table_key: core.table_key, row_label: 'Data-room access terminated', cells: [{ column_id: 'provision', code: 'REQUIRED', component_ids: ['d2'] }] });
-  assert.deepEqual(refined.refined, [{ column_id: 'provision', from: 'REQUIRED', to: 'REQUIRED_IMMEDIATELY' }]);
+  assert.deepEqual(refined?.refined, [{ column_id: 'provision', from: 'REQUIRED', to: 'REQUIRED_IMMEDIATELY' }]);
   assert.deepEqual(refined.cells[0], { column_id: 'provision', code: 'REQUIRED_IMMEDIATELY', component_ids: ['d2'] });
   // The row's own list must allow the refined code (REQUIRED_IMMEDIATELY is on both rows since (311)).
   assert.ok(core.columns.find((column) => column.column_id === 'provision').vocabulary_by_row['Data-room access terminated'].includes('REQUIRED_IMMEDIATELY'));
@@ -771,4 +771,47 @@ test('side_rows places no-other-reps facts by subtype and by the party whose rep
   assert.equal(row('NON_RELIANCE_ACKNOWLEDGMENT', 'The Company acknowledges that, except for the representations in Section 3.2, none of Parent or its Affiliates makes any representation, and it is not relying on any.'), 'Seller non-reliance');
   assert.equal(row('NON_RELIANCE_ACKNOWLEDGMENT', 'Parent, Titanium Merger Sub and Forward Merger Sub are not relying on any representation or warranty except those in Section 3.1.'), 'Buyer non-reliance');
   assert.equal(row('INDEPENDENT_INVESTIGATION_ACKNOWLEDGMENT', 'Each of Parent and Merger Sub has conducted its own independent review and analysis of the Company.'), 'Buyer independent investigation');
+});
+
+test('fee readouts keep the recorded payer on its own row and the amount in its stated currency', () => {
+  // Signed-deal excerpts from historical extraction recordings, adapted only
+  // to the current fact-table input. TopBuild's two fees have the same amount.
+  const cases = [
+    ['topbuild-termination-fee-20260809-2xk-r1-final', '6.5', [600000000, 600000000]],
+    ['skechers-termination-fee-20260809-2xk-final', '8.3', [339883891, 534103258]],
+    ['metsera-termination-fee-20260809-2xk-final', '8.02', [190000000]],
+    ['redhat-termination-fee-20260809-2xk-final', '5.06', [975000000]],
+    ['skywater-termination-fee-20260809-2xk-final', '10.5', [51573958.07]],
+  ];
+  for (const [directory, section, amounts] of cases) {
+    const file = path.join(__dirname, '../evidence/canonical-v2', directory, `native-producer-recorded-response-${section}.json`);
+    const recording = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const assertions = JSON.parse(recording.raw_response_text).fee_amount_assertions;
+    assert.equal(assertions.length, amounts.length);
+    for (const [index, assertion] of assertions.entries()) {
+      const company = assertion.fee_side === 'SELLER';
+      const payer = { column_id: 'payer', code: company ? 'COMPANY' : 'PARENT', component_ids: ['actor'] };
+      const amount = { column_id: 'amount', value: { canonical: amounts[index], unit: 'USD' }, component_ids: ['amount'] };
+      const row = company ? 'Company termination fee' : 'Reverse termination fee';
+      function problems(rowLabel, cells, subtype = 'FEE_AMOUNT') {
+        return validateFactConclusions({
+          family_key: 'TERMINATION_FEE', subtype_key: subtype,
+          components: [
+            { component_id: 'actor', kind: 'ACTOR', text: assertion.payer_party },
+            { component_id: 'amount', kind: 'AMOUNT', text: assertion.quote },
+          ],
+          conclusions: { table_key: 'termination-fees-table', row_label: rowLabel, cells },
+        }, { tableShapes });
+      }
+      assert.deepEqual(problems(row, [payer, amount]), [], directory);
+      const reversed = company ? 'Reverse termination fee' : 'Company termination fee';
+      assert.match(problems(reversed, [{ ...payer, code: company ? 'PARENT' : 'COMPANY' }, amount]).join(), /contradicts cited ACTOR/, directory);
+      assert.match(problems(row, [{ ...payer, code: company ? 'PARENT' : 'COMPANY' }, amount]).join(), /payer codes for row/, directory);
+      assert.match(problems(row, [payer, { ...amount, value: { ...amount.value, unit: 'EUR' } }]).join(), /value does not match/, directory);
+      assert.match(problems(row, [payer, { ...amount, component_ids: ['actor'] }]).join(), /value does not match/, directory);
+      // Either party may owe reimbursement. These fee-specific row rules
+      // must not determine the payer of a different obligation.
+      assert.deepEqual(problems('Expense reimbursement', [payer], 'EXPENSE_REIMBURSEMENT'), [], directory);
+    }
+  }
 });

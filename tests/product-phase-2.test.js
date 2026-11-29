@@ -293,6 +293,40 @@ function createSyntheticConchoModel({ failAtCall = null } = {}) {
 }
 
 if (process.env.PRODUCT_PHASE2_HELPER_ONLY !== '1') {
+test('a patent regulation reference survives stored structures without holding an agreement section', async () => {
+  const citation = '37 C.F.R. Section 1.56 of U.S. patent Law';
+  const lines = [
+    'AGREEMENT AND PLAN OF MERGER', 'ARTICLE VIII', 'TERMINATION',
+    'Section 8.2. Termination.', 'Either party may terminate pursuant to Section 8.4.',
+    'Section 8.4. Patent Disclosures.', 'The Company complied with ' + citation + '.',
+  ];
+  const draft = async (text) => {
+    const sourceDocument = sourceDocumentFixture('cfr', text);
+    const agreementStructure = buildAgreementStructure(sourceDocument);
+    assert.ok(agreementStructure.annotations.some(item => item.value === '1.56'));
+    const node = agreementStructure.nodes.find(item => item.reference === '8.2');
+    const model = createSyntheticConchoModel();
+    const result = await buildAgreementSectionDraft({ sourceDocument, agreementStructure, legalSchema: schema, model, node });
+    return { result, calls: model.calls.map(item => item.kind) };
+  };
+  const text = lines.join('\n');
+  const clear = await draft(text);
+  assert.deepEqual(clear.result.source_closure.context_diagnostics.unresolved_section_references, []);
+  assert.ok(clear.calls.includes('EXTRACTION'));
+  for (const extra of [
+    'The parties must comply with Section 1.56 of this Agreement.',
+    '37 C.F.R. approvals are also required under Section 1.56 of U.S. patent Law.',
+    'See 37 C.F.R. Section 1.56 of this Agreement.',
+  ]) {
+    const held = await draft(text + '\n' + extra);
+    assert.deepEqual(held.result.source_closure.context_diagnostics.unresolved_section_references, ['1.56']);
+    assert.ok(!held.calls.includes('EXTRACTION'));
+    const coverage = held.result.coverage.find(item => item.subject_kind === 'SECTION');
+    assert.equal(coverage.state, 'UNRESOLVED');
+    assert.equal(coverage.reason, 'SOURCE_CLOSURE_INCOMPLETE');
+  }
+});
+
 test('substantive article introductions enter work and remain scoped context for descendants and references', () => {
   const sourceDocument = articleIntroductionSource();
   const agreementStructure = buildAgreementStructure(sourceDocument);

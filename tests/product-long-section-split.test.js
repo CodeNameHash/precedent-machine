@@ -8,7 +8,7 @@ const test = require('node:test');
 
 const { buildAgreementStructure } = require('../lib/product/agreement-structure');
 const { buildAgreementSectionDraft, longSectionGroups, limblessSectionParts, mergePartResponses, splitForAttempt, LONG_SECTION_SPLIT } = require('../lib/product/agreement-draft');
-const { buildSourceClosure, residualParagraphSpans, substantiveSections } = require('../lib/product/source-context');
+const { buildSourceClosure, makeSpan, residualParagraphSpans, substantiveSections } = require('../lib/product/source-context');
 
 process.env.PRODUCT_PHASE2_HELPER_ONLY = '1';
 const { conchoSource, schema } = require('./product-phase-2.test');
@@ -164,6 +164,21 @@ async function conchoSection(reference) {
   const node = substantiveSections(agreementStructure).find((item) => item.reference === reference);
   return { sourceDocument, agreementStructure, node };
 }
+
+test('residual paragraphs keep absolute UTF-8 offsets across blank and multibyte lines', () => {
+  const prefix = '§0\n';
+  const text = '  Héllo 🧾 \n\n \t\n  café\n';
+  const sourceDocument = { source_document_id: 'doc', canonical_text: prefix + text };
+  const start = Buffer.byteLength(prefix);
+  const full = makeSpan(sourceDocument, start, Buffer.byteLength(prefix + text), 'FULL_SECTION', 'section');
+  const closure = { structure_node_id: 'section', full_section_span_id: full.span_id, spans: [full] };
+  const spans = residualParagraphSpans({ sourceDocument, closure });
+  assert.deepEqual(spans.map(span => [span.start_byte, span.end_byte, span.exact_text]), [
+    [6, 17, 'Héllo 🧾'],
+    [25, 30, 'café'],
+  ]);
+  assert.throws(() => makeSpan(sourceDocument, 7, 8, 'OPERATIVE', 'section'), { code: 'SOURCE_SPAN_BOUNDARY' });
+});
 
 test('a long section with too few limbs splits by its paragraphs, each paragraph whole, into parts of the usual size', async () => {
   const { sourceDocument, agreementStructure, node } = await conchoSection('6.1');
