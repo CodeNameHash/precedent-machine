@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
 const dealSnapshot = require('../lib/generated/home-deal-directory-v1.json');
-const searchSnapshot = require('../public/generated/home-search-index-v1.json');
+const searchSnapshot = require('../archive/public/generated/home-search-index-v1.json');
 const {
   DEAL_KEYS,
   MAX_DEALS,
@@ -69,7 +69,7 @@ test('offline builder derives value bands from positive values and never classif
   assert.equal(built.dealSnapshot.deals[0].value_band, null);
 });
 
-test('homepage runtime and static props read only the checked-in deal snapshot', () => {
+test('archived corpus loader reads only its checked-in deal snapshot', () => {
   assert.deepEqual(getHomePayload(), { deals: dealSnapshot.deals });
   assert.deepEqual(getHomeStaticProps(), {
     props: { initialData: { deals: dealSnapshot.deals } },
@@ -90,17 +90,16 @@ test('homepage runtime and static props read only the checked-in deal snapshot',
   assert.match(staticSource, /getHomePayload/);
 });
 
-test('provision and term search asset is fetched lazily only at two characters', () => {
+test('archived search still supports its two-character threshold and the live home never fetches its asset', () => {
   assert.equal(shouldLoadHomeSearchIndex(''), false);
   assert.equal(shouldLoadHomeSearchIndex('a'), false);
   assert.equal(shouldLoadHomeSearchIndex(' a '), false);
   assert.equal(shouldLoadHomeSearchIndex('ab'), true);
   assert.equal(SEARCH_SNAPSHOT_URL, '/generated/home-search-index-v1.json');
 
-  const pageSource = fs.readFileSync(require.resolve('../pages/index.js'), 'utf8');
-  assert.match(pageSource, /if \(!shouldLoadHomeSearchIndex\(search\) \|\| searchIndexStatus !== 'idle'\) return/);
-  assert.match(pageSource, /fetch\(SEARCH_SNAPSHOT_URL\)/);
-  assert.doesNotMatch(pageSource, /data\?\.search_index/);
+  const pageSource = fs.readFileSync(require.resolve('../pages/index.live.js'), 'utf8');
+  assert.doesNotMatch(pageSource, /fetch\(SEARCH_SNAPSHOT_URL\)|getHomeStaticProps/);
+  assert.equal(fs.existsSync(require('node:path').join(__dirname, '../public/generated/home-search-index-v1.json')), false);
 });
 
 test('deal suggestions remain available while the separate index loads', () => {

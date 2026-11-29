@@ -30,6 +30,7 @@
 
 import { NextResponse } from 'next/server';
 import { decideAccess } from './lib/auth/gate';
+import { siteRouteAction } from './lib/research/site-routes';
 
 export const config = {
   // Standard Next.js exclusion for framework-internal asset requests.
@@ -44,12 +45,16 @@ export const config = {
 export default async function middleware(request) {
   const { pathname } = request.nextUrl;
 
+  const scope = siteRouteAction(pathname);
+  if (scope === 'gone') return new NextResponse(null, { status: 404, headers: { 'Cache-Control': 'private, no-store' } });
+
   const decision = await decideAccess({
     pathname,
     cookieHeader: request.headers.get('cookie'),
     env: process.env,
   });
 
+  if (decision.allow && scope === 'redirect') return NextResponse.redirect(new URL('/', request.url), 307);
   if (decision.allow) return NextResponse.next();
 
   if (pathname.startsWith('/api/')) {

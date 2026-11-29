@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // A source file becomes an externally reachable route only through a live entry.
+  // The mixed-industry application is retained for future releases.
+  pageExtensions: ['live.js'],
   experimental: {
     outputFileTracingIncludes: {
       '/api/admin/review-queue': [
