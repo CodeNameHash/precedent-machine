@@ -48,6 +48,33 @@ const searchInputFiles=[...inphiReaderFiles,'server-data/prepared-search-inputs/
 //      on-disk bundle instead of an inlined module (MODULE_NOT_FOUND:
 //      "Cannot find module '../query-ir/validate'").
 // Additive-only include, does not change any runtime path.
+// Shipped with every Sale Process function.
+//
+// lib/root.js is the marker lib/root.js itself looks for to tell the host
+// layout from the standalone one, so a function without it would resolve
+// every path against the wrong directory.
+//
+// The rest are read from disk through the root resolver, which the tracer
+// cannot evaluate (it could evaluate the literal process.cwd() joins these
+// replaced): the natural-language query compiler that lib/server/
+// phrasebook-data.js loads outside webpack, with the query IR and the seed
+// vocabularies it reads, and the rule pack and drafting norms the older
+// tools read.
+const COMMON_FILES = [
+  'lib/root.js',
+  'lib/query-nl/**',
+  'lib/query-ir/**',
+  'db/seeds/vocab/**',
+  'rules/**',
+  'norms/**',
+];
+const EVERY_PROCESS_ROUTE = [
+  '/storylines',
+  '/storylines/**',
+  '/api/storylines/**',
+  '/api/cron/storylines-retry-pm-misses',
+];
+
 const excludes = [
   '.extract-runs/**',
   'tmp/**',
@@ -56,7 +83,7 @@ const excludes = [
 ];
 
 const includes = {
-      '/**': ['db/seeds/vocab/**', 'lib/query-ir/validate.js'],
+      ...Object.fromEntries(EVERY_PROCESS_ROUTE.map((route) => [route, COMMON_FILES])),
       '/storylines/admin/programme': [
         'docs/core/ROADMAP.json',
         'docs/core/FEATURES.json',
@@ -91,4 +118,4 @@ const includes = {
       ],
     };
 
-module.exports = { includes, excludes };
+module.exports = { includes, excludes, COMMON_FILES, EVERY_PROCESS_ROUTE };

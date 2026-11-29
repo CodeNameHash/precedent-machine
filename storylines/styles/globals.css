@@ -8,6 +8,11 @@
    (styles/mtx-fonts.css, styles/pw-fonts.css at the repository root). */
 
 .sale-process {
+  /* The standalone app set these to Archivo and Source Serif 4 from Google
+     Fonts. They resolve to the faces the host self-hosts. */
+  --font-body: 'Inter Tight', 'Inter', Arial, sans-serif;
+  --font-heading: 'Source Serif 4', Georgia, serif;
+  --font-display: 'Source Serif 4', Georgia, serif;
   --storylines-sidebar-width: 224px;
   --paper: #fafaf9;
   --paper-2: #f2f2f0;
@@ -1712,4 +1717,24 @@
 .sale-process .iq-section-text mark.unverified {
   background: rgb(var(--seller-rgb) / 0.08);
   border-bottom: 2px dashed rgb(var(--seller-rgb) / 0.6);
+}
+
+/* ---------- native control colours follow the module's own theme ----------
+   styles/tokens.css switches the --mtx-* palette for a dark system theme.
+   The matching color-scheme belongs on this wrapper, not on the document
+   root, where it would darken the native controls of every Deal Terms page. */
+.sale-process {
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  .sale-process {
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] .sale-process,
+html.dark .sale-process {
+  color-scheme: dark;
+}
+:root[data-theme='light'] .sale-process {
+  color-scheme: light;
 }

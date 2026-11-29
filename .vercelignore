@@ -31,12 +31,14 @@
 !docs/schema-shape/provision-processing-flow.md
 !docs/schema-shape/provision-taxonomy-triple-model.md
 
-# The process side ("Sale Process", storylines/). Its lib, components, scripts
-# and committed data are all read at build or request time, so only its tests
-# are left out. The global *.md rule above would also drop the one document a
-# route reads from disk (storylines/next-file-tracing.js), so it is re-admitted.
-/storylines/tests/
+# The process side ("Sale Process", storylines/). Its lib, components, scripts,
+# committed data and one test fixture are read at build or request time, so
+# none of its directories is left out. The global *.md rule above would drop
+# the one document a route reads from disk (docs/core/PLAN.md, for
+# /storylines/admin/launch-plan), so it is re-admitted.
 !/storylines/docs/core/PLAN.md
+/storylines/.env*
+!/storylines/.env.local.template
 # Local extraction runs are never uploaded, except the hosted reading
 # packages that are committed on purpose and read at request time.
 /storylines/.extract-runs

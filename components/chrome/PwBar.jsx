@@ -56,7 +56,7 @@ export default function PwBar({ active = 'index', admin = false, initialReviewer
     try { document.cookie = `pm_reviewer=${encodeURIComponent(id)}; Path=/; SameSite=Lax; Max-Age=31536000`; } catch { /* cookie unavailable */ }
   };
   // One list of sections for every masthead: lib/product-sections.js.
-  const items = productSections({ admin });
+  const items = productSections({ admin, analysed: true });
   return (
     <header className="pwbar" data-testid="pw-bar">
       <Link href="/" className="pwbar-brand" aria-label="Corpus. Paul, Weiss.">

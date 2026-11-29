@@ -47,9 +47,9 @@ record of the join.
 - The web runtime, the login, the masthead, the design tokens, the build and
   CI are shared with the host. The databases and the pipelines are not.
 - Consume Deal Terms data only through a versioned, content-addressed
-  release contract. Do not read the agreement database or a Deal Terms module
-  directly from Sale Process code, except through `lib/pm.js` for deal
-  identity.
+  release contract. New Sale Process code does not read the agreement
+  database or a Deal Terms module directly. `lib/pm.js` is the one existing
+  reader, used for deal identity and by two older tools; do not add callers.
 - The pinned `@precedent-machine/shared-source-core` release is vendored at
   `packages/shared-source-core` in the repository root, from the pinned
   commit. Change it only by re-vendoring a named release.

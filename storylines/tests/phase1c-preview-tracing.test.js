@@ -17,7 +17,14 @@ test('review routes trace only the three private process records without changin
     assert.equal(file.startsWith('public/'), false);
     assert.doesNotMatch(file, /[*?[\]{}]/);
   }
-  assert.deepEqual(includes['/**'], ['db/seeds/vocab/**', 'lib/query-ir/validate.js']);
+  // Every Sale Process route carries the root marker and the files read
+  // through the root resolver; no rule applies to the host's own routes.
+  assert.equal(includes['/**'], undefined);
+  for (const route of ['/storylines', '/storylines/**', '/api/storylines/**']) {
+    for (const file of ['lib/root.js', 'lib/query-nl/**', 'lib/query-ir/**', 'db/seeds/vocab/**']) {
+      assert(includes[route].includes(file), `${route} must ship ${file}`);
+    }
+  }
   assert.deepEqual(includes['/storylines/admin/launch-plan'], ['docs/core/PLAN.md']);
   assert.deepEqual(includes['/storylines/admin/programme'], [
     'docs/core/ROADMAP.json',

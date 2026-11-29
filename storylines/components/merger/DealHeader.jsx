@@ -77,7 +77,7 @@ export default function DealHeader({ deal }) {
               </button>
             )}
             <Link
-              href="/"
+              href="/storylines/legacy"
               className="inline-flex items-center gap-1.5 border border-ink/25 px-2.5 py-1.5 font-ui text-[10px] font-bold uppercase tracking-wide text-ink transition-colors hover:bg-ink hover:text-surface"
             >
               Deal Repo

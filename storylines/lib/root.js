@@ -19,10 +19,14 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+// The marker is this file at its host-layout path. next-file-tracing.js ships
+// it with every Sale Process function, so the answer is the same in a
+// serverless function that carries only its traced files as it is in a full
+// checkout.
 function storylinesRoot() {
   const cwd = process.cwd();
   const nested = path.join(cwd, 'storylines');
-  return fs.existsSync(path.join(nested, 'server-data')) ? nested : cwd;
+  return fs.existsSync(path.join(nested, 'lib', 'root.js')) ? nested : cwd;
 }
 
 module.exports = { storylinesRoot };

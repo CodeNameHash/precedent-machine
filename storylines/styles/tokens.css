@@ -61,8 +61,6 @@
   --mtx-header-height: 64px;
   --mtx-content-max-width: 1120px;
   --mtx-content-padding: 24px;
-
-  color-scheme: light;
 }
 
 /* Dark-mode parity: mirrors the legacy shadcn `.dark` HSL values
@@ -88,7 +86,6 @@
     --mtx-seller: #e08874;
     --mtx-warn: #dcae5c;
     --mtx-warn-soft: color-mix(in srgb, #dcae5c 16%, transparent);
-    color-scheme: dark;
   }
 }
 
@@ -112,7 +109,6 @@ html.dark {
   --mtx-seller: #e08874;
   --mtx-warn: #dcae5c;
   --mtx-warn-soft: color-mix(in srgb, #dcae5c 16%, transparent);
-  color-scheme: dark;
 }
 
 :root[data-theme='light'] {
@@ -131,7 +127,6 @@ html.dark {
   --mtx-seller: #9a3326;
   --mtx-warn: #b5862e;
   --mtx-warn-soft: color-mix(in srgb, #b5862e 12%, transparent);
-  color-scheme: light;
 }
 
 .mtx-scope {

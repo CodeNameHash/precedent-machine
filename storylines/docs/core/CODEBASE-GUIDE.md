@@ -6,6 +6,13 @@
 > `/storylines` or `/api/storylines`. `docs/INTEGRATION.md` has the full
 > old-to-new route table. Paths under `lib/`, `scripts/` and `tests/` are
 > unchanged, relative to `storylines/`.
+>
+> **Also changed by that move.** Statements below that a route is reachable
+> without authentication describe the standalone application as audited.
+> Every route is now behind the host application's session gate, and the
+> cron route refuses requests when `CRON_SECRET` is absent. The module's own
+> per-route guards are unchanged. Commands written `pnpm ...` are now
+> `npm run storylines:test` and `npm run build` from the repository root.
 
 Snapshot prepared: 2026-09-04 at
 `dd3405dc1365d5b51cdecc58289e1f5a6198a30c`. The machine-readable W0A

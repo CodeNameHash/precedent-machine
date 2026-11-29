@@ -63,6 +63,22 @@ test('every route file that imports the Sale Process module is under its one pre
   }
 });
 
+test('the host reaches into the module through three named doors only', () => {
+  // Outside the route files above, the host may import the module from the
+  // app shell (its stylesheets), the build config (its tracing rules), and
+  // nowhere else. A new door is a decision, so it is listed here.
+  const doors = new Set(['pages/_app.js', 'next.config.js', 'tailwind.config.js']);
+  const hostFiles = [...walk('components', JS), ...walk('lib', JS), 'middleware.js', 'next.config.js', 'tailwind.config.js'];
+  for (const file of hostFiles) {
+    if (doors.has(file)) continue;
+    assert.doesNotMatch(
+      code(file),
+      /(?:require\(|from\s+|import\s+)['"][^'"]*\bstorylines\/(?:lib|components|scripts|server-data|styles)\//,
+      `${file} imports Sale Process internals`,
+    );
+  }
+});
+
 test('the module has no page directory or application configuration of its own', () => {
   for (const leftover of [
     'storylines/pages',
@@ -85,8 +101,9 @@ test('file tracing covers only routes that exist, with paths inside the module',
   const routes = Object.keys(tracing.includes);
   assert.ok(routes.length >= 15);
   for (const route of routes) {
-    if (route === '/**') continue;
-    assert.match(route, /^\/(api\/)?storylines(\/|$)/, `${route} is outside the Sale Process prefix`);
+    assert.notEqual(route, '/**', 'no Sale Process rule may apply to a host route');
+    assert.match(route, /^\/(api\/)?storylines(\/|$)|^\/api\/cron\/storylines-/, `${route} is outside the Sale Process prefix`);
+    if (tracing.EVERY_PROCESS_ROUTE.includes(route)) continue;
     const file = `pages${route}`;
     assert.ok(
       fs.existsSync(path.join(ROOT, `${file}.js`)) || fs.existsSync(path.join(ROOT, file, 'index.js')),
@@ -137,16 +154,67 @@ test('the root resolver answers correctly from both working directories', () => 
   }
 });
 
+test('the root resolver needs only files that every Sale Process function carries', () => {
+  const os = require('node:os');
+  const tracing = require('../storylines/next-file-tracing');
+  assert.ok(tracing.COMMON_FILES.includes('lib/root.js'), 'the resolver marker must ship with every function');
+  for (const route of tracing.EVERY_PROCESS_ROUTE) {
+    for (const file of tracing.COMMON_FILES) assert.ok(tracing.includes[route].includes(file), `${route} must ship ${file}`);
+  }
+  for (const file of tracing.COMMON_FILES) {
+    const literal = file.replace(/\/\*\*$/, '');
+    assert.ok(fs.existsSync(path.join(ROOT, 'storylines', literal)), `${file} names nothing`);
+  }
+  // A serverless function holds only traced files: no server-data directory.
+  const lambda = fs.mkdtempSync(path.join(os.tmpdir(), 'sale-process-lambda-'));
+  const saved = process.cwd();
+  try {
+    fs.mkdirSync(path.join(lambda, 'storylines', 'lib'), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, 'storylines/lib/root.js'), path.join(lambda, 'storylines/lib/root.js'));
+    process.chdir(lambda);
+    const { storylinesRoot } = require('../storylines/lib/root');
+    assert.equal(storylinesRoot(), path.join(fs.realpathSync(lambda), 'storylines'));
+  } finally {
+    process.chdir(saved);
+    fs.rmSync(lambda, { recursive: true, force: true });
+  }
+});
+
+test('nothing reads a Sale Process file through a path the file tracer could have followed but the resolver hides', () => {
+  // Every directory read through storylinesRoot() with a literal first
+  // segment must be shipped: by COMMON_FILES, or by a route's own rule.
+  const tracing = require('../storylines/next-file-tracing');
+  const shipped = new Set(
+    Object.values(tracing.includes)
+      .flat()
+      .map((file) => file.split('/')[0]),
+  );
+  const localOnly = new Set(['.extract-runs', '.env.local', 'package.json']);
+  for (const file of [...PROCESS_LIB, ...PROCESS_PAGES, ...PROCESS_API]) {
+    for (const match of code(file).matchAll(/storylinesRoot\(\),\s*['"]([^'"/]+)/g)) {
+      const top = match[1];
+      if (localOnly.has(top)) continue;
+      assert.ok(shipped.has(top), `${file} reads ${top}/ through the root resolver, but no tracing rule ships it`);
+    }
+  }
+});
+
 // ── two databases, never crossed ─────────────────────────────────────────
 
-test('Sale Process code never reads the Deal Terms database variables, except for deal identity', () => {
+test('Sale Process code reads the Deal Terms database variables in exactly one module', () => {
   const hostVars = /process\.env\.(?:NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_ANON_KEY|SUPABASE_URL|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_ANON_KEY|SUPABASE_DB_URL|SUPABASE_DB_PASSWORD)\b/;
   for (const file of [...PROCESS_LIB, ...PROCESS_COMPONENTS, ...PROCESS_PAGES, ...PROCESS_API, PROCESS_CRON]) {
     if (file === 'storylines/lib/pm.js') continue;
     assert.doesNotMatch(code(file), hostVars, `${file} must not read the Deal Terms database variables`);
     assert.doesNotMatch(code(file), /PM_SUPABASE_/, `${file}: the PM_SUPABASE_* copy of the host configuration is retired`);
   }
-  assert.match(code('storylines/lib/pm.js'), hostVars, 'lib/pm.js is the one reader, for deal identity');
+  assert.match(code('storylines/lib/pm.js'), hostVars, 'lib/pm.js is the one reader');
+  // The same names reached through an injected `env` object or a bracket.
+  const indirect = /\benv(?:\.|\[['"])(?:NEXT_PUBLIC_SUPABASE_URL|SUPABASE_URL|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_ANON_KEY|SUPABASE_DB_URL|SUPABASE_DB_PASSWORD)\b|process\.env\[['"](?:NEXT_PUBLIC_)?SUPABASE_/;
+  for (const file of [...PROCESS_LIB, ...PROCESS_PAGES, ...PROCESS_API, PROCESS_CRON]) {
+    if (file === 'storylines/lib/pm.js') continue;
+    assert.doesNotMatch(code(file), indirect, `${file} reads a Deal Terms database variable indirectly`);
+  }
 });
 
 test('loading Sale Process credentials never reads or changes the host variables', () => {
@@ -179,10 +247,41 @@ test('loading Sale Process credentials never reads or changes the host variables
   }
 });
 
-test('the older env loader puts the process database under the STORYLINES_ prefix only', () => {
-  const src = code('storylines/lib/env.js');
-  assert.match(src, /STORYLINES_\$\{key\}/);
-  assert.match(src, /SUPABASE_\(URL\|ANON_KEY\|SERVICE_ROLE_KEY\|DB_URL\|DB_PASSWORD\|REGION\)/);
+test('the older env loader sets only the module\'s own variables in the shared process', () => {
+  const os = require('node:os');
+  const { loadEnvLocal } = require('../storylines/lib/env');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sale-process-env-'));
+  const file = path.join(dir, '.env.local');
+  fs.writeFileSync(file, [
+    'SUPABASE_URL=https://process.example',
+    'SUPABASE_SERVICE_ROLE_KEY=process-key',
+    'NEXT_PUBLIC_SUPABASE_URL=https://process.example',
+    'SESSION_SECRET=from-the-module-file',
+    'CRON_SECRET=from-the-module-file',
+    'PM_SUPABASE_URL=https://old.example',
+    'DS_LLM_MODEL=test-model',
+    'STORYLINES_SAVED_PREVIEW_ENABLED=1',
+  ].join('\n'));
+  const touched = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'NEXT_PUBLIC_SUPABASE_URL', 'SESSION_SECRET', 'CRON_SECRET',
+    'PM_SUPABASE_URL', 'DS_LLM_MODEL', 'STORYLINES_SAVED_PREVIEW_ENABLED', 'STORYLINES_SUPABASE_URL', 'STORYLINES_SUPABASE_SERVICE_ROLE_KEY'];
+  const saved = Object.fromEntries(touched.map((key) => [key, process.env[key]]));
+  for (const key of touched) delete process.env[key];
+  try {
+    loadEnvLocal(file);
+    assert.equal(process.env.STORYLINES_SUPABASE_URL, 'https://process.example');
+    assert.equal(process.env.STORYLINES_SUPABASE_SERVICE_ROLE_KEY, 'process-key');
+    assert.equal(process.env.DS_LLM_MODEL, 'test-model');
+    assert.equal(process.env.STORYLINES_SAVED_PREVIEW_ENABLED, '1');
+    for (const host of ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'NEXT_PUBLIC_SUPABASE_URL', 'SESSION_SECRET', 'CRON_SECRET', 'PM_SUPABASE_URL']) {
+      assert.equal(process.env[host], undefined, `${host} is the host's to configure and must not be set from the module's file`);
+    }
+  } finally {
+    for (const key of touched) {
+      if (saved[key] === undefined) delete process.env[key];
+      else process.env[key] = saved[key];
+    }
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 // ── one login gate ───────────────────────────────────────────────────────
@@ -236,7 +335,10 @@ test('the Sale Process cron route is its own gate and fails closed', async () =>
 
 test('every masthead renders the one list of product sections', () => {
   const { PRODUCT_SECTIONS, productSections, isSectionActive } = require('../lib/product-sections');
-  assert.deepEqual(PRODUCT_SECTIONS.map((section) => section.key), ['index', 'compare', 'sale-process', 'review']);
+  assert.deepEqual(PRODUCT_SECTIONS.map((section) => section.key), ['index', 'analysed', 'compare', 'sale-process', 'review']);
+  // The navy bar keeps Analysed, which the white mastheads never listed.
+  assert.deepEqual(productSections({ analysed: true }).map((section) => section.key), ['index', 'analysed', 'compare', 'sale-process']);
+  assert.match(code('components/chrome/PwBar.jsx'), /productSections\(\{ admin, analysed: true \}\)/);
   assert.deepEqual(productSections().map((section) => section.key), ['index', 'compare', 'sale-process']);
   assert.deepEqual(productSections({ admin: true }).map((section) => section.key), ['index', 'compare', 'sale-process', 'review']);
 
@@ -289,7 +391,7 @@ test('Sale Process stylesheets loaded app-wide cannot style a Deal Terms page', 
   const scoped = selectors(read('storylines/styles/globals.css'));
   assert.ok(scoped.length > 200);
   for (const selector of scoped) {
-    assert.match(selector, /^\.sale-process\b/, `unscoped selector would leak: ${selector}`);
+    assert.match(selector, /^(?:(?::root\[data-theme='(?:dark|light)'\]|html\.dark) )?\.sale-process\b/, `unscoped selector would leak: ${selector}`);
   }
   const prefixed = {
     'storylines/styles/chrome.css': /^\.mtx-/,
@@ -308,8 +410,8 @@ test('Sale Process stylesheets loaded app-wide cannot style a Deal Terms page', 
   const postcss = require('postcss');
   postcss.parse(read('storylines/styles/tokens.css')).walkRules((rule) => {
     if (rule.selectors.some((selector) => /\.mtx-/.test(selector))) return;
-    rule.walkDecls(/^--/, (decl) => {
-      assert.match(decl.prop, /^--mtx-/, `${rule.selector} { ${decl.prop} } would redefine a host variable`);
+    rule.walkDecls((decl) => {
+      assert.match(decl.prop, /^--mtx-/, `${rule.selector} { ${decl.prop} } would change the host document`);
     });
   });
 });

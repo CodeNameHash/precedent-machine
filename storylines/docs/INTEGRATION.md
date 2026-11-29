@@ -24,7 +24,9 @@ with `lib/`, `docs/` or `tests/`, which are inside `storylines/`.
 | The pinned shared-source-core release | `packages/shared-source-core` |
 
 `storylines/` has no Next, Tailwind, PostCSS or Vercel configuration and no
-lockfile. Those belong to the host. Imports reach it as `@storylines/*`.
+lockfile. Those belong to the host. Its `package.json` remains: the module's
+own scripts and tests read it, and nothing installs from it. Host route files
+import the module by relative path; inside the module, `@/` is its root.
 
 ## Routes
 
@@ -41,7 +43,7 @@ Everything Sale Process serves is under one prefix.
 | `/api/trust/report` | `/api/storylines/trust-report` |
 | `/api/cron/retry-pm-misses` | `/api/cron/storylines-retry-pm-misses` |
 
-Five standalone routes collided with host routes (`/`, `/query`,
+Six standalone routes collided with host routes (`/`, `/query`,
 `/deals/<id>`, `/admin/programme`, `/api/corrections`, `/api/trust/report`).
 Rather than move only those, every older and admin route moved under the
 prefix, so one rule covers login, styling scope and file tracing.
@@ -67,7 +69,13 @@ prefix, so one rule covers login, styling scope and file tracing.
    host's credentials, so it no longer reads or changes them at all.
    `lib/env.js` loads the module's `.env.local` under the `STORYLINES_` prefix
    for the same reason. `lib/pm.js` is the one place Sale Process reads the
-   agreement database, for deal identity, through the host's variables.
+   agreement database, through the host's variables and the host's
+   service-role key (the standalone app could be given an anonymous key). It
+   is used for deal identity, for a deal's value on the older deal view, and
+   by the older canon tool's provision mode, which pages through the whole
+   `provisions` table. "Agreement database" here means the host's original
+   database (`SUPABASE_URL`), not its separate product database
+   (`PRODUCT_SUPABASE_*`).
 4. **One login gate.** Every Sale Process page and API route is behind the
    host session gate (`middleware.js`, `lib/auth/gate.js`). The cron route is
    under the gate's self-gated prefix, so it is its own gate; it now refuses
@@ -79,8 +87,10 @@ prefix, so one rule covers login, styling scope and file tracing.
 6. **Scoped older styles.** `styles/globals.css` in this module was a global
    stylesheet with selectors such as `.wrap` and `.empty`. Every rule is now
    under `.sale-process`. The other stylesheets use only `.mtx-*` and `.brf*`
-   class names and `--mtx-*` variables, which collide with nothing in the
-   host, and load app-wide.
+   class names and `--mtx-*` variables, and load app-wide. `tokens.css` also
+   set `color-scheme` on the document root, which would have darkened native
+   controls on every Deal Terms page for a dark system theme; that
+   declaration now sits on `.sale-process`.
 7. **No second font source.** The host self-hosts every face
    (`styles/mtx-fonts.css`, `styles/pw-fonts.css`). This module's own
    `mtx-fonts.css` and its Google Fonts import are gone.
@@ -88,6 +98,16 @@ prefix, so one rule covers login, styling scope and file tracing.
    second token set (`foreground`, `muted-foreground`, `brand`, `font-body`).
    Three of those names mean something else in the host theme. They are
    rewritten to the host's (`ink`, `inkLight`, `accent`, `font-ui`).
+
+## Every Sale Process function carries the same few files
+
+`next-file-tracing.js` ships `lib/root.js`, the query compiler
+(`lib/query-nl`, `lib/query-ir`), the seed vocabularies, the rule pack and the
+drafting norms with every Sale Process route. `lib/root.js` is the marker the
+root resolver looks for, so a function without it would resolve paths against
+the host root. The others are read through the root resolver, which Next's
+file tracer cannot follow; as a standalone app they were found because the
+code spelled out `process.cwd()`.
 
 ## Environment variables for a deployment
 
@@ -97,6 +117,15 @@ prefix, so one rule covers login, styling scope and file tracing.
 | `STORYLINES_SUPABASE_DB_PASSWORD` or `STORYLINES_SUPABASE_DB_URL` | the older chronology reviewer and corrections path, and migrations |
 | `STORYLINES_ANALYSIS_JOB_SUPABASE_*`, `STORYLINES_REVIEW_SUPABASE_*`, the `STORYLINES_*_ENABLED` switches, the reviewer credential variables | unchanged from the standalone deployment |
 | `CRON_SECRET` | already set for the host; now also required by the Sale Process cron |
+
+Also for a deployment:
+
+- **Node 22.** `package.json` now declares `engines.node >= 22`. The Supabase
+  client the process side requires (2.110) needs it, and CI already runs 22.
+  If the hosting project is pinned to an older Node, change it.
+- **`PM_SUPABASE_*` is retired.** Nothing reads it.
+- **The Analysed section** is still in the navy bar on the analysed pages and
+  is not in the white mastheads, as before.
 
 The standalone deployment set the Sale Process database as bare
 `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY`. Those must be re-entered under
@@ -111,7 +140,7 @@ From the repository root:
 npm run build                 # recompiles the prepared artefacts, then one build for both modules
 npm run storylines:compile    # the recompile step on its own
 npm run storylines:test       # the Sale Process active test groups
-npm run storylines:validate   # the Sale Process programme registers
+npm run storylines:validate   # the Sale Process programme registers (fails today: see Open, 9)
 ```
 
 Sale Process tests and scripts run with `storylines/` as the working
@@ -123,16 +152,18 @@ Each prepared artefact under `server-data/` (company profiles, process
 summaries, search inputs) records the hash of every `lib/` file it was
 compiled from, and the server re-checks those hashes when it reads the
 artefact. Any change under `storylines/lib` makes the committed artefacts
-stale, and a stale artefact is refused at request time. So `npm run build`
+stale. A stale artefact is not served: the loader returns nothing and the
+page computes the same result live, more slowly. So `npm run build`
 first runs `scripts/compile-for-build.cjs`, as the standalone build did.
 
 Two of the three compilers read a private reading package that is installed on
 the owner's machine and is not in the repository. On a clean clone they cannot
-run. `compile-for-build.cjs` reports that and lets the build continue; the
-pages that need those two artefacts then refuse them. This integration changed
+run. `compile-for-build.cjs` reports any step that could not run and never
+stops the build, so a Sale Process artefact cannot block a Deal Terms deploy
+(`STORYLINES_COMPILE_STRICT=1` makes it stop). This integration changed
 `lib/` files, so until a build runs where the private package is installed,
-company profiles and prepared search inputs are stale. Process summaries were
-recompiled here and are current.
+company profiles and prepared search inputs are stale and computed live.
+Process summaries were recompiled here and are current.
 
 ## Open, for the owner
 
@@ -171,3 +202,14 @@ recompiled here and are current.
    clone about a hundred of its tests fail for want of the same private
    package and local extraction runs, in the standalone repository as much as
    here. The host's `test:active` does run `tests/sale-process-integration.test.js`.
+9. **The programme-register validator fails.** `npm run storylines:validate`
+   stops at "W0A route inventory must contain exactly these keys": the
+   recorded inventory has a `derived_by` key the validator does not expect.
+   It fails the same way in the standalone repository. The validator and the
+   W0A close-out verifier compare against records taken at the audit commit,
+   so they still name the standalone route paths, deliberately.
+10. **Page furniture under the shared masthead.** The masthead is rendered
+   above each Sale Process page and scrolls away. Three fixed elements were
+   positioned for a page that started at the top of the window and now sit
+   over it: the programme page's left rail, and the timeline and deal-page
+   side panels when open.
