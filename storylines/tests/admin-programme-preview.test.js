@@ -77,5 +77,9 @@ test('Vercel traces the files needed by the programme preview only for that rout
     'docs/reports/w13-completion-evidence.json',
     'docs/reports/w13-tranches/**'
   ]);
-  assert.equal(includes['/**'].includes('docs/core/ROADMAP.json'), false);
+  // No rule shared by several routes may carry the programme registers.
+  for (const [route, files] of Object.entries(includes)) {
+    if (route === '/storylines/admin/programme') continue;
+    assert.equal(files.includes('docs/core/ROADMAP.json'), false, route);
+  }
 });
