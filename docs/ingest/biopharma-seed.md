@@ -1,0 +1,34 @@
+# Biopharma precedent research
+
+The Deal Terms index links to **Seed research** when the server has a private research database configured. Browse the deals, open a deal’s fields and expand its evidence. The workbook cell or sheet row identifies the supplied value. For backup-only details the location identifies the JSON collection, deal key and field. The database retains the three original files and their SHA-256 hashes.
+
+## Build and serve
+
+Use Python 3.9+ with `openpyxl` and Node 22.13+ or 24. Place the three exports in a private directory outside the checkout. Create the output directory with permissions appropriate for the supplied material.
+
+```sh
+python3 scripts/registry/import-biopharma-seed.py \
+  --workbook /private/input/precedents.xlsx \
+  --backup /private/input/backup.json \
+  --snapshot /private/input/snapshot.html \
+  --evidence /private/research/observations.json \
+  --links /private/research/product-links.json \
+  --output /private/research/precedents.sqlite
+SEED_RESEARCH_DATABASE=/private/research/precedents.sqlite npm run dev
+```
+
+The database path is server-only. The application uses its existing session authentication. Set its normal login credentials and session secret when serving locally. Visit `/research/seed`. Set the path before building to include the index link on a production build. Rebuilding from the same full set of inputs replaces the private SQLite file atomically. Each successful build checks source identities and database integrity before it becomes visible.
+
+The supported export format is `pw-biopharma-precedents/1`. The importer compares the JSON and HTML collections and checks the workbook’s deal IDs, both parties and announcement dates against the backup. Their export times can differ. An HTML snapshot is read as data. Workbook formulas and formatting remain in the archived original, while sheet rows in SQLite contain cached values. Missing values stay in the preserved source rows and add no observation to the searchable view.
+
+## Add research
+
+Supply zero or more `--evidence` files. Each contains a JSON array. The database preserves the input bytes and SHA-256 for each distinct evidence or link file in `research_inputs`. Every item needs the exact workbook `dealId`, `target` and `buyer`. Supply `announced` for date checking. Use `label` for the exact header being compared or a descriptive name for an additional finding. Give `value` as display text, plus `sourceName`, an HTTPS `url`, and `location` naming a section, page or other precise locator. Optional `quote` and `note` appear alongside the observation.
+
+- `same` in `comparison` requires an existing field with the same displayed value. Check the unit, timing, payor, valuation basis and source identity before submitting it.
+- `different` attaches the competing value to the existing field and opens a conflict. The supplied value remains visible.
+- `supplement` adds a new observation with its own source. This includes a newly sourced answer to an empty workbook field or a distinct cash component, remedy or obligation.
+
+Supplied checks and independent evidence have separate provenance. A later explicit correction in the workbook can close a historical difference and retains the earlier values. A source-reported open difference survives a new matching observation. Identical collections in the JSON backup and HTML snapshot are one export lineage. An agreement reading keeps its author’s draft status and cited text.
+
+An optional `--links` file contains a JSON array of records with the same deal identity fields and a `links` array of `{ "label": "Sale Process", "url": "/storylines/deals/…" }`. Use the specific registered reading and revision. A buyer in a competing bid has its own deal identity.
