@@ -179,9 +179,12 @@ test('defined_terms collects DEFINED_TERM components across all facts, de-duplic
 const structureFact = { ...require('./fixtures/product/metsera-v9-structure-fact.v1.json') };
 structureFact.fact_id = structureFact.proposal_id;
 
-test('a contract-shaped vocabulary cell renders its vocabulary label and keeps its component ids', () => {
-  const view = buildTableView({ facts: [structureFact], tableShapes, legalSchema });
-  const table = view.sections.flatMap((section) => section.tables).find((candidate) => candidate.table_key === 'structure-mechanics-table');
+test('Metsera distinguishes a coded DGCL cell from a source quote that still mentions DGCL', () => {
+  function structureTable(fact) {
+    const view = buildTableView({ facts: [fact], tableShapes, legalSchema });
+    return view.sections.flatMap((section) => section.tables).find((candidate) => candidate.table_key === 'structure-mechanics-table');
+  }
+  const table = structureTable(structureFact);
   assert.ok(table, 'the structure table is present');
   assert.equal(table.layout, 'attribute grid');
   assert.equal(table.rows.length, 1);
@@ -190,6 +193,11 @@ test('a contract-shaped vocabulary cell renders its vocabulary label and keeps i
   assert.equal(cell.label, 'DGCL');
   assert.deepEqual(cell.component_ids, ['aaf01d341b5c8926bdace0f8685ee73523f250d183dd4a7020a81d4054903367']);
   assert.deepEqual(cell.fact_ids, [structureFact.proposal_id]);
+  const evidence = structureFact.components.find((component) => component.component_id === cell.component_ids[0]);
+  assert.equal(evidence.source_span_id, 'de756ee59f3a444992e30810536ae619195303187b5845923b9131b20df8f3ad');
+  assert.deepEqual([evidence.start_byte, evidence.end_byte], [11022, 11059]);
+  assert.equal(cell.words, evidence.text);
+  assert.equal(cell.words, 'the applicable provisions of the DGCL');
   assert.equal(table.rows[0].cells.find((candidate) => candidate.column_id === 'closingTiming'), undefined, 'the detail column without a summary is dropped');
   // Ben, 2026-11-01: "I just show deal structure, merger form, and then just
   // say 'Other provisions.'" The grid shows the headline columns; the
@@ -197,6 +205,16 @@ test('a contract-shaped vocabulary cell renders its vocabulary label and keeps i
   assert.deepEqual(table.columns.map((column) => column.column_id), ['dealStructure', 'mergerFormStep1', 'mergerFormStep2']);
   assert.ok(table.rest_columns.some((column) => column.column_id === 'effectsOfMerger'));
   assert.ok(table.other_provisions.some((group) => group.from_attribute && group.term === 'Effects of Merger' && group.common_text === 'DGCL'));
+
+  const omitted = structureTable({ ...structureFact, conclusions: { ...structureFact.conclusions, cells: [] } });
+  const empty = omitted.rows[0].cells.find((candidate) => candidate.column_id === 'effectsOfMerger');
+  assert.equal(empty.kind, 'dash');
+  assert.equal(empty.label, null);
+  assert.deepEqual(empty.fact_ids, []);
+  assert.deepEqual(empty.component_ids, []);
+  assert.ok(!omitted.other_provisions.some((group) => group.term === 'Effects of Merger'));
+  const fallback = omitted.other_provisions.find((group) => group.branches.some((branch) => branch.fact_id === structureFact.proposal_id));
+  assert.ok(fallback.common_text.includes(evidence.text), 'the evidence remains visible after omitting the coded answer');
 });
 
 test('a one-per-agreement table gathers every fact of the family into one row', () => {
