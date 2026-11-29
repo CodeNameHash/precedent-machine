@@ -30,6 +30,7 @@
 
 import { NextResponse } from 'next/server';
 import { decideAccess } from './lib/auth/gate';
+import { shouldOpenResearchHome } from './lib/research/seed-home';
 
 export const config = {
   // Standard Next.js exclusion for framework-internal asset requests.
@@ -51,7 +52,14 @@ export default async function middleware(request) {
     env: process.env,
   });
 
-  if (decision.allow) return NextResponse.next();
+  if (decision.allow) {
+    if (shouldOpenResearchHome(pathname, request.nextUrl.search, decision.claims?.sub)) {
+      const response = NextResponse.redirect(new URL('/research/seed', request.url), 307);
+      response.headers.set('Cache-Control', 'private, no-store');
+      return response;
+    }
+    return NextResponse.next();
+  }
 
   if (pathname.startsWith('/api/')) {
     const misconfigured = decision.reason === 'not-configured';

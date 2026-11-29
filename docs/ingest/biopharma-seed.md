@@ -54,3 +54,7 @@ Use the product project's `public.seed_research_parts` table. Each snapshot is a
 Configure `SEED_RESEARCH_SNAPSHOT_SHA256`, `SEED_RESEARCH_PROJECT_REF` and `SEED_RESEARCH_OWNER_SUB` on the intended deployment. The deployment needs its existing explicit server-only product URL and secret key. The reader checks that URL against the selected project, reads its pinned snapshot with the service role, verifies the reconstructed SQLite bytes and caches them in a private temporary directory. The limit is 32 MiB compressed and 96 MiB uncompressed. A failed read remains retryable. The service role can only read this table. The signed application session must match the owner subject. A local SQLite path continues to support private development.
 
 Rollback selects a previously verified snapshot hash. Leave historical rows in place for consumers still pinned to those hashes.
+
+## Research on the engine branch
+
+On the engine branch, the configured research owner’s bare home URL opens the biopharma directory. Use `/?workspace=corpus` for the original corpus index. Deal Terms workers, review tools, saved URLs with query parameters and Sale Process continue to use their existing routes and databases. The deployment-specific route selection for the standalone biopharma site lives on its release branch.

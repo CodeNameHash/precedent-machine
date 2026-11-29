@@ -62,7 +62,7 @@ function CorpusApp({ Component, pageProps }) {
               <Component {...pageProps} />
             </Layout>
           )}
-          <GlobalMarketBridge />
+          {!pathname.startsWith('/research/') && <GlobalMarketBridge />}
         </ViewModeProvider>
       </ToastProvider>
     </UserProvider>

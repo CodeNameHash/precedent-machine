@@ -1,0 +1,51 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { DatabaseSync } = require('node:sqlite');
+const { readDirectory } = require('../lib/research/biotech-directory');
+
+test('directory covers eligible source deals, separates raw documents from readings, and preserves disputed equity', t => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'research-directory-'));
+  t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+  const filename = path.join(folder, 'example.sqlite');
+  const fixture = new DatabaseSync(filename);
+  fixture.exec(`
+    CREATE TABLE source_records(collection TEXT, record_key TEXT, record TEXT);
+    CREATE TABLE deals(id TEXT, target TEXT, buyer TEXT, announced TEXT, status TEXT);
+    CREATE TABLE facts(id INTEGER PRIMARY KEY, deal_id TEXT, label TEXT, value TEXT, category TEXT, source_id TEXT, status TEXT);
+    CREATE TABLE evidence(id INTEGER PRIMARY KEY, fact_id INTEGER);
+    INSERT INTO deals VALUES('a','Example-Alpha Research Inc.','Buyer','2024-01-04','Completed'),('b','Example B','Buyer','2023-01-01','Pending'),
+      ('x','Unselected target','Buyer','2024-01-02','Completed');
+    INSERT INTO source_records SELECT 'deals',id,json_object('target',target,'acquirer',buyer,'ann',announced) FROM deals WHERE id IN ('a','b');
+    INSERT INTO facts VALUES(1,'a','Agreement wording · Test','Text','Independent research','independent','supplemented'),
+      (2,'b','Equity value ($M)','100','Economics','workbook','conflict'),
+      (3,'b','Event','Text','Process chronology','independent','supplemented'),
+      (4,'x','Agreement wording · Other','Text','Independent research','independent','supplemented');
+  `);
+  fixture.close();
+
+  const before = readDirectory(filename);
+  assert.equal(before.count, 2);
+  assert.equal(before.stats.fields, 3);
+  assert.equal(before.stats.documents, 0);
+  assert.equal(before.stats.agreements, 1);
+  assert.equal(before.featured.id, 'a');
+  assert.equal(before.rows.find(row => row.id === 'b').equity, null);
+  assert.equal(before.rows.find(row => row.id === 'b').equityConflict, 1);
+  assert.deepEqual(readDirectory(filename, { review: 'chronology', buyer: 'Buyer' }).rows.map(row => row.id), ['b']);
+  assert.equal(readDirectory(filename, { q: '%' }).count, 0);
+  assert.equal(readDirectory(filename, { q: 'example alpha' }).rows[0].id, 'a');
+  assert.equal(readDirectory(filename, { q: 'EAR' }).rows[0].id, 'a');
+  assert.equal(readDirectory(filename, { year: '2023', page: '9999' }).page, 1);
+
+  const newer = new DatabaseSync(filename);
+  newer.exec("CREATE TABLE research_agreements(deal_id TEXT); INSERT INTO research_agreements VALUES('b'),('x')");
+  newer.close();
+  const documents = readDirectory(filename, { review: 'document' });
+  assert.equal(documents.stats.documents, 1);
+  assert.deepEqual(documents.rows.map(row => row.id), ['b']);
+});

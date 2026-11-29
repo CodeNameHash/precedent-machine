@@ -23,6 +23,9 @@ async function handler(req, res) {
     if (req.query?.deal && !result.deal && req.query?.view !== 'deals') {
       return res.status(404).json({ error: 'Deal not found.' });
     }
+    if (result.deal) {
+      result.deal.links = result.deal.links.filter(link => !link.url?.startsWith('/storylines/'));
+    }
     return res.status(200).json(result);
   } catch {
     return res.status(503).json({ error: 'The research database could not be read.' });
