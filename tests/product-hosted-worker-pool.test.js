@@ -162,6 +162,52 @@ test('two independent workers stay bounded and drain before returning READY', as
   assert.equal(calls.length, 3);
 });
 
+test('eight loops share finalization and its reply within one run, including on an explicit retry', async () => {
+  function finishedSections(runId, refuse) {
+    const run = { run_id: runId, status: 'RUNNING', stage: 'SECTION_ANALYSIS', schema_version: 'LEGAL_SCHEMA/V2', model_config: CODEX_MODEL_CONFIG };
+    const counts = { loads: 0, writes: 0, reads: 0, failures: 0 };
+    const deps = {
+      sandbox: null,
+      signals: false,
+      createModel: () => ({}),
+      createStore: () => ({
+        getRun: async () => run,
+        assertAccess: async () => {},
+        recoverExpiredSections: async () => {},
+        getRunContext: async () => ({
+          run, sourceDocument: { source_document_id: 's', canonical_text: '', agreement_id: 's' },
+          agreementStructure: { agreement_id: 's', nodes: [], root_node_id: 'root', coordinate_system: 'UTF8_CANONICAL_TEXT_HALF_OPEN' },
+        }),
+        claimNextSection: async () => null,
+        getProgress: async () => ({ completed: 0, total: 0 }),
+        loadCompletedSectionResults: async () => { counts.loads++; await nextTurn(); return []; },
+        finalizeDraft: async () => {
+          counts.writes++;
+          if (refuse) throw new Error('invalid saved draft');
+          run.status = run.stage = 'READY';
+        },
+        failRun: async () => { counts.failures++; run.status = 'FAILED'; },
+        getAgreementAnalysis: async () => { counts.reads++; return { ...run }; },
+      }),
+    };
+    return {
+      counts,
+      start: () => runHostedWorker({ ...options, runId, workers: 8 }, output, deps),
+      resetForRetry() { refuse = false; run.status = 'RUNNING'; },
+    };
+  }
+  const first = finishedSections(id, true);
+  const secondId = '22222222-2222-4222-8222-222222222222';
+  const second = finishedSections(secondId, false);
+  const [, ready] = await Promise.all([assert.rejects(first.start(), /invalid saved draft/), second.start()]);
+  assert.equal(ready.run_id, secondId);
+  assert.deepEqual(second.counts, { loads: 1, writes: 1, reads: 1, failures: 0 });
+  assert.deepEqual(first.counts, { loads: 1, writes: 1, reads: 0, failures: 1 });
+  first.resetForRetry();
+  assert.equal((await first.start()).status, 'READY');
+  assert.deepEqual(first.counts, { loads: 2, writes: 2, reads: 1, failures: 1 });
+});
+
 test('failure stops new claims while an in-flight section is saved before rejection', async () => {
   for (const failWithStatus of [false, true]) {
     const waiting = [];
