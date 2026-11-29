@@ -1,0 +1,42 @@
+.shell {
+  --bio-ink: #152d46;
+  --bio-muted: #536678;
+  --bio-line: #ccd6df;
+  --bio-blue: #164ca0;
+  --bio-paper: #f5f7fa;
+  min-height: 100vh;
+  color: var(--bio-ink);
+  background: var(--bio-paper);
+  font-family: Inter, Arial, sans-serif;
+}
+.shell :where(a, button, input, select, summary):focus-visible {
+  outline: 3px solid #3e82d2;
+  outline-offset: 3px;
+}
+.skip { position: absolute; z-index: 50; top: 0; left: 1rem; padding: .7rem; color: white; background: var(--bio-ink); transform: translateY(-110%); }
+.skip:focus { transform: translateY(0); }
+.masthead { background: #10273e; color: white; }
+.bar { width: min(100%, 101rem); margin: auto; display: flex; align-items: center; min-height: 4.25rem; gap: 1.25rem; padding: 0 clamp(1rem, 3.4vw, 3.75rem); }
+.brand { display: inline-flex; align-items: center; gap: .6rem; font-family: Tinos, Georgia, serif; font-size: 2rem; letter-spacing: -.055em; color: white; line-height: 1; text-decoration: none; }
+.mark { display: inline-flex; align-items: flex-end; gap: 2px; }
+.mark i { display: block; width: 4px; background: #a4c6ee; height: 12px; }
+.mark i:nth-child(2) { height: 18px; }
+.mark i:nth-child(3) { height: 24px; }
+.product { padding-left: 1.2rem; border-left: 1px solid #4c637c; color: #d1e0ef; font-size: .875rem; white-space: nowrap; }
+.nav { align-self: stretch; display: flex; gap: 1.5rem; margin-left: auto; }
+.nav a { display: inline-flex; align-items: center; padding: .4rem 0 .2rem; border-bottom: 3px solid transparent; font-size: .875rem; font-weight: 550; white-space: nowrap; color: #c2d1e1; text-decoration: none; }
+.nav a[aria-current], .nav a:hover { color: white; border-color: #a6cafa; }
+.exit { margin-left: auto; padding: .4rem 0 .4rem 1rem; border: 0; background: transparent; color: #c5d4e4; font-size: .8125rem; cursor: pointer; }
+.nav + .exit { margin-left: 1rem; border-left: 1px solid #496179; }
+.exit:hover { color: white; text-decoration: underline; }
+.content { min-width: 0; outline: 0; }
+.failure { margin: 0; padding: .75rem 3vw; background: #fff4dd; color: #744a13; }
+@media(max-width: 760px) {
+  .bar { flex-wrap: wrap; gap: .8rem; padding-top: .8rem; min-height: 3.8rem; }
+  .brand { font-size: 1.75rem; }
+  .product { padding-left: .8rem; }
+  .nav { order: 3; width: 100%; gap: 1.3rem; overflow-x: auto; }
+  .nav a { padding: .45rem 0 .6rem; }
+  .nav + .exit { margin-left: auto; }
+  .bar:not(:has(.nav)) { padding-bottom: .8rem; }
+}

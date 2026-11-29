@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
+import ResearchShell from '../components/research/ResearchShell';
+import styles from '../components/research/ResearchLogin.module.css';
 const { safeNextPath } = require('../lib/auth/safe-next-path');
 
 // pages/login.js — the one gate in front of the whole application (see
@@ -65,69 +67,24 @@ export default function LoginPage() {
     }
   }
 
-  return (
-    <div className="min-h-screen bg-paper flex items-center justify-center p-4">
-      <Head>
-        <title>Sign in — Corpus</title>
-      </Head>
-      <div className="w-full max-w-sm">
-        <div className="text-center mb-8">
-          <span className="rec-wordmark text-lg">
-            <span className="mark" />
-            Corpus
-          </span>
-        </div>
-        {checkingSession ? (
-          <div className="text-center text-sm text-inkFaint font-ui">Checking session…</div>
-        ) : (
-          <form
-            onSubmit={handleSubmit}
-            className="bg-surface border border-line rounded-card p-6 space-y-4"
-          >
-            <div>
-              <label htmlFor="username" className="block text-xs font-ui text-inkLight mb-1">
-                Username
-              </label>
-              <input
-                id="username"
-                name="username"
-                type="text"
-                autoComplete="username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="w-full border border-line rounded px-3 py-2 text-sm font-ui bg-paper text-ink focus:outline-none focus:ring-1 focus:ring-accent"
-              />
-            </div>
-            <div>
-              <label htmlFor="password" className="block text-xs font-ui text-inkLight mb-1">
-                Password
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                autoFocus
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full border border-line rounded px-3 py-2 text-sm font-ui bg-paper text-ink focus:outline-none focus:ring-1 focus:ring-accent"
-              />
-            </div>
-            {error && (
-              <div className="text-xs font-ui text-red-600" role="alert">
-                {error}
-              </div>
-            )}
-            <button
-              type="submit"
-              disabled={submitting || !password}
-              className="w-full bg-accent text-white text-sm font-ui rounded py-2 disabled:opacity-50"
-            >
-              {submitting ? 'Signing in…' : 'Sign in'}
-            </button>
-          </form>
-        )}
+  return <ResearchShell signedOut>
+    <Head><title>Sign in · Biotech M&amp;A · Corpus</title><meta name="robots" content="noindex,nofollow" /></Head>
+    <main className={styles.main}>
+      <div className={styles.panel}>
+        <h1>Sign in</h1>
+        <p className={styles.intro}>Access the private biotech research workspace.</p>
+        {checkingSession ? <p role="status">Checking session…</p> :
+          <form onSubmit={handleSubmit}>
+            <label htmlFor="username">Username</label>
+            <input id="username" name="username" type="text" autoComplete="username" value={username}
+              onChange={event => setUsername(event.target.value)} />
+            <label htmlFor="password">Password</label>
+            <input id="password" name="password" type="password" autoComplete="current-password" autoFocus
+              value={password} onChange={event => setPassword(event.target.value)} />
+            {error && <p className={styles.error} role="alert">{error}</p>}
+            <button type="submit" disabled={submitting || !password}>{submitting ? 'Signing in…' : 'Sign in'}</button>
+          </form>}
       </div>
-    </div>
-  );
+    </main>
+  </ResearchShell>;
 }

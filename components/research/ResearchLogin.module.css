@@ -1,0 +1,10 @@
+.main { display: flex; justify-content: center; padding: clamp(2rem, 9vh, 6rem) 1rem; }
+.panel { width: min(100%, 27rem); border-top: 3px solid var(--bio-ink); padding: 1.4rem clamp(1rem,3vw,2rem) 2rem; background: white; }
+.panel h1 { margin: 0; font: 400 3rem/1.1 Tinos, Georgia, serif; letter-spacing: -.04em; }
+.intro { margin: .55rem 0 1.65rem; color: var(--bio-muted); line-height: 1.5; }
+.panel form { display: grid; }
+.panel label { margin-bottom: .32rem; color: var(--bio-muted); font-size: .86rem; font-weight: 550; }
+.panel input { width: 100%; border: 1px solid #a4b5c5; padding: .55rem .7rem; margin-bottom: 1rem; color: var(--bio-ink); background: white; }
+.panel button { width: 100%; background: #173c68; color: white; font-weight: 600; padding: .65rem .8rem; margin-top: .3rem; cursor: pointer; }
+.panel button:disabled { background: #657c93; cursor: default; }
+.error { color: #883f2f; font-size: .875rem; margin: 0 0 .55rem; }
