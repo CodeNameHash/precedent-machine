@@ -77,3 +77,17 @@ Event-type alignment is pending the owner (TASK-POOL P1).
 Behavioural baseline: SHA-256 of `JSON.stringify` of the whole
 `lib/ui/constants.js` export plus both lists is
 `0c6e2a2c…b3e135` on base and on the branch.
+
+Commit: `10ff3f9`. Verification on the staged tree:
+`node --test tests/vocabulary-single-source.test.js` exit 0 (3 tests),
+`tests/architecture-boundaries.test.js` exit 0, `tests/draft-gaps.test.js`
+exit 0, `tests/review-units.test.js` exit 0 (19 pass).
+
+## Round 3: configuration ownership
+
+Why: 49 of the 64 operator-set variables the application reads were
+undocumented; nothing recorded which files may read credentials.
+
+What (ADR 0003): template completed with owner files;
+`tests/config-ownership.test.js` added to the first group. No runtime code
+changed.
