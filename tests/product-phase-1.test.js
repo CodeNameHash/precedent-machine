@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
-const { buildAgreementStructure } = require('../lib/product/agreement-structure');
+const { buildAgreementStructure, validateAgreementStructure } = require('../lib/product/agreement-structure');
 const { sectionizeAdmittedSource } = require('../lib/canonical-v2/native-producer/deterministic-sectionizer');
 const { parseStructure } = require('../lib/parser-v2/structural');
 const { createPhase1Foundation } = require('../lib/product/phase-1-foundation');
@@ -878,4 +878,27 @@ test('migration exposes only server RPC writes and no visible-deal mutation path
   }
   assert.match(migration, /ENABLE ROW LEVEL SECURITY/g);
   assert.match(migration, /REVOKE ALL ON FUNCTION[\s\S]*FROM PUBLIC, anon, authenticated/i);
+});
+
+test('validating a previously accepted agreement detects changes to mutable hydrated fields and source', () => {
+  const text = ['ARTICLE I', 'TERMS', 'Section 1.1 Price.',
+    '“Price” means €7. See Section 1.2.', 'Section 1.2 Payment.', 'Buyer shall pay the Price.'].join('\n');
+  const original = buildAgreementStructure({agreement_id:sha256ForTest('agreement'), canonical_text:text,
+    canonical_text_sha256:sha256ForTest(text)});
+  const hydrated = structuredClone(original);
+  assert.equal(validateAgreementStructure(hydrated, text), hydrated);
+  assert.equal(validateAgreementStructure(hydrated, text), hydrated);
+  for (const [mutate, error] of [
+    [s => {s.nodes[1].span.text_sha256 = '0'.repeat(64);}, 'STRUCTURE_SPAN'],
+    [s => {s.annotations[0].value = 'changed';}, 'STRUCTURE_ANNOTATION_VALUE'],
+    [s => {s.structural_diagnostics.completeness = 'changed';}, 'STRUCTURE_DIAGNOSTIC'],
+    [s => {s.root_node_id = '0'.repeat(64);}, 'STRUCTURE_ROOT'],
+  ]) {
+    mutate(hydrated);
+    assert.throws(() => validateAgreementStructure(hydrated, text), e => e.code === error);
+    Object.assign(hydrated, structuredClone(original));
+    assert.equal(validateAgreementStructure(hydrated, text), hydrated);
+  }
+  assert.throws(() => validateAgreementStructure(hydrated, text.replace('€7', '€8')), e => e.code === 'STRUCTURE_SOURCE_HASH');
+  assert.equal(validateAgreementStructure(hydrated, text), hydrated);
 });
