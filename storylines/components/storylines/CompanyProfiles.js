@@ -5,7 +5,7 @@ import identity from '../../lib/storylines/company-identity';
 
 const roleLabel = role => ({ buyer: 'Buyer', target: 'Target', bidder: 'Bidder' }[role]);
 const number = value => Number(value).toLocaleString('en-US', { maximumFractionDigits: 1 });
-const statusLabel = state => ({ ready: 'Reading available', source_limited: 'Source-limited',
+const statusLabel = state => ({ ready: 'Reading available', source_limited: 'Source-limited', source_identified: 'Process filing identified',
   in_progress: 'Reading in preparation', unavailable: 'Reading unavailable', terms_only: 'Agreement terms available' }[state]);
 
 function EntityLink({ company }) {

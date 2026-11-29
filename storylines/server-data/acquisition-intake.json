@@ -1,15 +1,16 @@
 {
   "schema": "acquisition-intake/1",
-  "as_of": "2026-11-10",
-  "scope": "Five most recent Bristol Myers Squibb company acquisitions identified by announcement date. Licensing collaborations and product-rights acquisitions are excluded.",
+  "as_of": "2026-11-29",
+  "scope": "Publicly identified Bristol Myers Squibb acquisitions of whole companies announced from January 1, 2015 through November 29, 2026. Excludes licensing, collaborations, divestitures and purchases of product rights alone.",
   "human_review": "NOT_REVIEWED",
   "inventory_check": {
-    "checked_on": "2026-11-10",
-    "conclusion": "No newer announced company acquisition was located in the 2026 filing, current BMS business-development list and announcement searches through 10 November 2026. The Hengrui portfolio licences and priority-review-voucher purchase are outside this company-acquisition scope.",
+    "checked_on": "2026-11-29",
+    "conclusion": "No additional signed whole-company acquisition was identified in BMS’s 2026 third-quarter filing, business-development disclosures or announcements through November 29, 2026. Private transactions may have limited public disclosure.",
     "classification_note": "Company acquisition describes the purchased legal entity, not the accounting classification. A purchase of all shares can be accounted for as an asset acquisition.",
     "sources": [
       { "label": "BMS third-quarter 2026 report, Note 4 and business development", "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427226000024/bmy-20260930.htm" },
-      { "label": "Current BMS business-development transaction list", "url": "https://www.bms.com/our-company/partnerships-and-business-development/existing-partners.html" }
+      { "label": "Current BMS business-development transaction list", "url": "https://www.bms.com/our-company/partnerships-and-business-development/existing-partners.html" },
+      { "label": "BMS investor press releases", "url": "https://investors.bms.com/iframes/press-releases/" }
     ]
   },
   "deals": [
@@ -81,6 +82,123 @@
         { "label": "BMS acquisition announcement", "url": "https://www.bms.com/assets/bms/us/en-us/pdf/investor-info/2023/BMS-MRTX-Press-Release.pdf" },
         { "label": "Definitive merger proxy, background of the merger", "url": "https://www.sec.gov/Archives/edgar/data/1576263/000114036123051002/edge20012673x2_defm14a.htm" },
         { "label": "1 December 2023 proxy supplement", "url": "https://www.sec.gov/Archives/edgar/data/1576263/000114036123055790/ny20014758x2_defa14a.htm" }
+      ]
+    },
+    {
+      "key": "turning-point",
+      "target": "Turning Point Therapeutics",
+      "acquirer": "Bristol Myers Squibb",
+      "announced_on": "2022-06-03",
+      "status": "SOURCE_IDENTIFIED",
+      "consideration_summary": "$76 per share in cash",
+      "coverage_note": "The SEC filing identifies the background of the transaction. A Sale Process reading is pending.",
+      "sources": [
+        { "label": "Acquisition announcement", "url": "https://news.bms.com/news/details/2022/Bristol-Myers-Squibb-to-Acquire-Turning-Point-Therapeutics-a-Leading-Precision-Oncology-Company/default.aspx" },
+        { "label": "Schedule 14D-9", "url": "https://www.sec.gov/Archives/edgar/data/1595893/000114036122023489/ny20004535x1_sc14d9.htm" }
+      ]
+    },
+    {
+      "key": "myokardia",
+      "target": "MyoKardia",
+      "acquirer": "Bristol Myers Squibb",
+      "announced_on": "2020-10-05",
+      "status": "SOURCE_IDENTIFIED",
+      "consideration_summary": "$225 per share in cash",
+      "coverage_note": "The SEC filing identifies the background of the transaction. A Sale Process reading is pending.",
+      "sources": [
+        { "label": "MyoKardia transaction filing", "url": "https://www.sec.gov/Archives/edgar/data/1552451/000119312520263220/d13246d8k.htm" },
+        { "label": "Schedule 14D-9", "url": "https://www.sec.gov/Archives/edgar/data/1552451/000119312520271661/d82229dsc14d9.htm" }
+      ]
+    },
+    {
+      "key": "forbius",
+      "target": "Forbius",
+      "acquirer": "Bristol Myers Squibb",
+      "announced_on": "2020-08-24",
+      "status": "SOURCE_LIMITED",
+      "consideration_summary": "$185 million upfront plus up to $815 million in milestones",
+      "coverage_note": "Issuer disclosures confirm the acquisition. A public account of the negotiations has not been located.",
+      "sources": [
+        { "label": "Acquisition announcement", "url": "https://news.bms.com/news/details/2020/Bristol-Myers-Squibb-Enters-Agreement-to-Acquire-Forbius-Adding-Lead-TGF-beta-Asset-to-Portfolio/default.aspx" },
+        { "label": "BMS acquisition disclosure in SEC filing", "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427223000046/R11.htm" }
+      ]
+    },
+    {
+      "key": "celgene",
+      "target": "Celgene Corporation",
+      "acquirer": "Bristol Myers Squibb",
+      "announced_on": "2019-01-03",
+      "status": "SOURCE_IDENTIFIED",
+      "consideration_summary": "$50 cash, one BMS share and one contingent value right per share",
+      "coverage_note": "The SEC filing identifies the background of the transaction. A Sale Process reading is pending.",
+      "sources": [
+        { "label": "Acquisition announcement", "url": "https://news.bms.com/news/details/2019/Bristol-Myers-Squibb-to-Acquire-Celgene-to-Create-a-Premier-Innovative-Biopharma-Company/default.aspx" },
+        { "label": "Definitive joint proxy statement", "url": "https://www.sec.gov/Archives/edgar/data/816284/000114036119003696/s002620x7_defm14a.htm" }
+      ]
+    },
+    {
+      "key": "ifm",
+      "target": "IFM Therapeutics",
+      "acquirer": "Bristol Myers Squibb",
+      "announced_on": "2017-08-03",
+      "status": "SOURCE_LIMITED",
+      "consideration_summary": "$300 million upfront plus up to $1.01 billion in milestones for each of the first products from two programs",
+      "coverage_note": "Issuer disclosures confirm the acquisition. A public account of the negotiations has not been located.",
+      "sources": [
+        { "label": "Acquisition announcement", "url": "https://news.bms.com/news/details/2017/Bristol-Myers-Squibb-to-Acquire-IFM-Therapeutics-to-Strengthen-Oncology-Pipeline-Focus-on-Innate-Immunity/default.aspx" },
+        { "label": "BMS acquisition disclosure in SEC filing", "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427218000055/bmy-20171231x10xk.htm" }
+      ]
+    },
+    {
+      "key": "cormorant",
+      "target": "Cormorant Pharmaceuticals",
+      "acquirer": "Bristol Myers Squibb",
+      "announced_on": "2016-07-05",
+      "status": "SOURCE_LIMITED",
+      "consideration_summary": "$35 million upfront plus up to $485 million in milestones",
+      "coverage_note": "Issuer disclosures confirm the acquisition. A public account of the negotiations has not been located.",
+      "sources": [
+        { "label": "Acquisition announcement", "url": "https://news.bms.com/news/details/2016/Bristol-Myers-Squibb-Acquires-Cormorant-Pharmaceuticals/default.aspx" },
+        { "label": "BMS acquisition disclosure in SEC filing", "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427217000047/R10.htm" }
+      ]
+    },
+    {
+      "key": "padlock",
+      "target": "Padlock Therapeutics",
+      "acquirer": "Bristol Myers Squibb",
+      "announced_on": "2016-03-23",
+      "status": "SOURCE_LIMITED",
+      "consideration_summary": "$150 million upfront plus up to $453 million in milestones",
+      "coverage_note": "Issuer disclosures confirm the acquisition. A public account of the negotiations has not been located.",
+      "sources": [
+        { "label": "Acquisition announcement", "url": "https://news.bms.com/news/details/2016/Bristol-Myers-Squibb-to-Acquire-Padlock-Therapeutics-Inc/default.aspx" },
+        { "label": "BMS acquisition disclosure in SEC filing", "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427217000047/R10.htm" }
+      ]
+    },
+    {
+      "key": "cardioxyl",
+      "target": "Cardioxyl Pharmaceuticals",
+      "acquirer": "Bristol Myers Squibb",
+      "announced_on": "2015-11-02",
+      "status": "SOURCE_LIMITED",
+      "consideration_summary": "$200 million upfront plus up to $1.875 billion contingent consideration, per BMS’s 2016 annual report",
+      "coverage_note": "Issuer disclosures confirm the acquisition. A public account of the negotiations has not been located.",
+      "sources": [
+        { "label": "Acquisition announcement", "url": "https://news.bms.com/news/details/2015/Bristol-Myers-Squibb-to-Acquire-Cardioxyl-Pharmaceuticals-Inc/default.aspx" },
+        { "label": "BMS acquisition disclosure in SEC filing", "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427217000047/R10.htm" }
+      ]
+    },
+    {
+      "key": "flexus",
+      "target": "Flexus Biosciences",
+      "acquirer": "Bristol Myers Squibb",
+      "announced_on": "2015-02-23",
+      "status": "SOURCE_LIMITED",
+      "consideration_summary": "$800 million upfront plus up to $450 million in milestones",
+      "coverage_note": "Issuer disclosures confirm the acquisition. A public account of the negotiations has not been located.",
+      "sources": [
+        { "label": "Acquisition announcement", "url": "https://news.bms.com/news/details/2015/Bristol-Myers-Squibb-To-Expand-Its-Immuno-Oncology-Pipeline-with-Agreement-to-Acquire-Flexus-Biosciences-Inc/default.aspx" },
+        { "label": "BMS acquisition disclosure in SEC filing", "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427217000047/R10.htm" }
       ]
     }
   ]

@@ -95,7 +95,8 @@ function intakeDeal(row) {
   const label = `${row.target} / ${row.acquirer}`, context = { dealName: label, transactionId: row.transaction_id || row.key };
   return { key: row.key, label, transactionId: row.transaction_id || null,
     target: companyIdentity(row.target, context), buyer: companyIdentity(row.acquirer, context),
-    state: row.status === 'SOURCE_LIMITED' ? 'source_limited' : 'in_progress', bidders: [],
+    state: ({ SOURCE_LIMITED: 'source_limited', SOURCE_IDENTIFIED: 'source_identified' })[row.status] || 'in_progress',
+    bidders: [],
     href: null, processHref: null, announcedOn: row.announced_on,
     consideration: row.consideration_summary, coverageNote: row.coverage_note, sources: row.sources };
 }

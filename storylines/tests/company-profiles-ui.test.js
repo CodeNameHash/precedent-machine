@@ -76,6 +76,13 @@ test('saved buyer statistics keep total and separate upfront increases distinct,
   assert.match($('.metrics').text(), /not added to total-price increases/);
   assert.match($('.scope').text(), /does not establish that the bidder topped a rival/);
   assert.match($('main').text(), /unavailable, not zero/);
+  for (const key of ['celgene', 'myokardia', 'turning-point']) {
+    const deal = $('#company-deal-' + key);
+    assert.match(deal.text(), /Process filing identified/);
+    assert.equal(deal.find('.comparison').length, 0);
+    assert.ok(deal.find('a[href^="https://www.sec.gov/Archives/"]').length > 0);
+  }
+  assert.match($('#company-deal-flexus').text(), /Source-limited/);
   assert.equal($('main article.deal').length, company.deals.length);
   assert.equal($('aside .dealJump').length, company.deals.length);
   assert($('aside a[data-prefetch]').toArray().every(link => $(link).attr('data-prefetch') === 'false'));

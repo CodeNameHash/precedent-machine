@@ -5,12 +5,16 @@ const intake = require('../server-data/acquisition-intake.json');
 test('BMS intake records are source-backed and do not imply completed extraction', () => {
   assert.equal(intake.schema, 'acquisition-intake/1');
   assert.equal(intake.human_review, 'NOT_REVIEWED');
-  assert.equal(intake.deals.length, 5);
-  assert.equal(new Set(intake.deals.map(deal => deal.key)).size, 5);
+  const keys = intake.deals.map(deal => deal.key);
+  for (const key of ['flexus', 'cardioxyl', 'padlock', 'cormorant', 'ifm', 'celgene',
+    'forbius', 'myokardia', 'turning-point', 'mirati', 'karuna', 'rayzebio', '2seventy', 'orbital']) {
+    assert.ok(keys.includes(key), key);
+  }
+  assert.equal(new Set(keys).size, keys.length);
   for (const deal of intake.deals) {
     assert.equal(deal.acquirer, 'Bristol Myers Squibb');
     assert.match(deal.announced_on, /^\d{4}-\d{2}-\d{2}$/);
-    assert.ok(['SOURCE_LIMITED', 'EXTRACTION_IN_PROGRESS', 'EXTRACTION_VALIDATION_REQUIRED', 'COMPLETED_READING'].includes(deal.status));
+    assert.ok(['SOURCE_IDENTIFIED', 'SOURCE_LIMITED', 'EXTRACTION_IN_PROGRESS', 'EXTRACTION_VALIDATION_REQUIRED', 'COMPLETED_READING'].includes(deal.status));
     assert.ok(deal.coverage_note.length > 20);
     assert.ok(deal.sources.length >= 2);
     for (const source of deal.sources) {
