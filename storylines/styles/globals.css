@@ -1676,7 +1676,7 @@
 }
 
 /* ---------- filing section text with cited spans (Background view) ---------- */
-.iq-section-text {
+.sale-process .iq-section-text {
   white-space: pre-wrap;
   text-wrap: pretty;
   font-family: var(--font-serif);
@@ -1684,7 +1684,7 @@
   line-height: 1.7;
   color: rgb(var(--ink-rgb) / 0.9);
 }
-.iq-section-text .hsynth {
+.sale-process .iq-section-text .hsynth {
   display: block;
   font-family: var(--font-sans);
   font-size: 12px;
@@ -1694,7 +1694,7 @@
   color: var(--ink);
   margin: 22px 0 8px;
 }
-.iq-section-text mark {
+.sale-process .iq-section-text mark {
   background: rgb(var(--accent-rgb) / 0.08);
   border-bottom: 2px solid rgb(var(--accent-rgb) / 0.4);
   padding: 0 1px;
@@ -1702,14 +1702,14 @@
   scroll-margin-top: 140px;
   cursor: pointer;
 }
-.iq-section-text mark:hover {
+.sale-process .iq-section-text mark:hover {
   background: rgb(var(--accent-rgb) / 0.16);
 }
-.iq-section-text mark.selected,
-.iq-section-text mark:target {
+.sale-process .iq-section-text mark.selected,
+.sale-process .iq-section-text mark:target {
   background: rgb(var(--accent-rgb) / 0.22);
 }
-.iq-section-text mark.unverified {
+.sale-process .iq-section-text mark.unverified {
   background: rgb(var(--seller-rgb) / 0.08);
   border-bottom: 2px dashed rgb(var(--seller-rgb) / 0.6);
 }
