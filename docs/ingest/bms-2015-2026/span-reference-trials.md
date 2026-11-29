@@ -1,10 +1,10 @@
 # Can the extractor read less while keeping the evidence?
 
-An opt-in experiment sends one copy of each identical passage in the same extraction request. Every occurrence keeps its source span ID, role and UTF-8 range. On three held-out deals this cut the serialized input by **19.3%**. Reconstructing each request from the references produced the original fields and text exactly. A model's ability to follow the references and produce correct facts still needs a paired extraction trial.
+An opt-in experiment sends one copy of each identical passage in the same extraction request. Every occurrence keeps its source span ID, role and UTF-8 range. On four held-out deals this cut the serialized input by **17.9%**. Reconstructing each request from the references produced the original fields and text exactly. A model's ability to follow the references and produce correct facts still needs a paired extraction trial.
 
 ## Evidence and alternatives
 
-The first three rows are the sections used to develop the approach. The remaining cases were chosen from four other BMS targets before measuring their payloads. Sizes count UTF-8 bytes of the CLI adapter's system and user inputs for one unsplit extraction. The local transport supplied the same section family throughout. Six sections reached extraction.
+The first three rows are the sections used to develop the approach. The remaining cases were chosen from four other BMS targets before measuring their payloads. Sizes count UTF-8 bytes of the CLI adapter's system and user inputs for one unsplit extraction. The local transport supplied the same section family throughout. All seven sections reached extraction on rerun.
 
 | Target and section | Default | Identical text reference | Containing byte range | Keep only routed families' cross-section target contracts |
 |---|---:|---:|---:|---:|
@@ -14,15 +14,15 @@ The first three rows are the sections used to develop the approach. The remainin
 | Celgene §2.03 | 421,588 | 314,207 | 310,550 | 412,363 |
 | MyoKardia §6.01 | 281,782 | 216,786 | 216,040 | 272,897 |
 | Turning Point §2.5 | 278,362 | 261,371 | 259,328 | 269,137 |
-| 2seventy §3.5 | Held | Held | Held | Held |
+| 2seventy §3.5 | 338,227 | 291,816 | 289,279 | 329,002 |
 
-The baseline here includes the Mirati definition fix. Its §1.5 source includes the introduction defining the $58.00 closing payment. 2seventy §3.5 reached routing and residual review, then the source-closure check held extraction on an unresolved reference to §1.56. The sole occurrence in the canonical filing cites 37 C.F.R. §1.56, a U.S. patent regulation. The held-out denominator is three measured extractions among four attempts.
+The baseline here includes the Mirati definition fix. Its §1.5 source includes the introduction defining the $58.00 closing payment. The first attempt held 2seventy §3.5 on an apparently unresolved reference to §1.56. The canonical filing cites 37 C.F.R. §1.56, a U.S. patent regulation. The corrected reference resolver allowed the same source package to reach extraction.
 
-- **Identical text references.** The three held-out requests fell from 981,732 to 792,364 bytes, a saving of 189,368 bytes. The experiment prioritizes operative and chapeau passages for inline text, changes only exact duplicates, and skips encoding if explaining the references would consume the savings. Recording and replay distinguish this variant from the original request.
-- **Containing byte ranges.** A second prototype referenced longer passages that contained a span at exactly its recorded UTF-8 offsets. Reconstruction verified every span. It saved another 6,446 bytes across the three held-out requests, at the cost of asking the model to identify exact substrings within larger passages.
-- **Dropping off-route target contracts.** Restricting cross-section target contracts to the routed families saved 27,335 bytes on the held-out requests. This removes legal vocabulary. For example, RayzeBio §8.2 routes to termination and refers to §8.3. The restricted request omits the termination-fee family as a permissible link target although the source still contains the fee terms. This prototype is limited to measurement.
+- **Identical text references.** The four held-out requests fell from 1,319,959 to 1,084,180 bytes, a saving of 235,779 bytes. The experiment prioritizes operative and chapeau passages for inline text, changes only exact duplicates, and skips encoding if explaining the references would consume the savings. Recording and replay distinguish this variant from the original request.
+- **Containing byte ranges.** A second prototype referenced longer passages that contained a span at exactly its recorded UTF-8 offsets. Reconstruction verified every span. It saved another 8,983 bytes across the four held-out requests, at the cost of asking the model to identify exact substrings within larger passages.
+- **Dropping off-route target contracts.** Restricting cross-section target contracts to the routed families saved 36,560 bytes on the held-out requests. This removes legal vocabulary. For example, RayzeBio §8.2 routes to termination and refers to §8.3. The restricted request omits the termination-fee family as a permissible link target although the source still contains the fee terms. This prototype is limited to measurement.
 
-Seven held-out wording checks matched the original canonical byte ranges after both reversible encodings. They covered Celgene's $50.00 payment, single CVR and fractional-share cross-reference, MyoKardia's waiver and tender qualifications, and Turning Point's dissenting-share and withholding qualifications. Each check rejected a changed amount, count, section number or qualification. Corrupting a text pointer also failed validation. These checks test input integrity. Model output quality, lost or misattributed facts, output tokens, retries and subscription usage remain unmeasured.
+Eight held-out wording checks matched the original canonical byte ranges after both reversible encodings. They covered Celgene's $50.00 payment, single CVR and fractional-share cross-reference, 2seventy's irrevocable tender acceptance, MyoKardia's waiver and tender qualifications, and Turning Point's dissenting-share and withholding qualifications. Each check rejected a changed amount, count, section number or qualification. Corrupting a text pointer also failed validation. These checks test input integrity. Model output quality, lost or misattributed facts, output tokens, retries and subscription usage remain unmeasured.
 
 ## Reproduction
 
@@ -34,3 +34,25 @@ node --test tests/product-cost-ablation.test.js
 ```
 
 The cost-ablation CLI exposes the paired variants `span_reference_control` and `exact_span_references`. Both use the same stored routing and residual answers and the same high-effort Sonnet extraction model. A paired evaluation on an existing snapshot can therefore compare legal facts, span attribution, retries and recorded token counts. Both variants are opt-in. The estimates budget a full extraction until provider measurements are available.
+
+## Two independent readers of the same provisions
+
+Two ChatGPT agents answered the same seven closed questions on a section outside the size experiments, MyoKardia §2.04. The packet included that payment section, the award rules in §2.03 and the separate fee-tail provision in §7.03. One reader received each text in full. The other received the exact-reference encoding. The assignment used neutral filenames. Readers worked separately, saw only their assigned packet, and had no access to the answer key through their instructions. The format itself was visible. The scoring key was fixed before the questions went out.
+
+| Packet | Bytes including identical questions | Complete legal answers | Correct citations to requested span IDs |
+|---|---:|---:|---:|
+| Plain | 16,565 | 7/7 | 7/7 |
+| Exact references | 11,930 | 7/7 | 7/7 |
+
+Both readers correctly identified who pays, the payment channel and the general deadline, then distinguished the PSU’s vesting-based deadline, option and RSU consideration, continuing acceleration terms, and the ESPP participation and contribution rules. In the separate fee question, both distinguished signing in the twelve-month tail from payment within two business days of subsequent consummation and identified the 50% replacement threshold. Both rejected the false premise that the merger extinguished outstanding PSU vesting conditions.
+
+Two questions tested the difference between the span providing the displayed words and the span supporting the requested citation. The compact reader followed the text references and cited `s30` (payment section) and `s28` (fee cross-reference), preserving the requested evidence roles. Both readers also gave both required citations for the question combining §2.03(a)(iii) and §2.04.
+
+This packet was 28.0% smaller. The two agents had worked elsewhere on the broader BMS research. Both reported that they had not previously read this awards provision or these questions. The compact reader reported prior exposure to MyoKardia’s fee figures. There was one agent per format, one question set, one scorer and no random assignment. This supports a limited conclusion about two readers on this material. It does not measure the production extractor’s accuracy, billing, retries or weekly quota.
+
+The first command below regenerates the exact packets. The second checks the frozen scoring key. The SHA-256 digests are `4237d63d6d5f3cc5c08b4a928a70fffad25f1457814e9b505b5f3fcbe1c12724` for `j5.json`, `3854822b302f492cdd7e10a7468ecf11323196e39598c4ef310203a915c4a2f2` for `r8.json`, and `5cc9376231e3dde351b4ddda5ef2c8d8658154d79b1df7331eed2e3dea5ae935` for the scoring key.
+
+```sh
+node docs/ingest/bms-2015-2026/reader-trial/make-packets.js /workspace/bms-prep/myokardia /tmp/reader-packets
+sha256sum docs/ingest/bms-2015-2026/reader-trial/scoring.txt
+```
