@@ -179,7 +179,7 @@ function DealReader({ data, initialField, factId, backHref }) {
     return url.href;
   }
   return <main className={styles.detail}>
-    <Head><title>{deal.target} · Deal research</title></Head>
+    <Head><title>{deal.target + ' · Deal research'}</title></Head>
     <Link href={backHref || '/research/seed'} className={styles.back}>← Deal index</Link>
     <header className={styles.header}>
       <div><p className={styles.overline}>Acquisition of</p><h1>{deal.target}</h1>

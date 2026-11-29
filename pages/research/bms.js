@@ -87,7 +87,7 @@ function Acquisition({ row }) {
 export default function BmsAcquisitions({ index, selected, counts, type, firstYear }) {
   const [open, toggle] = useState(false);
   return <ResearchShell active="deals">
-    <Head><title>{selected ? selected.target + ' · ' : ''}BMS acquisitions · Corpus</title><meta name="robots" content="noindex,nofollow" /></Head>
+    <Head><title>{(selected ? selected.target + ' · ' : '') + 'BMS acquisitions · Corpus'}</title><meta name="robots" content="noindex,nofollow" /></Head>
     <main className={styles.page}>
       <Link className={styles.back} prefetch={false} href="/research/seed">Deal directory</Link>
       {!selected ? <div className={styles.unavailable}><h1>BMS acquisitions</h1><p role="alert">The acquisition collection could not be loaded. <a href={path}>Try again</a></p></div> : <>

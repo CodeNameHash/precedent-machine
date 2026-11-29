@@ -59,7 +59,7 @@ export default function Agreement({record,query}) {
     if(!groups.length || groups.at(-1).title!==group) groups.push({title:group,rows:[]});
     groups.at(-1).rows.push(row);
   }
-  return <ResearchShell active="deals"><Head><title>{doc.target} · Filed agreement · Corpus</title><meta name="robots" content="noindex,nofollow"/></Head>
+  return <ResearchShell active="deals"><Head><title>{doc.target + ' · Filed agreement · Corpus'}</title><meta name="robots" content="noindex,nofollow"/></Head>
     <main className={styles.wrap}>
       <Link href={{pathname:'/research/seed',query:{deal:doc.id}}} className={styles.back}>← {doc.target} deal record</Link>
       <header className={styles.header}><div><p className={styles.label}>Filed agreement</p>
