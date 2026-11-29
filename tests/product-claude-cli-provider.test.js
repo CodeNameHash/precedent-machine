@@ -311,3 +311,10 @@ test('a resumed compact CLI request reuses its real wire record and misses chang
   assert.equal((await resume.complete(changed)).resumed_from_model_call_id,undefined);
   assert.equal(calls.length,2);
 });
+
+test('compact encoding leaves absent or externally referenced inputs to their existing reader', () => {
+  const {withExactSpanReferences}=require('../lib/product/span-text-references');
+  assert.equal(withExactSpanReferences(undefined),undefined);
+  const original={source_closure:{operative:[{same_text_as:'external-reference'}]}};
+  assert.equal(withExactSpanReferences(original),original);
+});
