@@ -43,15 +43,25 @@ test('field, deal, cell and evidence searches keep exact attribution in both sna
   assert.equal(search(file,{q:'Public reading'}).rows[0].evidence.length,2);
   assert.equal(search(file,{evidence:'quoted'}).total,0);
   db.exec("ALTER TABLE evidence ADD COLUMN quote TEXT DEFAULT ''; ALTER TABLE evidence ADD COLUMN note TEXT DEFAULT ''; UPDATE evidence SET quote='quoted statute',note='analyst interpretation' WHERE id=1");
-  db.exec(`CREATE TABLE research_agreements(deal_id TEXT PRIMARY KEY,sec_url TEXT,byte_length INTEGER);
-    INSERT INTO research_agreements VALUES ('a','https://example.org/exhibit',100);
-    UPDATE evidence SET location='§3 · UTF-8 bytes 0–99' WHERE id=1;
-    UPDATE evidence SET location='§3 · UTF-8 bytes 0–99', url='https://example.org/other-exhibit' WHERE id=2;`);
+  const body = Buffer.from('quoted statute');
+  const digest = require('node:crypto').createHash('sha256').update(body).digest('hex');
+  const compressed = require('node:zlib').gzipSync(body);
+  db.exec(`CREATE TABLE research_agreements(deal_id TEXT PRIMARY KEY,sec_url TEXT,byte_length INTEGER,canonical_sha256 TEXT,body_gz BLOB);
+    UPDATE evidence SET location='§3 · UTF-8 bytes 0–14' WHERE id=1;
+    UPDATE evidence SET location='§3 · UTF-8 bytes 0–14', quote='quoted statute',url='https://example.org/other-exhibit' WHERE id=2;`);
+  db.prepare('INSERT INTO research_agreements VALUES(?,?,?,?,?)').run('a','https://example.org/exhibit',body.length,digest,compressed);
   const refs = search(file,{fact:'42'}).rows[0].evidence;
   assert.equal(refs[0].agreementAt,0);
   assert.equal(refs[1].agreementAt,undefined);
-  db.exec("UPDATE evidence SET location='UTF-8 bytes 20–120' WHERE id=1");
-  assert.equal(search(file,{fact:'42'}).rows[0].evidence[0].agreementAt,undefined);
+  for (const [location, quote] of [
+    ['UTF-8 bytes 20–120', 'quoted statute'],
+    ['UTF-8 bytes 0–14', 'quoted statutz'],
+    ['UTF-8 bytes 0–14, 0–14', 'quoted statute'],
+  ]) {
+    db.prepare('UPDATE evidence SET location=?,quote=? WHERE id=1').run(location,quote);
+    assert.equal(search(file,{fact:'42'}).rows[0].evidence[0].agreementAt,undefined);
+  }
+  db.prepare('UPDATE evidence SET quote=? WHERE id=1').run('quoted statute');
   db.close();
   assert.deepEqual(hits({q:'quoted statute'}),[42]);
   assert.deepEqual(hits({evidence:'quoted'}),[42]);
