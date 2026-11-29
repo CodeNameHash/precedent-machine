@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { productSections } from '../../lib/product-sections';
 
 // The Paul, Weiss top bar of the design system: 58px, navy, white Inter Tight,
 // pill links with a mist hairline; the pressed link is white on navy. It is the
@@ -54,12 +55,8 @@ export default function PwBar({ active = 'index', admin = false, initialReviewer
     reviewersRequest = Promise.resolve({ reviewers, current: next });
     try { document.cookie = `pm_reviewer=${encodeURIComponent(id)}; Path=/; SameSite=Lax; Max-Age=31536000`; } catch { /* cookie unavailable */ }
   };
-  const items = [
-    { key: 'index', href: '/', label: 'Index' },
-    { key: 'analysed', href: '/analysed', label: 'Analysed' },
-    { key: 'compare', href: '/compare', label: 'Compare' },
-    ...(admin ? [{ key: 'review', href: '/review', label: 'Review' }] : []),
-  ];
+  // One list of sections for every masthead: lib/product-sections.js.
+  const items = productSections({ admin });
   return (
     <header className="pwbar" data-testid="pw-bar">
       <Link href="/" className="pwbar-brand" aria-label="Corpus. Paul, Weiss.">

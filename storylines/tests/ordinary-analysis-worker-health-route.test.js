@@ -68,6 +68,6 @@ test('production is hidden and framework route accepts no body', async () => {
     runtimeProvider: () => { runtimes += 1; } });
   assert.equal((await invoke(handler, request())).statusCode, 404); assert.equal(runtimes, 0);
   const page = fs.readFileSync(path.join(__dirname,
-    '../pages/api/storylines/analysis-worker-health.js'), 'utf8');
+    '../../pages/api/storylines/analysis-worker-health.js'), 'utf8');
   assert.match(page, /bodyParser: false/);
 });

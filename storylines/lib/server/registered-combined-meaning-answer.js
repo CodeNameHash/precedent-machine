@@ -23,7 +23,7 @@ function createRegisteredMeaningAnswerRuntime({
     const preview=page.preview;
     return {binding:page.binding,prepared,preview};
   },
-  loadInputs=()=>require('../../scripts/experiments/prepare-current-metsera-meaning-answer.cjs').loadCheckedInputs({directory:process.cwd()}),
+  loadInputs=()=>require('../../scripts/experiments/prepare-current-metsera-meaning-answer.cjs').loadCheckedInputs({directory:require('../root').storylinesRoot()}),
   loadSupplement=index=>checkedSupplementForIndex(index.index_id)
 }={}){
   async function answer(selection,query){

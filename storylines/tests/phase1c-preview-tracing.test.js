@@ -12,14 +12,14 @@ const EXPECTED_PRIVATE_FILES = [
 test('review routes trace only the three private process records without changing existing rules', () => {
   const includes = config.experimental.outputFileTracingIncludes;
   assert.deepEqual(includes['/api/storylines/review'], EXPECTED_PRIVATE_FILES);
-  assert.deepEqual(includes['/admin/storyline-review'], EXPECTED_PRIVATE_FILES);
+  assert.deepEqual(includes['/storylines/admin/storyline-review'], EXPECTED_PRIVATE_FILES);
   for (const file of EXPECTED_PRIVATE_FILES) {
     assert.equal(file.startsWith('public/'), false);
     assert.doesNotMatch(file, /[*?[\]{}]/);
   }
   assert.deepEqual(includes['/**'], ['db/seeds/vocab/**', 'lib/query-ir/validate.js']);
-  assert.deepEqual(includes['/admin/launch-plan'], ['docs/core/PLAN.md']);
-  assert.deepEqual(includes['/admin/programme'], [
+  assert.deepEqual(includes['/storylines/admin/launch-plan'], ['docs/core/PLAN.md']);
+  assert.deepEqual(includes['/storylines/admin/programme'], [
     'docs/core/ROADMAP.json',
     'docs/core/FEATURES.json',
     'docs/workstreams/**',

@@ -26,7 +26,7 @@ test('tracing fragment is restricted to ordinary registered routes, never a publ
   const patterns=Object.keys(fragment.experimental.outputFileTracingIncludes);
   const match=require('next/dist/compiled/picomatch');
   for(const route of ['/storylines/deals/[dealId]','/api/storylines/registered-combined-meaning-answer'])assert(patterns.some(pattern=>match(pattern,{dot:true,contains:true})(route)));
-  assert(!patterns.some(pattern=>match(pattern,{dot:true,contains:true})('/admin/prototype/lawyer-timeline-e739')));
+  assert(!patterns.some(pattern=>match(pattern,{dot:true,contains:true})('/storylines/admin/prototype/lawyer-timeline-e739')));
   assert(!patterns.includes('/**'));
 });
 test('exact86279 private package reopens reader, search and seven source-checked findings from only33 copied data files',async t=>{

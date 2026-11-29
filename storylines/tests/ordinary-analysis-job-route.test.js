@@ -235,7 +235,7 @@ test('server catalogue validates exact bindings and exposes only copied keys and
 });
 
 test('framework route limits body size and web runtime exposes no worker methods', () => {
-  const page = fs.readFileSync(path.join(__dirname, '../pages/api/storylines/analysis-jobs.js'), 'utf8');
+  const page = fs.readFileSync(path.join(__dirname, '../../pages/api/storylines/analysis-jobs.js'), 'utf8');
   assert.match(page, /sizeLimit: '2kb'/);
   assert.deepEqual(Object.keys(fixture().runtime).sort(),
     ['enqueue', 'listSelections', 'read', 'readRecoveryChain', 'retryFailed']);

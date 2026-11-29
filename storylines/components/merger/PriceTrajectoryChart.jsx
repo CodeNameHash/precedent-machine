@@ -175,25 +175,25 @@ function ChartTooltip({ active = false, payload = null, label = "", risersByDate
   const risers = risersByDate[label] || [];
   const dayExits = exits.filter((x) => x.date === label);
   return (
-    <div className="border border-foreground/20 bg-background px-3 py-2 shadow-sm">
-      <div className="font-body text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{fmtLabel(label)}</div>
+    <div className="border border-ink/20 bg-surface px-3 py-2 shadow-sm">
+      <div className="font-ui text-[10px] font-bold uppercase tracking-[0.14em] text-inkLight">{fmtLabel(label)}</div>
       <div className="mt-1.5 space-y-2">
         {Object.entries(byBidder).map(([bidder, d]) => {
           const riser = risers.find((r) => r.bidder === bidder);
           return (
-            <div key={bidder} className="font-body text-[11px] leading-snug">
+            <div key={bidder} className="font-ui text-[11px] leading-snug">
               <div className="flex items-center gap-1.5">
                 <span className="inline-block h-2 w-2" style={{ backgroundColor: d.color }} />
-                <span className="font-bold text-foreground">{short(bidder)}</span>
+                <span className="font-bold text-ink">{short(bidder)}</span>
               </div>
-              <div className="pl-3.5 text-muted-foreground">
-                Firm cash: <span className="font-semibold tabular-nums text-foreground">{usd(d.cash)}</span>
+              <div className="pl-3.5 text-inkLight">
+                Firm cash: <span className="font-semibold tabular-nums text-ink">{usd(d.cash)}</span>
               </div>
               {riser && (
-                <div className="pl-3.5 text-muted-foreground">
-                  Contingent ceiling: <span className="font-semibold tabular-nums text-foreground">{usd(riser.cvrTop)}</span>
+                <div className="pl-3.5 text-inkLight">
+                  Contingent ceiling: <span className="font-semibold tabular-nums text-ink">{usd(riser.cvrTop)}</span>
                   {riser.cvrLabel && <span className="ml-1 text-[10px]">({riser.cvrLabel})</span>}
-                  <div className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-brand">
+                  <div className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
                     Not guaranteed, not valued at face.
                   </div>
                 </div>
@@ -202,7 +202,7 @@ function ChartTooltip({ active = false, payload = null, label = "", risersByDate
           );
         })}
         {dayExits.map((x) => (
-          <div key={x.bidder} className="font-body text-[10px] font-bold uppercase tracking-wide" style={{ color: colors[x.bidder] }}>
+          <div key={x.bidder} className="font-ui text-[10px] font-bold uppercase tracking-wide" style={{ color: colors[x.bidder] }}>
             ✕ {x.label}
           </div>
         ))}

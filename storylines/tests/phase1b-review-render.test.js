@@ -15,7 +15,7 @@ const COMPLETE_SOURCE_CONTEXT = WILLINGNESS_SOURCE.text;
 const WILLINGNESS_QUOTATION = 'Pfizer may not be prepared to enter into a transaction with Metsera thereafter';
 
 function loadReviewPage() {
-  const filename = path.resolve(__dirname, '../pages/admin/storyline-review.js');
+  const filename = path.resolve(__dirname, '../../pages/storylines/admin/storyline-review.js');
   const source = fs.readFileSync(filename, 'utf8');
   const { code } = swc.transformSync(source, {
     filename,
@@ -130,7 +130,7 @@ test('review page keeps complete saved source context beside pending and accepte
     const input = workspace({ willingnessAccepted });
     const before = structuredClone(input);
     const $ = cheerio.load(renderToStaticMarkup(React.createElement(StorylineReview, { workspace: input, unavailable: null })));
-    const processLink = $('nav[aria-label="Review workspace"] a[href="/admin/storyline-review?workspace=metsera-phase1c-process"]');
+    const processLink = $('nav[aria-label="Review workspace"] a[href="/storylines/admin/storyline-review?workspace=metsera-phase1c-process"]');
     assert.equal(processLink.text(), 'Process draft');
     assert.equal(processLink.attr('aria-current'), undefined);
     const card = cardForWillingness($);

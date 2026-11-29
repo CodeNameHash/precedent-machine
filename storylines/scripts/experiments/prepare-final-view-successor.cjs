@@ -191,7 +191,7 @@ function save({prepared,directory,package_directory}){
   }
   return {...saved,normal_path:`/storylines/deals/${prepared.registration.transaction_id}?${new URLSearchParams({
     selection_kind:'COMBINED_READING',registration_key:prepared.registration.registration_key,reading_revision:saved.revision})}`,
-    shared_path:'/admin/prototype/lawyer-timeline?'+new URLSearchParams({source:'shared',revision:saved.revision}),selection:selectionOf(prepared.registration),latest_changed:false};
+    shared_path:'/storylines/admin/prototype/lawyer-timeline?'+new URLSearchParams({source:'shared',revision:saved.revision}),selection:selectionOf(prepared.registration),latest_changed:false};
 }
 module.exports={prepare,compose,save,verifyAddedProcessClaims,applyOrdering,applyContext};
 if(require.main===module){

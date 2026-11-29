@@ -10,7 +10,7 @@ const { skipIfCi } = require('./helpers/ci-network-capable');
 const { readFeatures, readFeaturesWithDigest, buildFeatureSummary } = require('../lib/admin/programme-features');
 
 async function loadHandler() {
-  const routePath = path.resolve(__dirname, '../pages/api/admin/programme-features.js');
+  const routePath = path.resolve(__dirname, '../../pages/api/storylines/admin/programme-features.js');
   const mod = await import(`${pathToFileURL(routePath).href}?t=${Date.now()}`);
   return mod.default;
 }
@@ -86,7 +86,7 @@ test('programme features API lazy-loads the fixed feature register', async (t) =
   const directWithDigest = readFeaturesWithDigest(process.cwd());
   await withServer(async (server) => {
     const res = await httpRequest(server, {
-      pathName: '/api/admin/programme-features',
+      pathName: '/api/storylines/admin/programme-features',
       headers: exactOriginHeaders(server)
     });
     assert.equal(res.statusCode, 200);
@@ -108,20 +108,20 @@ test('programme features API rejects wrong local port and allows same-origin ref
   if (skipIfCi(t, 'programme features API test')) return;
   await withServer(async (server) => {
     const wrongPort = await httpRequest(server, {
-      pathName: '/api/admin/programme-features',
+      pathName: '/api/storylines/admin/programme-features',
       headers: { host: '127.0.0.1:4174', origin: 'http://127.0.0.1:9999' }
     });
     assert.equal(wrongPort.statusCode, 403);
     assert.equal(wrongPort.body.error, 'cross_origin_forbidden');
 
     const refererOk = await httpRequest(server, {
-      pathName: '/api/admin/programme-features',
+      pathName: '/api/storylines/admin/programme-features',
       headers: { host: '127.0.0.1:4174', referer: 'http://127.0.0.1:4174/admin/programme', 'sec-fetch-site': 'same-origin' }
     });
     assert.equal(refererOk.statusCode, 200);
 
     const refererMissingMetadata = await httpRequest(server, {
-      pathName: '/api/admin/programme-features',
+      pathName: '/api/storylines/admin/programme-features',
       headers: { host: '127.0.0.1:4174', referer: 'http://127.0.0.1:4174/admin/programme' }
     });
     assert.equal(refererMissingMetadata.statusCode, 403);

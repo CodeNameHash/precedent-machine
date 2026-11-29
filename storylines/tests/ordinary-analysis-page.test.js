@@ -11,7 +11,7 @@ const { planOrdinaryAnalysisDraftPages }
 const { selectionResponse } = require('../lib/client/ordinary-analysis-client');
 
 function loadPage(reactOverride = null) {
-  const filename = path.resolve(__dirname, '../pages/admin/storyline-analysis.js');
+  const filename = path.resolve(__dirname, '../../pages/storylines/admin/storyline-analysis.js');
   const { code } = swc.transformSync(fs.readFileSync(filename, 'utf8'), {
     filename, jsc: { parser: { syntax: 'ecmascript', jsx: true },
       transform: { react: { runtime: 'automatic' } }, target: 'es2020' },
@@ -85,7 +85,7 @@ async function mountLinkedPage({ linkedJobId, fetcher, strictEffects = false }) 
 }
 
 test('client page compilation excludes the server authentication dependency', () => {
-  const filename = path.resolve(__dirname, '../pages/admin/storyline-analysis.js');
+  const filename = path.resolve(__dirname, '../../pages/storylines/admin/storyline-analysis.js');
   const { code } = swc.transformSync(fs.readFileSync(filename, 'utf8'), {
     filename, jsc: { parser: { syntax: 'ecmascript', jsx: true },
       transform: { react: { runtime: 'automatic' } }, target: 'es2020' },

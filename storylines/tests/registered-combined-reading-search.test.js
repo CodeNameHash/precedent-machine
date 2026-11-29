@@ -271,12 +271,12 @@ test('the approved119 registration opens only its separately saved final index',
 test('fact results and details link only to the normal registered timeline', async () => {
   const value = setup(input => input.mode === 'detail'
     ? { index_id: INDEX_ID, kind: 'OWNER_EVENT', event: { event_id: eventId },
-      preview_link: '/admin/prototype/lawyer-timeline' }
+      preview_link: '/storylines/admin/prototype/lawyer-timeline' }
     : { index_id: INDEX_ID, query: { text: input.q }, results: [
       { kind: 'OWNER_EVENT', id: eventId,
-        preview_link: '/admin/prototype/lawyer-timeline' },
+        preview_link: '/storylines/admin/prototype/lawyer-timeline' },
       { kind: 'UNOWNED_RECORD', id: id('record', 'a'),
-        preview_link: '/admin/prototype/lawyer-timeline' }],
+        preview_link: '/storylines/admin/prototype/lawyer-timeline' }],
     background_passages: { state: 'AVAILABLE', results: [] } });
   const expected = normalEventLink(selection, eventId);
   const result = await value.runtime.search(selection, { mode: 'search', q: 'board',

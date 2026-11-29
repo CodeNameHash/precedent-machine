@@ -31,9 +31,9 @@ function bumpsByBidder(bidHistory) {
 
 function MetricCell({ label, value, basis = null, align = "left" }) {
   return (
-    <div className="bg-background px-4 py-4">
-      <div className="font-body text-[11px] leading-snug text-[#757575]">{label}</div>
-      <div className="mt-2.5 font-body text-[22px] font-bold tabular-nums leading-none text-foreground">
+    <div className="bg-surface px-4 py-4">
+      <div className="font-ui text-[11px] leading-snug text-[#757575]">{label}</div>
+      <div className="mt-2.5 font-ui text-[22px] font-bold tabular-nums leading-none text-ink">
         <BasisHover basis={basis} align={align}>{value}</BasisHover>
       </div>
     </div>
@@ -42,9 +42,9 @@ function MetricCell({ label, value, basis = null, align = "left" }) {
 
 function Row({ label, value, basis = null }) {
   return (
-    <div className="flex items-center justify-between border-b border-foreground/10 px-3 py-2 last:border-b-0">
-      <dt className="font-body text-xs text-muted-foreground">{label}</dt>
-      <dd className="font-body text-xs font-semibold tabular-nums text-foreground">
+    <div className="flex items-center justify-between border-b border-ink/10 px-3 py-2 last:border-b-0">
+      <dt className="font-ui text-xs text-inkLight">{label}</dt>
+      <dd className="font-ui text-xs font-semibold tabular-nums text-ink">
         <BasisHover basis={basis}>{value}</BasisHover>
       </dd>
     </div>
@@ -74,9 +74,9 @@ export default function MetricsTab({ deal, wide = false }) {
   return (
     <div className="space-y-6 p-5">
       <div>
-        <div className="border-t-2 border-foreground" />
-        <h4 className="mb-3 mt-2 font-body text-[13px] font-bold uppercase tracking-[0.14em] text-foreground">Key Metrics</h4>
-        <div className="grid grid-cols-3 gap-px bg-foreground/15">
+        <div className="border-t-2 border-ink" />
+        <h4 className="mb-3 mt-2 font-ui text-[13px] font-bold uppercase tracking-[0.14em] text-ink">Key Metrics</h4>
+        <div className="grid grid-cols-3 gap-px bg-ink/15">
           <MetricCell label="Days, first contact to signing" value={m.daysFirstContactToSigning ?? "—"} basis={basis.daysFirstContactToSigning} align="left" />
           <MetricCell label="Total price bumps" value={bidHistory.length ? totalBumps : "—"} />
           <MetricCell label="Bidders in process" value={m.bidders ?? (bidders.length || "—")} />
@@ -88,16 +88,16 @@ export default function MetricsTab({ deal, wide = false }) {
 
       {bidHistory.length > 0 && (
         <div>
-          <h4 className="mb-3 font-body text-[13px] font-bold uppercase tracking-[0.14em] text-foreground">Price Trajectory</h4>
-          <div className="border border-foreground/15 bg-background p-3">
+          <h4 className="mb-3 font-ui text-[13px] font-bold uppercase tracking-[0.14em] text-ink">Price Trajectory</h4>
+          <div className="border border-ink/15 bg-surface p-3">
             <PriceTrajectoryChart deal={deal} />
           </div>
         </div>
       )}
 
       <div>
-        <h4 className="mb-3 font-body text-[13px] font-bold uppercase tracking-[0.14em] text-foreground">Deal Terms</h4>
-        <dl className="border border-foreground/15 bg-background">
+        <h4 className="mb-3 font-ui text-[13px] font-bold uppercase tracking-[0.14em] text-ink">Deal Terms</h4>
+        <dl className="border border-ink/15 bg-surface">
           <Row label="Termination fee" value={terminationFeeLabel(m)} basis={basis.terminationFeePct} />
           <Row label="Matching period" value={m.matchingPeriodDays != null ? `${m.matchingPeriodDays} business days` : "—"} basis={basis.matchingPeriodDays} />
           <Row label="Per-share consideration" value={consideration} basis={basis.perSharePrice} />
@@ -107,36 +107,36 @@ export default function MetricsTab({ deal, wide = false }) {
 
       {bidHistory.length > 0 ? (
         <div>
-          <h4 className="mb-3 font-body text-[13px] font-bold uppercase tracking-[0.14em] text-foreground">Bid History by Bidder</h4>
-          <div className="min-w-0 overflow-x-auto border border-foreground/15 bg-background">
+          <h4 className="mb-3 font-ui text-[13px] font-bold uppercase tracking-[0.14em] text-ink">Bid History by Bidder</h4>
+          <div className="min-w-0 overflow-x-auto border border-ink/15 bg-surface">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-foreground/15 bg-muted/40 text-left">
-                  <th className="px-3 py-2 font-body text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Date</th>
-                  <th className="px-3 py-2 font-body text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Bidder</th>
-                  <th className="px-3 py-2 text-right font-body text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Bid</th>
-                  <th className="px-3 py-2 text-right font-body text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Δ</th>
+                <tr className="border-b border-ink/15 bg-paper2/40 text-left">
+                  <th className="px-3 py-2 font-ui text-[10px] font-semibold uppercase tracking-wide text-inkLight">Date</th>
+                  <th className="px-3 py-2 font-ui text-[10px] font-semibold uppercase tracking-wide text-inkLight">Bidder</th>
+                  <th className="px-3 py-2 text-right font-ui text-[10px] font-semibold uppercase tracking-wide text-inkLight">Bid</th>
+                  <th className="px-3 py-2 text-right font-ui text-[10px] font-semibold uppercase tracking-wide text-inkLight">Δ</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-foreground/10">
+              <tbody className="divide-y divide-ink/10">
                 {bidHistory.map((b, i) => {
                   const same = bidHistory.filter((x) => x.bidder === b.bidder);
                   const idx = same.findIndex((x) => x === b);
                   const delta = idx > 0 && b.price != null && same[idx - 1].price != null ? b.price - same[idx - 1].price : null;
                   return (
-                    <tr key={i} className="hover:bg-muted/30">
-                      <td className="whitespace-nowrap px-3 py-2 font-body text-xs tabular-nums text-muted-foreground">{fmt(b.date)}</td>
-                      <td className="px-3 py-2 font-body text-xs text-foreground/90">{shortName(b.bidder)}</td>
-                      <td className="px-3 py-2 text-right font-body text-sm font-bold tabular-nums text-foreground">
+                    <tr key={i} className="hover:bg-paper2/30">
+                      <td className="whitespace-nowrap px-3 py-2 font-ui text-xs tabular-nums text-inkLight">{fmt(b.date)}</td>
+                      <td className="px-3 py-2 font-ui text-xs text-ink/90">{shortName(b.bidder)}</td>
+                      <td className="px-3 py-2 text-right font-ui text-sm font-bold tabular-nums text-ink">
                         {usd(b.price)}
                       </td>
-                      <td className="px-3 py-2 text-right font-body text-xs tabular-nums">
+                      <td className="px-3 py-2 text-right font-ui text-xs tabular-nums">
                         {delta != null && delta > 0 ? (
-                          <span className="font-semibold text-brand">{usdDelta(delta)}</span>
+                          <span className="font-semibold text-accent">{usdDelta(delta)}</span>
                         ) : delta != null && delta < 0 ? (
-                          <span className="font-semibold text-muted-foreground">{usdDelta(delta)}</span>
+                          <span className="font-semibold text-inkLight">{usdDelta(delta)}</span>
                         ) : (
-                          <span className="text-muted-foreground">—</span>
+                          <span className="text-inkLight">—</span>
                         )}
                       </td>
                     </tr>
@@ -146,13 +146,13 @@ export default function MetricsTab({ deal, wide = false }) {
             </table>
           </div>
           {!wide && (
-            <p className="mt-2 font-body text-[10px] leading-snug text-muted-foreground">
+            <p className="mt-2 font-ui text-[10px] leading-snug text-inkLight">
               Narrow view — expand the panel for full detail, or see the Terms tab for how deal terms evolved across drafts.
             </p>
           )}
         </div>
       ) : (
-        <p className="font-body text-[11px] leading-snug text-muted-foreground">
+        <p className="font-ui text-[11px] leading-snug text-inkLight">
           No priced bid history narrated in the Background section for this deal.
         </p>
       )}

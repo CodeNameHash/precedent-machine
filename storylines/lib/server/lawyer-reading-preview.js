@@ -185,7 +185,7 @@ async function loadSharedLawyerReadingPreview(directory,requestedRevision=null,
   }
 }
 
-async function loadLawyerReadingPreview({fixture=false,directory=process.cwd(),version=null,source='historical',revision=null,reportUnavailable,versionDirectory=null}={}) {
+async function loadLawyerReadingPreview({fixture=false,directory=require('../root').storylinesRoot(),version=null,source='historical',revision=null,reportUnavailable,versionDirectory=null}={}) {
   if(source==='shared')return loadSharedLawyerReadingPreview(directory,revision,reportUnavailable,versionDirectory);
   const empty={draft:null,sourceUnits:[],revision:null,fixture,issues:[],viewSelections:null,
     viewIssues:[],sourceMode:'historical'};

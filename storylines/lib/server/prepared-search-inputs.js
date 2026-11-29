@@ -84,7 +84,7 @@ function checkedBinding(binding, selection, registrationId) {
   return binding.binding_id;
 }
 
-function expectedSourceIdentity({ root = process.cwd(), selection, read = readChecked }) {
+function expectedSourceIdentity({ root = require('../root').storylinesRoot(), selection, read = readChecked }) {
   const descriptors = require('./completed-reading-packages').loadCompletedPackageDescriptors({ repositoryRoot: root });
   const descriptor = descriptors.find(row => equal(row.selection, selection));
   if (descriptor) {
@@ -173,7 +173,7 @@ function runtimeFromInput(value) {
   });
 }
 
-function createPreparedSearchLoader({ root = process.cwd(), read = readChecked, sourceIdentity = expectedSourceIdentity,
+function createPreparedSearchLoader({ root = require('../root').storylinesRoot(), read = readChecked, sourceIdentity = expectedSourceIdentity,
   requiredSources = sourceFiles } = {}) {
   let checkedIndex = null, cacheBytes = 0;
   const cache = new Map();
@@ -227,7 +227,7 @@ function preparedSearchRuntimeForSelection(selection) {
   return (defaultProvider || (defaultProvider = createPreparedSearchProvider()))(selection);
 }
 
-function requiredCodeFiles(root = process.cwd()) {
+function requiredCodeFiles(root = require('../root').storylinesRoot()) {
   const files = [];
   function walk(relative) {
     for (const entry of fs.readdirSync(path.join(root, relative), { withFileTypes: true })) {

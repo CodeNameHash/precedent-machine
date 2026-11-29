@@ -395,7 +395,7 @@ test('normal partial process workspace is serializable without a governed source
     run_paused_before_next_source_unit: true, reference_repair_status: 'PENDING',
     reconciliation_issue_count: 0, reconciliation_issues: []
   });
-  assert.equal(isSerializableProps('/admin/storyline-review', 'getServerSideProps', { workspace }), true);
+  assert.equal(isSerializableProps('/storylines/admin/storyline-review', 'getServerSideProps', { workspace }), true);
 });
 
 test('process status separates completed source reading from unresolved repair issues', async () => {

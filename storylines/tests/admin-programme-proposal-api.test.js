@@ -114,13 +114,13 @@ function makeProposal(root, overrides = {}) {
 }
 
 async function loadHandler() {
-  const routePath = path.resolve(__dirname, '../pages/api/admin/programme-proposal.js');
+  const routePath = path.resolve(__dirname, '../../pages/api/storylines/admin/programme-proposal.js');
   const mod = await import(`${pathToFileURL(routePath).href}?t=${Date.now()}`);
   return mod.default;
 }
 
 async function loadRouteModule() {
-  const routePath = path.resolve(__dirname, '../pages/api/admin/programme-proposal.js');
+  const routePath = path.resolve(__dirname, '../../pages/api/storylines/admin/programme-proposal.js');
   return import(`${pathToFileURL(routePath).href}?t=${Date.now()}`);
 }
 
@@ -216,7 +216,7 @@ test('programme proposal API saves and reloads the fixed local proposal file ove
     const body = JSON.stringify(proposal);
     const postRes = await httpRequest(server, {
       method: 'POST',
-      pathName: '/api/admin/programme-proposal',
+      pathName: '/api/storylines/admin/programme-proposal',
       headers: exactOriginHeaders(server, {
         'content-type': 'application/json',
         'content-length': String(Buffer.byteLength(body, 'utf8'))
@@ -233,7 +233,7 @@ test('programme proposal API saves and reloads the fixed local proposal file ove
 
     const getRes = await httpRequest(server, {
       method: 'GET',
-      pathName: '/api/admin/programme-proposal',
+      pathName: '/api/storylines/admin/programme-proposal',
       headers: exactOriginHeaders(server)
     });
     assert.equal(getRes.statusCode, 200);
@@ -250,7 +250,7 @@ test('programme proposal API rejects malformed JSON over HTTP', async (t) => {
     const bad = '{"schema_version":1,';
     const res = await httpRequest(server, {
       method: 'POST',
-      pathName: '/api/admin/programme-proposal',
+      pathName: '/api/storylines/admin/programme-proposal',
       headers: exactOriginHeaders(server, {
         'content-type': 'application/json',
         'content-length': String(Buffer.byteLength(bad, 'utf8'))
@@ -270,7 +270,7 @@ test('programme proposal API rejects missing Origin on POST', async (t) => {
     const body = JSON.stringify(proposal);
     const res = await httpRequest(server, {
       method: 'POST',
-      pathName: '/api/admin/programme-proposal',
+      pathName: '/api/storylines/admin/programme-proposal',
       headers: {
         'content-type': 'application/json',
         'content-length': String(Buffer.byteLength(body, 'utf8'))
@@ -289,7 +289,7 @@ test('programme proposal API rejects oversized raw body without trusted content-
     const huge = 'x'.repeat(MAX_PROPOSAL_BYTES + 10);
     const res = await httpRequest(server, {
       method: 'POST',
-      pathName: '/api/admin/programme-proposal',
+      pathName: '/api/storylines/admin/programme-proposal',
       headers: exactOriginHeaders(server, {
         'content-type': 'application/json'
       }),
@@ -309,7 +309,7 @@ test('programme proposal API rejects stale base roadmap digests', async (t) => {
     const body = JSON.stringify(proposal);
     const res = await httpRequest(server, {
       method: 'POST',
-      pathName: '/api/admin/programme-proposal',
+      pathName: '/api/storylines/admin/programme-proposal',
       headers: exactOriginHeaders(server, {
         'content-type': 'application/json',
         'content-length': String(Buffer.byteLength(body, 'utf8'))
@@ -329,7 +329,7 @@ test('programme proposal API rejects non-loopback and cross-origin requests', as
     const body = JSON.stringify(proposal);
     const crossOriginRes = await httpRequest(server, {
       method: 'POST',
-      pathName: '/api/admin/programme-proposal',
+      pathName: '/api/storylines/admin/programme-proposal',
       headers: exactOriginHeaders(server, {
         origin: 'https://example.com',
         'content-type': 'application/json',
@@ -385,7 +385,7 @@ test('programme proposal API rejects wrong local port for GET and POST', async (
 
     const getRes = await httpRequest(server, {
       method: 'GET',
-      pathName: '/api/admin/programme-proposal',
+      pathName: '/api/storylines/admin/programme-proposal',
       headers: {
         host: '127.0.0.1:4174',
         origin: 'http://127.0.0.1:9999'
@@ -396,7 +396,7 @@ test('programme proposal API rejects wrong local port for GET and POST', async (
 
     const postRes = await httpRequest(server, {
       method: 'POST',
-      pathName: '/api/admin/programme-proposal',
+      pathName: '/api/storylines/admin/programme-proposal',
       headers: {
         host: '127.0.0.1:4174',
         origin: 'http://127.0.0.1:9999',
@@ -416,7 +416,7 @@ test('programme proposal API GET allows same-origin referer fallback only with f
   await withServer(root, async (server) => {
     const ok = await httpRequest(server, {
       method: 'GET',
-      pathName: '/api/admin/programme-proposal',
+      pathName: '/api/storylines/admin/programme-proposal',
       headers: {
         host: '127.0.0.1:4174',
         referer: 'http://127.0.0.1:4174/admin/programme',
@@ -427,7 +427,7 @@ test('programme proposal API GET allows same-origin referer fallback only with f
 
     const missingMetadata = await httpRequest(server, {
       method: 'GET',
-      pathName: '/api/admin/programme-proposal',
+      pathName: '/api/storylines/admin/programme-proposal',
       headers: {
         host: '127.0.0.1:4174',
         referer: 'http://127.0.0.1:4174/admin/programme'
@@ -445,7 +445,7 @@ test('programme proposal API streamed server path returns JSON errors for malfor
     const bad = '{"schema_version":1,';
     const badRes = await httpRequest(server, {
       method: 'POST',
-      pathName: '/api/admin/programme-proposal',
+      pathName: '/api/storylines/admin/programme-proposal',
       headers: exactOriginHeaders(server, {
         'content-type': 'application/json',
         'content-length': String(Buffer.byteLength(bad, 'utf8'))
@@ -459,7 +459,7 @@ test('programme proposal API streamed server path returns JSON errors for malfor
     const huge = 'x'.repeat(MAX_PROPOSAL_BYTES + 10);
     const hugeRes = await httpRequest(server, {
       method: 'POST',
-      pathName: '/api/admin/programme-proposal',
+      pathName: '/api/storylines/admin/programme-proposal',
       headers: exactOriginHeaders(server, {
         'content-type': 'application/json'
       }),
@@ -481,7 +481,7 @@ test('programme proposal API rejects unknown workstream ids', async (t) => {
     const body = JSON.stringify(proposal);
     const res = await httpRequest(server, {
       method: 'POST',
-      pathName: '/api/admin/programme-proposal',
+      pathName: '/api/storylines/admin/programme-proposal',
       headers: exactOriginHeaders(server, {
         'content-type': 'application/json',
         'content-length': String(Buffer.byteLength(body, 'utf8'))
@@ -509,7 +509,7 @@ test('programme proposal API rejects wrong before state', async (t) => {
     const body = JSON.stringify(proposal);
     const res = await httpRequest(server, {
       method: 'POST',
-      pathName: '/api/admin/programme-proposal',
+      pathName: '/api/storylines/admin/programme-proposal',
       headers: exactOriginHeaders(server, {
         'content-type': 'application/json',
         'content-length': String(Buffer.byteLength(body, 'utf8'))
@@ -537,7 +537,7 @@ test('programme proposal API rejects stale concurrent write', async (t) => {
     const body = JSON.stringify(second);
     const res = await httpRequest(server, {
       method: 'POST',
-      pathName: '/api/admin/programme-proposal',
+      pathName: '/api/storylines/admin/programme-proposal',
       headers: exactOriginHeaders(server, {
         'content-type': 'application/json',
         'content-length': String(Buffer.byteLength(body, 'utf8'))

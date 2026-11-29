@@ -89,8 +89,8 @@ function CombinedReadingSearch({metadata,styles:s,agreementTermsHref=null}) {
   const registered=!!metadata.requestContext;
   function routeHref(view) {
     return metadata.route?metadata.route.pathname+'?'+new URLSearchParams({...metadata.route.query,view})
-      :view==='search'?'/admin/prototype/combined-search'+(metadata.localRevision?'?'+new URLSearchParams({revision:metadata.localRevision}):'')
-        :'/admin/prototype/lawyer-timeline?'+new URLSearchParams({source:'shared',revision:metadata.readingRevision,view});
+      :view==='search'?'/storylines/admin/prototype/combined-search'+(metadata.localRevision?'?'+new URLSearchParams({revision:metadata.localRevision}):'')
+        :'/storylines/admin/prototype/lawyer-timeline?'+new URLSearchParams({source:'shared',revision:metadata.readingRevision,view});
   }
   async function request(params,signal) {
     const response=await fetch((metadata.endpoint||'/api/storylines/combined-search')+'?'

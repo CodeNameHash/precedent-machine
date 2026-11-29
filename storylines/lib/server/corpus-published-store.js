@@ -38,7 +38,7 @@ function validateCorpusConfig(config) {
 }
 
 async function loadPublishedCorpus({ config = require('../../server-data/corpus-published-imports.json'),
-  storeRoot = path.join(process.cwd(), 'server-data/corpus-published'), readFile = fs.readFile } = {}) {
+  storeRoot = path.join(require('../root').storylinesRoot(), 'server-data/corpus-published'), readFile = fs.readFile } = {}) {
   validateCorpusConfig(config);
   const deals = []; let unavailableCount = 0;
   for (const row of config.releases) {

@@ -25,7 +25,7 @@ const SAVED_RESULTS_LINE = '- Saved evaluation results, no reruns: '
   + '. These are partial or flagged results, not completed deal evaluations.';
 
 function loadPage() {
-  const filename = path.resolve(__dirname, '../pages/admin/launch-plan.js');
+  const filename = path.resolve(__dirname, '../../pages/storylines/admin/launch-plan.js');
   const { code } = swc.transformSync(fsSync.readFileSync(filename, 'utf8'), {
     filename, jsc: { parser: { syntax: 'ecmascript', jsx: true },
       transform: { react: { runtime: 'automatic' } }, target: 'es2020' },
@@ -184,7 +184,7 @@ test('saved evaluation links and incomplete status derive from their one PLAN li
     'QTS supplement, two flagged draft items'
   ]);
   assert.ok(plan.savedEvaluationResults.items.every(item => item.href.startsWith(
-    '/admin/storyline-analysis?job_id=ordinary-analysis-job%3A')));
+    '/storylines/admin/storyline-analysis?job_id=ordinary-analysis-job%3A')));
   assert.equal(plan.savedEvaluationResults.note,
     'These are partial or flagged results, not completed deal evaluations.');
 });
@@ -216,7 +216,7 @@ test('saved-result links reject unsafe or rebound destinations', () => {
   assert.equal(parseLaunchPlan(SAVED_RESULTS_LINE.replace(
     resultLink('KCS, stopped after 81/183 sections', 'a'), relative))
     .savedEvaluationResults.items[0].href,
-  `/admin/storyline-analysis?job_id=ordinary-analysis-job%3A${'a'.repeat(64)}`);
+  `/storylines/admin/storyline-analysis?job_id=ordinary-analysis-job%3A${'a'.repeat(64)}`);
   for (const link of unsafe) assert.throws(() => parseLaunchPlan(SAVED_RESULTS_LINE.replace(
     resultLink('KCS, stopped after 81/183 sections', 'a'), link)),
   /LAUNCH_PLAN_SAVED_RESULT_INVALID/);

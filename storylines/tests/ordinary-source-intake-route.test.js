@@ -379,7 +379,7 @@ test('source choices refuse private fields, malformed roles and hidden or execut
 });
 
 test('framework route has a 2kb JSON limit and web runtime exposes only list, enqueue and read', () => {
-  const page = fs.readFileSync(path.join(__dirname, '../pages/api/storylines/source-intakes.js'), 'utf8');
+  const page = fs.readFileSync(path.join(__dirname, '../../pages/api/storylines/source-intakes.js'), 'utf8');
   assert.match(page, /bodyParser: \{ sizeLimit: '2kb' \}/);
   assert.match(page, /export default route\.createOrdinarySourceIntakeHandler\(\)/);
   assert.deepEqual(Object.keys(fixture().runtime).sort(), ['enqueue', 'listSelections', 'read']);

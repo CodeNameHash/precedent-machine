@@ -1,7 +1,7 @@
 'use strict';
 
 const React = require('react');
-const styles = require('../../pages/admin/storyline-review.module.css');
+const styles = require('../../../pages/storylines/admin/storyline-review.module.css');
 
 const h = React.createElement;
 

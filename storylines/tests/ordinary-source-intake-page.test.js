@@ -10,7 +10,7 @@ const { renderToStaticMarkup } = require('react-dom/server');
 const swc = require('next/dist/build/swc');
 
 function loadPage() {
-  const filename = path.resolve(__dirname, '../pages/admin/storyline-ingest.js');
+  const filename = path.resolve(__dirname, '../../pages/storylines/admin/storyline-ingest.js');
   const { code } = swc.transformSync(fs.readFileSync(filename, 'utf8'), {
     filename, jsc: { parser: { syntax: 'ecmascript', jsx: true },
       transform: { react: { runtime: 'automatic' } }, target: 'es2020' }, module: { type: 'commonjs' }
@@ -169,7 +169,7 @@ test('a ready URL intake opens a bounded progressive draft with optional review 
   assert.match(html, /First loaded proposal/);
   assert.match(html, /Loading optional selected review/);
   assert.match(html, /Load more/);
-  assert.match(html, new RegExp(`href="/admin/storyline-analysis\\?job_id=${encodeURIComponent(jobId)}"`));
+  assert.match(html, new RegExp(`href="/storylines/admin/storyline-analysis\\?job_id=${encodeURIComponent(jobId)}"`));
   assert.match(html, />Open saved analysis</);
 });
 

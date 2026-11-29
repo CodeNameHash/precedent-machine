@@ -28,7 +28,7 @@ function validateConfig(config) {
 }
 
 async function loadTermsRegistry({ config = releaseConfig,
-  storeRoot = path.join(process.cwd(), 'server-data/deal-terms-store'),
+  storeRoot = path.join(require('../root').storylinesRoot(), 'server-data/deal-terms-store'),
   corpusLoader = config === releaseConfig ? require('./corpus-published-store').loadPublishedCorpus : null,
   packageLoader = require('./deal-terms-package-store').loadDealTermsPackage } = {}) {
   validateConfig(config);

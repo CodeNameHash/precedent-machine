@@ -237,7 +237,7 @@ export default function ProcessChart({ view, deal, activeTab, selectedBidders, s
   const hideTip = () => setTip((old) => (old && old.pinned ? old : null));
 
   const eventLinks = (e) => {
-    const links = [{ href: `/classic/${deal.deal_id}?tab=background&event=${e.id}#mk-${e.id}`, label: 'View in Background' }];
+    const links = [{ href: `/storylines/legacy/classic/${deal.deal_id}?tab=background&event=${e.id}#mk-${e.id}`, label: 'View in Background' }];
     for (const h of storylineByEvent[e.id] || []) links.push({ href: null, label: h });
     return links;
   };
@@ -330,7 +330,7 @@ export default function ProcessChart({ view, deal, activeTab, selectedBidders, s
         cluster.items.length === 1
           ? eventLinks(list[0])
           : list.map((e) => ({
-              href: `/classic/${deal.deal_id}?tab=background&event=${e.id}#mk-${e.id}`,
+              href: `/storylines/legacy/classic/${deal.deal_id}?tab=background&event=${e.id}#mk-${e.id}`,
               label: `${e.date} · ${e.type.replace(/_/g, ' ').slice(0, 36)}`,
             })),
         true
@@ -478,7 +478,7 @@ export default function ProcessChart({ view, deal, activeTab, selectedBidders, s
                   evt,
                   [`${undatedForView.length} undated events (never plotted on the axis):`],
                   undatedForView.slice(0, 10).map((e) => ({
-                    href: `/classic/${deal.deal_id}?tab=background&event=${e.id}#mk-${e.id}`,
+                    href: `/storylines/legacy/classic/${deal.deal_id}?tab=background&event=${e.id}#mk-${e.id}`,
                     label: `${e.type.replace(/_/g, ' ')} — ${e.summary.slice(0, 46)}`,
                   })),
                   true

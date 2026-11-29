@@ -37,3 +37,7 @@ reports/coverage-audit-*.json
 
 # Ben's design bundle, unpacked locally; reference only, never committed.
 pw-biopharma-market/
+
+# The process side runs its tests from inside storylines/, where a few of them
+# expect a node_modules directory; npm run storylines:test links the host one.
+/storylines/node_modules

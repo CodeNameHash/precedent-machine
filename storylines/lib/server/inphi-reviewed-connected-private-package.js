@@ -30,7 +30,7 @@ function readBound(directory,parentIdentity,name){
 }
 function verifyFixedInphiPrivatePackage(){
   if(arguments.length)fail('ARGUMENTS_INVALID');
-  const root=fs.realpathSync(process.cwd()),directory=path.join(root,OUTPUT),rootIdentity=directoryIdentity(directory,0o500);
+  const root=fs.realpathSync(require('../root').storylinesRoot()),directory=path.join(root,OUTPUT),rootIdentity=directoryIdentity(directory,0o500);
   const receiptBytes=readBound(directory,rootIdentity,'install-receipt.json');
   if(sha(receiptBytes)!==RECEIPT_SHA256)fail('RECEIPT_CHANGED');
   let receipt;try{receipt=JSON.parse(receiptBytes);}catch{fail('RECEIPT_INVALID');}

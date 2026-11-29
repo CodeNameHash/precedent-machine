@@ -11,7 +11,7 @@ const swc = require('next/dist/build/swc');
 const { encodePhase1CReviewTransport } = require('../lib/storylines/phase1c-review-transport');
 
 function loadReviewPage() {
-  const filename = path.resolve(__dirname, '../pages/admin/storyline-review.js');
+  const filename = path.resolve(__dirname, '../../pages/storylines/admin/storyline-review.js');
   const { code } = swc.transformSync(fs.readFileSync(filename, 'utf8'), {
     filename,
     jsc: { parser: { syntax: 'ecmascript', jsx: true },

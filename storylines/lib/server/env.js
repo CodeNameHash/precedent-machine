@@ -1,14 +1,24 @@
-// WP-V5-017 (step 15) — server-only Supabase credential loading for the app
-// shell's data layer.
+// Server-only Supabase credential loading for the process side's own
+// database (project ref below). It is a different Supabase project from the
+// agreement side's.
 //
-// CLAUDE.md environment trap (verified this project): the session env
-// injects STALE SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY vars for the wrong
-// project. process.env is never trusted for these — delete whatever is
-// pre-set, parse .env.local ourselves, and abort unless the parsed URL names
-// the expected project ref. This mirrors the pattern already proven in
-// scripts/resolve/env.js (WP-V5-012); this module is the shell's own copy
-// so lib/server/ (this packet's file) never depends on scripts/resolve
-// (owned by a different packet).
+// The process side now runs inside the Precedent Machine app, where the bare
+// names SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY belong to the AGREEMENT
+// database. So this module never reads those names from process.env and
+// never changes process.env at all. (As a standalone app it deleted them
+// from process.env on every call, to defeat a sandbox that injected another
+// project's values; in a shared process that would wipe the host app's own
+// credentials.) Not reading them gives the same protection.
+//
+// Credentials come from exactly one of two places:
+//   1. <process-side root>/.env.local — the process side's own file, parsed
+//      here. Its keys may be written STORYLINES_SUPABASE_* or, as in the
+//      standalone app, bare SUPABASE_*; the file belongs to this side only,
+//      so the bare names are unambiguous inside it.
+//   2. When that file is absent (any hosted deployment): the
+//      STORYLINES_SUPABASE_URL / STORYLINES_SUPABASE_SERVICE_ROLE_KEY /
+//      STORYLINES_SUPABASE_ANON_KEY environment variables.
+// Either way the URL must name the expected project ref, or this throws.
 //
 // Server-only: throws if evaluated in a browser bundle. Never logs the key.
 
@@ -18,16 +28,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const EXPECTED_PROJECT_REF = 'ngbhshfsnghfwsoemshf';
-const STALE_KEYS = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_ANON_KEY', 'SUPABASE_DB_URL'];
-
-// Vercel-only: the first loadServerEnv() call in a process captures the
-// platform env vars here, because the stale-key wipe below DELETES them from
-// process.env. Without this snapshot, only the first call in a warm lambda
-// ever succeeded — the page's getServerSideProps worked, then the
-// span-context API's own loadServerEnv() in the same process found the keys
-// already wiped and threw ".env.local not found" (found live 2026-07-27:
-// every "More before/after" click 500'd on the deploy while pages rendered).
-let vercelCaptured = null;
 
 function assertServerSide() {
   if (typeof window !== 'undefined') {
@@ -35,61 +35,36 @@ function assertServerSide() {
   }
 }
 
+function assertProjectRef(url, origin) {
+  if (!url.includes(EXPECTED_PROJECT_REF)) {
+    throw new Error(
+      `lib/server/env: refusing to run — ${origin} does not contain expected project ref "${EXPECTED_PROJECT_REF}"`
+    );
+  }
+}
+
 /**
- * Parse .env.local directly, ignoring whatever the session/process env
- * carries for SUPABASE_* (it is stale, for a different project).
- * @param {string} [file] override path, for tests
+ * @param {string} [file] override path to the process side's .env.local, for tests
+ * @param {NodeJS.ProcessEnv} [env] injectable for tests; defaults to process.env
  * @returns {{url: string, serviceKey: string, anonKey: string|null}}
  */
-function loadServerEnv(file) {
+function loadServerEnv(file, env = process.env) {
   assertServerSide();
-  // Default path is cwd-relative, NOT __dirname-relative: under `next start`
-  // (and any other webpack-bundled server output) this module's compiled
-  // location moves under .next/server/pages/... , so a `path.join(__dirname,
-  // '..', '..', ...)` walk no longer lands on the repo root and this throws
-  // "not found" for every request (discovered live during WP-V5-018b's smoke
-  // test — getServerSideProps runs this module for the first time through a
-  // real `next start` process; nothing before this packet exercised that
-  // path). Next's server process always runs with cwd = the project root
-  // (`next start`/`next dev` do not chdir), so process.cwd() is the stable
-  // anchor across both `node --test` (cwd is already the repo root) and the
-  // compiled server.
-  const p = file || path.resolve(process.cwd(), '.env.local');
-
-  // Vercel fallback (deploy-time addition): .env.local is gitignored and
-  // never rides along in a git-sourced Vercel build, so there is no file to
-  // parse there. If Vercel's own project env vars carry SUPABASE_URL /
-  // SUPABASE_SERVICE_ROLE_KEY, capture them BEFORE the stale-key wipe below
-  // — that wipe is the sandbox trap defense and must stay unconditional for
-  // every other runtime (local dev, `node --test`, CI). This fallback only
-  // ever activates when (a) process.env.VERCEL is set (Vercel always sets
-  // this) AND (b) no .env.local file exists on disk, so it can never mask a
-  // real .env.local or fire outside Vercel. The project-ref assertion below
-  // still applies to this path — a wrong-project value is rejected exactly
-  // like a wrong-project .env.local would be.
-  const vercelFallback = process.env.VERCEL
-    ? {
-        url: process.env.SUPABASE_URL || (vercelCaptured && vercelCaptured.url),
-        serviceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || (vercelCaptured && vercelCaptured.serviceKey),
-        anonKey: process.env.SUPABASE_ANON_KEY || (vercelCaptured && vercelCaptured.anonKey) || null,
-      }
-    : null;
-  if (process.env.VERCEL && !vercelCaptured) vercelCaptured = vercelFallback;
-
-  // Delete first: never let a pre-set (stale) value leak through if a key is
-  // simply absent from .env.local for some reason.
-  for (const k of STALE_KEYS) delete process.env[k];
+  // Root-relative, not __dirname-relative: in a webpack-bundled server this
+  // module's compiled location is under .next/, not the source tree. See
+  // lib/root.js.
+  const p = file || path.resolve(require('../root').storylinesRoot(), '.env.local');
 
   if (!fs.existsSync(p)) {
-    if (vercelFallback && vercelFallback.url && vercelFallback.serviceKey) {
-      if (!vercelFallback.url.includes(EXPECTED_PROJECT_REF)) {
-        throw new Error(
-          `lib/server/env: refusing to run — Vercel-env SUPABASE_URL does not contain expected project ref "${EXPECTED_PROJECT_REF}"`
-        );
-      }
-      return vercelFallback;
+    const url = env.STORYLINES_SUPABASE_URL;
+    const serviceKey = env.STORYLINES_SUPABASE_SERVICE_ROLE_KEY;
+    if (url && serviceKey) {
+      assertProjectRef(url, 'STORYLINES_SUPABASE_URL');
+      return { url, serviceKey, anonKey: env.STORYLINES_SUPABASE_ANON_KEY || null };
     }
-    throw new Error(`lib/server/env: ${p} not found — cannot load Supabase credentials`);
+    throw new Error(
+      `lib/server/env: ${p} not found and STORYLINES_SUPABASE_URL / STORYLINES_SUPABASE_SERVICE_ROLE_KEY are not set — cannot load Supabase credentials`
+    );
   }
 
   const parsed = {};
@@ -101,18 +76,20 @@ function loadServerEnv(file) {
     parsed[m[1]] = v;
   }
 
-  const url = parsed.SUPABASE_URL;
-  const serviceKey = parsed.SUPABASE_SERVICE_ROLE_KEY;
+  const url = parsed.STORYLINES_SUPABASE_URL || parsed.SUPABASE_URL;
+  const serviceKey = parsed.STORYLINES_SUPABASE_SERVICE_ROLE_KEY || parsed.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceKey) {
     throw new Error('lib/server/env: .env.local missing SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY');
   }
-  if (!url.includes(EXPECTED_PROJECT_REF)) {
-    throw new Error(
-      `lib/server/env: refusing to run — parsed SUPABASE_URL does not contain expected project ref "${EXPECTED_PROJECT_REF}"`
-    );
-  }
+  assertProjectRef(url, 'parsed SUPABASE_URL');
 
-  return { url, serviceKey, anonKey: parsed.SUPABASE_ANON_KEY || null };
+  return { url, serviceKey, anonKey: parsed.STORYLINES_SUPABASE_ANON_KEY || parsed.SUPABASE_ANON_KEY || null };
 }
 
-module.exports = { loadServerEnv, EXPECTED_PROJECT_REF, STALE_KEYS };
+/** True when loadServerEnv() would find credentials, without throwing. */
+function hasServerEnv(env = process.env) {
+  const p = path.resolve(require('../root').storylinesRoot(), '.env.local');
+  return fs.existsSync(p) || Boolean(env.STORYLINES_SUPABASE_URL && env.STORYLINES_SUPABASE_SERVICE_ROLE_KEY);
+}
+
+module.exports = { loadServerEnv, hasServerEnv, EXPECTED_PROJECT_REF };

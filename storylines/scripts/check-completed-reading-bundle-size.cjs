@@ -29,11 +29,11 @@ async function checkBundleSize({ repositoryRoot = process.cwd(), additionalPacka
   if (fs.existsSync(hosted)) for (const file of filesUnder(hosted)) requiredReadingFiles.add(file);
   const dataBytes = dataFiles.reduce((sum, file) => sum + fs.statSync(file).size, 0);
   const traces = [
-    'pages/storylines/deals.js.nft.json', 'pages/storylines/deals/[dealId].js.nft.json',
-    'pages/storylines/explore.js.nft.json', 'pages/api/storylines/registered-combined-reading-demand.js.nft.json',
-    'pages/storylines/companies.js.nft.json', 'pages/storylines/companies/[companyId].js.nft.json',
-    'pages/api/storylines/registered-combined-reading-search.js.nft.json',
-    'pages/api/storylines/registered-combined-reading-notes.js.nft.json'
+    'pages/storylines/deals.js.nft.json', '../pages/storylines/deals/[dealId].js.nft.json',
+    '../pages/storylines/explore.js.nft.json', '../pages/api/storylines/registered-combined-reading-demand.js.nft.json',
+    'pages/storylines/companies.js.nft.json', '../pages/storylines/companies/[companyId].js.nft.json',
+    '../pages/api/storylines/registered-combined-reading-search.js.nft.json',
+    '../pages/api/storylines/registered-combined-reading-notes.js.nft.json'
   ];
   const limitBytes = 250000000, reservedRuntimeBytes = 25000000;
   const projectedDataBytes = dataBytes + additionalPackages * Math.max(0, ...packages.map(row => row.bytes));

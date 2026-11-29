@@ -562,7 +562,7 @@ test('registered route keeps navigation, detail and comments on one binding',asy
     const navigation=nodes(tree,node=>node.type==='nav'&&node.props['aria-label']==='Deal views')[0];
     const links=nodes(navigation,node=>node.type==='a');
     assert(links.every(link=>link.props.href.startsWith(route.pathname+'?')));
-    assert.equal(links.some(link=>link.props.href.includes('/admin/prototype/')),false);
+    assert.equal(links.some(link=>link.props.href.includes('/storylines/admin/prototype/')),false);
     const documents=links.find(link=>link.children.includes('Documents'));
     let prevented=false;
     documents.props.onClick({button:0,preventDefault(){prevented=true;}});

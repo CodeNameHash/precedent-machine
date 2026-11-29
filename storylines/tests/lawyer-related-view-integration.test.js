@@ -25,7 +25,7 @@ test('connected views use one draft and collapse long histories without removing
     const props={...example(),view};
     const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerReadingAccount,props)));
     assert.equal($('nav[aria-label="Deal views"] a').length,7);
-    assert.equal($('nav a[aria-current=page]').attr('href'),'/admin/prototype/lawyer-timeline?view='+view);
+    assert.equal($('nav a[aria-current=page]').attr('href'),'/storylines/admin/prototype/lawyer-timeline?view='+view);
     assert.equal($('input[aria-label="Find a party or topic"]').length,0);
     assert.equal($('article[role=button]').length,0);
     if(view!=='advisers')assert($('button').length>0);

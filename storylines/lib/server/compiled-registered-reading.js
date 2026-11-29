@@ -101,7 +101,7 @@ function validatePackage(value,registration){
   return freeze(value);
 }
 
-function loadCompiledRegisteredReadingResolver({directory=process.cwd(),registration,compiled}){
+function loadCompiledRegisteredReadingResolver({directory=require('../root').storylinesRoot(),registration,compiled}){
   return loadCompiledRegisteredReadingResolverFromFiles({registration,compiled,
     readFile:(file,policy)=>readPrivateFile(directory,file,policy)});
 }
@@ -138,7 +138,7 @@ function loadCompiledRegisteredReadingResolverFromFiles({registration,compiled,r
   });
 }
 
-async function buildCompiledRegisteredReadingPackage({directory=process.cwd(),registration,sourceDirectory,sourceDirectories=null,previewDirectory,referenceCorrectionParent,draftCorrectionSelection=null,loadReviewedCorrectionContext=null,boundedCorrectionInputs=false,reportedOccurrenceAnalysis=null}){
+async function buildCompiledRegisteredReadingPackage({directory=require('../root').storylinesRoot(),registration,sourceDirectory,sourceDirectories=null,previewDirectory,referenceCorrectionParent,draftCorrectionSelection=null,loadReviewedCorrectionContext=null,boundedCorrectionInputs=false,reportedOccurrenceAnalysis=null}){
   if(typeof boundedCorrectionInputs!=='boolean'||(boundedCorrectionInputs&&draftCorrectionSelection===null))fail('CORRECTION_TRUST_REQUIRED');
   if(draftCorrectionSelection!==null&&(!exact(draftCorrectionSelection,['selection_directory','expected_receipt_sha256'])
     ||typeof draftCorrectionSelection.selection_directory!=='string'

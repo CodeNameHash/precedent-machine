@@ -35,7 +35,7 @@ function resultFixture() {
 }
 
 function loadPage(react = React, router) {
-  const filename = path.resolve('pages/storylines/explore.js');
+  const filename = path.resolve('../pages/storylines/explore.js');
   const compiled = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
     compilerOptions: { jsx: ts.JsxEmit.React, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true }
   }).outputText;

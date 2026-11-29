@@ -13,7 +13,7 @@ export default function StorylineFeedback({ storylineId }) {
     setState('saving');
     setVerdict(v);
     try {
-      const res = await fetch('/api/storyline-feedback', {
+      const res = await fetch('/api/storylines/legacy/storyline-feedback', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ storyline_id: storylineId, verdict: v }),

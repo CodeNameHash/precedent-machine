@@ -123,7 +123,7 @@ test('pagination, copied searches and local event filters preserve the selected 
 test('General search has one conditional collection control, exact quotations and clear source context', async () => {
   const fs = require('node:fs'), path = require('node:path'), Module = require('node:module'), ts = require('typescript');
   const React = require('react'), { renderToStaticMarkup } = require('react-dom/server'), cheerio = require('cheerio');
-  const filename = path.resolve('pages/storylines/explore.js'), page = new Module(filename, module), realRequire = Module.createRequire(filename);
+  const filename = path.resolve('../pages/storylines/explore.js'), page = new Module(filename, module), realRequire = Module.createRequire(filename);
   page.filename = filename; page.paths = Module._nodeModulePaths(path.dirname(filename));
   page.require = id => id.endsWith('.css') ? new Proxy({}, { get: (_, key) => key === '__esModule' ? false : key })
     : id.includes('ProductNavigation') ? () => null : realRequire(id);

@@ -3,27 +3,25 @@ import { useRouter } from 'next/router';
 import { useUser } from '../../lib/useUser';
 import { ViewModeToggle } from '../ViewModeContext';
 import { useSessionUser } from '../../lib/useSessionUser';
+import { productSections, isSectionActive } from '../../lib/product-sections';
 
 // Site-wide top banner, PW redesign. The Index page and the comparison
 // surface render their own mastheads; this is the shared banner for the
-// review workflow and the remaining Layout pages. It keeps the same links
-// and account controls as before, in the Paul, Weiss type and rule system.
-export default function TopBar() {
+// review workflow, the remaining Layout pages, and every Sale Process page
+// (pages/_app.js renders it above each /storylines route, not sticky, since
+// those pages manage their own sticky regions). Its links come from
+// lib/product-sections.js; account controls are in the Paul, Weiss type and
+// rule system.
+export default function TopBar({ sticky = true }) {
   const { user, logout } = useUser();
   const router = useRouter();
   const path = router?.pathname || '';
-  const active = (href) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
-  // The product's surfaces (work package 53, plan finding (290)): the index
-  // and a comparison are for everyone; the review queue, publishing and
-  // release are the owner's operations and appear only for the owner.
+  // Which sections exist, and who sees Review, is decided in one place:
+  // lib/product-sections.js.
   const session = useSessionUser();
-  const links = [
-    ['/', 'Index'],
-    ['/compare', 'Compare'],
-    ...(session.admin ? [['/review', 'Review']] : []),
-  ];
+  const sections = productSections({ admin: Boolean(session.admin) });
   return (
-    <header className="pw-topbar sticky top-0 z-50 flex items-center gap-4 border-b border-[#DCE3E1] bg-white px-4 md:gap-7 md:px-10" style={{ height: 76, fontFamily: "'Inter Tight', Arial, sans-serif" }}>
+    <header className={`pw-topbar ${sticky ? 'sticky top-0 z-50 ' : ''}flex items-center gap-4 border-b border-[#DCE3E1] bg-white px-4 md:gap-7 md:px-10`} style={{ height: 76, fontFamily: "'Inter Tight', Arial, sans-serif" }}>
       <Link href="/" className="flex shrink-0 items-center gap-3 no-underline" aria-label="Corpus. Paul, Weiss.">
         <span className="flex h-[40px] w-[40px] shrink-0 flex-col justify-center gap-[1px] bg-[#03203D] pl-[7px] text-[12.5px] font-extrabold leading-[.88] tracking-[-.03em] text-white" aria-hidden="true">
           <span>Paul,</span><span>Weiss</span>
@@ -34,9 +32,14 @@ export default function TopBar() {
         </span>
       </Link>
       <nav className="hidden items-center gap-6 md:flex" aria-label="Sections">
-        {links.map(([href, label]) => (
-          <Link key={href} href={href} className={`border-b py-2 text-[14.5px] no-underline transition-colors ${active(href) ? 'border-[#03203D] font-semibold text-[#03203D]' : 'border-transparent text-[#33475E] hover:text-[#0B3D71]'}`} style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
-            {label}
+        {sections.map((section) => (
+          <Link
+            key={section.key}
+            href={section.href}
+            aria-current={isSectionActive(section, path) ? 'page' : undefined}
+            className={`border-b py-2 text-[14.5px] no-underline transition-colors ${isSectionActive(section, path) ? 'border-[#03203D] font-semibold text-[#03203D]' : 'border-transparent text-[#33475E] hover:text-[#0B3D71]'}`} style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
+          >
+            {section.label}
           </Link>
         ))}
       </nav>

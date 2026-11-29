@@ -16,27 +16,46 @@
     "diagnose:near-miss": "node scripts/stage-2y-registry-near-miss.mjs --check",
     "diagnose:replay-baseline": "node scripts/stage-2y-registry-substrate-replay.mjs --check --baseline evidence/canonical-v2/stage-2y-registry-substrate-head-baseline.json",
     "ingest-qa": "node scripts/ingest-qa.js",
-    "eval": "node scripts/eval.js"
+    "eval": "node scripts/eval.js",
+    "storylines:link": "node -e \"const fs=require('fs');try{fs.symlinkSync('../node_modules','storylines/node_modules')}catch(e){if(e.code!=='EEXIST')throw e}\"",
+    "storylines:test": "npm run storylines:link && cd storylines && NODE_OPTIONS=--require=./tests/helpers/ci-no-network-guard.cjs node scripts/run-active-tests.js",
+    "storylines:validate": "cd storylines && node scripts/validate-programme-registers.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.78.0",
+    "@precedent-machine/shared-source-core": "file:packages/shared-source-core",
+    "@radix-ui/react-select": "^2.4.1",
+    "@radix-ui/react-tabs": "^1.2.1",
     "@supabase/supabase-js": "^2.47.12",
     "@vercel/sandbox": "3.2.1",
     "ajv": "^8.17.1",
+    "cheerio": "^1.2.0",
+    "clsx": "^2.1.1",
+    "date-fns": "^3.6.0",
     "formidable": "^3.5.4",
     "jszip": "^3.10.1",
+    "lucide-react": "^0.475.0",
     "mammoth": "^1.11.0",
     "next": "14.2.21",
     "pdfjs-dist": "^5.4.624",
     "pg": "^8.22.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "recharts": "^2.15.4",
+    "tailwind-merge": "^3.7.1",
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8",
+    "@types/node": "^26.1.1",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "ajv-formats": "^3.0.1",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
+    "tailwindcss-animate": "^1.0.7",
+    "typescript": "^5.9.3",
     "yaml": "2.9.0"
   }
 }

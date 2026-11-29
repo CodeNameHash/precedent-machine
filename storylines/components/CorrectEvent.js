@@ -54,7 +54,7 @@ export default function CorrectEvent({ event }) {
             ? { old_actor_id: oldActorId, new_actor_id: newActorId }
             : {};
     try {
-      const res = await fetch('/api/corrections', {
+      const res = await fetch('/api/storylines/legacy/corrections', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({

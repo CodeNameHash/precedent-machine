@@ -40,7 +40,7 @@ function checkedBytes(directory, relative, expected) {
   } finally { fs.closeSync(descriptor); }
 }
 
-function loadInphiCompiledReading({ directory = process.cwd(),
+function loadInphiCompiledReading({ directory = require('../root').storylinesRoot(),
   receiptSha256 = require('../../server-data/inphi-compiled-reader-pin.json').receipt_sha256 } = {}) {
   if (!/^[a-f0-9]{64}$/.test(receiptSha256)) fail('TRUST_REQUIRED');
   const root = fs.realpathSync(directory);

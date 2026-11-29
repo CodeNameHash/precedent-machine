@@ -4,7 +4,7 @@ const { authenticateReviewer } = require('../server/phase1b-review-route');
 
 const PLAN_PATH = 'docs/core/PLAN.md';
 const PREVIEW_ORIGIN = 'https://deal-storylines-phase-0-codenamehashs-projects.vercel.app';
-const RESULT_PATH = '/admin/storyline-analysis';
+const RESULT_PATH = '/storylines/admin/storyline-analysis';
 
 function valueAfter(label, source) {
   const lines = source.split('\n');

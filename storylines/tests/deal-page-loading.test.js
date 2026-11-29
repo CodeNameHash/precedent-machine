@@ -24,7 +24,7 @@ function compile(relative,aliases){
 
 test('registered and scoped readers do not load or render the legacy merger bundle',()=>{
   const deferred=[];let legacyRenders=0,readerDraft;
-  const Page=compile('pages/storylines/deals/[dealId].js',{
+  const Page=compile('../pages/storylines/deals/[dealId].js',{
     'next/head':stub('head'),'next/link':stub('link'),
     'next/dynamic':(loader,options)=>{deferred.push({loader,options});return props=>{
       legacyRenders++;return h('main',{'data-legacy-deal':props.deal.deal_id});};},

@@ -227,7 +227,7 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
     if(!event)return;
     if(!['timeline','board','proposals'].includes(view)||(view==='board'&&!filterBoardMeetings([event],presentation).length)||(view==='proposals'&&!proposalEventIds.has(event.id)&&!proposalContextIds.has(event.id))) {
       window.location.assign(route?routeHref('timeline',eventId):
-        `/admin/prototype/lawyer-timeline?view=timeline&event=${encodeURIComponent(eventId)}${fixture?'&fixture=1':''}${sharedReference}`);
+        `/storylines/admin/prototype/lawyer-timeline?view=timeline&event=${encodeURIComponent(eventId)}${fixture?'&fixture=1':''}${sharedReference}`);
       return;
     }
     setKind('all');setQuery('');setParty({revision,view,key:''});setAttendance({revision,view,key:''});setTopic({revision,view,key:''});open(event,recordHistory);
@@ -245,7 +245,7 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
   }
   function openAdvisers() {
     if(route&&router?.isReady)router.push(routeHref('advisers'),undefined,{shallow:true,scroll:true});
-    else window.location.assign(`/admin/prototype/lawyer-timeline?view=advisers${sharedReference}`);
+    else window.location.assign(`/storylines/admin/prototype/lawyer-timeline?view=advisers${sharedReference}`);
   }
   function writeNote(value) {
     if(readonlyNotes)return;
@@ -363,9 +363,9 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
   return h('div',{className:`${s.root} ${panelRecord?`${s.withPanel} ${detailStyles.layout||''}`:''}`},
     h('aside',{className:s.navigation},h('div',{className:s.dealName},dealName),
       h('nav',{className:s.viewNavigation,'aria-label':'Deal views'},Object.entries(VIEW_NAMES).map(([key,label])=>h('a',{
-        key,href:route?routeHref(key):`/admin/prototype/lawyer-timeline?view=${key}${fixture?'&fixture=1':''}${sharedReference}`,
+        key,href:route?routeHref(key):`/storylines/admin/prototype/lawyer-timeline?view=${key}${fixture?'&fixture=1':''}${sharedReference}`,
         onClick:event=>navigateView(event,key),className:view===key?s.currentNav:undefined,'aria-current':view===key?'page':undefined},label)),
-        sourceMode==='shared'&&!hideSearch&&h('a',{href:route?routeHref('search'):'/admin/prototype/combined-search?'+new URLSearchParams({revision})},'Search this deal'),
+        sourceMode==='shared'&&!hideSearch&&h('a',{href:route?routeHref('search'):'/storylines/admin/prototype/combined-search?'+new URLSearchParams({revision})},'Search this deal'),
         agreementTermsHref&&h('a',{href:agreementTermsHref},'Agreement terms')),
       draft.limitations.length>0&&h('details',{className:s.healthWarnings},h('summary',null,'Health warnings'),
         h('ul',null,readingLimitationsForDisplay(draft.limitations).map((value,index)=>h('li',{key:index},value))))),

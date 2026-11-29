@@ -1,8 +1,21 @@
+// The process side ("Sale Process", in storylines/) reads committed data from
+// disk at request time. storylines/next-file-tracing.js lists what each of
+// its routes needs, relative to storylines/; prefix and merge it here.
+const processTracing = require('./storylines/next-file-tracing');
+const underStorylines = (file) => `./storylines/${file}`;
+const processTracingIncludes = Object.fromEntries(
+  Object.entries(processTracing.includes).map(([route, files]) => [route, files.map(underStorylines)]),
+);
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   experimental: {
+    outputFileTracingExcludes: {
+      '/**': processTracing.excludes.map(underStorylines),
+    },
     outputFileTracingIncludes: {
+      ...processTracingIncludes,
       '/api/admin/review-queue': [
         './docs/review-queue/*.json',
       ],

@@ -133,7 +133,7 @@ function prepareCombinedReadingLocalPreview({assembled,background_source,classif
     provider_calls:0,selected_as_latest:false,human_review:'NOT_REVIEWED',fact_acceptance:false};
   const receipt={...core,delivery_id:contentId('combined-reading-local-delivery',core)};
   return {preview,basis:savedBasis,search_index:index,receipt,
-    href:`/admin/prototype/lawyer-timeline?source=shared&revision=${preview.revision}`,
+    href:`/storylines/admin/prototype/lawyer-timeline?source=shared&revision=${preview.revision}`,
     source_semantics:'NOT_NEWLY_CHECKED',provider_calls:0};
 }
 

@@ -13,7 +13,7 @@ const { PHASE2_PROCESS_PROFILE, validatePhase2ProcessValue }
   = require('../lib/storylines/phase2-process-profile');
 
 function loadPage() {
-  const filename = path.resolve(__dirname, '../pages/admin/storyline-review.js');
+  const filename = path.resolve(__dirname, '../../pages/storylines/admin/storyline-review.js');
   const { code } = swc.transformSync(fs.readFileSync(filename, 'utf8'), {
     filename, jsc: { parser: { syntax: 'ecmascript', jsx: true },
       transform: { react: { runtime: 'automatic' } }, target: 'es2020' },

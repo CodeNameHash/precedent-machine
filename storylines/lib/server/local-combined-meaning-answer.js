@@ -12,7 +12,7 @@ function toLocalMeaningAnswer({answer,selection,indexId}){
   const body=structuredClone(original);
   const link=row=>{
     if(row.href!==normalEventLink(selection,row.event_id))throw Error('LOCAL_MEANING_ANSWER_LINK_CHANGED');
-    return {...row,href:'/admin/prototype/lawyer-timeline?'+new URLSearchParams({source:'shared',revision:selection.reading_revision,
+    return {...row,href:'/storylines/admin/prototype/lawyer-timeline?'+new URLSearchParams({source:'shared',revision:selection.reading_revision,
       view:'timeline',event:row.event_id})};
   };
   const claim=row=>({...row,owning_events:row.owning_events.map(link),...(row.context_events?{context_events:row.context_events.map(link)}:{})});

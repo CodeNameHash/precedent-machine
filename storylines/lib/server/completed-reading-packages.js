@@ -58,7 +58,7 @@ function readFile(root, relative, expected = null, maxBytes = 128 * 1024 * 1024)
   } finally { fs.closeSync(fd); }
 }
 
-function loadCompletedPackageDescriptors({ repositoryRoot = process.cwd() } = {}) {
+function loadCompletedPackageDescriptors({ repositoryRoot = require('../root').storylinesRoot() } = {}) {
   let bytes;
   try { bytes = readFile(repositoryRoot, 'server-data/completed-reading-packages.json', null, 1024 * 1024); }
   catch (error) { if (error.code === 'ENOENT') return []; throw error; }
@@ -67,7 +67,7 @@ function loadCompletedPackageDescriptors({ repositoryRoot = process.cwd() } = {}
   return validatePackageDescriptors(value.packages);
 }
 
-async function verifyCompletedReadingPackage({ descriptor, repositoryRoot = process.cwd() }) {
+async function verifyCompletedReadingPackage({ descriptor, repositoryRoot = require('../root').storylinesRoot() }) {
   validatePackageDescriptors([descriptor]);
   const receipt = JSON.parse(readFile(repositoryRoot, descriptor.directory + '/receipt.json', descriptor.receiptSha256));
   const { receipt_id, ...body } = receipt;
@@ -165,7 +165,7 @@ const packageCacheKey = (repositoryRoot, descriptor) => JSON.stringify([reposito
   descriptor.key, descriptor.label, descriptor.directory, descriptor.receiptSha256,
   KEYS.map(key => descriptor.selection[key])]);
 
-function loadCompletedPackageCatalogueMetadata({ repositoryRoot = process.cwd() } = {}) {
+function loadCompletedPackageCatalogueMetadata({ repositoryRoot = require('../root').storylinesRoot() } = {}) {
   repositoryRoot = fs.realpathSync(repositoryRoot);
   return loadCompletedPackageDescriptors({ repositoryRoot }).map(descriptor => {
     const key = packageCacheKey(repositoryRoot, descriptor);
@@ -211,7 +211,7 @@ function loadCompletedPackageCatalogueMetadata({ repositoryRoot = process.cwd() 
 }
 
 function completedReadingRuntimesForSelection(selection) {
-  const repositoryRoot = fs.realpathSync(process.cwd());
+  const repositoryRoot = fs.realpathSync(require('../root').storylinesRoot());
   const descriptor = loadCompletedPackageDescriptors({ repositoryRoot }).find(row => row.selection.registration_key === selection?.registration_key);
   if (!descriptor) return null;
   if (!equal(descriptor.selection, selection)) fail('SELECTION_MISMATCH');

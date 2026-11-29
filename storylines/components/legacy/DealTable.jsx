@@ -1,11 +1,11 @@
-// The legacy "Deal Repo" table, extracted verbatim from pages/index.js
+// The legacy "Deal Repo" table, extracted verbatim from ../pages/storylines/legacy/index.js
 // (the untouched legacy home) so every consumer renders the literal same
 // markup/classes instead of a re-imitation. Design-polish reversal
 // (Ben, 2026-07-25) asked /storylines/deals to go back to exactly this
 // table style ("looks like the precedent machine landing page"), reused
 // wholesale via this shared component rather than rebuilt from scratch —
-// see pages/index.js (legacy home, still renders its own filtered table
-// through this same component) and pages/storylines/deals/index.js (the
+// see ../pages/storylines/legacy/index.js (legacy home, still renders its own filtered table
+// through this same component) and ../pages/storylines/deals/index.js (the
 // deals library, publishing L3 deal_summaries through it).
 //
 // The table shell (thead/tbody classes, row hover treatment, cell padding)
@@ -21,23 +21,23 @@ export function DealTable({ deals, columns, hrefFor, renderActions, emptyMessage
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-foreground/15 text-left">
+          <tr className="border-b border-ink/15 text-left">
             {columns.map((c) => (
               <th
                 key={c.key}
-                className={`py-2 pr-3 font-body text-[10px] font-semibold uppercase tracking-wide text-muted-foreground${c.align === "right" ? " text-right" : ""}`}
+                className={`py-2 pr-3 font-ui text-[10px] font-semibold uppercase tracking-wide text-inkLight${c.align === "right" ? " text-right" : ""}`}
               >
                 {c.label}
               </th>
             ))}
             {renderActions ? (
-              <th className="py-2 pl-3 text-right font-body text-[10px] font-semibold uppercase tracking-wide text-muted-foreground"></th>
+              <th className="py-2 pl-3 text-right font-ui text-[10px] font-semibold uppercase tracking-wide text-inkLight"></th>
             ) : null}
           </tr>
         </thead>
-        <tbody className="divide-y divide-foreground/10">
+        <tbody className="divide-y divide-ink/10">
           {deals.map((d, rowIdx) => (
-            <tr key={d.deal_id || rowIdx} className="group align-top hover:bg-muted/20">
+            <tr key={d.deal_id || rowIdx} className="group align-top hover:bg-paper2/20">
               {columns.map((c, i) => {
                 const content = c.render(d);
                 return (
@@ -58,7 +58,7 @@ export function DealTable({ deals, columns, hrefFor, renderActions, emptyMessage
         </tbody>
       </table>
       {!deals.length ? (
-        <div className="py-12 text-center font-body text-sm text-muted-foreground">{emptyMessage}</div>
+        <div className="py-12 text-center font-ui text-sm text-inkLight">{emptyMessage}</div>
       ) : null}
     </div>
   );

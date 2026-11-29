@@ -10,8 +10,8 @@ test('bundle check requires real build traces and counts data once with runtime 
   const data = path.join(repositoryRoot, 'server-data/sample.json');
   fs.writeFileSync(data, '{}\n');
   await assert.rejects(checkBundleSize({ repositoryRoot }), /BUNDLE_BUILD_TRACE_REQUIRED/);
-  for (const route of ['pages/storylines/deals.js', 'pages/storylines/deals/[dealId].js', 'pages/storylines/explore.js',
-    'pages/storylines/companies.js', 'pages/storylines/companies/[companyId].js',
+  for (const route of ['pages/storylines/deals.js', '../pages/storylines/deals/[dealId].js', '../pages/storylines/explore.js',
+    'pages/storylines/companies.js', '../pages/storylines/companies/[companyId].js',
     ...['demand', 'search', 'notes'].map(name => `pages/api/storylines/registered-combined-reading-${name}.js`)]) {
     const file = path.join(repositoryRoot, '.next/server', route);
     fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, 'module.exports = {};\n');

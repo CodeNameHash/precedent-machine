@@ -21,22 +21,22 @@ function InputRow({ input }) {
   const src = input.source || {};
   const href = localHref(src.deepLink);
   return (
-    <div className="border-l-2 border-foreground/15 pl-2">
+    <div className="border-l-2 border-ink/15 pl-2">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="font-body text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{input.name}</span>
-        <span className="font-body text-[11px] font-bold tabular-nums text-foreground">{String(input.value)}</span>
+        <span className="font-ui text-[10px] font-semibold uppercase tracking-wide text-inkLight">{input.name}</span>
+        <span className="font-ui text-[11px] font-bold tabular-nums text-ink">{String(input.value)}</span>
       </div>
       {src.quote && (
-        <p className="mt-0.5 font-heading text-[11px] italic leading-snug text-foreground/75">“{src.quote}”</p>
+        <p className="mt-0.5 font-serif text-[11px] italic leading-snug text-ink/75">“{src.quote}”</p>
       )}
       <div className="mt-0.5 flex items-center gap-2">
         {src.kind && (
-          <span className="font-body text-[9px] uppercase tracking-wide text-muted-foreground/80">{src.kind.replace(/_/g, " ")}</span>
+          <span className="font-ui text-[9px] uppercase tracking-wide text-inkLight/80">{src.kind.replace(/_/g, " ")}</span>
         )}
         {href && (
           <a
             href={href}
-            className="inline-flex items-center gap-0.5 font-body text-[9px] font-bold uppercase tracking-wide text-brand hover:underline"
+            className="inline-flex items-center gap-0.5 font-ui text-[9px] font-bold uppercase tracking-wide text-accent hover:underline"
             onClick={(e) => e.stopPropagation()}
           >
             View span <ExternalLink className="h-2.5 w-2.5" />
@@ -52,14 +52,14 @@ export default function BasisHover({ basis, children, align = "right" }) {
   const check = basis.stated_check || null;
   return (
     <span className="group/basis relative inline-flex cursor-help items-baseline">
-      <span className="border-b border-dotted border-foreground/40">{children}</span>
+      <span className="border-b border-dotted border-ink/40">{children}</span>
       <span
-        className={`invisible absolute top-full z-50 mt-1.5 block w-[330px] border border-foreground/25 bg-background p-3 text-left opacity-0 shadow-[0_2px_12px_rgba(0,0,0,0.12)] transition-opacity duration-100 group-hover/basis:visible group-hover/basis:opacity-100 ${
+        className={`invisible absolute top-full z-50 mt-1.5 block w-[330px] border border-ink/25 bg-surface p-3 text-left opacity-0 shadow-[0_2px_12px_rgba(0,0,0,0.12)] transition-opacity duration-100 group-hover/basis:visible group-hover/basis:opacity-100 ${
           align === "right" ? "right-0" : "left-0"
         }`}
       >
-        <span className="block font-body text-[9px] font-bold uppercase tracking-[0.18em] text-brand">Basis</span>
-        <code className="mt-1 block whitespace-normal break-words bg-muted/50 px-1.5 py-1 font-mono text-[10px] leading-snug text-foreground/90">
+        <span className="block font-ui text-[9px] font-bold uppercase tracking-[0.18em] text-accent">Basis</span>
+        <code className="mt-1 block whitespace-normal break-words bg-paper2/50 px-1.5 py-1 font-mono text-[10px] leading-snug text-ink/90">
           {basis.formula}
         </code>
         <span className="mt-2 block space-y-2">
@@ -68,17 +68,17 @@ export default function BasisHover({ basis, children, align = "right" }) {
           ))}
         </span>
         {check && (
-          <span className="mt-2 block border-t border-foreground/10 pt-2">
+          <span className="mt-2 block border-t border-ink/10 pt-2">
             <span className="flex items-baseline justify-between gap-2">
-              <span className="font-body text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Filing states</span>
-              <span className="font-body text-[11px] font-bold tabular-nums text-foreground">{String(check.stated_value)}</span>
+              <span className="font-ui text-[10px] font-semibold uppercase tracking-wide text-inkLight">Filing states</span>
+              <span className="font-ui text-[11px] font-bold tabular-nums text-ink">{String(check.stated_value)}</span>
             </span>
             {check.quote && (
-              <span className="mt-0.5 block font-heading text-[11px] italic leading-snug text-foreground/75">“{check.quote}”</span>
+              <span className="mt-0.5 block font-serif text-[11px] italic leading-snug text-ink/75">“{check.quote}”</span>
             )}
             <span
-              className={`mt-1 block font-body text-[9px] font-bold uppercase tracking-wide ${
-                check.disagrees ? "text-brand" : "text-muted-foreground"
+              className={`mt-1 block font-ui text-[9px] font-bold uppercase tracking-wide ${
+                check.disagrees ? "text-accent" : "text-inkLight"
               }`}
             >
               {check.disagrees ? "Disagrees with computed value — both shown, neither discarded" : "Matches computed value"}

@@ -1,18 +1,21 @@
+// Direct Postgres access to the process side's own database. Reads only the
+// STORYLINES_-prefixed variables: inside the host app the bare SUPABASE_* names
+// are the agreement database.
 const { Client } = require('pg');
 
 function directConnectionString() {
-  if (process.env.SUPABASE_DB_URL) return process.env.SUPABASE_DB_URL;
-  const url = process.env.SUPABASE_URL;
-  const password = process.env.SUPABASE_DB_PASSWORD;
-  if (!url || !password) throw new Error('Missing SUPABASE_URL / SUPABASE_DB_PASSWORD');
+  if (process.env.STORYLINES_SUPABASE_DB_URL) return process.env.STORYLINES_SUPABASE_DB_URL;
+  const url = process.env.STORYLINES_SUPABASE_URL;
+  const password = process.env.STORYLINES_SUPABASE_DB_PASSWORD;
+  if (!url || !password) throw new Error('Missing STORYLINES_SUPABASE_URL / STORYLINES_SUPABASE_DB_PASSWORD');
   const ref = new URL(url).hostname.split('.')[0];
   return `postgresql://postgres:${encodeURIComponent(password)}@db.${ref}.supabase.co:5432/postgres`;
 }
 
 function poolerConnectionStrings() {
-  const url = process.env.SUPABASE_URL;
-  const password = process.env.SUPABASE_DB_PASSWORD;
-  const region = process.env.SUPABASE_REGION || 'us-west-2';
+  const url = process.env.STORYLINES_SUPABASE_URL;
+  const password = process.env.STORYLINES_SUPABASE_DB_PASSWORD;
+  const region = process.env.STORYLINES_SUPABASE_REGION || 'us-west-2';
   const ref = new URL(url).hostname.split('.')[0];
   return ['aws-1', 'aws-0'].map(
     (cluster) =>
@@ -22,13 +25,13 @@ function poolerConnectionStrings() {
 
 function hasDbCredentials() {
   return Boolean(
-    process.env.SUPABASE_DB_URL || (process.env.SUPABASE_URL && process.env.SUPABASE_DB_PASSWORD)
+    process.env.STORYLINES_SUPABASE_DB_URL || (process.env.STORYLINES_SUPABASE_URL && process.env.STORYLINES_SUPABASE_DB_PASSWORD)
   );
 }
 
 async function connectPg() {
-  const candidates = process.env.SUPABASE_DB_URL
-    ? [process.env.SUPABASE_DB_URL]
+  const candidates = process.env.STORYLINES_SUPABASE_DB_URL
+    ? [process.env.STORYLINES_SUPABASE_DB_URL]
     : [directConnectionString(), ...poolerConnectionStrings()];
   let lastErr;
   for (const cs of candidates) {

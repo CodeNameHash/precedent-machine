@@ -64,7 +64,7 @@ function draftResult() {
 }
 
 function loadPage(serverOverride = null) {
-  const filename = path.resolve(__dirname, '../pages/storylines/trust.js');
+  const filename = path.resolve(__dirname, '../../pages/storylines/trust.js');
   const { code } = swc.transformSync(fs.readFileSync(filename, 'utf8'), {
     filename, jsc: { parser: { syntax: 'ecmascript', jsx: true },
       transform: { react: { runtime: 'automatic' } }, target: 'es2020' },

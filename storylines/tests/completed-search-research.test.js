@@ -78,7 +78,7 @@ test('word results include exact quotations for only the matched records from th
 
 test('search page starts blank, offers four modes, and displays original language without expansion', () => {
   const fs = require('node:fs'), path = require('node:path'), Module = require('node:module'), ts = require('typescript');
-  const filename = path.resolve('pages/storylines/explore.js');
+  const filename = path.resolve('../pages/storylines/explore.js');
   const compiled = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
     compilerOptions: { jsx: ts.JsxEmit.React, module: ts.ModuleKind.CommonJS, esModuleInterop: true }
   }).outputText;

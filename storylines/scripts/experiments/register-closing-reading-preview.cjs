@@ -74,7 +74,7 @@ async function register({save=false}={}) {
   if(!fs.readFileSync(path.join(ROOT,SHARED_PREVIEW_LATEST_RELATIVE_PATH)).equals(before))throw Error('CLOSING_SELECTION_CHANGED');
   return {saved:save,revision:preview.revision,coverage:preview.preview_status,
     limitations:preview.draft.events.reduce((sum,event)=>sum+event.reading_limitations.length,0),
-    href:`/admin/prototype/lawyer-timeline?source=shared&revision=${preview.revision}`,selection_sha256:hash(before)};
+    href:`/storylines/admin/prototype/lawyer-timeline?source=shared&revision=${preview.revision}`,selection_sha256:hash(before)};
 }
 if(require.main===module)register({save:process.argv.includes('--save')}).then(value=>console.log(JSON.stringify(value)))
   .catch(error=>{console.error(error);process.exitCode=1;});

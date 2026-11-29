@@ -31,7 +31,7 @@ test('local links retain the normal answer identity and require its exact regist
   assert.equal(value.local_delivery.normal_answer_id,normal.answer_id);assert.notEqual(value.answer_id,normal.answer_id);
   assert.deepEqual(normal,before);
   const href=value.findings[0].reasons[0].context_events[0].href;
-  assert(href.startsWith('/admin/prototype/lawyer-timeline?'));assert(href.includes('revision='+revision));assert(!href.includes('latest'));
+  assert(href.startsWith('/storylines/admin/prototype/lawyer-timeline?'));assert(href.includes('revision='+revision));assert(!href.includes('latest'));
   assert.throws(()=>toLocalMeaningAnswer({answer:normal,selection:{...selection,reading_revision:'d'.repeat(64)},indexId:index}),/BINDING/);
   const wrong=structuredClone(normal);wrong.findings[0].owning_event.href='/another-route';delete wrong.answer_id;wrong.answer_id=contentId('combined-search-answer',wrong);
   assert.throws(()=>toLocalMeaningAnswer({answer:wrong,selection,indexId:index}),/LINK/);

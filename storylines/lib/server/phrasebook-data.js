@@ -49,7 +49,7 @@ const { resolveLatestReleaseStamp } = require('../storylines/release-stamp');
 // documented escape hatch — a global alias for the untouched native `require`
 // — and is exactly what's needed here; it does not exist under `node --test`
 // (no webpack in that runtime), so this falls back to plain `require` there.
-const QUERY_NL_PATH = path.join(process.cwd(), 'lib', 'query-nl');
+const QUERY_NL_PATH = path.join(require('../root').storylinesRoot(), 'lib', 'query-nl');
 /* eslint-disable-next-line no-undef */
 const nodeRequire = typeof __non_webpack_require__ === 'function' ? __non_webpack_require__ : require;
 const { compile } = nodeRequire(QUERY_NL_PATH);

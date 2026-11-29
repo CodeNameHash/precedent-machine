@@ -73,7 +73,7 @@ async function readBounded(filename,limit=MAX_BASIS_BYTES){
     return JSON.parse(bytes.subarray(0,length).toString('utf8'));
   }finally{await handle.close();}
 }
-async function loadPreparedSharedEventDetails({preview,directory=process.cwd()}={}){
+async function loadPreparedSharedEventDetails({preview,directory=require('../root').storylinesRoot()}={}){
   assertPreview(preview);
   if(!path.isAbsolute(directory))fail('DIRECTORY_INVALID');
   let filename=path.join(directory,SHARED_PREVIEW_VERSIONS_RELATIVE_PATH,preview.revision+'.basis.json');

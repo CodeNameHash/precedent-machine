@@ -23,7 +23,7 @@ function defaultCommand(){
     'linux-arm64':'aarch64-unknown-linux-musl','linux-x64':'x86_64-unknown-linux-musl'};
   const platform=process.platform+'-'+process.arch,target=targets[platform];
   assert(target,'Unsupported local question platform');
-  return path.join(process.cwd(),'.extract-runs/codex-cli/node_modules/@openai/codex-'+platform,'vendor',target,'bin/codex');
+  return path.join(require('../root').storylinesRoot(),'.extract-runs/codex-cli/node_modules/@openai/codex-'+platform,'vendor',target,'bin/codex');
 }
 
 function readFinal(file) {

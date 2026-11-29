@@ -33,7 +33,7 @@ function readFile(directory, name, expectedHash) {
 
 function verifyInphiDeployPackage() {
   if (arguments.length) fail('ARGUMENTS_INVALID');
-  const root = fs.realpathSync(process.cwd());
+  const root = fs.realpathSync(require('../root').storylinesRoot());
   const directory = path.join(root, DIRECTORY);
   const receiptBytes = readFile(directory, 'install-receipt.json', RECEIPT_SHA256);
   let receipt;

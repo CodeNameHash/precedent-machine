@@ -199,7 +199,7 @@ test('an unpublished AGGREGATE cohort is absence-shaped and warned', async () =>
 });
 
 test('the banner survives the serving envelope contract the UI reads', async () => {
-  // pages/storylines/index.js renders `execResult.banner.message`; a missing
+  // ../pages/storylines/index.js renders `execResult.banner.message`; a missing
   // message would fall back to JSON.stringify, which is what the gate caught.
   for (const ir of Object.values(ALL_KINDS)) {
     const res = await execute(ir, { client: client(), release_id: RELEASE_ID });

@@ -263,14 +263,14 @@ const W0A_EXPECTED_SEAM_AXES = [
   'git_and_trash_recovery'
 ];
 const W0A_ADMIN_ROUTE_SOURCES = [
-  'pages/admin/programme.js',
-  'pages/admin/prototype/deal-workflows.js',
-  'pages/api/admin/programme-brief.js',
-  'pages/api/admin/programme-features.js',
-  'pages/api/admin/programme-proposal.js'
+  '../pages/storylines/admin/programme.js',
+  '../pages/storylines/admin/prototype/deal-workflows.js',
+  '../pages/api/storylines/admin/programme-brief.js',
+  '../pages/api/storylines/admin/programme-features.js',
+  '../pages/api/storylines/admin/programme-proposal.js'
 ];
 const W0A_EXPECTED_COMMANDS_BY_OUTPUT_PATH = Object.freeze({
-  'docs/reports/w0a-command-logs/api-pages.log': 'find pages/api -type f | sort',
+  'docs/reports/w0a-command-logs/api-pages.log': 'find ../pages/api/storylines -type f | sort',
   'docs/reports/w0a-command-logs/ci-true-pnpm-test.log': 'CI=true pnpm test',
   'docs/reports/w0a-command-logs/git-diff-cached.log': 'git diff --cached --name-only',
   'docs/reports/w0a-command-logs/git-diff-check.log': 'git diff --check',
@@ -290,7 +290,7 @@ const W0A_EXPECTED_COMMANDS_BY_OUTPUT_PATH = Object.freeze({
   'docs/reports/w0a-command-logs/pnpm-why.log': 'pnpm why next @supabase/supabase-js',
   'docs/reports/w0a-command-logs/programme-registers.log': 'node scripts/validate-programme-registers.js',
   'docs/reports/w0a-command-logs/rg-admin-gates.log':
-    "rg -n 'NODE_ENV !== '\\''development'\\''|loopback_only|assertExactRequestOrigin|isLoopbackAddress|requireTrustedFetchMetadata' pages/admin pages/api/admin lib/admin",
+    "rg -n 'NODE_ENV !== '\\''development'\\''|loopback_only|assertExactRequestOrigin|isLoopbackAddress|requireTrustedFetchMetadata' ../pages/storylines/admin ../pages/api/storylines/admin lib/admin",
   'docs/reports/w0a-command-logs/rg-surfaces.log':
     "rg -n 'fetch\\(|axios|got\\(|undici|openai|anthropic|model|LLM|gpt-|Responses|PM_SUPABASE|precedent-machine|deal-terms|edgar|process\\.env|SUPABASE|postgres|new Client\\(|createClient\\(' lib pages scripts package.json next.config.* pnpm-lock.yaml",
   'docs/reports/w0a-command-logs/w0a-test.log': 'node --test tests/w0a-baseline-closeout.test.js'
@@ -330,7 +330,7 @@ function sourceDerivedRoutePaths(rootDir) {
   const pagesRoot = path.join(rootDir, 'pages');
   return sourceFilesBelow(pagesRoot).filter((file) => {
     const relative = path.relative(rootDir, file).split(path.sep).join('/');
-    if (relative.startsWith('pages/api/')) return true;
+    if (relative.startsWith('../pages/api/storylines/')) return true;
     const source = fs.readFileSync(file, 'utf8');
     return !/^pages\/(?:_app|_document)\./.test(relative) && /\bexport\s+default\b/.test(source);
   }).map((file) => path.relative(rootDir, file).split(path.sep).join('/')).sort();
@@ -412,20 +412,20 @@ function gitIsAncestor(rootDir, ancestor, descendant) {
 function sourceDerivedRoutePathsAtCommit(rootDir, commit) {
   return gitFilesAtCommit(rootDir, commit, ['pages']).filter((relative) => {
     if (!/\.(?:js|jsx|ts|tsx)$/.test(relative)) return false;
-    if (relative.startsWith('pages/api/')) return true;
+    if (relative.startsWith('../pages/api/storylines/')) return true;
     if (/^pages\/(?:_app|_document)\./.test(relative)) return false;
     return /\bexport\s+default\b/.test(gitFileBytesAtCommit(rootDir, commit, relative).toString('utf8'));
   }).sort();
 }
 
 function routeSurfaceKindAtCommit(rootDir, commit, sourcePath) {
-  if (sourcePath.startsWith('pages/api/')) return 'api';
+  if (sourcePath.startsWith('../pages/api/storylines/')) return 'api';
   const source = gitFileBytesAtCommit(rootDir, commit, sourcePath).toString('utf8');
   return /\b(?:getServerSideProps|getInitialProps)\b/.test(source) ? 'server_rendered_page' : 'product_page';
 }
 
 function routeRenderingAtCommit(rootDir, commit, sourcePath) {
-  if (sourcePath.startsWith('pages/api/')) return 'server handler';
+  if (sourcePath.startsWith('../pages/api/storylines/')) return 'server handler';
   const source = gitFileBytesAtCommit(rootDir, commit, sourcePath).toString('utf8');
   return /\bgetServerSideProps\b/.test(source) ? 'server-rendered' : 'client-rendered';
 }
@@ -624,7 +624,7 @@ function validateW0AEvidence(rootDir, roadmap) {
   });
   assert(new Set(routeSources).size === routeSources.length, 'W0A route inventory has duplicate source paths');
   assert(equalSets(routeSources, sourceDerivedRoutePathsAtCommit(rootDir, routeInventory.audit_commit)), 'W0A route inventory differs from the source-derived route set at the audited commit');
-  for (const legacyPath of ['/', '/canon', '/deals/[dealId]', '/deals/[dealId]/background', '/draft-background']) {
+  for (const legacyPath of ['/', '/storylines/legacy/canon', '/storylines/legacy/deals/[dealId]', '/storylines/legacy/deals/[dealId]/background', '/storylines/legacy/draft-background']) {
     const row = routeRowsByPath.get(legacyPath);
     assert(row, `W0A route inventory lacks legacy route ${legacyPath}`);
     assert(row.owner_workstream.startsWith('W3C'), `W0A legacy route ${legacyPath} lacks a W3C guard-or-retire owner`);
@@ -637,9 +637,9 @@ function validateW0AEvidence(rootDir, roadmap) {
     assert(row.loopback_gate === true, `W0A development-only route ${adminSource} must record loopback_gate=true`);
     assert(row.same_origin_gate === true, `W0A development-only route ${adminSource} must record same_origin_gate=true`);
   }
-  const cron = routeRowsByPath.get('/api/cron/retry-pm-misses');
+  const cron = routeRowsByPath.get('/api/cron/storylines-retry-pm-misses');
   assert(cron?.owner_workstream.startsWith('W3C'), 'W0A retry cron lacks a W3C hardening owner');
-  const cronSource = fs.readFileSync(path.join(rootDir, 'pages/api/cron/retry-pm-misses.js'), 'utf8');
+  const cronSource = fs.readFileSync(path.join(rootDir, '../pages/api/cron/storylines-retry-pm-misses.js'), 'utf8');
   const cronHasMethodGate = /req\.method/.test(cronSource);
   if (cronHasMethodGate) {
     assert(!cron.allowed_methods.includes('ANY'), 'W0A retry cron keeps an unrestricted method after a method gate exists');
@@ -750,9 +750,9 @@ function validateW0AEvidence(rootDir, roadmap) {
     'git diff --name-only',
     'git diff --cached --name-only',
     'find pages -type f | sort',
-    'find pages/api -type f | sort',
+    'find ../pages/api/storylines -type f | sort',
     'rg -n "fetch\\(|axios|got\\(|undici|openai|anthropic|model|LLM|gpt-|Responses|PM_SUPABASE|precedent-machine|deal-terms|edgar|process\\.env|SUPABASE|postgres|new Client\\(|createClient\\(" lib pages scripts package.json next.config.* pnpm-lock.yaml',
-    'rg -n "NODE_ENV !== \'development\'|loopback_only|assertExactRequestOrigin|isLoopbackAddress|requireTrustedFetchMetadata" pages/admin pages/api/admin lib/admin',
+    'rg -n "NODE_ENV !== \'development\'|loopback_only|assertExactRequestOrigin|isLoopbackAddress|requireTrustedFetchMetadata" ../pages/storylines/admin ../pages/api/storylines/admin lib/admin',
     'git for-each-ref --format=\'%(refname) %(objectname)\' refs/remotes/trash-recovery refs/archive/trash-unreachable',
     'pnpm audit --prod --json',
     'pnpm why next @supabase/supabase-js',
@@ -796,7 +796,7 @@ function validateW0AEvidence(rootDir, roadmap) {
   ]);
   validateRecoveryRefCoverage(capturedRecoveryRefs, manifestRecoveryRefs, 'W0A recovery manifest refs');
   for (const sourcePath of routeSources) {
-    if (sourcePath.startsWith('pages/api/')) assertTextContains(apiRouteOutput.stdout, sourcePath, `W0A API route discovery output for ${sourcePath}`);
+    if (sourcePath.startsWith('../pages/api/storylines/')) assertTextContains(apiRouteOutput.stdout, sourcePath, `W0A API route discovery output for ${sourcePath}`);
     assertTextContains(routeDiscoveryOutput.stdout, sourcePath, `W0A route discovery output for ${sourcePath}`);
   }
   for (const adminSource of W0A_ADMIN_ROUTE_SOURCES) {
@@ -804,10 +804,10 @@ function validateW0AEvidence(rootDir, roadmap) {
   }
   const seamEvidenceChecks = {
     model_or_network: () => assertTextContains(generalRgOutput.stdout, 'lib/openai.js', 'W0A model/network audit output'),
-    pm_coupling: () => assertTextContains(generalRgOutput.stdout, 'pages/api/cron/retry-pm-misses.js', 'W0A PM coupling audit output'),
+    pm_coupling: () => assertTextContains(generalRgOutput.stdout, '../pages/api/cron/storylines-retry-pm-misses.js', 'W0A PM coupling audit output'),
     raw_database_access: () => assertTextContains(generalRgOutput.stdout, 'lib/pg.js', 'W0A raw database audit output'),
     dependency_state: () => assertTextContains(commandOutputs.get('node -p "const p=require(\'./package.json\'); JSON.stringify({dependencies:p.dependencies,devDependencies:p.devDependencies},null,2)"').stdout, 'dependencies', 'W0A dependency-state package output'),
-    corpus_wide_in_memory_serving: () => assertTextContains(generalRgOutput.stdout, 'pages/storylines/deals/[dealId].js', 'W0A corpus-wide serving audit output'),
+    corpus_wide_in_memory_serving: () => assertTextContains(generalRgOutput.stdout, '../pages/storylines/deals/[dealId].js', 'W0A corpus-wide serving audit output'),
     git_trash_recovery: () => assertTextContains(gitRecoveryOutput.stdout, 'refs/archive/trash-unreachable', 'W0A Git recovery audit output')
   };
   for (const seam of seamInventory.seams) {
@@ -1963,10 +1963,10 @@ const W1_BEN_REVIEW_CASE_IDS = Object.freeze(
 );
 const W1_PROTOTYPE_ARTIFACT_PATHS = Object.freeze([
   'docs/review/w1-scope-and-interface-demo.md',
-  'pages/admin/programme.js',
-  'pages/admin/programme.module.css',
-  'pages/admin/prototype/deal-workflows.js',
-  'pages/admin/prototype/deal-workflows.module.css',
+  '../pages/storylines/admin/programme.js',
+  '../pages/storylines/admin/programme.module.css',
+  '../pages/storylines/admin/prototype/deal-workflows.js',
+  '../pages/storylines/admin/prototype/deal-workflows.module.css',
   'public/prototypes/metsera-pfizer-overview-preview.html'
 ]);
 

@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '..');
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8');
 
 test('W1-2 prototype exposes every required workflow without pretending it is live', () => {
-  const prototype = read('pages/admin/prototype/deal-workflows.js');
+  const prototype = read('../pages/storylines/admin/prototype/deal-workflows.js');
 
   [
     'documents',

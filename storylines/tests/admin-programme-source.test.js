@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-const source = fs.readFileSync('pages/admin/programme.js', 'utf8');
+const source = fs.readFileSync('../pages/storylines/admin/programme.js', 'utf8');
 
 test('admin programme keeps external rows hidden and surfaces generated summaries on internal tasks', () => {
   assert.match(source, /function getVisibleWorkstreams\(roadmap\)\s*{\s*return roadmap\.workstreams\.filter\(\(workstream\) => !isExternalWorkstream\(workstream\)\);\s*}/);
@@ -55,7 +55,7 @@ test('admin programme flow view renders milestone section headers inside gate ce
 });
 
 test('admin programme stylesheet switches flow grid to stacked sections at narrow widths', () => {
-  const css = fs.readFileSync('pages/admin/programme.module.css', 'utf8');
+  const css = fs.readFileSync('../pages/storylines/admin/programme.module.css', 'utf8');
   assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.flowGrid \{[\s\S]*?display: block;/);
   assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.gateCellHeader \{[\s\S]*?display: grid;/);
   assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.emptyGateCell \{[\s\S]*?display: none;/);

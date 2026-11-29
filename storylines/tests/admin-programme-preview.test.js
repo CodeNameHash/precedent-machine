@@ -65,7 +65,7 @@ test('Vercel traces the files needed by the programme preview only for that rout
   const config = require('../next.config');
   const includes = config.experimental?.outputFileTracingIncludes;
 
-  assert.deepEqual(includes['/admin/programme'], [
+  assert.deepEqual(includes['/storylines/admin/programme'], [
     'docs/core/ROADMAP.json',
     'docs/core/FEATURES.json',
     'docs/workstreams/**',

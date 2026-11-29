@@ -125,7 +125,7 @@ test('real compiled draft reaches the page with exact sources, separate version 
 });
 
 test('summary page delegates server loading and shows authentication or fail-closed content', async () => {
-  const filename = path.join(root, 'pages/storylines/summary.js');
+  const filename = path.join(root, '../pages/storylines/summary.js');
   const { code } = require('next/dist/build/swc').transformSync(fs.readFileSync(filename, 'utf8'), {
     filename, disableNextSsg: true, jsc: { parser: { syntax: 'ecmascript', jsx: true },
       transform: { react: { runtime: 'automatic' } }, target: 'es2020' }, module: { type: 'commonjs' }
@@ -149,7 +149,7 @@ test('summary page delegates server loading and shows authentication or fail-clo
 });
 
 test('browser page bundle excludes private saved-reader and authentication modules', () => {
-  const filename = path.join(root, 'pages/storylines/summary.js');
+  const filename = path.join(root, '../pages/storylines/summary.js');
   const { code } = require('next/dist/build/swc').transformSync(fs.readFileSync(filename, 'utf8'), {
     filename, jsc: { parser: { syntax: 'ecmascript', jsx: true },
       transform: { react: { runtime: 'automatic' } }, target: 'es2020' }, module: { type: 'commonjs' }

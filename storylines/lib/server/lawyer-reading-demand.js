@@ -143,7 +143,7 @@ function bounded(value) {
   return value;
 }
 
-async function runLawyerReadingDemand(input,{loadPreview,loadPreparedDetail,directory=process.cwd()}={}) {
+async function runLawyerReadingDemand(input,{loadPreview,loadPreparedDetail,directory=require('../root').storylinesRoot()}={}) {
   const query=parseDemandQuery(input);
   const load=loadPreview||((options)=>require('./lawyer-reading-preview').loadLawyerReadingPreview(options));
   const preview=await load({source:'shared',revision:query.revision});

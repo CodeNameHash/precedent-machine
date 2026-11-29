@@ -1,7 +1,7 @@
 // WP-V5-017 (step 15) — the app shell: global header + content frame, scoped
 // to the Mergertrace token system (.mtx-scope forces sharp corners + the
 // monochrome ink palette; see styles/tokens.css). Every page under
-// pages/storylines/* renders through this.
+// ../pages/storylines/* renders through this.
 
 import Head from 'next/head';
 import AppHeader from './AppHeader';

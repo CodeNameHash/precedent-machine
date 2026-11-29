@@ -11,7 +11,7 @@ const { buildAgentPrompt } = require('../lib/admin/programme-agent-prompt');
 const { readBriefById } = require('../lib/admin/programme-briefs');
 
 async function loadHandler() {
-  const routePath = path.resolve(__dirname, '../pages/api/admin/programme-brief.js');
+  const routePath = path.resolve(__dirname, '../../pages/api/storylines/admin/programme-brief.js');
   const mod = await import(`${pathToFileURL(routePath).href}?t=${Date.now()}`);
   return mod.default;
 }
@@ -92,7 +92,7 @@ test('programme brief API lazy-loads one brief and preserves prompt content', as
   const direct = readBriefById(process.cwd(), 'W1-3');
   await withServer(async (server) => {
     const res = await httpRequest(server, {
-      pathName: '/api/admin/programme-brief?id=W1-3',
+      pathName: '/api/storylines/admin/programme-brief?id=W1-3',
       headers: exactOriginHeaders(server)
     });
     assert.equal(res.statusCode, 200);
@@ -109,14 +109,14 @@ test('programme brief API rejects missing brief ids and unknown rows', async (t)
   if (skipIfCi(t, 'programme brief API test')) return;
   await withServer(async (server) => {
     const missingId = await httpRequest(server, {
-      pathName: '/api/admin/programme-brief',
+      pathName: '/api/storylines/admin/programme-brief',
       headers: exactOriginHeaders(server)
     });
     assert.equal(missingId.statusCode, 400);
     assert.equal(missingId.body.error, 'invalid_brief_id');
 
     const unknown = await httpRequest(server, {
-      pathName: '/api/admin/programme-brief?id=W404',
+      pathName: '/api/storylines/admin/programme-brief?id=W404',
       headers: exactOriginHeaders(server)
     });
     assert.equal(unknown.statusCode, 404);
@@ -128,20 +128,20 @@ test('programme brief API rejects wrong local port and enforces same-origin refe
   if (skipIfCi(t, 'programme brief API test')) return;
   await withServer(async (server) => {
     const wrongPort = await httpRequest(server, {
-      pathName: '/api/admin/programme-brief?id=W1-3',
+      pathName: '/api/storylines/admin/programme-brief?id=W1-3',
       headers: { host: '127.0.0.1:4174', origin: 'http://127.0.0.1:9999' }
     });
     assert.equal(wrongPort.statusCode, 403);
     assert.equal(wrongPort.body.error, 'cross_origin_forbidden');
 
     const refererOk = await httpRequest(server, {
-      pathName: '/api/admin/programme-brief?id=W1-3',
+      pathName: '/api/storylines/admin/programme-brief?id=W1-3',
       headers: { host: '127.0.0.1:4174', referer: 'http://127.0.0.1:4174/admin/programme', 'sec-fetch-site': 'same-origin' }
     });
     assert.equal(refererOk.statusCode, 200);
 
     const refererMissingMetadata = await httpRequest(server, {
-      pathName: '/api/admin/programme-brief?id=W1-3',
+      pathName: '/api/storylines/admin/programme-brief?id=W1-3',
       headers: { host: '127.0.0.1:4174', referer: 'http://127.0.0.1:4174/admin/programme' }
     });
     assert.equal(refererMissingMetadata.statusCode, 403);

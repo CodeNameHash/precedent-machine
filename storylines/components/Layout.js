@@ -15,7 +15,7 @@ export default function Layout({ title, children, wide = false }) {
         </Link>
         <nav>
           <Link href="/">Deals</Link>
-          <Link href="/query">Cross-deal query</Link>
+          <Link href="/storylines/legacy/query">Cross-deal query</Link>
         </nav>
       </header>
       <main className={wide ? 'wrap wrap-wide' : 'wrap'}>{children}</main>

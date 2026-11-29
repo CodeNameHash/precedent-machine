@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
+import { productSections } from '../lib/product-sections';
 import { useSessionUser } from '../lib/useSessionUser';
 import { useRouter } from 'next/router';
 import MergertraceStyles from '../components/review-v2/MergertraceStyles';
@@ -489,9 +490,9 @@ export default function HomePage({ releasedRows = [], initialData, processPilotU
             <span className="pw-wordmark">Corpus<small>Precedent intelligence</small></span>
           </Link>
           <nav className="pw-nav" aria-label="Sections">
-            <Link href="/" className="on">Index</Link>
-            <Link href="/compare">Compare</Link>
-            {sessionAdmin ? <Link href="/review">Review</Link> : null}
+            {productSections({ admin: Boolean(sessionAdmin) }).map((section) => (
+              <Link key={section.key} href={section.href} className={section.key === 'index' ? 'on' : undefined}>{section.label}</Link>
+            ))}
           </nav>
           <div className="pw-tools" />
         </header>

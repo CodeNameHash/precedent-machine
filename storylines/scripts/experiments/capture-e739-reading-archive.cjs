@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node
 const ROOT=path.resolve(__dirname,'../..');
 const REVISION='e739f051eaedecf9c67d282de5444f5fcefc2bcad79bde8ad52e10ea05341e12';
 const ARCHIVE='.extract-runs/reading-archive-e739-20260914';
-const ROUTE='/admin/prototype/lawyer-timeline-e739';
+const ROUTE='/storylines/admin/prototype/lawyer-timeline-e739';
 const API='/api/storylines/lawyer-reading-e739';
 const hash=value=>createHash('sha256').update(value).digest('hex');
 function captureOptions(options={}){
@@ -47,10 +47,10 @@ async function capture(inputOptions={}){
     });
     if(file.endsWith('/lib/client/lawyer-reading-demand-client.js'))text=text.replaceAll('/api/storylines/lawyer-reading-demand',api);
     if(file.endsWith('/components/storylines/LawyerReadingAccount.js'))text=text
-      .replace("function routeHref(nextView,eventId=null) {","function routeHref(nextView,eventId=null) {\n    if(nextView==='search')return '/admin/prototype/combined-search?revision='+revision;")
-      .replace("h('div',{className:s.dealName},dealName),",read_only?"h('div',{className:s.dealName},dealName),":"h('div',{className:s.dealName},dealName),h('a',{href:'/admin/prototype/lawyer-timeline?source=shared'},'Current preview'),");
+      .replace("function routeHref(nextView,eventId=null) {","function routeHref(nextView,eventId=null) {\n    if(nextView==='search')return '/storylines/admin/prototype/combined-search?revision='+revision;")
+      .replace("h('div',{className:s.dealName},dealName),",read_only?"h('div',{className:s.dealName},dealName),":"h('div',{className:s.dealName},dealName),h('a',{href:'/storylines/admin/prototype/lawyer-timeline?source=shared'},'Current preview'),");
     if(search_route&&file.endsWith('/components/storylines/LawyerReadingAccount.js'))text=text.replace(
-      "if(nextView==='search')return '/admin/prototype/combined-search?revision='+revision;",
+      "if(nextView==='search')return '/storylines/admin/prototype/combined-search?revision='+revision;",
       "if(nextView==='search')return "+JSON.stringify(search_route)+";");
     modules.set(file,text);return file;
   }

@@ -24,7 +24,7 @@ function defaultRuntime(env) {
         'STORYLINES_COMPARISON_COLLECTION_PATH'].some(key => env[key] !== undefined)) {
       throw Error('ORDINARY_ANALYSIS_COMPARISON_RUNTIME_CONFIG_INVALID');
     }
-    return createCompiledComparisonAvailabilityRuntime({ rootDirectory: process.cwd(),
+    return createCompiledComparisonAvailabilityRuntime({ rootDirectory: require('../root').storylinesRoot(),
       compiled: { path: 'server-data/ordinary-analysis-comparison/compiled-availability.json', sha256: digest } });
   }
   const { createOrdinaryAnalysisComparisonRuntime, loadOrdinaryAnalysisComparisonPackage,

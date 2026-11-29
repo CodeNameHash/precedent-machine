@@ -5,7 +5,7 @@ const {resolveLocalMeaningSelection}=require('./local-combined-meaning-answer');
 const {assertSameOriginWrite}=require('./phase1b-review-route');
 const {createQuestionJobs}=require('./combined-question-jobs');
 let jobs;
-function defaultJobs(){return jobs||(jobs=createQuestionJobs({directory:path.join(process.cwd(),'.extract-runs/combined-question-jobs')}));}
+function defaultJobs(){return jobs||(jobs=createQuestionJobs({directory:path.join(require('../root').storylinesRoot(),'.extract-runs/combined-question-jobs')}));}
 function createLocalQuestionHandler({environment=()=>process.env.NODE_ENV,resolve=resolveLocalMeaningSelection,
   load=loadLocalSearchSelection,runtime=defaultJobs}={}){
   return async(req,res)=>{

@@ -27,10 +27,10 @@ test('product navigation has truthful primary routes and exact saved context', (
   assert.equal(items.find(item => item.label === 'Current deal').href,
     `/storylines/deals/deal%2Fone?job_id=${encodeURIComponent(jobId)}`);
   assert.equal(items.filter(item => item.current).length, 1);
-  const saved = productNavigationItems({ pathname: '/admin/storyline-analysis', jobId, privateTools: true });
+  const saved = productNavigationItems({ pathname: '/storylines/admin/storyline-analysis', jobId, privateTools: true });
   assert.equal(saved.filter(item => item.current).length, 0);
   const releaseId = `storyline-release:${'b'.repeat(64)}`;
-  const reviewed = productNavigationItems({ pathname: '/admin/storyline-analysis', jobId,
+  const reviewed = productNavigationItems({ pathname: '/storylines/admin/storyline-analysis', jobId,
     storylineReleaseId: releaseId, privateTools: true });
   assert.deepEqual(reviewed.map(item=>item.label),['Deals','Companies','General search']);
   assert.deepEqual(productNavigationItems({ pathname: '/storylines/deals' }).map(item => item.label),
@@ -46,7 +46,7 @@ test('product navigation has truthful primary routes and exact saved context', (
 });
 
 test('both review entry paths use the shared navigation without inventing a current deal', () => {
-  const filename = path.resolve(__dirname, '../pages/admin/storyline-review.js');
+  const filename = path.resolve(__dirname, '../../pages/storylines/admin/storyline-review.js');
   const { code } = swc.transformSync(fs.readFileSync(filename, 'utf8'), {
     filename, jsc: { parser: { syntax: 'ecmascript', jsx: true },
       transform: { react: { runtime: 'automatic' } }, target: 'es2020' }, module: { type: 'commonjs' } });
@@ -73,7 +73,7 @@ test('both review entry paths use the shared navigation without inventing a curr
       readScopeWorkspaceKey: 'exact-workspace', readScopeNavigation: { saved: true } }]) {
     const children = React.Children.toArray(Page(props).props.children);
     const header = children.find(child => child.type === navigation);
-    assert.deepEqual(header.props, { pathname: '/admin/storyline-review', privateTools: true });
+    assert.deepEqual(header.props, { pathname: '/storylines/admin/storyline-review', privateTools: true });
     if (props.readScopeView) {
       const content = children.find(child => child.type === scopeView);
       assert.equal(content.props.scopeView, props.readScopeView);

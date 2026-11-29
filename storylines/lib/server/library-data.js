@@ -177,7 +177,7 @@ async function loadDealColumns(client) {
  *   deal index ONLY. The stats block runs one AGGREGATE execution per published
  *   (stat_key, cohort) pair — 14 sequential round trips in release 1, priced
  *   for a page that renders once per release. The phrasebook
- *   (pages/storylines/index.js) now carries the same deal index below its
+ *   (../pages/storylines/index.js) now carries the same deal index below its
  *   answers and is on the query latency budget instead, so it opts out. The
  *   returned shape is unchanged; `stats` is simply empty.
  *

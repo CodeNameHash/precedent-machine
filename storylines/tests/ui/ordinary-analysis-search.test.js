@@ -17,7 +17,7 @@ const row = { scope_key: 'metsera-pfizer-draft', deal_label: 'Metsera / Pfizer, 
   lead: 'Pfizer proposed cash and a CVR.', bidders: ['Pfizer'],
   source_links: [{ evidence_span_id: `evidence-span:${'b'.repeat(64)}`,
     href: '/api/storylines/analysis-result?job_id=hidden&evidence_span_id=exact' }],
-  href: `/admin/storyline-analysis?job_id=hidden#occurrence%3A${'a'.repeat(64)}` };
+  href: `/storylines/admin/storyline-analysis?job_id=hidden#occurrence%3A${'a'.repeat(64)}` };
 const result = { schema: 'storylines-ordinary-analysis-search-result/1.0.0', query: {},
   coverage: { selected_scope_count: 2, examined_occurrence_count: 533,
     matched_occurrence_count: 1, excluded_unknown_date_count: 4, complete: true },

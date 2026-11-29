@@ -31,7 +31,7 @@ function readChecked(root,relative,expected=null,max=128*1024*1024){
   }finally{fs.closeSync(fd);}
 }
 
-function sourceFiles(entry,root=process.cwd()){
+function sourceFiles(entry,root=require('../root').storylinesRoot()){
   const installed=require('./completed-reading-packages').loadCompletedPackageDescriptors({repositoryRoot:root});
   const descriptor=installed.find(row=>equal(row.selection,entry.selection));
   if(descriptor){
@@ -58,7 +58,7 @@ function sourceFiles(entry,root=process.cwd()){
   fail('UNSUPPORTED_SOURCE');
 }
 
-function filePins(files,root=process.cwd()){
+function filePins(files,root=require('../root').storylinesRoot()){
   return Object.fromEntries([...new Set(files)].sort().map(file=>[file,sha(readChecked(root,file))]));
 }
 
@@ -77,7 +77,7 @@ function fileState(root,files){
   });
 }
 
-function loadedCodeFiles(root=process.cwd()){
+function loadedCodeFiles(root=require('../root').storylinesRoot()){
   const roots=['./prepared-process-summary','./registered-combined-reading-page','./registered-combined-reading-runtime',
     './completed-reading-packages','./inphi-compiled-reading','./inphi-reader-presentation','./compiled-registered-reading'];
   const seen=new Set(),files=new Set(['server-data/completed-reading-packages.json',
@@ -184,7 +184,7 @@ function validateIndex(index){
   return index;
 }
 
-function createPreparedProcessLoader({root=process.cwd(),read=readChecked}={}){
+function createPreparedProcessLoader({root=require('../root').storylinesRoot(),read=readChecked}={}){
   let checkedIndex=null;const cache=new Map();
   return function load(selection){
     try{

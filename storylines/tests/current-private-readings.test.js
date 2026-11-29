@@ -64,7 +64,7 @@ test('current private Deals never loads the earlier catalogue; its explicit link
 });
 test('private Deals renders both current links and a non-prefetched explicit earlier-catalogue link',()=>{
   const fs=require('node:fs'),path=require('node:path'),Module=require('node:module'),React=require('react');
-  const filename=path.resolve(__dirname,'../pages/storylines/deals/index.js');
+  const filename=path.resolve(__dirname,'../../pages/storylines/deals/index.js');
   const {code}=require('next/dist/build/swc').transformSync(fs.readFileSync(filename,'utf8'),{
     filename,jsc:{parser:{syntax:'ecmascript',jsx:true},transform:{react:{runtime:'automatic'}},target:'es2020'},module:{type:'commonjs'}});
   const loaded=new Module(filename,module);loaded.filename=filename;loaded.paths=Module._nodeModulePaths(path.dirname(filename));

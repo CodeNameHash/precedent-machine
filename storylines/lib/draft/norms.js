@@ -9,7 +9,7 @@ const YAML = require('yaml');
 
 // NB: not under rules/ — that directory is the WP4 rule-DSL pack and its
 // loader globs every YAML in it.
-const DEFAULT_NORMS_PATH = path.join(process.cwd(), 'norms', 'background_norms.yaml');
+const DEFAULT_NORMS_PATH = path.join(require('../root').storylinesRoot(), 'norms', 'background_norms.yaml');
 
 // Canonical Background section order (WP9 spec "Method" step 4) and which
 // event types narrate each section.

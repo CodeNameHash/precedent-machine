@@ -181,7 +181,7 @@ function SaleProcessShell({ jobId, transactionId, storylineReleaseId, activeView
         viewLink('overview', 'Overview', overviewAvailable),
         viewLink('inspection', 'Inspection', inspectionAvailable),
         React.createElement('a', { className: styles.navAction,
-          href: `/admin/storyline-analysis?${analysisQuery}` },
+          href: `/storylines/admin/storyline-analysis?${analysisQuery}` },
         storylineReleaseId ? 'Open reviewed analysis' : 'Open saved analysis'))),
     React.createElement('div', { className: styles.content }, children)));
 }

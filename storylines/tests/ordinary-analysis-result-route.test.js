@@ -866,7 +866,7 @@ test('corrupt or unavailable private results are redacted as 503', async () => {
 
 test('framework route is a thin GET-only server adapter', () => {
   const source = fs.readFileSync(path.join(__dirname,
-    '../pages/api/storylines/analysis-result.js'), 'utf8');
+    '../../pages/api/storylines/analysis-result.js'), 'utf8');
   assert.match(source, /createOrdinaryAnalysisResultHandler\(\)/);
   assert.doesNotMatch(source, /bodyParser|source_url|directory|profile|model|claim/);
 });

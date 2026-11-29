@@ -10,9 +10,9 @@ const { loadRulePack, DEFAULT_RULES_DIR } = require('../rules/loader');
 
 /** Rules dir that works both from Node scripts (__dirname-relative) and
  * inside Next's bundled server, where __dirname is virtual (cwd fallback —
- * same convention as pages/query.js). */
+ * same convention as ../pages/storylines/legacy/query.js). */
 function rulesDir() {
-  return fs.existsSync(DEFAULT_RULES_DIR) ? DEFAULT_RULES_DIR : path.join(process.cwd(), 'rules');
+  return fs.existsSync(DEFAULT_RULES_DIR) ? DEFAULT_RULES_DIR : path.join(require('../root').storylinesRoot(), 'rules');
 }
 
 /** rule_name -> deals where the rule genuinely fired (active storylines). */

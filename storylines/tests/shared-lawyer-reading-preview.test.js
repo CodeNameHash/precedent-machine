@@ -204,7 +204,7 @@ test('shared navigation and comments preserve the source namespace',()=>{
     assert($('nav[aria-label="Deal views"] a').slice(0,7).toArray().every(node=>{
       const href=$(node).attr('href');return href.includes('source=shared')&&href.includes('revision='+saved.revision);
     }));
-    assert.equal($('nav[aria-label="Deal views"] a').last().attr('href'),'/admin/prototype/combined-search?revision='+saved.revision);
+    assert.equal($('nav[aria-label="Deal views"] a').last().attr('href'),'/storylines/admin/prototype/combined-search?revision='+saved.revision);
     assert.notEqual(noteKey(saved.revision,'proposal','shared'),noteKey(saved.revision,'proposal','historical'));
     assert.notEqual(draftNoteKey(saved.revision,'proposal','shared'),draftNoteKey(saved.revision,'proposal','historical'));
 
@@ -291,7 +291,7 @@ test('a related-event jump from a detailed view keeps the shared source choice',
     let tree=render();find(tree,node=>node.type?.name==='LawyerDocumentsView')[0].props.onOpen('board');tree=render();
     const link=find(tree,node=>node.type==='button'&&node.children.join('').includes('Non-binding proposal'))[0];
     link.props.onClick();
-    assert.equal(assigned,'/admin/prototype/lawyer-timeline?view=timeline&event=proposal&source=shared&revision='+saved.revision);
+    assert.equal(assigned,'/storylines/admin/prototype/lawyer-timeline?view=timeline&event=proposal&source=shared&revision='+saved.revision);
   } finally {
     require.cache[reactPath].exports=originalReact;
     require.cache[routerPath].exports=originalRouter;

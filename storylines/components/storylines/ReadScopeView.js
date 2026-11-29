@@ -23,7 +23,7 @@ const { InspectionIssueDetailDisclosure } = require('./InspectionIssueDetailDisc
 const { SourceEvidence } = require('./SourceEvidence.js');
 const { REASON_TEXT: INSPECTION_REASON_TEXT } = require('../../lib/client/ordinary-inspection-issue-client');
 const { projectReviewedNegativeDisclosure } = require('../../lib/storylines/scoped-deal-overview');
-const styles = require('../../pages/admin/storyline-review.module.css');
+const styles = require('../../../pages/storylines/admin/storyline-review.module.css');
 
 const Link = LinkModule.default || LinkModule;
 const h = React.createElement;
@@ -332,13 +332,13 @@ function ReadScopeNavigation({ navigation, workspaceKey }) {
   if (!navigation) return null;
   return h('nav', { className: styles.workspaceNav, 'aria-label': 'Saved storyline views' },
     navigation.analysis_run_id && h(Link, { prefetch: false,
-      href: `/admin/storyline-review?${scopeQuery({ analysis_run_id:
+      href: `/storylines/admin/storyline-review?${scopeQuery({ analysis_run_id:
         navigation.analysis_run_id }, workspaceKey)}` }, 'Current draft run'),
     navigation.storyline_release_id && h(Link, { prefetch: false,
-      href: `/admin/storyline-review?${scopeQuery({ storyline_release_id:
+      href: `/storylines/admin/storyline-review?${scopeQuery({ storyline_release_id:
         navigation.storyline_release_id }, workspaceKey)}` }, 'Reviewed release'),
     h(Link, { prefetch: false,
-      href: `/admin/storyline-review?workspace=${encodeURIComponent(workspaceKey)}` },
+      href: `/storylines/admin/storyline-review?workspace=${encodeURIComponent(workspaceKey)}` },
     'Back to calibration'));
 }
 function ScopeEvidence({ evidenceSpanId, readScope, workspaceKey, value, setValue,

@@ -32,27 +32,27 @@ function TermThreads({ threads }) {
   return (
     <div className="mt-4 space-y-3">
       {[...byCounterparty.entries()].map(([counterparty, ts]) => (
-        <div key={counterparty} className="border border-foreground/15 bg-background">
-          <div className="border-b border-foreground/15 px-3.5 py-2 font-body text-[11px] font-bold uppercase tracking-[0.16em] text-foreground">
+        <div key={counterparty} className="border border-ink/15 bg-surface">
+          <div className="border-b border-ink/15 px-3.5 py-2 font-ui text-[11px] font-bold uppercase tracking-[0.16em] text-ink">
             {counterparty} thread
           </div>
           {ts.map((t) => (
-            <div key={t.termKey} className="border-b border-foreground/10 px-3.5 py-2 last:border-b-0">
-              <div className="font-body text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <div key={t.termKey} className="border-b border-ink/10 px-3.5 py-2 last:border-b-0">
+              <div className="font-ui text-[10px] font-semibold uppercase tracking-[0.14em] text-inkLight">
                 {t.termKey.replace(/_/g, " ")}
               </div>
               <ol className="mt-1 space-y-1">
                 {t.positions.map((p, i) => (
-                  <li key={i} className="flex flex-wrap items-baseline gap-x-2 font-body text-[11.5px]">
-                    <span className="tabular-nums text-muted-foreground">{fmtDate(p.date) || "undated"}</span>
-                    <span className={`font-semibold ${p.isFinal ? "text-brand" : "text-foreground/90"}`}>{p.value}</span>
+                  <li key={i} className="flex flex-wrap items-baseline gap-x-2 font-ui text-[11.5px]">
+                    <span className="tabular-nums text-inkLight">{fmtDate(p.date) || "undated"}</span>
+                    <span className={`font-semibold ${p.isFinal ? "text-accent" : "text-ink/90"}`}>{p.value}</span>
                     {p.proposedBy && (
-                      <span className="text-muted-foreground">
-                        proposed by <span className="font-semibold text-foreground/80">{p.proposedBy}</span>
+                      <span className="text-inkLight">
+                        proposed by <span className="font-semibold text-ink/80">{p.proposedBy}</span>
                       </span>
                     )}
                     {p.deepLink && (
-                      <a href={localHref(p.deepLink)} className="font-body text-[9px] font-bold uppercase tracking-wide text-brand hover:underline">
+                      <a href={localHref(p.deepLink)} className="font-ui text-[9px] font-bold uppercase tracking-wide text-accent hover:underline">
                         Span
                       </a>
                     )}
@@ -75,7 +75,7 @@ export default function TermsTab({ deal }) {
   if (threads) {
     return (
       <div className="p-5">
-        <p className="font-body text-xs leading-relaxed text-muted-foreground">
+        <p className="font-ui text-xs leading-relaxed text-inkLight">
           Negotiation positions per term, per counterparty thread — each position attributed to the party that proposed
           it. Final agreed positions shown in blue.
         </p>
@@ -86,33 +86,33 @@ export default function TermsTab({ deal }) {
 
   return (
     <div className="p-5">
-      <p className="font-body text-xs leading-relaxed text-muted-foreground">How the principal deal terms moved across successive drafts of the merger agreement.</p>
-      <div className="mt-4 min-w-0 overflow-x-auto border border-foreground/15 bg-background">
+      <p className="font-ui text-xs leading-relaxed text-inkLight">How the principal deal terms moved across successive drafts of the merger agreement.</p>
+      <div className="mt-4 min-w-0 overflow-x-auto border border-ink/15 bg-surface">
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="border-b border-foreground/15 bg-muted/40 text-left">
-              <th className="whitespace-nowrap px-3 py-2 font-body text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Term</th>
+            <tr className="border-b border-ink/15 bg-paper2/40 text-left">
+              <th className="whitespace-nowrap px-3 py-2 font-ui text-[10px] font-semibold uppercase tracking-wide text-inkLight">Term</th>
               {t.drafts.map((d, i) => (
-                <th key={i} className="px-3 py-2 font-body text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <th key={i} className="px-3 py-2 font-ui text-[10px] font-semibold uppercase tracking-wide text-inkLight">
                   <div>{d}</div>
-                  <div className="font-normal normal-case text-muted-foreground/70">{fmtDate(t.dates[i])}</div>
+                  <div className="font-normal normal-case text-inkLight/70">{fmtDate(t.dates[i])}</div>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
             {t.terms.map((row) => (
-              <tr key={row.term} className="border-b border-foreground/10 last:border-b-0">
-                <td className="whitespace-nowrap px-3 py-2 font-body text-[11px] font-semibold text-foreground">{row.term}</td>
+              <tr key={row.term} className="border-b border-ink/10 last:border-b-0">
+                <td className="whitespace-nowrap px-3 py-2 font-ui text-[11px] font-semibold text-ink">{row.term}</td>
                 {row.values.map((v, i) => (
-                  <td key={i} className={`whitespace-nowrap px-3 py-2 font-body text-[11px] tabular-nums ${i === last ? "font-bold text-brand" : "text-foreground/80"}`}>{v ?? "—"}</td>
+                  <td key={i} className={`whitespace-nowrap px-3 py-2 font-ui text-[11px] tabular-nums ${i === last ? "font-bold text-accent" : "text-ink/80"}`}>{v ?? "—"}</td>
                 ))}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="mt-2 font-body text-[10px] text-muted-foreground">
+      <p className="mt-2 font-ui text-[10px] text-inkLight">
         Definitive terms shown in blue.
         {deal.termsSource === "fallback"
           ? " Projected from price terms and termination-fee extractions; the per-counterparty positions ledger will replace this view when it lands."

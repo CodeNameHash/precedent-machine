@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto'),{gunzipSync}=require('node:zlib');
-const nativeRequire=require('node:module').createRequire(path.join(process.cwd(),'package.json'));
+const nativeRequire=require('node:module').createRequire(path.join(require('../root').storylinesRoot(),'package.json'));
 const REVISION='e739f051eaedecf9c67d282de5444f5fcefc2bcad79bde8ad52e10ea05341e12';
 const RELATIVE='.extract-runs/reading-archive-e739-20260914';
 const API='/api/storylines/lawyer-reading-e739';
@@ -23,7 +23,7 @@ function access(req,environment,env,header=false){
     return 'PREVIEW';
   }catch{return 'DENIED';}
 }
-function loadArchive(directory=process.cwd(),config={}){
+function loadArchive(directory=require('../root').storylinesRoot(),config={}){
   if(!config||typeof config!=='object'||Array.isArray(config)
     ||Object.keys(config).some(key=>!['relative','revision','capture_sha256'].includes(key)))throw Error('ARCHIVE_CONFIG_INVALID');
   const {relative=RELATIVE,revision=REVISION,capture_sha256=CAPTURE_SHA256}=config;
@@ -49,11 +49,11 @@ function loadArchive(directory=process.cwd(),config={}){
   cache.set(key,value);return value;
 }
 function onlineNavigationGuard(){
-  const unavailable=['/admin/prototype/lawyer-timeline?source=shared','/admin/prototype/combined-search?revision='+REVISION];
+  const unavailable=['/storylines/admin/prototype/lawyer-timeline?source=shared','/storylines/admin/prototype/combined-search?revision='+REVISION];
   return '<script>(()=>{const unavailable=new Set('+JSON.stringify(unavailable)+');const root=document.getElementById("archive-root");const disable=()=>{for(const link of root.querySelectorAll("a[href]")){if(!unavailable.has(link.getAttribute("href")))continue;link.removeAttribute("href");link.setAttribute("aria-disabled","true");link.setAttribute("title","Unavailable in this read-only online archive");link.setAttribute("tabindex","-1");}};new MutationObserver(disable).observe(root,{childList:true,subtree:true});disable();})();</script>';
 }
 function html(online=false){return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Corpus - Metsera / Pfizer</title><link rel="stylesheet" href="'+API+'?asset=css"></head><body style="margin:0"><div id="archive-root"></div><script>(()=>{const title="Corpus - Metsera / Pfizer";new MutationObserver(()=>{if(document.title!==title)document.title=title;}).observe(document.querySelector("title"),{childList:true,subtree:true,characterData:true});})();</script>'+(online?onlineNavigationGuard():'')+'<script src="'+API+'?asset=js" defer></script></body></html>';}
-async function page(context,{environment=process.env.NODE_ENV,env=process.env,directory=process.cwd(),archiveConfig={},renderHtml=html}={}){
+async function page(context,{environment=process.env.NODE_ENV,env=process.env,directory=require('../root').storylinesRoot(),archiveConfig={},renderHtml=html}={}){
   const {req,res,query={}}=context;
   const allowed=access(req,environment,env);
   if(allowed==='DENIED'||Object.keys(query).some(key=>!['view','event'].includes(key))
@@ -62,7 +62,7 @@ async function page(context,{environment=process.env.NODE_ENV,env=process.env,di
   catch{return {notFound:true};}
   res.setHeader('Cache-Control','private, no-store');res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('X-Content-Type-Options','nosniff');res.end(renderHtml(allowed==='PREVIEW'));return {props:{}};
 }
-function createHandler({environment=()=>process.env.NODE_ENV,env=()=>process.env,directory=process.cwd(),archiveConfig={}}={}){
+function createHandler({environment=()=>process.env.NODE_ENV,env=()=>process.env,directory=require('../root').storylinesRoot(),archiveConfig={}}={}){
   return async(req,res)=>{
     res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Content-Type-Options','nosniff');
     const allowed=access(req,environment(),env(),!['js','css'].includes(req.query.asset));

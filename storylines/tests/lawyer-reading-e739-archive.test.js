@@ -95,8 +95,8 @@ test('enabled deployment serves exact frozen assets and identities but refuses w
   assert.doesNotMatch(res.body,/Read-only saved preview|cannot be loaded or saved here|<aside role="note"/);
   assert.doesNotMatch(res.body,/_next\/|__NEXT_DATA__/);
   const link=href=>({attrs:{href},getAttribute(k){return this.attrs[k];},removeAttribute(k){delete this.attrs[k];},setAttribute(k,v){this.attrs[k]=v;}});
-  const links=[link('/admin/prototype/lawyer-timeline?source=shared'),link('/admin/prototype/combined-search?revision='+REVISION),
-    link('/admin/prototype/lawyer-timeline-e739?view=process'),link('/different-page')];
+  const links=[link('/storylines/admin/prototype/lawyer-timeline?source=shared'),link('/storylines/admin/prototype/combined-search?revision='+REVISION),
+    link('/storylines/admin/prototype/lawyer-timeline-e739?view=process'),link('/different-page')];
   const callbacks=[],document={title:'Corpus - Metsera / Pfizer',querySelector:()=>({}),getElementById:()=>({querySelectorAll:()=>links})};
   for(const script of res.body.matchAll(/<script>([\s\S]*?)<\/script>/g))require('node:vm').runInNewContext(script[1],{
     document,MutationObserver:class{constructor(fn){callbacks.push(fn);}observe(){}}
@@ -105,8 +105,8 @@ test('enabled deployment serves exact frozen assets and identities but refuses w
   assert.equal(document.title,'Corpus - Metsera / Pfizer');
   const onRender=callbacks.at(-1);
   assert(links.slice(0,2).every(item=>!item.attrs.href&&item.attrs['aria-disabled']==='true'));
-  assert.equal(links[2].attrs.href,'/admin/prototype/lawyer-timeline-e739?view=process');assert.equal(links[3].attrs.href,'/different-page');
-  links.push(link('/admin/prototype/combined-search?revision='+REVISION));onRender();assert.equal(links.at(-1).attrs.href,undefined);
+  assert.equal(links[2].attrs.href,'/storylines/admin/prototype/lawyer-timeline-e739?view=process');assert.equal(links[3].attrs.href,'/different-page');
+  links.push(link('/storylines/admin/prototype/combined-search?revision='+REVISION));onRender();assert.equal(links.at(-1).attrs.href,undefined);
   const handler=createHandler({environment:()=> 'production',env:()=>env});
   for(const [asset,file] of [['js','reader.js'],['css','reader.css']]){
     const out=response();await handler(remote({asset}),out);assert.equal(out.code,200);assert.deepEqual(out.body,archive.files[file]);

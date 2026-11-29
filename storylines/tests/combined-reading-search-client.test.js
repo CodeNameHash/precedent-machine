@@ -15,7 +15,7 @@ test('new searches and browser back clear expansions; late search and detail res
     require.cache[reactPath].exports={...React,createElement:(type,props,...children)=>({type,props:props||{},children:children.flat(Infinity)}),
       useState:initial=>active.state(initial),useRef:initial=>active.ref(initial),useEffect:callback=>active.effect(callback)};
     delete require.cache[componentPath];const {CombinedReadingSearch}=require(componentPath);
-    global.window={location:{pathname:'/admin/prototype/combined-search',search:''},history:{pushState(_state,_title,url){window.location.search=url.includes('?')?'?'+url.split('?')[1]:'';}},
+    global.window={location:{pathname:'/storylines/admin/prototype/combined-search',search:''},history:{pushState(_state,_title,url){window.location.search=url.includes('?')?'?'+url.split('?')[1]:'';}},
       addEventListener(name,callback){listeners[name]=callback;},removeEventListener(name){delete listeners[name];}};
     global.fetch=(url,options)=>new Promise(resolve=>requests.push({url,options,resolve}));
     const states=[],refs=[],effects=[];let stateIndex,refIndex,mounted=false;
@@ -114,7 +114,7 @@ test('registered search keeps requests, responses, history and navigation on one
     await tick();tree=context.render();
     const links=nodes(tree,row=>row.type==='nav'&&row.props['aria-label']==='Deal views').flatMap(row=>nodes(row,item=>item.type==='a'));
     assert(links.every(link=>link.props.href.startsWith(route.pathname+'?')));
-    assert(links.every(link=>!link.props.href.includes('/admin/prototype/')));
+    assert(links.every(link=>!link.props.href.includes('/storylines/admin/prototype/')));
     nodes(tree,row=>row.props.name==='value_min')[0].props.onChange({target:{value:'99'}});
     tree=context.render();nodes(tree,row=>row.type==='button'&&row.children.includes('Next fact matches'))[0].props.onClick();
     const next=requests.shift();

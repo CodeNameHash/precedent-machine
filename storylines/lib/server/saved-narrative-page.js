@@ -4,7 +4,7 @@ const { authenticateReviewer } = require('./phase1b-review-route');
 const { loadCompiledSavedNarrative } = require('./compiled-saved-narrative');
 
 async function loadSavedNarrativePage({ req, res, query = {}, env = process.env,
-  rootDirectory = process.cwd() } = {}) {
+  rootDirectory = require('../root').storylinesRoot() } = {}) {
   if (!(env.VERCEL_ENV === 'preview'
     || (env.VERCEL_ENV !== 'production' && env.NODE_ENV === 'development'))) return { notFound: true };
   res.setHeader('Cache-Control', 'private, no-store, max-age=0');

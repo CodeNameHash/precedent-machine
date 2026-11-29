@@ -3,6 +3,7 @@ module.exports = {
   content: [
     './pages/**/*.{js,jsx}',
     './components/**/*.{js,jsx}',
+    './storylines/components/**/*.{js,jsx}',
   ],
   theme: {
     extend: {

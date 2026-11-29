@@ -30,3 +30,10 @@
 !docs/reprocess/moved-or-dropped-cleanup.md
 !docs/schema-shape/provision-processing-flow.md
 !docs/schema-shape/provision-taxonomy-triple-model.md
+
+# The process side ("Sale Process", storylines/). Its lib, components, scripts
+# and committed data are all read at build or request time, so only its tests
+# are left out. The global *.md rule above would also drop the one document a
+# route reads from disk (storylines/next-file-tracing.js), so it is re-admitted.
+/storylines/tests/
+!/storylines/docs/core/PLAN.md

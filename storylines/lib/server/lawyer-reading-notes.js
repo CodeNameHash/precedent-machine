@@ -54,7 +54,7 @@ function createDraftNoteStore(directory) {
   return {load,save};
 }
 
-async function knownDraftEvent({revision,eventId,fixture=false,directory=process.cwd(),source='historical'}) {
+async function knownDraftEvent({revision,eventId,fixture=false,directory=require('../root').storylinesRoot(),source='historical'}) {
   if(typeof revision!=='string'||typeof eventId!=='string')return false;
   if(!['historical','shared'].includes(source)||(source==='shared'&&fixture))return false;
   let preview=await loadLawyerReadingPreview({fixture,directory,source,

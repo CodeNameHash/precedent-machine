@@ -111,7 +111,7 @@ function accountPage(scopeView = view()) {
 }
 
 test('Background timeline starts with an honest loading shell and retains the original comment account', async () => {
-  const pageSource = fs.readFileSync(path.join(__dirname, '../pages/storylines/deals/[dealId].js'), 'utf8');
+  const pageSource = fs.readFileSync(path.join(__dirname, '../../pages/storylines/deals/[dealId].js'), 'utf8');
   assert.match(pageSource, /initialReadingPage=\{scopedSaleProcess\.initialReadingPage \|\| null\}/);
   const initialAccountPage = accountPage();
   const providers = { jobStoreProvider: async () => ({ readJob: async () => readyJob() }),
@@ -139,7 +139,7 @@ test('Background timeline starts with an honest loading shell and retains the or
 });
 
 test('Preview resolves one exact saved scope before any legacy deal read', async () => {
-  const pageSource = fs.readFileSync(path.join(__dirname, '../pages/storylines/deals/[dealId].js'), 'utf8');
+  const pageSource = fs.readFileSync(path.join(__dirname, '../../pages/storylines/deals/[dealId].js'), 'utf8');
   assert.ok(pageSource.indexOf('resolveSaleProcessReadScopePage(context)')
     < pageSource.indexOf('loadMergerBrief(params.dealId)'));
   const calls = [];
@@ -410,7 +410,7 @@ test('saved draft account is primary while release and draft inspection remain a
   assert.match(draftHtml, /Loading Background events/);
   assert.doesNotMatch(draftHtml, /Pfizer made a proposal/);
   assert.match(draftHtml, /Open saved analysis/);
-  assert.match(draftHtml, new RegExp(`/admin/storyline-analysis\\?job_id=${encodeURIComponent(jobId)}`));
+  assert.match(draftHtml, new RegExp(`/storylines/admin/storyline-analysis\\?job_id=${encodeURIComponent(jobId)}`));
   assert.match(draftHtml, /Source and review status/);
   assert.match(draftHtml, /This draft has not been verified\. Flagged items need review\./);
   assert.doesNotMatch(draftHtml, /This saved account contains accepted facts/);
@@ -424,7 +424,7 @@ test('saved draft account is primary while release and draft inspection remain a
   assert.match(releaseHtml, /This saved account contains accepted facts\./);
   assert.doesNotMatch(releaseHtml, /This draft has not been verified/);
   assert.match(releaseHtml, /Loading Background events/);
-  assert.match(releaseHtml, new RegExp(`/admin/storyline-analysis\\?job_id=${
+  assert.match(releaseHtml, new RegExp(`/storylines/admin/storyline-analysis\\?job_id=${
     encodeURIComponent(jobId)}&amp;storyline_release_id=${encodeURIComponent(releaseId)}`));
   assert.match(releaseHtml, /Open reviewed analysis/);
   assert.doesNotMatch(releaseHtml, /Pfizer made a proposal/);
@@ -504,7 +504,7 @@ test('saved job and scope identity changes force a fresh paged view', () => {
   scopedSaleProcessViewKey({ jobId, initialAccountPage: firstAccount,
     initialView: 'meetings', initialBoardMeetingFilters: { query: 'risk', topic: '' } }));
   const pageSource = fs.readFileSync(path.join(__dirname,
-    '../pages/storylines/deals/[dealId].js'), 'utf8');
+    '../../pages/storylines/deals/[dealId].js'), 'utf8');
   assert.match(pageSource, /key=\{scopedSaleProcessViewKey\(scopedSaleProcess\)\}/);
   assert.match(pageSource,
     /initialBoardMeetingFilters=\{scopedSaleProcess\.initialBoardMeetingFilters \|\| null\}/);

@@ -1,5 +1,5 @@
 // WP-V5-017 (step 15) — the single design-token module for components/chrome/*
-// and pages/storylines/*.
+// and ../pages/storylines/*.
 //
 // Every surface (chrome, phrasebook/deal/evidence/inspector) reads tokens
 // from here — no ad-hoc hex/px values in component files. CSS custom
@@ -11,8 +11,8 @@
 // Design-polish reversal (Ben, 2026-07-25): the original "Mergertrace"
 // monochrome/sharp-corner direction below was built from a design brief, not
 // from the app Ben actually uses — when he saw it deployed he asked why
-// /storylines looked like a different product from pages/index.js,
-// pages/deals/[dealId].js, and pages/query.js (the "Corpus" skin,
+// /storylines looked like a different product from ../pages/storylines/legacy/index.js,
+// ../pages/storylines/legacy/deals/[dealId]/index.js, and ../pages/storylines/legacy/query.js (the "Corpus" skin,
 // styles/globals.css: paper/ink/accent-blue palette, 10-13px rounded
 // corners, Hanken Grotesk). This module now mirrors THAT palette's hex
 // values and radius instead, so components/chrome/* and the legacy pages
@@ -29,7 +29,7 @@ const TOKENS = Object.freeze({
   meta: Object.freeze({
     version: 'mtx-tokens-v2',
     direction: 'corpus-parity',
-    source: 'styles/globals.css (legacy Corpus skin — pages/index.js, pages/deals, pages/query.js)',
+    source: 'styles/globals.css (legacy Corpus skin — ../pages/storylines/legacy/index.js, ../pages/storylines/legacy/deals/[dealId], ../pages/storylines/legacy/query.js)',
   }),
 
   // Self-hosted (styles/mtx-fonts.css) — never a Google Fonts @import (that

@@ -83,7 +83,7 @@ function CombinedQuestion({revision,indexId,styles:s,initialJob=null,savedQuesti
       answer.claims.map((claim,i)=>h('section',{key:i},
         !claim.supporting_record_refs?.length&&h('small',{className:s.notice},'Source-only finding. Not added to the extracted facts.'),
         h('p',null,claim.text||claim.claim),
-        claim.owner_event_ids.map(id=>h('a',{key:id,href:route?route.pathname+'?'+new URLSearchParams({...route.query,view:'timeline',event:id}):'/admin/prototype/lawyer-timeline?'+new URLSearchParams({source:'shared',revision,view:'timeline',event:id})},'Open event')),
+        claim.owner_event_ids.map(id=>h('a',{key:id,href:route?route.pathname+'?'+new URLSearchParams({...route.query,view:'timeline',event:id}):'/storylines/admin/prototype/lawyer-timeline?'+new URLSearchParams({source:'shared',revision,view:'timeline',event:id})},'Open event')),
         h('details',null,h('summary',null,'Source'),claim.citations.map((citation,j)=>h('blockquote',{key:j},citation.quotation))))),
       answer.limitations.map((text,i)=>h('p',{key:i,className:s.notice},text)),
       answer.candidate_items?.length>0&&h('details',null,h('summary',null,'Items requiring review'),

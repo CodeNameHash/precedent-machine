@@ -12,7 +12,7 @@
 // is authored in JSX (fine under Next's build, but it means plain
 // `require()` can't load it, and this component must `require()` cleanly
 // under `node --test` with no build step, same as components/chrome/
-// fidelity/*). The page (pages/storylines/deals/[dealId].js, a JSX file
+// fidelity/*). The page (../pages/storylines/deals/[dealId].js, a JSX file
 // compiled by Next) reads useViewMode() and passes `mode` down — same
 // context, no fork, just pushed one level up so this file stays plain
 // React.createElement. 'edit' mode shows a stub banner strip naming that

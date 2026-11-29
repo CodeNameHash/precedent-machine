@@ -18,7 +18,7 @@ function read(file,expected){
   if(expected&&expected!==hash)throw Error('MEANING_ANSWER_FILE_CHANGED');
   return {value:JSON.parse(bytes),sha256:hash};
 }
-function loadCheckedMetseraMeaningInputs({root=process.cwd()}={}){
+function loadCheckedMetseraMeaningInputs({root=require('../root').storylinesRoot()}={}){
   const run=path.join(root,'.extract-runs/meaning-search-repair-metsera-20260913');
   const audit=read(path.join(run,'independent-audit.json'),PIN.audit).value;
   read(path.join(root,'.extract-runs/meaning-search-narrowed-metsera-20260913/independent-audit.json'),audit.original_source_audit_sha256);

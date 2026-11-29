@@ -32,7 +32,7 @@ async function prepare({directory=ROOT}={}){
   const entries=['lib/server/registered-combined-reading-runtime.js','lib/server/registered-combined-reading-search.js',
     'lib/server/registered-combined-meaning-answer.js','lib/server/registered-combined-reading-api.js',
     ...['registered-combined-reading-demand','registered-combined-reading-notes','registered-combined-reading-search','registered-combined-meaning-answer']
-      .map(name=>'pages/api/storylines/'+name+'.js')];
+      .map(name=>'../pages/api/storylines/'+name+'.js')];
   const trace=await require('next/dist/compiled/@vercel/nft').nodeFileTrace(entries,{base:directory,processCwd:directory,
     analysis:{emitGlobs:false,computeFileReferences:false,evaluatePureExpressions:true}});
   assert.equal(trace.warnings.size,0,'TRACE_WARNINGS');

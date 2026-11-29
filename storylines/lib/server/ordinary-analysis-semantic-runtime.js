@@ -50,7 +50,7 @@ function loadPinnedJson({ rootDirectory, relativePath, configuredDigest, maximum
   catch { fail('CONFIG_INVALID'); }
 }
 function loadOrdinaryAnalysisSemanticPackage(env = process.env,
-  { rootDirectory = process.cwd() } = {}) {
+  { rootDirectory = require('../root').storylinesRoot() } = {}) {
   if (env.STORYLINES_SEMANTIC_PACKAGE_SHA256 === undefined) return null;
   if (env.STORYLINES_SEMANTIC_PACKAGE_PATH !== undefined) fail('CONFIG_INVALID');
   return loadPinnedJson({ rootDirectory, relativePath: PACKAGE_RELATIVE_PATH,
@@ -58,7 +58,7 @@ function loadOrdinaryAnalysisSemanticPackage(env = process.env,
     assertValue: assertSemanticPackage });
 }
 function loadSemanticQueryAuthority(env = process.env,
-  { rootDirectory = process.cwd() } = {}) {
+  { rootDirectory = require('../root').storylinesRoot() } = {}) {
   if (env.STORYLINES_SEMANTIC_QUERY_AUTHORITY_SHA256 === undefined) return null;
   if (env.STORYLINES_SEMANTIC_QUERY_AUTHORITY_PATH !== undefined) fail('CONFIG_INVALID');
   return loadPinnedJson({ rootDirectory, relativePath: AUTHORITY_RELATIVE_PATH,
@@ -261,7 +261,7 @@ function createOrdinaryAnalysisSemanticRuntime(options = {}) {
   return Object.freeze({ getAvailability, search });
 }
 function createDefaultOrdinaryAnalysisSemanticRuntime({ env = process.env,
-  rootDirectory = process.cwd(), fetchImpl = globalThis.fetch } = {}) {
+  rootDirectory = require('../root').storylinesRoot(), fetchImpl = globalThis.fetch } = {}) {
   const semanticPackage = loadOrdinaryAnalysisSemanticPackage(env, { rootDirectory });
   if (!semanticPackage) return createOrdinaryAnalysisSemanticRuntime({ semanticPackage: null });
   const authority = loadSemanticQueryAuthority(env, { rootDirectory });

@@ -95,8 +95,8 @@ if(preparationId!==tiffanyOct18Activity.preparation_id&&preparationId!==kcsSourc
     ?'.extract-runs/combined-product-secureworks-20261017/combined-search-versions'
     :'.extract-runs/combined-product-metsera-20260913/combined-search-versions';
   const directory=preparationId===priorBids.preparation_id
-    ?path.join(process.cwd(),'server-data/secureworks-hosted/.extract-runs/secureworks-prior-bid-reading-20261018/search')
-    :path.join(process.cwd(),'.extract-runs',extractionDirectory.slice('.extract-runs/'.length));
+    ?path.join(require('../root').storylinesRoot(),'server-data/secureworks-hosted/.extract-runs/secureworks-prior-bid-reading-20261018/search')
+    :path.join(require('../root').storylinesRoot(),'.extract-runs',extractionDirectory.slice('.extract-runs/'.length));
   const folder=path.join(directory,preparationId.split(':')[1]);
   const key=[folder,...['preparation.json','semantic-review.json','search-index.json'].map(name=>{
     const stat=fs.lstatSync(path.join(folder,name));
@@ -138,7 +138,7 @@ async function loadLocalSearchSelection(revision=null,{load=loadLocalCombinedSea
       return {prepared,preview};
     }
     try {
-      const saved=await (loadPinned||((options)=>require('./combined-reading-local-preview').loadCombinedReadingLocalPreview(options)))({directory:process.cwd(),revision});
+      const saved=await (loadPinned||((options)=>require('./combined-reading-local-preview').loadCombinedReadingLocalPreview(options)))({directory:require('../root').storylinesRoot(),revision});
       if(saved.preview.previewId!==preview.previewId||saved.preview.revision!==revision||!sameReading(saved.search_index,preview))throw Error('SEARCH_READING_CHANGED');
       return {prepared:{index:saved.search_index,preparation:{preparation_id:saved.preparationId}},preview};
     } catch(error) {if(error.code!=='COMBINED_LOCAL_PREVIEW_DELIVERY_NOT_REGISTERED')throw error;}
@@ -152,7 +152,7 @@ function previewLink(index,event,preview) {
     ||preview.sourceAccountId!==index.source_account_id||preview.eventAccountId!==index.event_account_id
     ||!/^[a-f0-9]{64}$/.test(preview.revision||'')
     ||!preview.draft.events.some(row=>row.id===event.event_id))return null;
-  return '/admin/prototype/lawyer-timeline?'+new URLSearchParams({source:'shared',revision:preview.revision,event:event.event_id});
+  return '/storylines/admin/prototype/lawyer-timeline?'+new URLSearchParams({source:'shared',revision:preview.revision,event:event.event_id});
 }
 function titleFor(record) {
   const value=record?.value||{};

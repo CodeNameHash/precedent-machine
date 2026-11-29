@@ -17,7 +17,7 @@ test('legacy capture defaults remain exact and do not recapture saved archive by
   assert.equal(ARCHIVE,'.extract-runs/reading-archive-e739-20260914');
 });
 test('a new named read-only snapshot has an explicit revision and independent routes and folder',()=>{
-  const options={revision:'a'.repeat(64),archive:'.extract-runs/reading-archive-final-20260914',route:'/admin/preview/metsera-pfizer',
+  const options={revision:'a'.repeat(64),archive:'.extract-runs/reading-archive-final-20260914',route:'/storylines/admin/preview/metsera-pfizer',
     api:'/api/storylines/reading-final-snapshot',read_only:true,title:'Metsera / Pfizer'};
   assert.deepEqual(captureOptions(options),{...options,search_route:null});
   assert.throws(()=>captureOptions({...options,archive:ARCHIVE}),/ORIGINAL_TARGET_RESERVED/);

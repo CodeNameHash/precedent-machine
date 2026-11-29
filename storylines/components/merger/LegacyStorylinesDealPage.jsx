@@ -129,7 +129,7 @@ export default function LegacyStorylinesDealPage({ deal, plumbing, release }) {
                 Merger Agreement
               </span>
             )}
-            <Link href={`/deals/${deal.deal_id}/background`} className="brf-btn">
+            <Link href={`/storylines/legacy/deals/${deal.deal_id}/background`} className="brf-btn">
               Full background
             </Link>
           </span>
@@ -178,7 +178,7 @@ export default function LegacyStorylinesDealPage({ deal, plumbing, release }) {
             }}
           >
             <span className="brf-label brf-label-9">Analysis</span>
-            <Link href={`/deals/${deal.deal_id}`} className="brf-btn brf-btn-quiet" style={{ padding: "5px 9px" }}>
+            <Link href={`/storylines/legacy/deals/${deal.deal_id}`} className="brf-btn brf-btn-quiet" style={{ padding: "5px 9px" }}>
               Classic view
             </Link>
           </div>

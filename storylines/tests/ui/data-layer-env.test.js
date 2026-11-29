@@ -1,10 +1,12 @@
 // WP-V5-017 (step 15) — data-layer env-trap test.
 //
-// CLAUDE.md (verified this project): the session env injects STALE
-// SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY vars for the wrong project.
+// The bare SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY variables in process.env
+// are not this side's: in the host app they are the agreement database, and
+// in a sandbox they have been another project's stale values.
 // lib/server/env.js (which lib/server/data-layer.js's getServerClient()
-// calls) must ignore process.env entirely, parse .env.local directly, and
-// abort unless the URL contains the expected project ref.
+// calls) must never read or change them, must take credentials only from the
+// process side's own .env.local or the STORYLINES_-prefixed variables, and
+// must abort unless the URL contains the expected project ref.
 'use strict';
 
 const test = require('node:test');
@@ -23,7 +25,8 @@ function writeTmpEnv(contents) {
   return file;
 }
 
-test('loadServerEnv: ignores whatever is already in process.env (the stale trap)', () => {
+test('loadServerEnv: never uses and never changes the host app\'s bare SUPABASE_* variables', () => {
+  // Inside the Precedent Machine app those names are the AGREEMENT database.
   const file = writeTmpEnv(
     [
       `SUPABASE_URL=https://${EXPECTED_PROJECT_REF}.supabase.co`,
@@ -32,16 +35,21 @@ test('loadServerEnv: ignores whatever is already in process.env (the stale trap)
   );
   const prevUrl = process.env.SUPABASE_URL;
   const prevKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  process.env.SUPABASE_URL = 'https://stale-wrong-project.supabase.co';
-  process.env.SUPABASE_SERVICE_ROLE_KEY = 'stale-wrong-key';
+  process.env.SUPABASE_URL = 'https://agreement-project.supabase.co';
+  process.env.SUPABASE_SERVICE_ROLE_KEY = 'agreement-key';
   try {
     const { url, serviceKey } = loadServerEnv(file);
     assert.equal(url, `https://${EXPECTED_PROJECT_REF}.supabase.co`);
     assert.equal(serviceKey, 'correct-key-from-dotenv');
-    // The trap-vars must actually be gone from process.env afterward, not
-    // just shadowed — the whole point is nothing downstream can read them.
-    assert.equal(process.env.SUPABASE_URL, undefined);
-    assert.equal(process.env.SUPABASE_SERVICE_ROLE_KEY, undefined);
+    // Left exactly as they were: deleting them would wipe the host's own
+    // credentials for every other route in the same process.
+    assert.equal(process.env.SUPABASE_URL, 'https://agreement-project.supabase.co');
+    assert.equal(process.env.SUPABASE_SERVICE_ROLE_KEY, 'agreement-key');
+    // And with no file, they are not a fallback either.
+    assert.throws(() => loadServerEnv('/nonexistent/.env.local', {
+      SUPABASE_URL: `https://${EXPECTED_PROJECT_REF}.supabase.co`,
+      SUPABASE_SERVICE_ROLE_KEY: 'agreement-key',
+    }), /not found/);
   } finally {
     if (prevUrl === undefined) delete process.env.SUPABASE_URL;
     else process.env.SUPABASE_URL = prevUrl;
@@ -66,30 +74,24 @@ test('loadServerEnv: aborts when .env.local does not exist', () => {
   assert.throws(() => loadServerEnv('/nonexistent/.env.local'), /not found/);
 });
 
-test('loadServerEnv on Vercel: the SECOND call in a warm process still works after the wipe', () => {
-  // The stale-key wipe deletes SUPABASE_* from process.env, so on Vercel the
-  // fallback must survive repeat calls in one process (page SSR builds the
-  // client, then the span-context API calls loadServerEnv() again — that
-  // second call is exactly the one that broke every "More before/after"
-  // click on the deploy, 2026-07-27).
-  const prev = {};
-  for (const k of ['VERCEL', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']) prev[k] = process.env[k];
-  process.env.VERCEL = '1';
-  process.env.SUPABASE_URL = `https://${EXPECTED_PROJECT_REF}.supabase.co`;
-  process.env.SUPABASE_SERVICE_ROLE_KEY = 'vercel-key';
-  try {
-    const first = loadServerEnv('/nonexistent/.env.local');
-    assert.equal(first.serviceKey, 'vercel-key');
-    // process.env is wiped now — this call must come from the module snapshot
-    const second = loadServerEnv('/nonexistent/.env.local');
-    assert.equal(second.url, `https://${EXPECTED_PROJECT_REF}.supabase.co`);
-    assert.equal(second.serviceKey, 'vercel-key');
-  } finally {
-    for (const [k, v] of Object.entries(prev)) {
-      if (v === undefined) delete process.env[k];
-      else process.env[k] = v;
-    }
-  }
+test('loadServerEnv with no .env.local: reads the STORYLINES_-prefixed variables, on every call', () => {
+  // A hosted deployment has no .env.local. Repeat calls in one warm process
+  // must keep working (page SSR builds the client, then an API route calls
+  // loadServerEnv() again — the call that broke on the deploy, 2026-07-27).
+  const env = {
+    STORYLINES_SUPABASE_URL: `https://${EXPECTED_PROJECT_REF}.supabase.co`,
+    STORYLINES_SUPABASE_SERVICE_ROLE_KEY: 'hosted-key',
+  };
+  const first = loadServerEnv('/nonexistent/.env.local', env);
+  assert.equal(first.serviceKey, 'hosted-key');
+  const second = loadServerEnv('/nonexistent/.env.local', env);
+  assert.equal(second.url, `https://${EXPECTED_PROJECT_REF}.supabase.co`);
+  assert.equal(second.serviceKey, 'hosted-key');
+  assert.deepEqual(Object.keys(env).sort(), ['STORYLINES_SUPABASE_SERVICE_ROLE_KEY', 'STORYLINES_SUPABASE_URL']);
+  assert.throws(() => loadServerEnv('/nonexistent/.env.local', {
+    STORYLINES_SUPABASE_URL: 'https://some-other-project.supabase.co',
+    STORYLINES_SUPABASE_SERVICE_ROLE_KEY: 'k',
+  }), /refusing to run/);
 });
 
 test('lib/server/data-layer and lib/server/env export the server-only guard consistently', () => {

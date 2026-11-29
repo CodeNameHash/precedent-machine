@@ -1177,7 +1177,7 @@ test('a saved analysis link picker uses the source head and cold-retries one exa
   const first = createOrdinarySelectedReviewController({ job_id: jobId,
     scopeView: f.scopeView, client: f.client });
   await first.initialise();
-  await first.loadCorrectionSource(`/admin/storyline-analysis?job_id=${sourceJobId}`);
+  await first.loadCorrectionSource(`/storylines/admin/storyline-analysis?job_id=${sourceJobId}`);
   assert.equal(first.getState().correctionReuse.state, 'GROUPS_READY');
   await first.openCorrectionSourceGroup(group);
   assert.equal(first.getState().correctionReuse.corrections[0].current_value.subject,

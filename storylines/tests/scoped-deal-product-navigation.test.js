@@ -35,7 +35,7 @@ function loadNavigation() {
 }
 
 function loadPage() {
-  const filename = path.resolve(__dirname, '../pages/storylines/deals/[dealId].js');
+  const filename = path.resolve(__dirname, '../../pages/storylines/deals/[dealId].js');
   const { code } = swc.transformSync(fs.readFileSync(filename, 'utf8'), { filename,
     jsc: { parser: { syntax: 'ecmascript', jsx: true },
       transform: { react: { runtime: 'automatic' } }, target: 'es2020' },
@@ -119,7 +119,7 @@ test('the scoped reviewed deal page keeps the exact release in both navigation d
   const navigation = $('[aria-label="Product navigation"]');
   const current = `/storylines/deals/${encodeURIComponent(dealId)}?job_id=${encodeURIComponent(jobId)}`
     + `&storyline_release_id=${encodeURIComponent(releaseId)}`;
-  const review = `/admin/storyline-analysis?job_id=${encodeURIComponent(jobId)}`
+  const review = `/storylines/admin/storyline-analysis?job_id=${encodeURIComponent(jobId)}`
     + `&storyline_release_id=${encodeURIComponent(releaseId)}`;
   assert.equal(navigation.find('a').filter((_index, node) => $(node).text() === 'Current deal')
     .attr('href'), current);

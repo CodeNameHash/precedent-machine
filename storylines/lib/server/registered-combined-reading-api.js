@@ -126,7 +126,7 @@ function registeredReadingNoteStore(env) {
   if (env.VERCEL || env.VERCEL_ENV || env.NODE_ENV === 'production') {
     return createHostedRegisteredReadingNoteStore(env);
   }
-  return createDraftNoteStore(path.join(process.cwd(), SOURCE_DIRECTORY, 'lawyer-reading-notes'));
+  return createDraftNoteStore(path.join(require('../root').storylinesRoot(), SOURCE_DIRECTORY, 'lawyer-reading-notes'));
 }
 
 function createRegisteredCombinedReadingNotesHandler({ environment = () => process.env,

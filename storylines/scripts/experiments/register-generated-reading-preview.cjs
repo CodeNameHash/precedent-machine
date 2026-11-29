@@ -39,7 +39,7 @@ async function register({save=false}={}) {
     if(loaded.revision!==preview.revision||loaded.draft?.events.length!==16)throw Error('GENERATED_PREVIEW_LOAD_FAILED');
   }
   return {saved:save,revision:preview.revision,preview_id:preview.preview_id,coverage:preview.preview_status,
-    href:`/admin/prototype/lawyer-timeline?source=shared&revision=${preview.revision}`,selection_sha256:hash(selectionBefore),
+    href:`/storylines/admin/prototype/lawyer-timeline?source=shared&revision=${preview.revision}`,selection_sha256:hash(selectionBefore),
     preview_sha256:hash(JSON.stringify(preview,null,2)+'\n'),basis_sha256:hash(JSON.stringify(basis,null,2)+'\n')};
 }
 if(require.main===module)register({save:process.argv.includes('--save')}).then(result=>console.log(JSON.stringify(result))).catch(error=>{console.error(error);process.exitCode=1;});

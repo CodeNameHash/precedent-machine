@@ -66,7 +66,7 @@ function validBackground(envelope, member, value) {
 }
 
 function loadOrdinaryAnalysisComparisonPackage(env = process.env,
-  { rootDirectory = process.cwd() } = {}) {
+  { rootDirectory = require('../root').storylinesRoot() } = {}) {
   if (typeof window !== 'undefined') fail('SERVER_ONLY');
   const configuredDigest = env.STORYLINES_COMPARISON_PACKAGE_SHA256;
   if (configuredDigest === undefined
@@ -99,7 +99,7 @@ function loadOrdinaryAnalysisComparisonPackage(env = process.env,
 }
 
 function loadOrdinaryAnalysisComparisonCollection(env = process.env,
-  { rootDirectory = process.cwd() } = {}) {
+  { rootDirectory = require('../root').storylinesRoot() } = {}) {
   if (typeof window !== 'undefined') fail('SERVER_ONLY');
   const digest = env.STORYLINES_COMPARISON_COLLECTION_SHA256;
   if (digest === undefined && env.STORYLINES_COMPARISON_COLLECTION_PATH === undefined) return null;

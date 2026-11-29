@@ -210,19 +210,19 @@ function sourceFiles() {
     .filter(Boolean)
     .filter((file) => {
       if (file === 'pages/_app.js' || file === 'pages/_document.js') return false;
-      if (file.startsWith('pages/api/')) return true;
+      if (file.startsWith('../pages/api/storylines/')) return true;
       return /export\s+default\s+/.test(git(['show', `${AUDIT}:${file}`]));
     });
 }
 
 function routeFor(file) {
-  const api = file.startsWith('pages/api/');
-  const adminApi = file.startsWith('pages/api/admin/');
-  const previewAdminPage = file === 'pages/admin/programme.js';
-  const developmentOnlyAdminPage = file === 'pages/admin/prototype/deal-workflows.js';
+  const api = file.startsWith('../pages/api/storylines/');
+  const adminApi = file.startsWith('../pages/api/storylines/admin/');
+  const previewAdminPage = file === '../pages/storylines/admin/programme.js';
+  const developmentOnlyAdminPage = file === '../pages/storylines/admin/prototype/deal-workflows.js';
   const developmentOnlyAdmin = adminApi || developmentOnlyAdminPage;
   const route =
-    file === 'pages/index.js'
+    file === '../pages/storylines/legacy/index.js'
       ? '/'
       : `/${file
           .replace(/^pages\//, '')
@@ -230,14 +230,14 @@ function routeFor(file) {
           .replace(/\/index$/, '')
           .replace(/^api\//, 'api/')}`.replace(/\/+/g, '/');
   const pageSsr = !api && /getServerSideProps/.test(git(['show', `${AUDIT}:${file}`]));
-  const legacy = ['/', '/canon', '/deals/[dealId]', '/deals/[dealId]/background', '/draft-background'].includes(route);
+  const legacy = ['/', '/storylines/legacy/canon', '/storylines/legacy/deals/[dealId]', '/storylines/legacy/deals/[dealId]/background', '/storylines/legacy/draft-background'].includes(route);
   const privateRoute =
     api ||
     previewAdminPage ||
     legacy ||
-    route === '/review-chronology' ||
-    route === '/query' ||
-    route === '/classic/[dealId]';
+    route === '/storylines/legacy/review-chronology' ||
+    route === '/storylines/legacy/query' ||
+    route === '/storylines/legacy/classic/[dealId]';
   const method = (() => {
     if (!api) return 'GET';
     const text = git(['show', `${AUDIT}:${file}`]);
@@ -297,7 +297,7 @@ function routeFor(file) {
           : privateRoute || directDb
             ? 'private deal, review or service-role data'
             : 'mixed or product data',
-    bounded_serving: ['pages/storylines/index.js', 'pages/storylines/deals/index.js'].includes(file)
+    bounded_serving: ['../pages/storylines/index.js', '../pages/storylines/deals/index.js'].includes(file)
       ? 'not bounded: corpus-wide shared loader'
       : file.endsWith('span-context.js')
         ? 'bounded context window'
@@ -1029,19 +1029,19 @@ function verify() {
     }
   }
 
-  const previewAdminRoute = routes.routes.find((route) => route.source === 'pages/admin/programme.js');
-  check(Boolean(previewAdminRoute), 'route inventory is missing pages/admin/programme.js', errors);
+  const previewAdminRoute = routes.routes.find((route) => route.source === '../pages/storylines/admin/programme.js');
+  check(Boolean(previewAdminRoute), 'route inventory is missing ../pages/storylines/admin/programme.js', errors);
   if (previewAdminRoute) {
-    check(previewAdminRoute.classification === 'preview or development admin surface', 'pages/admin/programme.js classification is stale', errors);
-    check(previewAdminRoute.loopback_or_same_origin_gate === 'none', 'pages/admin/programme.js gate claim is wrong', errors);
+    check(previewAdminRoute.classification === 'preview or development admin surface', '../pages/storylines/admin/programme.js classification is stale', errors);
+    check(previewAdminRoute.loopback_or_same_origin_gate === 'none', '../pages/storylines/admin/programme.js gate claim is wrong', errors);
     check(
       previewAdminRoute.production_disable === 'production disabled, preview read-only remains enabled',
-      'pages/admin/programme.js production-disable state is wrong',
+      '../pages/storylines/admin/programme.js production-disable state is wrong',
       errors
     );
     check(
       previewAdminRoute.disposition?.finding_id === 'F-PRIVATE-ROUTE-GUARDS',
-      'pages/admin/programme.js must map to the private-route finding',
+      '../pages/storylines/admin/programme.js must map to the private-route finding',
       errors
     );
   }
@@ -1210,14 +1210,14 @@ function cli() {
       ['git-diff', 'git diff --name-only'],
       ['git-diff-cached', 'git diff --cached --name-only'],
       ['pages', 'find pages -type f | sort'],
-      ['api-pages', 'find pages/api -type f | sort'],
+      ['api-pages', 'find ../pages/api/storylines -type f | sort'],
       [
         'rg-surfaces',
         "rg -n 'fetch\\(|axios|got\\(|undici|openai|anthropic|model|LLM|gpt-|Responses|PM_SUPABASE|precedent-machine|deal-terms|edgar|process\\.env|SUPABASE|postgres|new Client\\(|createClient\\(' lib pages scripts package.json next.config.* pnpm-lock.yaml"
       ],
       [
         'rg-admin-gates',
-        "rg -n 'NODE_ENV !== '\\''development'\\''|loopback_only|assertExactRequestOrigin|isLoopbackAddress|requireTrustedFetchMetadata' pages/admin pages/api/admin lib/admin"
+        "rg -n 'NODE_ENV !== '\\''development'\\''|loopback_only|assertExactRequestOrigin|isLoopbackAddress|requireTrustedFetchMetadata' ../pages/storylines/admin ../pages/api/storylines/admin lib/admin"
       ],
       ['pnpm-audit-prod', 'pnpm audit --prod --json'],
       ['pnpm-why', 'pnpm why next @supabase/supabase-js'],

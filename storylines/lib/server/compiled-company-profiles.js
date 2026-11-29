@@ -22,7 +22,7 @@ const SOURCE_FILES=[
 ];
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const digest=value=>sha(JSON.stringify(value));
-function sourceHashes(root=process.cwd()){
+function sourceHashes(root=require('../root').storylinesRoot()){
   return Object.fromEntries(SOURCE_FILES.map(file=>[file,sha(fs.readFileSync(path.join(root,file)))]));
 }
 function inputs(catalogue,intake,hashes){return {catalogue,intake_sha256:digest(intake),source_hashes:hashes};}
@@ -50,7 +50,7 @@ function validate(snapshot,{catalogue,intake,hashes=sourceHashes()}){
   return structuredClone(snapshot.profiles);
 }
 function load({catalogue,intake}){
-  try{return validate(JSON.parse(fs.readFileSync(path.join(process.cwd(),'server-data/compiled-company-profiles.json'),'utf8')),
+  try{return validate(JSON.parse(fs.readFileSync(path.join(require('../root').storylinesRoot(),'server-data/compiled-company-profiles.json'),'utf8')),
     {catalogue,intake});}catch{return null;}
 }
 module.exports={SOURCE_FILES,sourceHashes,compile,validate,load};

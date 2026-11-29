@@ -76,7 +76,7 @@ function readMeasurements(entry,directory,store,snapshot) {
     independent_inventory:'NOT_COMPLETED',source_checks:sourceChecks,
     evidence_hashes:{run:entry.run_hash,models:entry.models_hash,journals:entry.journals_hash,audit:entry.audit_hash||null}}};
 }
-function createInitialRunReviewReader({directory=process.cwd(),storeFactory=createFilePhase1AStore,
+function createInitialRunReviewReader({directory=require('../root').storylinesRoot(),storeFactory=createFilePhase1AStore,
   readerFactory=createSavedStorylineReadScopeReader}={}) {
   if(!path.isAbsolute(directory))fail();
   async function read({key,cursor=null,evidence_span_id=null}) {

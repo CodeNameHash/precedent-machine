@@ -428,7 +428,7 @@ function registeredReferenceCorrectionParent(revision){
   return structuredClone(parent);
 }
 
-function createRegisteredCombinedReadingRuntime({ directory = process.cwd(),
+function createRegisteredCombinedReadingRuntime({ directory = require('../root').storylinesRoot(),
   registrations = DEFAULT_REGISTRATIONS, artifacts = DEFAULT_ARTIFACTS, loadPreview, loadBasis,
   loadSourceBundle, bindDetails, loadReportedOccurrenceAnalysis, useCompiled = true,
   resolver: suppliedResolver, initialPage: suppliedInitialPage } = {}) {
