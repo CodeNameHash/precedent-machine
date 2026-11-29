@@ -1,0 +1,12 @@
+# Bristol-Myers Squibb / Karuna Therapeutics
+
+**Deal Terms research draft for lawyer review.** The parties signed on December 22, 2023 and closed on March 18, 2024. This draft covers selected terms of the signed agreement. [Merger agreement, SEC Exhibit 2.1](https://www.sec.gov/Archives/edgar/data/1771917/000119312523302210/d630414dex21.htm) · [Closing 8-K](https://www.sec.gov/Archives/edgar/data/1771917/000114036124013728/ef20024330_8k.htm)
+
+| Term | Draft finding | Agreement locator |
+|---|---|---|
+| Structure | Miramar Merger Sub merged into Karuna. Karuna survived as a BMS subsidiary. | Recitals and §1.1 · “merged with and into” |
+| Consideration | Each eligible outstanding common share converted into the right to “$330.00 per share in cash, without interest”. The agreement treats cancelled and dissenting shares separately. | §2.1 |
+| Closing conditions | The parties require the Karuna shareholder vote, freedom from a prohibitory law or order, HSR clearance, expiry or termination of applicable voluntary timing agreements, and scheduled competition clearances. BMS and Karuna also have party-specific representation and performance conditions. | §§7.1–7.3 · “Company Requisite Vote” |
+| End date | Either party can terminate if the merger has not taken effect by 5 p.m. New York time on December 23, 2024. The deadline automatically moves to June 23, 2025 if the specified competition conditions remain outstanding and the other conditions are met, waived or capable of satisfaction at closing as specified. A party primarily responsible for the failure cannot invoke this right. | §8.1(c) · “June 23, 2025” |
+| Target fee | Karuna owes BMS $490 million when Karuna terminates for a superior proposal or BMS terminates for a board recommendation change. The tail follows specified end-date, failed-vote or target-breach terminations if there was a qualifying unwithdrawn proposal. Within 12 months Karuna must either close a qualifying acquisition or sign one that later closes. The later deal uses a greater-than-50% threshold. | §8.2(b)(i)–(ii) and definition of Company Termination Payment · “$490,000,000” |
+| Reverse fee | BMS owes Karuna $600 million within two business days of a qualifying termination. The triggers are a qualifying final antitrust restraint, or a missed end date with specified regulatory conditions outstanding and the remaining closing conditions satisfied, waived or capable of satisfaction as specified. | §§8.1(b)–(c), 8.2(b)(iii) · “$600,000,000” |
