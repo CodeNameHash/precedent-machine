@@ -1,4 +1,4 @@
-/* Tests for scripts/ingest-qa.js — pure computation helpers only (no DB). */
+/* Tests for the ingest-qa gate rules in lib/ingest-qa-gates.js — pure computation helpers only (no DB). */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
@@ -12,7 +12,7 @@ const {
   computeCanonicalRate,
   evaluateGates,
   DEFAULT_GATES,
-} = require('../scripts/ingest-qa');
+} = require('../lib/ingest-qa-gates');
 
 function prov(type, overrides = {}) {
   return { id: overrides.id || Math.random().toString(36).slice(2), type, full_text: '', ai_metadata: {}, ...overrides };
