@@ -1,0 +1,130 @@
+{
+  "baseline_commit": "db7b3c14",
+  "source_patch_commit": "a8529b72",
+  "node_version": "24.22.3",
+  "platform": "Linux x86_64",
+  "measurement": "Local replay on a shared machine. CPU includes the process user and system times. Wall timings are observations and provider calls are simulated or recorded.",
+  "source_stage": [
+    {
+      "target": "rayzebio",
+      "sections": 87,
+      "residual_paragraphs": 607,
+      "complete_outputs_sha256": "5ffd459b9295d3e8bf16f70531b5dd39c7c8b0bc10e94300e8775fe9e07cf105",
+      "before": [
+        {
+          "cpu_ms": 76630,
+          "wall_ms": 73374
+        },
+        {
+          "cpu_ms": 74614,
+          "wall_ms": 73461
+        }
+      ],
+      "after": [
+        {
+          "cpu_ms": 2928,
+          "wall_ms": 2799
+        },
+        {
+          "cpu_ms": 3294,
+          "wall_ms": 3177
+        }
+      ],
+      "isolated_source_patch": {
+        "cpu_ms": 3450,
+        "wall_ms": 3220
+      },
+      "shared_buffer_only": {
+        "cpu_ms": 13498,
+        "wall_ms": 13100
+      }
+    },
+    {
+      "target": "myokardia",
+      "sections": 89,
+      "residual_paragraphs": 508,
+      "complete_outputs_sha256": "25e6745a015004d1b747de884fb12f12fb6d4b8e72127e9194deba8e2a451e35",
+      "before": [
+        {
+          "cpu_ms": 74987,
+          "wall_ms": 71333
+        }
+      ],
+      "after": [
+        {
+          "cpu_ms": 2112,
+          "wall_ms": 2019
+        }
+      ],
+      "isolated_source_patch": {
+        "cpu_ms": 2238,
+        "wall_ms": 2033
+      }
+    }
+  ],
+  "modiv": {
+    "fixture": "tests/product-phase-4.test.js",
+    "case": "real Modiv SEC source replays through all-family and paragraph-residual interfaces into publishable Review",
+    "schema": "LEGAL_SCHEMA/V1",
+    "review": {
+      "proposed": 114,
+      "valid": 42,
+      "rejected": 72,
+      "published_in_memory": 42
+    },
+    "before_bootstrap": {
+      "sections": 106,
+      "proposals": 114,
+      "model_calls": 297,
+      "draft_id": "00a57a1233a207f1ba232bb55b9aad2643187ba136c017aa8781d14150ca0190",
+      "digest": "d536607af6c17f3fe2d9da8e5891e1890ee271cd2f7aa385fd196d962a2f2de9",
+      "cpu_ms": 275060,
+      "wall_ms": 237621,
+      "proposals_sha256": "51d913c2c4e2beaf8f43d3bf4ca8a928f67cd10044dc540df3157bbdc1306893",
+      "issues_sha256": "fb7deae92b870704467c05a59467c501508c1e13905aec8095e8db0c9bd70b63",
+      "source_sha256": "0ce6bc29354f702c637693b9d6b8eeb989ce58ee72ef5337a90feb851460339e"
+    },
+    "after_bootstrap": {
+      "source_sha256": "0ce6bc29354f702c637693b9d6b8eeb989ce58ee72ef5337a90feb851460339e",
+      "sections": 106,
+      "proposals": 114,
+      "model_calls": 297,
+      "draft_id": "1704b555fcb732503a0b2c8e6305f17e5e19b63ac065f2fe8e823b72dfed4617",
+      "digest": "b9c6d2c81cc061d018fcb98fa768867ebd230caec903f5aeab2d05286bce0b5c",
+      "proposals_sha256": "32be4077649c7d66a5a6ebe4d6321a2d0d9c317bf3ed2efd1853fdf59b70038d",
+      "issues_sha256": "02bfb0cbb915170b6c4fa4c364bc95b175c9b5c2173321c4fdd8a8b454847b38",
+      "cpu_ms": 8007,
+      "wall_ms": 8294
+    },
+    "before_final": {
+      "sections": 106,
+      "proposals": 114,
+      "model_calls": 297,
+      "draft_id": "69a782208231aa79ea09d0b3d45b200624c0fc7a9d2bd6c90fffa20f9da8b999",
+      "digest": "7241ace1656e2e0ce672dedaa9c491076678cc4c6c1091f45497dfe24096e800",
+      "cpu_ms": 296058,
+      "wall_ms": 240496,
+      "proposals_sha256": "1a89a0f64e6d104b8417db306b6a3fc82f3e704ef91300669f714a14b9acd536",
+      "issues_sha256": "e713fb4a4e4805e2e532d79d74b83d88a399d009a91e40f408bc4cc3103865f3",
+      "source_sha256": "0ce6bc29354f702c637693b9d6b8eeb989ce58ee72ef5337a90feb851460339e"
+    },
+    "after_final": {
+      "source_sha256": "0ce6bc29354f702c637693b9d6b8eeb989ce58ee72ef5337a90feb851460339e",
+      "sections": 106,
+      "proposals": 114,
+      "model_calls": 297,
+      "draft_id": "69a782208231aa79ea09d0b3d45b200624c0fc7a9d2bd6c90fffa20f9da8b999",
+      "digest": "7241ace1656e2e0ce672dedaa9c491076678cc4c6c1091f45497dfe24096e800",
+      "proposals_sha256": "1a89a0f64e6d104b8417db306b6a3fc82f3e704ef91300669f714a14b9acd536",
+      "issues_sha256": "e713fb4a4e4805e2e532d79d74b83d88a399d009a91e40f408bc4cc3103865f3",
+      "cpu_ms": 9051,
+      "wall_ms": 8995
+    },
+    "whole_fixture_wall_ms": {
+      "before": 486775.285775,
+      "after": 24535.42163
+    },
+    "exact_final_serialized_draft": true,
+    "bootstrap_ids": "Bootstrap call duration is measured from the clock and enters model-call identity. The final replay uses the same deterministic recorded duration on both sides."
+  }
+}
