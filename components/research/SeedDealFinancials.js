@@ -1,3 +1,4 @@
+import {signedPriceMatches} from '../../lib/research/process-source-checks';
 import { financialView, displayValue } from '../../lib/research/seed-deal-financials';
 import styles from './SeedDealFinancials.module.css';
 
@@ -21,18 +22,23 @@ function SourceValue({ row, selected, onRead, children }) {
 export default function SeedDealFinancials({ active, all, selected, onRead }) {
   const { consideration, metrics, groups } = financialView(all, active);
   const actions = { selected, onRead };
+  const signedPrices = active === 'economics' ? all.filter(row=>signedPriceMatches(row, metrics[0]?.row)) : [];
   return <div className={styles.financials}>
-    <dl className={styles.figures}>{metrics.map(({ label, row }) =>
-      <div key={label}><dt>{labels[label] || label}</dt><dd><SourceValue row={row} {...actions}/></dd></div>
-    )}</dl>
-    <section className={styles.terms}><h3>Consideration</h3>
-      {consideration ? <><p>{consideration.value}</p>
-        <SourceValue row={consideration} {...actions}>Read consideration source →</SourceValue></> : <p>No consideration terms recorded.</p>}
-    </section>
+    {active === 'economics' && metrics.some(item => item.row) && <dl className={styles.figures}>{metrics.filter(item => item.row).map(({ label, row }) =>
+      <div key={label}><dt>{labels[label] || label}</dt><dd><SourceValue row={row} {...actions}/></dd>
+        {label === 'Price per share ($)' && signedPrices.map(source=><dd key={source.id} className={styles.sourceCheck}>
+          <SourceValue row={source} {...actions}>Bid history source →</SourceValue>
+        </dd>)}</div>
+    )}</dl>}
+    {active === 'economics' && consideration && <section className={styles.terms}><h3>Consideration</h3>
+      <p>{consideration.value}</p>
+      <SourceValue row={consideration} {...actions}>Read consideration source →</SourceValue>
+    </section>}
     {groups.map(({ title, rows }) => <section key={title} className={styles.group}>
       <h3>{title}</h3><dl>{rows.map(row => <div key={row.id}>
         <dt>{labels[row.label] || row.label}</dt><dd><SourceValue row={row} {...actions}/></dd>
       </div>)}</dl>
     </section>)}
+    {active === 'overview' && !groups.length && <p className={styles.absent}>No transaction profile is recorded.</p>}
   </div>;
 }

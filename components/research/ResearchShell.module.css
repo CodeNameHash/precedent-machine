@@ -38,3 +38,7 @@
   .bar:not(:has(.nav)) { padding-bottom: .75rem; }
   .content :where([id]) { scroll-margin-top: 7rem; }
 }
+
+.searchTools { display:flex; flex-wrap:wrap; gap:.4rem 1.6rem; padding:.65rem var(--pw-gutter); border-bottom:1px solid var(--pw-mist); background:var(--pw-paper); }
+.searchTools a { color:var(--pw-blue); font:550 .93rem/1.4 var(--pw-sans); text-decoration:none; }
+.searchTools a[aria-current], .searchTools a:hover { color:var(--pw-navy); text-decoration:underline; text-underline-offset:.24rem; }

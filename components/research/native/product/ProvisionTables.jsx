@@ -1461,6 +1461,7 @@ export default function ProvisionTables({
   // A selection to open with (static renders and tests; the page starts
   // with none).
   initialSelection = null,
+  onSelectionChange = null,
   openSourceOnSelect = false,
   // Work package 12: whether the code pills show (one page-wide setting);
   // the default is SHOW_CODES_BY_DEFAULT, Ben's to decide.
@@ -1500,10 +1501,18 @@ export default function ProvisionTables({
     return { factsById: reasonFacts, reviewItemsByFactId, sectionTextByFactId, citedWordsByFactId, onDecision, onComment, onReset, busy, initialReasonFactId };
   }, [mode, factsById, heldFacts, reviewItemsByFactId, sectionTextByFactId, citedWordsByFactId, onDecision, onComment, onReset, busy, initialReasonFactId]);
   const [selection, updateSelection] = useState(initialSelection);
+  useEffect(() => {
+    if (onSelectionChange) updateSelection(current =>
+      current?.factId === initialSelection?.factId && current?.componentId === initialSelection?.componentId
+        ? current : initialSelection);
+  }, [initialSelection, onSelectionChange]);
   const setSelection = (next) => {
-    if (!next || !openSourceOnSelect) { updateSelection(next); return; }
-    const first = next.componentId || factsById.get(next.factId)?.components?.[0]?.component_id;
-    updateSelection({ ...next, componentId: first, componentIds: next.componentIds?.length ? next.componentIds : first ? [first] : [], sourceTab: true });
+    if (next && openSourceOnSelect) {
+      const first = next.componentId || factsById.get(next.factId)?.components?.[0]?.component_id;
+      next = { ...next, componentId: first, componentIds: next.componentIds?.length ? next.componentIds : first ? [first] : [], sourceTab: true };
+    }
+    updateSelection(next);
+    onSelectionChange?.(next);
   };
   // Each section collapses on its heading; the bar above offers collapse /
   // expand all (Ben, 2026-09-13). Collapsed keys live here so a republish of

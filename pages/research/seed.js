@@ -20,9 +20,9 @@ export async function getServerSideProps({ req, res, query = {} }) {
   res.setHeader('Cache-Control', 'private, no-store');
   if (await seedAccessStatus(req) !== 200 || !seedDatabaseConfigured()) return { notFound: true };
   if (query.deal) {
-    const {nativeDealHref} = require('../../lib/research/native-deal-links');
-    const destination = !query.fact && !query.field && nativeDealHref(query.deal,query.section);
-    if (destination) return {redirect:{destination,permanent:false}};
+    const {canonicalQuery} = require('../../lib/research/deal-record');
+    const next = canonicalQuery(query);
+    if (next.section !== query.section) return {redirect:{destination:path+'?'+new URLSearchParams(next),permanent:false}};
     return {props:{}};
   }
   if (query.view !== 'fields') {
@@ -59,7 +59,7 @@ function Citation({ item, deal }) {
   }
   return <li><strong>{kinds[item.kind] || 'Source'}</strong> · {url ? <a href={url} target="_blank" rel="noopener noreferrer">{item.label || parsed.hostname}</a> : item.label}
     {item.location && <p>{item.location}</p>}
-    {Number.isInteger(item.agreementAt) && <Link prefetch={false} href={{pathname:'/research/agreement',query:{deal,at:item.agreementAt}}}>Open filed clause</Link>}
+    {Number.isInteger(item.agreementAt) && <Link prefetch={false} href={{pathname:'/research/seed',query:{section:'sources',document:'agreement',deal,at:item.agreementAt}}}>Open filed clause</Link>}
     {observation && observation !== item.quote && <p className={css.observation}>{observation}</p>}
     {item.quote && <blockquote><strong>Source quotation</strong><br/>{item.quote}</blockquote>}
     {item.note && <p><strong>Research note</strong><br/>{item.note}</p>}</li>;
@@ -129,7 +129,8 @@ function EvidenceSearch({ result }) {
 export default function SeedResearch({ initialDirectory, evidence }) {
   const { query } = useRouter();
   if (typeof query.deal==='string' && query.deal) {
-    const back = address(query,{deal:'',field:'',fact:'',section:''});
+    const back = address(Object.fromEntries(Object.entries(query).filter(([key]) =>
+      ['q','page','status','sort','buyer','coverage','review','year'].includes(key))));
     return <ResearchShell active="deals"><SeedDealDetail dealId={query.deal} initialField={string(query.field)} factId={string(query.fact)} backHref={back}/></ResearchShell>;
   }
   if (query.view==='fields') return <EvidenceSearch result={evidence}/>;

@@ -1,23 +1,26 @@
-import {nativeDealHref, apogeeCashEvidenceHref} from '../../lib/research/native-deal-links';
 import Head from 'next/head';
-import RegisteredStory from './RegisteredStory';
-import PartialProcess from './PartialProcess';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
-import { dateLabels, dateValue, safeExternal, sectionFor, sections } from '../../lib/research/seed-deal-sections';
+import { dateValue, safeExternal } from '../../lib/research/seed-deal-sections';
+import { availableSections, canonicalSection, recordSections, recordOwner, familyTitles, families } from '../../lib/research/deal-record';
 import { advisorLabels, feeLabels, premiumLabels } from '../../lib/research/compare-seed';
+import { legalGroup } from '../../lib/research/legal-terms';
 import styles from './SeedDealDetail.module.css';
 import EvidenceDrawer from './EvidenceDrawer';
-import { hasPartialAgreement, isAgreementReading, PartialAgreementEvidence, PartialAgreementRail } from './PartialAgreement';
+import { hasPartialAgreement, isAgreementReading, NativeTermSupplement, PartialAgreementEvidence } from './PartialAgreement';
+import PartialProcess from './PartialProcess';
 import SeedDealFinancials from './SeedDealFinancials';
 import ExecutivePay from './ExecutivePay';
 import SeedAdvisers from './SeedAdvisers';
-import { legalRows, legalSynopsis } from '../../lib/research/legal-terms';
 import { LegalTerms } from './AgreementTerms';
-import { dealEnrichments } from '../../lib/research/enrichment-labels';
 
-const legalSections = ['agreement','regulatory','closing','protections','legal-summary'];
+const RegisteredProcessSection = dynamic(() => import('./RegisteredProcessSection'));
+const IntegratedAgreement = dynamic(() => import('./IntegratedAgreement'));
+const DealRecordSearchResults = dynamic(() => import('./DealRecordSearchResults'));
+const FiledAgreement = dynamic(() => import('./FiledAgreement'));
+
 const statusText = { reported: 'Reported', corroborated: 'Corroborated', conflict: 'Conflicting values', supplemented: 'Supplemented' };
 const sourceNames = { workbook:'Workbook', backup:'Database backup', independent:'Independent research' };
 const name = row => row.label.replace(/^Agreement wording · /, '');
@@ -35,10 +38,6 @@ function FieldRow({ row, selected, onRead, displayLabel, displayValue }) {
 
 function Rows({ rows, ...props }) {
   return <div className={styles.rows}>{rows.map(row => <FieldRow key={row.id} row={row} {...props}/>)}</div>;
-}
-
-function Group({ title, children }) {
-  return <section className={styles.group}><h3>{title}</h3>{children}</section>;
 }
 
 function SourceLink({ url }) {
@@ -61,7 +60,7 @@ function SourceEntry({ row, entry, dealId }) {
     {quote && <><h5>{row.label.startsWith('Agreement wording · ') ? 'Quoted agreement text' : 'Quoted source text'}</h5><blockquote>{quote}</blockquote>{row.label.startsWith('Agreement wording · ') && <p className={styles.muted}>Draft reading for lawyer review.</p>}</>}
     {entry.note && <details><summary>Source note</summary><p>{entry.note}</p></details>}
     {entry.location && <span className={styles.locator}>{entry.location}</span>}
-    {Number.isSafeInteger(entry.clauseOffset) && <Link prefetch={false} href={{pathname:'/research/agreement',query:{deal:dealId,at:entry.clauseOffset}}}>Read clause in context →</Link>}
+    {Number.isSafeInteger(entry.clauseOffset) && <Link prefetch={false} href={{pathname:'/research/seed',query:{section:'sources',document:'agreement',deal:dealId,at:entry.clauseOffset}}}>Read clause in context →</Link>}
     <SourceLink url={entry.url}/>
   </section>;
 }
@@ -98,137 +97,124 @@ function EvidencePane({ row, fieldUrl, dealId, onClose }) {
   </div></EvidenceDrawer>;
 }
 
-function Process({ rows, all, story, ...props }) {
-  if (!story) return <PartialProcess rows={rows} all={all} {...props}/>;
-  const narrative = rows.filter(row => row.category === 'Process chronology');
-  const bids = rows.filter(row => row.category === 'Bid history');
-  const milestones = all.filter(row => dateLabels.includes(row.label) && dateValue(row.value))
-    .sort((a,b) => a.value.localeCompare(b.value) || a.id - b.id);
-  const process = rows.filter(row => !['Bid history','Process chronology'].includes(row.category) && !milestones.includes(row));
-  return <>
-    {story && <RegisteredStory key={story.revision} story={story} selectedFact={props.selected} onShowEvidence={props.onShowStoryEvidence}/>}
-    {(!story || narrative.length > 0) && <Group title={story ? "Additional process records" : "Process chronology"}>{narrative.length ? <ol className={styles.timeline}>
-      {narrative.map(row => {
-        const [when,...title] = row.label.split(' · ');
-        return <li key={row.id}><span className={styles.date}>{when}</span><FieldRow row={row} {...props} displayLabel={title.join(' · ') || row.label}/></li>;
-      })}
-    </ol> : <p className={styles.muted}>No source-based process narrative is recorded for this deal.</p>}</Group>}
-    {!!bids.length && <Group title="Bid history"><ol className={styles.timeline}>{bids.map(row =>
-      <li key={row.id}><span className={styles.date}>{dateValue(row.label) || row.label}</span>
-        <FieldRow row={row} displayLabel={row.label === 'Signed price' ? 'Signed price' : 'Reported bid'} {...props}/></li>)}</ol></Group>}
-    {!!milestones.length && <Group title="Transaction milestones"><ol className={styles.milestones}>{milestones.map(row =>
-      <li key={row.id}><time dateTime={row.value}>{dateValue(row.value)}</time>
-        <button type="button" onClick={() => props.onRead(row)}>{row.label}</button></li>)}</ol></Group>}
-    {!!process.length && <Group title="Process terms"><Rows rows={process} {...props}/></Group>}
-  </>;
-}
-
-function SectionContent({ active, rows, all, deal, story, ...props }) {
-  if (active === 'overview' || active === 'economics') return <SeedDealFinancials active={active} all={all} {...props}/>;
-  if (active === 'process') return <Process rows={rows} all={all} deal={deal} story={story} {...props}/>;
-  if (active === 'compensation') return <ExecutivePay rows={rows} all={all} {...props}/>;
-  if (active === 'advisers') return <SeedAdvisers rows={rows} deal={deal} {...props}/>;
-  if (legalSections.includes(active)) {
-    return <LegalTerms active={active} rows={all} deal={deal} {...props}/>;
+function Sources({ deal, rows, all, router, ...props }) {
+  if (router.query.document === 'agreement') return <FiledAgreement dealId={deal.id}/>;
+  const files = new Map();
+  for (const source of [...(deal.links || []), ...all.flatMap(row => row.evidence)]) {
+    const href = safeExternal(source.url);
+    if (href && !files.has(href)) files.set(href, source.label || new URL(href).host);
   }
-  if (!rows.length) return <p className={styles.empty}>No records are available in this section.</p>;
-  return <Rows rows={rows} {...props}/>;
+  return <>
+    {deal.hasAgreement && <Link href={{pathname:'/research/seed',query:{deal:deal.id,section:'sources',document:'agreement'}}} shallow>Read filed agreement</Link>}
+    {files.size > 0 && <section className={styles.group}><h3>Source documents</h3><ul>
+      {[...files].map(([href,title]) => <li key={href}><a href={href} target="_blank" rel="noopener noreferrer">{title}</a></li>)}
+    </ul></section>}
+    {rows.length > 0 && <section className={styles.group}><h3>Source records and checks</h3><Rows rows={rows} {...props}/></section>}
+    {!files.size && !rows.length && !deal.hasAgreement && <p>No source documents are recorded for this transaction.</p>}
+  </>;
 }
 
 function DealReader({ data, initialField, factId, backHref }) {
   const router = useRouter();
-  const [search,setSearch] = useState('');
+  const [search,setSearch] = useState(() => typeof router.query.find === 'string' ? router.query.find : '');
+  useEffect(()=>{
+    const restoreSearch = () => setSearch(new URL(window.location.href).searchParams.get('find') || '');
+    window.addEventListener('popstate',restoreSearch);
+    return ()=>window.removeEventListener('popstate',restoreSearch);
+  },[]);
+  function editSearch(value) {
+    setSearch(value);
+    const query = {...router.query};
+    if (value.trim()) query.find = value; else delete query.find;
+    router.replace({pathname:'/research/seed',query},undefined,{shallow:true,scroll:false});
+  }
+  const [directoryOrigin] = useState(backHref);
+  const [matrix,setMatrix] = useState(null);
   const { deal, rows } = data;
-  const requestedFact = factId ?? router.query.fact;
-  const linked = rows.find(row => String(row.id) === String(requestedFact)) || rows.find(row => row.label === initialField);
-  const requested = sections.find(([key]) => key === router.query.section)?.[0];
-  const active = requested || (linked && sectionFor(linked)) || 'overview';
-  const sectionRows = rows.filter(row => sectionFor(row) === active);
-  const missingField = (requestedFact || initialField) && !linked;
-  const selected = linked;
-  const term = search.trim().toLowerCase();
-  const results = term ? rows.filter(row => [row.label,row.value,row.origin,row.location,row.category,...row.evidence.map(x=>x.label)].some(v=>v?.toLowerCase().includes(term))) : [];
-  const partial = hasPartialAgreement(deal, rows);
-  const showRail = partial && !term && ['agreement','legal-summary'].includes(active);
-  const conflicts = rows.filter(row => row.status === 'conflict');
-  const story = deal.story;
-  const enrichments = dealEnrichments(rows, story, deal.precedent);
-  function navigate(section, fact, replace = false, hash) {
-    const destination = !fact && nativeDealHref(deal.id,section);
-    if (destination) return router[replace ? 'replace' : 'push'](destination);
-    const query = { ...router.query, deal:deal.id, section };
-    if (fact) { query.fact = String(fact.id); query.field = fact.label; }
-    else { delete query.fact; delete query.field; }
-    return router[replace ? 'replace' : 'push']({pathname:'/research/seed',query,hash},undefined,{shallow:true,scroll:false});
+  const linked = rows.find(row => factId && String(row.id) === String(factId)) || rows.find(row => initialField && row.label === initialField);
+  const requested = canonicalSection(router.query.section);
+  const tabs = availableSections(deal,rows);
+  const missingSection = recordSections.find(([key]) => key === requested && !tabs.some(([id]) => id === key));
+  const active = requested && tabs.some(([key]) => key === requested) ? requested : linked ? recordOwner(linked) : 'overview';
+  const sectionRows = rows.filter(row => recordOwner(row) === active);
+  const title = recordSections.find(([key]) => key === active)[1];
+  const family = families.includes(router.query.family) ? router.query.family : 'all';
+  const term = search.trim();
+  const hasNativeAgreement = Boolean(deal.precedent?.publishedCount || deal.precedent?.legacyCount);
+  const partial = hasPartialAgreement(deal,rows);
+  const conflicts = rows.filter(row=>row.status==='conflict');
+  const story = Boolean(deal.story);
+  function recordQuery(section, edits={}) {
+    return { ...directoryOrigin?.query, deal:deal.id, section:canonicalSection(section), ...edits };
   }
-  function read(row, targetSection = active) {
-    navigate(targetSection,row);
+  function setLocation(query,replace=false) {
+    setSearch('');
+    return router[replace?'replace':'push']({pathname:'/research/seed',query},undefined,{shallow:true,scroll:false});
   }
-  function fieldUrl() {
-    const url = new URL(window.location.href);
-    url.searchParams.set('deal', deal.id);
-    url.searchParams.set('fact', String(selected.id));
-    url.searchParams.set('field', selected.label);
-    url.searchParams.set('section', active);
-    return url.href;
+  function read(row) {
+    // Source selections retain a view's context; cross-deal search hits use the fact's home.
+    const context = term || active==='overview' ? recordQuery(recordOwner(row)) : {...router.query};
+    delete context.claim; delete context.evidence;
+    return setLocation({...context,fact:String(row.id),field:row.label});
+  }
+  function close() {
+    const query = {...router.query};
+    delete query.fact; delete query.field;
+    return setLocation(query,true);
+  }
+  function fieldUrl() {return window.location.href;}
+  const common = {deal,selected:linked,onRead:read};
+  function content() {
+    if (active === 'overview' || active === 'economics') return <SeedDealFinancials active={active} all={rows} {...common}/>;
+    if (active === 'process') return story
+      ? <RegisteredProcessSection deal={deal.id} view={['timeline','process','documents','board','background','proposals','search'].includes(router.query.view) ? router.query.view : 'timeline'} event={router.query.event} rows={rows} selected={linked} onRead={read}/>
+      : <PartialProcess rows={sectionRows} all={rows} {...common}/>;
+    if (active === 'advisers') return <>
+      {story && <RegisteredProcessSection deal={deal.id} view="advisers" rows={rows} onAdviserMatrix={setMatrix} selected={linked} onRead={read}/>}
+      <SeedAdvisers rows={sectionRows} registered={story} registeredMatrix={matrix} {...common}/>
+    </>;
+    if (active === 'compensation') return <ExecutivePay rows={sectionRows} all={rows} {...common}/>;
+    if (active === 'sources') return <Sources all={rows} rows={sectionRows} router={router} {...common}/>;
+    const filter = family === 'all' ? 'legal-summary' : family;
+    const options = families.filter(key=>hasNativeAgreement || rows.some(row=>legalGroup(row)===key));
+    return <>
+      {options.length > 0 && <nav aria-label="Deal term families" className={styles.familyTabs}>
+        {['all',...options].map(key=><Link key={key} href={{pathname:'/research/seed',query:recordQuery('agreement',key==='all'?{}:{family:key})}}
+          shallow scroll={false} aria-current={key===family?'page':undefined}>{familyTitles[key] || 'All terms'}</Link>)}
+      </nav>}
+      {hasNativeAgreement ? <><IntegratedAgreement deal={deal} active={filter}/>
+        {!['source','original'].includes(router.query.view) && <NativeTermSupplement active={filter} rows={rows} {...common}/>}</> : <LegalTerms active={filter} rows={rows} {...common}/>}
+    </>;
   }
   return <main className={styles.detail}>
-    <Head><title>{deal.target + ' · Deal research'}</title></Head>
-    <Link href={backHref || '/research/seed'} className={styles.back}>Deal directory</Link>
-    <header className={styles.header}>
-      <div><h1>{deal.target}</h1>
-        <div className={styles.acquirer}>Buyer · {deal.buyer}</div></div>
+    <Head><title>{deal.target+' · '+title+' · Corpus'}</title></Head>
+    <Link href={directoryOrigin || '/research/seed'} className={styles.back}>← Deal directory</Link>
+    <header className={styles.header}><div><h1>{deal.target}</h1><div className={styles.acquirer}>Buyer · {deal.buyer}</div></div>
       <dl className={styles.identity}><div><dt>Status</dt><dd>{deal.status || 'Unrecorded'}</dd></div>
         <div><dt>Announced</dt><dd>{dateValue(deal.announced) || deal.announced || 'Unrecorded'}</dd></div></dl>
     </header>
-    {!!enrichments.length && <nav className={styles.enrichments} aria-label="Research enrichment">
-      {enrichments.map(item => <button key={item.label} type="button" title={item.title}
-        onClick={async ()=>{
-          setSearch('');
-          const anchor = item.label === 'Precedent Machine' ? 'original-precedent-analysis' : undefined;
-          await navigate(item.section,null,false,anchor);
-          if (anchor) document.getElementById(anchor)?.scrollIntoView({block:'start'});
-        }}>{item.label}</button>)}
-    </nav>}
     <div className={styles.body}>
-      {showRail ? <PartialAgreementRail rows={rows} deal={deal} onReturn={()=>navigate('overview')}/> : <nav className={styles.outline} aria-label="Deal sections"><h2>In this deal</h2>
-        <select aria-label="Deal section" value={active} onChange={event=>{setSearch('');navigate(event.target.value);}}>
-          {sections.map(([key,label])=><option key={key} value={key}>{label}</option>)}
+      <nav className={styles.outline} aria-label="Deal sections"><h2>In this deal</h2>
+        <select aria-label="Deal section" value={active} onChange={e=>setLocation(recordQuery(e.target.value))}>
+          {(tabs.some(([key])=>key===active) ? tabs : [...tabs,[active,title]]).map(([key,label])=><option key={key} value={key}>{label}</option>)}
         </select>
-        {sections.map(([key,label]) => {
-          const legal = legalSections.includes(key);
-          const publication = key === 'legal-summary' && deal.precedent;
-          const archiveCount = publication?.publishedCount || publication?.legacyCount;
-          const count = archiveCount || (legal ? legalRows(key, rows).length : rows.filter(row=>sectionFor(row) === key).length);
-          const synopsis = archiveCount ? (publication.publishedCount ? 'Published findings' : 'Historical agreement findings')
-            : legal && count ? legalSynopsis(key,rows) : '';
-          return <button key={key} type="button" aria-current={!term && active === key ? 'page' : undefined}
-            onClick={()=>{setSearch('');navigate(key);}}>
-            <span className={styles.navLabel}>{label}{synopsis && <small className={styles.synopsis} title={synopsis}>{synopsis}</small>}</span>
-            <span>{count}</span>
-          </button>;
-        })}
-      </nav>}
+        {tabs.map(([key,label])=><Link key={key} href={{pathname:'/research/seed',query:recordQuery(key)}} shallow scroll={false}
+          className={styles.sectionLink} onClick={()=>setSearch('')} aria-current={!term&&active===key?'page':undefined}>{label}</Link>)}
+      </nav>
       <div className={styles.content}>
-        <div className={styles.sectionHead} data-view={term ? 'search' : active}>
-          <h2>{term ? <>Matching fields <small>{results.length}</small></> : active === 'process' && !story ? 'Timeline' : sections.find(([key])=>key === active)[1]}</h2>
-          <label className={styles.search}><span className={styles.sr}>Find a field in this deal</span><input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Find a field in this deal"/></label>
+        <div className={styles.sectionHead} data-view={term?'search':active}>
+          <h2>{term ? 'Search results' : title}</h2>
+          <label className={styles.search}><span className={styles.sr}>Search this deal</span><input type="search" value={search}
+            maxLength={160} onChange={event=>editSearch(event.target.value)} placeholder="Search this deal" /></label>
         </div>
-        {missingField && <p role="status">The linked field is unavailable for this deal. Select another field below.</p>}
-        {term ? <>
-          {results.length ? <Rows rows={results} selected={selected} onRead={row=>{setSearch('');read(row,sectionFor(row));}}/> : <p>No matching fields.</p>}</>
-          : <>
-            {active === 'overview' && deal.id === 'd13' && deal.precedent?.publishedCount > 0 && <p>
-              <a href={apogeeCashEvidenceHref}>Read the $135.11 cash consideration in Section 2.1 →</a>
-            </p>}
-            <SectionContent active={active} rows={sectionRows} all={rows} deal={deal} story={story} selected={selected} onRead={read}
-              onShowStoryEvidence={()=>{if (selected) navigate(active,null,true);}}/>
-            {active === 'overview' && !!conflicts.length && <div className={styles.conflicts}><strong>Conflicting sources</strong>
-              {conflicts.map(row=><button key={row.id} onClick={()=>navigate(sectionFor(row),row)}>{name(row)} ›</button>)}</div>}
-          </>}
+        {missingSection && !term && <p role="status">{missingSection[1]} has no recorded data for this transaction.</p>}
+        {(factId || initialField) && !linked && <p role="status">This field is unavailable for this transaction.</p>}
+        {term ? <DealRecordSearchResults deal={deal} rows={rows} term={term} onRead={read} onNavigate={href=>{setSearch('');return router.push(href);}}/> : content()}
+        {!term && active==='overview' && conflicts.length>0 && <details className={styles.conflicts}><summary>Conflicting sources ({conflicts.length})</summary>
+          {conflicts.map(row=><button key={row.id} onClick={()=>read(row)}>{name(row)} ›</button>)}</details>}
       </div>
-      {selected && (partial && isAgreementReading(selected) ?
-        <PartialAgreementEvidence key={selected.id} fieldUrl={fieldUrl} row={selected} dealId={deal.id} onClose={()=>navigate(active,null,true)}/> : <EvidencePane dealId={deal.id} row={selected} fieldUrl={fieldUrl} onClose={()=>navigate(active,null,true)}/>)}
+      {linked && (partial && isAgreementReading(linked) ? <PartialAgreementEvidence key={linked.id} fieldUrl={fieldUrl} row={linked} dealId={deal.id} onClose={close}/> :
+        <EvidencePane dealId={deal.id} row={linked} fieldUrl={fieldUrl} onClose={close}/>)}
     </div>
   </main>;
 }
@@ -240,7 +226,7 @@ export default function SeedDealDetail({ dealId, initialField, factId, backHref 
     const controller = new AbortController();
     async function load() {
       try {
-        const response = await fetch('/api/research/seed?' + new URLSearchParams({view:'detail',deal:dealId}),{cache:'no-store',signal:controller.signal});
+        const response = await fetch('/api/research/seed?' + new URLSearchParams({view:'detail',brief:'1',deal:dealId}),{cache:'no-store',signal:controller.signal});
         const payload = response.ok ? await response.json() : null;
         if (!controller.signal.aborted) setState({id:dealId,payload,status:response.status});
       } catch { if (!controller.signal.aborted) setState({id:dealId,status:0}); }

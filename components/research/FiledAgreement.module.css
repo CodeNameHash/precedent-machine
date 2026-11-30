@@ -12,3 +12,7 @@
 @media(max-width:760px){.header h1{font-size:clamp(2.45rem,10.5vw,3.4rem)}.reader{grid-template-columns:minmax(0,1fr)}.contents{max-height:12rem}.header{display:block;margin:1.5rem 0}.filing{display:inline-block;margin-top:.85rem}.source{flex-wrap:wrap}}
 
 .copy{margin-top:1rem;padding:.45rem .75rem;background:white;border:1px solid var(--pw-rule);color:var(--pw-navy);cursor:pointer}.prose mark{scroll-margin-block:8rem}
+
+.embedded { min-width:0; color:var(--pw-navy); }
+.embedded .reader { grid-template-columns:minmax(9rem,.3fr) minmax(0,1fr); }
+@media(max-width:900px){ .embedded .reader { grid-template-columns:1fr; } }

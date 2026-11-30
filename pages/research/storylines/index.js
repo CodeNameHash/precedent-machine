@@ -1,6 +1,6 @@
 export async function getServerSideProps(context) {
-  return require('../../../lib/research/storyline-global').loadPage(context, 'home');
+  return require('../../../lib/research/storyline-global').redirectBookmark(context, 'home');
 }
-export default function Storylines() { return null; }
+export default function Bookmark() { return null; }
 
-Storylines.noLayout = true;
+Bookmark.noLayout = true;

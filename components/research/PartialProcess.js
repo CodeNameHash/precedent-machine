@@ -1,3 +1,4 @@
+import {processRecords} from '../../lib/research/process-source-checks';
 import {useState} from 'react';
 import {LawyerEventBody} from './native/storylines/storylines/LawyerEventBody';
 import native from '../../storylines/components/storylines/prototype/EventConcepts.module.css';
@@ -47,26 +48,29 @@ function EventCard({item,previous,selected,onRead,dealName}){
   </section>;
 }
 
-function SourceTable({title,rows,onRead,selected}){
+function SourceTable({title,rows,onRead,selected,paired}){
   if(!rows.length)return null;
   return <section className={styles.records}><h3>{title}</h3>
     <dl>{rows.map(row=><div key={row.id}><dt>{row.label}</dt><dd><button type="button"
       aria-label={'Inspect source for '+row.label} aria-pressed={selected?.id===row.id} onClick={()=>onRead(row)}>
       <span>{row.label==='Draft process extraction'?'View source notes':dateLabels.includes(row.label)?dateValue(row.value)||row.value:row.value}</span><b aria-hidden="true">›</b>
-    </button></dd></div>)}</dl>
+    </button>{paired?.has(row.id) && <button type="button" className={styles.extraSource} onClick={()=>onRead(paired.get(row.id))}>
+      Additional source record →
+    </button>}</dd></div>)}</dl>
   </section>;
 }
 
 export default function PartialProcess({rows,all,deal,selected,onRead}){
   const [filter,setFilter]=useState('All events');
-  const events=rows.map(timelineEvent).filter(Boolean).sort((a,b)=>a.sort.localeCompare(b.sort)||a.row.id-b.row.id);
+  const {records,paired}=processRecords(rows,all);
+  const events=records.map(timelineEvent).filter(Boolean).sort((a,b)=>a.sort.localeCompare(b.sort)||a.row.id-b.row.id);
   const kinds=[...new Set(events.map(item=>item.kind))];
   const visible=filter==='All events'?events:events.filter(item=>item.kind===filter);
   const used=new Set(events.map(item=>item.row.id));
   const milestones=all.filter(row=>!used.has(row.id)&&dateLabels.includes(row.label)&&dateValue(row.value))
     .sort((a,b)=>a.value.localeCompare(b.value));
   const milestonesIds=new Set(milestones.map(row=>row.id));
-  const summary=rows.filter(row=>!used.has(row.id)&&!milestonesIds.has(row.id));
+  const summary=records.filter(row=>!used.has(row.id)&&!milestonesIds.has(row.id));
   return <div className={native.root+' '+styles.reader}>
     {kinds.length>1&&<div className={native.filters+' '+styles.filters} role="group" aria-label="Timeline filters">
       <div>{['All events',...kinds].map(kind=><button type="button" key={kind} aria-pressed={kind===filter}
@@ -76,6 +80,6 @@ export default function PartialProcess({rows,all,deal,selected,onRead}){
       <EventCard key={item.row.id} item={item} previous={visible[index-1]} dealName={deal.target} selected={selected} onRead={onRead}/>)}</div>:
       <p className={styles.empty}>No dated negotiations are recorded for this deal.</p>}
     <SourceTable title="Transaction milestones" rows={milestones} selected={selected} onRead={onRead}/>
-    <SourceTable title="Process details" rows={summary} selected={selected} onRead={onRead}/>
+    <SourceTable title="Process details" rows={summary} paired={paired} selected={selected} onRead={onRead}/>
   </div>;
 }

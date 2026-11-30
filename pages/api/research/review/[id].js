@@ -1,3 +1,6 @@
+import { nativeAgreementWorkspace } from '../../../../lib/research/native-agreement-workspace';
+import { nativePublishedAgreement } from '../../../../lib/research/published-agreement';
+import { resolveSeedDatabase } from '../../../../lib/research/seed-database';
 import { gzipSync } from 'node:zlib';
 import { seedAccessStatus } from '../../../../lib/research/seed-access';
 import { loadNativeV1 } from '../../../../lib/research/native-v1-data';
@@ -12,6 +15,12 @@ export default async function handler(req, res) {
     return res.status(405).end();
   }
   const { id, part } = req.query;
+  if (part === 'workspace' && (id === 'd13' || hasNativeReview(id))) {
+    const agreement = id === 'd13' ? nativePublishedAgreement(await resolveSeedDatabase()) : nativeAgreementWorkspace(id);
+    if (!agreement) return res.status(404).end();
+    // Base64-wrapped gzip keeps this owner response below the host body limit on every client.
+    return res.json({packed: gzipSync(JSON.stringify(agreement)).toString('base64')});
+  }
   if (!hasNativeReview(id)) return res.status(404).end();
   if (!['deal', 'cards', 'source'].includes(part)) return res.status(400).end();
   const data = await loadNativeV1(id);

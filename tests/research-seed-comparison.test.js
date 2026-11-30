@@ -44,3 +44,17 @@ test('fee units, direction, partial cover, review and ranked ties stay distinct'
   assert.deepEqual(compareRows(sample,{basis:dollars,order:'low'}).selected.map(r=>r.id),['a','b','c','d']);
   assert.deepEqual(sample.map(r=>r.id),['a','b','c','d']);
 });
+
+test('process medians use whole nonnegative observations and source-specific units', () => {
+  const {processLabels,medianLabel} = require('../lib/research/compare-seed');
+  const [days,bids,parties,exclusivity] = processLabels;
+  const values = [0,'1','-356','unknown','3%','2.5',null,'9'];
+  const rows = values.map((value,id) => ({id,target:'Target',buyer:'Buyer',
+    fields:{[days]:{value,status:id===7?'conflict':'reported'}}}));
+  const stats = compareRows(rows,{basis:days,order:'high'});
+  assert.deepEqual([stats.numericCount,stats.median,stats.missing,stats.conflicts],[2,0.5,5,1]);
+  assert.deepEqual(stats.selected.slice(0,2).map(row=>row.id),[1,0]);
+  assert.deepEqual([medianLabel(0.5,days),medianLabel(1,bids),medianLabel(1,parties),medianLabel(0,exclusivity)],
+    ['0.5 days','1 bid','1 party','0 days']);
+  assert.equal(medianLabel(null,bids),'—');
+});
