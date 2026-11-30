@@ -25,7 +25,8 @@ test('prior analysis matches the original legal parties and announcement, and pu
   assert.equal(originalPrecedent({...pfizer, announced:'2025-11-07'}), null);
   assert.equal(originalPrecedent({...pfizer, id:'d35'}), null);
   const prior = originalPrecedentRows(pfizer);
-  assert.equal(prior.length, originalPrecedent(pfizer).count);
+  assert.equal(prior.filter(row=>!row.id.startsWith('legacy-v1-')).length,originalPrecedent(pfizer).count);
+  assert.ok(originalPrecedent(pfizer).legacyCount > 0);
   assert.equal(originalPrecedent(pfizer).coverage, 'selected');
   assert.ok(prior.every(row=>row.evidence[0].quote && row.evidence[0].url.startsWith('https://www.sec.gov/Archives/')));
   assert.ok(legalRows('closing', prior).some(row=>row.label.includes('adverse effect')));
