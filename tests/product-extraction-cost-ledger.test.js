@@ -142,6 +142,35 @@ test('callUsage reads the cache split, the part and the failure from a stored ca
   assert.equal(failed.started_at, failed.ended_at - 290000);
 });
 
+test('local reuse preserves the source request but adds no provider traffic, usage or elapsed time', () => {
+  const original = structuredClone(calls[8]);
+  original.response.usage.cache_creation_input_tokens = 125;
+  original.response.usage.cache_creation = { ephemeral_5m_input_tokens: 100, ephemeral_1h_input_tokens: 25 };
+  original.response.usage.output_tokens_details = { thinking_tokens: 37 };
+  original.input_tokens += 125;
+  const reused = { ...original, model_call_id: 'reused', resumed_from_model_call_id: original.model_call_id,
+    input_tokens: 0, output_tokens: 0, cost_microusd: 0, duration_ms: 0, created_at: new Date(T0 + 3600000).toISOString() };
+  const usage = callUsage(reused);
+  assert.equal(usage.resumed_from_model_call_id, original.model_call_id);
+  assert.deepEqual(usage.request, pipelineRequestOf(original));
+  assert.equal(usage.part, 1);
+  assert.equal(usage.cache_write_5m_tokens, 0);
+  assert.equal(usage.cache_write_1h_tokens, 0);
+  const ledger = records => ledgerFromRows({ ...run, tables: { ...run.tables, product_model_calls: records } });
+  const single = ledger([original]);
+  const both = ledger([original, reused]);
+  assert.deepEqual(both.totals.by_call_kind.EXTRACTION, { ...single.totals.by_call_kind.EXTRACTION,
+    calls: 2, resumed_calls: 1, provider_calls: 1 });
+  assert.deepEqual(both.output, single.output);
+  assert.deepEqual(both.totals.cost_usd, single.totals.cost_usd);
+  assert.deepEqual(both.stable_blocks, single.stable_blocks);
+  assert.deepEqual(both.sent, single.sent);
+  assert.deepEqual(both.timeline, single.timeline);
+  assert.deepEqual(both.rates_measured, single.rates_measured);
+  assert.equal(both.sections[1].last_call_ended_at, single.sections[1].last_call_ended_at);
+  assert.equal(ledger([reused]).timeline, null);
+});
+
 test('a compact request counts only inline agreement bytes, across retries and source roles', () => {
   const { withExactSpanReferences } = require('../lib/product/span-text-references');
   const phrase = 'The Company shall obtain Parent’s written consent. '.repeat(9);
