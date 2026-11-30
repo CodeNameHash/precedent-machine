@@ -93,7 +93,7 @@ async function runHostedWorkerLoops(options, output, dependencies, stop) {
   // subscription login the wake passed in.
   const providerId = run?.model_config?.provider_id;
   if (!isHostedProvider(providerId)) throw new Error('PRODUCT_RUN_MODEL_CONFIG_MISMATCH: not a hosted provider');
-  assertConfiguredRunModelConfig(run, hostedModelConfigFor(providerId, run));
+  const modelConfig = assertConfiguredRunModelConfig(run, hostedModelConfigFor(providerId, run));
   if (providerId === CLAUDE_CLI_PROVIDER_ID && !process.env.CLAUDE_CODE_OAUTH_TOKEN) {
     throw new Error('PRODUCT_HOSTED_CLAUDE_LOGIN_REQUIRED');
   }
@@ -125,6 +125,7 @@ async function runHostedWorkerLoops(options, output, dependencies, stop) {
   // finalization and reply read for this invocation of this run. A new wake
   // gets a fresh promise, including after a failure here.
   let completion;
+  const workerContext = { payloads: new Map(), modelConfig };
   const finishOnce = (finish) => {
     completion ??= finish();
     return completion;
@@ -141,7 +142,7 @@ async function runHostedWorkerLoops(options, output, dependencies, stop) {
         await workerStore.recoverExpiredSections({ runId: options.runId });
         if (stopped || stop.requested) break;
         const analysis = await advance({
-          runId: options.runId, store: workerStore, legalSchema, model, finishOnce,
+          runId: options.runId, store: workerStore, legalSchema, model, finishOnce, workerContext,
           workerId: hostedWorkerId({ sandbox, pid: process.pid, loop: number }), leaseSeconds: 900,
           stopRequested: () => stop.requested,
           // Every lease renewal outcome on the worker's output (tee'd to

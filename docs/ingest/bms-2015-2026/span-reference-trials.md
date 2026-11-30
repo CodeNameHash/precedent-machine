@@ -23,6 +23,12 @@ The probe accepts a standard product run snapshot or reads recorded requests wit
 node docs/ingest/bms-2015-2026/measure-stored-span-references.js --run 07922e92-a778-483a-b843-96f230050e9c 877b542caba5c1bf0aa59edd33a2691245cdf829633e59c6221f174c9668fa5e
 ```
 
+### Hosted worker database reads
+
+The same run's stored source document occupies 2,717,793 bytes as PostgreSQL JSON text and its structure occupies 312,012 bytes. The hosted section worker now shares those two immutable payloads across concurrent section loops in one invocation. Every advance still rereads the run, its structure mapping, and both payload identities. A changed version triggers a new payload read. A later invocation starts with an empty cache.
+
+For one invocation advancing each of the 85 sections once, the worker would fetch each large payload once, saving **168 large row reads and 254,503,620 bytes of repeated JSON payload**. The old context loader made four queries per advance. The new loader makes four shallow queries per advance in two parallel pairs and two further queries per distinct immutable version. The projection uses the stored JSON sizes, before HTTP compression. Actual worker restarts, retries, database latency and interleaved work determine the transfer and timing seen in production.
+
 ## Evidence and alternatives
 
 The first three rows are the sections used to develop the approach. The remaining cases were chosen from four other BMS targets before measuring their payloads. Sizes count UTF-8 bytes of the CLI adapter's system and user inputs for one unsplit extraction. The local transport supplied the same section family throughout. All seven sections reached extraction on rerun.
