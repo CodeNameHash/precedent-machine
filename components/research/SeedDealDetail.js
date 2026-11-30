@@ -180,10 +180,10 @@ function DealReader({ data, initialField, factId, backHref }) {
   }
   return <main className={styles.detail}>
     <Head><title>{deal.target + ' · Deal research'}</title></Head>
-    <Link href={backHref || '/research/seed'} className={styles.back}>← Deal index</Link>
+    <Link href={backHref || '/research/seed'} className={styles.back}>Deal directory</Link>
     <header className={styles.header}>
-      <div><p className={styles.overline}>Acquisition of</p><h1>{deal.target}</h1>
-        <div className={styles.acquirer}>by {deal.buyer}</div></div>
+      <div><h1>{deal.target}</h1>
+        <div className={styles.acquirer}>Buyer · {deal.buyer}</div></div>
       <dl className={styles.identity}><div><dt>Status</dt><dd>{deal.status || 'Unrecorded'}</dd></div>
         <div><dt>Announced</dt><dd>{dateValue(deal.announced) || deal.announced || 'Unrecorded'}</dd></div></dl>
     </header>

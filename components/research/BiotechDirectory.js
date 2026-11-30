@@ -25,18 +25,20 @@ function directoryHref(params = {}, changes = {}) {
 }
 
 function CoverageChart({ data }) {
-  const { years, filters } = data;
+  const { years, filters, stats, chartSource } = data;
   const [open, setOpen] = useState(false);
   if (!years.length) return null;
   const max = Math.max(...years.map(item => item.count));
-  return <section className={styles.chart} aria-label="Deals by announcement year">
-    <div className={styles.chartHead}><h2>Deals by announcement year</h2>
-      <button type="button" aria-expanded={open} aria-controls="year-plot" onClick={() => setOpen(!open)}>{open ? 'Hide chart' : 'Show chart'}</button>
+  const peaks = years.filter(item => item.count === max);
+  const headline = peaks.length === 1 ? `${peaks[0].year} had the most announcements (${max})` : 'Deals by announcement year';
+  return <figure className={styles.chart} aria-label="Deals by announcement year">
+    <div className={styles.chartHead}><h2>{headline}</h2>
+      <button type="button" aria-expanded={open} aria-controls="year-plot year-plot-source" onClick={() => setOpen(!open)}>{open ? 'Hide chart' : 'Show chart'}</button>
     </div>
     <div id="year-plot" className={styles.plot} data-open={open}>
       {years.map(({ year, count }) => <Link prefetch={false} key={year}
         className={styles.column} aria-current={filters.year === year ? 'true' : undefined}
-        aria-label={`Filter to ${year}, ${count} deals`} href={directoryHref(filters, { year: filters.year === year ? '' : year })}>
+        title={`${year} · ${count} announcements`} aria-label={`Filter to ${year}, ${count} deals`} href={directoryHref(filters, { year: filters.year === year ? '' : year })}>
         <span className={styles.columnSpace}>
           <span className={styles.bar} style={{ height: `${count / max * 100}%` }}>
             <span className={styles.barValue}>{count}</span>
@@ -45,7 +47,8 @@ function CoverageChart({ data }) {
         <span className={styles.year}><span>{year.slice(0, 2)}</span>{year.slice(-2)}</span>
       </Link>)}
     </div>
-  </section>;
+    <figcaption id="year-plot-source" className={styles.chartSource}>{chartSource || 'Research snapshot, export date unavailable'}. Public biopharma targets, {dateValue(stats.firstAnnounced)} to {dateValue(stats.lastAnnounced)} (n = {formatter.format(stats.deals)}). Counts measure announcements and include separate competing bids and withdrawn proposals.</figcaption>
+  </figure>;
 }
 
 function Filters({ data, onChange }) {
@@ -66,7 +69,7 @@ function Filters({ data, onChange }) {
     <div className={styles.searchLine}>
       <label className={styles.search}>
         <span className={styles.srOnly}>Search by company</span>
-        <span className={styles.lens} aria-hidden="true" />
+
         <input type="search" name="q" maxLength={1000} placeholder="Search target or buyer" defaultValue={filters.q} />
       </label>
       <button type="submit" className={styles.searchButton}>Search</button>
@@ -108,7 +111,7 @@ function ResearchLinks({ data }) {
       onClick={() => setOpen(!open)}>Research collections <span>{open ? 'Close' : 'Browse'}</span></button>
     <div id="research-collections" className={styles.collections} data-open={open}>
     {featured && <div className={styles.featured}>
-      <h2 className={styles.kicker}>Deal in focus</h2>
+      <h2>Deal in focus</h2>
       <Link prefetch={false} className={styles.featureTitle} href={directoryHref({}, { deal: featured.id })}>{featured.target}</Link>
       <p>{featured.buyer}</p>
       <div className={styles.featurePaths}>
@@ -183,9 +186,8 @@ export default function BiotechDirectory({ initial }) {
     <main className={styles.directory}>
       <div className={styles.hero}>
         <div className={styles.intro}>
-          <p className={styles.kicker}>Public-target transactions</p>
           <h1>Biotech M&amp;A</h1>
-          <p className={styles.lede}>Research deal economics, bidding histories and signed agreement terms.</p>
+          <p className={styles.lede}>Research the economics, bidding histories and signed agreements of public biopharma targets.</p>
           <p className={styles.scope}><span>{formatter.format(stats.deals)} deals</span><span>{formatter.format(stats.fields)} fields</span>{range && <span>{range}</span>}</p>
         </div>
         <CoverageChart data={initial} />

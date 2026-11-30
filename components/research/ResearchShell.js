@@ -25,12 +25,11 @@ export default function ResearchShell({ active, children, restricted = false, si
     }
   }
 
-  return <div className={styles.shell}>
+  return <div className={styles.shell} data-research-workspace>
     <a href="#research-content" className={styles.skip}>Skip to research</a>
     <header className={styles.masthead}>
       <div className={styles.bar}>
         <Link prefetch={false} className={styles.brand} href="/">
-          <span aria-hidden="true" className={styles.mark}><i /><i /><i /></span>
           Corpus
         </Link>
         <span className={styles.product}>Biotech M&amp;A</span>
