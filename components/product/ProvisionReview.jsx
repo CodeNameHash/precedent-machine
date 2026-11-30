@@ -8,6 +8,7 @@ import { Breadcrumbs } from '../UI';
 import { displayIdentityParties } from '../../lib/product/identity-display';
 import { previewFactsFromWorkspace } from '../../lib/product/provisions-preview';
 import { buildReviewView } from '../../lib/product/review-view';
+import { hydrateReviewSave, latestReviewWorkspace } from '../../lib/product/review-workspace-update';
 import { displayReviewLabel } from '../../lib/product/review-labels';
 import { buildTableView } from '../../lib/product/table-view';
 import legalSchemaV2 from '../../contracts/product/legal-schema.v2.json';
@@ -168,7 +169,7 @@ export default function ProvisionReview({ runId }) {
     const response = await fetch(`/api/product/review/${runId}`, { cache: 'no-store' });
     const value = await response.json();
     if (!response.ok) throw new Error(value.error || 'Review could not load');
-    setWorkspace(value);
+    setWorkspace((current) => latestReviewWorkspace(current, value));
   }
   useEffect(() => { load().catch((failure) => setError(failure.message)); }, [runId]);
 
@@ -179,15 +180,16 @@ export default function ProvisionReview({ runId }) {
       const response = await fetch(`/api/product/review/${runId}`, {
         method: 'POST',
         headers: HEADERS,
-        body: JSON.stringify({ expected_version: workspace.review.version, idempotency_key: crypto.randomUUID(), command: value }),
+        body: JSON.stringify({ expected_version: workspace.review.version, idempotency_key: crypto.randomUUID(), known_draft_analysis_id: workspace.analysis.draft_analysis_id, command: value }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || result.error || 'Review action failed');
-      setWorkspace(result);
-      return result;
+      const updated = hydrateReviewSave(workspace, result);
+      setWorkspace((current) => latestReviewWorkspace(current, updated));
+      return updated;
     } catch (failure) {
+      try { await load(); } catch { /* keep the original failure */ }
       setError(failure.message);
-      try { await load(); } catch { /* keep the last error */ }
       return null;
     } finally {
       setBusy(false);

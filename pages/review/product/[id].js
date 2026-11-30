@@ -34,6 +34,6 @@ export default function ProductReviewPage() {
   const focus = id ? resolveFocus(router.query, brief) : [];
   const legacy = router.query.legacy === '1';
   return id ? (legacy
-    ? <ReviewWorkspace runId={id} focus={focus} brief={brief} allSectionsHref={legacySectionsHref(id, focus)} />
-    : <ProvisionReview runId={id} />) : null;
+    ? <ReviewWorkspace key={id} runId={id} focus={focus} brief={brief} allSectionsHref={legacySectionsHref(id, focus)} />
+    : <ProvisionReview key={id} runId={id} />) : null;
 }

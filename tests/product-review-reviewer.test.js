@@ -220,3 +220,57 @@ test('an old stored state without reviewer fields still loads and decides', asyn
   assert.equal(Object.hasOwn(after, 'comment_reviewer'), false);
   assert.equal(after.decided_by_reviewer.name, 'Ben Goodchild');
 });
+
+test('browser saves reuse only the matching draft and keep current sources and review history', async () => {
+  const { hydrateReviewSave, latestReviewWorkspace } = require('../lib/product/review-workspace-update');
+  const { ProductPhase1StoreError } = require('../lib/product/phase-1-store');
+  const analysis = analysisFixture();
+  const state = initialiseReviewState(analysis, { clock });
+  const store = storeDouble(analysis, state);
+  let sources = [];
+  store.listReferenceSources = async () => sources;
+  const handler = handlerFor(store, clientWith([]));
+  async function get() {
+    const response = responseDouble();
+    await handler({ method: 'GET', query: { id: runId }, headers: {} }, response);
+    assert.equal(response.statusCode, 200);
+    return response.body;
+  }
+  const initial = await get();
+  const decide = { type: 'DECIDE_ITEM', item_id: state.items.find(item => item.kind === 'PROPOSAL').item_id, decision: 'ACCEPTED' };
+  async function save(command, version, pin) {
+    const response = responseDouble();
+    await handler(post({ expected_version: version, command, known_draft_analysis_id: pin, idempotency_key: 'key-' + version }), response);
+    return response;
+  }
+
+  sources = [{ source_id: 'another-agreement' }];
+  const saved = await save(decide, 1, analysis.draft_analysis_id);
+  assert.equal(saved.statusCode, 200);
+  assert.equal(saved.body.schema_version, 'PRODUCT_REVIEW_UPDATE/V1');
+  assert.equal(Object.hasOwn(saved.body, 'analysis'), false);
+  const updated = hydrateReviewSave(initial, saved.body);
+  assert.equal(updated.analysis, initial.analysis);
+  assert.deepEqual(updated, await get());
+  assert.equal(latestReviewWorkspace(updated, initial), updated);
+  assert.equal(latestReviewWorkspace(initial, updated), updated);
+  assert.equal(latestReviewWorkspace(null, initial), initial);
+
+  for (const key of ['analysis_run_id', 'draft_analysis_id']) {
+    const foreign = { ...initial, analysis: { ...initial.analysis, [key]: 'different' } };
+    assert.throws(() => hydrateReviewSave(foreign, saved.body), /could not be matched/);
+  }
+  const full = await save({ type: 'RESET_ITEM', item_id: decide.item_id }, 2, 'outdated-draft');
+  assert.equal(full.statusCode, 200);
+  assert.deepEqual(hydrateReviewSave(updated, full.body), await get());
+  assert.equal(full.body.schema_version, 'PRODUCT_REVIEW_WORKSPACE/V1');
+  const ordinary = await save(decide, 3);
+  assert.equal(ordinary.body.schema_version, 'PRODUCT_REVIEW_WORKSPACE/V1');
+  assert.deepEqual(ordinary.body, await get());
+
+  store.saveReview = async () => { throw new ProductPhase1StoreError('OPTIMISTIC_LOCK_CONFLICT', 'stale version'); };
+  const conflict = await save({ type: 'RESET_ITEM', item_id: decide.item_id }, 2, analysis.draft_analysis_id);
+  assert.equal(conflict.statusCode, 409);
+  assert.equal(conflict.body.error, 'OPTIMISTIC_LOCK_CONFLICT');
+  assert.deepEqual(await get(), ordinary.body);
+});

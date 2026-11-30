@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildReviewView } from '../../lib/product/review-view';
+import { hydrateReviewSave, latestReviewWorkspace } from '../../lib/product/review-workspace-update';
 import { displayIdentityParties } from '../../lib/product/identity-display';
 import { displaySectionReference } from '../../lib/product/section-reference-display';
 import { displayReviewLabel } from '../../lib/product/review-labels';
@@ -356,7 +357,7 @@ export default function ReviewWorkspace({ runId, focus = [], allSectionsHref = n
   async function load() {
     setError('');
     const response = await fetch(`/api/product/review/${runId}`, { cache: 'no-store' });
-    const value = await response.json(); if (!response.ok) throw new Error(value.error || 'Review could not load'); setWorkspace(value);
+    const value = await response.json(); if (!response.ok) throw new Error(value.error || 'Review could not load'); setWorkspace((current) => latestReviewWorkspace(current, value));
   }
   useEffect(() => { load().catch((failure) => setError(failure.message)); }, [runId]);
   const view = useMemo(() => workspace ? buildReviewView(workspace) : null, [workspace]);
@@ -368,10 +369,13 @@ export default function ReviewWorkspace({ runId, focus = [], allSectionsHref = n
       ? pendingAction.current : { signature, idempotencyKey: crypto.randomUUID() };
     pendingAction.current = pending;
     try {
-      const response = await fetch(`/api/product/review/${runId}`, { method: 'POST', headers, body: JSON.stringify({ expected_version: workspace.review.version, idempotency_key: pending.idempotencyKey, command: value }) });
+      const response = await fetch(`/api/product/review/${runId}`, { method: 'POST', headers, body: JSON.stringify({ expected_version: workspace.review.version, idempotency_key: pending.idempotencyKey, known_draft_analysis_id: workspace.analysis.draft_analysis_id, command: value }) });
       const result = await response.json();
       if (!response.ok) { const failure = new Error(result.message || result.error || 'Review action failed'); failure.status = response.status; throw failure; }
-      pendingAction.current = null; setWorkspace(result); return result;
+      const updated = hydrateReviewSave(workspace, result);
+      pendingAction.current = null;
+      setWorkspace((current) => latestReviewWorkspace(current, updated));
+      return updated;
     } catch (failure) {
       if (failure.status && failure.status < 500 && failure.status !== 409) pendingAction.current = null;
       try { await load(); } catch {}
