@@ -4,6 +4,7 @@ import styles from './ResearchShell.module.css';
 
 const sections = [
   { key: 'deals', label: 'Deal directory', href: '/research/seed' },
+  { key: 'storylines', label: 'Deal Storylines', href: '/storylines/deals' },
   { key: 'compare', label: 'Compare deals', href: '/research/compare' },
   { key: 'evidence', label: 'Evidence search', href: '/research/seed?view=fields' },
 ];

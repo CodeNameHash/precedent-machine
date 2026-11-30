@@ -10,6 +10,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
 import Link from 'next/link';
+import { nativeReviewResource } from '../../lib/research/native-review-route';
 import { useDeal } from '../../lib/useSupabaseData';
 import { reconstructReviewDeal } from '../../lib/queries/reconstruct-review-deal';
 import { useLazyAgreementSource } from '../../lib/useLazyAgreementSource';
@@ -215,7 +216,7 @@ function SectionBlock({
   );
 }
 
-export default function ReviewPage() {
+export default function ReviewPage({ researchId = null }) {
   const router = useRouter();
   // Tolerate stray punctuation glued onto the id (e.g. a trailing "." from a
   // link in prose) — extract the first UUID-shaped token.
@@ -243,7 +244,7 @@ export default function ReviewPage() {
   // scalars + deal_facts/advisors_v2/merger_form/topology — use the slim
   // ?view=header response instead of the full deal row (which ships
   // metadata.full_text/classified_sections/extraction_runs, 735KB-1.5MB raw).
-  const { deal, loading: dealLoading, error: dealError } = useDeal(dealId, { view: 'header' });
+  const { deal, loading: dealLoading, error: dealError } = useDeal(dealId, { view: 'header', url: researchId && nativeReviewResource(researchId, 'deal') });
 
   // E4 (2026-07-19 pre-demo audit): an unknown/garbage deal id used to
   // render the masthead + nav chrome forever with no deal data and no
@@ -274,7 +275,7 @@ export default function ReviewPage() {
     setReviewDeal(null);
     setCardsLoading(true);
     setCardsError(null);
-    fetch(`/api/review/${encodeURIComponent(dealId)}/cards`)
+    fetch(researchId ? nativeReviewResource(researchId, 'cards') : `/api/review/${encodeURIComponent(dealId)}/cards`)
       .then(async (response) => {
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload.error || `HTTP ${response.status}`);
@@ -298,7 +299,7 @@ export default function ReviewPage() {
     return () => {
       cancelled = true;
     };
-  }, [router.isReady, dealId]);
+  }, [router.isReady, dealId, researchId]);
 
   /* ── Agreement source (Q4, perf quick-wins) ── deferred to
      requestIdleCallback after the tables above have rendered; ensureLoaded()
@@ -309,7 +310,7 @@ export default function ReviewPage() {
     loading: sourceLoading,
     attempted: sourceAttempted,
     ensureLoaded: ensureAgreementSourceLoaded,
-  } = useLazyAgreementSource(dealId);
+  } = useLazyAgreementSource(dealId, researchId && nativeReviewResource(researchId, 'source'));
 
   /* ── Sections ── */
   const reviewDealForTables = useMemo(() => reviewDeal || EMPTY_REVIEW_DEAL, [reviewDeal]);
@@ -334,10 +335,10 @@ export default function ReviewPage() {
      page-level batch. The provisions nav, scrollspy and corpus sidebar all
      keep operating on the PRIMARY deal only. */
   const compareIds = useMemo(
-    () => (router.isReady ? parseCompareIds(router.query.compare, dealId) : []),
-    [router.isReady, router.query.compare, dealId],
+    () => (!researchId && router.isReady ? parseCompareIds(router.query.compare, dealId) : []),
+    [researchId, router.isReady, router.query.compare, dealId],
   );
-  const marketMode = router.isReady && ['1', 'true'].includes(String(router.query.market || ''));
+  const marketMode = !researchId && router.isReady && ['1', 'true'].includes(String(router.query.market || ''));
   const legacyMarketStatsContained = true;
   // C (deal-to-market/compare robustness): each hook now returns its data
   // alongside a retry() -- see compareData.js's fetchJson timeout/retry
@@ -699,7 +700,8 @@ export default function ReviewPage() {
     }
     if (!reviewDeal || openedRouteCardRef.current === routeCardKey) return;
     const reviewDealId = reviewDeal.dealId || reviewDeal.deal_id;
-    if (reviewDealId && String(reviewDealId) !== String(dealId)) return;
+    const expectedDealId = researchId ? deal?.id : dealId;
+    if (reviewDealId && String(reviewDealId) !== String(expectedDealId)) return;
     const target = String(cardParam);
     const match = (reviewDeal.cards || []).find(
       (c) => String(c.id || c.provision_instance_id) === target,
@@ -710,7 +712,7 @@ export default function ReviewPage() {
     } else {
       setOverlayCard(null);
     }
-  }, [router.isReady, router.query.card, dealId, reviewDeal, openSourceOverlay]);
+  }, [router.isReady, router.query.card, dealId, researchId, deal?.id, reviewDeal, openSourceOverlay]);
 
   const setAllSections = useCallback((open) => {
     document.querySelectorAll('details.mtx-section').forEach((d) => { d.open = open; });
@@ -787,6 +789,17 @@ export default function ReviewPage() {
         <div className="flex flex-1 min-h-0">
           <ProvisionNav sections={sections} activeId={activeId} onJump={jump} marketMode={marketMode} />
           <main className="relative flex-1 min-w-0 px-5 lg:px-9 pt-6 pb-7">
+            {researchId && sections.length > 0 && (
+              <select
+                aria-label="Provisions"
+                className="md:hidden absolute top-1 left-5 z-10 w-32 bg-white text-[10px] text-inkMid"
+                value=""
+                onChange={(event) => jump(event.target.value)}
+              >
+                <option value="" disabled>Jump to provision</option>
+                {sections.map(section => <option key={section.id} value={section.id}>{section.title}</option>)}
+              </select>
+            )}
             {/* Collapse/expand all — absolutely positioned top-right so the
                 main content doesn't move down (Ben round 2). */}
             <div className="absolute right-5 lg:right-9 top-1.5 flex items-center gap-2 z-10">
@@ -809,7 +822,7 @@ export default function ReviewPage() {
             ) : null}
 
             <div className={wideLayout ? 'space-y-10 max-w-5xl w-full mx-auto' : 'space-y-10 max-w-3xl mx-auto'}>
-              <CanonicalReviewSection dealId={dealId}
+              <CanonicalReviewSection dealId={researchId ? null : dealId}
                 onSelectCanonicalContext={selectCanonicalContext}
                 selectedCanonicalRowKey={canonicalSelection?.rowKey || null}
                 onContextStateChange={setCanonicalReviewState}
@@ -904,6 +917,7 @@ export default function ReviewPage() {
               <MarketDrilldownSidebar context={canonicalSelection.context} onClose={clearSelection} />
             ) : (
               <ClauseSidebar
+                dealOnly={Boolean(researchId)}
                 card={selectedCard}
                 rowFocus={selectedRowFocus}
                 dealId={dealId}

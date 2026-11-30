@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { useUser } from '../../lib/useUser';
 import { ViewModeToggle } from '../ViewModeContext';
 
-export default function TopBar() {
+export default function TopBar({ readOnly = false, recordHref = null }) {
   const { user, logout } = useUser();
 
   return (
@@ -29,9 +29,10 @@ export default function TopBar() {
         >
           Return to Index
         </Link>
+        {recordHref && <Link href={recordHref} className="text-xs font-ui text-inkLight hover:text-ink">Deal record</Link>}
       </div>
       <div className="flex items-center gap-4">
-        <ViewModeToggle />
+        {!readOnly && <ViewModeToggle />}
         {user && (
           <>
             <span className="text-sm text-inkLight hidden sm:inline">{user.name}</span>

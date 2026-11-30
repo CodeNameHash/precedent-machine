@@ -1,0 +1,21 @@
+.product{background:white;color:#03203d;min-height:100vh}
+.masthead{height:76px;display:flex;align-items:center;gap:28px;padding:0 40px;border-bottom:1px solid #dce3e1;background:white;font-family:'Inter Tight',Arial,sans-serif}
+.brand{display:flex;align-items:center;gap:12px;color:#03203d;text-decoration:none}
+.logo{display:flex;flex-shrink:0;flex-direction:column;justify-content:center;gap:1px;background:#03203d;color:white;width:40px;height:40px;padding-left:7px;font-weight:800;font-size:12.5px;line-height:.88;letter-spacing:-.03em}
+.identity{display:flex;flex-direction:column;font-weight:600;letter-spacing:-.03em;font-size:20px;line-height:1}
+.identity small{margin-top:4px;font-size:8.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#6b7785}
+.sections,.account{display:flex;align-items:center;gap:24px}
+.sections a{color:#33475e;text-decoration:none;font:14.5px/1.5 'Source Serif 4',Georgia,serif;padding:8px 0;border-bottom:1px solid transparent}
+.sections a[aria-current]{color:#03203d;font-weight:600;border-bottom:1px solid #03203d}
+.account{margin-left:auto;gap:16px;color:#6b7785;font-size:14px}
+.account b{display:grid;place-content:center;border-radius:50%;background:#f1f4f8;color:#0b3d71;width:26px;height:26px;font-size:11px}
+.account button{background:none;color:inherit;border:0;font-size:12px;line-height:16px;cursor:pointer}
+@media(max-width:767px){.masthead{padding:0 16px;gap:12px}.sections,.account>span{display:none}.account{gap:10px}}
+
+@media(max-width:639px){.toggle{display:none}}
+
+.dealLinks{position:relative;font-size:12px;color:#33475e}
+.dealLinks summary{cursor:pointer;white-space:nowrap}
+.dealLinks nav{position:absolute;z-index:15;right:0;top:calc(100% + 6px);min-width:155px;display:grid;background:#fff;border:1px solid #b9c8da;box-shadow:0 4px 12px #03203d18}
+.dealLinks a{padding:10px 12px;color:#03203d;text-decoration:none}
+.dealLinks a:hover,.dealLinks a:focus-visible{background:#f1f4f8}

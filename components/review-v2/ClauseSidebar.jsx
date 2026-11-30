@@ -781,7 +781,7 @@ function ItemFrequencySummary({ frequency }) {
 // (if any). Distinct loading/error/empty states so a row that genuinely has
 // no comparable corpus data (rare) says so honestly instead of rendering
 // nothing with no explanation.
-function RowCorpusContext({ rowFocus, rowContext, loading, error, onDrillItem }) {
+function RowCorpusContext({ rowFocus, rowContext, loading, error, onDrillItem, dealOnly = false }) {
   const hasInstrument = rowContext && rowContext.instrument && rowContext.instrument.dealsWithInstrument > 0;
   const hasFeatures = rowContext && Array.isArray(rowContext.features) && rowContext.features.some((f) => f);
   const itemFrequency = rowContext && rowContext.itemFrequency;
@@ -807,7 +807,7 @@ function RowCorpusContext({ rowFocus, rowContext, loading, error, onDrillItem })
           {hasFeatures ? rowContext.features.filter(Boolean).map((f) => <FeatureDistribution key={f.attribute} feature={f} itemCode={rowFocus && rowFocus.itemCode} />) : null}
         </>
       ) : requested ? (
-        <div className="text-[11px] text-[#9A9A9A]" data-testid="row-corpus-context-empty-genuine">No corpus comparison captured for this row yet.</div>
+        <div className="text-[11px] text-[#9A9A9A]" data-testid="row-corpus-context-empty-genuine">{dealOnly ? 'Peer comparisons are unavailable in this review.' : 'No corpus comparison captured for this row yet.'}</div>
       ) : !hasCurrentTreatments ? (
         <div className="text-[10px] text-[#B0B0B0]" data-testid="row-corpus-context-empty-uncomparable">This row doesn&apos;t map to a single comparable feature.</div>
       ) : null}
@@ -989,7 +989,7 @@ function EmptyState() {
   );
 }
 
-function ClauseSidebarContent({ card, rowFocus = null, dealId, dealSector, onClose, onViewInAgreement }) {
+function ClauseSidebarContent({ dealOnly = false, card, rowFocus = null, dealId, dealSector, onClose, onViewInAgreement }) {
   const { isEdit } = useViewMode();
   const [tab, setTab] = useState('context');
   const [filters, setFilters] = useState({ sector: '', yearFrom: '', size: '', lawFirm: '', buyer: '', form: '' });
@@ -1019,7 +1019,7 @@ function ClauseSidebarContent({ card, rowFocus = null, dealId, dealSector, onClo
   }, [card ? (card.id || card.provision_instance_id) : null, rowKey]);
 
   const query = useMemo(() => {
-    if (!code) return null;
+    if (dealOnly || !code) return null;
     const params = new URLSearchParams({ code });
     if (dealId) params.set('deal_id', dealId);
     if (filters.sector) params.set('sector', filters.sector);
@@ -1042,7 +1042,7 @@ function ClauseSidebarContent({ card, rowFocus = null, dealId, dealSector, onClo
       params.set('itemCode', rowFocus.itemCode);
     }
     return params.toString();
-  }, [code, dealId, filters, rowFocus, drill]);
+  }, [dealOnly, code, dealId, filters, rowFocus, drill]);
 
   // Corpus-stats fetch timeout: the DB-down incident showed a stalled
   // request just spins forever with no visible failure -- bound it so a
@@ -1150,7 +1150,7 @@ function ClauseSidebarContent({ card, rowFocus = null, dealId, dealSector, onClo
             drill ? (
               <ItemDrillBlock drill={drill} rowContext={rowContext} loading={loading} error={error} onBack={() => setDrill(null)} />
             ) : (
-              <RowCorpusContext rowFocus={rowFocus} rowContext={rowContext} loading={loading} error={error} onDrillItem={setDrill} />
+              <RowCorpusContext dealOnly={dealOnly} rowFocus={rowFocus} rowContext={rowContext} loading={loading} error={error} onDrillItem={setDrill} />
             )
           ) : null}
 
@@ -1159,7 +1159,7 @@ function ClauseSidebarContent({ card, rowFocus = null, dealId, dealSector, onClo
               deals), kept intact but collapsed by default and visually
               secondary now that (b) above answers the comparison question
               directly for the clicked row. */}
-          <details className="border-b border-[#E0E0E0]" data-testid="refine-peer-set-disclosure">
+          {!dealOnly && <details className="border-b border-[#E0E0E0]" data-testid="refine-peer-set-disclosure">
             <summary className={`cursor-pointer select-none px-3.5 py-2 ${LAB_SM} hover:text-[#1F1F1F]`}>
               Refine the peer set{stats ? ` · ${stats.peerSetSize} deals` : ''}
             </summary>
@@ -1240,7 +1240,7 @@ function ClauseSidebarContent({ card, rowFocus = null, dealId, dealSector, onClo
                 ))}
               </div>
             ) : null}
-          </details>
+          </details>}
 
           <ViewClauseExpander
             quote={displayQuote}
@@ -1255,7 +1255,7 @@ function ClauseSidebarContent({ card, rowFocus = null, dealId, dealSector, onClo
 
   return (
     <aside
-      className="hidden lg:flex flex-col w-[320px] shrink-0 border-l border-[#E0E0E0] bg-white sticky overflow-y-auto mtx-scrollbar-thin"
+      className={`${dealOnly && card ? 'flex max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:!top-auto max-lg:!h-auto max-lg:max-h-[58vh] max-lg:shadow-xl max-lg:border-t' : 'hidden'} lg:flex flex-col lg:w-[320px] shrink-0 border-l border-[#E0E0E0] bg-white lg:sticky overflow-y-auto mtx-scrollbar-thin`}
       style={{ top: 'var(--mtx-head-h, 108px)', height: 'calc(100vh - var(--mtx-head-h, 108px))', fontFamily: 'var(--mtx-sans)' }}
       data-testid="clause-sidebar"
     >

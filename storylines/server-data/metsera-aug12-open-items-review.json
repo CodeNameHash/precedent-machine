@@ -1,0 +1,117 @@
+{
+  "schema": "reviewed-advice-list/1",
+  "reading_revision": "46663538a72a49ab6cea28d4b8754ea9b3a99fd380616b79a25673bccd5d5845",
+  "detail_id": "combined-event-detail:95f5a5802e4c4d7226edec386824f8df6895471780d71fc61cf18cf4fa2eb05f",
+  "event_id": "occurrence:45333f0b39f8098f8103e0bd1be7f285866ad08ae8fbd1348d59695d5675091e",
+  "reviewer_kind": "AGENT_SOURCE_REVIEW",
+  "human_review": "NOT_REVIEWED",
+  "fact_acceptance": false,
+  "heading": "August 11 Party 2 Open Items",
+  "introduction": "Management, Board members and Paul, Weiss noted that Party 2’s August 11 proposal letter:",
+  "claim": {
+    "claim_id": "combined-event-claim:0f409f894befbf2eaaf0fe462b85a6ad281a29551b76f21ab9b4c9d85e774bdd",
+    "text": "They identified six matters, termed the August 11 Party 2 Open Items: the letter lacked commitments on efforts to make CVR payments payable, CVR deadlines, specified equity-award treatment and a regulatory-matters exception to Company Material Adverse Effect. It included a termination fee of 3.9% of Metsera's “fully diluted equity value to be paid”, payable by Metsera in customary circumstances, including an adverse recommendation change, and over a month of exclusivity.",
+    "placement": {
+      "detail_section": "advice",
+      "card_role": "NONE",
+      "term_label": null,
+      "claim_id": "combined-event-claim:0f409f894befbf2eaaf0fe462b85a6ad281a29551b76f21ab9b4c9d85e774bdd"
+    },
+    "references": [
+      {
+        "record_ref": {
+          "occurrence_id": "occurrence:b0642d84cc90f55e8c175fd1766913824b827b795f298dbd70be63f4b140c0d3",
+          "concept_id": "adviser.advice",
+          "record_kind": "DRAFT_PROPOSAL",
+          "record_id": "candidate:ea5cf6874680ac6e4e6900054c0c89ff67d022ac839a93d93683697aed3570cb",
+          "selected_revision_id": "revision:8ece001a473b0a38909320c456dbf0b0773e7d4f380269416e905e41d2f29fc5"
+        },
+        "evidence_span_ids": [
+          "evidence-span:aa2b5e5dd3b10a7a91b35566a00b211163edb4bee55ff854242ac6c1f26543c4"
+        ],
+        "source_indices": [
+          19
+        ],
+        "owner_event_id": "occurrence:45333f0b39f8098f8103e0bd1be7f285866ad08ae8fbd1348d59695d5675091e"
+      }
+    ],
+    "owner_event_id": "occurrence:45333f0b39f8098f8103e0bd1be7f285866ad08ae8fbd1348d59695d5675091e",
+    "status": "PROPOSED_SOURCE_BOUND_CLAIM"
+  },
+  "record": {
+    "concept_id": "adviser.advice",
+    "status": "STATED",
+    "value": {
+      "advice_date": "2025-08-12",
+      "adviser": "Representatives of Paul, Weiss, jointly with members of Metsera management and the Board",
+      "disclosed_substance": "The participants described the August 11 Proposals and conversations with Pfizer and Party 2. They explained that the Party 2 proposal could be restructured so Metsera stockholders would receive Party 2 stock and the CVR on a tax-deferred basis. They noted that Party 2's letter had no commitment on efforts to cause CVR payments, no CVR deadlines, no specified treatment of Metsera equity awards and no regulatory-matters exception to Company Material Adverse Effect. It included a termination fee of 3.9% of Metsera’s “fully diluted equity value to be paid”, payable by Metsera in customary circumstances, including a recommendation change adverse to a Party 2 transaction, and over a month of exclusivity. These six matters were called the “August 11 Party 2 Open Items”.",
+      "meeting_reference": {
+        "kind": "CANDIDATE",
+        "candidate_id": "candidate:a559370b4ab16f591dc2c57ff326b1cd4f6b4a915ebe2a02bb225d3a49dce5c5",
+        "concept_id": "meeting.occurrence",
+        "evidence_span_id": "evidence-span:88a822ab2745f84058536db241a6638c9911aeca90eede27ca75b43fb1fa195f"
+      },
+      "recipient": "Metsera Board",
+      "relative_time": "At the meeting",
+      "subject": "August 11 Proposals, potential tax-deferred restructuring and August 11 Party 2 Open Items.",
+      "substance_disclosure": "SUBSTANCE_STATED"
+    },
+    "references": [
+      {
+        "record_ref": {
+          "occurrence_id": "occurrence:b0642d84cc90f55e8c175fd1766913824b827b795f298dbd70be63f4b140c0d3",
+          "concept_id": "adviser.advice",
+          "record_kind": "DRAFT_PROPOSAL",
+          "record_id": "candidate:ea5cf6874680ac6e4e6900054c0c89ff67d022ac839a93d93683697aed3570cb",
+          "selected_revision_id": "revision:8ece001a473b0a38909320c456dbf0b0773e7d4f380269416e905e41d2f29fc5"
+        },
+        "evidence_span_ids": [
+          "evidence-span:aa2b5e5dd3b10a7a91b35566a00b211163edb4bee55ff854242ac6c1f26543c4",
+          "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337",
+          "evidence-span:88a822ab2745f84058536db241a6638c9911aeca90eede27ca75b43fb1fa195f",
+          "evidence-span:dafa41a0acb981d73563b7bec06850c7c7b70a055cf3c8800447ae33603dd8e3"
+        ],
+        "source_indices": [
+          19
+        ],
+        "owner_event_id": "occurrence:45333f0b39f8098f8103e0bd1be7f285866ad08ae8fbd1348d59695d5675091e"
+      }
+    ],
+    "claim_ids": [
+      "combined-event-claim:d28af8861c192c9b276bccd86d1bcc444eec5386f3132b62bc244bd51b569bdf",
+      "combined-event-claim:0f409f894befbf2eaaf0fe462b85a6ad281a29551b76f21ab9b4c9d85e774bdd"
+    ],
+    "claim_association": "SHARED_RECORD_REFERENCE_NOT_FIELD_IDENTITY"
+  },
+  "evidence": {
+    "schema": "storylines-scoped-evidence/1.0.0",
+    "read_scope": {
+      "analysis_run_id": "analysis-run:4d4781f8d39f1911b2693ae114291208d1bfaf0c206cc098c55364e217a645a2"
+    },
+    "evidence_span_id": "evidence-span:aa2b5e5dd3b10a7a91b35566a00b211163edb4bee55ff854242ac6c1f26543c4",
+    "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+    "source_unit_id": "source-unit:e5872fd9cf5dca1128912eba17b769229c8856adc3c2d47873885c439c34cef8",
+    "start_byte": 148049,
+    "end_byte": 149288,
+    "quotation": "At the meeting, members of Metsera management and the Board and representatives of Paul, Weiss (i) described the terms of the August 11 Proposals, including the conversation with representatives of Pfizer and Party 2, (ii) explained that the August 11 Party 2 Proposal could be restructured such that the receipt of Party 2 stock and the CVR in the transaction by Metsera stockholders would be on a tax-deferred basis and (iii) noted that, among other things, the letter setting out the terms of the August 11 Party 2 Proposal (a) did not provide any commitment as to the efforts to be expended to cause the payments under the CVR to become payable, (b) did not specify deadlines for the CVRs, (c) did not specify the treatment of Metsera’s equity awards, (d) did not include an exception in the definition of Company Material Adverse Effect for regulatory matters, (e) included a termination fee of 3.9% of Metsera’s “fully diluted equity value to be paid” by Metsera in customary circumstances, including if Metsera changes its recommendation to be adverse to a transaction with Party 2 and (f) included an exclusivity period of over a month (such matters described in clauses (a) to (f), the “August 11 Party 2 Open Items”).",
+    "source_index": 19
+  },
+  "items": [
+    "did not provide any commitment as to the efforts to be expended to cause the payments under the CVR to become payable",
+    "did not specify deadlines for the CVRs",
+    "did not specify the treatment of Metsera’s equity awards",
+    "did not include an exception in the definition of Company Material Adverse Effect for regulatory matters",
+    "included a termination fee of 3.9% of Metsera’s “fully diluted equity value to be paid” by Metsera in customary circumstances, including if Metsera changes its recommendation to be adverse to a transaction with Party 2",
+    "included an exclusivity period of over a month"
+  ],
+  "separators": [
+    "(a) ",
+    ", (b) ",
+    ", (c) ",
+    ", (d) ",
+    ", (e) ",
+    " and (f) ",
+    ""
+  ],
+  "list_quotation": "(a) did not provide any commitment as to the efforts to be expended to cause the payments under the CVR to become payable, (b) did not specify deadlines for the CVRs, (c) did not specify the treatment of Metsera’s equity awards, (d) did not include an exception in the definition of Company Material Adverse Effect for regulatory matters, (e) included a termination fee of 3.9% of Metsera’s “fully diluted equity value to be paid” by Metsera in customary circumstances, including if Metsera changes its recommendation to be adverse to a transaction with Party 2 and (f) included an exclusivity period of over a month"
+}

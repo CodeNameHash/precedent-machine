@@ -1,0 +1,535 @@
+{
+  "schema": "reviewed-proposal-term-collapse/1",
+  "maximum_claim_id": "combined-event-claim:41b6532d38af0e14c675273db3104867b92f3afcb64362f7e9e254ad63cf969f",
+  "consideration_claim_id": "combined-event-claim:1c7623fdc6d6494377eaca9b066305ca4116d872cf1c55df68c41756953e29e8",
+  "condition_text": "Non-tradeable CVR; payment depends on milestones by specified deadlines.",
+  "condition_evidence": {
+    "schema": "storylines-scoped-evidence/1.0.0",
+    "read_scope": {
+      "analysis_run_id": "analysis-run:4d4781f8d39f1911b2693ae114291208d1bfaf0c206cc098c55364e217a645a2"
+    },
+    "evidence_span_id": "evidence-span:7dab0e6d514d16411b083b828047d01cccf0ff8f4c8b47471eaebc10b79c2e53",
+    "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+    "source_unit_id": "source-unit:e4286c353b582d111445c8eef5ed303f97187d8d47ac0e1b31467dd38ce09499",
+    "start_byte": 145695,
+    "end_byte": 146036,
+    "quotation": "Pfizer proposed (the “August 11 Pfizer Proposal”) to acquire Metsera for up to $39.00 per share of Metsera common stock, consisting of (i) $34.00 in cash plus (ii) one non-tradeable contingent value right (“CVR”) representing the right to receive up to $5.00 in cash upon the achievement of certain milestones by specified deadlines.",
+    "source_index": 16
+  },
+  "reviewer_kind": "AGENT_SOURCE_REVIEW",
+  "human_review": "NOT_REVIEWED",
+  "fact_acceptance": false,
+  "event_id": "occurrence:f3e5bfac2f36a3ed7aa15ee776d57d721c420c4cde418075311076947ad6ad4a",
+  "detail_id": "combined-event-detail:df7acf0184a536fa6646fbc6c054cf9478c74944e5cea4f19bd4eedab937c09c",
+  "reading_revision": "46663538a72a49ab6cea28d4b8754ea9b3a99fd380616b79a25673bccd5d5845",
+  "card": {
+    "kind": "proposal",
+    "title": "Non-binding proposal",
+    "partyLabel": "FROM",
+    "party": "Pfizer",
+    "terms": [
+      {
+        "label": "Consideration",
+        "prefix": null,
+        "emphasis": null,
+        "text": "$34 cash/share plus non-tradeable CVR, a conditional payment right, for up to $5 cash on timely milestones.",
+        "previous": null,
+        "record_ids": [
+          "combined-event-claim:1c7623fdc6d6494377eaca9b066305ca4116d872cf1c55df68c41756953e29e8"
+        ],
+        "source_units": [
+          16
+        ]
+      },
+      {
+        "label": "Condition",
+        "prefix": null,
+        "emphasis": null,
+        "text": "Signing requires specified shareholders’ voting and support agreements.",
+        "previous": null,
+        "record_ids": [
+          "combined-event-claim:91673d7b964f61b61c43e9bbe1925c1a992f0fdd9fef65643b155a0d4f3f8146"
+        ],
+        "source_units": [
+          16
+        ]
+      }
+    ],
+    "note": null
+  },
+  "claims": [
+    {
+      "claim_id": "combined-event-claim:41b6532d38af0e14c675273db3104867b92f3afcb64362f7e9e254ad63cf969f",
+      "text": "The August 11 proposal offered up to $39.00 per Metsera common share. A contingent value right (CVR) was a right to receive the additional payment if the specified conditions were met.",
+      "placement": {
+        "detail_section": "terms",
+        "card_role": "NONE",
+        "term_label": null,
+        "claim_id": "combined-event-claim:41b6532d38af0e14c675273db3104867b92f3afcb64362f7e9e254ad63cf969f"
+      },
+      "references": [
+        {
+          "record_ref": {
+            "occurrence_id": "occurrence:f3e5bfac2f36a3ed7aa15ee776d57d721c420c4cde418075311076947ad6ad4a",
+            "concept_id": "bid.proposal",
+            "record_kind": "DRAFT_PROPOSAL",
+            "record_id": "candidate:174a2f03d634797fb32e6f1002afa29aff9346bf33854ab17876cc058be68bc7",
+            "selected_revision_id": "revision:01812fae1fc332f20915b0a9b14ea84079a9ad9739e20985febb0cd6a5996174"
+          },
+          "evidence_span_ids": [
+            "evidence-span:19dc6ca36402636bc1dfda6af65e4cc085e3a471d1d3890796f4d842fcbcc8ef",
+            "evidence-span:7dab0e6d514d16411b083b828047d01cccf0ff8f4c8b47471eaebc10b79c2e53"
+          ],
+          "source_indices": [
+            14,
+            16
+          ],
+          "owner_event_id": "occurrence:f3e5bfac2f36a3ed7aa15ee776d57d721c420c4cde418075311076947ad6ad4a"
+        }
+      ],
+      "owner_event_id": "occurrence:f3e5bfac2f36a3ed7aa15ee776d57d721c420c4cde418075311076947ad6ad4a",
+      "status": "PROPOSED_SOURCE_BOUND_CLAIM"
+    },
+    {
+      "claim_id": "combined-event-claim:48f3951fe727e82473ea05cc63974c2802d54eaa5e185544e457167f9967fdfc",
+      "text": "Signing was conditional on entities affiliated with ARCH Venture Partners and Validae Health, L.P. entering into voting and support agreements for the proposed transaction.",
+      "placement": {
+        "detail_section": "terms",
+        "card_role": "NONE",
+        "term_label": null,
+        "claim_id": "combined-event-claim:48f3951fe727e82473ea05cc63974c2802d54eaa5e185544e457167f9967fdfc"
+      },
+      "references": [
+        {
+          "record_ref": {
+            "occurrence_id": "occurrence:e4d43eab90e17668236d9f7532df03bb7a540d90f6c3a4cf2b9ad9910d991d48",
+            "concept_id": "negotiation.event",
+            "record_kind": "DRAFT_PROPOSAL",
+            "record_id": "candidate:7f36ddf5872725dd1b9811c638cb91726eefde4cc99ce2482691407962aef39e",
+            "selected_revision_id": "revision:33103958e7f0a123d39fb9331ff16a9103c501f66b6fa25a9af1d5df4f49ce15"
+          },
+          "evidence_span_ids": [
+            "evidence-span:577c3666fbba55886ce95a6f33e3eecaca6637ff004737ddaa9c1ab1ab6a80fe"
+          ],
+          "source_indices": [
+            16
+          ],
+          "owner_event_id": "occurrence:f3e5bfac2f36a3ed7aa15ee776d57d721c420c4cde418075311076947ad6ad4a"
+        }
+      ],
+      "owner_event_id": "occurrence:f3e5bfac2f36a3ed7aa15ee776d57d721c420c4cde418075311076947ad6ad4a",
+      "status": "PROPOSED_SOURCE_BOUND_CLAIM"
+    },
+    {
+      "claim_id": "combined-event-claim:1c7623fdc6d6494377eaca9b066305ca4116d872cf1c55df68c41756953e29e8",
+      "text": "$34 cash/share plus non-tradeable CVR, a conditional payment right, for up to $5 cash on timely milestones.",
+      "placement": {
+        "claim_id": "combined-event-claim:1c7623fdc6d6494377eaca9b066305ca4116d872cf1c55df68c41756953e29e8",
+        "detail_section": "terms",
+        "card_role": "PROPOSAL_TERM",
+        "term_label": "CONSIDERATION"
+      },
+      "references": [
+        {
+          "record_ref": {
+            "occurrence_id": "occurrence:f3e5bfac2f36a3ed7aa15ee776d57d721c420c4cde418075311076947ad6ad4a",
+            "concept_id": "bid.proposal",
+            "record_kind": "DRAFT_PROPOSAL",
+            "record_id": "candidate:174a2f03d634797fb32e6f1002afa29aff9346bf33854ab17876cc058be68bc7",
+            "selected_revision_id": "revision:01812fae1fc332f20915b0a9b14ea84079a9ad9739e20985febb0cd6a5996174"
+          },
+          "evidence_span_ids": [
+            "evidence-span:7dab0e6d514d16411b083b828047d01cccf0ff8f4c8b47471eaebc10b79c2e53"
+          ],
+          "source_indices": [
+            16
+          ],
+          "owner_event_id": "occurrence:f3e5bfac2f36a3ed7aa15ee776d57d721c420c4cde418075311076947ad6ad4a"
+        }
+      ],
+      "owner_event_id": "occurrence:f3e5bfac2f36a3ed7aa15ee776d57d721c420c4cde418075311076947ad6ad4a",
+      "status": "PROPOSED_SOURCE_BOUND_CLAIM"
+    },
+    {
+      "claim_id": "combined-event-claim:91673d7b964f61b61c43e9bbe1925c1a992f0fdd9fef65643b155a0d4f3f8146",
+      "text": "Signing requires specified shareholders’ voting and support agreements.",
+      "placement": {
+        "claim_id": "combined-event-claim:91673d7b964f61b61c43e9bbe1925c1a992f0fdd9fef65643b155a0d4f3f8146",
+        "detail_section": "terms",
+        "card_role": "PROPOSAL_TERM",
+        "term_label": "CONDITION"
+      },
+      "references": [
+        {
+          "record_ref": {
+            "occurrence_id": "occurrence:e4d43eab90e17668236d9f7532df03bb7a540d90f6c3a4cf2b9ad9910d991d48",
+            "concept_id": "negotiation.event",
+            "record_kind": "DRAFT_PROPOSAL",
+            "record_id": "candidate:7f36ddf5872725dd1b9811c638cb91726eefde4cc99ce2482691407962aef39e",
+            "selected_revision_id": "revision:33103958e7f0a123d39fb9331ff16a9103c501f66b6fa25a9af1d5df4f49ce15"
+          },
+          "evidence_span_ids": [
+            "evidence-span:577c3666fbba55886ce95a6f33e3eecaca6637ff004737ddaa9c1ab1ab6a80fe"
+          ],
+          "source_indices": [
+            16
+          ],
+          "owner_event_id": "occurrence:f3e5bfac2f36a3ed7aa15ee776d57d721c420c4cde418075311076947ad6ad4a"
+        }
+      ],
+      "owner_event_id": "occurrence:f3e5bfac2f36a3ed7aa15ee776d57d721c420c4cde418075311076947ad6ad4a",
+      "status": "PROPOSED_SOURCE_BOUND_CLAIM"
+    }
+  ],
+  "records": [
+    {
+      "concept_id": "bid.proposal",
+      "status": "STATED",
+      "value": {
+        "bidder": "Pfizer",
+        "target": "Metsera",
+        "proposal_date": "2025-08-11",
+        "proposal_label": "August 11 Pfizer Proposal",
+        "source_binding_characterisation": "non-binding",
+        "consideration": "Up to $39.00 per share of Metsera common stock: $34.00 in cash plus one non-tradeable contingent value right (CVR) to receive up to $5.00 in cash upon achievement of certain milestones by specified deadlines."
+      },
+      "references": [
+        {
+          "record_ref": {
+            "occurrence_id": "occurrence:f3e5bfac2f36a3ed7aa15ee776d57d721c420c4cde418075311076947ad6ad4a",
+            "concept_id": "bid.proposal",
+            "record_kind": "DRAFT_PROPOSAL",
+            "record_id": "candidate:174a2f03d634797fb32e6f1002afa29aff9346bf33854ab17876cc058be68bc7",
+            "selected_revision_id": "revision:01812fae1fc332f20915b0a9b14ea84079a9ad9739e20985febb0cd6a5996174"
+          },
+          "evidence_span_ids": [
+            "evidence-span:c92f0b258642cc0c147386cb4962a6a0737229007e73df90ec23f327f750c354",
+            "evidence-span:19dc6ca36402636bc1dfda6af65e4cc085e3a471d1d3890796f4d842fcbcc8ef",
+            "evidence-span:7dab0e6d514d16411b083b828047d01cccf0ff8f4c8b47471eaebc10b79c2e53"
+          ],
+          "source_indices": [
+            14,
+            16
+          ],
+          "owner_event_id": "occurrence:f3e5bfac2f36a3ed7aa15ee776d57d721c420c4cde418075311076947ad6ad4a"
+        }
+      ],
+      "claim_ids": [
+        "combined-event-claim:41b6532d38af0e14c675273db3104867b92f3afcb64362f7e9e254ad63cf969f",
+        "combined-event-claim:e879153c0aa49fcb7e82a6c41cba7785f4b06850769cf40171cbf1a52a159817",
+        "combined-event-claim:1c7623fdc6d6494377eaca9b066305ca4116d872cf1c55df68c41756953e29e8"
+      ],
+      "claim_association": "SHARED_RECORD_REFERENCE_NOT_FIELD_IDENTITY"
+    },
+    {
+      "concept_id": "negotiation.event",
+      "status": "STATED",
+      "value": {
+        "actors": [
+          "Pfizer",
+          "Metsera",
+          "Entities affiliated with ARCH Venture Partners and Validae Health, L.P."
+        ],
+        "conditions": [
+          "Entry into voting and support agreements for the proposed transaction was a condition to signing."
+        ],
+        "disclosed_position": "Pfizer indicated that entities affiliated with ARCH Venture Partners and Validae Health, L.P. would be required to enter into voting and support agreements.",
+        "negotiation_date": "2025-08-11",
+        "position_owner": "Pfizer",
+        "related_event_references": [
+          {
+            "kind": "CANDIDATE",
+            "candidate_id": "candidate:174a2f03d634797fb32e6f1002afa29aff9346bf33854ab17876cc058be68bc7",
+            "concept_id": "bid.proposal",
+            "evidence_span_id": "evidence-span:c92f0b258642cc0c147386cb4962a6a0737229007e73df90ec23f327f750c354"
+          }
+        ],
+        "relative_time": null,
+        "subject": "Required voting and support agreements under the August 11 Pfizer Proposal."
+      },
+      "references": [
+        {
+          "record_ref": {
+            "occurrence_id": "occurrence:e4d43eab90e17668236d9f7532df03bb7a540d90f6c3a4cf2b9ad9910d991d48",
+            "concept_id": "negotiation.event",
+            "record_kind": "DRAFT_PROPOSAL",
+            "record_id": "candidate:7f36ddf5872725dd1b9811c638cb91726eefde4cc99ce2482691407962aef39e",
+            "selected_revision_id": "revision:33103958e7f0a123d39fb9331ff16a9103c501f66b6fa25a9af1d5df4f49ce15"
+          },
+          "evidence_span_ids": [
+            "evidence-span:19dc6ca36402636bc1dfda6af65e4cc085e3a471d1d3890796f4d842fcbcc8ef",
+            "evidence-span:46f87c6c0e61156e0c2727d7ebe31d53b8c6f30f2b40618f8f03d0efe88f0eaf",
+            "evidence-span:577c3666fbba55886ce95a6f33e3eecaca6637ff004737ddaa9c1ab1ab6a80fe",
+            "evidence-span:c92f0b258642cc0c147386cb4962a6a0737229007e73df90ec23f327f750c354"
+          ],
+          "source_indices": [
+            14,
+            16
+          ],
+          "owner_event_id": "occurrence:f3e5bfac2f36a3ed7aa15ee776d57d721c420c4cde418075311076947ad6ad4a"
+        }
+      ],
+      "claim_ids": [
+        "combined-event-claim:48f3951fe727e82473ea05cc63974c2802d54eaa5e185544e457167f9967fdfc",
+        "combined-event-claim:91673d7b964f61b61c43e9bbe1925c1a992f0fdd9fef65643b155a0d4f3f8146"
+      ],
+      "claim_association": "SHARED_RECORD_REFERENCE_NOT_FIELD_IDENTITY"
+    },
+    {
+      "concept_id": "process.consideration_calculation",
+      "status": "STATED",
+      "value": {
+        "calculation_kind": "CONSIDERATION",
+        "subject": "Maximum consideration per Metsera common share under the August 11 Pfizer Proposal.",
+        "inputs": [
+          {
+            "amount": "34.00",
+            "amount_basis": "PER_SHARE",
+            "currency": "$",
+            "input_role": "CONSIDERATION_COMPONENT",
+            "label": "Cash component; payment timing not stated.",
+            "payment_timing": null
+          },
+          {
+            "amount": "5.00",
+            "amount_basis": "PER_SHARE",
+            "currency": "$",
+            "input_role": "CONSIDERATION_COMPONENT",
+            "label": "Maximum cash payment under one non-tradeable CVR, upon achievement of certain milestones by specified deadlines.",
+            "payment_timing": "CONTINGENT"
+          }
+        ],
+        "formula": "$34.00 in cash plus up to $5.00 in cash under the CVR equals up to $39.00 per share.",
+        "conversion_formula": null,
+        "conversion_inputs": [],
+        "result_amount": "39.00",
+        "result_basis": "PER_SHARE",
+        "result_currency": "$",
+        "result_origin": "SOURCE_REPORTED",
+        "result_unit": "MONEY",
+        "related_event_references": [
+          {
+            "kind": "CANDIDATE",
+            "candidate_id": "candidate:174a2f03d634797fb32e6f1002afa29aff9346bf33854ab17876cc058be68bc7",
+            "concept_id": "bid.proposal",
+            "evidence_span_id": "evidence-span:c92f0b258642cc0c147386cb4962a6a0737229007e73df90ec23f327f750c354"
+          }
+        ]
+      },
+      "references": [
+        {
+          "record_ref": {
+            "occurrence_id": "occurrence:2adae2461d45300d0b6a4931e40ba3fd7b24f44f0336dcac7e65b7b4ee5b52a9",
+            "concept_id": "process.consideration_calculation",
+            "record_kind": "DRAFT_PROPOSAL",
+            "record_id": "candidate:d18910d5116562301a839f03b89189ec06396368de4ed74da68e17e2feeba6e6",
+            "selected_revision_id": "revision:8659ec778c972c95ee4006d65001e34c50e9a3b085a3d878ff9802f724a66360"
+          },
+          "evidence_span_ids": [
+            "evidence-span:7dab0e6d514d16411b083b828047d01cccf0ff8f4c8b47471eaebc10b79c2e53",
+            "evidence-span:c92f0b258642cc0c147386cb4962a6a0737229007e73df90ec23f327f750c354"
+          ],
+          "source_indices": [
+            16
+          ],
+          "owner_event_id": "occurrence:f3e5bfac2f36a3ed7aa15ee776d57d721c420c4cde418075311076947ad6ad4a"
+        }
+      ],
+      "claim_ids": [],
+      "claim_association": "SHARED_RECORD_REFERENCE_NOT_FIELD_IDENTITY"
+    }
+  ],
+  "evidence": [
+    {
+      "schema": "storylines-scoped-evidence/1.0.0",
+      "read_scope": {
+        "analysis_run_id": "analysis-run:4d4781f8d39f1911b2693ae114291208d1bfaf0c206cc098c55364e217a645a2"
+      },
+      "evidence_span_id": "evidence-span:19dc6ca36402636bc1dfda6af65e4cc085e3a471d1d3890796f4d842fcbcc8ef",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:701494eb5869ea7c35c120918624dcc16a2e0467592e5697b2ffee3b2e17f219",
+      "start_byte": 145577,
+      "end_byte": 145690,
+      "quotation": "On August 11, 2025, both Pfizer and Party 2 sent non-binding proposals to acquire Metsera on the following terms:",
+      "source_index": 14
+    },
+    {
+      "schema": "storylines-scoped-evidence/1.0.0",
+      "read_scope": {
+        "analysis_run_id": "analysis-run:4d4781f8d39f1911b2693ae114291208d1bfaf0c206cc098c55364e217a645a2"
+      },
+      "evidence_span_id": "evidence-span:c92f0b258642cc0c147386cb4962a6a0737229007e73df90ec23f327f750c354",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:e4286c353b582d111445c8eef5ed303f97187d8d47ac0e1b31467dd38ce09499",
+      "start_byte": 145695,
+      "end_byte": 145748,
+      "quotation": "Pfizer proposed (the “August 11 Pfizer Proposal”)",
+      "source_index": 16
+    },
+    {
+      "schema": "storylines-scoped-evidence/1.0.0",
+      "read_scope": {
+        "analysis_run_id": "analysis-run:4d4781f8d39f1911b2693ae114291208d1bfaf0c206cc098c55364e217a645a2"
+      },
+      "evidence_span_id": "evidence-span:577c3666fbba55886ce95a6f33e3eecaca6637ff004737ddaa9c1ab1ab6a80fe",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:e4286c353b582d111445c8eef5ed303f97187d8d47ac0e1b31467dd38ce09499",
+      "start_byte": 146037,
+      "end_byte": 146276,
+      "quotation": "The August 11 Pfizer Proposal also indicated that entities affiliated with ARCH Venture Partners and Validae Health, L.P. would be required to enter into voting and support agreements for the proposed transaction as a condition to signing.",
+      "source_index": 16
+    },
+    {
+      "schema": "storylines-scoped-evidence/1.0.0",
+      "read_scope": {
+        "analysis_run_id": "analysis-run:4d4781f8d39f1911b2693ae114291208d1bfaf0c206cc098c55364e217a645a2"
+      },
+      "evidence_span_id": "evidence-span:7dab0e6d514d16411b083b828047d01cccf0ff8f4c8b47471eaebc10b79c2e53",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:e4286c353b582d111445c8eef5ed303f97187d8d47ac0e1b31467dd38ce09499",
+      "start_byte": 145695,
+      "end_byte": 146036,
+      "quotation": "Pfizer proposed (the “August 11 Pfizer Proposal”) to acquire Metsera for up to $39.00 per share of Metsera common stock, consisting of (i) $34.00 in cash plus (ii) one non-tradeable contingent value right (“CVR”) representing the right to receive up to $5.00 in cash upon the achievement of certain milestones by specified deadlines.",
+      "source_index": 16
+    }
+  ],
+  "consideration": {
+    "status": "STATED",
+    "value": "Up to $39.00 per share of Metsera common stock: $34.00 in cash plus one non-tradeable contingent value right (CVR) to receive up to $5.00 in cash upon achievement of certain milestones by specified deadlines.",
+    "references": [
+      {
+        "record_ref": {
+          "occurrence_id": "occurrence:f3e5bfac2f36a3ed7aa15ee776d57d721c420c4cde418075311076947ad6ad4a",
+          "concept_id": "bid.proposal",
+          "record_kind": "DRAFT_PROPOSAL",
+          "record_id": "candidate:174a2f03d634797fb32e6f1002afa29aff9346bf33854ab17876cc058be68bc7",
+          "selected_revision_id": "revision:01812fae1fc332f20915b0a9b14ea84079a9ad9739e20985febb0cd6a5996174"
+        },
+        "evidence_span_ids": [
+          "evidence-span:c92f0b258642cc0c147386cb4962a6a0737229007e73df90ec23f327f750c354",
+          "evidence-span:19dc6ca36402636bc1dfda6af65e4cc085e3a471d1d3890796f4d842fcbcc8ef",
+          "evidence-span:7dab0e6d514d16411b083b828047d01cccf0ff8f4c8b47471eaebc10b79c2e53"
+        ],
+        "source_indices": [
+          14,
+          16
+        ],
+        "owner_event_id": "occurrence:f3e5bfac2f36a3ed7aa15ee776d57d721c420c4cde418075311076947ad6ad4a"
+      }
+    ],
+    "claim_ids": [
+      "combined-event-claim:41b6532d38af0e14c675273db3104867b92f3afcb64362f7e9e254ad63cf969f",
+      "combined-event-claim:e879153c0aa49fcb7e82a6c41cba7785f4b06850769cf40171cbf1a52a159817",
+      "combined-event-claim:1c7623fdc6d6494377eaca9b066305ca4116d872cf1c55df68c41756953e29e8"
+    ],
+    "claim_association": "SHARED_RECORD_REFERENCE_NOT_FIELD_IDENTITY",
+    "field": "consideration"
+  },
+  "calculation": {
+    "concept_id": "process.consideration_calculation",
+    "status": "STATED",
+    "value": {
+      "calculation_kind": "CONSIDERATION",
+      "subject": "Maximum consideration per Metsera common share under the August 11 Pfizer Proposal.",
+      "inputs": [
+        {
+          "amount": "34.00",
+          "amount_basis": "PER_SHARE",
+          "currency": "$",
+          "input_role": "CONSIDERATION_COMPONENT",
+          "label": "Cash component; payment timing not stated.",
+          "payment_timing": null
+        },
+        {
+          "amount": "5.00",
+          "amount_basis": "PER_SHARE",
+          "currency": "$",
+          "input_role": "CONSIDERATION_COMPONENT",
+          "label": "Maximum cash payment under one non-tradeable CVR, upon achievement of certain milestones by specified deadlines.",
+          "payment_timing": "CONTINGENT"
+        }
+      ],
+      "formula": "$34.00 in cash plus up to $5.00 in cash under the CVR equals up to $39.00 per share.",
+      "conversion_formula": null,
+      "conversion_inputs": [],
+      "result_amount": "39.00",
+      "result_basis": "PER_SHARE",
+      "result_currency": "$",
+      "result_origin": "SOURCE_REPORTED",
+      "result_unit": "MONEY",
+      "related_event_references": [
+        {
+          "kind": "CANDIDATE",
+          "candidate_id": "candidate:174a2f03d634797fb32e6f1002afa29aff9346bf33854ab17876cc058be68bc7",
+          "concept_id": "bid.proposal",
+          "evidence_span_id": "evidence-span:c92f0b258642cc0c147386cb4962a6a0737229007e73df90ec23f327f750c354"
+        }
+      ]
+    },
+    "references": [
+      {
+        "record_ref": {
+          "occurrence_id": "occurrence:2adae2461d45300d0b6a4931e40ba3fd7b24f44f0336dcac7e65b7b4ee5b52a9",
+          "concept_id": "process.consideration_calculation",
+          "record_kind": "DRAFT_PROPOSAL",
+          "record_id": "candidate:d18910d5116562301a839f03b89189ec06396368de4ed74da68e17e2feeba6e6",
+          "selected_revision_id": "revision:8659ec778c972c95ee4006d65001e34c50e9a3b085a3d878ff9802f724a66360"
+        },
+        "evidence_span_ids": [
+          "evidence-span:7dab0e6d514d16411b083b828047d01cccf0ff8f4c8b47471eaebc10b79c2e53",
+          "evidence-span:c92f0b258642cc0c147386cb4962a6a0737229007e73df90ec23f327f750c354"
+        ],
+        "source_indices": [
+          16
+        ],
+        "owner_event_id": "occurrence:f3e5bfac2f36a3ed7aa15ee776d57d721c420c4cde418075311076947ad6ad4a"
+      }
+    ],
+    "claim_ids": [],
+    "claim_association": "SHARED_RECORD_REFERENCE_NOT_FIELD_IDENTITY",
+    "calculation_kind": "CONSIDERATION",
+    "result": {
+      "status": "STATED",
+      "amount": "39.00",
+      "unit": "MONEY",
+      "basis": "PER_SHARE",
+      "currency": "$",
+      "origin": "SOURCE_REPORTED"
+    },
+    "subject": "Maximum consideration per Metsera common share under the August 11 Pfizer Proposal.",
+    "inputs": [
+      {
+        "amount": "34.00",
+        "amount_basis": "PER_SHARE",
+        "currency": "$",
+        "input_role": "CONSIDERATION_COMPONENT",
+        "label": "Cash component; payment timing not stated.",
+        "payment_timing": null
+      },
+      {
+        "amount": "5.00",
+        "amount_basis": "PER_SHARE",
+        "currency": "$",
+        "input_role": "CONSIDERATION_COMPONENT",
+        "label": "Maximum cash payment under one non-tradeable CVR, upon achievement of certain milestones by specified deadlines.",
+        "payment_timing": "CONTINGENT"
+      }
+    ],
+    "formula": "$34.00 in cash plus up to $5.00 in cash under the CVR equals up to $39.00 per share.",
+    "conversion_formula": null,
+    "conversion_inputs": [],
+    "basis_status": "NOT_A_PREMIUM_BASIS",
+    "premium_basis_kind": null,
+    "qualifier_status": "PRESERVE_SUBJECT_AND_INPUT_LABELS_NO_SEPARATE_TYPED_QUALIFIER",
+    "new_calculation_performed": false
+  },
+  "collapsed_claim_ids": [
+    "combined-event-claim:41b6532d38af0e14c675273db3104867b92f3afcb64362f7e9e254ad63cf969f",
+    "combined-event-claim:91673d7b964f61b61c43e9bbe1925c1a992f0fdd9fef65643b155a0d4f3f8146"
+  ],
+  "retained_claim_ids": [
+    "combined-event-claim:48f3951fe727e82473ea05cc63974c2802d54eaa5e185544e457167f9967fdfc",
+    "combined-event-claim:1c7623fdc6d6494377eaca9b066305ca4116d872cf1c55df68c41756953e29e8"
+  ],
+  "review_basis": "Source16: named signing condition covers generic specified-shareholder condition. Complete consideration and source-reported maximum retain cash/CVR/non-tradeability/conditions/deadlines. Only redundant presentation moves under Full description; original text and references remain."
+}

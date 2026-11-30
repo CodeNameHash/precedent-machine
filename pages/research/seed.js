@@ -19,7 +19,12 @@ const string = value => typeof value === 'string' ? value.slice(0,1000) : '';
 export async function getServerSideProps({ req, res, query = {} }) {
   res.setHeader('Cache-Control', 'private, no-store');
   if (await seedAccessStatus(req) !== 200 || !seedDatabaseConfigured()) return { notFound: true };
-  if (query.deal) return { props: {} };
+  if (query.deal) {
+    const {nativeDealHref} = require('../../lib/research/native-deal-links');
+    const destination = !query.fact && !query.field && nativeDealHref(query.deal,query.section);
+    if (destination) return {redirect:{destination,permanent:false}};
+    return {props:{}};
+  }
   if (query.view !== 'fields') {
     const { getInitialDirectory } = require('../../lib/research/biotech-directory');
     const initialDirectory = await getInitialDirectory(query);
