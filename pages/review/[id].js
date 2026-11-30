@@ -216,16 +216,18 @@ function SectionBlock({
   );
 }
 
-export default function ReviewPage({ researchId = null }) {
+export default function ReviewPage({ researchId = null, embedded = false }) {
   const router = useRouter();
+  const ReadingArea = embedded ? 'div' : 'main';
   // Tolerate stray punctuation glued onto the id (e.g. a trailing "." from a
   // link in prose) — extract the first UUID-shaped token.
   const dealId = useMemo(() => {
+    if (researchId) return researchId;
     if (!router.isReady || !router.query.id) return null;
     const raw = String(router.query.id);
     const m = raw.match(/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/);
     return m ? m[0] : raw;
-  }, [router.isReady, router.query.id]);
+  }, [router.isReady, router.query.id, researchId]);
   useUser({ redirectTo: '/login' });
 
   // With junk after the uuid in the path (e.g. a trailing "."), Next's router
@@ -749,16 +751,14 @@ export default function ReviewPage({ researchId = null }) {
 
   return (
     <div className="mtx min-h-screen flex flex-col bg-white">
-      <Head>
-        <title>{pageTitle}</title>
-      </Head>
+      {!embedded && <Head><title>{pageTitle}</title></Head>}
       <MergertraceStyles />
 
       {/* r15 (Ben): in compare mode the masthead just NAMES the deals being
           compared — no metric strip (the primary deal's announced/value/
           consideration up top reads as if it described both deals). Normal
           review pages keep the full DealHeader unchanged. */}
-      {compareIds.length ? (
+      {embedded ? null : compareIds.length ? (
         <CompareMasthead
           primaryName={primaryDealName}
           primaryHref={dealId ? `/review/${dealId}` : null}
@@ -787,12 +787,12 @@ export default function ReviewPage({ researchId = null }) {
         </div>
       ) : (
         <div className="flex flex-1 min-h-0">
-          <ProvisionNav sections={sections} activeId={activeId} onJump={jump} marketMode={marketMode} />
-          <main className="relative flex-1 min-w-0 px-5 lg:px-9 pt-6 pb-7">
+          {!embedded && <ProvisionNav sections={sections} activeId={activeId} onJump={jump} marketMode={marketMode} />}
+          <ReadingArea className="relative flex-1 min-w-0 px-5 lg:px-9 pt-6 pb-7">
             {researchId && sections.length > 0 && (
               <select
                 aria-label="Provisions"
-                className="md:hidden absolute top-1 left-5 z-10 w-32 bg-white text-[10px] text-inkMid"
+                className={(embedded ? "" : "md:hidden ") + "absolute top-1 left-5 z-10 w-32 bg-white text-[10px] text-inkMid"}
                 value=""
                 onChange={(event) => jump(event.target.value)}
               >
@@ -865,15 +865,15 @@ export default function ReviewPage({ researchId = null }) {
               ))}
             </div>
 
-            <footer className="mt-12 pt-4 border-t border-[#E0E0E0] flex items-center justify-between">
+            {!embedded && <footer className="mt-12 pt-4 border-t border-[#E0E0E0] flex items-center justify-between">
               <p className="mtx-meta-label text-[9px] tracking-wider">
                 Corpus · For internal review · Privileged &amp; confidential
               </p>
               <p className="text-[9px] text-[#6B6B6B]">
                 Updated {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
               </p>
-            </footer>
-          </main>
+            </footer>}
+          </ReadingArea>
           {marketMode ? (
             <div
               className="hidden lg:block shrink-0 self-stretch"

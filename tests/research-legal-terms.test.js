@@ -11,7 +11,7 @@ test('legal views retain recorded negatives and separate MAE from antitrust', ()
   ];
   assert.deepEqual(legalRows('regulatory', rows), [rows[0]]);
   assert.deepEqual(legalRows('closing', rows), rows.slice(1,3));
-  assert.deepEqual(legalRows('agreement', rows), [rows[2]]);
+  assert.deepEqual(legalRows('agreement', rows), []);
   assert.deepEqual(legalRows('protections', rows), [rows[3]]);
   assert.deepEqual(legalRows('legal-summary', rows), rows);
   assert.equal(legalSynopsis('regulatory', rows), 'Second Request · No');

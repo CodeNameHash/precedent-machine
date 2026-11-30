@@ -1,4 +1,3 @@
-import {nativeDealHref,primaryDealHref} from '../../lib/research/native-deal-links';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -12,8 +11,8 @@ import styles from './BiotechDirectory.module.css';
 const path = '/research/seed';
 const reviewChoices = {
   agreement: 'With selected agreement readings',
-  storyline: 'With Deal Storylines',
-  precedent: 'With Precedent Machine analysis',
+  storyline: 'With a filing background',
+  precedent: 'With agreement analysis',
   chronology: 'With a process chronology',
   document: 'With a signed agreement',
   conflict: 'With conflicting evidence',
@@ -95,10 +94,10 @@ function Transactions({ data }) {
     <caption className={styles.srOnly}>Biotech transactions matching selected filters</caption>
     <thead><tr>{['Target', 'Buyer', 'Announced', 'Equity value', 'Deal status'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
     <tbody>{rows.map(row => <tr key={row.id}>
-      <th scope="row" className={styles.parties}><Link prefetch={false} href={primaryDealHref(row) || directoryHref(filters, { page, deal: row.id })}>{row.target}</Link>
+      <th scope="row" className={styles.parties}><Link prefetch={false} href={directoryHref(filters, { page, deal: row.id })}>{row.target}</Link>
         {enrichmentLabels(row).length > 0 && <span className={styles.researchTags}>
           {enrichmentLabels(row).map(tag => <Link prefetch={false} key={tag.section} title={tag.title}
-            href={nativeDealHref(row.id,tag.section) || {...directoryHref(filters, {page, deal:row.id, section:tag.section}), ...(tag.section === 'legal-summary' ? {hash:'original-precedent-analysis'} : {})}}>{tag.label}</Link>)}
+            href={directoryHref(filters,{page,deal:row.id,section:tag.section})}>{tag.label}</Link>)}
         </span>}
       </th>
       <td className={styles.buyerName}>{row.buyer}</td>
@@ -124,13 +123,14 @@ function ResearchLinks({ data }) {
       <div className={styles.featurePaths}>
         <Link prefetch={false} href={directoryHref({}, { deal: featured.id, section: 'agreement' })}>{featured.readings} draft agreement readings</Link>
         {featured.events > 0 && <Link prefetch={false} href={directoryHref({}, { deal: featured.id, section: 'process' })}>{featured.events} chronology entries</Link>}
-        {featured.document && <Link prefetch={false} href={{ pathname: '/research/agreement', query: {deal: featured.id} }}>Read signed agreement</Link>}
+        {featured.document && <Link prefetch={false} href={directoryHref({deal:featured.id,section:'sources',document:'agreement'})}>Read signed agreement</Link>}
       </div>
     </div>}
     <div className={styles.asideGroup}>
       <h2>Research coverage</h2>
       <ul className={styles.coverage}>
-        {[[stats.documents, 'Signed agreements', 'document'], [stats.chronologies, 'Process chronologies', 'chronology', `${formatter.format(stats.events)} recorded events`],
+        {[[stats.stories, 'Filing backgrounds', 'storyline'], [stats.precedents, 'Agreement analysis', 'precedent'],
+          [stats.documents, 'Signed agreements', 'document'], [stats.chronologies, 'Process chronologies', 'chronology', `${formatter.format(stats.events)} recorded events`],
           [stats.agreements, 'Draft agreement readings', 'agreement', `${formatter.format(stats.readings)} cited readings`]].filter(([count]) => count > 0).map(([count, label, filter, detail]) =>
           <li key={filter}><Link prefetch={false} href={directoryHref({}, { review: filter })}>
             <span className={styles.coverageLabel}>{label}{detail && <small>{detail}</small>}</span>
@@ -148,7 +148,8 @@ function ResearchLinks({ data }) {
       <h2>Research by question</h2>
       <ul className={styles.topics}>
         <li><Link prefetch={false} href="/research/compare?view=premiums">How do premiums compare?</Link></li>
-        <li><Link prefetch={false} href="/research/seed?view=fields&category=Bid+history">Which bids preceded signing?</Link></li>
+        <li><Link prefetch={false} href="/research/process-search">Which bids preceded signing?</Link></li>
+        <li><Link prefetch={false} href="/research/terms">How is a provision worded?</Link></li>
         <li><Link prefetch={false} href="/research/seed?view=fields&category=Executive+compensation">What did executives receive?</Link></li>
         <li><Link prefetch={false} href="/research/compare?view=fees">How large are termination fees?</Link></li>
       </ul>
@@ -170,7 +171,7 @@ function SupplementalMatches({ suggestion }) {
       <p>{targets.length ? 'Private-target research matching this company search.' : `The collection includes ${privateCount} privately held targets outside the public benchmark.`}</p>
     </div>
     {targets.length ? <ul>{targets.map(row => <li key={row.slug}>
-      <Link prefetch={false} href={{pathname:'/research/bms',query:{type:'private',target:row.slug}}}>{row.target}</Link>
+      <Link prefetch={false} href={{pathname:'/research/seed',query:{deal:'bms-'+row.slug}}}>{row.target}</Link>
       <small>{row.announced.slice(0,4)}</small></li>)}</ul>
       : <Link prefetch={false} href="/research/bms">See all {size} BMS acquisitions</Link>}
   </aside>;

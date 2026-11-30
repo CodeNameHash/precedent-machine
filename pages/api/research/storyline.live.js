@@ -8,6 +8,12 @@ export default async function handler(req,res) {
   const access=await seedAccessStatus(req);
   if(access!==200) return res.status(access).json({error:'Owner access required.'});
   if(req.method!=='GET')return res.status(405).setHeader('Allow','GET').end();
+  if(req.query.mode==='page') {
+    const {deal,kind}=req.query;
+    if(!['reading','search'].includes(kind)||!await eligibleStory(deal))return res.status(404).json({error:'Reading unavailable.'});
+    const payload=require('../../../lib/research/registered-process-section').sectionPayload(deal,kind==='search',req.query.initial);
+    return payload?res.json(payload):res.status(404).json({error:'Reading unavailable.'});
+  }
   const {selection_kind,registration_key,transaction_id,reading_revision,...input}=req.query;
   const deal=selectedDeal({selection_kind,registration_key,transaction_id,reading_revision});
   if(!await eligibleStory(deal))return res.status(404).json({error:'Reading unavailable.'});

@@ -76,3 +76,30 @@ test('native navigation requires one exact selected public identity and matching
   assert.equal(link(),null);
   db.close();
 });
+
+test('private dossiers have scoped identities, sourced fields and searchable primary research', () => {
+  const {privateDossier} = require('../lib/research/bms-dossier');
+  const {fieldHits} = require('../lib/research/deal-record-search');
+  assert.equal(privateDossier('bms-celgene'),null);
+  assert.equal(privateDossier('orbital'),null);
+  for (const {slug} of privateBmsTargets()) {
+    const {deal,rows} = privateDossier('bms-'+slug);
+    assert.equal(deal.targetType,'private');
+    assert.equal(deal.hasAgreement,false);
+    assert.equal(new Set(rows.map(row=>row.id)).size,rows.length);
+    assert(rows.every(row=>row.sourceId==='bms-inventory' && row.evidence.length));
+    assert(rows.find(row=>row.label==='Source coverage'));
+  }
+  const orbital = privateDossier('bms-orbital');
+  assert.equal(fieldHits(orbital.rows,'shareholder-specific proceeds')[0].label,'Shareholder-specific proceeds');
+});
+
+test('private signing-to-closing comparisons require two dated primary-source events', () => {
+  const {privateDossier} = require('../lib/research/bms-dossier');
+  const observations = privateBmsTargets().flatMap(({slug}) =>
+    privateDossier('bms-'+slug).rows.filter(row => row.label==='Signing to closing (days)'));
+  assert.equal(observations.length,1);
+  const [orbital] = observations;
+  assert.deepEqual([orbital.value,orbital.calculated,orbital.status],['59',true,'supplemented']);
+  assert(orbital.evidence.some(source=>source.url.includes('sec.gov') && /2025-10-10.*2025-12-08/.test(source.note)));
+});

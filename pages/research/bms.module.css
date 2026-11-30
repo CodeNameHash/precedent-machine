@@ -48,3 +48,6 @@
   .record { padding: .5rem 0; }
   .dates { gap: .6rem 1.1rem; margin-bottom: 1rem; }
 }
+.collection { max-width: 65rem; padding-top: 1rem; }
+.collection > div { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:.3rem 1rem; border-bottom:1px solid var(--pw-rule); padding:.8rem 0; }
+.collection small { color:var(--pw-grey); font-variant-numeric:tabular-nums; }

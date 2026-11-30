@@ -71,7 +71,7 @@ test('local directory filters combine coverage, company aliases, sorting and pag
   assert.deepEqual(browseDirectory(index,{review:'precedent'}).rows.map(row=>row.id), ['d1']);
   assert.deepEqual(browseDirectory(index,{q:'bms',sort:'target',page:'9'}).rows.map(row=>row.id), ['d0']);
   assert.equal(browseDirectory(index,{q:'BMS',year:'2020'}).count,0);
-  assert.deepEqual(enrichmentLabels(deals[0]).map(x=>x.label),['Deal Storylines','Agreement readings']);
-  assert.deepEqual(enrichmentLabels(deals[1]).map(x=>x.section),['process','legal-summary']);
+  assert.deepEqual(enrichmentLabels(deals[0]).map(x=>x.label),['Filing background','Agreement readings']);
+  assert.deepEqual(enrichmentLabels(deals[1]).map(x=>x.section),['process','agreement']);
   assert.deepEqual(dealEnrichments([{label:'Merger agreement', category:'Sources and checks'}],null),[]);
 });

@@ -1,48 +1,20 @@
 import Link from 'next/link';
 import { useState } from 'react';
-import ProvisionRail from '../product/ProvisionRail';
 import EvidenceDrawer from './EvidenceDrawer';
-import { headings, legalGroup, reportedGroup, legalRows, termName, wording } from '../../lib/research/legal-terms';
+import { headings, legalGroup, legalRows, clauseAndReportedRows, termName, wording } from '../../lib/research/legal-terms';
 import { displayValue } from '../../lib/research/seed-deal-financials';
 import { safeExternal } from '../../lib/research/seed-deal-sections';
 import styles from './PartialAgreement.module.css';
 
-const economicLabels = ['Price per share ($)', 'Equity value ($M)', 'Premium to unaffected price'];
-const economicTitles = ['Price per share', 'Equity value', 'Unaffected premium'];
 export const isAgreementReading = row => wording(row) || row.sourceId === 'precedent';
 const citation = value => (value || '').replace(/\s*·\s*UTF-8 bytes [\d–-]+$/, '').trim();
-const allSections = active => active === 'agreement' || active === 'legal-summary';
 
 export function hasPartialAgreement(deal, rows) {
   return !deal.precedent?.publishedCount && !deal.precedent?.legacyCount && deal.precedent?.coverage !== 'historical' &&
     rows.some(isAgreementReading);
 }
 
-function clauseGroups(rows) {
-  return Object.entries(headings).map(([key, title]) => ({
-    key, title, records: rows.filter(row => isAgreementReading(row) && legalGroup(row) === key),
-  })).filter(group => group.records.length);
-}
-
-export function PartialAgreementRail({ rows, deal, onReturn }) {
-  const sections = clauseGroups(rows).map(({key,title}) => ({section_key:key,title}));
-  return <div className={styles.rail}>
-    <ProvisionRail sections={sections} title={deal.target} topOffset={48}/>
-    <nav className={styles.mobileRail} aria-label="Provision sections">
-      <label>Provision family
-        <select defaultValue="" onChange={event => {
-          if (event.target.value) document.getElementById('provision-section-' + event.target.value)?.scrollIntoView({block:'start'});
-        }}>
-          <option value="">Jump to a section</option>
-          {sections.map(section => <option key={section.section_key} value={section.section_key}>{section.title}</option>)}
-        </select>
-      </label>
-    </nav>
-    <button className={styles.overview} type="button" onClick={onReturn}>← Deal overview</button>
-  </div>;
-}
-
-function AgreementRow({ row, onRead, selected }) {
+function AgreementRow({ row, onRead, selected, related = [] }) {
   const sources = row.evidence.filter(entry => entry.quote);
   return <tr data-selected={selected?.id === row.id || undefined}>
     <th scope="row"><button type="button" onClick={() => onRead(row)} aria-expanded={selected?.id === row.id}>
@@ -50,7 +22,13 @@ function AgreementRow({ row, onRead, selected }) {
     </button></th>
     <td><button className={styles.cell} type="button" onClick={() => onRead(row)} aria-label={'Read ' + termName(row)}>
       {row.value}
-    </button></td>
+    </button>
+      {related.length > 0 && <div className={styles.relatedChecks}>{related.map(source =>
+        <button type="button" key={source.id} onClick={() => onRead(source)}>
+          {sourceLabels[source.sourceId] || 'Recorded source'} · {termName(source)} · {displayValue(source)}
+          {source.status === 'conflict' && ' · Conflicting values'} →
+        </button>)}</div>}
+    </td>
   </tr>;
 }
 
@@ -62,10 +40,10 @@ export function ReportedAgreementTerms({active, rows, deal, selected, onRead}) {
     <header className={styles.lead}>
       <div><span className={styles.eyebrow}>Reported deal terms</span>
         <p>{terms.length ? 'No signed-agreement reading is recorded for this deal.' : 'No reported terms or agreement readings are recorded for this section.'}</p></div>
-      {deal.hasAgreement && <Link prefetch={false} href={{pathname:'/research/agreement',query:{deal:deal.id}}}>Read filed agreement →</Link>}
+      {deal.hasAgreement && <Link prefetch={false} href={{pathname:'/research/seed',query:{section:'sources',document:'agreement',deal:deal.id}}}>Read filed agreement →</Link>}
     </header>
     {Object.entries(headings).map(([key,title]) => {
-      const group = terms.filter(row => reportedGroup(row) === key);
+      const group = terms.filter(row => legalGroup(row) === key);
       if (!group.length) return null;
       return <section key={key} className={styles.group}>
         <h3>{title}<span>{group.length}</span></h3>
@@ -85,35 +63,51 @@ export function ReportedAgreementTerms({active, rows, deal, selected, onRead}) {
   </div>;
 }
 
+function ReportedCheck({row,onRead,selected}) {
+  return <div><dt>{termName(row)}</dt><dd><button type="button" aria-pressed={selected?.id === row.id} onClick={() => onRead(row)}>
+    {displayValue(row)} <small>{sourceLabels[row.sourceId] || row.sourceName || 'Recorded source'}{row.status === 'conflict' && ' · Conflicting values'} →</small>
+  </button></dd></div>;
+}
+
+export function NativeTermSupplement({active = 'legal-summary',rows,selected,onRead}) {
+  const supplied = legalRows(active,rows).filter(row => !isAgreementReading(row));
+  if (!supplied.length) return null;
+  const surfaced = supplied.filter(row => row.status === 'conflict' || /% of equity value|announcement to .*\(days\)/i.test(row.label));
+  return <section className={styles.nativeChecks} aria-label="Supplied term checks">
+    <h3>Supplied term checks</h3>
+    {surfaced.length > 0 && <dl className={styles.checks}>{surfaced.map(row=><ReportedCheck key={row.id} {...{row,onRead,selected}}/>)}</dl>}
+    <label>Source records
+      <select value="" onChange={event => {const row=supplied.find(item=>String(item.id)===event.target.value);if(row)onRead(row);}}>
+        <option value="">Inspect a reported term ({supplied.length})</option>
+        {supplied.map(row=><option key={row.id} value={row.id}>{termName(row)} · {sourceLabels[row.sourceId] || row.sourceName || 'Recorded source'}</option>)}
+      </select>
+    </label>
+  </section>;
+}
+
 export function PartialAgreement({active, rows, deal, selected, onRead}) {
-  const groups = clauseGroups(rows);
-  const shown = groups.filter(group => allSections(active) || group.key === active);
-  const excerpts = groups.flatMap(group => group.records);
-  const supplied = rows.filter(row => !isAgreementReading(row) && legalGroup(row) && (allSections(active) || legalGroup(row) === active));
-  const metrics = economicLabels.map((label, index) => ({row:rows.find(row => row.label === label),title:economicTitles[index]})).filter(item => item.row);
+  const available = legalRows(active,rows);
   return <div className={styles.workspace} id="original-precedent-analysis">
     <header className={styles.lead}>
-      <div><span className={styles.eyebrow}>{deal.precedent ? 'Selected agreement analysis' : 'Draft agreement readings'}</span>
-        <p>{excerpts.length} {excerpts.length === 1 ? 'provision' : 'provisions'} with a recorded reading</p></div>
-      {deal.hasAgreement && <Link prefetch={false} href={{pathname:'/research/agreement',query:{deal:deal.id}}}>Read filed agreement →</Link>}
+      <span className={styles.eyebrow}>{deal.precedent ? 'Selected agreement analysis' : 'Draft agreement readings'}</span>
+      {deal.hasAgreement && <Link prefetch={false} href={{pathname:'/research/seed',query:{section:'sources',document:'agreement',deal:deal.id}}}>Read filed agreement →</Link>}
     </header>
-    {allSections(active) && metrics.length > 0 && <dl className={styles.metrics} aria-label="Reported deal economics">
-      {metrics.map(({row,title}) => <div key={row.id}><dt>{title}</dt><dd>
-        <button type="button" onClick={() => onRead(row)}>{displayValue(row)}</button>
-      </dd></div>)}
-    </dl>}
-    {shown.map(({key,title,records}) => <section key={key} id={'provision-section-' + key} className={styles.group}>
-      <h3>{title}<span>{records.length}</span></h3>
-      <table aria-label={title}><thead><tr><th scope="col">Provision</th><th scope="col">Agreement outcome</th></tr></thead>
-        <tbody>{records.map(row => <AgreementRow key={row.id} {...{row,onRead,selected}}/>)}</tbody>
-      </table>
-    </section>)}
-    {!shown.length && <p className={styles.muted}>No signed-agreement reading is recorded for this section.</p>}
-    {supplied.length > 0 && <details className={styles.supplied} open={!shown.length}>
-      <summary>Other recorded deal terms <span>{supplied.length}</span></summary>
-      <dl>{supplied.map(row => <div key={row.id}><dt><button onClick={() => onRead(row)} type="button">{termName(row)}</button></dt>
-        <dd><button onClick={() => onRead(row)} type="button">{displayValue(row)}</button></dd></div>)}</dl>
-    </details>}
+    {Object.entries(headings).map(([key,title]) => {
+      const group=available.filter(row=>legalGroup(row)===key);
+      if (!group.length) return null;
+      const {clauses,paired,remaining}=clauseAndReportedRows(group);
+      return <section key={key} id={'provision-section-' + key} className={styles.group}>
+        <h3>{title}</h3>
+        {clauses.length > 0 && <table aria-label={title}><thead><tr><th scope="col">Provision</th><th scope="col">Agreement outcome</th></tr></thead>
+          <tbody>{clauses.map(row => <AgreementRow key={row.id} related={paired.get(row.id)} {...{row,onRead,selected}}/>)}</tbody>
+        </table>}
+        {remaining.length > 0 && <details className={styles.supplied} open={!clauses.length || remaining.some(row=>row.status === 'conflict')}>
+          <summary>Reported terms <span>{remaining.length}</span></summary>
+          <dl>{remaining.map(row=><ReportedCheck key={row.id} {...{row,onRead,selected}}/>)}</dl>
+        </details>}
+      </section>;
+    })}
+    {!available.length && <p className={styles.muted}>No clause reading or reported term is recorded for this family.</p>}
   </div>;
 }
 
@@ -139,7 +133,7 @@ export function PartialAgreementEvidence({row,dealId,onClose,fieldUrl}) {
       {source.quote && <blockquote>{source.quote}</blockquote>}
       {source.note && <details><summary>Source note</summary><p>{source.note}</p></details>}
       <div className={styles.sourceLinks}>
-        {Number.isSafeInteger(source.clauseOffset) && <Link prefetch={false} href={{pathname:'/research/agreement',query:{deal:dealId,at:source.clauseOffset}}}>Open highlighted clause →</Link>}
+        {Number.isSafeInteger(source.clauseOffset) && <Link prefetch={false} href={{pathname:'/research/seed',query:{section:'sources',document:'agreement',deal:dealId,at:source.clauseOffset}}}>Open highlighted clause →</Link>}
         {url && <a href={url} target="_blank" rel="noopener noreferrer">Open filing →</a>}
       </div>
     </section>}

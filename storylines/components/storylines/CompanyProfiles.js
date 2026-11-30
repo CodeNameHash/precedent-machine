@@ -5,7 +5,7 @@ import identity from '../../lib/storylines/company-identity';
 
 const roleLabel = role => ({ buyer: 'Buyer', target: 'Target', bidder: 'Bidder' }[role]);
 const number = value => Number(value).toLocaleString('en-US', { maximumFractionDigits: 1 });
-const statusLabel = state => ({ ready: 'Reading available', source_limited: 'Source-limited', source_identified: 'Process filing identified',
+const statusLabel = state => ({ directory: 'Deal record available', ready: 'Filing background available', source_limited: 'Source-limited', source_identified: 'Process filing identified',
   in_progress: 'Reading in preparation', unavailable: 'Reading unavailable', terms_only: 'Agreement terms available' }[state]);
 
 function EntityLink({ company }) {
@@ -17,19 +17,14 @@ const dealAnchor = deal => `company-deal-${deal.key}`;
 
 export function LibraryLayout({ company, current = 'companies', relatedLinks = [], children }) {
   const [navigationOpen, setNavigationOpen] = useState(false);
+  if (!company && !relatedLinks.length) return <main className={styles.shell}>{children}</main>;
   return <div className={styles.layout}>
-    <aside className={styles.navigation} aria-label="Library navigation">
+    <aside className={styles.navigation} aria-label="Company and deal navigation">
       <button className={styles.browseNavigation} type="button" aria-expanded={navigationOpen}
         aria-controls="company-navigation" onClick={() => setNavigationOpen(open => !open)}>
         Browse navigation<span aria-hidden="true">{navigationOpen ? '−' : '+'}</span></button>
       <div className={styles.navigationPanel} id="company-navigation" data-open={navigationOpen}>
-        <nav aria-label="Site pages">
-          <Link href="/storylines/companies" prefetch={false} aria-current={!company && current === 'companies' ? 'page' : undefined}>Companies</Link>
-          <Link href="/storylines/deals" prefetch={false} aria-current={!company && current === 'deals' ? 'page' : undefined}>Deal library</Link>
-          <Link href="/storylines/explore" prefetch={false} aria-current={!company && current === 'search' ? 'page' : undefined}>General search</Link>
-          {company && <Link href={identity.companyHref(company)} prefetch={false} aria-current="page"
-            className={styles.currentCompany}>{company.name}</Link>}
-        </nav>
+        {company && <nav aria-label="Companies"><Link href="/research/companies" prefetch={false}>All companies</Link></nav>}
         {relatedLinks.length > 0 && <nav className={styles.dealNavigation} aria-label="Related pages">
           {relatedLinks.map(link => <Link key={link.href} href={link.href} prefetch={false}
             aria-current={link.current ? 'page' : undefined}>{link.label}</Link>)}
@@ -37,7 +32,8 @@ export function LibraryLayout({ company, current = 'companies', relatedLinks = [
         {company?.deals.length > 0 && <nav className={styles.dealNavigation} aria-label={`${company.name} deals`}>
           <p>Deals</p>{company.deals.map(({ deal }) => <div key={deal.key}>
             <a href={`#${dealAnchor(deal)}`} className={styles.dealJump}>{deal.label}</a>
-            {(deal.href || deal.processHref || deal.termsHref) && <div className={styles.dealViews}>
+            {(deal.recordHref || deal.href || deal.processHref || deal.termsHref) && <div className={styles.dealViews}>
+              {deal.recordHref && <Link href={deal.recordHref} prefetch={false}>Deal dossier</Link>}
               {deal.href && <Link href={deal.href} prefetch={false}>Timeline</Link>}
               {deal.processHref && <Link href={deal.processHref} prefetch={false}>Process</Link>}
               {deal.termsHref && <Link href={deal.termsHref} prefetch={false}>Agreement terms</Link>}
@@ -72,14 +68,14 @@ export function CompanyIndex({ catalogue }) {
       </select></label></div>
     <p className={styles.meta} role="status">{companies.length} companies</p>
     <div className={styles.tableScroll} tabIndex={0} role="region" aria-label="Company directory"><table className={styles.directory}>
-      <thead><tr><th>Company</th><th>Role in the library</th><th>Deals</th><th>Reading coverage</th></tr></thead>
+      <thead><tr><th>Company</th><th>Company role</th><th>Deals</th><th>Filing backgrounds</th></tr></thead>
       <tbody>{companies.map(company => <tr key={company.id}><th scope="row"><EntityLink company={company} /></th>
         <td>{['buyer', 'target', 'bidder'].filter(role => company.counts[role] && !(role === 'bidder' && company.counts.buyer)).map(roleLabel).join(' · ')}</td>
         <td className={styles.numeric}>{company.counts.deals}</td>
-        <td>{company.counts.available} available{company.counts.unavailable > 0 && <span className={styles.subtle}> · {company.counts.unavailable} not yet available</span>}</td></tr>)}</tbody>
+        <td>{company.counts.available}</td></tr>)}</tbody>
     </table></div>
     {!companies.length && <p className={styles.empty}>No companies match these filters.</p>}
-    <p className={styles.notice}>This is the current saved library, not a complete acquisition history. Unavailable readings do not count as zero bids.</p>
+    <p className={styles.notice}>The company directory covers the public deal records and supplemental acquisition research. Bid counts require a registered process reading.</p>
     <ScopeNote />
   </LibraryLayout>;
 }
@@ -134,10 +130,10 @@ function BidEvidence({ bidder }) {
 }
 
 function DealSources({ deal }) {
-  return <div className={styles.actions}>{deal.href && <Link href={deal.href} prefetch={false}>Timeline and sources</Link>}
+  return <div className={styles.actions}>{deal.recordHref && <Link href={deal.recordHref} prefetch={false}>Deal dossier</Link>}
+    {deal.href && <Link href={deal.href} prefetch={false}>Timeline and sources</Link>}
     {deal.processHref && <Link href={deal.processHref} prefetch={false}>Process</Link>}
     {deal.termsHref && <Link href={deal.termsHref} prefetch={false}>Agreement terms</Link>}
-    {deal.acquisitionHref && <Link href={deal.acquisitionHref} prefetch={false}>Acquisition evidence</Link>}
     {deal.sources?.map(source => <a href={source.url} key={source.url} target="_blank" rel="noreferrer">{source.label}</a>)}</div>;
 }
 
@@ -154,7 +150,7 @@ export function CompanyDetail({ company }) {
       {company.counts.separateUpfrontHistories > 0 && <div><dt>Separate upfront increases</dt><dd>{company.counts.upfrontIncreases}
         <span>Mixed-consideration histories, not added to total-price increases</span></dd></div>}
     </dl>}
-    {company.counts.unavailable > 0 && <p className={styles.notice}>{company.counts.unavailable} linked {company.counts.unavailable === 1 ? 'deal has' : 'deals have'} no available process reading. Bid counts and increases for those deals are unavailable, not zero.</p>}
+    {company.counts.unavailable > 0 && <p className={styles.notice}>{company.counts.unavailable} linked {company.counts.unavailable === 1 ? 'deal has' : 'deals have'} no registered process reading. Bid counts and increases for those deals are unavailable, not zero.</p>}
     {comparisons.length > 0 && <section className={styles.section}><div className={styles.sectionHeading}><h2>Bid history across deals</h2>
       <p>Only comparable, source-linked values are used to calculate changes.</p></div><ComparisonTable rows={comparisons} /></section>}
     <section className={styles.section}><div className={styles.sectionHeading}><h2>Deal history</h2></div>
@@ -165,7 +161,7 @@ export function CompanyDetail({ company }) {
         {deal.announcedOn && <p className={styles.meta}>Announced {deal.announcedOn}</p>}
         {deal.consideration && <p className={styles.consideration}>{deal.consideration}<span className={styles.subtle}>Announced consideration, not an opening bid</span></p>}
         <DealSources deal={deal} />
-        {deal.state !== 'ready' && <p className={styles.notice}>{deal.coverageNote || 'The saved process reading could not be verified. No bid metrics are calculated.'}</p>}
+        {deal.state !== 'ready' && deal.state !== 'directory' && <p className={styles.notice}>{deal.coverageNote || 'The saved process reading could not be verified. No bid metrics are calculated.'}</p>}
         {deal.state === 'ready' && roles.includes('target') && <>
           {deal.bidders.length ? <ComparisonTable rows={deal.bidders.map(bidder => ({ deal, bidder }))} targetView />
             : <p className={styles.notice}>No bidder proposals could be identified from the saved facts. This does not establish that no bids were made.</p>}</>}

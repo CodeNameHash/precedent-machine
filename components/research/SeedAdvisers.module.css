@@ -22,3 +22,4 @@
   .matrix th, .matrix td { padding: .6rem .3rem; }
   .matrix .source { font-size: .86rem; }
 }
+.supplement {margin:14px 0}.supplement .source {border-top:1px solid var(--pw-rule);padding:6px 0}.checks {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0;font:500 12px var(--pw-sans)}.checks select {max-width:100%;padding:5px 7px;border:1px solid var(--pw-mist);font:13px var(--pw-sans)}

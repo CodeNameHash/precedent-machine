@@ -82,7 +82,8 @@ function readFields() {
   const params=new URLSearchParams(window.location.search);
   return Object.fromEntries(Object.keys(EMPTY).map(key=>[key,params.get(key)||'']));
 }
-function CombinedReadingSearch({metadata,styles:s,agreementTermsHref=null}) {
+function CombinedReadingSearch({metadata,styles:s,agreementTermsHref=null,embedded=false}) {
+  const router=require('next/compat/router').useRouter();
   const [fields,setFields]=React.useState(EMPTY),[answer,setAnswer]=React.useState(null),[loading,setLoading]=React.useState(false);
   const [error,setError]=React.useState(null),[details,setDetails]=React.useState({}),[sourceLoading,setSourceLoading]=React.useState(false);
   const generation=React.useRef(0),pending=React.useRef(new Set()),detailPending=React.useRef(new Map());
@@ -112,7 +113,8 @@ function CombinedReadingSearch({metadata,styles:s,agreementTermsHref=null}) {
       const current=new URLSearchParams(window.location.search);
       if(!registered&&current.get('revision')===metadata.localRevision&&current.has('question_job'))params.set('question_job',current.get('question_job'));
       if(registered&&current.get('reading_revision')===metadata.readingRevision&&current.has('question_job'))params.set('question_job',current.get('question_job'));
-      window.history.pushState(null,'',(metadata.searchPath||metadata.route?.pathname||window.location.pathname)+(params.size?'?'+params:''));}
+      const href=(metadata.searchPath||metadata.route?.pathname||window.location.pathname)+(params.size?'?'+params:'');
+      if(embedded&&router)router.push(href,undefined,{shallow:true,scroll:false});else window.history.pushState(null,'',href);}
     try {const value=await request({...next,mode:'search',...(cursor?{cursor}:{})},controller.signal);if(turn===generation.current)setAnswer(value);}
     catch(error){if(turn===generation.current&&error.name!=='AbortError')setError(error.message);}
     finally{pending.current.delete(controller);if(turn===generation.current)setLoading(false);}
@@ -150,12 +152,12 @@ function CombinedReadingSearch({metadata,styles:s,agreementTermsHref=null}) {
   const select=(name,title,options)=>h('label',{key:name},h('span',null,title),h('select',{name,value:fields[name],onChange:event=>setFields(previous=>({...previous,[name]:event.target.value,
     ...(name==='value_unit'&&event.target.value==='PERCENT'?{value_currency:'',value_basis:'UNSPECIFIED',value_kind:'RESULT',value_timing:'ANY'}:{})}))},
     h('option',{value:''},'Select'),options.map(([value,text])=>h('option',{key:value,value},text))));
-  return h('div',{className:s.root},h('aside',{className:s.navigation},h('div',{className:s.dealName},metadata.dealName||'Metsera / Pfizer'),
+  return h('div',{className:s.root},!embedded&&h('aside',{className:s.navigation},h('div',{className:s.dealName},metadata.dealName||'Metsera / Pfizer'),
     h('nav',{className:s.viewNavigation,'aria-label':'Deal views'},metadata.readingRevision&&Object.entries(VIEW_NAMES).map(([key,name])=>h('a',{
       key,href:routeHref(key)},name)),
       h('a',{href:routeHref('search'),className:s.currentNav,'aria-current':'page'},'Search this deal'),
       agreementTermsHref&&h('a',{href:agreementTermsHref},'Agreement terms'))),
-    h('main',{className:s.main},h('header',{className:s.pageHeader},h('div',null,h('h1',null,'Search'))),
+    h(embedded?'section':'main',{className:s.main},h('header',{className:s.pageHeader},h('div',null,h(embedded?'h3':'h1',null,embedded?'Search process records':'Search'))),
       h('div',{className:s.searchBody},h('p',{className:s.notice},'Find words in saved facts or the original Background. This is literal search, not an answer by meaning.'),
         (registered&&metadata.savedMeaningAvailable!==false||metadata.savedMeaningExample)&&h(SavedMeaningAnswer,{key:JSON.stringify(metadata.requestContext||metadata.savedMeaningExample.selection)+metadata.indexId,metadata,styles:s}),
         registered&&metadata.similarityAvailable&&h(SimilarityMatches,{metadata,styles:s}),

@@ -1,5 +1,5 @@
 .detail { color:var(--pw-navy); font:15px/1.5 var(--pw-sans); max-width:1680px; margin:0 auto; padding:14px clamp(14px,2.6vw,44px) 48px; }
-.detail button,.feedback button { font:inherit; color:inherit; cursor:pointer; }
+:where(.detail button,.feedback button) { font:inherit; color:inherit; cursor:pointer; }
 .detail :is(a,button,input,summary):focus-visible,.evidence:focus-visible { outline:3px solid var(--pw-steel); outline-offset:3px; }
 .back,.textButton,.source a,.milestones button,.conflicts button { color:var(--pw-navy); }
 .back { display:inline-block; font-size:13px; text-decoration:none; margin-bottom:10px; }
@@ -115,3 +115,10 @@
 .outline button[aria-current] > span:last-child,.outline button[aria-current] .synopsis { color:var(--pw-ink); }
 
 .sectionHead[data-view='process'] h2 { font-size:clamp(2.5rem,5vw,4.75rem); line-height:1; }
+.sectionLink { display:block; border-top:1px solid #314b65; padding:9px 10px; color:#fff!important; font:550 14px/1.22 var(--pw-sans); text-decoration:none!important; }
+.sectionLink:hover { background:#193b5a; }
+.sectionLink[aria-current] { color:var(--pw-navy)!important; background:white; }
+.familyTabs { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 18px; }
+.familyTabs a { padding:6px 11px; border:1px solid var(--pw-mist); font:550 13px/1.25 var(--pw-sans); text-decoration:none; }
+.familyTabs a[aria-current] { color:white; background:var(--pw-navy); border-color:var(--pw-navy); }
+@media(max-width:680px) { .outline .sectionLink { display:none; } }

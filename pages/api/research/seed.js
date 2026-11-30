@@ -30,8 +30,8 @@ async function handler(req, res) {
     }
     if (result.deal) {
       if (req.query.view === 'detail') {
-        const { storyForLinks } = require('../../../lib/research/registered-story');
-        result.deal.story = storyForLinks(result.deal.links);
+        const { storyForLinks, hasStoryForLinks } = require('../../../lib/research/registered-story');
+        result.deal.story = req.query.brief === '1' ? hasStoryForLinks(result.deal.links) : storyForLinks(result.deal.links);
       }
       result.deal.links = result.deal.links.filter(link => !link.url?.startsWith('/storylines/'));
     }

@@ -23,7 +23,7 @@ function companyIdentity(value, { dealName = '', transactionId = '' } = {}) {
 }
 
 function companyHref(company) {
-  return company && !company.anonymous ? `/storylines/companies/${encodeURIComponent(company.id)}` : null;
+  return company && !company.anonymous ? `/research/companies/${encodeURIComponent(company.id)}` : null;
 }
 
 function dealCompanyLinks(deal) {
