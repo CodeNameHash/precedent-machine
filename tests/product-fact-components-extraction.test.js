@@ -2110,3 +2110,55 @@ test('an inverted Mirati written-consent cell is held while the signed terminati
   assert.deepEqual(flipped.proposals[0].components, positive.proposals[0].components);
   assert.ok(flipped.issues.some(issue => issue.code === 'CONCLUSIONS_CELLS_DROPPED' && issue.message.includes('present=false contradicts')));
 });
+
+test('above resolves all named earlier sibling limbs by their signed bytes, with no guess on incomplete references', () => {
+  const { structureReferenceTarget } = require('../lib/product/agreement-draft');
+  const { buildSourceClosure } = require('../lib/product/source-context');
+  const cited = 'clauses (i), (ii) and (iii) above';
+  const lines = [
+    'AGREEMENT AND PLAN OF MERGER', 'ARTICLE I', 'THE MERGER', 'Section 1.5 Conversion of Shares.',
+    '(a) At the Effective Time:',
+    '(i) The Company’s treasury shares shall be cancelled.',
+    '(ii) Parent shares shall be cancelled.',
+    '(iii) Subsidiary shares shall preserve their ownership percentage, notwithstanding clauses (i) and (ii).',
+    '(iv) Except as provided in ' + cited + ', each Share shall convert.',
+    '(v) Merger Sub shares shall convert into surviving shares.',
+    '(b) The consideration shall adjust.',
+  ];
+  function prepare(sourceLines) {
+    const canonical = sourceLines.join('\n');
+    const hash = sha(canonical);
+    const sourceDocument = { schema_version: 'SOURCE_DOCUMENT/V1', source_document_id: hash, agreement_id: hash, source_map_id: hash,
+      canonical_text: canonical, canonical_text_sha256: hash, retrieval_url: 'https://www.sec.gov/Archives/edgar/data/1/000119312525000001/ex21.htm', final_url: 'https://www.sec.gov/Archives/edgar/data/1/000119312525000001/ex21.htm', filing_accession: '0001193125-25-000001', exhibit_filename: 'ex21.htm' };
+    const agreementStructure = buildAgreementStructure(sourceDocument);
+    const section = agreementStructure.nodes.find(node => node.reference === '1.5');
+    const closure = buildSourceClosure({ sourceDocument, agreementStructure, nodeId: section.node_id });
+    return { sourceDocument, closure, agreementStructure };
+  }
+  function at(context, words) {
+    const offset = Buffer.from(context.sourceDocument.canonical_text).indexOf(words);
+    assert.ok(offset >= 0, 'the test reference must exist in this canonical source');
+    return { start_byte: offset, end_byte: offset + Buffer.byteLength(words) };
+  }
+  const base = prepare(lines);
+  const resolve = (context, words) => structureReferenceTarget(words, context, at(context, words));
+  const target = resolve(base, cited);
+  assert.equal(target.structure_node_id, base.agreementStructure.nodes.find(node => node.reference === '1.5(a)').node_id);
+  assert.equal(target.text, lines.slice(5, 8).join(' | '));
+  assert.equal(structureReferenceTarget(cited, base), null);
+  assert.equal(structureReferenceTarget(cited, base, { start_byte: 1, end_byte: 20 }), null);
+  function replace(from, to) { return lines.map(line => line.replace(from, to)); }
+  for (const wrong of ['clauses (i), (ii) and (vi) above', 'clauses (i) and (v) above']) {
+    const changed = prepare(replace(cited, wrong));
+    assert.equal(resolve(changed, wrong), null, 'missing and later siblings are ineligible');
+  }
+  const ambiguous = prepare(replace('(iv) Except', '(iv) Among (i) secondary categories, except'));
+  assert.equal(resolve(ambiguous, cited), null);
+  const siblings = base.agreementStructure.nodes;
+  const second = siblings.find(node => node.reference === '1.5(a)(ii)');
+  function withStructure(nodes) { return { ...base, agreementStructure: { ...base.agreementStructure, nodes } }; }
+  assert.equal(resolve(withStructure([...siblings, { ...second, node_id: 'duplicate' }]), cited), null);
+  assert.equal(resolve(withStructure(siblings.filter(node => node !== second)), cited), null);
+  assert.equal(resolve(withStructure(siblings.map(node => node === second
+    ? { ...node, span: { ...node.span, text_sha256: 'wrong-hash' } } : node)), cited), null);
+});
