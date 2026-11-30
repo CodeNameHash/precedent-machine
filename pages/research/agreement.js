@@ -61,9 +61,9 @@ export default function Agreement({record,query}) {
   }
   return <ResearchShell active="deals"><Head><title>{doc.target + ' · Filed agreement · Corpus'}</title><meta name="robots" content="noindex,nofollow"/></Head>
     <main className={styles.wrap}>
-      <Link href={{pathname:'/research/seed',query:{deal:doc.id}}} className={styles.back}>← {doc.target} deal record</Link>
-      <header className={styles.header}><div><p className={styles.label}>Filed agreement</p>
-        <h1>{doc.target}</h1><div className={styles.parties}>{doc.buyer}<span>Buyer</span></div></div>
+      <Link href={{pathname:'/research/seed',query:{deal:doc.id}}} className={styles.back}>{doc.target} deal record</Link>
+      <header className={styles.header}><div><h1>{doc.target}</h1>
+        <p className={styles.parties}>Filed agreement · Buyer, {doc.buyer}</p></div>
         <a href={doc.sec_url} target="_blank" rel="noopener noreferrer" className={styles.filing}>Open SEC exhibit</a></header>
       <form className={styles.search} action="/research/agreement"><input type="hidden" name="deal" value={doc.id}/>
         <label htmlFor="agreement-search">Find wording in this agreement</label><div><input id="agreement-search" name="q" type="search" maxLength="160" defaultValue={query} key={query} placeholder="e.g. specific performance" /><button>Find wording</button></div></form>

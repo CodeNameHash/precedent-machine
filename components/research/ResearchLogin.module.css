@@ -1,0 +1,10 @@
+.main { display: flex; justify-content: center; padding: clamp(2rem, 9vh, 6rem) 1rem; }
+.panel { width: min(100%, 27rem); padding: 1.4rem clamp(1rem,3vw,2rem) 2rem; background: white; }
+.panel h1 { margin: 0; font: 750 var(--pw-display)/1 var(--pw-sans); letter-spacing: -.04em; }
+.intro { margin: .55rem 0 1.65rem; color: var(--pw-ink); font:400 1.25rem/1.35 var(--pw-serif); }
+.panel form { display: grid; }
+.panel label { margin-bottom: .32rem; color: var(--pw-grey); font-size: .86rem; font-weight: 550; }
+.panel input { width: 100%; border: 1px solid var(--pw-mist); padding: .55rem .7rem; margin-bottom: 1rem; color: var(--pw-navy); background: white; }
+.panel button { width: 100%; background: var(--pw-navy); color: white; font-weight: 600; padding: .65rem .8rem; margin-top: .3rem; cursor: pointer; }
+.panel button:disabled { background: var(--pw-grey); cursor: default; }
+.error { color: var(--pw-error); font-size: .875rem; margin: 0 0 .55rem; }

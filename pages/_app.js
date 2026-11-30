@@ -1,6 +1,6 @@
 import '../styles/globals.css';
 import '../styles/mtx-fonts.css';
-import '../styles/pw-fonts.css';
+import '../styles/research-brand.css';
 // The process side ("Sale Process", storylines/). Its stylesheets are safe to
 // load app-wide: tokens/chrome/deal-page/storylines use only .mtx-* classes
 // and --mtx-* variables, brief.css only .brf*, and globals.css is scoped

@@ -60,8 +60,8 @@ function Acquisition({ row }) {
   const publicTarget = row.targetType === 'public';
   const dates = [['Announced',row.announced], ['Agreement dated',row.agreementDate], ['Completion reported',row.closed]];
   return <article className={styles.record} aria-labelledby="acquisition-name">
-    <span className={styles.classification}>{publicTarget ? 'Public target · benchmark member' : 'Private target · supplemental research'}</span>
     <h2 id="acquisition-name">{row.target}</h2>
+    <p className={styles.classification}>{publicTarget ? 'Public target · benchmark member' : 'Private target · supplemental research'}</p>
     <dl className={styles.dates}>{dates.filter(([,value]) => value).map(([label,value]) => <div key={label}>
       <dt>{label}</dt><dd><time dateTime={value}>{dateValue(value) || value}</time></dd>
     </div>)}</dl>
@@ -92,9 +92,8 @@ export default function BmsAcquisitions({ index, selected, counts, type, firstYe
       <Link className={styles.back} prefetch={false} href="/research/seed">Deal directory</Link>
       {!selected ? <div className={styles.unavailable}><h1>BMS acquisitions</h1><p role="alert">The acquisition collection could not be loaded. <a href={path}>Try again</a></p></div> : <>
         <header className={styles.header}>
-          <p className={styles.kicker}>Acquirer research · Since {firstYear}</p>
           <h1>Bristol Myers Squibb acquisitions</h1>
-          <p>{counts.all} acquisitions. The {counts.public} public targets appear in the benchmark. This collection also covers {counts.private} privately held targets through disclosures, filings and court records.</p>
+          <p>{counts.all} acquisitions since {firstYear}. The {counts.public} public targets appear in the benchmark. This collection also covers {counts.private} privately held targets through disclosures, filings and court records.</p>
         </header>
         <nav aria-label="Target ownership" className={styles.tabs}>
           {scopes.map(([key,label]) => <Link key={key} prefetch={false} href={recordHref(key)}
