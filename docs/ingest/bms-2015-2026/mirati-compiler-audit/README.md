@@ -21,4 +21,6 @@ From the repository root, pass the seven-deal preparation directory. An optional
 node docs/ingest/bms-2015-2026/mirati-compiler-audit/replay.js /path/to/prepared-bms-filings
 ```
 
-The analysis draft still has a family-level unresolved assertion. Admission establishes that a proposal met the tested rules. It cannot establish that every deal term was proposed, correctly displayed or accepted by a reviewer.
+Across all seven signed agreements, nine indexed sites matched this specific wording pattern. Only Mirati had sufficient evidence to resolve it automatically.
+
+Before repair, each mixed preview already exposed its held facts under Consideration. The family was marked unresolved even though the broad cash-consideration fact type had other valid proposals and read FOUND. A separate control keeping only the held proposals revealed that the read-only preview hid the reasons when no valid rows remained. The repaired preview shows those holds in their provision group. The analysis draft still has a family-level unresolved assertion. Admission establishes that a proposal met the tested rules. It cannot establish that every deal term was proposed, correctly displayed or accepted by a reviewer.
