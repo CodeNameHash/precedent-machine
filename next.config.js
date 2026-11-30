@@ -6,6 +6,9 @@ const nextConfig = {
   pageExtensions: ['live.js'],
   experimental: {
     outputFileTracingIncludes: {
+      '/api/research/agreement': ['./lib/research/private/apogee-release.json.gz'],
+      '/research/agreement': ['./lib/research/private/apogee-release.json.gz'],
+      '/api/research/published-agreement': ['./lib/research/private/apogee-release.json.gz'],
       '/api/admin/review-queue': [
         './docs/review-queue/*.json',
       ],

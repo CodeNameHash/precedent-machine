@@ -1,0 +1,18 @@
+.financials {color:#03203d; min-width:0;}
+.financials dl,.financials dd {margin:0;}
+.figures {display:flex; flex-wrap:wrap; gap:12px 32px; padding:6px 0 16px; border-bottom:1px solid #dce3e1;}
+.figures dt,.group dt {font:500 0.84rem/1.45 Arial,sans-serif; color:#47596d;}
+.figures dd {font:700 clamp(1.3rem,2.4vw,2rem)/1.2 Arial,sans-serif; letter-spacing:-.045em;}
+.value {color:#0b3d71; background:transparent; border:0; border-radius:0; font:inherit; letter-spacing:inherit; text-align:left; padding:3px 0; overflow-wrap:anywhere; cursor:pointer;}
+.value:hover,.value[aria-pressed=true] {text-decoration:underline; text-underline-offset:.15em;}
+.value:focus-visible {outline:2px solid #0b3d71; outline-offset:3px;}
+.value small {display:block; color:#47596d; font:500 .75rem/1.35 Arial,sans-serif; letter-spacing:normal;}
+.absent {font:400 .96rem/1.4 Arial,sans-serif; letter-spacing:normal; color:#59697a;}
+.terms,.group {padding-top:15px;}
+.financials h3 {margin:0 0 6px; font:650 1.1rem/1.3 Arial,sans-serif; letter-spacing:-.02em;}
+.terms p {max-width:83ch; margin:0 0 4px; font:400 1.1rem/1.45 Georgia,serif; overflow-wrap:anywhere;}
+.terms button {font:500 .82rem/1.45 Arial,sans-serif;}
+.group dl {border-top:1px solid #8295a6;}
+.group dl>div {display:grid; grid-template-columns:minmax(125px,35%) minmax(0,1fr); gap:12px; align-items:baseline; border-bottom:1px solid #dce3e1; padding:5px 0;}
+.group dd {font:400 1rem/1.35 Georgia,serif; min-width:0;}
+@media(max-width:540px){.figures {gap:12px 20px;} .figures>div {min-width:110px;} .group dl>div {grid-template-columns:minmax(108px,40%) minmax(0,1fr);}}

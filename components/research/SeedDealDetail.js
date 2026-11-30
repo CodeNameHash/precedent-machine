@@ -1,21 +1,23 @@
 import Head from 'next/head';
+import RegisteredStory from './RegisteredStory';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useEffect, useRef, useState } from 'react';
-import { dateLabels, dateValue, headlineValue, safeExternal, sectionFor, sections } from '../../lib/research/seed-deal-sections';
+import { useEffect, useState } from 'react';
+import { dateLabels, dateValue, safeExternal, sectionFor, sections } from '../../lib/research/seed-deal-sections';
 import { advisorLabels, feeLabels, premiumLabels } from '../../lib/research/compare-seed';
 import styles from './SeedDealDetail.module.css';
+import EvidenceDrawer from './EvidenceDrawer';
+import SeedDealFinancials from './SeedDealFinancials';
+import ExecutivePay from './ExecutivePay';
+import SeedAdvisers from './SeedAdvisers';
+import { legalRows, legalSynopsis } from '../../lib/research/legal-terms';
+import { LegalTerms } from './AgreementTerms';
+import { dealEnrichments } from '../../lib/research/enrichment-labels';
 
+const legalSections = ['agreement','regulatory','closing','protections','legal-summary'];
 const statusText = { reported: 'Reported', corroborated: 'Corroborated', conflict: 'Conflicting values', supplemented: 'Supplemented' };
 const sourceNames = { workbook:'Workbook', backup:'Database backup', independent:'Independent research' };
 const name = row => row.label.replace(/^Agreement wording · /, '');
-const order = labels => (left, right) => {
-  const rank = row => labels.includes(row.label) ? labels.indexOf(row.label) : labels.length;
-  return rank(left) - rank(right) || left.id - right.id;
-};
-const overviewOrder = order(['Consideration', 'Structure', 'Signed', 'Announced', 'Closed', 'Status', 'Equity value ($M)', 'Enterprise value ($M)', 'Price per share ($)', 'CVR']);
-const economicsOrder = order(['Premium to unaffected price', 'Premium, 1 day before', 'Premium, 30 days before', 'Cash (% of consideration)', 'Break fee ($M)', 'Break fee (% of equity value)', 'Reverse fee ($M)', 'Reverse fee (% of equity value)']);
-
 function Status({ value }) {
   return <span className={styles.status} data-status={value}>{statusText[value] || value}</span>;
 }
@@ -40,7 +42,7 @@ function SourceLink({ url }) {
   const href = safeExternal(url);
   if (!href) return null;
   const host = new URL(href).hostname.replace(/^www\./,'');
-  return <a href={href} target="_blank" rel="noopener noreferrer">Open source at {host} <span aria-hidden="true">↗</span><span className={styles.sr}> (new tab)</span></a>;
+  return <a href={href} target="_blank" rel="noopener noreferrer">Open source at {host}<span className={styles.sr}> (new tab)</span></a>;
 }
 
 function SourceEntry({ row, entry, dealId }) {
@@ -50,10 +52,10 @@ function SourceEntry({ row, entry, dealId }) {
     if (separate && observation.endsWith('\n'+separate)) observation = observation.slice(0,-separate.length-1);
   }
   return <section className={styles.source}>
-    <span className={styles.sourceType}>{entry.kind === 'independent' ? 'Independent source' : 'Supplied source check'}</span>
+    <span className={styles.sourceType}>{entry.kind === 'precedent' ? 'Original Precedent Machine analysis' : entry.kind === 'independent' ? 'Independent source' : 'Supplied source check'}</span>
     <h4>{entry.label || 'Source record'}</h4>
     {observation && observation !== row.value && <p className={styles.fullValue}>{observation}</p>}
-    {quote && <><h5>{sectionFor(row) === 'agreement' ? 'Quoted agreement text' : 'Quoted source text'}</h5><blockquote>{quote}</blockquote>{sectionFor(row) === 'agreement' && <p className={styles.muted}>Draft reading for lawyer review.</p>}</>}
+    {quote && <><h5>{row.label.startsWith('Agreement wording · ') ? 'Quoted agreement text' : 'Quoted source text'}</h5><blockquote>{quote}</blockquote>{row.label.startsWith('Agreement wording · ') && <p className={styles.muted}>Draft reading for lawyer review.</p>}</>}
     {entry.note && <details><summary>Source note</summary><p>{entry.note}</p></details>}
     {entry.location && <span className={styles.locator}>{entry.location}</span>}
     {Number.isSafeInteger(entry.clauseOffset) && <Link prefetch={false} href={{pathname:'/research/agreement',query:{deal:dealId,at:entry.clauseOffset}}}>Read clause in context →</Link>}
@@ -61,7 +63,7 @@ function SourceEntry({ row, entry, dealId }) {
   </section>;
 }
 
-function EvidencePane({ row, paneRef, fieldUrl, dealId }) {
+function EvidencePane({ row, fieldUrl, dealId, onClose }) {
   const [copied,setCopied] = useState('');
   useEffect(() => { setCopied(''); },[row?.id]);
   async function copy() {
@@ -70,11 +72,9 @@ function EvidencePane({ row, paneRef, fieldUrl, dealId }) {
   }
   const label = row?.label;
   const peerView = premiumLabels.includes(label) ? 'premiums' : feeLabels.includes(label) ? 'fees' : advisorLabels.includes(label) ? 'advisers' : '';
-  return <aside className={styles.evidence} aria-label="Selected field evidence" ref={paneRef} tabIndex={-1}>
-    <h2>Evidence</h2>
-    {!row ? <p className={styles.muted}>Select a recorded field to read its source.</p> : <>
+  return <EvidenceDrawer onClose={onClose}><div className={styles.evidence}>
       <h3>{name(row)}</h3><Status value={row.status}/>
-      <h4>{sectionFor(row) === 'agreement' ? 'Draft legal reading' : 'Recorded value'}</h4>
+      <h4>{row.sourceId === 'precedent' ? 'Original Precedent Machine analysis' : row.label.startsWith('Agreement wording · ') ? 'Draft legal reading' : 'Recorded value'}</h4>
       <p className={styles.fullValue}>{row.value}</p>
       {row.definition && <details><summary>Field definition</summary><p>{row.definition}</p></details>}
       {row.evidence.slice(0, row.status === 'conflict' ? row.evidence.length : 1).map((entry,index)=><SourceEntry row={row} entry={entry} dealId={dealId} key={index}/>)}
@@ -86,29 +86,29 @@ function EvidencePane({ row, paneRef, fieldUrl, dealId }) {
       <p>{row.sourceName || sourceNames[row.sourceId] || 'Source not recorded'}<br/><span className={styles.locator}>{row.location || 'No locator recorded'}</span></p>
       {row.origin && <p className={styles.origin}>{row.origin}</p>}
       {!row.evidence.length && <p className={styles.muted}>No supporting source check is attached to this field.</p>}
-      <nav aria-label="Related research" className={styles.related}>
-        <Link prefetch={false} href={{pathname:'/research/seed',query:{view:'fields',field:row.label}}}>Find this field across deals →</Link>
+      {!row.dossierOnly && <nav aria-label="Related research" className={styles.related}>
+        <Link prefetch={false} href={{pathname:'/research/seed',query:{view:'fields',field:row.sourceLabel ?? row.label}}}>Find this field across deals →</Link>
         {peerView && <Link prefetch={false} href={{pathname:'/research/compare',query:{view:peerView,[peerView === 'advisers' ? 'role' : 'basis']:row.label}}}>Compare {peerView} →</Link>}
-      </nav>
+      </nav>}
       <button type="button" className={styles.textButton} onClick={copy}>Copy field link</button>
       {copied && <p role="status">{copied}</p>}
-    </>}
-  </aside>;
+  </div></EvidenceDrawer>;
 }
 
-function Process({ rows, all, ...props }) {
+function Process({ rows, all, story, ...props }) {
   const narrative = rows.filter(row => row.category === 'Process chronology');
   const bids = rows.filter(row => row.category === 'Bid history');
   const milestones = all.filter(row => dateLabels.includes(row.label) && dateValue(row.value))
     .sort((a,b) => a.value.localeCompare(b.value) || a.id - b.id);
   const process = rows.filter(row => !['Bid history','Process chronology'].includes(row.category) && !milestones.includes(row));
   return <>
-    <Group title="Process chronology">{narrative.length ? <ol className={styles.timeline}>
+    {story && <RegisteredStory key={story.revision} story={story} selectedFact={props.selected} onShowEvidence={props.onShowStoryEvidence}/>}
+    {(!story || narrative.length > 0) && <Group title={story ? "Additional process records" : "Process chronology"}>{narrative.length ? <ol className={styles.timeline}>
       {narrative.map(row => {
         const [when,...title] = row.label.split(' · ');
         return <li key={row.id}><span className={styles.date}>{when}</span><FieldRow row={row} {...props} displayLabel={title.join(' · ') || row.label}/></li>;
       })}
-    </ol> : <p className={styles.muted}>No source-based process narrative is recorded for this deal.</p>}</Group>
+    </ol> : <p className={styles.muted}>No source-based process narrative is recorded for this deal.</p>}</Group>}
     {!!bids.length && <Group title="Bid history"><ol className={styles.timeline}>{bids.map(row =>
       <li key={row.id}><span className={styles.date}>{dateValue(row.label) || row.label}</span>
         <FieldRow row={row} displayLabel={row.label === 'Signed price' ? 'Signed price' : 'Reported bid'} {...props}/></li>)}</ol></Group>}
@@ -119,28 +119,20 @@ function Process({ rows, all, ...props }) {
   </>;
 }
 
-function SectionContent({ active, rows, all, ...props }) {
-  if (active === 'process') return <Process rows={rows} all={all} {...props}/>;
-  if (!rows.length) return <p className={styles.empty}>No {sections.find(([id]) => id === active)[1].toLowerCase()} records are available for this deal.</p>;
-  if (active === 'compensation') {
-    const people = rows.filter(row => row.category === 'Executive pay');
-    const terms = rows.filter(row => row.category !== 'Executive pay');
-    return <>{!!terms.length && <Group title="Compensation terms"><Rows rows={terms} {...props}/></Group>}
-      {!!people.length && <Group title="Named executives"><Rows rows={people} {...props}/></Group>}</>;
+function SectionContent({ active, rows, all, deal, story, ...props }) {
+  if (active === 'overview' || active === 'economics') return <SeedDealFinancials active={active} all={all} {...props}/>;
+  if (active === 'process') return <Process rows={rows} all={all} deal={deal} story={story} {...props}/>;
+  if (active === 'compensation') return <ExecutivePay rows={rows} all={all} {...props}/>;
+  if (active === 'advisers') return <SeedAdvisers rows={rows} deal={deal} {...props}/>;
+  if (legalSections.includes(active)) {
+    return <LegalTerms active={active} rows={all} deal={deal} {...props}/>;
   }
-  if (active === 'advisers') {
-    const target = rows.filter(row => row.label.startsWith('Target '));
-    const buyer = rows.filter(row => row.label.startsWith('Buyer '));
-    const other = rows.filter(row => !target.includes(row) && !buyer.includes(row));
-    return <>{[['Target advisers',target],['Buyer advisers',buyer],['Other recorded roles',other]].map(([title,group]) =>
-      group.length > 0 && <Group title={title} key={title}><Rows rows={group} {...props}/></Group>)}</>;
-  }
+  if (!rows.length) return <p className={styles.empty}>No records are available in this section.</p>;
   return <Rows rows={rows} {...props}/>;
 }
 
 function DealReader({ data, initialField, factId, backHref }) {
   const router = useRouter();
-  const panel = useRef(null);
   const [search,setSearch] = useState('');
   const { deal, rows } = data;
   const requestedFact = factId ?? router.query.fact;
@@ -148,27 +140,21 @@ function DealReader({ data, initialField, factId, backHref }) {
   const requested = sections.find(([key]) => key === router.query.section)?.[0];
   const active = requested || (linked && sectionFor(linked)) || 'overview';
   const sectionRows = rows.filter(row => sectionFor(row) === active);
-  if (active === 'overview') sectionRows.sort(overviewOrder);
-  if (active === 'economics') sectionRows.sort(economicsOrder);
   const missingField = (requestedFact || initialField) && !linked;
-  const selected = missingField ? null : linked || sectionRows[0];
+  const selected = linked;
   const term = search.trim().toLowerCase();
   const results = term ? rows.filter(row => [row.label,row.value,row.origin,row.location,row.category,...row.evidence.map(x=>x.label)].some(v=>v?.toLowerCase().includes(term))) : [];
   const conflicts = rows.filter(row => row.status === 'conflict');
-  const factsByLabel = label => rows.find(row=>row.label === label && row.category !== 'Sources and checks');
-  const consideration = factsByLabel('Consideration');
-  function navigate(section, fact) {
+  const story = deal.story;
+  const enrichments = dealEnrichments(rows, story, deal.precedent);
+  function navigate(section, fact, replace = false, hash) {
     const query = { ...router.query, deal:deal.id, section };
     if (fact) { query.fact = String(fact.id); query.field = fact.label; }
     else { delete query.fact; delete query.field; }
-    router.push({pathname:'/research/seed',query},undefined,{shallow:true,scroll:false});
+    return router[replace ? 'replace' : 'push']({pathname:'/research/seed',query,hash},undefined,{shallow:true,scroll:false});
   }
   function read(row, targetSection = active) {
     navigate(targetSection,row);
-    if (window.matchMedia('(max-width: 1000px)').matches) {
-      panel.current?.focus({preventScroll:true});
-      panel.current?.scrollIntoView({block:'start'});
-    }
   }
   function fieldUrl() {
     const url = new URL(window.location.href);
@@ -187,31 +173,47 @@ function DealReader({ data, initialField, factId, backHref }) {
       <dl className={styles.identity}><div><dt>Status</dt><dd>{deal.status || 'Unrecorded'}</dd></div>
         <div><dt>Announced</dt><dd>{dateValue(deal.announced) || deal.announced || 'Unrecorded'}</dd></div></dl>
     </header>
-    <dl className={styles.metrics}>{['Price per share ($)','Equity value ($M)','Premium to unaffected price','Structure'].map(label => {
-      const row = factsByLabel(label);
-      return <div key={label}><dt>{label === 'Equity value ($M)' ? 'Equity value' : label === 'Price per share ($)' ? 'Price per share' : label}</dt><dd>{row ? <button onClick={()=>{setSearch('');navigate(sectionFor(row),row);}}>{headlineValue(row)}</button> : 'Not recorded'}</dd></div>;
-    })}</dl>
-    {consideration && <details className={styles.consideration}><summary>Full consideration</summary><p>{consideration.value}</p>
-      <button className={styles.textButton} onClick={()=>navigate('overview',consideration)}>Inspect consideration source ›</button></details>}
+    {!!enrichments.length && <nav className={styles.enrichments} aria-label="Research enrichment">
+      {enrichments.map(item => <button key={item.label} type="button" title={item.title}
+        onClick={async ()=>{
+          setSearch('');
+          const anchor = item.label === 'Precedent Machine' ? 'original-precedent-analysis' : undefined;
+          await navigate(item.section,null,false,anchor);
+          if (anchor) document.getElementById(anchor)?.scrollIntoView({block:'start'});
+        }}>{item.label}</button>)}
+    </nav>}
     <div className={styles.body}>
       <nav className={styles.outline} aria-label="Deal sections"><h2>In this deal</h2>
-        {sections.map(([key,label]) => <button key={key} type="button" aria-current={!term && active === key ? 'page' : undefined}
-          onClick={()=>{setSearch('');navigate(key);}}><span>{label}</span><span>{rows.filter(row=>sectionFor(row) === key).length}</span></button>)}
+        <select aria-label="Deal section" value={active} onChange={event=>{setSearch('');navigate(event.target.value);}}>
+          {sections.map(([key,label])=><option key={key} value={key}>{label}</option>)}
+        </select>
+        {sections.map(([key,label]) => {
+          const legal = legalSections.includes(key);
+          const count = legal ? legalRows(key, rows).length : rows.filter(row=>sectionFor(row) === key).length;
+          const synopsis = legal && count ? legalSynopsis(key,rows) : '';
+          return <button key={key} type="button" aria-current={!term && active === key ? 'page' : undefined}
+            onClick={()=>{setSearch('');navigate(key);}}>
+            <span className={styles.navLabel}>{label}{synopsis && <small className={styles.synopsis} title={synopsis}>{synopsis}</small>}</span>
+            <span>{count}</span>
+          </button>;
+        })}
       </nav>
       <div className={styles.content}>
-        <label className={styles.search}>Find a field in this deal<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Field, term or source"/></label>
+        <div className={styles.sectionHead}>
+          <h2>{term ? <>Matching fields <small>{results.length}</small></> : sections.find(([key])=>key === active)[1]}</h2>
+          <label className={styles.search}><span className={styles.sr}>Find a field in this deal</span><input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Find a field in this deal"/></label>
+        </div>
         {missingField && <p role="status">The linked field is unavailable for this deal. Select another field below.</p>}
-        {term ? <><h2>Matching fields <small>{results.length}</small></h2>
+        {term ? <>
           {results.length ? <Rows rows={results} selected={selected} onRead={row=>{setSearch('');read(row,sectionFor(row));}}/> : <p>No matching fields.</p>}</>
           : <>
-            <h2>{sections.find(([key])=>key === active)[1]}</h2>
+            <SectionContent active={active} rows={sectionRows} all={rows} deal={deal} story={story} selected={selected} onRead={read}
+              onShowStoryEvidence={()=>{if (selected) navigate(active,null,true);}}/>
             {active === 'overview' && !!conflicts.length && <div className={styles.conflicts}><strong>Conflicting sources</strong>
               {conflicts.map(row=><button key={row.id} onClick={()=>navigate(sectionFor(row),row)}>{name(row)} ›</button>)}</div>}
-            {active === 'agreement' && deal.hasAgreement && <Link className={styles.agreementLink} href={{pathname:'/research/agreement',query:{deal:deal.id}}}>Open signed agreement →</Link>}
-            <SectionContent active={active} rows={sectionRows} all={rows} selected={selected} onRead={read}/>
           </>}
       </div>
-      <div><EvidencePane dealId={deal.id} paneRef={panel} row={selected} fieldUrl={fieldUrl}/></div>
+      {selected && <EvidencePane dealId={deal.id} row={selected} fieldUrl={fieldUrl} onClose={()=>navigate(active,null,true)}/>}
     </div>
   </main>;
 }

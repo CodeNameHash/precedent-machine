@@ -1,0 +1,21 @@
+.pay {min-width:0;color:var(--pw-navy)}
+.pay section + section,.note + section {margin-top:30px}
+.pay h3 {font:700 clamp(20px,2vw,27px)/1.15 var(--pw-sans);letter-spacing:-.035em;margin:0 0 8px}
+.pay p {font:16px/1.45 var(--pw-serif);margin:0 0 14px}
+.pay .source {appearance:none;border:0;background:transparent;color:var(--pw-blue,#0b3d71);padding:3px 0;text-align:start;font:inherit;text-decoration:underline;text-decoration-color:var(--pw-mist);text-underline-offset:3px;overflow-wrap:anywhere}
+.pay .source:hover,.pay .source[aria-pressed=true] {text-decoration-color:currentColor}
+.summary {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));border-block:1px solid var(--pw-rule);gap:12px;padding:15px 0}
+.summary h4 {margin:0;font-size:14px}
+.summary .source {display:block;font-size:13px}
+.summary .amount {font:700 clamp(23px,2.5vw,35px)/1.25 var(--pw-sans);letter-spacing:-.035em;font-variant-numeric:tabular-nums;color:var(--pw-navy)}
+.note {margin-top:14px;padding:10px 15px;border-inline-start:3px solid var(--pw-mist);background:var(--pw-wash)}
+.note strong,.note button,.pay small {display:block}
+.scroll {overflow-x:auto}
+.pay table {width:100%;border-collapse:collapse;font:14px/1.35 var(--pw-sans)}
+.pay th,.pay td {padding:10px 8px;border-bottom:1px solid var(--pw-rule);text-align:right;font-variant-numeric:tabular-nums}
+.pay thead th {background:var(--pw-wash);vertical-align:bottom;font-size:12px}
+.pay th:first-child {text-align:left;min-width:110px}
+.pay small {font:12px/1.45 var(--pw-sans);margin-top:6px}
+.terms {margin:0;border-top:1px solid var(--pw-rule)}
+.terms>div {display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.35fr);align-items:baseline;gap:12px;border-bottom:1px solid var(--pw-rule);padding:8px 0}
+.terms dd {margin:0}

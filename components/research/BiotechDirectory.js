@@ -1,14 +1,18 @@
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { browseDirectory } from '../../lib/research/directory-filter';
+import { enrichmentLabels } from '../../lib/research/enrichment-labels';
 import ResearchShell from './ResearchShell';
 import { dateValue, headlineValue } from '../../lib/research/seed-deal-sections';
 import styles from './BiotechDirectory.module.css';
 
 const path = '/research/seed';
 const reviewChoices = {
-  agreement: 'With agreement readings',
+  agreement: 'With selected agreement readings',
+  storyline: 'With Deal Storylines',
+  precedent: 'With Precedent Machine analysis',
   chronology: 'With a process chronology',
   document: 'With a signed agreement',
   conflict: 'With conflicting evidence',
@@ -26,16 +30,11 @@ function directoryHref(params = {}, changes = {}) {
 
 function CoverageChart({ data }) {
   const { years, filters, stats, chartSource } = data;
-  const [open, setOpen] = useState(false);
   if (!years.length) return null;
   const max = Math.max(...years.map(item => item.count));
-  const peaks = years.filter(item => item.count === max);
-  const headline = peaks.length === 1 ? `${peaks[0].year} had the most announcements (${max})` : 'Deals by announcement year';
   return <figure className={styles.chart} aria-label="Deals by announcement year">
-    <div className={styles.chartHead}><h2>{headline}</h2>
-      <button type="button" aria-expanded={open} aria-controls="year-plot year-plot-source" onClick={() => setOpen(!open)}>{open ? 'Hide chart' : 'Show chart'}</button>
-    </div>
-    <div id="year-plot" className={styles.plot} data-open={open}>
+    <div className={styles.chartHead}><h2>Announcements by year</h2></div>
+    <div id="year-plot" className={styles.plot}>
       {years.map(({ year, count }) => <Link prefetch={false} key={year}
         className={styles.column} aria-current={filters.year === year ? 'true' : undefined}
         title={`${year} · ${count} announcements`} aria-label={`Filter to ${year}, ${count} deals`} href={directoryHref(filters, { year: filters.year === year ? '' : year })}>
@@ -47,11 +46,13 @@ function CoverageChart({ data }) {
         <span className={styles.year}><span>{year.slice(0, 2)}</span>{year.slice(-2)}</span>
       </Link>)}
     </div>
-    <figcaption id="year-plot-source" className={styles.chartSource}>{chartSource || 'Research snapshot, export date unavailable'}. Public biopharma targets, {dateValue(stats.firstAnnounced)} to {dateValue(stats.lastAnnounced)} (n = {formatter.format(stats.deals)}). Counts measure announcements and include separate competing bids and withdrawn proposals.</figcaption>
+    <figcaption className={styles.chartSource}><details><summary>Source and scope</summary>
+      <p>{chartSource || 'Research snapshot, export date unavailable'}. Public biopharma targets, {dateValue(stats.firstAnnounced)} to {dateValue(stats.lastAnnounced)} (n = {formatter.format(stats.deals)}). Counts include separate competing bids and withdrawn proposals.</p>
+    </details></figcaption>
   </figure>;
 }
 
-function Filters({ data, onChange }) {
+function Filters({ data, onChange, queryText, onType }) {
   const { filters, years, buyers, statuses } = data;
   const activeFilters = ['year','buyer','status','review'].filter(key => filters[key]).length;
   const [expanded, setExpanded] = useState(activeFilters > 0);
@@ -59,7 +60,7 @@ function Filters({ data, onChange }) {
     { name: 'year', title: 'Announcement year', all: 'All years', options: [...years].reverse().map(({ year }) => [year, year]) },
     { name: 'buyer', title: 'Buyer', all: 'All buyers', options: buyers.map(value => [value, value]) },
     { name: 'status', title: 'Deal status', all: 'All statuses', options: statuses.map(value => [value, value]) },
-    { name: 'review', title: 'Research coverage', all: 'All coverage', options: Object.entries(reviewChoices).filter(([key]) => (key !== 'document' || data.stats.documents > 0) && (key !== 'chronology' || data.stats.chronologies > 0)) },
+    { name: 'review', title: 'Research coverage', all: 'All coverage', options: Object.entries(reviewChoices).filter(([key]) => (key !== 'precedent' || data.stats.precedents > 0) && (key !== 'storyline' || data.stats.stories > 0) && (key !== 'document' || data.stats.documents > 0) && (key !== 'chronology' || data.stats.chronologies > 0)) },
   ];
 
   return <form action={path} method="get" className={styles.filters} onSubmit={event => {
@@ -70,7 +71,7 @@ function Filters({ data, onChange }) {
       <label className={styles.search}>
         <span className={styles.srOnly}>Search by company</span>
 
-        <input type="search" name="q" maxLength={1000} placeholder="Search target or buyer" defaultValue={filters.q} />
+        <input type="search" name="q" maxLength={1000} placeholder="Search target or buyer" value={queryText} onChange={event => onType(event.target.value)} />
       </label>
       <button type="submit" className={styles.searchButton}>Search</button>
     </div>
@@ -91,11 +92,15 @@ function Transactions({ data }) {
   const { rows, filters, page } = data;
   return <table className={styles.table}>
     <caption className={styles.srOnly}>Biotech transactions matching selected filters</caption>
-    <thead><tr>{['Target and buyer', 'Announced', 'Equity value', 'Deal status'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+    <thead><tr>{['Target', 'Buyer', 'Announced', 'Equity value', 'Deal status'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
     <tbody>{rows.map(row => <tr key={row.id}>
       <th scope="row" className={styles.parties}><Link prefetch={false} href={directoryHref(filters, { page, deal: row.id })}>{row.target}</Link>
-        <span className={styles.buyerName}>{row.buyer}</span>
+        {enrichmentLabels(row).length > 0 && <span className={styles.researchTags}>
+          {enrichmentLabels(row).map(tag => <Link prefetch={false} key={tag.section} title={tag.title}
+            href={{...directoryHref(filters, {page, deal:row.id, section:tag.section}), ...(tag.section === 'legal-summary' ? {hash:'original-precedent-analysis'} : {})}}>{tag.label}</Link>)}
+        </span>}
       </th>
+      <td className={styles.buyerName}>{row.buyer}</td>
       <td className={styles.date}><time dateTime={row.announced}>{dateValue(row.announced) || '—'}</time></td>
       <td className={styles.equity} data-label="Equity value">{row.equityConflict ? 'Conflicting' : headlineValue({ label: 'Equity value ($M)', value: row.equity }) || '—'}</td>
       <td className={styles.status}><span data-status={row.status?.toLowerCase()}>{row.status || '—'}</span></td>
@@ -110,6 +115,7 @@ function ResearchLinks({ data }) {
     <button type="button" className={styles.researchDisclosure} aria-expanded={open} aria-controls="research-collections"
       onClick={() => setOpen(!open)}>Research collections <span>{open ? 'Close' : 'Browse'}</span></button>
     <div id="research-collections" className={styles.collections} data-open={open}>
+    <CoverageChart data={data} />
     {featured && <div className={styles.featured}>
       <h2>Deal in focus</h2>
       <Link prefetch={false} className={styles.featureTitle} href={directoryHref({}, { deal: featured.id })}>{featured.target}</Link>
@@ -169,9 +175,18 @@ function SupplementalMatches({ suggestion }) {
   </aside>;
 }
 
-export default function BiotechDirectory({ initial }) {
+export default function BiotechDirectory({ initial: loaded }) {
   const router = useRouter();
-  const go = (changes, reset = false) => router.push(directoryHref(reset ? {} : initial?.filters, changes), undefined, { scroll: false });
+  const [typed, setTyped] = useState(null);
+  useEffect(() => { setTyped(null); }, [router.asPath]);
+  const query = router.isReady ? router.query : { ...loaded?.filters, page: loaded?.page };
+  const queryText = typed ?? (typeof query.q === 'string' ? query.q : '');
+  const initial = useMemo(() => {
+    if (!loaded?.directoryIndex) return loaded;
+    return { ...loaded, ...browseDirectory(loaded.directoryIndex, {...query, q:queryText, page:typed === null ? query.page : 1}) };
+  }, [loaded, query, queryText, typed]);
+  const go = (changes, reset = false) => router.push(directoryHref(reset ? {} : initial?.filters, changes), undefined,
+    {scroll:false, shallow:true});
   const title = <Head><title>Biotech deal directory · Corpus</title><meta name="robots" content="noindex,nofollow" /></Head>;
   if (!initial) return <ResearchShell active="deals">{title}<main className={styles.restricted}>
     <h1>Biotech deal directory</h1>
@@ -186,21 +201,18 @@ export default function BiotechDirectory({ initial }) {
     <main className={styles.directory}>
       <div className={styles.hero}>
         <div className={styles.intro}>
-          <h1>Biotech M&amp;A</h1>
-          <p className={styles.lede}>Research the economics, bidding histories and signed agreements of public biopharma targets.</p>
+          <h1 id="directory-heading">Biotech M&amp;A directory</h1>
           <p className={styles.scope}><span>{formatter.format(stats.deals)} deals</span><span>{formatter.format(stats.fields)} fields</span>{range && <span>{range}</span>}</p>
         </div>
-        <CoverageChart data={initial} />
       </div>
       <div className={styles.grid}>
         <ResearchLinks data={initial} />
         <section aria-labelledby="directory-heading" className={styles.list}>
-          <div className={styles.sectionTitle}><h2 id="directory-heading">Deal directory</h2></div>
-          <Filters key={JSON.stringify(filters)} data={initial} onChange={changes => go(changes, true)} />
+          <Filters key={[filters.year, filters.buyer, filters.status, filters.review, filters.sort].join("|")} data={initial} queryText={queryText} onType={setTyped} onChange={changes => go(changes, true)} />
           <SupplementalMatches suggestion={initial.supplemental} />
           <div className={styles.tools}>
             <div role="status">{count ? <><strong>{formatter.format((page - 1) * pageSize + 1)}–{formatter.format(Math.min(page * pageSize, count))}</strong> of {formatter.format(count)} deals</> : '0 matching deals'}
-              {filtered && <Link className={styles.clear} prefetch={false} scroll={false} href={path}>Clear filters</Link>}
+              {filtered && <Link onClick={() => setTyped(null)} shallow className={styles.clear} prefetch={false} scroll={false} href={path}>Clear filters</Link>}
             </div>
             <label className={styles.sort}><span>Sort</span>
               <select aria-label="Sort deals" value={filters.sort} onChange={event => go({ sort: event.target.value })}>{Object.entries(sortChoices).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>
@@ -208,9 +220,9 @@ export default function BiotechDirectory({ initial }) {
           </div>
           {count ? <Transactions data={initial} /> : <div className={styles.empty}><h3>{initial.supplemental ? 'No matching public-target deals' : 'No matching deals'}</h3><p>Change a filter or search for another buyer or target.</p></div>}
           {pages > 1 && <nav aria-label="Directory pages" className={styles.pages}>
-            {page > 1 ? <Link prefetch={false} href={directoryHref(filters, { page: page - 1 })}>Previous</Link> : <span aria-disabled="true">Previous</span>}
+            {page > 1 ? <Link shallow scroll={false} prefetch={false} href={directoryHref(filters, { page: page - 1 })}>Previous</Link> : <span aria-disabled="true">Previous</span>}
             <span>Page {page} of {pages}</span>
-            {page < pages ? <Link prefetch={false} href={directoryHref(filters, { page: page + 1 })}>Next</Link> : <span aria-disabled="true">Next</span>}
+            {page < pages ? <Link shallow scroll={false} prefetch={false} href={directoryHref(filters, { page: page + 1 })}>Next</Link> : <span aria-disabled="true">Next</span>}
           </nav>}
         </section>
       </div>
