@@ -80,7 +80,7 @@ export default function CompareDeals({ result }) {
           {numeric && <><div><span>Numeric values</span><strong>{numericCount.toLocaleString()}</strong></div>
             <div><span>Source-checked values</span><strong>{evidenced.toLocaleString()}</strong></div></>}
         </section>
-        <p className={css.note}>{numeric ? `${missing} missing or invalid · ${conflicts} disputed. The median uses numeric, undisputed observations. Source-checked values are corroborated or supplemented. ` : 'Advisers are grouped by the side they represented. '}{view === 'process' && 'Durations use calendar days. Winning buyer bids count that buyer’s bids before signing. '}Competing bids count separately.</p>
+        <p className={css.note}>{numeric ? `${missing} missing or invalid · ${conflicts} disputed. The median uses numeric, undisputed observations. Source-checked values are corroborated or supplemented. ` : 'Advisers are grouped by the side they represented. '}{view === 'process' && 'Signing to closing uses calendar days. Winning buyer bids count that buyer’s bids before signing. '}Competing transactions for the same target count separately.</p>
         <form className={css.filters} onSubmit={update}>
           <label className={css.wide}>Buyer or target<input type="search" placeholder="Search companies" name="query" defaultValue={query.query || ''} key={query.query} maxLength={250}/></label>
           <Choice name="year" title="Announcement year" options={years} value={query.year || ''} defaultText="All years"/>
