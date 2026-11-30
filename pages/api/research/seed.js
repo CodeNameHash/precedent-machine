@@ -19,6 +19,11 @@ async function handler(req, res) {
   }
   try {
     const filename = await resolveSeedDatabase();
+    if (req.query.view === 'legacy-v1') {
+      const { searchLegacyPrecedent } = require('../../../lib/research/legacy-v1-precedent');
+      const page = searchLegacyPrecedent(filename, req.query);
+      return page ? res.status(200).json(page) : res.status(404).json({error:'Historical analysis unavailable.'});
+    }
     const result = search(filename, req.query || {});
     if (req.query?.deal && !result.deal && req.query?.view !== 'deals') {
       return res.status(404).json({ error: 'Deal not found.' });

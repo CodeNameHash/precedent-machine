@@ -1,3 +1,4 @@
+import LegacyV1Precedents from './LegacyV1Precedents';
 import PublishedPrecedent from './PublishedPrecedent';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -8,12 +9,13 @@ const publishedFamilies = {
   agreement:[['CONSIDERATION','Consideration'],['MERGER_STRUCTURE_CLOSING','Merger structure']],
   protections:[['NO_SHOP','No-shop'],['TERMINATION','Termination rights'],['TERMINATION_FEE','Termination fees']],
   regulatory:[['ANTITRUST_REGULATORY','Antitrust']],
-  closing:[['CLOSING_CONDITIONS','Closing conditions'],['MAE_DEFINITION','Material adverse effect']],
+  closing:[['CLOSING_CONDITIONS','Closing conditions'],['CLOSING_CONDITIONS','Material adverse effect','material adverse effect']],
 };
 
 export function LegalTerms({active, rows, deal, selected, onRead, onShowStoryEvidence}) {
   const router = useRouter();
   const initialFamily = typeof router.query.family === 'string' ? router.query.family : '';
+  const initialQuery = typeof router.query.publishedQuery === 'string' ? router.query.publishedQuery : '';
   const terms = legalRows(active, rows);
   const reading = active === 'legal-summary';
   const groups = reading || active === 'agreement' ? Object.entries(headings) : [[active, headings[active]]];
@@ -21,9 +23,10 @@ export function LegalTerms({active, rows, deal, selected, onRead, onShowStoryEvi
   return <div className={styles.terms}>
     {deal.precedent && (reading || active === 'agreement') && <header id="original-precedent-analysis">
       <h3>Original Precedent Machine analysis</h3>
-      <p className={styles.coverage}>{deal.precedent.scope} {deal.precedent.count} source-linked terms.</p>
+      <p className={styles.coverage}>{deal.precedent.scope} {deal.precedent.coverage !== 'historical' && deal.precedent.count + ' selected source-linked terms.'}</p>
     </header>}
-    {reading && deal.precedent?.publishedCount > 0 && <PublishedPrecedent key={initialFamily} initialFamily={initialFamily} deal={deal} selected={selected} clearSelection={onShowStoryEvidence}/>}
+    {reading && deal.precedent?.legacyCount > 0 && <LegacyV1Precedents deal={deal} selected={selected} clearSelection={onShowStoryEvidence}/>}
+    {reading && deal.precedent?.publishedCount > 0 && <PublishedPrecedent key={initialFamily + ':' + initialQuery} initialFamily={initialFamily} initialQuery={initialQuery} deal={deal} selected={selected} clearSelection={onShowStoryEvidence}/>}
     {(reading || active === 'agreement') && <>
       {(terms.some(wording) || !deal.precedent) && <p className={styles.coverage}>{terms.some(wording)
         ? 'Draft readings cover selected clauses. Open a term to inspect its quotation and citation.'
@@ -31,8 +34,8 @@ export function LegalTerms({active, rows, deal, selected, onRead, onShowStoryEvi
       {deal.hasAgreement && <Link href={{pathname:'/research/agreement',query:{deal:deal.id}}}>Read the filed agreement →</Link>}
     </>}
     {deal.precedent?.publishedCount > 0 && publishedFamilies[active] && <nav aria-label="Published provision families" className={styles.familyLinks}>
-      {publishedFamilies[active].map(([family,label])=><Link key={family} prefetch={false} shallow
-        href={{pathname:'/research/seed',query:{deal:deal.id,section:'legal-summary',family},hash:'original-precedent-analysis'}}>
+      {publishedFamilies[active].map(([family,label,publishedQuery])=><Link key={label} prefetch={false} shallow
+        href={{pathname:'/research/seed',query:{deal:deal.id,section:'legal-summary',family,...(publishedQuery ? {publishedQuery} : {})},hash:'original-precedent-analysis'}}>
         {label} findings →</Link>)}
     </nav>}
     {groups.map(([key,title]) => {

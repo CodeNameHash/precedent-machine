@@ -189,8 +189,11 @@ function DealReader({ data, initialField, factId, backHref }) {
         </select>
         {sections.map(([key,label]) => {
           const legal = legalSections.includes(key);
-          const count = legal ? legalRows(key, rows).length : rows.filter(row=>sectionFor(row) === key).length;
-          const synopsis = legal && count ? legalSynopsis(key,rows) : '';
+          const publication = key === 'legal-summary' && deal.precedent;
+          const archiveCount = publication?.publishedCount || publication?.legacyCount;
+          const count = archiveCount || (legal ? legalRows(key, rows).length : rows.filter(row=>sectionFor(row) === key).length);
+          const synopsis = archiveCount ? (publication.publishedCount ? 'Published findings' : 'Historical agreement findings')
+            : legal && count ? legalSynopsis(key,rows) : '';
           return <button key={key} type="button" aria-current={!term && active === key ? 'page' : undefined}
             onClick={()=>{setSearch('');navigate(key);}}>
             <span className={styles.navLabel}>{label}{synopsis && <small className={styles.synopsis} title={synopsis}>{synopsis}</small>}</span>

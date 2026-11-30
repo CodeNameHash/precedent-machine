@@ -5,9 +5,9 @@ import styles from './AgreementTerms.module.css';
 
 const familyName = key => key.toLowerCase().split('_').map(word => word === 'mae' ? 'MAE' : word).join(' ').replace(/^./, letter => letter.toUpperCase());
 
-export default function PublishedPrecedent({ deal, selected, clearSelection, initialFamily }) {
-  const [query, setQuery] = useState('');
-  const [filters, setFilters] = useState({q:'', family:initialFamily, page:1});
+export default function PublishedPrecedent({ deal, selected, clearSelection, initialFamily, initialQuery }) {
+  const [query, setQuery] = useState(initialQuery);
+  const [filters, setFilters] = useState({q:initialQuery, family:initialFamily, page:1});
   const [response, setResponse] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [opened, setOpened] = useState(null);
