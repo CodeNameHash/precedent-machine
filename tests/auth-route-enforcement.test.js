@@ -10,6 +10,10 @@ const path = require('path');
 const http = require('http');
 
 const next = require('next');
+const config = require('../next.config');
+const extensions = config.pageExtensions || ['js'];
+const ownerRelease = extensions.length === 1 && extensions[0] === 'live.js';
+const protectedApi = ownerRelease ? '/api/research/seed?view=availability' : '/api/deals';
 
 const { enumerateApiRoutes } = require('../lib/auth/route-scan');
 const { PUBLIC_PATHS, PUBLIC_PREFIXES, SELF_GATED_PREFIXES } = require('../lib/auth/gate');
@@ -51,6 +55,11 @@ test.before(async () => {
   process.env.AUTH_PASSWORD = AUTH_PASSWORD;
   process.env.AUTH_USERNAME = AUTH_USERNAME;
   process.env.CRON_SECRET = CRON_SECRET;
+  if (ownerRelease) {
+    process.env.SEED_RESEARCH_OWNER_SUB = AUTH_USERNAME;
+    // Availability and the home redirect only inspect configuration.
+    process.env.SEED_RESEARCH_DATABASE = path.join(__dirname, 'auth-test-fixture.sqlite');
+  }
 
   const dir = path.join(__dirname, '..');
   app = next({ dev: true, dir, quiet: true });
@@ -91,16 +100,25 @@ test.after(async () => {
 // ── The central assertion: every route in the inventory, refused ──────────
 test('every API route is refused without a session, except the auth bootstrap and the self-gated cron route', async (t) => {
   const apiDir = path.join(__dirname, '..', 'pages', 'api');
-  const routes = enumerateApiRoutes(apiDir);
-  assert.ok(routes.length > 60, `sanity: expected 60+ routes from the filesystem scan, got ${routes.length}`);
+  const routes = enumerateApiRoutes(apiDir, extensions);
+  if (ownerRelease) {
+    assert.deepEqual(routes.map(route => route.routePath).sort(), [
+      '/api/auth/login','/api/auth/logout','/api/auth/session','/api/cron/edgar-watch',
+      '/api/research/agreement','/api/research/deal-search','/api/research/published-agreement',
+      '/api/research/review/[id]','/api/research/seed','/api/research/storyline','/api/research/storyline-search',
+    ]);
+  } else {
+    assert.ok(routes.length > 60, `expected 60+ legacy routes, got ${routes.length}`);
+  }
 
   for (const route of routes) {
-    const publicRoute = isPublic(route.requestPath);
+    const requestPath = ownerRelease && route.routePath === '/api/research/review/[id]' ? '/api/research/review/d52' : route.requestPath;
+    const publicRoute = isPublic(requestPath);
     const selfGated = isSelfGatedPath(route.requestPath);
     const label = publicRoute ? ' (public)' : selfGated ? ' (self-gated)' : '';
     // eslint-disable-next-line no-await-in-loop
-    await t.test(`${route.requestPath}${label}`, async () => {
-      const res = await req('GET', route.requestPath);
+    await t.test(`${requestPath}${label}`, async () => {
+      const res = await req('GET', requestPath);
       if (publicRoute) {
         assert.notEqual(res.status, 401, `${route.requestPath} is public but got 401 anyway`);
         return;
@@ -135,21 +153,19 @@ test('every API route is refused without a session, except the auth bootstrap an
 });
 
 test('a route this test has never heard of is still refused — proves the default is deny, not a remembered list', async () => {
-  // No file exists at this path; Next resolves it to a 404 page. Middleware
-  // runs BEFORE that resolution, so if the gate is a default-allow list
-  // this would leak through as a 404 (page not found) rather than a 401
-  // (access refused) — assert the refusal happens first.
+  // The owner release withdraws unlisted APIs before session handling.
+  // The mixed application instead requires authentication before routing.
   const res = await req('GET', '/api/this-route-does-not-exist-and-nobody-classified-it');
-  assert.equal(res.status, 401);
+  assert.equal(res.status, ownerRelease ? 404 : 401);
 });
 
 test('the auth-refused response is not method-specific — POST is refused the same as GET', async () => {
-  const res = await req('POST', '/api/deals', { body: { acquirer: 'X', target: 'Y' } });
+  const res = await req('POST', protectedApi, { body: { acquirer: 'X', target: 'Y' } });
   assert.equal(res.status, 401);
 });
 
-test('DELETE with no session on a destructive route is refused before any handler logic runs', async () => {
-  const res = await req('DELETE', '/api/provisions', { body: { id: 'whatever' } });
+test('DELETE with no session is refused before any handler logic runs', async () => {
+  const res = await req('DELETE', ownerRelease ? protectedApi : '/api/provisions', { body: { id: 'whatever' } });
   assert.equal(res.status, 401);
 });
 
@@ -232,16 +248,26 @@ test('a valid session cookie is accepted on a protected route', async () => {
   const cookie = (loginRes.headers.get('set-cookie') || '').split(';')[0];
   assert.ok(cookie.startsWith('pm_session='));
 
-  const res = await req('GET', '/api/deals', { cookie });
-  assert.notEqual(res.status, 401, 'a valid session must not be refused');
+  const res = await req('GET', protectedApi, { cookie });
+  if (ownerRelease) {
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), {available:true});
+  } else {
+    assert.notEqual(res.status, 401, 'a valid session must not be refused');
+  }
 });
 
-test('a valid session also gets past the page-route gate (no redirect)', async () => {
+test('a valid session reaches the authenticated home destination', async () => {
   const loginRes = await req('POST', '/api/auth/login', { body: { username: AUTH_USERNAME, password: AUTH_PASSWORD } });
   const cookie = (loginRes.headers.get('set-cookie') || '').split(';')[0];
 
   const res = await req('GET', '/', { cookie });
-  assert.equal(res.status, 200);
+  if (ownerRelease) {
+    assert.equal(res.status, 307);
+    assert.equal(new URL(res.headers.get('location'), baseUrl).pathname, '/research/seed');
+  } else {
+    assert.equal(res.status, 200);
+  }
 });
 
 test('a tampered session cookie is refused', async () => {
@@ -259,19 +285,19 @@ test('a tampered session cookie is refused', async () => {
   const flippedChar = value[mid] === 'A' ? 'B' : 'A';
   const tampered = `${name}=${value.slice(0, mid)}${flippedChar}${value.slice(mid + 1)}`;
 
-  const res = await req('GET', '/api/deals', { cookie: tampered });
+  const res = await req('GET', protectedApi, { cookie: tampered });
   assert.equal(res.status, 401);
 });
 
 test('an expired session cookie is refused', async () => {
   const longAgo = Date.now() - 1000 * 60 * 60 * 24 * 365; // one year ago
   const expiredToken = await createSessionToken({ sub: 'ben', secret: SESSION_SECRET, ttlSeconds: 1, now: longAgo });
-  const res = await req('GET', '/api/deals', { cookie: `pm_session=${expiredToken}` });
+  const res = await req('GET', protectedApi, { cookie: `pm_session=${expiredToken}` });
   assert.equal(res.status, 401);
 });
 
 test('a well-formed but garbage cookie value is refused, not a 500', async () => {
-  const res = await req('GET', '/api/deals', { cookie: 'pm_session=garbage.notasignature' });
+  const res = await req('GET', protectedApi, { cookie: 'pm_session=garbage.notasignature' });
   assert.equal(res.status, 401);
 });
 
@@ -287,11 +313,11 @@ test('logout clears the cookie', async () => {
 test('after logout, the cleared cookie value no longer grants access', async () => {
   const loginRes = await req('POST', '/api/auth/login', { body: { username: AUTH_USERNAME, password: AUTH_PASSWORD } });
   const cookie = (loginRes.headers.get('set-cookie') || '').split(';')[0];
-  const stillWorks = await req('GET', '/api/deals', { cookie });
+  const stillWorks = await req('GET', protectedApi, { cookie });
   assert.notEqual(stillWorks.status, 401);
 
   await req('POST', '/api/auth/logout', { cookie });
-  const afterLogout = await req('GET', '/api/deals', { cookie }); // client re-sending the now-stale cookie
+  const afterLogout = await req('GET', protectedApi, { cookie }); // client re-sending the now-stale cookie
   // The cookie itself is still cryptographically valid (this is a
   // stateless token, not a server-side session store — see
   // lib/auth/cookies.js) — logout tells the BROWSER to drop it via
@@ -317,4 +343,32 @@ test('GET /api/auth/session reports authenticated: true with a valid cookie', as
   const body = await res.json();
   assert.equal(body.authenticated, true);
   assert.equal(body.sub, AUTH_USERNAME);
+});
+
+
+test('live research APIs are owner-only and accept reads only', {skip:!ownerRelease}, async () => {
+  const outsider = 'pm_session=' + await createSessionToken({sub:'other-account',secret:SESSION_SECRET});
+  const owner = 'pm_session=' + await createSessionToken({sub:AUTH_USERNAME,secret:SESSION_SECRET});
+  const routes = enumerateApiRoutes(path.join(__dirname,'../pages/api'),extensions);
+  for (const {routePath} of routes.filter(route => route.routePath.startsWith('/api/research/'))) {
+    const endpoints = routePath.endsWith('/[id]') ? ['d11','d13','d42','d52','d87','d130','d1025','d1045']
+      .map(id => routePath.replace('[id]',id)) : [routePath];
+    for (const endpoint of endpoints) {
+      assert.equal((await req('GET',endpoint,{cookie:outsider})).status,403,endpoint);
+      const write = await req('POST',endpoint,{cookie:owner});
+      assert.equal(write.status,405,endpoint);
+      assert.equal(write.headers.get('allow'),'GET',endpoint);
+    }
+  }
+  assert.equal((await req('GET','/',{cookie:outsider})).status,403);
+});
+
+test('withdrawn legacy APIs are unavailable with or without an owner session', {skip:!ownerRelease}, async () => {
+  const owner = 'pm_session=' + await createSessionToken({sub:AUTH_USERNAME,secret:SESSION_SECRET});
+  for (const endpoint of ['/api/deals','/api/provisions','/api/review/00000000-0000-4000-8000-000000000000/cards',
+    '/api/research/review/d999','/api/research/seed.live']) {
+    for (const cookie of [undefined,owner]) {
+      assert.equal((await req('GET',endpoint,{cookie})).status,404,endpoint);
+    }
+  }
 });
