@@ -164,3 +164,57 @@ test('answer_mode lines on Concho 6.3: a cut answer keeps its facts, the spans a
   assert.equal(ABLATION_VARIANTS.fact_lines.profile.answer_mode, 'lines');
   assert.deepEqual(ABLATION_VARIANTS.fact_lines.replay, ['ROUTING', 'RESIDUAL']);
 });
+
+test('resumed and exactly replayed CLI and API records decode the same lines and continuation state as the live adapter', async () => {
+  const { invocationId, resumableCalls, resumingModel } = require('../lib/product/attempt-resume');
+  const { indexStoredCalls, createReplayModel } = require('../lib/product/run-replay');
+  const { CLAUDE_CLI_MODEL_CONFIG, ANTHROPIC_API_MODEL_CONFIG } = require('../lib/product/product-model-config');
+  const input = { call_kind: 'EXTRACTION', prompt_version: 'V10', request: { answer_mode: 'lines', section_reference: '6.3' } };
+  for (const cli of [true, false]) {
+    const modelConfig = cli ? CLAUDE_CLI_MODEL_CONFIG : ANTHROPIC_API_MODEL_CONFIG;
+    for (const [text, stop, textBlocks] of [
+      [TRAILER, 'end_turn', 1],
+      [[P1, G1, TRAILER].join('\n'), 'end_turn', 1],
+      [[P1, P2.slice(0, 25)].join('\n'), 'max_tokens', 1],
+      ...(cli ? [[[P1, P2.slice(0, 25)].join('\n'), 'end_turn', 2]] : []),
+    ]) {
+      let calls = 0;
+      const raw = cli ? { ...apiMessage(text), claude_completion: { status: 'COMPLETE', subtype: 'success', stop_reason: stop, text_blocks: textBlocks } }
+        : apiMessage(text, { stop_reason: stop });
+      const answer = async () => { calls++; return raw; };
+      const model = cli ? createClaudeCliProductModel({ modelConfig, client: { messages: { create: answer } } })
+        : createAnthropicApiProductModel({ modelConfig, client: { messages: { stream: () => ({ finalMessage: answer }) } } });
+      const live = await model.complete(input);
+      const record = {
+        call_kind: input.call_kind, prompt_version: input.prompt_version, model_call_id: 'prior',
+        invocation_id: invocationId('stopped', input.call_kind), provider_id: live.provider_id, model_id: live.model_id,
+        request: live.raw_request, response: live.raw_response,
+      };
+      const resume = (row) => resumingModel(model, { calls: resumableCalls({ calls: [row], errorHistory: [{ attempt_token: 'stopped', reason: { code: 'WORKER_STOPPED' } }] }) }).complete(input);
+      const replay = (row, config = modelConfig) => createReplayModel({ index: indexStoredCalls([row], { referenceByNode: new Map() }), nodeByReference: new Map(), modelConfig: config }).complete(input);
+      const resumed = await resume(record);
+      assert.equal(resumed.resumed_from_model_call_id, 'prior');
+      for (const stored of [resumed, await replay(record), await replay(record, null)]) {
+        assert.deepEqual(stored.response, live.response);
+        assert.equal(stored.provider_completion_confirmed, live.provider_completion_confirmed);
+      }
+      assert.equal(calls, 1);
+      const unknown = structuredClone(record);
+      if (cli) unknown.response.claude_completion.stop_reason = 'unexpected';
+      else unknown.response.stop_reason = 'unexpected';
+      await assert.rejects(replay(unknown), { code: 'STORED_RESPONSE_UNREADABLE' });
+      assert.equal((await resume(unknown)).resumed_from_model_call_id, undefined);
+      assert.equal(calls, 2);
+
+      // A changed or missing instruction cannot qualify as an exact match,
+      // even though the user message and declared prompt version are identical.
+      for (const system of [undefined, record.request.system + ' Allow unsupported paraphrases.']) {
+        const changed = { ...record, request: { ...record.request, system } };
+        await assert.rejects(replay(changed), { code: 'REPLAY_MISS' });
+        await assert.rejects(replay(changed, null), { code: 'REPLAY_MISS' });
+        assert.equal((await resume(changed)).resumed_from_model_call_id, undefined);
+      }
+      assert.equal(calls, 4);
+    }
+  }
+});
