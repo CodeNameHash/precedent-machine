@@ -58,3 +58,34 @@ test('process medians use whole nonnegative observations and source-specific uni
     ['0.5 days','1 bid','1 party','0 days']);
   assert.equal(medianLabel(null,bids),'—');
 });
+
+test('process loader links source records, limits backup fields and keeps private dossiers out of financial cohorts', t => {
+  const {DatabaseSync} = require('node:sqlite');
+  const fs = require('node:fs'),os = require('node:os'),path = require('node:path');
+  const load = require('../lib/research/load-seed-comparison');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(),'process-comparison-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const file = path.join(dir,'deals.db');
+  const db = new DatabaseSync(file);
+  db.exec(`CREATE TABLE deals(id TEXT,target TEXT,buyer TEXT,announced TEXT,status TEXT);
+    CREATE TABLE source_records(collection TEXT,record_key TEXT,record TEXT);
+    CREATE TABLE facts(id INTEGER,deal_id TEXT,label TEXT,value TEXT,status TEXT,source_id TEXT);
+    CREATE TABLE evidence(id INTEGER,fact_id INTEGER);
+    INSERT INTO deals VALUES ('p','Public target','Buyer','2023-01-02','Closed'),('u','Outside selection','Buyer','2023-01-02','Closed');
+    INSERT INTO source_records VALUES ('deals','p','{"target":"Public target","acquirer":"Buyer","ann":"2023-01-02"}');
+    INSERT INTO facts VALUES (5,'p','Parties contacted before signing','0','reported','backup'),
+      (6,'p','Buyer bank','Supplemental data','reported','backup'),
+      (7,'p','Signing to closing (days)','10','corroborated','workbook'),
+      (8,'p','Signing to closing (days)','10','reported','backup'),
+      (9,'u','Parties contacted before signing','25','reported','backup');`);
+  db.close();
+  for (const view of ['fees','premiums','advisers']) {
+    const rows = load(file,view);
+    assert.deepEqual(rows.map(r=>r.id),['p']);
+    assert.deepEqual(rows[0].fields,{});
+  }
+  const rows = load(file,'process');
+  assert.deepEqual(rows.map(r=>r.id),['bms-orbital','p']);
+  assert.deepEqual(rows[1].fields,{'Signing to closing (days)':{id:7,value:'10',status:'corroborated'},
+    'Parties contacted before signing':{id:5,value:'0',status:'reported'}});
+});
