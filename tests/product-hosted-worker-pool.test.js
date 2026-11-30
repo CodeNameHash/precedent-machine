@@ -7,6 +7,8 @@ const { parseArguments, runHostedWorker } = require('../scripts/product-hosted-w
 const { ANTHROPIC_API_MODEL_CONFIG, CLAUDE_CLI_MODEL_CONFIG, CODEX_MODEL_CONFIG } = require('../lib/product/product-model-config');
 const { buildAgreementStructure } = require('../lib/product/agreement-structure');
 const { substantiveSections } = require('../lib/product/source-context');
+const { ProductPhase2Store } = require('../lib/product/phase-2-store');
+const { createClient } = require('@supabase/supabase-js');
 const { isWorkerStopError, workerStopReason } = require('../lib/product/worker-stop');
 
 process.env.PRODUCT_PHASE2_HELPER_ONLY = '1';
@@ -44,6 +46,127 @@ function analysis(status = 'RUNNING', completed = 0) {
   return { status, stage: status === 'READY' ? 'READY' : 'SECTION_ANALYSIS',
     progress: { completed, total: 4, failed: status === 'FAILED' ? 1 : 0 } };
 }
+
+function contextDatabase() {
+  const run = { run_id: id, status: 'RUNNING', stage: 'SECTION_ANALYSIS', source_document_id: 's',
+    schema_version: 'LEGAL_SCHEMA/V2', model_config: structuredClone(CODEX_MODEL_CONFIG) };
+  const source = { source_document_id: 's', payload_sha256: 'sv1',
+    payload: { source_document_id: 's', agreement_id: 's', canonical_text_sha256: 'canonical', canonical_text: '', nested: { n: 1 } } };
+  const structure = { structure_id: 'v1', source_document_id: 's', payload_sha256: 'av1',
+    payload: { agreement_id: 's', source_sha256: 'canonical', nodes: [], root_node_id: 'root', coordinate_system: 'UTF8_CANONICAL_TEXT_HALF_OPEN' } };
+  const mapping = { structure_id: 'v1' };
+  const counts = { manifests: 0, source: 0, structure: 0 };
+  const state = { run, source, structure, mapping, counts };
+  const fetch = async (address, options) => {
+    assert.equal(options.method, 'GET');
+    const url = new URL(address), table = url.pathname.split('/').at(-1), columns = url.searchParams.get('select');
+    const matches = row => [...url.searchParams].every(([key, value]) =>
+      key === 'select' || value === 'eq.' + row[key]);
+    let row;
+    if (table === 'product_analysis_runs') {
+      assert.equal(columns, '*');
+      row = matches(run) && { ...run };
+    } else if (table === 'product_run_structures') {
+      assert.equal(columns, 'structure_id');
+      counts.manifests++;
+      row = matches({run_id: run.run_id}) && {...mapping};
+    } else {
+      const isSource = table === 'product_source_documents';
+      assert.ok(isSource || table === 'product_agreement_structures');
+      const stored = isSource ? source : structure;
+      if (columns === 'payload') {
+        counts[isSource ? 'source' : 'structure']++;
+        assert.ok(url.searchParams.has('payload_sha256'));
+        // Permit a concurrent section to observe this pending payload read.
+        await nextTurn();
+        if (isSource && state.replaceSourceVersion) {
+          stored.payload_sha256 = state.replaceSourceVersion;
+          delete state.replaceSourceVersion;
+        }
+        row = matches(stored) && { payload: stored.payload };
+        if (isSource && state.failSourceOnce) { state.failSourceOnce = false; row = null; }
+      } else {
+        assert.equal(columns, isSource ? 'source_document_id,payload_sha256' : 'structure_id,source_document_id,payload_sha256');
+        row = matches(stored) && Object.fromEntries(columns.split(',').map(column => [column, stored[column]]));
+      }
+    }
+    return new Response(JSON.stringify(row ? [row] : []), {status: 200, headers: {'Content-Type': 'application/json'}});
+  };
+  state.store = () => new ProductPhase2Store({ client: createClient('https://fixture.invalid', 'unused', {
+    auth: {persistSession: false, autoRefreshToken: false}, global: {fetch},
+  }) });
+  return state;
+}
+
+test('hosted advances share immutable payload reads across worker loops and reload on a new invocation', async () => {
+  const db = contextDatabase(), observed = [];
+  let progressReads = 0;
+  const start = () => runHostedWorker({...options, workers: 4}, output, {
+    signals: false, sandbox: null, createModel: () => ({}),
+    createStore: () => {
+      const store = db.store(), read = store.getRunContext.bind(store);
+      return Object.assign(store, {
+        getRunContext: async (...args) => { const ctx = await read(...args); observed.push(ctx); return ctx; },
+        assertAccess: async () => {}, recoverExpiredSections: async () => {},
+        listRunningSections: async () => [],
+        claimNextSection: async () => null,
+        getProgress: async () => ++progressReads <= 4 ? {completed: 0, total: 1} : {completed: 1, total: 1},
+        loadCompletedSectionResults: async () => [], finalizeDraft: async () => { db.run.status = 'READY'; },
+        getAgreementAnalysis: async () => analysis(db.run.status),
+        markPreviewReadModelStale: async () => {},
+      });
+    },
+  });
+  assert.equal((await start()).status, 'READY');
+  assert.ok(db.counts.manifests >= 8, 'concurrent loops repeated their normal advance');
+  assert.equal(db.counts.source, 1);
+  assert.equal(db.counts.structure, 1);
+  assert.equal(new Set(observed.map(c => c.agreementStructure)).size, 1);
+  assert.equal(new Set(observed.map(c => c.run)).size, observed.length);
+  assert.throws(() => { observed[0].sourceDocument.nested.n = 2; }, TypeError);
+  assert.throws(() => { observed[0].agreementStructure.nodes.push({}); }, TypeError);
+  db.run.status = 'RUNNING';
+  assert.equal((await start()).status, 'READY');
+  assert.equal(db.counts.source, 2);
+  assert.equal(db.counts.structure, 2);
+  assert.notEqual(observed.at(-1).sourceDocument, observed[0].sourceDocument);
+});
+
+test('worker context checks versions, run mapping and pinned model on every hit and retries failed payload reads', async () => {
+  const db = contextDatabase(), store = db.store();
+  const cache = {payloads: new Map(), modelConfig: CODEX_MODEL_CONFIG};
+  const load = () => store.getRunContext(db.run.run_id, cache);
+  db.failSourceOnce = true;
+  await assert.rejects(load(), /getRunContext:source/);
+  const first = await load();
+  db.run.status = 'PARTIAL';
+  const next = await load();
+  assert.equal(next.run.status, 'PARTIAL');
+  assert.equal(next.sourceDocument, first.sourceDocument);
+  db.source.payload_sha256 = 'sv2';
+  db.source.payload.nested.n = 2;
+  db.replaceSourceVersion = 'sv3';
+  await assert.rejects(load(), /getRunContext:source/, 'reject a new body under the previous metadata hash');
+  assert.equal((await load()).sourceDocument.nested.n, 2);
+  assert.equal(first.sourceDocument.nested.n, 1);
+  db.structure.payload_sha256 = 'av2';
+  db.structure.payload.source_sha256 = 'wrong filing';
+  await assert.rejects(load(), /payload identities differ/);
+  db.structure.payload.source_sha256 = 'canonical';
+  assert.notEqual((await load()).agreementStructure, first.agreementStructure);
+  db.mapping.structure_id = 'v2';
+  await assert.rejects(load(), /mapping changed/);
+  db.structure.structure_id = 'v2';
+  const remapped = await load();
+  db.run.source_document_id = 'different source';
+  await assert.rejects(load(), /mapping changed/);
+  db.run.source_document_id = 's';
+  db.run.model_config = ANTHROPIC_API_MODEL_CONFIG;
+  await assert.rejects(load(), /MODEL_CONFIG_MISMATCH/);
+  db.run.model_config = CODEX_MODEL_CONFIG;
+  db.run.run_id = '22222222-2222-4222-8222-222222222222';
+  assert.notEqual((await load()).agreementStructure, remapped.agreementStructure);
+});
 
 function dependencies(advance, runOverrides = {}) {
   const stores = [];
@@ -319,18 +442,22 @@ async function conchoRunStore(runOverrides) {
     canonical_text: sourceDocument.canonical_text,
     canonical_text_sha256: sourceDocument.canonical_text_sha256,
   });
-  const run = { run_id: id, status: 'PENDING', stage: 'SECTION_ANALYSIS', source_document_id: sourceDocument.source_document_id, ...runOverrides };
+  const db = contextDatabase();
+  const run = Object.assign(db.run, {status: 'PENDING', source_document_id: sourceDocument.source_document_id}, runOverrides);
+  Object.assign(db.source, {source_document_id: run.source_document_id, payload: sourceDocument});
+  Object.assign(db.structure, {source_document_id: run.source_document_id, payload: agreementStructure});
+  const reader = db.store();
   const work = substantiveSections(agreementStructure).map((node, index) => ({
     node_id: node.node_id, authored_order: index, status: 'PENDING', attempts: 0, max_attempts: 3, worker_id: null, attempt_token: null, error: null,
   }));
   const events = { claims: 0, failures: [], commits: 0 };
   let tokens = 0;
   const store = {
-    work, run, events,
+    work, run, events, contextReads: db.counts,
     getRun: async () => ({ ...run }),
     assertAccess: async ({ actor }) => assert.equal(actor, 'ben'),
     recoverExpiredSections: async () => {},
-    getRunContext: async () => ({ run: { ...run }, sourceDocument, agreementStructure }),
+    getRunContext: reader.getRunContext.bind(reader),
     // product_phase1_claim_section: a PENDING or FAILED section with
     // attempts to spare, in authored order; the claim counts the attempt.
     claimNextSection: async ({ workerId }) => {
@@ -423,6 +550,8 @@ test('through the real section loop, a usage limit stops the worker the same way
       /PRODUCT_HOSTED_RUN_FAILED: SECTION_ANALYSIS/,
     );
     assert.equal(ordinary.events.claims, 3, 'three attempts on the first section');
+    assert.deepEqual(ordinary.contextReads, { manifests: 3, source: 1, structure: 1 });
+    assert.deepEqual(broken.calls, ['ROUTING', 'ROUTING', 'ROUTING'], 'all attempts reached the recorded model boundary');
     assert.equal(ordinary.work[0].attempts, 3);
     assert.equal(ordinary.run.status, 'FAILED');
   } finally {
