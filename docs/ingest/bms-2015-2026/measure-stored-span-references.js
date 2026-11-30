@@ -42,7 +42,7 @@ function summarize(rows) {
   return {
     calls: rows.length, changed_calls: sum('changed'), references: sum('pointers'),
     original_utf8_bytes: baseline, encoded_utf8_bytes: encoded, saved_utf8_bytes: baseline - encoded,
-    savings_percent: Number(((baseline - encoded) * 100 / baseline).toFixed(3)),
+    savings_percent: baseline ? Number(((baseline - encoded) * 100 / baseline).toFixed(3)) : null,
     verified_round_trips: rows.length, original_sha256: sha256(rows.map(row => row.fingerprint).join('\n')),
   };
 }
@@ -55,7 +55,7 @@ async function main() {
   }
   const [run] = await resolveRunRows({
     runIds: mode === '--run' ? [value] : [], snapshotFiles: mode === '--snapshot' ? [value] : [],
-    tables: { product_model_calls: {columns: 'model_call_id,call_kind,request', pageSize: 12} },
+    tables: { product_model_calls: {columns: 'model_call_id,call_kind,request,resumed_from_model_call_id', pageSize: 12} },
   });
   const rows = run.tables.product_model_calls.map(measureCall)
     .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
@@ -64,7 +64,13 @@ async function main() {
   if (expectedDigest) assert.equal(overall.original_sha256, expectedDigest, 'historical request set changed');
   const stages = Object.fromEntries([...new Set(rows.map(row => row.kind))].sort()
     .map(kind => [kind, summarize(rows.filter(row => row.kind === kind))]));
-  console.log(JSON.stringify({run_id: run.run_id, overall, stages}, null, 2));
+  // Older snapshots omit the resume marker. They can verify logical requests
+  // but cannot distinguish reused answers from actual provider traffic.
+  const stored = run.tables.product_model_calls;
+  const sentIds = new Set(stored.filter(row => !row.resumed_from_model_call_id).map(row => row.model_call_id));
+  const provider = stored.every(row => Object.hasOwn(row, 'resumed_from_model_call_id'))
+    ? summarize(rows.filter(row => sentIds.has(row.id))) : null;
+  console.log(JSON.stringify({run_id: run.run_id, overall, stages, provider}, null, 2));
 }
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
