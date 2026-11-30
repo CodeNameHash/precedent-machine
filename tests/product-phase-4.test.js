@@ -193,6 +193,35 @@ test('paragraph residuals are UTF-8 exact, ordered, source-linked and visible in
   );
 });
 
+test('Modiv recorded knowledge claims require a resolved, unambiguous defining limb for each party', () => {
+  const recording = readJson('tests/fixtures/product/modiv-provider-recordings.v1.json').recordings.find(row => row.family_key === 'KEY_DEFINED_TERMS').paths[0];
+  const recorded = providerResponse({ path: recording, source_schema: readJson(recording).schema_version, call_index: 1 });
+  const contract = legalSchema.families.find(family => family.family_key === 'KEY_DEFINED_TERMS');
+  const adapted = adaptRecordedFamilyResponse({ familyKey: contract.family_key, legalContract: contract,
+    rawResponse: recorded.raw, sourceText: recorded.sourceText, sourceRecording: recording });
+  const knowledge = adapted.proposals.filter(observation => observation.active_mapping?.subtype_key === 'KNOWLEDGE');
+  assert.equal(knowledge.length, 5);
+  const read = (observations, text) => activeExtractionFromProviderEvidence({
+    evidence: [{ ...adapted, proposals: observations }], familyContracts: [contract],
+    sourceClosure: { full_section: { span_id: 'full', exact_text: text, structure_node_id: 'section' } },
+  });
+  // Reading an old observation twice cannot introduce a second occurrence.
+  const complete = read([...knowledge, ...knowledge], recorded.sourceText);
+  assert.equal(complete.proposals.length, 5);
+  assert.deepEqual(complete.provider_incompatibilities, []);
+  assert.ok(complete.proposals.every(proposal => proposal.evidence_quotes[0].quote.includes(proposal.statement)));
+  const headOnly = read(knowledge, knowledge[0].exact_quote);
+  assert.deepEqual(headOnly.proposals, []);
+  assert.equal(headOnly.coverage[contract.family_key], 'UNRESOLVED');
+  const { knowledge_passage: omitted, ...oldObservation } = knowledge[0];
+  const legacyHeadOnly = read([oldObservation], recorded.sourceText);
+  assert.deepEqual(legacyHeadOnly.proposals, []);
+  assert.equal(legacyHeadOnly.provider_incompatibilities[0].code, 'KNOWLEDGE_EVIDENCE_INCOMPLETE');
+  const repeated = read([knowledge[0]], knowledge[0].knowledge_passage + '\n' + knowledge[0].knowledge_passage);
+  assert.deepEqual(repeated.proposals, []);
+  assert.equal(repeated.provider_incompatibilities[0].code, 'KNOWLEDGE_EVIDENCE_AMBIGUOUS');
+});
+
 test('real Modiv SEC source replays through all-family and paragraph-residual interfaces into publishable Review', async (context) => {
   const sourceDocument = await modivSource();
   const manifest = readJson('tests/fixtures/product/modiv-provider-recordings.v1.json');
@@ -282,6 +311,27 @@ test('real Modiv SEC source replays through all-family and paragraph-residual in
   const publishedFacts = state.summary.families.flatMap((family) => family.facts);
   assert.ok(publishedFacts.length > 0);
   assert.equal(publishedFacts.length, validProposals.length);
+  const sourceBytes = Buffer.from(sourceDocument.canonical_text);
+  const spansById = new Map(analysis.spans.map(span => [span.span_id, span]));
+  const evidenceFor = fact => fact.source_span_ids.map(id => {
+    const span = spansById.get(id);
+    assert.equal(sourceBytes.subarray(span.start_byte, span.end_byte).toString(), span.exact_text);
+    return span.exact_text;
+  });
+  publishedFacts.forEach(evidenceFor);
+  const knowledge = publishedFacts.filter(fact => fact.subtype_key === 'KNOWLEDGE');
+  assert.equal(knowledge.length, 5);
+  assert.ok(knowledge.every(fact => evidenceFor(fact).some(text => text.includes(fact.statement))));
+  const parent = knowledge.find(fact => fact.fact_type === 'KNOWLEDGE_PERSON_SOURCE' && fact.statement.startsWith('with respect to Parent'));
+  const company = knowledge.find(fact => fact.fact_type === 'KNOWLEDGE_PERSON_SOURCE' && fact.statement.startsWith('with respect to the Company'));
+  assert.match(parent?.statement, /after due inquiry of direct reports.*Schedule A/);
+  assert.match(company?.statement, /Section 8.12\(cc\) of the Company Disclosure Letter/);
+  assert.doesNotMatch(company.statement, /due inquiry/);
+  for (const wording of [
+    'dated as of the Closing Date, certifying that the conditions set forth in Section 6.2(a), Section 6.2(b) and Section 6.2(e) are satisfied',
+    'Unless an Adverse Recommendation Change has been made in accordance with Section 5.6',
+    'using commercially reasonable efforts to do so within thirty (30) calendar days',
+  ]) assert.ok(publishedFacts.some(fact => fact.statement.includes(wording) && evidenceFor(fact).some(text => text.includes(wording))));
   context.diagnostic(`MODIV_PROVIDER_REPLAY proposed=${draft.proposals.length} valid=${validProposals.length} rejected=${rejectedProposals.length} published=${publishedFacts.length}`);
   for (const item of rejectedProposals) {
     const proposal = item.original;
