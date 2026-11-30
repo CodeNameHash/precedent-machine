@@ -86,6 +86,26 @@ test('ProvisionsPreviewBody renders the rail, the tables and no decision control
   assert.doesNotMatch(html, /Finalise inactive candidate/);
 });
 
+test('the lawyer preview shows the section and its validation hold when the run has no valid figures', () => {
+  const value = workspace();
+  value.analysis.proposals = value.analysis.proposals.filter(proposal => proposal.validation_status === 'INVALID');
+  const render = () => renderToStaticMarkup(React.createElement(ProvisionsPreviewBody, { workspace: value, runId: 'run-1' }));
+  const preview = previewFactsFromWorkspace(value);
+  assert.equal(preview.facts.length, 0);
+  assert.equal(preview.held_facts.length, 1);
+  assert.equal(preview.unplaced_held.length, 0);
+
+  const html = render();
+  assert.equal((html.match(/data-testid="held-facts"/g) || []).length, 1);
+  assert.match(html, /1 fact held by validation/);
+  assert.doesNotMatch(html, /data-testid="unplaced-held"|No layered facts|>Accept</);
+
+  value.analysis.proposals = [];
+  const empty = render();
+  assert.match(empty, /No layered facts/);
+  assert.doesNotMatch(empty, /data-testid="held-facts"/);
+});
+
 // Ben, 2026-09-14: "completely copy the visual style - including the page
 // header", then, comparing the result with his Deal Storylines app: "also
 // font etc doesn't match the deal storylines page. Also their pages are

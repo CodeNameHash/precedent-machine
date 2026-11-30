@@ -172,7 +172,7 @@ export function ProvisionsPreviewBody({ workspace, runId }) {
   return (
     <div className="pw-provisions flex min-h-screen bg-white text-[#03203D]" style={PAGE_STYLE} data-testid="provisions-page">
       <Head><title>{`Corpus - ${title}`}</title></Head>
-      {preview.facts.length === 0 ? (
+      {preview.facts.length === 0 && preview.held_facts.length === 0 ? (
         <div className="p-[9.5px] md:p-[18.5px]">
           <EmptyState icon="" title={live ? 'No sections in yet' : 'No layered facts'} description={live ? 'The first completed section appears here within a few minutes.' : 'This run has no valid layered (V2) facts to show.'} />
           {/* Work package 39 (the review of 2026-10-25, finding 10): a run
