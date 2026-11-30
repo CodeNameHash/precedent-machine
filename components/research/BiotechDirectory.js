@@ -1,3 +1,4 @@
+import {nativeDealHref,primaryDealHref} from '../../lib/research/native-deal-links';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -94,10 +95,10 @@ function Transactions({ data }) {
     <caption className={styles.srOnly}>Biotech transactions matching selected filters</caption>
     <thead><tr>{['Target', 'Buyer', 'Announced', 'Equity value', 'Deal status'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
     <tbody>{rows.map(row => <tr key={row.id}>
-      <th scope="row" className={styles.parties}><Link prefetch={false} href={directoryHref(filters, { page, deal: row.id })}>{row.target}</Link>
+      <th scope="row" className={styles.parties}><Link prefetch={false} href={primaryDealHref(row) || directoryHref(filters, { page, deal: row.id })}>{row.target}</Link>
         {enrichmentLabels(row).length > 0 && <span className={styles.researchTags}>
           {enrichmentLabels(row).map(tag => <Link prefetch={false} key={tag.section} title={tag.title}
-            href={{...directoryHref(filters, {page, deal:row.id, section:tag.section}), ...(tag.section === 'legal-summary' ? {hash:'original-precedent-analysis'} : {})}}>{tag.label}</Link>)}
+            href={nativeDealHref(row.id,tag.section) || {...directoryHref(filters, {page, deal:row.id, section:tag.section}), ...(tag.section === 'legal-summary' ? {hash:'original-precedent-analysis'} : {})}}>{tag.label}</Link>)}
         </span>}
       </th>
       <td className={styles.buyerName}>{row.buyer}</td>

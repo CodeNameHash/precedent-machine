@@ -1,5 +1,7 @@
+import {nativeDealHref, apogeeCashEvidenceHref} from '../../lib/research/native-deal-links';
 import Head from 'next/head';
 import RegisteredStory from './RegisteredStory';
+import PartialProcess from './PartialProcess';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
@@ -7,6 +9,7 @@ import { dateLabels, dateValue, safeExternal, sectionFor, sections } from '../..
 import { advisorLabels, feeLabels, premiumLabels } from '../../lib/research/compare-seed';
 import styles from './SeedDealDetail.module.css';
 import EvidenceDrawer from './EvidenceDrawer';
+import { hasPartialAgreement, isAgreementReading, PartialAgreementEvidence, PartialAgreementRail } from './PartialAgreement';
 import SeedDealFinancials from './SeedDealFinancials';
 import ExecutivePay from './ExecutivePay';
 import SeedAdvisers from './SeedAdvisers';
@@ -96,6 +99,7 @@ function EvidencePane({ row, fieldUrl, dealId, onClose }) {
 }
 
 function Process({ rows, all, story, ...props }) {
+  if (!story) return <PartialProcess rows={rows} all={all} {...props}/>;
   const narrative = rows.filter(row => row.category === 'Process chronology');
   const bids = rows.filter(row => row.category === 'Bid history');
   const milestones = all.filter(row => dateLabels.includes(row.label) && dateValue(row.value))
@@ -144,10 +148,14 @@ function DealReader({ data, initialField, factId, backHref }) {
   const selected = linked;
   const term = search.trim().toLowerCase();
   const results = term ? rows.filter(row => [row.label,row.value,row.origin,row.location,row.category,...row.evidence.map(x=>x.label)].some(v=>v?.toLowerCase().includes(term))) : [];
+  const partial = hasPartialAgreement(deal, rows);
+  const showRail = partial && !term && ['agreement','legal-summary'].includes(active);
   const conflicts = rows.filter(row => row.status === 'conflict');
   const story = deal.story;
   const enrichments = dealEnrichments(rows, story, deal.precedent);
   function navigate(section, fact, replace = false, hash) {
+    const destination = !fact && nativeDealHref(deal.id,section);
+    if (destination) return router[replace ? 'replace' : 'push'](destination);
     const query = { ...router.query, deal:deal.id, section };
     if (fact) { query.fact = String(fact.id); query.field = fact.label; }
     else { delete query.fact; delete query.field; }
@@ -183,7 +191,7 @@ function DealReader({ data, initialField, factId, backHref }) {
         }}>{item.label}</button>)}
     </nav>}
     <div className={styles.body}>
-      <nav className={styles.outline} aria-label="Deal sections"><h2>In this deal</h2>
+      {showRail ? <PartialAgreementRail rows={rows} deal={deal} onReturn={()=>navigate('overview')}/> : <nav className={styles.outline} aria-label="Deal sections"><h2>In this deal</h2>
         <select aria-label="Deal section" value={active} onChange={event=>{setSearch('');navigate(event.target.value);}}>
           {sections.map(([key,label])=><option key={key} value={key}>{label}</option>)}
         </select>
@@ -200,23 +208,27 @@ function DealReader({ data, initialField, factId, backHref }) {
             <span>{count}</span>
           </button>;
         })}
-      </nav>
+      </nav>}
       <div className={styles.content}>
-        <div className={styles.sectionHead}>
-          <h2>{term ? <>Matching fields <small>{results.length}</small></> : sections.find(([key])=>key === active)[1]}</h2>
+        <div className={styles.sectionHead} data-view={term ? 'search' : active}>
+          <h2>{term ? <>Matching fields <small>{results.length}</small></> : active === 'process' && !story ? 'Timeline' : sections.find(([key])=>key === active)[1]}</h2>
           <label className={styles.search}><span className={styles.sr}>Find a field in this deal</span><input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Find a field in this deal"/></label>
         </div>
         {missingField && <p role="status">The linked field is unavailable for this deal. Select another field below.</p>}
         {term ? <>
           {results.length ? <Rows rows={results} selected={selected} onRead={row=>{setSearch('');read(row,sectionFor(row));}}/> : <p>No matching fields.</p>}</>
           : <>
+            {active === 'overview' && deal.id === 'd13' && deal.precedent?.publishedCount > 0 && <p>
+              <a href={apogeeCashEvidenceHref}>Read the $135.11 cash consideration in Section 2.1 →</a>
+            </p>}
             <SectionContent active={active} rows={sectionRows} all={rows} deal={deal} story={story} selected={selected} onRead={read}
               onShowStoryEvidence={()=>{if (selected) navigate(active,null,true);}}/>
             {active === 'overview' && !!conflicts.length && <div className={styles.conflicts}><strong>Conflicting sources</strong>
               {conflicts.map(row=><button key={row.id} onClick={()=>navigate(sectionFor(row),row)}>{name(row)} ›</button>)}</div>}
           </>}
       </div>
-      {selected && <EvidencePane dealId={deal.id} row={selected} fieldUrl={fieldUrl} onClose={()=>navigate(active,null,true)}/>}
+      {selected && (partial && isAgreementReading(selected) ?
+        <PartialAgreementEvidence key={selected.id} fieldUrl={fieldUrl} row={selected} dealId={deal.id} onClose={()=>navigate(active,null,true)}/> : <EvidencePane dealId={deal.id} row={selected} fieldUrl={fieldUrl} onClose={()=>navigate(active,null,true)}/>)}
     </div>
   </main>;
 }

@@ -1,21 +1,20 @@
+import { hasPartialAgreement, PartialAgreement, ReportedAgreementTerms } from './PartialAgreement';
 import LegacyV1Precedents from './LegacyV1Precedents';
 import PublishedPrecedent from './PublishedPrecedent';
 import Link from 'next/link';
-import { useRouter } from 'next/router';
 import { headings, legalGroup, legalRows, termName, wording } from '../../lib/research/legal-terms';
 import styles from './AgreementTerms.module.css';
 
-const publishedFamilies = {
-  agreement:[['CONSIDERATION','Consideration'],['MERGER_STRUCTURE_CLOSING','Merger structure']],
-  protections:[['NO_SHOP','No-shop'],['TERMINATION','Termination rights'],['TERMINATION_FEE','Termination fees']],
-  regulatory:[['ANTITRUST_REGULATORY','Antitrust']],
-  closing:[['CLOSING_CONDITIONS','Closing conditions'],['CLOSING_CONDITIONS','Material adverse effect','material adverse effect']],
+const publishedSections = {
+  agreement: [['consideration-hero', 'Consideration'], ['structure-mechanics', 'Merger structure']],
+  protections: [['nosol-noshop', 'No-shop'], ['termination-rights', 'Termination rights'], ['termination-fees', 'Termination fees']],
+  regulatory: [['antitrust-regulatory', 'Antitrust']],
+  closing: [['conditions', 'Closing conditions'], ['conditions-b', 'Material adverse effect']],
 };
 
 export function LegalTerms({active, rows, deal, selected, onRead, onShowStoryEvidence}) {
-  const router = useRouter();
-  const initialFamily = typeof router.query.family === 'string' ? router.query.family : '';
-  const initialQuery = typeof router.query.publishedQuery === 'string' ? router.query.publishedQuery : '';
+  if (hasPartialAgreement(deal, rows)) return <PartialAgreement {...{active,rows,deal,selected,onRead}}/>;
+  if (!deal.precedent) return <ReportedAgreementTerms {...{active,rows,deal,selected,onRead}}/>;
   const terms = legalRows(active, rows);
   const reading = active === 'legal-summary';
   const groups = reading || active === 'agreement' ? Object.entries(headings) : [[active, headings[active]]];
@@ -26,17 +25,16 @@ export function LegalTerms({active, rows, deal, selected, onRead, onShowStoryEvi
       <p className={styles.coverage}>{deal.precedent.scope} {deal.precedent.coverage !== 'historical' && deal.precedent.count + ' selected source-linked terms.'}</p>
     </header>}
     {reading && deal.precedent?.legacyCount > 0 && <LegacyV1Precedents deal={deal} selected={selected} clearSelection={onShowStoryEvidence}/>}
-    {reading && deal.precedent?.publishedCount > 0 && <PublishedPrecedent key={initialFamily + ':' + initialQuery} initialFamily={initialFamily} initialQuery={initialQuery} deal={deal} selected={selected} clearSelection={onShowStoryEvidence}/>}
+    {reading && deal.precedent?.publishedCount > 0 && <PublishedPrecedent/>}
     {(reading || active === 'agreement') && <>
       {(terms.some(wording) || !deal.precedent) && <p className={styles.coverage}>{terms.some(wording)
         ? 'Draft readings cover selected clauses. Open a term to inspect its quotation and citation.'
         : deal.hasAgreement ? 'The filed agreement is available. No draft clause readings are recorded.' : 'No draft clause readings or locally indexed agreement are available for this deal.'}</p>}
       {deal.hasAgreement && <Link href={{pathname:'/research/agreement',query:{deal:deal.id}}}>Read the filed agreement →</Link>}
     </>}
-    {deal.precedent?.publishedCount > 0 && publishedFamilies[active] && <nav aria-label="Published provision families" className={styles.familyLinks}>
-      {publishedFamilies[active].map(([family,label,publishedQuery])=><Link key={label} prefetch={false} shallow
-        href={{pathname:'/research/seed',query:{deal:deal.id,section:'legal-summary',family,...(publishedQuery ? {publishedQuery} : {})},hash:'original-precedent-analysis'}}>
-        {label} findings →</Link>)}
+    {deal.precedent?.publishedCount > 0 && publishedSections[active] && <nav aria-label="Published provision families" className={styles.familyLinks}>
+      {publishedSections[active].map(([section,label]) => <Link key={section} prefetch={false}
+        href={'/research/apogee#provision-section-' + section}>{label} provisions →</Link>)}
     </nav>}
     {groups.map(([key,title]) => {
       const group = ordered.filter(row => legalGroup(row) === key);
