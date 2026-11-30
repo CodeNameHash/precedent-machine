@@ -1,0 +1,681 @@
+{
+  "source_url": "https://www.sec.gov/Archives/edgar/data/1645873/000114036126018656/ef20072329_ex2-1.htm",
+  "canonical_sha256": "0ce6bc29354f702c637693b9d6b8eeb989ce58ee72ef5337a90feb851460339e",
+  "source_coordinates": "UTF-8 bytes, end exclusive",
+  "scope": "Published summary after the fixture accepts VALID proposals and rejects INVALID proposals. All results come from the normal Review PUBLISH action on the recorded-response second pass.",
+  "before": {
+    "proposed": 114,
+    "rejected": 72,
+    "published": 42,
+    "verbatim_statements_supported": 40,
+    "knowledge_rows": [
+      {
+        "family": "KEY_DEFINED_TERMS",
+        "subtype": "KNOWLEDGE",
+        "fact_type": "KNOWLEDGE_PERSON_SOURCE",
+        "section": "8.12",
+        "statement": "with respect to the Company, the actual knowledge of such persons listed in Section 8.12(cc) of the Company Disclosure Letter",
+        "citation_ranges": [
+          [
+            385404,
+            385439
+          ]
+        ],
+        "statement_present_in_own_citation": false
+      },
+      {
+        "family": "KEY_DEFINED_TERMS",
+        "subtype": "KNOWLEDGE",
+        "fact_type": "KNOWLEDGE_STANDARD",
+        "section": "8.12",
+        "statement": "the actual knowledge of such persons listed in Section 8.12(cc) of the Company Disclosure Letter",
+        "citation_ranges": [
+          [
+            385404,
+            385439
+          ]
+        ],
+        "statement_present_in_own_citation": false
+      }
+    ]
+  },
+  "after": {
+    "proposed": 117,
+    "rejected": 72,
+    "published": 45,
+    "verbatim_statements_supported": 45,
+    "unchanged_other_rows": 40,
+    "rows": [
+      {
+        "family": "ANTITRUST_REGULATORY",
+        "subtype": "BURDEN",
+        "fact_type": "REGULATORY_BURDEN_COMMITMENT",
+        "section": "5.5",
+        "statement": "Without limiting the generality of the undertaking pursuant to this Section 5.5, Parent shall, and shall cause its Subsidiaries to, take any and all actions to avoid the entry of, and resist, vacate, modify, reverse, suspend, prevent, eliminate or remove any actual, anticipated or threatened temporary, preliminary or permanent injunction or other order, decree, decision, determination or judgment entered or issued, or that becomes reasonably foreseeable to be entered or issued, in any proceeding or inquiry of any kind, in each case that would reasonably be expected to delay, restrain, prevent, enjoin or otherwise prohibit or make unlawful the consummation of the Mergers, including becoming subject to, consenting to, or offering or agreeing to, or otherwise taking any action with respect to, any requirement, condition, limitation, contract or order to (i) sell, license, assign, transfer, divest, hold separate or otherwise dispose of any assets, business or portion of business of the Company, the Surviving Company, the Partnership, the Surviving OpCo or Parent, (ii) conduct, restrict, operate, invest or otherwise change the assets, business or portion of business of the Company, the Surviving Company, the Partnership, the Surviving OpCo or Parent in any manner or (iii) impose any restriction, requirement or limitation on the operation of the business or portion of the business of the Company, the Surviving Company, the Partnership or the Surviving OpCo (the items described in clauses (i)-(iii), a “Remedy”); provided, however, that none of the Company, the Surviving Company, the Partnership, the Surviving OpCo, Parent or any of their respective affiliates shall be required to take any Remedy unless the effectiveness of such Remedy is conditioned upon the Closing; provided, further, that nothing in this Section 5.5 shall require any of Parent or its affiliates to agree or otherwise be required to take any Remedy with respect to assets or businesses of Parent or any of its affiliates, other than with respect to assets or businesses of the Company and the Company Subsidiaries.",
+        "citation_ranges": [
+          [
+            252183,
+            254294
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "ANTITRUST_REGULATORY",
+        "subtype": "CONSULTATION",
+        "fact_type": "REGULATORY_CONSULTATION_RIGHT",
+        "section": "5.5",
+        "statement": "Each party hereto will have the right to review in advance, and each party will consult and cooperate with the other parties and will consider in good faith the views of the other parties in connection with, any filing, analysis, appearance, presentation, memorandum, brief, argument, opinion or proposal made or submitted to any Governmental Entity in connection with the Transactions.",
+        "citation_ranges": [
+          [
+            246943,
+            247329
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "ANTITRUST_REGULATORY",
+        "subtype": "COOPERATION",
+        "fact_type": "REGULATORY_COOPERATION_OBLIGATION",
+        "section": "5.5",
+        "statement": "Each party hereto will have the right to review in advance, and each party will consult and cooperate with the other parties and will consider in good faith the views of the other parties in connection with, any filing, analysis, appearance, presentation, memorandum, brief, argument, opinion or proposal made or submitted to any Governmental Entity in connection with the Transactions.",
+        "citation_ranges": [
+          [
+            246943,
+            247329
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "ANTITRUST_REGULATORY",
+        "subtype": "EFFORTS",
+        "fact_type": "REGULATORY_EFFORTS_STANDARD",
+        "section": "5.5",
+        "statement": "Subject to the terms and conditions of this Agreement, each party hereto shall use commercially reasonable efforts to take, or cause to be taken, all actions and do, or cause to be done, all things necessary, proper or advisable to consummate the Mergers as promptly as practicable and to cause to be satisfied all conditions precedent to its obligations under this Agreement, including, consistent with the foregoing, (i) preparing and filing as promptly as practicable with the objective of being in a position to consummate the Mergers as promptly as practicable following the date of the Company Common Stockholders’ Meeting, all documentation to effect all necessary or advisable applications, notices, petitions, filings, and other documents and to obtain as promptly as practicable all consents, waivers, licenses, orders, registrations, approvals, permits, rulings, authorizations and clearances necessary or advisable to be obtained from any Governmental Entity or third party in connection with the Transactions, including any that are required to be obtained under any federal, state or local Law or Contract to which the Company or any Company Subsidiary is a party or by which any of their respective properties or assets are bound, (ii) contesting, litigating and defending all lawsuits or other legal proceedings against it or any of its affiliates relating to or challenging this Agreement or the consummation of the Mergers (“Transaction Litigation”), and (iii) effecting all necessary or advisable registrations and other filings required under the Exchange Act or any other federal, state or local Law relating to the Mergers.",
+        "citation_ranges": [
+          [
+            247941,
+            249592
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "ANTITRUST_REGULATORY",
+        "subtype": "FILING_OBLIGATION",
+        "fact_type": "REGULATORY_FILING_OBLIGATION",
+        "section": "5.5",
+        "statement": "Subject to the terms and conditions of this Agreement, each party hereto shall use commercially reasonable efforts to take, or cause to be taken, all actions and do, or cause to be done, all things necessary, proper or advisable to consummate the Mergers as promptly as practicable and to cause to be satisfied all conditions precedent to its obligations under this Agreement, including, consistent with the foregoing, (i) preparing and filing as promptly as practicable with the objective of being in a position to consummate the Mergers as promptly as practicable following the date of the Company Common Stockholders’ Meeting, all documentation to effect all necessary or advisable applications, notices, petitions, filings, and other documents and to obtain as promptly as practicable all consents, waivers, licenses, orders, registrations, approvals, permits, rulings, authorizations and clearances necessary or advisable to be obtained from any Governmental Entity or third party in connection with the Transactions, including any that are required to be obtained under any federal, state or local Law or Contract to which the Company or any Company Subsidiary is a party or by which any of their respective properties or assets are bound, (ii) contesting, litigating and defending all lawsuits or other legal proceedings against it or any of its affiliates relating to or challenging this Agreement or the consummation of the Mergers (“Transaction Litigation”), and (iii) effecting all necessary or advisable registrations and other filings required under the Exchange Act or any other federal, state or local Law relating to the Mergers.",
+        "citation_ranges": [
+          [
+            247941,
+            249592
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "ANTITRUST_REGULATORY",
+        "subtype": "INFORMATION_SHARING",
+        "fact_type": "REGULATORY_INFORMATION_SHARING_OBLIGATION",
+        "section": "5.5",
+        "statement": "Each party hereto shall: (i) give the other parties prompt notice of the making or commencement of any request, inquiry, investigation, action or legal proceeding by or before any Governmental Entity with respect to the Mergers; (ii) keep the other parties informed as to the status of any such request, inquiry, investigation, action or legal proceeding and (iii) promptly inform the other parties of (and provide copies of) any substantive communications to or from any Governmental Entity and keep the other parties reasonably informed regarding any substantive communications to or from a third-party, in each case regarding the Mergers or other Transactions, that does, or could reasonably be expected to, challenge, prevent or delay the consummation of the Transactions.",
+        "citation_ranges": [
+          [
+            246166,
+            246942
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "ANTITRUST_REGULATORY",
+        "subtype": "LITIGATION",
+        "fact_type": "REGULATORY_LITIGATION_OBLIGATION",
+        "section": "5.5",
+        "statement": "Subject to the terms and conditions of this Agreement, each party hereto shall use commercially reasonable efforts to take, or cause to be taken, all actions and do, or cause to be done, all things necessary, proper or advisable to consummate the Mergers as promptly as practicable and to cause to be satisfied all conditions precedent to its obligations under this Agreement, including, consistent with the foregoing, (i) preparing and filing as promptly as practicable with the objective of being in a position to consummate the Mergers as promptly as practicable following the date of the Company Common Stockholders’ Meeting, all documentation to effect all necessary or advisable applications, notices, petitions, filings, and other documents and to obtain as promptly as practicable all consents, waivers, licenses, orders, registrations, approvals, permits, rulings, authorizations and clearances necessary or advisable to be obtained from any Governmental Entity or third party in connection with the Transactions, including any that are required to be obtained under any federal, state or local Law or Contract to which the Company or any Company Subsidiary is a party or by which any of their respective properties or assets are bound, (ii) contesting, litigating and defending all lawsuits or other legal proceedings against it or any of its affiliates relating to or challenging this Agreement or the consummation of the Mergers (“Transaction Litigation”), and (iii) effecting all necessary or advisable registrations and other filings required under the Exchange Act or any other federal, state or local Law relating to the Mergers.",
+        "citation_ranges": [
+          [
+            247941,
+            249592
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "ANTITRUST_REGULATORY",
+        "subtype": "REGULATORY_REQUEST_RESPONSE",
+        "fact_type": "REGULATORY_NOTIFICATION_OBLIGATION",
+        "section": "5.5",
+        "statement": "Each party hereto shall: (i) give the other parties prompt notice of the making or commencement of any request, inquiry, investigation, action or legal proceeding by or before any Governmental Entity with respect to the Mergers; (ii) keep the other parties informed as to the status of any such request, inquiry, investigation, action or legal proceeding and (iii) promptly inform the other parties of (and provide copies of) any substantive communications to or from any Governmental Entity and keep the other parties reasonably informed regarding any substantive communications to or from a third-party, in each case regarding the Mergers or other Transactions, that does, or could reasonably be expected to, challenge, prevent or delay the consummation of the Transactions.",
+        "citation_ranges": [
+          [
+            246166,
+            246942
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "CAPITALISATION",
+        "subtype": "AUTHORISED_CAPITAL",
+        "fact_type": "CAPITALISATION_AUTHORISED_CAPITAL",
+        "section": "3.2",
+        "statement": "450,000,000 shares of stock",
+        "citation_ranges": [
+          [
+            56082,
+            56109
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "CAPITALISATION",
+        "subtype": "ISSUED_AND_OUTSTANDING",
+        "fact_type": "CAPITALISATION_ISSUED_AND_OUTSTANDING",
+        "section": "3.2",
+        "statement": "10,323,670 Class C Common Shares were issued and outstanding",
+        "citation_ranges": [
+          [
+            56632,
+            56692
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "CLOSING_CONDITIONS",
+        "subtype": "LEGAL_RESTRAINT",
+        "fact_type": "LEGAL_RESTRAINT_CONDITION",
+        "section": "6.1",
+        "statement": "No Governmental Entity of competent jurisdiction shall have enacted, issued, promulgated, enforced or entered any Law or order (whether temporary, preliminary or permanent) which is then in effect and has the effect of making the Mergers illegal or otherwise restricting, preventing or prohibiting consummation of the Mergers.",
+        "citation_ranges": [
+          [
+            307335,
+            307661
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "CLOSING_CONDITIONS",
+        "subtype": "STOCKHOLDER_APPROVAL",
+        "fact_type": "STOCKHOLDER_APPROVAL_CONDITION",
+        "section": "6.1",
+        "statement": "The Company shall have obtained the Company Requisite Vote.",
+        "citation_ranges": [
+          [
+            307004,
+            307063
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "CLOSING_CONDITIONS",
+        "subtype": "OFFICER_CERTIFICATE",
+        "fact_type": "OFFICER_CERTIFICATE_REQUIRED",
+        "section": "6.2",
+        "statement": "Parent shall have received a certificate signed on behalf of the Company, by an executive officer of the Company, dated as of the Closing Date, certifying that the conditions set forth in Section 6.2(a), Section 6.2(b) and Section 6.2(e) are satisfied.",
+        "citation_ranges": [
+          [
+            314168,
+            314420
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "DNO_INDEMNIFICATION",
+        "subtype": "EXPENSE_ADVANCEMENT",
+        "fact_type": "ADVANCEMENT_OF_EXPENSES",
+        "section": "5.8",
+        "statement": "For a period of not less than six (6) years from the OpCo Merger Effective Time, the Surviving Company and the Surviving OpCo shall provide to the Indemnified Parties the same rights to exculpation, indemnification and advancement of expenses as provided to the Indemnified Parties under the provisions of the Company’s and the Company Subsidiaries’ charter, bylaws or similar organizational documents or as provided in indemnification agreements or other agreements of the Company or any of the Company Subsidiaries, in all cases, as in effect as of the date hereof",
+        "citation_ranges": [
+          [
+            283494,
+            284064
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "DNO_INDEMNIFICATION",
+        "subtype": "CHARTER_AND_CONTRACT_CONTINUATION",
+        "fact_type": "CHARTER_PROTECTION_CONTINUATION",
+        "section": "5.8",
+        "statement": "the Surviving Company’s, the Surviving OpCo’s and any applicable Company Subsidiaries’ charter, bylaws or similar organizational documents shall contain provisions no less favorable than such rights, which provisions shall not be amended, repealed or modified for a period of six (6) years following the OpCo Merger Effective Time in any manner that would affect adversely the rights thereunder of the Indemnified Parties.",
+        "citation_ranges": [
+          [
+            284069,
+            284497
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "DNO_INDEMNIFICATION",
+        "subtype": "THIRD_PARTY_ENFORCEMENT",
+        "fact_type": "COVERED_PERSON_TPB_RIGHTS",
+        "section": "5.8",
+        "statement": "the Indemnified Parties to whom this Section 5.8 applies shall be third party beneficiaries of this Section 5.8, each of whom (including his or her heirs, executors or administrators and his or her Representatives, successors and assigns) may enforce the provisions of this Section 5.8)",
+        "citation_ranges": [
+          [
+            282406,
+            282692
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "DNO_INDEMNIFICATION",
+        "subtype": "INDEMNIFICATION_AND_EXCULPATION",
+        "fact_type": "INDEMNIFICATION_CONTINUATION",
+        "section": "5.8",
+        "statement": "(i) indemnify, defend and hold harmless each current or former director or officer of the Company or any of the Company Subsidiaries and each fiduciary under benefit plans of the Company or any of the Company Subsidiaries",
+        "citation_ranges": [
+          [
+            276348,
+            276569
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "DNO_INDEMNIFICATION",
+        "subtype": "INDEMNIFICATION_AND_EXCULPATION",
+        "fact_type": "INDEMNIFICATION_SURVIVAL_YEARS",
+        "section": "5.8",
+        "statement": "For a period of not less than six (6) years from the OpCo Merger Effective Time",
+        "citation_ranges": [
+          [
+            283494,
+            283573
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "DNO_INDEMNIFICATION",
+        "subtype": "DNO_INSURANCE_TAIL",
+        "fact_type": "TAIL_POLICY_OBLIGATION",
+        "section": "5.8",
+        "statement": "the Company shall purchase (for no more than the Maximum Amount), through an insurance broker reasonably acceptable to Parent, a six- (6-) year prepaid “tail” policy or policies (the “Tail Policy”) that extends coverage under the Company’s D&O Insurance on terms and conditions no less advantageous than the Company’s existing D&O Insurance",
+        "citation_ranges": [
+          [
+            281297,
+            281649
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "DNO_INDEMNIFICATION",
+        "subtype": "DNO_INSURANCE_TAIL",
+        "fact_type": "TAIL_POLICY_PERIOD_YEARS",
+        "section": "5.8",
+        "statement": "cause a Tail Policy to be maintained in effect for a period of six years following the Company Merger Effective Time.",
+        "citation_ranges": [
+          [
+            281957,
+            282074
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "DNO_INDEMNIFICATION",
+        "subtype": "DNO_INSURANCE_TAIL",
+        "fact_type": "TAIL_PREMIUM_CAP_OFF_AGREEMENT",
+        "section": "5.8",
+        "statement": "if the amount of the annual premiums necessary to maintain or procure such insurance coverage exceeds the Maximum Amount, Parent, the Surviving Company or the Surviving OpCo, as applicable, shall procure and maintain for such six- (6-) year period the most advantageous policies as can be reasonably obtained for the Maximum Amount.",
+        "citation_ranges": [
+          [
+            280824,
+            281156
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "DNO_INDEMNIFICATION",
+        "subtype": "DNO_INSURANCE_TAIL",
+        "fact_type": "TAIL_PREMIUM_CAP_PERCENT",
+        "section": "5.8",
+        "statement": "in no event shall Parent, the Surviving Company or the Surviving OpCo be required to pay annual premiums in the aggregate of more than an amount equal to the percentage set forth in Section 5.8(b) of the Company Disclosure Letter of the current annual premiums paid by the Company for such insurance",
+        "citation_ranges": [
+          [
+            280414,
+            280713
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "FINANCING_COVENANTS",
+        "subtype": "OBTAIN_FINANCING",
+        "fact_type": "FINANCING_OBTAIN_EFFORTS_STANDARD",
+        "section": "5.20",
+        "statement": "use its commercially reasonable efforts to assist Parent in undertaking all things reasonably necessary, proper or advisable, in each case, as reasonably requested by Parent to maintain the interest rate swap transactions described under Section 5. 1(v)(i)(A – C).",
+        "citation_ranges": [
+          [
+            306215,
+            306481
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "GENERAL_COVENANTS",
+        "subtype": "PUBLICITY",
+        "fact_type": "GENERAL_COVENANT_PRESENT",
+        "section": "5.7",
+        "statement": "The Company and Parent, and their respective Subsidiaries (a) shall consult with each other before issuing any press release or otherwise making any public statements that may, or could reasonably be expected to, delay the consummation of the Mergers or with respect to this Agreement or the Mergers, and (b) shall not issue any such press release or make any such public statement without the prior written consent of the other parties hereto",
+        "citation_ranges": [
+          [
+            273364,
+            273807
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "INTERIM_OPERATING",
+        "subtype": "RESTRICTIVE_COVENANT",
+        "fact_type": "IOC_RESTRICTION_PRESENT",
+        "section": "5.1",
+        "statement": "(i) amend the Company Charter or Company Bylaws, Certificate of Limited Partnership, Partnership Agreement, or similar organizational or governance documents of the Company or the Partnership or (ii) amend the organizational or governance documents of any other Company Subsidiary, other than in the ordinary course of business;",
+        "citation_ranges": [
+          [
+            199400,
+            199728
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "KEY_DEFINED_TERMS",
+        "subtype": "KNOWLEDGE",
+        "fact_type": "KNOWLEDGE_PERSON_SOURCE",
+        "section": "8.12",
+        "statement": "with respect to Parent, the actual knowledge, after due inquiry of direct reports, of the persons listed in Schedule A hereto",
+        "citation_ranges": [
+          [
+            385404,
+            385697
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "KEY_DEFINED_TERMS",
+        "subtype": "KNOWLEDGE",
+        "fact_type": "KNOWLEDGE_PERSON_SOURCE",
+        "section": "8.12",
+        "statement": "with respect to the Company, the actual knowledge of such persons listed in Section 8.12(cc) of the Company Disclosure Letter",
+        "citation_ranges": [
+          [
+            385404,
+            385566
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "KEY_DEFINED_TERMS",
+        "subtype": "KNOWLEDGE",
+        "fact_type": "KNOWLEDGE_STANDARD",
+        "section": "8.12",
+        "statement": "after due inquiry of direct reports",
+        "citation_ranges": [
+          [
+            385404,
+            385653
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "KEY_DEFINED_TERMS",
+        "subtype": "KNOWLEDGE",
+        "fact_type": "KNOWLEDGE_STANDARD",
+        "section": "8.12",
+        "statement": "the actual knowledge of such persons listed in Section 8.12(cc) of the Company Disclosure Letter",
+        "citation_ranges": [
+          [
+            385404,
+            385566
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "KEY_DEFINED_TERMS",
+        "subtype": "KNOWLEDGE",
+        "fact_type": "KNOWLEDGE_STANDARD",
+        "section": "8.12",
+        "statement": "the actual knowledge, after due inquiry of direct reports, of the persons listed in Schedule A hereto",
+        "citation_ranges": [
+          [
+            385404,
+            385697
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "MATERIAL_CONTRACTS",
+        "subtype": "MATERIAL_CONTRACT_CATEGORY_CRITERION",
+        "fact_type": "MATERIAL_CONTRACT_BUCKET_PRESENT",
+        "section": "3.17",
+        "statement": "All Contracts, including amendments thereto, required to be filed as an exhibit to any report of the Company filed on or after January 1, 2023 pursuant to the Exchange Act of the type described in Item 601(b)(10) of Regulation S-K promulgated by the SEC have been filed.",
+        "citation_ranges": [
+          [
+            131174,
+            131444
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "MATERIAL_CONTRACTS",
+        "subtype": "MATERIAL_CONTRACT_CATEGORY_CRITERION",
+        "fact_type": "MATERIAL_CONTRACT_THRESHOLD_STRUCTURE",
+        "section": "3.17",
+        "statement": "All Contracts, including amendments thereto, required to be filed as an exhibit to any report of the Company filed on or after January 1, 2023 pursuant to the Exchange Act of the type described in Item 601(b)(10) of Regulation S-K promulgated by the SEC have been filed.",
+        "citation_ranges": [
+          [
+            131174,
+            131444
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "MERGER_STRUCTURE_CLOSING",
+        "subtype": "TRANSACTION_STEP",
+        "fact_type": "MERGER_TRANSACTION_STEP",
+        "section": "1.1",
+        "statement": "the Company shall be merged with and into Company Merger Sub and the separate existence of the Company shall thereupon cease and (ii) Company Merger Sub shall survive the Company Merger (the “Surviving Company”)",
+        "citation_ranges": [
+          [
+            13457,
+            13672
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "MERGER_STRUCTURE_CLOSING",
+        "subtype": "TRANSACTION_STEP",
+        "fact_type": "MERGER_TRANSACTION_STEP",
+        "section": "1.4",
+        "statement": "(ii) the Company, the Surviving Company, Parent, Parent OpCo, OpCo Merger Sub and the Partnership shall make any other filings, recordings or publications required to be made by any of them under the DRULPA in connection with the OpCo Merger.",
+        "citation_ranges": [
+          [
+            18441,
+            18683
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "MISC_BOILERPLATE",
+        "subtype": "ASSIGNMENT",
+        "fact_type": "MISC_BOILERPLATE_MECHANIC_PRESENT",
+        "section": "8.2",
+        "statement": "Neither this Agreement nor any of the rights, interests or obligations hereunder shall be assigned or transferred, in whole or in part, by operation of Law (including by merger or consolidation) or otherwise by any of the parties hereto without the prior written consent of the other parties.",
+        "citation_ranges": [
+          [
+            341470,
+            341762
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "NO_OTHER_REPS_FRAUD",
+        "subtype": "NO_OTHER_REPRESENTATIONS_DISCLAIMER",
+        "fact_type": "NO_OTHER_REPRESENTATIONS_DISCLAIMER_PRESENT",
+        "section": "3.25",
+        "statement": "Except for the representations and warranties in this Article III, neither the Company, the Partnership nor any Person on behalf of the Company or the Partnership makes any express or implied representation or warranty with respect to the Company, the Partnership or any other Company Subsidiaries or their respective affiliates, businesses, operations, properties, assets, liabilities, condition (financial or otherwise) or prospects, or any estimates, projections, forecasts and other forward-looking information or business and strategic plan information regarding the Company, the Partnership and the other Company Subsidiaries or with respect to any other information provided or made available to Parent, Company Merger Sub, Parent OpCo or OpCo Merger Sub or their respective Representatives in connection with the Mergers or the other Transactions (including any information, documents, projections, forecasts, estimates, predictions or other material made available to Parent, Company Merger Sub, Parent OpCo or OpCo Merger Sub or their respective Representatives in “data rooms,” management presentations or due diligence sessions in expectation of the Mergers or the other Transactions), and each of Parent, Company Merger Sub, Parent OpCo and OpCo Merger Sub acknowledge the foregoing.",
+        "citation_ranges": [
+          [
+            144643,
+            145943
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "PROXY_MEETING",
+        "subtype": "RECOMMENDATION_INCLUSION",
+        "fact_type": "BOARD_RECOMMENDATION_INCLUSION",
+        "section": "5.4",
+        "statement": "Unless an Adverse Recommendation Change has been made in accordance with Section 5.6, the Joint Proxy Statement/Prospectus shall include the Company Recommendation in any iteration of the Joint Proxy Statement/Prospectus filed in preliminary or definitive form.",
+        "citation_ranges": [
+          [
+            231198,
+            231459
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "PROXY_MEETING",
+        "subtype": "ADJOURNMENT",
+        "fact_type": "MEETING_ADJOURNMENT_REASON",
+        "section": "5.4",
+        "statement": "(ii) for the absence of a quorum",
+        "citation_ranges": [
+          [
+            239231,
+            239263
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "PROXY_MEETING",
+        "subtype": "MEETING_CALL_OR_HOLD",
+        "fact_type": "MEETING_CONVENE_OBLIGATION",
+        "section": "5.4",
+        "statement": "The Company shall duly call, convene and hold the Company Common Stockholders’ Meeting as promptly as reasonably practicable after the Proxy Date;",
+        "citation_ranges": [
+          [
+            238871,
+            239019
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "PROXY_MEETING",
+        "subtype": "DOCUMENT_FILING",
+        "fact_type": "PROXY_FILING_DEADLINE_DAYS",
+        "section": "5.4",
+        "statement": "As promptly as practicable after the date of this Agreement (with the parties using commercially reasonable efforts to do so within thirty (30) calendar days following the date of this Agreement), the Company and Parent shall jointly prepare and Parent shall file or cause to be filed with the SEC the Registration Statement",
+        "citation_ranges": [
+          [
+            230023,
+            230347
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "PROXY_MEETING",
+        "subtype": "RECORD_DATE_OR_BROKER_SEARCH",
+        "fact_type": "RECORD_DATE_ESTABLISHMENT_PRESENT",
+        "section": "5.4",
+        "statement": "establish a record date for and give notice of a meeting of its stockholders",
+        "citation_ranges": [
+          [
+            237909,
+            237985
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "SPECIFIC_PERFORMANCE_REMEDIES",
+        "subtype": "GENERAL_EQUITABLE_RELIEF",
+        "fact_type": "SPECIFIC_PERFORMANCE_REMEDY_PRESENT",
+        "section": "8.8",
+        "statement": "The parties hereto agree that irreparable harm, for which monetary damages (even if available) would not be an adequate remedy, would occur in the event that any party hereto does not perform any of the provisions of this Agreement (including failing to take such actions as are required of them hereunder to consummate the Mergers and the other Transactions) in accordance with this Agreement’s specified terms or otherwise breaches such provisions. Accordingly, the parties acknowledge and agree that the parties hereto shall be entitled to an injunction, specific performance or other equitable relief to prevent and/or remedy a breach of this Agreement by any other party hereto and to enforce specifically the terms and provisions hereof, in addition to any other remedy to which such party is entitled at Law or in equity.",
+        "citation_ranges": [
+          [
+            354229,
+            355059
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "TAX_MATTERS",
+        "subtype": "TAX_TREATMENT_PROTECTION",
+        "fact_type": "TAX_TREATMENT_PROTECTION_COVENANT",
+        "section": "3.13",
+        "statement": "has operated at all times since such date, and will continue to operate until the Closing, in such a manner as to permit it to continue to qualify as a REIT for the taxable year that includes the Company Merger Effective Time",
+        "citation_ranges": [
+          [
+            101062,
+            101287
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "TAX_MATTERS",
+        "subtype": "TAX_TREATMENT_PROTECTION",
+        "fact_type": "TAX_TREATMENT_PROTECTION_COVENANT",
+        "section": "4.15",
+        "statement": "Parent is not aware of any fact or circumstance that could reasonably be expected to prevent or impede qualification for the Intended Income Tax Treatment.",
+        "citation_ranges": [
+          [
+            188297,
+            188452
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      },
+      {
+        "family": "TAX_MATTERS",
+        "subtype": "TAX_TREATMENT_PROTECTION",
+        "fact_type": "TAX_TREATMENT_PROTECTION_COVENANT",
+        "section": "5.12",
+        "statement": "The Company shall use reasonable best efforts to take all actions, and refrain from taking all actions, as are reasonably necessary to ensure that the Company (and any Company Subsidiary that is classified as a REIT) (i) will qualify for taxation as a REIT for U.S. federal income tax purposes for its current taxable year and any other taxable year that includes the Closing Date, and (ii) will not become liable for U.S. federal income Tax under Section 857(b) or 4981 of the Code.",
+        "citation_ranges": [
+          [
+            300579,
+            301062
+          ]
+        ],
+        "statement_present_in_own_citation": true
+      }
+    ]
+  }
+}
