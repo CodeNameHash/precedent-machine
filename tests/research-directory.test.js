@@ -58,3 +58,20 @@ test('directory covers eligible source deals, separates raw documents from readi
   assert.equal(documents.stats.documents, 1);
   assert.deepEqual(documents.rows.map(row => row.id), ['b']);
 });
+
+test('local directory filters combine coverage, company aliases, sorting and pagination without loading dossiers', () => {
+  const { browseDirectory } = require('../lib/research/directory-filter');
+  const { enrichmentLabels, dealEnrichments } = require('../lib/research/enrichment-labels');
+  const base = {buyer:'Bristol-Myers Squibb Company',announced:'2024-06-01',status:'Completed'};
+  const deals = Array.from({length:25}, (_,i) => ({...base,id:'d'+i,target:'Target '+i, earliest:25-i, targetRank:25-i}));
+  Object.assign(deals[0],{story:1,readings:3});
+  Object.assign(deals[1],{events:2,precedent:1});
+  const index = {deals,privateTargets:[],bmsCollectionSize:0};
+  assert.deepEqual(browseDirectory(index,{q:' BMS ',review:'storyline'}).rows.map(row=>row.id), ['d0']);
+  assert.deepEqual(browseDirectory(index,{review:'precedent'}).rows.map(row=>row.id), ['d1']);
+  assert.deepEqual(browseDirectory(index,{q:'bms',sort:'target',page:'9'}).rows.map(row=>row.id), ['d0']);
+  assert.equal(browseDirectory(index,{q:'BMS',year:'2020'}).count,0);
+  assert.deepEqual(enrichmentLabels(deals[0]).map(x=>x.label),['Deal Storylines','Agreement readings']);
+  assert.deepEqual(enrichmentLabels(deals[1]).map(x=>x.section),['process','legal-summary']);
+  assert.deepEqual(dealEnrichments([{label:'Merger agreement', category:'Sources and checks'}],null),[]);
+});

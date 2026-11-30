@@ -1,0 +1,32 @@
+{
+  "url": "https://www.sec.gov/Archives/edgar/data/1786205/000119312526063955/d112937dex21.htm",
+  "source": "Arcellx product corpus, Article I and Annex I intake audit, October 18, 2026",
+  "sha256": "5c21b4b2f58acdee83e67c42d56f5aaed905a83ba84a42110c6bcaf20eb07bf9",
+  "terms": [
+    {
+      "group": "agreement",
+      "label": "Offer consideration",
+      "value": "Gilead’s offer provides $115 cash plus one contractual contingent value right per eligible share.",
+      "location": "Recital A and § 1.01",
+      "quote": "$115.00 per share (the “Closing Amount”), net to the seller in cash, without interest, subject to any withholding of Tax in accordance with Section 2.06(e), and (y) one (1) contractual contingent value right (a “CVR”), which shall represent the right to receive the Milestone Payment (as such term is defined in the CVR Agreement) subject to the terms and conditions set forth in the CVR Agreement",
+      "start": 4923
+    },
+    {
+      "group": "agreement",
+      "label": "Tender offer filing",
+      "value": "Parent and Purchaser must file their Schedule TO promptly on the offer commencement date.",
+      "location": "§ 1.01(e)",
+      "quote": "As promptly as practicable on the Offer Commencement Date, Parent and Purchaser shall (i) file with the SEC a tender offer statement on Schedule TO with respect to the Offer",
+      "start": 15092
+    },
+    {
+      "group": "closing",
+      "label": "Minimum tender condition",
+      "value": "Valid tenders plus Purchaser and affiliate holdings must reach one share more than 50% of outstanding shares. Shares not yet received by the depository are excluded.",
+      "location": "Annex I(a)",
+      "quote": "there shall have been validly tendered, and not validly withdrawn, in the Offer a number of Shares that, considered together with all other Shares owned by Purchaser and its affiliates (as such term is defined in Section 251(h)(6) of the DGCL), represent one more Share than 50% of the total number of Shares outstanding at the time of the expiration of the Offer (the “Minimum Condition”); provided, however, that for purposes of determining whether the Minimum Condition has been satisfied, the Parties shall exclude Shares tendered in the Offer that have not yet been “received” by the “depository” (as such terms are defined in Section 251(h)(6) of the DGCL);",
+      "start": 317380
+    }
+  ],
+  "canonicalSha": "3c3e4414839f2a6705bd99795f4c50df51eebbd9617207281dcd52918479aa5b"
+}

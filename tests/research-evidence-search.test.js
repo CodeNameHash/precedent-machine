@@ -67,4 +67,24 @@ test('field, deal, cell and evidence searches keep exact attribution in both sna
   assert.deepEqual(hits({evidence:'quoted'}),[42]);
   assert.deepEqual(hits({q:'analyst interpretation'}),[42]);
   assert.equal(search(file,{fact:'42'}).rows[0].evidence[0].quote,'quoted statute');
+  // The same pathname may be switched to a corrected private snapshot.
+  const replacement = path.join(temp,'replacement.db');
+  fs.copyFileSync(file,replacement);
+  const next = new DatabaseSync(replacement);
+  next.exec("UPDATE evidence SET note='replacement attribution' WHERE id=1");
+  const insert = next.prepare("INSERT INTO facts VALUES(?, 'a', 'Batch', 'literal_100%', 'workbook','','','','reported','Economics')");
+  for (let id=100; id<=131; id++) insert.run(id);
+  next.exec("UPDATE facts SET status='conflict' WHERE id=131");
+  next.close();
+  fs.renameSync(replacement,file);
+  assert.deepEqual(hits({q:'analyst interpretation'}),[]);
+  assert.deepEqual(hits({q:'replacement attribution'}),[42]);
+  const first = search(file,{q:'literal_100%'});
+  assert.equal(first.total,32);
+  assert.deepEqual(first.rows.map(r=>r.id),[131,...Array.from({length:29},(_,i)=>100+i)]);
+  const last = search(file,{q:'literal_100%',page:999});
+  assert.equal(last.page,2);
+  assert.deepEqual(last.rows.map(r=>r.id),[129,130]);
+  assert.deepEqual(hits({q:'literalX100%'}),[]);
+
 });

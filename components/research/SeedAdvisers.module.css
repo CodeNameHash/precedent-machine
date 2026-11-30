@@ -1,0 +1,24 @@
+.root { min-width: 0; }
+.matrix { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.matrix caption { text-align: left; font-family: var(--pw-serif); font-size: 1.23rem; margin-bottom: .7rem; }
+.matrix th, .matrix td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--pw-rule); padding: .75rem .55rem; overflow-wrap: anywhere; }
+.matrix th:first-child { width: 21%; padding-left: 0; }
+.matrix thead { border-top: 1px solid var(--pw-navy); }
+.matrix th { font-size: .875rem; }
+.side { display: block; font-size: .74rem; font-weight: 500; color: var(--pw-grey); }
+.source { width: 100%; display: flex; align-items: baseline; justify-content: space-between; gap: .25rem; border: 0; color: inherit; background: transparent; padding: .2rem 0; text-align: left; overflow-wrap: anywhere; }
+.source:hover .firm, .source:hover strong, .source[aria-pressed=true] .firm { text-decoration: underline; text-underline-offset: .16em; }
+.source:focus-visible { outline: 2px solid var(--pw-navy); }
+.arrow { color: var(--pw-grey); }
+.firm { display: block; font-weight: 600; line-height: 1.38; }
+.firm + .firm { margin-top: .55rem; }
+.fees { margin-top: 1.7rem; }
+.fees h3 { margin: 0 0 .55rem; }
+.fees .source { padding: .7rem 0; border-top: 1px solid var(--pw-rule); }
+.terms { display: block; margin-top: .2rem; }
+.empty { font-size: .875rem; color: var(--pw-grey); }
+@media(max-width: 540px) {
+  .matrix th:first-child { width: 23%; }
+  .matrix th, .matrix td { padding: .6rem .3rem; }
+  .matrix .source { font-size: .86rem; }
+}

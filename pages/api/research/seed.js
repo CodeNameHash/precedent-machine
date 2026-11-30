@@ -24,6 +24,10 @@ async function handler(req, res) {
       return res.status(404).json({ error: 'Deal not found.' });
     }
     if (result.deal) {
+      if (req.query.view === 'detail') {
+        const { storyForLinks } = require('../../../lib/research/registered-story');
+        result.deal.story = storyForLinks(result.deal.links);
+      }
       result.deal.links = result.deal.links.filter(link => !link.url?.startsWith('/storylines/'));
     }
     return res.status(200).json(result);

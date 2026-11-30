@@ -148,3 +148,46 @@
   .scope { gap: .4rem; }
   .scope span + span { padding-left: .4rem; }
 }
+
+/* The directory opens on the search and index. The annual distribution sits with the collection. */
+.hero {display:block; padding:1.15rem 0 .8rem;}
+.intro {display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:.35rem 1.25rem;}
+.intro h1 {margin:0; font-size:clamp(1.85rem,3.6vw,3rem); line-height:1.04;}
+.scope {margin:0; font-size:.83rem; font-weight:500;}
+.grid {padding-top:1rem; gap:clamp(1rem,2vw,2rem);}
+.filters {margin:0;}
+.choices {margin-top:.55rem;}
+.tools {margin-top:.45rem;}
+.chart {margin:0 0 1.05rem; padding:0 0 .8rem; border-top:0; border-bottom:1px solid var(--pw-rule);}
+.chartHead h2 {font-size:1.05rem; line-height:1.25; margin:0;}
+.plot {gap:3px; margin-top:.3rem;}
+.columnSpace {height:3rem;}
+.barValue,.year {font-size:.66rem; font-variant-numeric:tabular-nums;}
+.year > span {display:none;}
+.chartSource summary {cursor:pointer;}
+.chartSource p {margin-top:.3rem;}
+.table th,.table td {padding:.47rem .55rem;}
+.table th:first-child {padding-left:0;}
+.table td:last-child {padding-right:0;}
+.table .parties {width:32%;}
+.buyerName {display:table-cell; width:27%; line-height:1.25; color:var(--pw-ink);}
+.date,.equity {font-variant-numeric:tabular-nums;}
+.researchTags {display:flex; flex-wrap:wrap; gap:.08rem .75rem; margin-top:.12rem;}
+.researchTags:empty {display:none;}
+.table .researchTags a {font:500 .75rem/1.5 var(--pw-sans); color:var(--pw-blue,#0b3d71); text-decoration:underline; text-decoration-color:var(--pw-mist); text-underline-offset:2px;}
+.table .researchTags a:hover,.table .researchTags a:focus-visible {text-decoration-color:currentColor;}
+@media(max-width:870px){
+  .list {grid-row:1;}
+  .aside {grid-row:2;}
+  .chart {margin:0;}
+}
+@media(max-width:620px){
+  .hero {padding:.85rem 0 .65rem;}
+  .grid {padding-top:.65rem;}
+  .table th,.table td {padding:0;}
+  .table tbody tr {padding:.55rem 0; row-gap:.12rem;}
+  .table .parties {width:auto; padding:0;}
+  .table .buyerName {grid-column:1/-1; width:auto; padding-bottom:.16rem; margin:0;}
+  .table .buyerName::before {content:'Buyer · '; color:var(--pw-grey);}
+  .columnSpace {height:3.3rem;}
+}
