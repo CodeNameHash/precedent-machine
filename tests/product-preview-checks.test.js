@@ -8,7 +8,7 @@
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { headersFor, runPreviewChecks, renderPreviewChecks, DEFAULT_BASE_URL } = require('../lib/product/preview-checks');
+const { headersFor, runPreviewChecks, renderPreviewChecks, checksPassed, DEFAULT_BASE_URL } = require('../lib/product/preview-checks');
 
 function response({ status = 200, body = {}, headers = {} } = {}) {
   return {
@@ -68,7 +68,8 @@ function fetchFor(calls, { modelSecondRead = 'MODEL' } = {}) {
       if (isSecond) return response({ ...entry, headers: modelSecondRead ? { 'x-preview-read': modelSecondRead } : {} });
       return response(entry);
     }
-    return response({ status: 200, body: { progress: { status: 'READY' } } });
+    if (url.includes('/review/')) return response({body:{schema_version:'PRODUCT_REVIEW_STATUS/V1', run_id:run, review:null}});
+    return response({status:200,body:{kind:'draftAnalysis',analysis_run_id:run,sections:[],coverage_assertions:[]}});
   };
 }
 
@@ -82,6 +83,13 @@ test('the credential goes as a bearer, as a cookie, or both when it has the sess
   assert.deepEqual(headersFor({}), {});
 });
 
+test('the current app session is carried only by cookie and an opaque dotted token stays a bearer', async () => {
+  const { createSessionToken } = require('../lib/auth/session');
+  const token = await createSessionToken({ sub: 'fixture', secret: 'test-only' });
+  assert.deepEqual(headersFor({ token }), { cookie: 'pm_session=' + token });
+  assert.deepEqual(headersFor({ token:'opaque.internal' }), { authorization:'Bearer opaque.internal' });
+});
+
 test('the report names the sections a run left without facts, the model header and the timings, and never the credential', async () => {
   const calls = [];
   const report = await runPreviewChecks({
@@ -89,6 +97,8 @@ test('the report names the sections a run left without facts, the model header a
     runs: ['deepseek-run', 'claude-run'], fetchImpl: fetchFor(calls),
   });
   assert.equal(report.length, 2);
+  assert(report.every(checksPassed));
+  assert.match(renderPreviewChecks(report),/sections with a matching assertion: 0\/0/);
   assert.equal(report[0].status, 200);
   assert.deepEqual(report[0].withoutFacts, [
     { section_reference: '5.16', reason: 'READ_AS_IMMATERIAL', families: [] },
@@ -153,16 +163,17 @@ test('the check reports the review state beside the preview: version, decisions 
       return {
         status: 200,
         headers: { get: () => null },
-        text: async () => JSON.stringify({ review: { version: 13, status: 'DRAFT', state: {
-          items: [{ decision: 'ACCEPTED' }, { decision: 'ACCEPTED' }, { decision: 'REJECTED' }, { decision: 'PENDING' }],
-          agreement_coverage: { decision: 'ACCEPTED' },
-        } } }),
+        text: async () => JSON.stringify({ schema_version:'PRODUCT_REVIEW_STATUS/V1',run_id:'some-run',
+          review: { version:13,review_status:'DRAFT',items:4,accepted:2,edited:0,rejected:1,pending:1,unresolved:0,notes:0,
+            coverage:'ACCEPTED',facts:{total:2,accepted:1,edited:0},release_known:true,active_publication_version:null } }),
       };
     }
     return { status: 200, text: async () => '{}', headers: { get: () => null } };
   };
   const report = await runPreviewChecks({ baseUrl: DEFAULT_BASE_URL, token: 't'.repeat(40), runs: ['some-run'], fetchImpl });
-  assert.deepEqual(report[0].reviewRead, { status: 200, seconds: report[0].reviewRead.seconds, version: 13, review_status: 'DRAFT', items: 4, accepted: 2, rejected: 1, pending: 1, unresolved: 0, notes: 0, coverage: 'ACCEPTED' });
+  assert.equal(report[0].reviewRead.review_status,'DRAFT');
+  assert.equal(report[0].reviewRead.facts.accepted,1);
+  assert.equal(report[0].reviewRead.active_publication_version,null);
   const text = renderPreviewChecks(report);
   assert.match(text, /review: version 13, DRAFT, 4 items \(2 accepted, 1 rejected, 1 pending, 0 unresolved\), coverage ACCEPTED/);
 });
@@ -182,6 +193,7 @@ test('a refusal names what kind of refusal it is, and a flaky second read keeps 
     return { status: 200, text: async () => '{}', headers: { get: () => null } };
   };
   const report = await runPreviewChecks({ baseUrl: DEFAULT_BASE_URL, token: 't'.repeat(40), runs: ['run-404', 'run-500', 'flaky-run'], fetchImpl });
+  assert(report.every(entry=>!checksPassed(entry)));
   const text = renderPreviewChecks(report);
   assert.match(text, /run-404: preview 404/);
   assert.match(text, /the run was not found, or this credential has no access to it/);
@@ -189,4 +201,53 @@ test('a refusal names what kind of refusal it is, and a flaky second read keeps 
   assert.match(text, /the deployment failed the read; check its logs/);
   assert.match(text, /flaky-run: preview 200/);
   assert.match(text, /second read failed: socket hang up/);
+});
+
+test('a good preview cannot mask a failed repeat, review or analysis read', async () => {
+  for (const broken of ['first','repeat','analysis','review']) {
+    let previews = 0;
+    const run = 'test-run';
+    const fetchImpl = async url => {
+      if (url.endsWith('/preview')) {
+        const current = ++previews === 1 ? 'first' : 'repeat';
+        return response({body:broken === current ? {} : workspace([])});
+      }
+      if (url.endsWith('/status')) return response({body:broken === 'review' ? {} : {schema_version:'PRODUCT_REVIEW_STATUS/V1',run_id:run,review:null}});
+      if (broken === 'analysis') throw Error('offline');
+      return response({body:{kind:'draftAnalysis',analysis_run_id:run,sections:[],coverage_assertions:[]}});
+    };
+    const [entry] = await runPreviewChecks({token:'fixture',runs:[run],fetchImpl});
+    assert.equal(checksPassed(entry),false,broken);
+    assert.doesNotThrow(()=>renderPreviewChecks([entry]));
+  }
+});
+
+test('status read reports existing review without initializing a session or attributing a sibling release', async () => {
+  const { createProductReviewHandler } = require('../lib/product/review-handler');
+  const runId = 'aaaaaaaa-aaaa-4aaa-9aaa-aaaaaaaaaaaa';
+  const calls = [];
+  let review = null;
+  const handler = createProductReviewHandler({statusOnly:true,getClient:()=>({}),actorResolver:async()=>'fixture',
+    storeFactory:()=>({assertAccess:async()=>calls.push('authorized'), getReview:async()=>{calls.push('read');return review;}})});
+  async function request(method) {
+    const res = {setHeader(){},status(code){this.code=code;return this;},json(body){this.body=body;return this;}};
+    await handler({method,query:{id:runId}},res);
+    return res;
+  }
+  assert.equal((await request('GET')).body.review,null);
+  assert.equal((await request('POST')).code,405);
+  review = { version:3,status:'DRAFT',state:{items:[
+    {kind:'PROPOSAL',decision:'ACCEPTED'}, {kind:'COVERAGE',decision:'ACCEPTED'},
+    {kind:'PROPOSAL',decision:'EDITED'}, {kind:'ISSUE',decision:'PENDING',original:{kind:'NOTE'}},
+  ],agreement_coverage:{decision:'PENDING'}},active_release_id:'older-run',release_history:[{release_id:'superseded',publication_version:1}] };
+  const check=(await request('GET')).body.review;
+  assert.deepEqual(check.facts,{total:2,accepted:1,edited:1});
+  assert.equal(check.accepted,2);
+  assert.equal(check.notes,1);
+  assert.equal(check.pending,0);
+  assert.equal(check.active_publication_version,null);
+  assert.equal(check.release_known,true);
+  review.active_release_id='superseded';
+  assert.equal((await request('GET')).body.review.active_publication_version,1);
+  assert.deepEqual(calls,['authorized','read','authorized','read','authorized','read']);
 });
