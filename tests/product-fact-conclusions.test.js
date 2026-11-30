@@ -820,3 +820,82 @@ test('fee readouts keep the recorded payer on its own row and the amount in its 
     }
   }
 });
+
+test('explicit signed no-interest and mutual-written-consent terms contradict an absent readout', () => {
+  // Mirati recitals and §7.1(a); 2seventy §8.1(a) uses "agreement".
+  const examples = [
+    {
+      family: 'CONSIDERATION', subtype: 'CONSIDERATION_PACKAGE', table: 'consideration-structure',
+      row: 'the Merger', column: 'withoutInterest', kind: 'QUALIFIER', words: 'without interest',
+      ambiguous: 'without interest unless otherwise required by law', otherSubtype: 'EXCHANGE_MECHANICS',
+      negative: 'including interest accrued through the payment date',
+    },
+    {
+      family: 'TERMINATION', subtype: 'MUTUAL_CONSENT', table: 'termination-rights-mutual',
+      row: 'Mutual consent', column: 'writtenConsent', kind: 'CONDITION',
+      words: 'by mutual written consent of Parent and the Company at any time prior to the Closing',
+      ambiguous: 'by mutual written consent of Parent and the Company or by their oral agreement',
+      otherSubtype: 'OUTSIDE_DATE', negative: 'the mutual consent of the parties need not be in writing',
+    },
+  ];
+  for (const e of examples) {
+    const component = {
+      component_id: 'operand', kind: e.kind, origin: 'OWN', children: [], text: e.words,
+      start_byte: 0, end_byte: Buffer.byteLength(e.words), source_span_id: 'operand-span',
+    };
+    const cell = { column_id: e.column, component_ids: ['operand'], present: true };
+    const fact = {
+      fact_id: 'probe', family_key: e.family, subtype_key: e.subtype, section_reference: 'probe',
+      headline: { label: e.row, distinguishing_component_ids: ['operand'] }, components: [component],
+      conclusions: { table_key: e.table, row_label: e.row, cells: [cell] },
+    };
+    const errors = () => validateFactConclusions(fact, { tableShapes });
+    const display = () => renderConclusionCells(fact, tableShapes).find(c => c.column_id === e.column).text;
+    const publishedCell = () => {
+      const { buildTableView } = require('../lib/product/table-view');
+      const view = buildTableView({ facts: [fact], tableShapes });
+      const table = view.sections.flatMap(s => s.tables).find(t => t.table_key === e.table);
+      return table.rows.flatMap(row => row.cells).find(c => c.column_id === e.column);
+    };
+    assert.deepEqual(errors(), []);
+    assert.equal(display(), 'Present');
+    cell.present = false;
+    assert.match(errors().join(' '), /present=false contradicts/);
+    assert.equal(display(), 'Review required');
+    assert.equal(publishedCell().label, 'Review required');
+    assert.deepEqual(publishedCell().component_ids, ['operand']);
+
+    component.text = e.negative;
+    assert.deepEqual(errors(), []);
+    assert.equal(display(), 'Not present');
+    assert.equal(publishedCell().label, 'Not present');
+    cell.present = true;
+    assert.match(errors().join(' '), /present=true contradicts/);
+    cell.present = false;
+    component.text = e.ambiguous;
+    assert.deepEqual(errors(), []);
+    assert.equal(display(), 'Unverified absence');
+    assert.equal(publishedCell().label, 'Unverified absence');
+    component.text = e.words;
+    fact.subtype_key = e.otherSubtype;
+    assert.deepEqual(errors(), []);
+    assert.equal(display(), 'Unverified absence');
+    fact.subtype_key = e.subtype;
+    component.origin = 'DEFINITION';
+    assert.deepEqual(errors(), []);
+    component.origin = 'OWN';
+    cell.component_ids = ['wrong'];
+    assert.match(errors().join(' '), /not part of this fact/);
+    assert.equal(display(), '—');
+    assert.ok(!publishedCell()?.label);
+    cell.component_ids = ['operand'];
+    delete cell.present;
+    assert.match(errors().join(' '), /needs present/);
+    assert.equal(display(), '—');
+    assert.ok(!publishedCell()?.label);
+    fact.conclusions.cells = [];
+    assert.deepEqual(errors(), []);
+    assert.equal(display(), '—');
+    assert.notEqual(publishedCell()?.label, 'Not present');
+  }
+});
