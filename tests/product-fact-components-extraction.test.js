@@ -2076,3 +2076,37 @@ test('a flipped fee row and payer code lose the readout while the signed fee fac
   assert.equal(compiled.proposals[0].conclusions, undefined);
   assert.ok(compiled.issues.some(issue => issue.code === 'CONCLUSIONS_DROPPED' && issue.message.includes('contradicts cited ACTOR')));
 });
+
+test('an inverted Mirati written-consent cell is held while the signed termination fact remains', () => {
+  const operative = 'by mutual written consent of Parent and the Company at any time prior to the Closing';
+  const words = '7.1 Termination. This Agreement may be terminated prior to the Effective Time:\n(a) ' + operative + ';';
+  const sectionClosure = { ...closure, spans: [{ ...closure.spans[0], end_byte: bytes(words), exact_text: words }] };
+  const family = { family_key: 'TERMINATION', subtype_key: 'MUTUAL_CONSENT' };
+  const body = {
+    proposals: [{
+      ...family, fact_type: 'TERMINATION_RIGHT', client_ref: 'right', group_ref: 'group',
+      statement: operative, roles: { terminating_parties: 'Parent and the Company', action: 'may be terminated', trigger: 'mutual written consent', writing_requirement: 'written consent' }, value: null,
+      components: [component('operation', 'OPERATION', 'termination', 'may be terminated'),
+        component('consent', 'CONDITION', 'mutual written consent', operative)],
+      evidence_quotes: [{ source_span_id: fullSpanId, occurrence: 0, quote: words }],
+      headline: { label: 'Mutual consent', distinguishing_refs: ['consent'] },
+      conclusions: { table_key: 'termination-rights-mutual', row_label: 'Mutual consent', cells: [
+        { column_id: 'writtenConsent', present: true, component_refs: ['consent'] },
+      ] },
+    }],
+    groups: [{ ...family, client_ref: 'group' }], links: [],
+  };
+  const compileRight = () => compileExtraction({
+    sourceDocument: { ...sourceDocument, canonical_text: words }, legalSchema: legalSchemaV2,
+    node, closure: sectionClosure, call, response: body, routedFamilies: ['TERMINATION'], ownedNodeIds: new Set([nodeId]), tableShapes,
+  });
+  const positive = compileRight();
+  assert.equal(positive.proposals[0]?.validation_status, 'VALID', JSON.stringify(positive.issues));
+  assert.equal(positive.proposals[0].conclusions.cells[0].present, true);
+  body.proposals[0].conclusions.cells[0].present = false;
+  const flipped = compileRight();
+  assert.equal(flipped.proposals[0]?.validation_status, 'VALID', JSON.stringify(flipped.issues));
+  assert.deepEqual(flipped.proposals[0].conclusions.cells, []);
+  assert.deepEqual(flipped.proposals[0].components, positive.proposals[0].components);
+  assert.ok(flipped.issues.some(issue => issue.code === 'CONCLUSIONS_CELLS_DROPPED' && issue.message.includes('present=false contradicts')));
+});
