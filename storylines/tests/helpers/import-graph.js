@@ -16,6 +16,8 @@ const ROOT = path.resolve(__dirname, '../..');
 // the host's pages/ directory, one level above ROOT. The graph keeps naming
 // them `pages/...` (the layer they belong to); physical() says where each
 // file is on disk, and PAGE_ROOTS limits the walk to this module's own routes.
+// A hosted `*.live.js` file is not one of them: it is the host's owner-release
+// entry for a bookmark path (see the host's lib/research/release-scope.js).
 const HOSTED = fs.existsSync(path.join(ROOT, '..', 'pages', 'storylines'));
 const PAGE_ROOTS = HOSTED ? ['pages/storylines', 'pages/api/storylines'] : ['pages'];
 const PAGE_FILES = HOSTED ? ['pages/api/cron/storylines-retry-pm-misses.js'] : [];
@@ -47,7 +49,8 @@ function walk(relative, files) {
   for (const entry of fs.readdirSync(absolute, { withFileTypes: true })) {
     const child = relative + '/' + entry.name;
     if (entry.isDirectory()) walk(child, files);
-    else if (entry.isFile() && SOURCE_FILE.test(entry.name)) files.push(child);
+    else if (entry.isFile() && SOURCE_FILE.test(entry.name)
+      && !(HOSTED && child.startsWith('pages/') && entry.name.endsWith('.live.js'))) files.push(child);
   }
   return files;
 }
