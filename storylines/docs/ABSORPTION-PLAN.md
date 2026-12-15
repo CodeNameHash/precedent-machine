@@ -404,6 +404,9 @@ second copy.** Counts are changed lines from `diff <copy> <original> | grep
   in 42 files (107 for a local run, 3 for the private package), matching the
   42 *private package* and *local run missing* rows. Six package-bound tests
   in the third group take from two minutes to over an hour each; see E4.
+  After merging `main` at 084f2fcc, three tests broken by #504, #506 and
+  #507 were fixed too (the suite was not in CI to catch them). Without the
+  six slow tests, all 20 groups take about 19 minutes on four cores.
 - [x] **E3 Fix the programme-register validator** (Open 9). Worker.
   `npm run storylines:validate` stops at "W0A route inventory must contain
   exactly these keys" because the recorded inventory has `derived_by`.
