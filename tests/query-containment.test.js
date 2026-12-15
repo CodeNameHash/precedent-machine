@@ -162,7 +162,12 @@ test('the production build contains exactly the source containment inventory', (
     return;
   }
   const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+  // The owner-only release builds only pages/**/*.live.js, so a contained Query
+  // route is simply absent from the build: it cannot be served at all. Outside
+  // that release every contained route must be built with its containment path.
+  const { OWNER_RELEASE } = require('../lib/research/release-scope');
   for (const route of QUERY_CONTAINED_ROUTES) {
+    if (OWNER_RELEASE && manifest[route] === undefined) continue;
     assert.equal(typeof manifest[route], 'string', `${route} is missing from the production build`);
     const builtRoute = fs.readFileSync(path.join(ROOT, '.next/server', manifest[route]), 'utf8');
     assert.match(builtRoute, /ROUTE_CONTAINED|query-containment/, `${route} lacks the built containment path`);
