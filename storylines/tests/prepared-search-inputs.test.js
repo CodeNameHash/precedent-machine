@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutPrivatePackage } = require('./helpers/local-artefacts');
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { gzipSync, gunzipSync } = require('node:zlib');
@@ -136,7 +137,8 @@ test('compressed and inflated byte limits and hashes are checked independently',
   assert.deepEqual(fs.readFileSync(path.join(f.root, inputPath)), first);
 });
 
-test('all installed deals give identical literal, event, sequence and named-pattern results through prepared search', async () => {
+test('all installed deals give identical literal, event, sequence and named-pattern results through prepared search', async (t) => {
+  if (skipWithoutPrivatePackage(t)) return;
   const { compileAll } = require('../scripts/compile-prepared-search-inputs.cjs');
   const { index, files } = await compileAll();
   const { searchCompletedDeals, parseFilters } = require('../lib/server/completed-deal-search');

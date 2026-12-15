@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 
 const test=require('node:test'),assert=require('node:assert/strict');
 const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),cheerio=require('cheerio');
@@ -132,7 +133,8 @@ test('numbered and lettered parties, changed qualifications and swapped amounts 
   ])assert.deepEqual(informativePoints({title,points:[{text}]}),[{text}],text);
 });
 
-test('all generic cards across registered Inphi, Metsera and SecureWorks retain added facts and render consistently',async()=>{
+test('all generic cards across registered Inphi, Metsera and SecureWorks retain added facts and render consistently',async(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/compiled-private-readers-20261018')) return;
   const runtime=require('../lib/server/registered-combined-reading-runtime');
   const drafts=[saved.preview.draft];
   for(const registration of [runtime.METSERA_BOARD_CLARITY_20261018,runtime.SECUREWORKS_PRIOR_BIDS_20261018]){

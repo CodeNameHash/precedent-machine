@@ -1,9 +1,11 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {replay}=require('../scripts/experiments/replay-metsera-sequential-currency.cjs');
 const responsePath='.extract-runs/metsera-sequential-currency-execution-20261018/party2/response.json';
 const readOutput=()=>JSON.parse(fs.readFileSync(responsePath)).output;
-test('saved sequential output resolves both collective members using actual generated candidates',async()=>{
+test('saved sequential output resolves both collective members using actual generated candidates',async(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/metsera-sequential-currency-execution-20261018')) return;
   const dir='.extract-runs/metsera-sequential-currency-execution-20261018/';
   const response=JSON.parse(fs.readFileSync(dir+'party2/response.json'));
   const result=await replay(response.output);
@@ -24,7 +26,8 @@ test('saved sequential output resolves both collective members using actual gene
 });
 
 for(const mode of ['missing-evidence','wrong-evidence','wrong-candidate']){
-  test('sequential reference cannot silently resolve with '+mode,async()=>{
+  test('sequential reference cannot silently resolve with '+mode,async(t)=>{
+    if (skipWithoutLocalRun(t, '.extract-runs/metsera-sequential-currency-execution-20261018')) return;
     const before=fs.readFileSync(responsePath),output=readOutput();
     const collective=output.candidates.find(row=>row.concept_id==='bid.collective_offer_label');
     const prior=collective.value.member_bid_references.find(ref=>ref.kind==='PRIOR_CONTEXT');
@@ -42,7 +45,8 @@ for(const mode of ['missing-evidence','wrong-evidence','wrong-candidate']){
   });
 }
 
-test('independent literal-currency expectation rejects USD mutation even where shape validation passes',()=>{
+test('independent literal-currency expectation rejects USD mutation even where shape validation passes',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/metsera-sequential-currency-20261018')) return;
   const {evaluate}=require('../scripts/experiments/run-field-support-development.cjs');
   const request=JSON.parse(fs.readFileSync('.extract-runs/metsera-sequential-currency-20261018/party2.request.json'));
   const output=readOutput(),before=fs.readFileSync(responsePath);

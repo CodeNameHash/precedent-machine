@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {contentId}=require('../lib/storylines/phase0-analysis');
 const {modelRequestDigest}=require('../lib/storylines/phase1a-model-provider');
@@ -6,7 +7,8 @@ const {reviseSectionCurrencySupportRequest:revise}=require('../lib/storylines/ph
 const directory=path.resolve(__dirname,'../.extract-runs/metsera-proposal-development-20261018');
 const read=id=>JSON.parse(fs.readFileSync(path.join(directory,id+'.request.json')));
 
-test('planner sizing preserves bounded bytes and never changes default oversize refusal',()=>{
+test('planner sizing preserves bounded bytes and never changes default oversize refusal',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/metsera-proposal-development-20261018')) return;
   const parent=read('pfizer');
   assert.deepEqual(revise(parent,{measurementOnly:true}),revise(parent));
   const small=structuredClone(parent);small.extraction_profile.limits.max_extraction_request_bytes=1;
@@ -18,7 +20,8 @@ test('planner sizing preserves bounded bytes and never changes default oversize 
   assert.throws(()=>revise(small,{measurementOnly:'true'}),/MEASUREMENT_OPTION_INVALID/);
 });
 
-test('currency precision revision preserves frozen 1.2 requests, all sources and non-currency rules',()=>{
+test('currency precision revision preserves frozen 1.2 requests, all sources and non-currency rules',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/metsera-proposal-development-20261018')) return;
   for(const id of ['pfizer','party2']){
     const parent=read(id),before=JSON.stringify(parent),{request,receipt}=revise(parent);
     assert.equal(JSON.stringify(parent),before);
@@ -44,7 +47,8 @@ test('currency precision revision preserves frozen 1.2 requests, all sources and
   }
 });
 
-test('currency revision refuses stale requests, changed prompt text, wrong versions and insufficient limits',()=>{
+test('currency revision refuses stale requests, changed prompt text, wrong versions and insufficient limits',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/metsera-proposal-development-20261018')) return;
   const parent=read('pfizer');
   const stale=structuredClone(parent);stale.source_unit.text+=' changed';
   assert.throws(()=>revise(stale),/REQUEST_BINDING_INVALID/);

@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -28,6 +29,7 @@ function provider(options) {
 }
 
 test('support provider sends a bounded tool-free request and replays durable received bytes without calls', async t => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const { request, journal } = setup(t);
   const output = { assertion_checks: [], fact_coverage: [] };
   let invocation, calls = 0;
@@ -65,6 +67,7 @@ test('support provider sends a bounded tool-free request and replays durable rec
 });
 
 test('refuses unknown purposes, altered prepared input, absent journal and input overflow before transport', async t => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const { request, journal } = setup(t);
   let calls = 0;
   const transport = async () => { calls++; throw new Error('must not call'); };
@@ -84,6 +87,7 @@ test('refuses unknown purposes, altered prepared input, absent journal and input
 });
 
 test('transport failure is recorded once without retry and missing native final is refused', async t => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const { request, journal } = setup(t);
   let calls = 0;
   const p = provider({ journal, transport: async () => { calls++; throw new Error('fixture transport failure'); } });
@@ -97,7 +101,8 @@ test('transport failure is recorded once without retry and missing native final 
   assert.equal(missing.liveCallCount, 1);
 });
 
-test('both frozen field-support requests retain their exact historical provider identities without calls', () => {
+test('both frozen field-support requests retain their exact historical provider identities without calls', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/kcs-qts-field-support-development-20261018')) return;
   const directory = path.resolve('.extract-runs/kcs-qts-field-support-development-20261018');
   const frozen = JSON.parse(fs.readFileSync(path.join(directory, 'frozen.json')));
   const sha=bytes=>require('node:crypto').createHash('sha256').update(bytes).digest('hex');
@@ -118,6 +123,7 @@ test('both frozen field-support requests retain their exact historical provider 
 });
 
 test('caller mutation during transport cannot change the returned review request binding', async t => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const { request: frozen, journal } = setup(t), request = structuredClone(frozen);
   let started;
   const entered = new Promise(resolve => { started = resolve; });

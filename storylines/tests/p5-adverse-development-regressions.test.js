@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -27,9 +28,9 @@ const { prepareSemanticInputs, buildSemanticPackage, rankSemanticMatches }
 const { createSemanticEncoderIdentity, encodeSemanticVector, createSemanticQueryVector }
   = require('../lib/storylines/ordinary-analysis-semantic-search');
 
-const semanticIndex = require('../.extract-runs/combined-product-metsera-20260913/'
+const semanticIndexPath = '.extract-runs/combined-product-metsera-20260913/'
   + 'combined-search-versions/ad83d5678e45b3e4ad693ef863695bdfa9b46db8c9470b71754d94918fdbf396/'
-  + 'search-index.json');
+  + 'search-index.json';
 const inphiAuditPath = path.resolve(__dirname, '../.extract-runs/'
   + 'inphi-ordinary214-audit27-20261020-v2/registry/intake/'
   + '7d2f750640528fa469ea536d709002bf53dfa84f1fe5050c8990f5bce0f003f0/'
@@ -102,7 +103,8 @@ test('a field conflict masks only the disputed fields', () => {
   assert.equal(fee.safe_value.amount, '10000000');
 });
 
-test('one mixed-support narrative sentence remains atomic and keeps the draft unaccepted', () => {
+test('one mixed-support narrative sentence remains atomic and keeps the draft unaccepted', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const proof = prepareNarrativeFixture();
   const revision = proof.state.narrative_revisions[proof.request.narrative_revision_id];
   const generated = proof.state.narrative_revisions[revision.parent_narrative_revision_id];
@@ -152,7 +154,9 @@ test('one mixed-support narrative sentence remains atomic and keeps the draft un
   assert.equal(assessment.publication, false);
 });
 
-test('a high semantic score cannot turn a wrong-concept result into an accepted fact', async () => {
+test('a high semantic score cannot turn a wrong-concept result into an accepted fact', async (t) => {
+  if (skipWithoutLocalRun(t, semanticIndexPath)) return;
+  const semanticIndex = require(path.join('..', semanticIndexPath));
   const input = prepareSemanticInputs(semanticIndex);
   const wrong = input.entries.find(row =>
     row.kind === 'SAVED_FACT' && row.record_ref.concept_id === 'adviser.fee');
@@ -183,7 +187,8 @@ test('a high semantic score cannot turn a wrong-concept result into an accepted 
   assert.match(matches.limitation, /does not verify an answer/);
 });
 
-test('processing commentary stays unsupported while financial content keeps literal support', () => {
+test('processing commentary stays unsupported while financial content keeps literal support', (t) => {
+  if (skipWithoutLocalRun(t, path.relative(path.resolve(__dirname, '..'), inphiAuditPath))) return;
   const registry = JSON.parse(fs.readFileSync(inphiAuditPath, 'utf8'));
   const audit = Object.values(registry.audits)[0];
   const commentary = audit.field_support_assessments.find(row =>

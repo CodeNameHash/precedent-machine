@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -29,7 +30,8 @@ function config() {
     } };
 }
 
-test('original reviewed release supplies three exact facts and canonical evidence, without a job', async () => {
+test('original reviewed release supplies three exact facts and canonical evidence, without a job', async (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const options = config(), before = structuredClone(options);
   const workspaceBefore = fs.readFileSync(workspaceFile);
   const sourceBefore = fs.readFileSync(path.join(directory, 'local-source-bundle.json'));
@@ -77,6 +79,7 @@ test('configuration rejects extra job identity, accessors and relative paths', a
 });
 
 test('changed workspace bytes and resealed unsupported accepted values refuse', async t => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'saved-release-member-'));
   t.after(() => fs.rmSync(temporary, { recursive: true, force: true }));
   const file = path.join(temporary, 'workspace.json');
@@ -93,6 +96,7 @@ test('changed workspace bytes and resealed unsupported accepted values refuse', 
 });
 
 test('changed source bytes refuse even if a caller supplies their new file hash', async t => {
+  if (skipWithoutLocalRun(t, '.extract-runs/metsera-original-reviewed-narrative-recovery-20261018')) return;
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'saved-release-member-source-'));
   t.after(() => fs.rmSync(temporary, { recursive: true, force: true }));
   const source = JSON.parse(fs.readFileSync(path.join(directory, 'local-source-bundle.json')));
@@ -106,7 +110,8 @@ test('changed source bytes refuse even if a caller supplies their new file hash'
   await assert.rejects(prepareSavedReleaseComparisonMember(options), /SOURCE|BUNDLE|CANONICAL/);
 });
 
-test('a prepared saved member is not silently accepted as an ordinary job-backed comparison', async () => {
+test('a prepared saved member is not silently accepted as an ordinary job-backed comparison', async (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const { createOrdinaryAnalysisReleaseCollection }
     = require('../lib/storylines/ordinary-analysis-comparison');
   const member = await prepareSavedReleaseComparisonMember(config());
@@ -115,7 +120,8 @@ test('a prepared saved member is not silently accepted as an ordinary job-backed
     releases: [member] }), /ORDINARY_ANALYSIS_COMPARISON_/);
 });
 
-test('the actual Metsera member can be indexed but one eligible deal still cannot enable comparison', async () => {
+test('the actual Metsera member can be indexed but one eligible deal still cannot enable comparison', async (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const { projectSavedReleaseComparisonMember } = require('../lib/server/saved-release-comparison-member');
   const { createOrdinaryAnalysisReleaseCollection, prepareOrdinaryAnalysisCollectionComparison }
     = require('../lib/storylines/ordinary-analysis-comparison');
@@ -135,6 +141,7 @@ test('the actual Metsera member can be indexed but one eligible deal still canno
 });
 
 test('real one-member availability retains coverage and refuses comparison and changed saved bytes', async t => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const { projectSavedReleaseComparisonMember } = require('../lib/server/saved-release-comparison-member');
   const { createOrdinaryAnalysisReleaseCollection } = require('../lib/storylines/ordinary-analysis-comparison');
   const { createOrdinaryAnalysisComparisonRuntime } = require('../lib/server/ordinary-analysis-comparison-runtime');

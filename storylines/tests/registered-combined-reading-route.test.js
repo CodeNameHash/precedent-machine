@@ -424,7 +424,7 @@ test('query splitting never accepts selector aliases', () => {
 });
 
 test('the normal deal route checks registered reading before legacy scopes and reuses the account renderer', () => {
-  const source = fs.readFileSync(path.join(__dirname, '..', 'pages', 'storylines',
+  const source = fs.readFileSync(path.join(__dirname, '..', '..', 'pages', 'storylines',
     'deals', '[dealId].js'), 'utf8');
   assert(source.indexOf('resolveRegisteredCombinedReadingPage(context)')
     < source.indexOf('resolveSaleProcessReadScopePage(context)'));

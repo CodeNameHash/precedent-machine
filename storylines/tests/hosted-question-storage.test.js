@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {PGlite}=require('@electric-sql/pglite');
 const {createHostedQuestionStore}=require('../lib/server/hosted-combined-question-store');
@@ -38,6 +39,7 @@ test('real database denies browser access and atomically claims each question on
  await assert.rejects(db.query(`update ${table} set state='{}'::jsonb`),/check constraint/);
 });
 test('authenticated question survives database reopen with checked Metsera sources and no repeat execution',async t=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/combined-product-metsera-20260913')) return;
  const db=new PGlite();t.after(()=>db.close());
  await db.exec('create role anon; create role authenticated; create role service_role bypassrls;');
  await db.exec(fs.readFileSync(path.join(__dirname,'../supabase/migrations/20261018161612_combined_question_jobs.sql'),'utf8'));

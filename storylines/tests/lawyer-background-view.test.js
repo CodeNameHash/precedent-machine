@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
 const {fixture,id}=require('./helpers/combined-event-detail-fixture');
@@ -151,7 +152,8 @@ test('Background preserves source order and text and uses keyboard-operable para
   assert.doesNotMatch(panel,/PRIVATE DRAFT|not accepted facts|Draft for review/);
 });
 
-test('all 95 saved e739 passages retain exactly their selected records and reachable event links',()=>{
+test('all 95 saved e739 passages retain exactly their selected records and reachable event links',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/combined-product-metsera-20260913')) return;
   const prefix=path.join(__dirname,'../.extract-runs/combined-product-metsera-20260913/lawyer-reading-previews/e739f051eaedecf9c67d282de5444f5fcefc2bcad79bde8ad52e10ea05341e12');
   const basis=JSON.parse(fs.readFileSync(prefix+'.basis.json','utf8')),preview=JSON.parse(fs.readFileSync(prefix+'.json','utf8'));
   const prepared=createCombinedEventDetailPreparation(basis),eventIds=new Set(preview.draft.events.map(e=>e.id));

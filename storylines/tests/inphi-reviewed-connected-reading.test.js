@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -375,6 +376,7 @@ test('fixed wrapper rejects an extended input save receipt even when its content
   await assert.rejects(withFixedRoot(input.repository_root,()=>assembleFixed()),/COMMITTED_INPUT_INVALID/);
 });
 test('fixed wrapper rejects partial output and preserves a foreign replacement during failed publication',async t=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/inphi-reviewed-connected-reading-final-20261027-v1')) return;
   const first=fixture();t.after(()=>removeTree(first.input.repository_root));saveFixedInput(first.input);
   fixtureAccount=first.values.basis.fact_account.account_id;fixtureSnapshot=first.values.background_snapshot;selectedApis=apis([]);
   const partial=path.join(first.input.repository_root,fixedOutputDirectory);fs.mkdirSync(partial,{recursive:true});fs.writeFileSync(path.join(partial,'basis.json'),'{}');

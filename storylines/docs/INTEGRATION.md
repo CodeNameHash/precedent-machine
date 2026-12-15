@@ -309,14 +309,20 @@ The steps that close these, sized for delegation, are in
    parity test.
 7. **Database merge.** Not done and not proposed. It is a production data
    migration.
-8. **Tests in CI.** `npm run storylines:test` is not a CI step. On a clean
-   clone about a hundred of its tests fail for want of the same private
-   package and local extraction runs, in the standalone repository as much as
-   here. The host's `test:active` does run `tests/sale-process-integration.test.js`.
+8. **Tests in CI.** `npm run storylines:test` is not a CI step yet. It now
+   passes on a clean clone (not as root: one worker test checks file
+   permissions that root ignores). 110 tests in 42 files skip there, each
+   naming the local run under `.extract-runs/` or the private reading package
+   it needs (`storylines/tests/helpers/local-artefacts.js`); on the owner's
+   machine they run. Six end-to-end package-bound tests take from two minutes
+   to over an hour each. Whether CI runs the suite, and with or without those
+   six, is Ben's call (ABSORPTION-PLAN E4). The host's `test:active` does run
+   `tests/sale-process-integration.test.js`.
 9. **The programme-register validator fails.** `npm run storylines:validate`
-   stops at "W0A route inventory must contain exactly these keys": the
-   recorded inventory has a `derived_by` key the validator does not expect.
-   It fails the same way in the standalone repository. The validator and the
+   now accepts the recorded inventory's `derived_by` key and stops at the
+   next error: every recorded W0A route row uses the field names of
+   `docs/reports/w0a-route-inventory.schema.json`, and the validator expects
+   others (ABSORPTION-PLAN E3a). The validator and the
    W0A close-out verifier compare against records taken at the audit commit,
    so they still name the standalone route paths, deliberately.
 10. **Page furniture under the shared masthead.** The masthead is rendered

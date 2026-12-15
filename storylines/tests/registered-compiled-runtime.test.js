@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 const test=require('node:test'),assert=require('node:assert/strict');
 const {createRegisteredCombinedReadingRuntime,selectionOf,
   METSERA_COMBINED_READING_DOCUMENTS_20261017,SECUREWORKS_PRIOR_BIDS_20261018}
@@ -19,7 +20,8 @@ test('compiled dispatch refuses mismatched selection before loading any package'
   }finally{compiled.loadCompiledRegisteredReadingResolver=original;}
 });
 
-test('compiled package failure never falls back and rejected preparation can retry',async()=>{
+test('compiled package failure never falls back and rejected preparation can retry',async(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/compiled-private-readers-20261018')) return;
   const compiled=require('../lib/server/compiled-registered-reading'),original=compiled.loadCompiledRegisteredReadingResolver;
   let loads=0;compiled.loadCompiledRegisteredReadingResolver=(...args)=>{
     loads++;if(loads===1)throw Error('COMPILED_REGISTERED_READING_PACKAGE_CHANGED');return original(...args);
@@ -34,7 +36,10 @@ test('compiled package failure never falls back and rejected preparation can ret
 });
 
 for(const registration of [METSERA_COMBINED_READING_DOCUMENTS_20261017,SECUREWORKS_PRIOR_BIDS_20261018]) {
-  test(`compiled runtime preserves page, views, details and source: ${registration.registration_key}`,async()=>{
+  test(`compiled runtime preserves page, views, details and source: ${registration.registration_key}`,async(t)=>{
+    // The dynamic runtime reads the saved preview; the fast one the compiled reader.
+    if (skipWithoutLocalRun(t, '.extract-runs/compiled-private-readers-20261018',
+      ...(registration===SECUREWORKS_PRIOR_BIDS_20261018?['.extract-runs/secureworks-prior-bid-reading-20261018']:[]))) return;
     const selection=selectionOf(registration),fast=createRegisteredCombinedReadingRuntime(),
       dynamic=createRegisteredCombinedReadingRuntime({useCompiled:false});
     const page=await fast.readPage(selection);

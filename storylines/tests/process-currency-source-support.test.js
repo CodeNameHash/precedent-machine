@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 const test=require('node:test'),assert=require('node:assert/strict');
 const {validateCurrencySourceSupport:validate,CURRENCY_SOURCE_VALIDATION_VERSION:version}=require('../lib/storylines/process-currency-source-support');
 const {assertCandidateProposalProvenance}=require('../lib/storylines/phase1a-candidate-exclusion');
@@ -6,7 +7,8 @@ const {verifyQuotation}=require('../lib/storylines/phase1a-analysis');
 const {contentId}=require('../lib/storylines/phase0-analysis');
 const {getProcessProfileDefinition}=require('../lib/storylines/process-profile-runtime');
 const read=file=>require('../'+file);
-test('real saved Metsera calculations pass, every unsupported USD mutation fails',()=>{
+test('real saved Metsera calculations pass, every unsupported USD mutation fails',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/metsera-currency-development-20261018')) return;
   for(const id of ['pfizer','party2']){
     const request=read('.extract-runs/metsera-currency-development-20261018/'+id+'.request.json');
     const output=read('.extract-runs/metsera-currency-development-execution-20261018/'+id+'/response.json').output;
@@ -68,7 +70,8 @@ test('only exact cited spans support a prior currency field, never adjacent or c
   assert.throws(()=>check('USD 34','USD',{current:false,prior:'$34',extra:'USD 34'}),/UNPROVED/);
   assert.throws(()=>check('$34','USD',{current:true,prior:'USD 34'}),/UNPROVED/);
 });
-test('opt-in API blocks unsupported currency before candidate IDs while historical default still replays',async()=>{
+test('opt-in API blocks unsupported currency before candidate IDs while historical default still replays',async(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/metsera-phase2-development-g79B5n')) return;
   const {loadLocalSourceBundle}=require('../lib/storylines/local-source-bundle');
   const {createPhase1AAnalysis,createMemoryPhase1AStore}=require('../lib/storylines/phase1a-analysis');
   const {createModelProvider}=require('../lib/storylines/phase1a-model-provider');

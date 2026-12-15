@@ -132,19 +132,26 @@ test('every privileged legacy API export uses the shared boundary', () => {
   }
 });
 
-test('retry cron refuses other methods before checking the secret or creating clients', async () => {
+test('retry cron checks the secret first, then the method, before creating clients', async () => {
   const source = fs.readFileSync(path.join(HOST, 'pages/api/cron/storylines-retry-pm-misses.js'), 'utf8')
     .replace(/^import .*;$/gm, '')
     .replace('export default async function handler', 'module.exports = async function handler');
-  const module = { exports: {} };
-  vm.runInNewContext(source, { module, authorised: () => false,
-    getPmClient: () => assert.fail('privileged client constructed'),
-    getLocalClient: () => assert.fail('privileged client constructed'),
-    createResolver: () => assert.fail('resolver constructed') });
-  const other = response(); await module.exports({ method: 'POST', headers: {} }, other);
+  const load = (authorised) => {
+    const module = { exports: {} };
+    vm.runInNewContext(source, { module, authorised: () => authorised,
+      getPmClient: () => assert.fail('privileged client constructed'),
+      getLocalClient: () => assert.fail('privileged client constructed'),
+      createResolver: () => assert.fail('resolver constructed') });
+    return module.exports;
+  };
+  // An unauthenticated caller learns nothing, not even which method is allowed.
+  const refused = load(false);
+  for (const method of ['POST', 'GET']) {
+    const res = response(); await refused({ method, headers: {} }, res);
+    assert.equal(res.statusCode, 401);
+  }
+  const other = response(); await load(true)({ method: 'POST', headers: {} }, other);
   assert.equal(other.statusCode, 405);
-  const res = response(); await module.exports({ method: 'GET', headers: {} }, res);
-  assert.equal(res.statusCode, 401);
 });
 
 test('sessionReviewer needs the configured secret', async () => {

@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -6,7 +7,8 @@ const { prepare } = require('../scripts/experiments/run-qts-aggregate-developmen
 const { modelRequestDigest } = require('../lib/storylines/phase1a-model-provider');
 const { reviseSectionFieldSupportRequest } = require('../lib/storylines/phase1a-field-support-prompt');
 
-test('aggregate development changes only the explicit prompt and request identity', () => {
+test('aggregate development changes only the explicit prompt and request identity', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/qts-blackstone-2021-evaluation-first-pass-source-v1')) return;
   const { parent, request, expected } = prepare();
   assert.equal(request.request_digest, modelRequestDigest(request));
   for (const field of Object.keys(parent).filter(key => !['prompt_template', 'request_digest'].includes(key))) {
@@ -22,7 +24,8 @@ test('aggregate development changes only the explicit prompt and request identit
   assert.deepEqual(prepare().request, request);
 });
 
-test('saved one-call result retains all aggregate meaning as explicit limitations without invented events', () => {
+test('saved one-call result retains all aggregate meaning as explicit limitations without invented events', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/qts-aggregate-development-20261018')) return;
   const directory = '.extract-runs/qts-aggregate-development-20261018/';
   const saved = JSON.parse(fs.readFileSync(directory + 'prepared.json'));
   const response = JSON.parse(fs.readFileSync(directory + 'response.json'));

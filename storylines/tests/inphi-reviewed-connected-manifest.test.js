@@ -205,7 +205,8 @@ test('manifest cleanup preserves a foreign replacement inode',async()=>{
   const value=fixture(),prepared=await harness.prepareForTest(value.input,value.reconstruct),parent=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'inphi-manifest-foreign-'))),
     directory=path.join(parent,'saved'),original=fs.openSync,foreign=Buffer.from('foreign manifest');
   fs.openSync=function(file,...args){if(path.dirname(String(file))===directory&&path.basename(String(file))==='save-receipt.json'){
-    const target=path.join(directory,'input-manifest.json');fs.unlinkSync(target);const descriptor=original.call(fs,target,
+    const target=path.join(directory,'input-manifest.json');// Hold the original inode with a link outside the directory so Linux cannot reuse its number for the replacement.
+    fs.linkSync(target,path.join(parent,'held-original-manifest'));fs.unlinkSync(target);const descriptor=original.call(fs,target,
       fs.constants.O_CREAT|fs.constants.O_EXCL|fs.constants.O_WRONLY,0o400);try{fs.writeSync(descriptor,foreign);}finally{fs.closeSync(descriptor);}
     throw Error('TEST_MANIFEST_FOREIGN');}return original.call(this,file,...args);};
   try{assert.throws(()=>harness.saveInphiReviewedConnectedReadingManifest({directory,prepared}),/TEST_MANIFEST_FOREIGN/);

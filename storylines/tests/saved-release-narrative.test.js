@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -37,7 +38,8 @@ function altered(t, original, change) {
   return pin(file);
 }
 
-test('real generated, edited and checked wording reopens read-only with exact sources and no approval', async () => {
+test('real generated, edited and checked wording reopens read-only with exact sources and no approval', async (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/metsera-original-reviewed-narrative-recovery-20261018')) return;
   const selected = config(), before = structuredClone(selected);
   const result = await prepareSavedReleaseNarrative(selected);
   assert.equal(result.eligible_fact_count, 3);
@@ -56,7 +58,8 @@ test('real generated, edited and checked wording reopens read-only with exact so
   assert.deepEqual(selected, before);
 });
 
-test('changed bytes, wrong head, wrong source and missing history refuse', async () => {
+test('changed bytes, wrong head, wrong source and missing history refuse', async (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/metsera-original-reviewed-narrative-recovery-20261018')) return;
   const selected = config();
   await assert.rejects(prepareSavedReleaseNarrative({ ...selected,
     generated: { ...selected.generated, sha256: '0'.repeat(64) } }), /FILE_CHANGED/);
@@ -68,6 +71,7 @@ test('changed bytes, wrong head, wrong source and missing history refuse', async
 });
 
 test('resealed changed text, source references and assessment target cannot become valid history', async t => {
+  if (skipWithoutLocalRun(t, '.extract-runs/metsera-original-reviewed-narrative-recovery-20261018')) return;
   for (const change of [value => { value.assertions[0].text = 'Unsupported wording'; },
     value => { value.narrative_input.evidence[0].text = 'changed source'; }]) {
     const selected = config(); selected.generated = altered(t, selected.generated, change);
@@ -81,6 +85,7 @@ test('resealed changed text, source references and assessment target cannot beco
 });
 
 test('file links and extra configuration are refused without invoking getters', async t => {
+  if (skipWithoutLocalRun(t, '.extract-runs/metsera-original-reviewed-narrative-recovery-20261018 |')) return;
   const selected = config();
   await assert.rejects(prepareSavedReleaseNarrative({ ...selected, job_id: 'fake' }), /CONFIG_INVALID/);
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'saved-narrative-link-'));

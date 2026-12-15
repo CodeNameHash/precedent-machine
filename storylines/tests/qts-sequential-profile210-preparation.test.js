@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{createHash}=require('node:crypto');
 const {execute}=require('../scripts/experiments/run-qts-sequential-profile210.cjs');
 const root=path.resolve(__dirname,'..'),sha=x=>createHash('sha256').update(x).digest('hex');
@@ -11,6 +12,7 @@ async function fakeCli(){
  for(const row of [{type:'thread.started',thread_id:'offline'},{type:'turn.started'},{type:'item.completed',item:{type:'agent_message',text:JSON.stringify(output)}},{type:'turn.completed',usage:{input_tokens:1,cached_input_tokens:0,cache_write_input_tokens:0,output_tokens:1,reasoning_output_tokens:0}}])process.stdout.write(JSON.stringify(row)+'\n');
 }
 for(const invalid of [false,true])test('sequential native journal control, invalid first='+invalid,async t=>{
+ if (skipWithoutLocalRun(t, '.extract-runs/qts-sequential-profile210-prompt14-preparation-20261019')) return;
  const source=path.join(root,'.extract-runs/qts-sequential-profile210-prompt14-preparation-20261019');
  const d=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'qts-sequential-control-')));t.after(()=>fs.rmSync(d,{recursive:true,force:true}));
  const frozen=JSON.parse(fs.readFileSync(path.join(source,'frozen.json')));

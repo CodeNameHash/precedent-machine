@@ -1,4 +1,6 @@
 'use strict';
+if (require('./helpers/local-artefacts').skipFileWithoutLocalRun(__filename,
+  '.extract-runs/compiled-private-readers-20261018')) return;
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {contentId}=require('../lib/storylines/phase0-analysis');
 const {prepareProposalHistoryPresentation:prepare}=require('../lib/server/combined-proposal-history-presentation');

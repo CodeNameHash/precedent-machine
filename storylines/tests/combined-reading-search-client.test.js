@@ -13,7 +13,9 @@ test('new searches and browser back clear expansions; late search and detail res
   let active;const requests=[],listeners={},revision='a'.repeat(64);
   try {
     require.cache[reactPath].exports={...React,createElement:(type,props,...children)=>({type,props:props||{},children:children.flat(Infinity)}),
-      useState:initial=>active.state(initial),useRef:initial=>active.ref(initial),useEffect:callback=>active.effect(callback)};
+      useState:initial=>active.state(initial),useRef:initial=>active.ref(initial),useEffect:callback=>active.effect(callback),
+      // next/compat/router reads the router context; outside a Next page there is none.
+      useContext:()=>null};
     delete require.cache[componentPath];const {CombinedReadingSearch}=require(componentPath);
     global.window={location:{pathname:'/storylines/admin/prototype/combined-search',search:''},history:{pushState(_state,_title,url){window.location.search=url.includes('?')?'?'+url.split('?')[1]:'';}},
       addEventListener(name,callback){listeners[name]=callback;},removeEventListener(name){delete listeners[name];}};
@@ -78,7 +80,9 @@ test('registered search keeps requests, responses, history and navigation on one
     registrationId,bindingId,endpoint:'/api/storylines/registered-combined-reading-search',requestContext,route};
   try {
     require.cache[reactPath].exports={...React,createElement:(type,props,...children)=>({type,props:props||{},children:children.flat(Infinity)}),
-      useState:initial=>active.state(initial),useRef:initial=>active.ref(initial),useEffect:callback=>active.effect(callback)};
+      useState:initial=>active.state(initial),useRef:initial=>active.ref(initial),useEffect:callback=>active.effect(callback),
+      // next/compat/router reads the router context; outside a Next page there is none.
+      useContext:()=>null};
     delete require.cache[componentPath];const {CombinedReadingSearch}=require(componentPath);
     global.window={location:{pathname:route.pathname,search:''},history:{pushState(_state,_title,url){window.location.pathname=url.split('?')[0];window.location.search=url.includes('?')?'?'+url.split('?')[1]:'';}},
       addEventListener(name,callback){listeners[name]=callback;},removeEventListener(name){delete listeners[name];}};

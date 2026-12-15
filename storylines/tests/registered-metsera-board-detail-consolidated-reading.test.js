@@ -1,8 +1,10 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createHash}=require('node:crypto');
 const sha=x=>createHash('sha256').update(x).digest('hex');
 
-test('explicit reviewed Board successor serves exact page event source and search selections without changing default',async()=>{
+test('explicit reviewed Board successor serves exact page event source and search selections without changing default',async(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/metsera-board-detail-consolidated-local-20261027-v1')) return;
   const saved=require('../lib/server/registered-metsera-board-detail-consolidated-reading'),R=require('../lib/server/registered-combined-reading-runtime');
   const directory='.extract-runs/metsera-board-detail-consolidated-local-20261027-v1';
   const receiptBytes=fs.readFileSync(directory+'/receipt.json');assert.equal(sha(receiptBytes),'fabb5fcc656abfe3f41f7836b4c90423e8c78c7baf3e4c2e4db2791fb0c2ea20');
@@ -33,7 +35,8 @@ test('explicit reviewed Board successor serves exact page event source and searc
   for(const bad of [false,true]){const res=response();await searchHandler({method:'GET',query:{...selection,index:meta.indexId,q:'Party 2',...(bad?{reading_revision:original.reading_revision}:{})}},res);assert.equal(res.statusCode,bad?404:200);}
 });
 
-test('default route registries resolve the explicit Board successor without replacing current reading',async()=>{
+test('default route registries resolve the explicit Board successor without replacing current reading',async(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/metsera-board-detail-consolidated-local-20261027-v1')) return;
   const R=require('../lib/server/registered-combined-reading-runtime'),saved=require('../lib/server/registered-metsera-board-detail-consolidated-reading');
   const runtime=R.createRegisteredCombinedReadingRuntime(),search=require('../lib/server/registered-combined-reading-search').createRegisteredCombinedReadingSearchRuntime({readingRuntime:runtime}),selection=R.selectionOf(saved.registration);
   const page=await runtime.readPage(selection);assert.equal(page.preview.revision,saved.registration.reading_revision);

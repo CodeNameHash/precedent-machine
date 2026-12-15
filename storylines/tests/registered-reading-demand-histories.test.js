@@ -1,4 +1,7 @@
 'use strict';
+if (require('./helpers/local-artefacts').skipFileWithoutLocalRun(__filename,
+  '.extract-runs/metsera-detail-consolidated-local-20261027-v1',
+  '.extract-runs/metsera-detail-consolidated-all-overlays-20261027-v1')) return;
 const test=require('node:test'),assert=require('node:assert/strict');
 const {createRegisteredCombinedReadingRuntime,selectionOf}=require('../lib/server/registered-combined-reading-runtime');
 const compiled=require('../.extract-runs/metsera-detail-consolidated-local-20261027-v1/compiled.json');

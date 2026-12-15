@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -25,6 +26,7 @@ test('serving loader does not import offline narrative or extraction verifiers',
 });
 
 test('compiled real narrative equals full verification and rejects changed inputs after warm reads', async t => {
+  if (skipWithoutLocalRun(t, '.extract-runs/metsera-original-reviewed-narrative-recovery-20261018')) return;
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'compiled-narrative-')));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const directory = path.join(root, 'source'); fs.mkdirSync(directory);
