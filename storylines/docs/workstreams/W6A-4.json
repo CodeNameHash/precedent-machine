@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6A-4",
+  "title": "Review outcomes and exclusions",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6a-4-review-outcomes-exclusions",
+  "owner": "proof-review audit agent",
+  "goal": "Promote the five W6A-3P independent review results, independently review the remaining 45 transaction paths after W6A-3B closes every admission repair, and publish one full 50-deal audit of inclusions, exclusions, duplicate dispositions, wrong-deal findings and typed source-missing explanations.",
+  "user_visible_result": "The reviewed proof corpus shows not only which documents were admitted, but also which candidate documents were rejected or still missing, and why, in a typed review record that later modules and reviewers can audit.",
+  "in_scope": [
+    "Verify the pilot reviewer identity and evidence, reuse unchanged pilot decisions, re-review any invalidated pilot path, and record active review minutes separately.",
+    "Define and populate review outcome records for the W6A proof corpus around the selected manifest rows.",
+    "Record typed review outcomes such as included, excluded, duplicate, wrong_deal, unsupported_source and source_missing, with concise reviewed reasons.",
+    "Record source-missing explanation rows for expected proof documents that are not found or cannot yet be admitted. Example: proxy supplement expected from a known amendment path but not located in manual review.",
+    "Record duplicate and wrong-deal evidence references so later reviewers can see why a candidate was rejected without re-running discovery.",
+    "Add audit tests that prove every source-missing or excluded state links back to the transaction row and does not silently erase the gap."
+  ],
+  "out_of_scope": [
+    "Changing the fixed 50-transaction ledger from W6A-2.",
+    "Changing the manifest schema or validator from W6A-1.",
+    "Choosing new filings or exhibits beyond the reviewed selections already made in W6A-3.",
+    "Downstream extraction consumption, module-specific parsing or public-scale automated filing review.",
+    "Repeating unchanged pilot review only to inflate the measurement sample."
+  ],
+  "files_owned": [
+    "db/crosswalk/proof-source-review.json",
+    "scripts/validate-proof-source-review.js",
+    "tests/proof-source-review.test.js",
+    "docs/workstreams/W6A-4.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6A-1.json",
+    "docs/workstreams/W6A-2.json",
+    "docs/workstreams/W6A-3A.json",
+    "docs/workstreams/W6A-3B.json",
+    "docs/workstreams/W6A-3.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "db/crosswalk/proof-corpus-selection.json",
+    "db/crosswalk/proof-source-admission.json",
+    "db/crosswalk/proof-source-admission-closure.json",
+    "db/crosswalk/proof-source-active-view.json",
+    "db/crosswalk/proof-source-manifest.json",
+    "db/crosswalk/proof-source-manifest.schema.json",
+    "docs/reports/w6a-manifest-pilot.json",
+    "docs/reports/w6a-manifest-pilot.schema.json"
+  ],
+  "pinned_inputs": [
+    "W6A parent brief dated 2026-09-03: the review flow checks completeness, removes wrong-deal or duplicate documents, confirms document role and records typed source-missing states.",
+    "DECISIONS dated 2026-09-03: a reviewer checks the selected proof documents before downstream extraction starts.",
+    "The first 50 deals use manual reviewed selection. W6A-4 audits that reviewed selection and its gaps. It does not re-open automation work.",
+    "A delivered A-0008 producer row may still lack Deal Storylines-filled target_cik, transaction_anchor or ordinal after W6A-3, and amendment_status may still be NOT_EXAMINED where W6A has not yet examined it. W6A-4 must preserve that as an explicit review state, not a silent omission."
+  ],
+  "interfaces": [
+    "W6A-4 consumes the immutable selected manifest from W6A-3 and the terminal active view and admission closure from W6A-3B as read-only inputs, then adds a separate review audit record.",
+    "A review outcome is the typed disposition for one candidate or expected source. It is distinct from the document-role label on a selected manifest row.",
+    "A source-missing record must explain what kind of document was expected and why the gap remains. It need not invent the missing document identifier.",
+    "Duplicate and wrong-deal dispositions preserve the rejected source identity so later automation replay can compare itself against real review history.",
+    "W6A-4 owns audit outcomes only. It must not reclassify reviewed relationship labels, change the selected source rows in the main manifest, or redefine W3A admission semantics."
+  ],
+  "start_after": [
+    "W6A-3B"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W6A-4 brief that defines typed review outcomes, source-gap handling and rejection audit records for the proof corpus.",
+    "A separate full 50-deal review audit record that promotes the five pilot outcomes and preserves inclusions, exclusions, duplicates, wrong-deal findings and source-missing explanations for the remaining 45, using the W6A-3A admission ledger as the source-admission boundary.",
+    "The task creates `db/crosswalk/proof-source-review.json`, `scripts/validate-proof-source-review.js` and `tests/proof-source-review.test.js` because those review-ledger proof assets do not yet exist in the repository.",
+    "Tests that prove proof-corpus gaps and rejections remain visible rather than disappearing from the reviewed record."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6A-4 records review outcomes and exclusions without changing transaction scope or source selection mechanics.",
+    "The brief defines typed outcomes for included, excluded, duplicate, wrong_deal and source_missing states.",
+    "The brief requires source-missing records to preserve the expected document class and reviewed explanation.",
+    "The brief preserves rejected source identity for duplicate or wrong-deal findings.",
+    "The reviewed transaction set equals the fixed 50-deal ledger. Review cardinality is not one row per transaction. Each expected role has one unique key made from transaction_id, expected_role_id, source_id_or_gap_id and relationship_id_or_null.",
+    "Every review key appears exactly once. Duplicate keys, missing sources, missing gaps and missing relationship reviews fail validation.",
+    "Each included source binds the terminal W6A-3B admission closure and cannot refer to a refused or replaced selection revision.",
+    "Unchanged pilot review decisions are reused; any invalidated pilot path is re-reviewed and linked to the invalidation.",
+    "The owned files do not overlap work that can run in parallel with W6A-4."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6A-4.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-proof-source-review.js db/crosswalk/proof-source-review.json",
+    "node scripts/validate-w6a-manifest-pilot.js docs/reports/w6a-manifest-pilot.json",
+    "node --test tests/proof-source-review.test.js",
+    "git diff --check 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb...HEAD"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact review outcome states and audit files implemented, the validation commands run with outcomes, and one exact blocker only if repository evidence is insufficient to preserve a reviewed gap or rejection without changing the selected manifest rows.",
+  "review_state": "drafted"
+}

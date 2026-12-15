@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6A-3A",
+  "title": "Admit the selected proof sources",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6a-3a-admit-proof-sources",
+  "owner": "proof source admission agent",
+  "goal": "Run every source selected by W6A-3 through the sealed W3A receipt and admission path, then record exact admission or refusal results before document-role review begins.",
+  "user_visible_result": "Every selected filing and document for the fixed 50 deals has an immutable admitted-source identity, byte digest and receipt, or a typed refusal that prevents extraction and enters review.",
+  "in_scope": [
+    "Consume the fixed W6A-3 source manifest without changing its deal, filing, exhibit, role or relationship selections.",
+    "Call the sealed W3A receipt and admission interface for every selected source and record the exact returned source identity, admitted-byte digest, canonical-text digest and admission state.",
+    "Produce a content-addressed admission ledger and run receipt that reconcile exactly to all selected source rows, including typed refusal, source-missing and retry-exhausted outcomes.",
+    "Prove replay from recorded receipts and admitted artefacts without network access, and prove that rejected or missing sources cannot enter downstream extraction.",
+    "Emit one typed repair request for every refused, missing, stale or failed source. Each request binds the manifest row, attempted receipt, outcome, reason and required repair. Route these requests to W6A-3B without inventing substitute filings or changing document roles."
+  ],
+  "out_of_scope": [
+    "Selecting the proof deals, filings or filing members. Those belong to W6A-2 and W6A-3.",
+    "Changing source allowlists, receipt semantics, canonical-byte rules or evidence coordinates. Those belong to W3A.",
+    "Making legal document-role, amendment, supplement or supersession decisions. Those belong to W6A-4 for the proof and W6G later.",
+    "Automated SEC discovery, polling, completeness inference or public-scale intake.",
+    "Editing module extraction logic or allowing a module to bypass a refused admission result."
+  ],
+  "files_owned": [
+    "scripts/admit-proof-source-manifest.js",
+    "db/crosswalk/proof-source-admission.json",
+    "docs/reports/proof-source-admission-run.json",
+    "tests/proof-source-admission-run.test.js",
+    "tests/fixtures/proof-source-admission/**",
+    "docs/workstreams/W6A-3A.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/W3A-1.json",
+    "docs/workstreams/W3A-2.json",
+    "docs/workstreams/W3A-5.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6A-1.json",
+    "docs/workstreams/W6A-2.json",
+    "docs/workstreams/W6A-3P.json",
+    "docs/workstreams/W6A-3.json",
+    "docs/workstreams/W6A-4.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "db/crosswalk/proof-source-manifest.json",
+    "lib/edgar.js",
+    "lib/ingest.js",
+    "lib/storage.js",
+    "scripts/edgar-fetch.js"
+  ],
+  "pinned_inputs": [
+    "The proof corpus is exactly the Ben-approved W6A-2 selection ledger and the manually reviewed W6A-3 source manifest. This child does not enlarge either set.",
+    "W3A is the sole owner of fetch receipts, source admission, immutable admitted bytes, canonical text and verified evidence coordinates.",
+    "A selected row is not extraction-ready until its source has an admitted W3A result. Selection is not admission.",
+    "CI replay uses recorded receipts and artefacts and makes zero network calls."
+  ],
+  "interfaces": [
+    "The input is the exact W6A-3 source manifest identity and digest. The run refuses a manifest whose bytes do not match that pinned digest.",
+    "The admission ledger has one result for every selected source row and no result for an unselected source. It preserves the selected source-row identity.",
+    "An admitted result carries the W3A receipt identity, admitted-byte digest, canonical-text digest and admission state. A non-admitted result carries a typed reason and no fabricated content identity.",
+    "The run receipt records the command, code revision, manifest digest, W3A interface version, network mode, counts by admission state and output digest.",
+    "W6A-4 consumes the ledger for review. W6A-5 and all extraction modules may consume only rows that W6A-4 releases after a successful admission result."
+  ],
+  "start_after": [
+    "W6A-3",
+    "W3A"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A batch runner that passes every selected source through the sealed W3A receipt and admission interface.",
+    "A content-addressed admission ledger with exact selected-source coverage and typed non-admission outcomes.",
+    "A run receipt that binds code, input manifest, output ledger, command and counts by state.",
+    "Recorded replay and hostile tests that reject missing, duplicate, extra, stale-digest and unadmitted source results."
+  ],
+  "acceptance_criteria": [
+    "Every W6A-3 selected source row appears exactly once in the admission ledger, and no unselected source appears.",
+    "Every admitted row binds to a verified W3A receipt and exact admitted-byte and canonical-text digests.",
+    "Refused, missing or failed sources remain typed, have exactly one repair request and cannot enter extraction or be replaced silently.",
+    "This child cannot claim admission closure. W6A-3B owns closure after every repair request reaches a terminal outcome.",
+    "The run receipt names its exact command and recomputes all input and output digests.",
+    "CI replay makes zero network calls and proves rejection of missing, duplicate, extra, stale and unadmitted results.",
+    "The task does not change proof-corpus membership, document roles or W3A admission semantics."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6A-3A.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "CI=true node --test tests/proof-source-admission-run.test.js",
+    "git diff --check 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb...HEAD"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the changed files, the exact W3A helper used, the manifest and admission-ledger digests, the admission counts by typed state, the recorded replay and hostile commands with outcomes, and one exact blocker only if a selected source cannot be admitted or legally classified without Ben's judgement.",
+  "review_state": "drafted"
+}

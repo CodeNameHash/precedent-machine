@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3A-3",
+  "title": "UTF-8 byte coordinates",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3a-3-utf8-byte-coordinates",
+  "owner": "shared foundation agent",
+  "goal": "Build the third W3A child contract so admitted-source evidence uses half-open UTF-8 byte ranges, and no downstream path can confuse JavaScript character offsets with byte coordinates.",
+  "user_visible_result": "Evidence and source-unit readers can point to exact byte spans in admitted documents, while coordinate mistakes fail closed instead of opening the wrong text.",
+  "in_scope": [
+    "Consume the canonical-byte and verified-read seam from W3A-2 and add explicit UTF-8 byte coordinate helpers for admitted document evidence.",
+    "Define the half-open byte-range contract `[start, end)` for evidence and source-unit reads, including validation and coordinate-safe helper boundaries.",
+    "Adapt the current server evidence-read seams that must become byte-aware now, without taking on the full legacy migration surface.",
+    "Add targeted behavioural tests for multi-byte characters, exact byte-span recovery, rejection of character-offset misuse, and stable coordinate behaviour across repeated reads.",
+    "Expose a small sealed interface that later modules and W3A-4 can use for byte-span reads and exact coordinate verification."
+  ],
+  "out_of_scope": [
+    "Source admission policy and receipt capture. Those belong to W3A-1.",
+    "Canonical-byte storage, normalized-text derivation, and digest verification. Those belong to W3A-2.",
+    "Legacy character-offset relocation, compatibility shims, and review fallback for non-exact remaps. Those belong to W3A-4.",
+    "Broad hostile replay certification beyond the byte-coordinate proof needed here. That belongs to W3A-5.",
+    "Fact extraction redesign, review overlay changes, admin changes, or manual filing manifest work."
+  ],
+  "files_owned": [
+    "docs/workstreams/W3A-3.json",
+    "lib/server/filing-text.js",
+    "tests/utf8-byte-evidence.test.js",
+    "tests/storylines/span-window.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/W3A-1.json",
+    "docs/workstreams/W3A-2.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "lib/ingest.js",
+    "lib/storage.js",
+    "lib/normalize.js",
+    "lib/export/basis.js",
+    "tests/extract-pipeline.test.js",
+    "tests/query-exec/round-trip.test.js",
+    "tests/extract-guard.test.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/W3A-1.json",
+    "docs/workstreams/W3A-2.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "lib/server/filing-text.js",
+    "tests/utf8-byte-evidence.test.js",
+    "tests/storylines/span-window.test.js"
+  ],
+  "interfaces": [
+    "This child owns byte-coordinate semantics only. It must not redefine source admission, canonical storage, or legacy remap policy.",
+    "A byte coordinate is a UTF-8 byte offset into one admitted document version. It is not a JavaScript string index. The stored range form is half-open: `[start, end)`.",
+    "A byte-span read must start from the verified canonical artefact contract from W3A-2. It must not read raw storage content directly.",
+    "A coordinate-safe helper must reject negative, inverted, out-of-bounds, or character-based ranges with a typed error or review outcome. It must never silently coerce them.",
+    "W3A-4 must consume this byte-coordinate seam when it remaps legacy character evidence. W3A-4 owns the remap and review policy, not this child."
+  ],
+  "start_after": [
+    "W3A-2"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A sealed UTF-8 byte-range helper contract over verified admitted document content.",
+    "A clear validation path that rejects coordinate misuse and out-of-bounds ranges.",
+    "The task creates or extends the owned proof tests `tests/utf8-byte-evidence.test.js` and `tests/storylines/span-window.test.js` with the byte-coordinate cases needed by this child.",
+    "Targeted tests that prove exact byte-span recovery on non-ASCII text and prove misuse rejection.",
+    "A short handoff note that names the exact helper seam W3A-4 must use for legacy relocation."
+  ],
+  "acceptance_criteria": [
+    "A caller cannot pass a JavaScript character index through the exposed byte-coordinate helper without an explicit failure.",
+    "Fixtures with curly quotes, dashes, accented names, section symbols, or other multi-byte characters recover the exact intended span from byte coordinates.",
+    "The byte helper reads through the verified canonical artefact path from W3A-2, not a parallel raw-storage path.",
+    "At least one existing server evidence-read seam becomes byte-aware without changing the legacy relocation policy.",
+    "Tests cover exact byte-span success, non-ASCII span recovery, and misuse or out-of-bounds rejection."
+  ],
+  "acceptance_commands": [
+    "node scripts/validate-programme-registers.js",
+    "node --test tests/utf8-byte-evidence.test.js tests/storylines/span-window.test.js",
+    "pnpm typecheck",
+    "CI=true pnpm test"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact byte-coordinate helper names added or changed, the typed failure states for bad ranges, the commands run with pass or fail status, and the precise seam W3A-4 must call for exact remap verification. If one server read path still depends on character-only positioning, name the file and function exactly.",
+  "review_state": "drafted"
+}

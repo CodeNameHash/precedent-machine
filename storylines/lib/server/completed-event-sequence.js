@@ -2,7 +2,7 @@
 
 const { createHash } = require('node:crypto');
 const { orderedSequences } = require('./ordered-pattern-query');
-const { readingHref } = require('./reading-href');
+const { readingHref } = require('./completed-deal-catalogue');
 const { eventLabel } = require('../storylines/completed-search-vocabulary');
 const {createSourceEventOrder}=require('./source-event-order');
 const normal = value => String(value || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();

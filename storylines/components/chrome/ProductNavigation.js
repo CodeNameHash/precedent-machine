@@ -7,10 +7,7 @@ function productNavigationItems({ pathname, jobId = null, dealId = null, storyli
   privateTools = false }) {
   const items = [{ href: '/storylines/deals', label: 'Deals', current: pathname === '/storylines/deals' }];
   if (privateTools) items.push({ href: '/storylines/companies', label: 'Companies', current: pathname.startsWith('/storylines/companies') },
-    { href: '/storylines/explore', label: 'General search', current: pathname === '/storylines/explore' },
-    { href: '/storylines/terms', label: 'Agreement wording', current: pathname.startsWith('/storylines/terms') },
-    { href: '/research/compare', label: 'Compare biotech deals', current: false },
-    { href: '/research/seed', label: 'Biotech research', current: false });
+    { href: '/storylines/explore', label: 'General search', current: pathname === '/storylines/explore' });
   if (dealId && jobId) items.push({ href: `/storylines/deals/${encodeURIComponent(dealId)}?job_id=${encodeURIComponent(jobId)}`
     + (storylineReleaseId ? `&storyline_release_id=${encodeURIComponent(storylineReleaseId)}` : ''),
     label: 'Current deal', current: pathname === '/storylines/deals/[dealId]' });

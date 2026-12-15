@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W11Q-2",
+  "title": "Technical gate closeout and validator",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w11q-2-technical-gate-closeout-verifier",
+  "owner": "public quality closeout agent",
+  "goal": "Create the second W11Q child by verifying the exact candidate, writing the technical gate closeout and blocking W11Q completion until the exact candidate validates cleanly.",
+  "user_visible_result": "The programme has one machine-ready public-quality gate closeout that proves the exact candidate is the validated one and blocks W12 until the validation and closeout are both complete.",
+  "in_scope": [
+    "Create the public-quality gate verifier helpers.",
+    "Create the technical gate closeout artefact.",
+    "Create focused validator and closeout tests.",
+    "Reject stale or stub evidence and threshold packages."
+  ],
+  "out_of_scope": [
+    "Changing the candidate field set, calibrated numeric proposals or bound evidence artefacts.",
+    "Running W12."
+  ],
+  "files_owned": [
+    "docs/workstreams/W11Q-2.json",
+    "docs/reports/public-quality-gate-closeout.schema.json",
+    "docs/reports/public-quality-gate-closeout.json",
+    "lib/public-quality/gate-closeout.js",
+    "lib/public-quality/gate-verifier.js",
+    "tests/w11q-public-quality/gate-closeout.test.js",
+    "tests/w11q-public-quality/gate-verifier.test.js",
+    "tests/fixtures/w11q-public-quality/closeout/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W11Q.json",
+    "docs/workstreams/W11Q-1.json",
+    "docs/workstreams/W12.json",
+    "docs/workstreams/W13-1.json",
+    "docs/workstreams/W14.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/reports/public-quality-gate-candidate.schema.json",
+    "docs/reports/public-quality-gate-candidate.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "W11Q-2 cannot complete until the exact candidate created by W11Q-1 validates cleanly.",
+    "The technical closeout must reject stale or stub evidence and must not create a Ben approval lifecycle.",
+    "W12 starts after W11Q parent completion, so W11Q-2 is the final machine gate before W12 can begin."
+  ],
+  "interfaces": [
+    "A technical gate closeout is a machine-readable statement of whether the exact candidate is ready for downstream consumption.",
+    "A technical validator recomputes candidate identity, candidate manifest digest and stale-state checks against the exact candidate owned by W11Q-1.",
+    "W11Q-2 writes technical readiness only. It does not read, own or write a Ben approval record."
+  ],
+  "start_after": [
+    "W11Q-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A machine-readable public-quality gate technical closeout and its schema.",
+    "Validator helpers that reject stale, stub or mismatched candidate bindings.",
+    "Focused closeout and candidate-validation tests."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed report, helper, test and fixture paths because they do not yet exist in the repository.",
+    "The validator rejects stale candidate digest, stale candidate ID, changed threshold field set, changed calibrated numeric proposal set and stub evidence.",
+    "W11Q-2 does not own or write a separate Ben approval record.",
+    "W11Q-2 cannot complete while the exact candidate is stale, stubbed or otherwise invalid.",
+    "The technical closeout can state only `ready_for_w12` or `blocked`. It cannot create a Ben disposition."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W11Q-2.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w11q-public-quality/gate-closeout.test.js tests/w11q-public-quality/gate-verifier.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the technical closeout and validator outputs defined, the exact tests run and one exact blocker only if repository evidence is insufficient to verify the candidate without changing the candidate contract.",
+  "review_state": "drafted"
+}

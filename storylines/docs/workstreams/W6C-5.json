@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6C-5",
+  "title": "Projection-version comparison",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6c-5-projection-version-comparison",
+  "owner": "projection comparison agent",
+  "goal": "Compare disclosed projection sets only when more than one set exists, and record what disclosed values, periods or assumptions changed between them without inferring motives, missing sets or non-disclosed revisions.",
+  "user_visible_result": "The proof module can show when a later disclosed projection set changed from an earlier disclosed set, and can point to the exact metrics, periods or assumptions that changed with direct evidence and typed review states.",
+  "in_scope": [
+    "Consume extracted projection-set occurrences from W6C-4 and compare only disclosed set pairs that the sealed identity rules allow.",
+    "Record changed values, changed periods and changed assumptions or labels only where the source disclosures support the comparison directly.",
+    "Preserve typed comparison outcomes for changed, unchanged, partially comparable, ambiguous, conflicting and not comparable pairs.",
+    "Require direct evidence on both sides of each change record so later review can see the before and after source support.",
+    "Refuse to compare sets when the earlier or later identity is ambiguous, when periods cannot be aligned safely or when the disclosure does not support a governed comparison.",
+    "Add comparison fixtures and tests for at least one revised forecast case, one unchanged repeated disclosure case and one ambiguous period-alignment case."
+  ],
+  "out_of_scope": [
+    "Projection-set extraction itself, which remains in W6C-4.",
+    "Adviser, fee, opinion and analysis extraction, which remain in W6C-2 and W6C-3.",
+    "Publication and review queue implementation, which remain in W6C-6 and W6C-7.",
+    "Inference about why management changed forecasts, whether the change was justified or whether an undisclosed intermediate set existed.",
+    "Any cross-deal comparison or search ranking."
+  ],
+  "files_owned": [
+    "lib/projections/compare-versions.js",
+    "lib/projections/change-records.js",
+    "tests/w6c-5-comparison/version-comparison.test.js",
+    "tests/w6c-5-comparison/*.test.js",
+    "tests/fixtures/w6c/projection-comparison/**",
+    "docs/workstreams/W6C-5.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6C-1.json",
+    "docs/workstreams/W6C-4.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/FEATURES.json",
+    "lib/projections/fact-contract.js"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W6C-5 entry dated 2026-09-03: record disclosed changes in values, periods and assumptions without inference.",
+    "W6C parent brief dated 2026-09-03: if more than one projection version is disclosed, the module records what changed and links each statement to evidence.",
+    "TECHNICAL-SPEC dated 2026-09-03: a change record links two projection set occurrences and states which disclosed values, periods or assumptions changed.",
+    "TECHNICAL-SPEC dated 2026-09-03: the system does not infer an earlier undisclosed version.",
+    "PRODUCT dated 2026-09-03: later drafting analysis is separate and must not enter proof comparison logic."
+  ],
+  "interfaces": [
+    "Comparison starts from extracted projection sets, not raw source text. W6C-5 must not scan documents for a better pair than W6C-4 produced.",
+    "A changed record is direct and evidence-backed. Example: revenue for fiscal 2025 falls from one disclosed value to another disclosed value across two named sets.",
+    "Assumption change is allowed only when the disclosure itself states or clearly labels the changed assumption. W6C-5 must not infer an assumption change from a changed number alone.",
+    "Not comparable is a valid typed result. If periods do not align safely, W6C-5 must refuse the pair rather than normalise it aggressively.",
+    "W6C-7 later routes ambiguous or conflicting changes for review. W6C-5 must preserve those states and both evidence sides."
+  ],
+  "start_after": [
+    "W6C-4"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "Comparison logic for disclosed projection sets that records evidence-backed changed values, periods and assumptions only.",
+    "Fixtures that prove revised, unchanged and ambiguous comparison outcomes.",
+    "Typed refusal and ambiguity states for non-comparable or weakly aligned set pairs."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6C-5 compares disclosed projection sets only and starts after W6C-4.",
+    "The brief records value, period and assumption changes only where the disclosure supports them directly.",
+    "The brief forbids inferring undisclosed versions, motives or drafting quality.",
+    "The brief preserves typed outcomes for changed, unchanged, ambiguous and not comparable pairs.",
+    "The owned files do not overlap W6C-1 through W6C-4 or W6C-6 and W6C-7 ownership."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6C-5.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w6c-5-comparison/*.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact comparison outcomes and refusal states covered, and any remaining blocker only if one required disclosed projection-change pattern cannot be compared under the sealed W6C identities without inference.",
+  "review_state": "drafted"
+}

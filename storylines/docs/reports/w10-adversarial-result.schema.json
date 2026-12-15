@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deal-storylines.local/schemas/w10-adversarial-result-v1.json",
+  "title": "W10 structured adversarial result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "review_id", "candidate_id", "frozen_build", "smoke_results", "reviewed_at", "findings", "open_findings", "result"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "w10_adversarial_result"},
+    "review_id": {"type": "string", "minLength": 1},
+    "candidate_id": {"$ref": "#/$defs/digest"},
+    "frozen_build": {"allOf": [{"$ref": "#/$defs/reference"}, {"properties": {"path": {"const": "docs/reports/internal-proof-release-candidate.json"}}}]},
+    "smoke_results": {"allOf": [{"$ref": "#/$defs/reference"}, {"properties": {"path": {"const": "docs/reports/internal-proof-smoke-results.json"}}}]},
+    "reviewed_at": {"type": "string", "format": "date-time"},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["finding_id", "severity", "state", "summary", "bounded_effect", "owner", "review_date", "evidence", "accepted_risk_reason"],
+        "properties": {
+          "finding_id": {"type": "string", "minLength": 1},
+          "severity": {"enum": ["critical", "high", "medium", "low"]},
+          "state": {"enum": ["open", "repaired", "accepted_risk"]},
+          "summary": {"type": "string", "minLength": 1},
+          "bounded_effect": {"type": "string", "minLength": 1},
+          "owner": {"type": "string", "minLength": 1},
+          "review_date": {"type": "string", "format": "date"},
+          "evidence": {"anyOf": [{"$ref": "#/$defs/reference"}, {"type": "null"}]},
+          "accepted_risk_reason": {"type": ["string", "null"]}
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"severity": {"enum": ["critical", "high"]}}, "required": ["severity"]},
+            "then": {"properties": {"state": {"enum": ["open", "repaired"]}}}
+          },
+          {
+            "if": {"properties": {"state": {"const": "repaired"}}, "required": ["state"]},
+            "then": {"properties": {"evidence": {"$ref": "#/$defs/reference"}, "accepted_risk_reason": {"const": null}}}
+          },
+          {
+            "if": {"properties": {"state": {"const": "accepted_risk"}}, "required": ["state"]},
+            "then": {"properties": {"accepted_risk_reason": {"type": "string", "minLength": 1}}}
+          },
+          {
+            "if": {"properties": {"state": {"const": "open"}}, "required": ["state"]},
+            "then": {"properties": {"accepted_risk_reason": {"const": null}}}
+          }
+        ]
+      }
+    },
+    "open_findings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["critical", "high", "medium", "low"],
+      "properties": {
+        "critical": {"type": "integer", "minimum": 0},
+        "high": {"type": "integer", "minimum": 0},
+        "medium": {"type": "integer", "minimum": 0},
+        "low": {"type": "integer", "minimum": 0}
+      }
+    },
+    "result": {"enum": ["pass", "fail"]}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"result": {"const": "pass"}}, "required": ["result"]},
+      "then": {"properties": {"open_findings": {"properties": {"critical": {"const": 0}, "high": {"const": 0}}}}}
+    }
+  ],
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "path": {"type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"},
+    "reference": {"type": "object", "additionalProperties": false, "required": ["path", "digest"], "properties": {"path": {"$ref": "#/$defs/path"}, "digest": {"$ref": "#/$defs/digest"}}}
+  }
+}

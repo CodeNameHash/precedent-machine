@@ -1,0 +1,11 @@
+{
+  "command": "rg -n 'fetch\\(|axios|got\\(|undici|openai|anthropic|model|LLM|gpt-|Responses|PM_SUPABASE|precedent-machine|deal-terms|edgar|process\\.env|SUPABASE|postgres|new Client\\(|createClient\\(' lib pages scripts package.json next.config.* pnpm-lock.yaml",
+  "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+  "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+  "executed_ref": "DETACHED",
+  "executed_at_utc": "2026-09-04T19:17:35.497Z",
+  "exit_code": 0,
+  "environment_policy": "captured without secrets",
+  "output_path": "docs/reports/w0a-command-logs/rg-surfaces.log",
+  "output_sha256": "9da5a14e2e21f8b591acd40d781ac75d1d76a2b1d8c8101ce24e8584419d3e8f"
+}

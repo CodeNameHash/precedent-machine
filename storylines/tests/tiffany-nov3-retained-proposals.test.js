@@ -1,0 +1,17 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),test=require('node:test'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),dir=path.join(root,'.extract-runs/tiffany-nov3-meeting-extension-20261019'),read=f=>JSON.parse(fs.readFileSync(f));
+test('Nov3 retained proposals restore one Board direction and one jointly attributed report without changing other facts',{skip:!fs.existsSync(path.join(dir,'extension.json'))},()=>{
+ const old=read(path.join(root,'.extract-runs/tiffany-centerview-meeting-extension-20261019-v2/basis.json')),next=read(path.join(dir,'basis.json')),ext=read(path.join(dir,'extension.json'));
+ const originals=['candidate:088f4fbbe90ddfa197fe2e37919c1f935b37f50db0fd36b99ee47f296a14cd0f','candidate:133c756500feea22bcce1d7c1fcb50cf372eb43f58821b35f23c67ff8309044c','candidate:4cffd1707e990e5d924810a605f2ac736c819303e2550cb8e1c48e809b7eef91'];
+ const normal=x=>Array.isArray(x)?x.map(normal):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).filter(([k])=>!['source_account_id','fact_account_id','membership_id','link_id'].includes(k)).map(([k,v])=>[k,normal(v)])):x;
+ for(const oldRow of old.fact_account.records){if(originals.includes(oldRow.record_ref.record_id))continue;assert.deepEqual(normal(next.fact_account.records.find(r=>r.record_ref.record_id===oldRow.record_ref.record_id)),normal(oldRow));}
+ const changed=ext.changed_event_ids;assert.deepEqual(changed,['occurrence:0b38cfffbb4560a642716ab024698141c62b4f4dd660160aed2abcd70c2451fd']);assert.deepEqual(ext.new_event_ids,[]);
+ const event=ext.event_account.events.find(e=>e.event_id===changed[0]),prior=old.event_account.events.find(e=>e.event_id===changed[0]);assert.equal(event.members.length,prior.members.length+3);
+ const added=next.fact_account.records.filter(r=>originals.includes(r.draft_correction_lineage?.original_record_ref.record_id));assert.equal(added.length,3);
+ for(const row of added){assert(event.members.some(m=>m.record_ref.record_id===row.record_ref.record_id));assert.equal(row.checks.model.state,'NOT_CHECKED');assert.equal(row.checks.human.state,'NOT_REVIEWED');}
+ const decision=added.find(r=>r.record_ref.concept_id==='governance.decision');assert.equal(decision.record.value.proposal_response_category,'OUTRIGHT_REJECTION');assert.equal(decision.record.value.proposal_response_stated_reason,null);assert.match(decision.record.value.decision_action,/Instructed Mr. Farah to contact/);assert.match(decision.record.value.decision_action,/authorising him to continue discussions/);
+ const advice=added.filter(r=>r.record_ref.concept_id==='adviser.advice');assert.equal(advice.length,2);for(const r of advice){assert.equal(r.record.value.attribution_mode,'JOINT_ATTRIBUTION');assert.match(r.record.value.disclosed_substance,/likely would not/);assert.match(r.record.value.disclosed_substance,/not received credible/);assert(r.record.value.meeting_reference);}
+ for(const oldEvent of old.event_account.events)if(oldEvent.event_id!==changed[0])assert.deepEqual(normal(ext.event_account.events.find(e=>e.event_id===oldEvent.event_id)),normal(oldEvent));
+ const review=read(path.join(root,'.extract-runs/tiffany-nov3-meeting-owner-review-20261019.json'));assert.equal(review.entries[0].source_units.length,4);assert(review.entries[0].source_window_text.includes('present for portions'));assert(review.entries[0].source_window_text.includes('Table of Contents'));
+});

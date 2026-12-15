@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6B-2",
+  "title": "Disclosed stage derivation",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6b-2-disclosed-stage-derivation",
+  "owner": "closing milestone agent",
+  "goal": "Derive the last disclosed transaction milestone from allowed proof-stage sources, so the module can report announced, signed, filed, voted, closed or terminated status with evidence date and chronology, without claiming more than the admitted record shows.",
+  "user_visible_result": "A proof deal can show the latest disclosed milestone, such as signed, proxy filed, vote complete, terminated or closed, with the evidence date and source that support that milestone.",
+  "in_scope": [
+    "Implement the stage derivation seam over the W6B-1 contract, using the W6A curated manifest and W6H source units or admitted document metadata.",
+    "Support the approved milestone set for proof work: announced, signed, proxy-or-tender filed, vote, closing and termination states.",
+    "Preserve chronology across later disclosures, so a later disclosed termination or closing displaces an earlier signed or filed state only when the later source supports it.",
+    "Return typed ambiguity where competing disclosed milestone signals cannot be reconciled under the governed rule set.",
+    "Add targeted derivation tests for proxy, tender and registration paths, plus later termination or closing overriding earlier milestones."
+  ],
+  "out_of_scope": [
+    "The shared status fact contract. That belongs to W6B-1.",
+    "Condition derivation, stale-state rules or publication shapes. Those belong to W6B-3, W6B-4 and W6B-5.",
+    "Inference of actual closing from missing later filings, elapsed time or market knowledge outside admitted sources.",
+    "Independent section or table parsing, manifest curation or UI rendering."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6B-2.json",
+    "lib/closing-status/derive-stage.js",
+    "tests/closing-status/derive-stage.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6B-1.json",
+    "docs/workstreams/W6B-3.json",
+    "docs/workstreams/W6B-4.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6H-5.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/PLAN.md",
+    "lib/server/filing-text.js",
+    "lib/source-units/index.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W6B-1.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6H-5.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/PLAN.md"
+  ],
+  "interfaces": [
+    "This child consumes the W6B-1 contract and must not redefine it.",
+    "A milestone is one disclosed transaction state in time. Example: the merger agreement was signed, or stockholders approved the merger.",
+    "The output is last disclosed milestone, not actual present-world status. If the latest allowed source says signed and nothing later is admitted, the result stays signed.",
+    "Later disclosed milestones must preserve chronology. A disclosed termination after signing must outrank the earlier signing milestone.",
+    "Ambiguity remains explicit when two admitted sources conflict and the rule set cannot resolve which later milestone governs."
+  ],
+  "start_after": [
+    "W6B-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A stage-derivation module that emits the shared closing-status contract for approved proof milestones.",
+    "Targeted tests for proxy, tender and registration milestone paths and later override chronology.",
+    "A short handoff note that names the stage keys and chronology rules W6B-4 and W6B-5 may rely on."
+  ],
+  "acceptance_criteria": [
+    "A disclosed announcement, signing, filing, vote, closing or termination event resolves to the correct last disclosed milestone and evidence date.",
+    "A later disclosed closing or termination can replace an earlier signed or filed milestone, but missing later evidence does not cause the module to guess a later stage.",
+    "Tender and registration paths can resolve through the same shared contract without proxy-only assumptions.",
+    "Conflicting milestone evidence returns a typed ambiguity state rather than a silent winner when the rule set cannot reconcile it.",
+    "The child does not edit fact-contract, condition, staleness, publication or proof-fixture files."
+  ],
+  "acceptance_commands": [
+    "node --test tests/closing-status/derive-stage.test.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact milestone keys supported, the chronology rules implemented, the commands run with pass or fail status, and any unresolved milestone pattern that later proof fixtures must cover. Name exact files only.",
+  "review_state": "drafted"
+}

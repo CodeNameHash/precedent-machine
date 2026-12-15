@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6C-1",
+  "title": "Opinion and adviser fact contract",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6c-1-opinion-adviser-fact-contract",
+  "owner": "opinions contract agent",
+  "goal": "Seal the proof fact contract for advisers, disclosed fees, opinion existence, opinion date, opinion provider, analysis facts, projection-set facts and projection-change facts, so later W6C children can extract and publish one typed module model without adding adviser-form comparison or drafting logic.",
+  "user_visible_result": "Later W6C work can publish one stable proof module where adviser identity, fees, opinion facts, analyses, projection versions and version changes all use exact typed states, identities and evidence envelopes that support review and replay.",
+  "in_scope": [
+    "Define typed fact envelopes for adviser identity, adviser role, disclosed fee item, opinion existence, opinion date, opinion provider and opinion recipient.",
+    "Define child fact envelopes for each disclosed analysis used by an opinion, including analysis identity, type, disclosed inputs or ranges where supported and direct evidence requirements.",
+    "Define projection-set occurrence identity for source document version, preparer or provider where disclosed, as-of date, delivery event and ordinal.",
+    "Define projection metric and period child facts, plus a projection-change record that links two disclosed projection sets and records changed values, periods or assumptions without inference.",
+    "Define the required typed states for present, absent, not disclosed, ambiguous, conflicting, not applicable, not examined, source missing and failed where they apply to W6C proof facts.",
+    "Add contract fixtures and tests that prove the fact envelopes can represent one opinion with multiple analyses, one deal with multiple advisers and fee items, one deal with one projection set and one deal with disclosed changed projections."
+  ],
+  "out_of_scope": [
+    "Extraction from source sections or tables, which remains in W6C-2, W6C-3 and W6C-4.",
+    "Change detection between disclosed projection sets, which remains in W6C-5.",
+    "Module publication, query shapes or review queue implementation, which remain in W6C-6 and W6C-7.",
+    "Adviser-form comparison, opinion drafting analysis, unusual-term labelling or any future drafting feature.",
+    "Document selection, section location or table parsing owned by W6A and W6H."
+  ],
+  "files_owned": [
+    "lib/opinions/fact-contract.js",
+    "lib/projections/fact-contract.js",
+    "tests/w6c-1-contract/contract.test.js",
+    "tests/w6c-1-contract/*.test.js",
+    "tests/fixtures/w6c/contract/**",
+    "docs/workstreams/W6C-1.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6H.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/FEATURES.json",
+    "lib/locate-sections.js",
+    "lib/review/parse.js",
+    "lib/export/deal-object.js"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W6C-1 entry dated 2026-09-03: seal typed facts for adviser identity, role, fees and opinion status.",
+    "W6C parent brief dated 2026-09-03: internal proof must cover advisers, fees, opinion existence and date, opinion provider, analyses used, projection-set count and disclosed projection changes with direct evidence.",
+    "TECHNICAL-SPEC dated 2026-09-03: an opinion occurrence identifies the deal, opinion document or disclosure section, adviser, opinion date, board recipient and opinion ordinal, and each analysis used is a separate typed child occurrence.",
+    "TECHNICAL-SPEC dated 2026-09-03: a projection set occurrence identifies the deal, source document version, preparer or provider where disclosed, as-of date, delivery event and ordinal.",
+    "PRODUCT dated 2026-09-03: adviser-form library and drafting are later capabilities and must not become part of the proof extraction model."
+  ],
+  "interfaces": [
+    "A fact contract is the stable result shape for one module fact. It defines identity, state, evidence and revision fields before extraction starts.",
+    "Opinion facts and projection facts must stay separate but compatible. Example: an opinion may cite discounted cash flow as one analysis fact, while a projection set carries the underlying forecast metrics as separate projection facts.",
+    "A disclosed fee item is one typed occurrence, not a summary string. If one proxy discloses a fixed fee, a contingent fee and an expense reimbursement, the contract must carry three separate fee occurrences.",
+    "A projection change record compares two disclosed sets only. It must not invent an earlier undisclosed set just because one set looks revised.",
+    "The contract must leave a future seam for adviser-form comparison by preserving provider identity and opinion evidence, but it must not add any form-library field that needs future governed data."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A sealed typed fact contract for advisers, fees, opinions, analyses, projection sets and projection changes.",
+    "Contract fixtures that prove multiple advisers, multiple analyses and multiple projection versions fit one stable identity model.",
+    "A future-safe interface statement that keeps adviser-form comparison outside the proof contract."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6C-1 owns typed fact contracts only and does not extract or publish data.",
+    "The contract covers adviser identity and role, fee items, opinion existence, opinion date, opinion provider, analyses used, projection-set identity and projection-change identity.",
+    "The contract preserves direct evidence and typed states for present, absent, not disclosed, ambiguous, conflicting, source missing and failed outcomes where applicable.",
+    "The brief forbids adviser-form comparison, drafting logic and undisclosed projection inference.",
+    "The owned files do not overlap W6C-2 through W6C-7 ownership."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6C-1.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w6c-1-contract/*.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact fact identities and typed states sealed, and any remaining blocker only if one required W6C proof fact still lacks a stable occurrence identity under the current technical specification.",
+  "review_state": "drafted"
+}

@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3A-4",
+  "title": "Legacy evidence compatibility",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3a-4-legacy-evidence-compatibility",
+  "owner": "shared foundation agent",
+  "goal": "Build the fourth W3A child contract so legacy character-based evidence can be relocated against admitted document bytes, with exact-match reuse when possible and explicit review fallback when relocation is non-exact or unsafe.",
+  "user_visible_result": "Older evidence keeps working when it can be relocated exactly, and stale or ambiguous legacy citations enter review instead of silently opening the wrong passage.",
+  "in_scope": [
+    "Consume the admission helper from W3A-1 and the canonical-byte plus byte-coordinate seams from W3A-2 and W3A-3.",
+    "Build the legacy evidence compatibility path that takes prior character-based evidence inputs and attempts exact relocation against the admitted document version.",
+    "Define typed relocation outcomes for exact reuse, exact relocated match, no match, ambiguous match, and unsafe coordinate or source mismatch.",
+    "Route non-exact or unsafe relocation outcomes into explicit review fallback state instead of silent nearest-match serving.",
+    "Add targeted behavioural tests for exact carry-forward, exact relocated match after harmless text-normalisation drift, ambiguous repeated-span failure, and source or coordinate mismatch refusal."
+  ],
+  "out_of_scope": [
+    "Source admission policy, fetch receipts, redirects, or allowlists. Those belong to W3A-1.",
+    "Canonical-byte persistence, normalized-text derivation, and digest verification. Those belong to W3A-2.",
+    "UTF-8 byte-coordinate definition and byte-span helper semantics. Those belong to W3A-3.",
+    "Broad hostile replay and zero-network certification. That belongs to W3A-5.",
+    "New extraction semantics, review overlay redesign, admin work, or manual filing-manifest review."
+  ],
+  "files_owned": [
+    "docs/workstreams/W3A-4.json",
+    "scripts/wp3-reguard.js",
+    "tests/query-exec/round-trip.test.js",
+    "tests/feedback-reextract.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/W3A-1.json",
+    "docs/workstreams/W3A-2.json",
+    "docs/workstreams/W3A-3.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "lib/server/filing-text.js",
+    "lib/storage.js",
+    "lib/ingest.js",
+    "lib/feedback/corrections.js",
+    "tests/source-admission.test.js",
+    "tests/utf8-byte-evidence.test.js",
+    "tests/storylines/span-window.test.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/W3A-1.json",
+    "docs/workstreams/W3A-2.json",
+    "docs/workstreams/W3A-3.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "scripts/wp3-reguard.js",
+    "tests/query-exec/round-trip.test.js",
+    "tests/feedback-reextract.test.js"
+  ],
+  "interfaces": [
+    "This child owns legacy evidence relocation and review fallback only. It must not redefine admission, canonical storage, or byte-coordinate semantics.",
+    "A legacy evidence input is a citation that still names a filing version, a verbatim span, and character-based offsets from the earlier system.",
+    "An exact relocation means the legacy citation can be proven against the admitted document version without guesswork. It may be identical carry-forward or a verified relocation produced through the byte-aware seam from W3A-3.",
+    "A review fallback is the typed result for any non-exact, ambiguous, source-mismatched, or unsafe relocation attempt. It must preserve the old evidence and the failed candidate state for later review.",
+    "This child must not serve the nearest textual match as if it were exact. If more than one candidate or no exact candidate exists, the result is review."
+  ],
+  "start_after": [
+    "W3A-3"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A sealed relocation helper or script path for legacy character-based evidence inputs.",
+    "A typed relocation-result vocabulary that distinguishes exact success from review fallback causes.",
+    "The task creates or extends the owned proof tests `tests/query-exec/round-trip.test.js` and `tests/feedback-reextract.test.js` with the relocation and fail-closed cases needed by this child.",
+    "Targeted tests that prove exact relocation works and ambiguous or unsafe relocation fails closed into review.",
+    "A short handoff note that names the exact review-state outputs W3A-5 and downstream consumers must expect."
+  ],
+  "acceptance_criteria": [
+    "A legacy citation is reused only when the relocation result is exact. There is no silent nearest-match fallback.",
+    "A repeated span or other ambiguous relocation produces a typed review result, not a guessed winner.",
+    "A source mismatch, missing admitted document, or unsafe coordinate condition produces a typed refusal or review result with the old evidence preserved.",
+    "The relocation path uses the byte-aware seam from W3A-3 and does not recreate byte-coordinate logic locally.",
+    "Tests cover exact relocation success, ambiguous repeated-span review, and source or coordinate mismatch refusal."
+  ],
+  "acceptance_commands": [
+    "node scripts/validate-programme-registers.js",
+    "node --test tests/utf8-byte-evidence.test.js tests/query-exec/round-trip.test.js tests/feedback-reextract.test.js",
+    "pnpm typecheck",
+    "CI=true pnpm test"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact relocation helper or script names added or changed, the typed relocation and refusal states now emitted, the commands run with pass or fail status, and any still-unmigrated consumer that cannot yet consume the review fallback state. Name exact files and functions only, no broad redesign prose.",
+  "review_state": "drafted"
+}

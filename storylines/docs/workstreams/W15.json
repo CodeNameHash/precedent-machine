@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W15",
+  "title": "Post-launch private chronology drafting and review",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w15-chronology-background-drafting-review",
+  "owner": "enterprise drafting and review agent",
+  "goal": "Implement the post-launch private drafting track that uses a separate private chronology boundary plus released public Sale Process evidence to draft Background text and reverse-review an existing draft chronology, while keeping every output candidate-only until deterministic validation confirms exact source-word traceability.",
+  "user_visible_result": "An enterprise user can load a private chronology, draft a reviewable Background package or review an existing draft against the source chronology, and inspect exact line-level and source-word support for every paragraph, omission, inconsistency and privilege flag.",
+  "in_scope": [
+    "Consume private chronology input only through the reserved W2 private-draft seams after W15P has established the enterprise private-data boundary and W15V has verified it independently, and keep that input outside the public corpus.",
+    "Produce an evidence-bound Background draft package that preserves chronology-line, released disclosure-unit, released precedent or rule support for each paragraph, omission, inconsistency, ambiguity and privilege flag.",
+    "Support Draft chronology review and comparator analysis over an existing draft against the source chronology so the user can see omissions, inconsistencies, sequence issues and unsupported language.",
+    "Carry exact source-word traceability for each candidate paragraph or finding, including the precise chronology line, released source unit or approved rule that supports it.",
+    "Keep model output in candidate state only, then require deterministic validation before any paragraph, finding or provenance note can become accepted output.",
+    "Reuse the reserved W2 private-draft identity, revision and provenance seams instead of creating a second private drafting contract family.",
+    "Consume released Sale Process disclosure units, released exact-wording comparisons and released precedent situations as public evidence inputs without widening public launch scope."
+  ],
+  "out_of_scope": [
+    "Any implementation inside the 50-deal internal-proof release or the public launch path.",
+    "Public serving of private chronology data, draft text or draft review artefacts.",
+    "Deal Terms drafting, public release operations or new legal taxonomy decisions.",
+    "Model-only output that can bypass deterministic validation or exact source-word traceability."
+  ],
+  "files_owned": [
+    "docs/workstreams/W15.json",
+    "lib/enterprise-draft/**",
+    "lib/enterprise-review/**",
+    "pages/enterprise-background-draft.js",
+    "pages/api/enterprise-background-draft.js",
+    "pages/api/enterprise-draft-review.js",
+    "tests/draft-chronology.test.js",
+    "tests/draft-assemble.test.js",
+    "tests/draft-provenance.test.js",
+    "tests/review-gate9.test.js",
+    "tests/review-units.test.js",
+    "tests/w15-chronology-background-drafting-review.test.js",
+    "tests/fixtures/w15/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W2.json",
+    "docs/workstreams/W2-8.json",
+    "docs/workstreams/W3B.json",
+    "docs/workstreams/W3B-5.json",
+    "docs/workstreams/W3B-8.json",
+    "docs/workstreams/W3B-9.json",
+    "docs/workstreams/W3C.json",
+    "docs/workstreams/W3C-1.json",
+    "docs/workstreams/W3C-3.json",
+    "docs/workstreams/W7.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md"
+  ],
+  "pinned_inputs": [
+    "The reserved W2 private-draft seams for draft artefact identity, append-only draft revision identity, instruction identity and provenance-link references under a separate private-data boundary.",
+    "Released W3B-8 disclosure units are the exact public wording substrate.",
+    "Released W3B-9 precedent situations and exact wording comparisons are the only public comparator inputs.",
+    "W3C owns the private auth and route boundary that must protect private chronology and drafting artefacts.",
+    "W15P must close tenant isolation, privilege and provider controls before W15 can begin.",
+    "W15V must independently verify tenant isolation, privilege, retention, provider controls and public-boundary leak prevention before W15 can begin."
+  ],
+  "interfaces": [
+    "A private chronology input stays tenant-scoped and outside the public corpus boundary.",
+    "A Background draft paragraph or review finding stays candidate-only until deterministic validation confirms exact source-word traceability.",
+    "A provenance record links one output paragraph or finding to its exact chronology line, released public evidence and any approved local rule.",
+    "A reverse review package returns typed omissions, inconsistencies, ambiguity flags, privilege flags and unsupported-language findings.",
+    "Model output cannot certify itself. Validation or review controls every accepted output.",
+    "Publication-facing public evidence keeps its released identity and exact wording. Private chronology content never becomes public corpus state."
+  ],
+  "start_after": [
+    "W15V",
+    "W14",
+    "W3B",
+    "W3C",
+    "W7"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "One private chronology intake seam that reuses the reserved W2 private-draft contract family and rejects public-boundary ingestion.",
+    "One evidence-bound Background draft package with exact paragraph provenance and deterministic validation results.",
+    "One reverse-review package with typed omissions, inconsistencies, ambiguity and privilege findings plus exact evidence bindings.",
+    "Hostile behavioural tests that fail on boundary crossing, missing traceability, model-only acceptance, omitted provenance and unsupported reverse-review findings."
+  ],
+  "acceptance_criteria": [
+    "The track stays outside the 50-deal internal-proof release and outside the public launch gate.",
+    "Private chronology inputs cannot cross into the public corpus boundary, public publication layers or public release artefacts.",
+    "Every draft paragraph, omission, inconsistency and privilege flag traces to exact chronology lines, released public evidence or approved local rules.",
+    "Deterministic validation rejects any paragraph or finding whose quoted source words, chronology lines or released evidence do not match exactly.",
+    "Reverse review returns typed omissions and inconsistencies, not a free-form summary.",
+    "The implementation reuses the reserved W2 private-draft seams rather than minting a second private drafting identity model.",
+    "W15 does not begin until W15P has established the private-data boundary and W15V has proved it independently."
+  ],
+  "acceptance_commands": [
+    "node scripts/validate-programme-registers.js",
+    "node --test tests/draft-chronology.test.js tests/draft-assemble.test.js tests/draft-provenance.test.js tests/review-gate9.test.js tests/review-units.test.js tests/w15-chronology-background-drafting-review.test.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch and head commit, the private boundary preserved, the exact draft and reverse-review package shapes, every acceptance command result, and one exact blocker only if a legal rule for privilege or drafting scope is missing from repository authority.",
+  "review_state": "drafted"
+}

@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3D-2",
+  "title": "Runtime dependency remediation",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3d-2-runtime-dependency-remediation",
+  "owner": "runtime dependency remediation agent",
+  "goal": "Remove each production dependency advisory that W3D-1 classified as applicable, using the smallest safe package change that clears the affected runtime path and preserves current application behaviour.",
+  "user_visible_result": "The accepted runtime baseline has a bounded remediation branch that upgrades or replaces only the packages needed to clear W3D-1 applicable advisories, with targeted proof that the live runtime paths still work after the package change.",
+  "in_scope": [
+    "Consume the accepted `W3D-1` applicability register as read-only input and remediate only advisories whose state is already `applicable`.",
+    "Change `package.json` and `pnpm-lock.yaml` only as needed to clear those applicable runtime advisories from the installed production tree.",
+    "Prefer the smallest safe dependency move first. Example: a patched `next` release in the same major line before a broader framework migration, or one direct override only if the framework bump cannot remove the affected path safely.",
+    "Keep remediation inside the package boundary. A package boundary is the dependency manifest and lockfile boundary of this repository. It does not include broad product refactors or feature changes.",
+    "Add focused runtime smoke proof for the exact paths touched by the package change. Example: targeted route, render or import proof that the patched runtime still starts and serves the same contract."
+  ],
+  "out_of_scope": [
+    "Classifying whether an advisory is applicable, non-applicable or unresolved. That belongs to W3D-1.",
+    "Recording final non-applicability dispositions for advisories that remain after package changes. That belongs to W3D-4.",
+    "Owning the full post-remediation gate, rollback-point capture or final release proof. That belongs to W3D-3.",
+    "Auth, route hardening, caching, UI, data-model or feature work that is not required by the minimal dependency change.",
+    "Unrelated dependency refreshes, version tidying or opportunistic upgrades outside the affected advisory paths."
+  ],
+  "files_owned": [
+    "docs/workstreams/W3D-2.json",
+    "package.json",
+    "pnpm-lock.yaml",
+    "scripts/w3d-2-verify-runtime-remediation.js",
+    "tests/w3d-runtime-security/w3d-2-runtime-remediation.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3D.json",
+    "docs/workstreams/W3D-1.json",
+    "docs/PLAN.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/reports/w3d-1-advisory-applicability.json",
+    "next.config.js",
+    "pages/**",
+    "components/**",
+    "lib/**",
+    "tests/programme-registers.test.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3D.json",
+    "docs/workstreams/W3D-1.json",
+    "docs/PLAN.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/reports/w3d-1-advisory-applicability.json",
+    "package.json",
+    "pnpm-lock.yaml",
+    "next.config.js"
+  ],
+  "interfaces": [
+    "This child consumes W3D-1 classifications as read-only input. It must not change advisory state, evidence rules or applicability reasoning.",
+    "A remediation is the smallest safe package change that removes one W3D-1 applicable advisory from the installed production tree. Example: bump `next` within the current major line if that clears the vulnerable `next -> postcss -> nanoid` or `next -> undici` path.",
+    "A focused runtime smoke proof is a narrow check that the changed runtime path still works after the dependency move. Example: the application builds the touched server bundle or a named route test still passes after the package change.",
+    "If one applicable advisory cannot be removed by the smallest safe dependency move, this child may record the blocked package path and stop at the narrowest unresolved remediation note for W3D-3 and W3D-4 to consume.",
+    "The accepted 2026-09-03 programme baseline names current production concerns in `next@14.2.21` and transitive `nanoid@3.3.15`, `postcss@8.4.31` and `undici@7.28.0`. W3D-2 may only act on the subset that W3D-1 marked `applicable`."
+  ],
+  "start_after": [
+    "W3D-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A minimal manifest and lockfile remediation that removes each W3D-1 applicable production advisory from the installed dependency graph, or one explicit blocked note for any item that cannot be cleared safely in this child.",
+    "This child creates `scripts/w3d-2-verify-runtime-remediation.js` and `tests/w3d-runtime-security/w3d-2-runtime-remediation.test.js` from scratch under its owned paths.",
+    "One remediation verifier or test that proves the changed dependency graph no longer exposes the remediated applicable advisory path.",
+    "Focused runtime smoke proof for the application paths touched by the package change, limited to the changed dependency surface."
+  ],
+  "acceptance_criteria": [
+    "The brief limits package changes to W3D-1 advisories already classified as `applicable` and excludes unrelated dependency upgrades.",
+    "The remediation path prefers the smallest safe dependency move, with `next` and its direct companion packages aligned only as required to clear the affected runtime path.",
+    "The child owns only package-level remediation and focused runtime smoke proof, not full gate proof, rollback capture or final non-applicability sign-off.",
+    "The brief names the current baseline package paths so later implementation stays anchored to the installed tree instead of generic advisory examples.",
+    "Validation passes for the new child brief and the updated `W3D-2` programme register metadata."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W3D-2.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/w3d-2-verify-runtime-remediation.js",
+    "node --test tests/w3d-runtime-security/w3d-2-runtime-remediation.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the exact W3D-1 applicable advisories consumed, the package changes made in `package.json` and `pnpm-lock.yaml`, the before and after dependency paths for each remediated item, the focused smoke-proof commands run with pass or fail status, and any one blocked applicable advisory that still needs W3D-3 or W3D-4 follow-through. Do not re-classify advisories, claim full release proof, or record final non-applicability dispositions in this child.",
+  "review_state": "drafted"
+}

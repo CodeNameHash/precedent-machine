@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W10-2",
+  "title": "Release smoke and deterministic verification",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w10-2-release-smoke-verification",
+  "owner": "release verification agent",
+  "goal": "Run the deterministic and live smoke checks over the frozen W10 release candidate, so the programme can prove the required internal-proof user paths work on that exact candidate before adversarial review or Ben approval.",
+  "user_visible_result": "The programme gets smoke and deterministic verification receipts for the exact frozen release candidate across search, comparison, deal review, evidence, correction, status and admin paths.",
+  "in_scope": [
+    "Consume the frozen W10-1 candidate only.",
+    "Run live smoke tests for search, comparison, deal review, evidence, corrections, status and admin on that exact build and all 50 frozen deals.",
+    "Run deterministic release verification and release-focused behavioural tests tied to the same candidate.",
+    "Record smoke and verification results without changing the candidate identity."
+  ],
+  "out_of_scope": [
+    "Changing the candidate after smoke failures.",
+    "Adversarial review, reserve accounting or AI evaluation.",
+    "Ben demo, workflow disposition or approval recording.",
+    "Treating smoke success as product approval."
+  ],
+  "files_owned": [
+    "docs/reports/internal-proof-smoke-results.json",
+    "scripts/releases/run-internal-proof-smoke.js",
+    "tests/releases/internal-proof-release.test.js",
+    "docs/workstreams/W10-2.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W10.json",
+    "docs/workstreams/W10-1.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/PRODUCT.md",
+    "docs/PLAN.md",
+    "docs/core/ROADMAP.json",
+    "docs/reports/internal-proof-release-candidate.json",
+    "docs/reports/internal-proof-feature-readiness.json",
+    "docs/reports/w10-smoke-results.schema.json",
+    "docs/reports/w10-frozen-build.schema.json",
+    "docs/reports/w10-feature-readiness.schema.json",
+    "docs/reports/w10-approval-case-catalogue.v1.json",
+    "scripts/releases/verify-internal-proof.js",
+    "scripts/publish/verify-releases.js",
+    "scripts/publish/verify-serving.js"
+  ],
+  "pinned_inputs": [
+    "W10 parent brief dated 2026-09-03: run live smoke tests for search, comparison, deal review, evidence, correction, status and admin over the release candidate.",
+    "W10-1 dated 2026-09-03: every later W10 check must bind to the exact frozen candidate.",
+    "TECHNICAL-SPEC dated 2026-09-03: deterministic checks, smoke results and approval are separate records with separate authority."
+  ],
+  "interfaces": [
+    "Each smoke case has one deterministic check and one separate live user-path check over the exact frozen build. Both checks cover the same exact 50 deal IDs.",
+    "A deterministic release test is one repeatable code-level or script-level proof tied to the same candidate identity.",
+    "A smoke or deterministic pass is technical readiness evidence only. It cannot set Ben approval.",
+    "If the candidate changes, all W10-2 receipts are stale because they no longer bind to the same candidate."
+  ],
+  "start_after": [
+    "W10-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A smoke-results record for the exact frozen candidate.",
+    "A release smoke script bound to the frozen candidate identity.",
+    "A release behavioural test pack for deterministic proof of the frozen candidate."
+  ],
+  "acceptance_criteria": [
+    "The smoke result validates against `docs/reports/w10-smoke-results.schema.json`, references the exact frozen W10-1 candidate identity and rehashes its frozen-build reference.",
+    "The required smoke surface list includes search, comparison, deal review, evidence, correction, status and admin.",
+    "Each of the seven smoke case IDs appears exactly once, passes and carries separate safe deterministic and live evidence paths with recomputed digests for the same exact 50 deals.",
+    "The served code commit equals the frozen build commit.",
+    "Smoke tests, script results and deterministic tests remain separate from Ben workflow approval.",
+    "W10-2 does not change the frozen candidate to make a smoke result pass.",
+    "The brief forbids release while approval is pending or while later critical or high defects remain open."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W10-2.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/releases/run-internal-proof-smoke.js",
+    "node scripts/releases/verify-internal-proof.js --mode smoke",
+    "node scripts/publish/verify-releases.js",
+    "node scripts/publish/verify-serving.js",
+    "node --test tests/releases/internal-proof-release.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact frozen candidate identity consumed, the smoke paths and deterministic checks covered, and one exact blocker only if repository evidence is insufficient to prove the required W10 workflows on one frozen candidate.",
+  "review_state": "drafted"
+}

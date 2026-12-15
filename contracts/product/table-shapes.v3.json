@@ -7196,7 +7196,15 @@
               ],
               "fill_from": [
                 "ACTOR"
-              ]
+              ],
+              "vocabulary_by_row": {
+                "Company termination fee": [
+                  "COMPANY"
+                ],
+                "Reverse termination fee": [
+                  "PARENT"
+                ]
+              }
             },
             {
               "column_id": "trigger",

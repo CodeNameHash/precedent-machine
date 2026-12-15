@@ -3,6 +3,7 @@ module.exports = {
   content: [
     './pages/**/*.{js,jsx}',
     './components/**/*.{js,jsx}',
+    './storylines/components/**/*.{js,jsx}',
   ],
   theme: {
     extend: {
@@ -45,5 +46,7 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  // The Sale Process select (storylines/components/ui/select.jsx) uses the
+  // animate-in / animate-out utilities.
+  plugins: [require('tailwindcss-animate')],
 };

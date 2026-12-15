@@ -1,0 +1,49 @@
+INPHI PROPOSED CORRECTION REFERENCE TARGETS
+27 October 2026. Read-only preparation note. No selection or application.
+Audit file SHA256: 25f6fee10b6d7d0446c3e9de61bcda9ef2b271c72c0da1a551eb57e90d615055.
+Snapshot: analysis-snapshot:c5580ffdd48b151df97ecf5bb45184f55bbe609daa29366401b9039c66636365.
+Document for every target: 4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777.
+Each reference matched exactly one existing candidate of the stated concept by ID or source evidence. Each target has one saved revision. All five targets have audit evidence SUPPORTED, concept SUPPORTED, and no direct audit issue. These findings do not remove extraction holds or confer acceptance.
+
+1. Meeting detail candidate:e32631527b7011a04c1c7e26cd9920ea602dbb6e8547486312a3e8583c62656a
+Proposal: candidate-source-audit-proposal:291e77355d3f2b846d8fa0e6bf26496ab0e9163bfab3931e6c22a5dcb64a2a3b.
+New /meeting_reference is SOURCE_ANCHOR, concept meeting.occurrence.
+Source: source-unit:4272e14c3d42a4a2d0d50ca6bb9647b0870c7066d2ebc59fd86df87d15f435f4.
+Evidence: evidence-span:83b908feec9e8e82b1fed84a737434d9dd12ab346da041ed7c8e106d2b357e18.
+Target: candidate:9b649c93e8800eb2ee65a4b2ac24f9574e96820fe3e80cf9111f47e146bb9fda.
+Revision: revision:7b92cbf869af8f992228b384b467dfcdb71771494af6e26abc29071edcd1c26d.
+Candidate and revision remain review_queue, KNOWN_CONCEPT_INADEQUATE_PROOF; meeting_date remains null. This is the shortly-thereafter Tamer-Ignatin meeting. Correct ownership must not supply a date or clear this dependency hold.
+Unchanged /related_event_references/0 is the earlier Tamer-Murphy meeting, same source, SOURCE_ANCHOR:
+Evidence: evidence-span:4bc800ecec5d755d61377090ed4b555c806742236f9f132a84ed77b38d384703.
+Target: candidate:f4c85ce1065c93cbf72afcf12d2963cd2ea7d26a1b9d128a416f2d54507a1bf4.
+Revision: revision:a7e8169a20bde11b7cb95472e1dcc61f342e8c45819a2647f3ac3ed3a05232a6.
+Resolved, KNOWN_CONCEPT_EXACT_PROOF; September 2017. Context only, not the new owner.
+
+2. Cavium continuation candidate:0f17ee4b110d0a774f0685a6cdc81b79e19002c77eaf336f32b7986273a9d158
+Proposal: candidate-source-audit-proposal:e6423757dda6e98cb267e8641878ced9e2796c3dc11caa4f43b1ee2c3a3ee101.
+Unchanged /related_event_references/0: SOURCE_ANCHOR, contact.event.
+Source: source-unit:a829627059505ea8efb15063aa9db14892e44642d602eac252e5d29337525af2.
+Evidence: evidence-span:575a91a457dcc90507ef7408d8fb5add7bcf9cf54a8822200b946e2a3bb342a1.
+Target: candidate:d4ba5a483eb650c0cf047b803cfb3bbc99e85631d7d834628f5ca065ff244f7f.
+Revision: revision:f7b189dd1f14ff1cde39b5ed9b57949e5b562828309598d0247809773cfe5412.
+Resolved, KNOWN_CONCEPT_EXACT_PROOF. March 2018 Ignatin outreach to Tamer. No extraction hold on this target. The separate downstream record candidate:daa33b4d46d20e4d8e5c1994dcd120801dcf31300b38c8df0cd9fc5aa8fe604d depends on the corrected Cavium candidate itself; do not treat correcting this proposal as a separate selection or acceptance of that downstream record.
+
+3. Conditional contact candidate:9ccbb9407971e162b89e466390e9e4897a7eff2f5a05697a6783fd00f2f88a87
+Proposal: candidate-source-audit-proposal:f83692443f997ced0688f37efde9e34b54c1a8e8800a60658f9dfe05d65dffac.
+Unchanged /related_event_references/0: CANDIDATE, bid.proposal.
+Target: candidate:c47c513d80361c8b8d47803384beec9160590632af74f9d667a4a8d0a69a18a0.
+Evidence: evidence-span:b55f1946f74d96e84ecaf646c26d8cee64a1aea0368c6ebb0a8d102687620b81.
+Source: source-unit:7b65b089f51aacb52e9664bd4f16d480a07695cf18c2bf582b233c32a1d80798.
+Revision: revision:41d7e37ca1e166537f55aaae7ae47597d8421be3fb353c4e766add38eb102d2a.
+Resolved, KNOWN_CONCEPT_EXACT_PROOF. October 6, 2020 Marvell proposal, $152 per share, 25% cash and 75% stock. This reference does not authorise changing that bid or its composition.
+
+4. Standstill continuation candidate:69150f68a0b4fd8e8ce43fb743ae42c7603a17e8cd9f9ede0475911abb0e470f
+Proposal: candidate-source-audit-proposal:19cebd5ad016b382fa78fdf37f3a98b1358e7a8e0de2fa6a5835d0d7b3ef1aaa.
+Unchanged /related_event_references/0: SOURCE_ANCHOR, contact.event.
+Source: source-unit:c2f3f81f9a02754a8546e19181981cf0ef83be894f06ef7ba1c8db4bb7d6905b.
+Evidence: evidence-span:d320f862a2491786e0effcb7e0456b5c27da9f70ef50c987b5ef0b6bf956df89.
+Target: candidate:570c53e0497e48ee2949f96bafe7a1704821b36f0f7f69835f4b6a6a5fd6a70e.
+Revision: revision:3213804ba3e8a9811d62ead10dcfe6bff263b7d1256cf4525ba99322f5af12d7.
+Resolved, KNOWN_CONCEPT_EXACT_PROOF. October 10 telephone discussion of NDA and exclusivity terms. Do not equate the reference with execution of every agreement discussed.
+
+Limits: the three non-meeting proposals preserve their original references exactly. Only the meeting proposal adds a reference. Original negative audit findings, all saved revisions and unrelated holds remain unchanged. Disputed b321 timing is excluded. This note adds no new source-meaning decision.

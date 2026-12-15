@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5B-13",
+  "title": "Final specialist-module route composition",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5b-13-final-module-route-composition",
+  "owner": "final module route integration agent",
+  "goal": "Mount the completed Documents, Deal Terms, Sale Process, Closing Status, Opinions and Projections, and Management and Interests module surfaces in the canonical authorised deal route after all six components exist.",
+  "user_visible_result": "The left navigation opens each approved detail module as a full page from one canonical deal route, with released data, exact evidence, typed states and consistent permissions.",
+  "in_scope": [
+    "Take sequential ownership of the live deal route, span-context API and deal-page loader after W5B-8.",
+    "Mount the W5B-7, W5B-9, W5B-10, W5B-11, W5B-12 and W5B-14 entry components under the approved left-navigation destinations and submenus.",
+    "Preserve W3C authentication and bounds, W5B shared evidence and correction routing, module release identity and typed unavailable or conflict states.",
+    "Prove direct navigation, refresh, authorised access, denial, exact evidence and unavailable-module behaviour for every mounted module."
+  ],
+  "out_of_scope": [
+    "Changing module facts, extraction, query meaning, product design, authentication policy or the component-internal layouts owned by W5B-7, W5B-9 through W5B-12 or W5B-14."
+  ],
+  "files_owned": [
+    "docs/workstreams/W5B-13.json",
+    "pages/deals/[dealId].js",
+    "pages/storylines/deals/[dealId].js",
+    "pages/api/storylines/span-context.js",
+    "lib/server/deal-page-data.js",
+    "tests/w5b-13-final-module-routes/*.test.js",
+    "tests/fixtures/w5b/final-module-routes/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W5B-8.json",
+    "docs/workstreams/W5B-9.json",
+    "docs/workstreams/W5B-10.json",
+    "docs/workstreams/W5B-11.json",
+    "docs/workstreams/W5B-12.json",
+    "docs/workstreams/W5B-14.json",
+    "docs/workstreams/W3C-4.json",
+    "docs/workstreams/W3C-5.json",
+    "components/product/deal-terms/**",
+    "components/product/sale-process/**",
+    "components/product/opinions/**",
+    "components/product/management/**",
+    "components/product/closing-status/**",
+    "components/product/deal/live-documents/**",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json"
+  ],
+  "pinned_inputs": [
+    "W5B-8 supplies the authorised base shell and initial live-route integration.",
+    "W5B-7, W5B-9 through W5B-12 and W5B-14 each supply one tested module entry component and do not own the canonical route.",
+    "PRODUCT defines the approved left-navigation destinations. W3C defines access and bounded-serving policy."
+  ],
+  "interfaces": [
+    "This is the sole final module-route integrator. It composes released entry components and does not reinterpret their data.",
+    "The route keeps one authoritative composition. A compatibility route can redirect, but cannot mount a different module set.",
+    "Every module preserves exact evidence and typed state through route loading, rendering and refresh."
+  ],
+  "start_after": ["W5B-7", "W5B-9", "W5B-10", "W5B-11", "W5B-12", "W5B-14", "W5B-15"],
+  "completion_requires": ["W3C"],
+  "decision_requires": [],
+  "required_outputs": [
+    "One canonical authorised deal route with all six detail module surfaces mounted.",
+    "One compatibility disposition for the second legacy deal route.",
+    "Route-level behavioural tests for all six modules, exact evidence, typed states, direct navigation and access denial."
+  ],
+  "acceptance_criteria": [
+    "Every approved detail left-navigation item opens its full module destination, not an Overview anchor or placeholder.",
+    "The canonical route serves released module outputs and preserves exact evidence, correction and typed-state contracts.",
+    "Anonymous, wrong-role, wrong-deal and out-of-bounds requests fail before protected reads.",
+    "The branch does not change module-owned fact or extraction logic."
+  ],
+  "acceptance_commands": [
+    "node --test tests/w5b-13-final-module-routes/*.test.js",
+    "node scripts/validate-programme-registers.js",
+    "pnpm typecheck",
+    "CI=true pnpm test"
+  ],
+  "core_documents_to_update": ["docs/core/CODEBASE-GUIDE.md"],
+  "adversarial_review_required": true,
+  "return_contract": "Return the pushed branch and head commit, the canonical route and compatibility disposition, the six mounted module entry components, every route and denial check with result, and one exact blocker only if a completed module cannot satisfy the approved route contract.",
+  "review_state": "drafted"
+}

@@ -1449,8 +1449,6 @@ export default function ProvisionTables({
   reviewItemsByFactId = null,
   provenanceByFactId = null,
   sectionTextByFactId = null,
-  sectionTextByComponentId = null,
-  sourceHref = null,
   onDecision = null,
   onComment = null,
   onReset = null,
@@ -1461,8 +1459,6 @@ export default function ProvisionTables({
   // A selection to open with (static renders and tests; the page starts
   // with none).
   initialSelection = null,
-  onSelectionChange = null,
-  openSourceOnSelect = false,
   // Work package 12: whether the code pills show (one page-wide setting);
   // the default is SHOW_CODES_BY_DEFAULT, Ben's to decide.
   initialShowCodes = SHOW_CODES_BY_DEFAULT,
@@ -1500,20 +1496,7 @@ export default function ProvisionTables({
     for (const fact of heldFacts || []) if (fact && !reasonFacts.has(factIdOf(fact))) reasonFacts.set(factIdOf(fact), fact);
     return { factsById: reasonFacts, reviewItemsByFactId, sectionTextByFactId, citedWordsByFactId, onDecision, onComment, onReset, busy, initialReasonFactId };
   }, [mode, factsById, heldFacts, reviewItemsByFactId, sectionTextByFactId, citedWordsByFactId, onDecision, onComment, onReset, busy, initialReasonFactId]);
-  const [selection, updateSelection] = useState(initialSelection);
-  useEffect(() => {
-    if (onSelectionChange) updateSelection(current =>
-      current?.factId === initialSelection?.factId && current?.componentId === initialSelection?.componentId
-        ? current : initialSelection);
-  }, [initialSelection, onSelectionChange]);
-  const setSelection = (next) => {
-    if (next && openSourceOnSelect) {
-      const first = next.componentId || factsById.get(next.factId)?.components?.[0]?.component_id;
-      next = { ...next, componentId: first, componentIds: next.componentIds?.length ? next.componentIds : first ? [first] : [], sourceTab: true };
-    }
-    updateSelection(next);
-    onSelectionChange?.(next);
-  };
+  const [selection, setSelection] = useState(initialSelection);
   // Each section collapses on its heading; the bar above offers collapse /
   // expand all (Ben, 2026-09-13). Collapsed keys live here so a republish of
   // the table view keeps the reader's choice.
@@ -1565,7 +1548,6 @@ export default function ProvisionTables({
       const match = /^#provision-section-(.+)$/.exec(window.location.hash || '');
       if (!match) return;
       const sectionKey = decodeURIComponent(match[1]);
-      setSelection(null);
       setCollapsed((current) => {
         if (!current.has(sectionKey)) return current;
         const next = new Set(current);
@@ -1654,7 +1636,6 @@ export default function ProvisionTables({
                 <SpecificsContext.Provider value={sectionSpecifics}>
                 <SectionOpenContext.Provider value={sectionSpecifics}>
                 <div className={CARD_BODY}>
-                  {section.unavailable && <p className="font-ui text-[13px] text-inkMid">This release contains no tabulated reading for this section.</p>}
                   <div className="space-y-[18.5px]">
                     {/* Ben, 2026-11-01, round 2: a table embedded under the
                         consideration type (the per-share and election
@@ -1687,15 +1668,12 @@ export default function ProvisionTables({
       </div>
       {selectedFact ? (
         <EvidenceSidebar
-          key={selection.factId + '-' + (selection.componentId || '') + (selection.sourceTab ? '-source' : '')}
-          initialSourceTab={!!selection.sourceTab}
           fact={selectedFact}
-          sourceHref={sourceHref}
           componentId={selection.componentId}
           componentIds={selection.componentIds || null}
           reviewItem={reviewItemsByFactId ? reviewItemsByFactId.get(selection.factId) || null : null}
           provenance={provenanceByFactId ? provenanceByFactId.get(selection.factId) || null : null}
-          sectionText={sectionTextByComponentId?.get(selection.componentId || selection.componentIds?.[0]) || sectionTextByFactId?.get(selection.factId) || null}
+          sectionText={sectionTextByFactId ? sectionTextByFactId.get(selection.factId) || null : null}
           onDecision={onDecision}
           onComment={onComment}
           onReset={onReset}

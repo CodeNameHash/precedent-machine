@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "candidate", "approval", "decision_id", "state", "verified_at", "validation_errors"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "w6i_expected_document_rules_closeout"},
+    "candidate": {"$ref": "#/$defs/reference"},
+    "approval": {"$ref": "#/$defs/reference"},
+    "decision_id": {"const": "D-W6I-EXPECTED-DOCUMENT-RULES"},
+    "state": {"enum": ["ready_for_rule_execution", "blocked"]},
+    "verified_at": {"type": "string", "format": "date-time"},
+    "validation_errors": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {"reference": {"type": "object", "additionalProperties": false, "required": ["path", "digest"], "properties": {"path": {"type": "string", "minLength": 1}, "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}}}}
+}

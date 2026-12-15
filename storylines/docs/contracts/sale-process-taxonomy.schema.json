@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "taxonomy_version", "approval_case_ids", "rules"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "taxonomy_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "approval_case_ids": {"type": "array", "minItems": 8, "maxItems": 8, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "rules": {"type": "array", "minItems": 8, "items": {"type": "object", "additionalProperties": false, "required": ["rule_id", "approval_case_id", "proposed_rule"], "properties": {"rule_id": {"type": "string", "minLength": 1}, "approval_case_id": {"type": "string", "minLength": 1}, "proposed_rule": {"type": "string", "minLength": 1}}}}
+  }
+}

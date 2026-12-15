@@ -1,0 +1,79 @@
+{
+  "_source": "Live corpus rows from Redfin DEFM14A: only two counterproposal-language events, neither target-anchored.",
+  "deal": {
+    "deal_id": "fixture:redfin",
+    "target": "Redfin Corporation",
+    "acquirer": "Rocket Companies, Inc.",
+    "announce_date": "2025-03-09"
+  },
+  "events": [
+    {
+      "id": "e0815e1a-2b71-48f4-8735-2f7d99157f70",
+      "event_type": "negotiation_meeting",
+      "date_start": "2025-02-02",
+      "date_end": "2025-02-02",
+      "date_expression": "February 2, 2025",
+      "verbatim_span": "On February 2, 2025, the Strategic Matters Committee met, with members of Redfin’s senior management and representatives of Goldman Sachs in attendance. At the meeting, the Strategic Matters Committee continued its review of the January 31 Proposal, discussed potential responses, and considered next steps in the process, ultimately concluding to confirm its preliminary conclusion of the prior day’s meeting. Later on the same day, with the authorization of the Strategic Matters Committee, a representative of Goldman Sachs communicated to a representative of Rocket Redfin’s response to the January 31 Proposal, proposing a valuation range of $13.50 to $14.00 per share of Redfin common stock, which implied an exchange ratio of approximately 1.1 (the “February 2 Counterproposal”).",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "9696934d-0d26-4506-a641-dff896d67484",
+          "name": "Goldman Sachs",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "ea888c5c-84c4-4013-8b88-8c5481ed0df8",
+          "name": "Rocket",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "fe8e4411-163e-4093-bf6b-a1d45358969b",
+          "name": "Strategic Matters Committee (Redfin)",
+          "role": "special_committee_member",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": "Strategic Matters Committee"
+        }
+      ]
+    },
+    {
+      "id": "96ba1a09-a8f0-4f0e-af24-a1ca060eb800",
+      "event_type": "negotiation_meeting",
+      "date_start": null,
+      "date_end": null,
+      "date_expression": null,
+      "verbatim_span": "Later that same day, Mr. Krishna contacted Mr. Kelman to inquire whether Redfin had a specific price that it would be willing to accept. Mr. Kelman responded that Redfin had delivered the February 2 Counterproposal and he hoped a valuation within the range of that proposal would be acceptable to Rocket.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "6bc50d96-7c45-4dfb-8678-38e8c6bc3422",
+          "name": "Mr. Krishna",
+          "role": "management",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "f9fa63f2-b8ad-4f4e-a356-53266d48699e",
+          "name": "Mr. Kelman",
+          "role": "management",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3C-8",
+  "title": "Internal Supabase SSR sign-in and session provider",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3c-8-internal-supabase-ssr-auth",
+  "owner": "internal authentication provider agent",
+  "goal": "Provide the internal-proof Supabase SSR sign-in and session provider that W3C-1 can consume for fail-closed route guards, with official PKCE and cookie handling, verified server identity and app-metadata-only roles. The complete authorised-flow proof is owned by W3C-7 after route adoption.",
+  "user_visible_result": "The provider creates and verifies an internal cookie session, rejects invalid callbacks or stale sessions, and signs out without exposing tokens or private data. W3C-7 later proves the authorised SSR and API flow after all route guards are adopted.",
+  "in_scope": [
+    "Pin the official `@supabase/ssr` dependency in `package.json` and `pnpm-lock.yaml`, with this child owning the dependency version and lockfile update used by the internal-proof provider.",
+    "Create the internal Supabase SSR browser and server client seam using the official helpers, including PKCE code exchange and cookie read, refresh and write handling for the Next.js pages-router request and response objects.",
+    "Create the internal sign-in page and callback route needed for one internal session lifecycle. The W3C-2-owned logout route consumes this provider contract. These routes must not expose access or refresh tokens in HTML, JSON, redirects, logs or client payloads.",
+    "Return a typed provider result that distinguishes authenticated identity, anonymous access, invalid or expired session and missing or invalid provider configuration for W3C-1 to authorise.",
+    "Verify server identity with Supabase `getClaims()` where supported, then perform a fresh `getUser()` lookup for current role and disabled-user verification. If verified claims are not supported, use the fresh `getUser()` result directly. A cookie session or `getSession()` result alone is transport state, never server authorisation.",
+    "Carry roles only from `app_metadata`. Reject browser-supplied roles and `user_metadata` roles, and leave route-specific role requirements to W3C-1 and later W3C children.",
+    "Set `Cache-Control: private, no-store` on session-bearing, callback, logout, refusal and authorised provider responses, and prevent session cookies or private response bodies from being cached or shared.",
+    "Define one same-origin and CSRF primitive bound to the cookie-session contract. It requires the exact configured Origin and a matching CSRF token cookie and request header for mutations, with no Origin or token fallback. Missing or wrong Origin or token must be rejected before request-body parsing or database or model work; SameSite is an additional control, not the sole control.",
+    "Define the live provider configuration handoff with `SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_AUTH_ORIGIN` and `SUPABASE_AUTH_REDIRECT_ALLOWLIST`, a stale-environment-safe loader, an explicit redirect and Origin allowlist, and a non-secret readiness receipt naming provider, project and user-role readiness without recording credentials.",
+    "Add hostile and refusal tests for missing configuration, invalid or reused PKCE state, missing verifier cookie, forged or stale cookies, revoked or disabled users, missing app-metadata role, user-metadata-only role, token leakage, cacheable responses, callback replay and logout failure.",
+    "Prove the provider lifecycle: sign-in, PKCE callback, cookie refresh, verified identity and logout contract. W3C-7 owns the later sign-in -> authorised SSR page -> authorised API -> logout proof after route adoption."
+  ],
+  "out_of_scope": [
+    "Route-specific authorisation policy, shared refusal vocabulary or guard adoption. Those belong to W3C-1 and W3C-2 through W3C-7.",
+    "Logout route adoption and mutation guarding belong to W3C-2; this child defines and tests the provider and CSRF primitive that route consumes.",
+    "Public accounts, public sign-up, multi-tenant identity, account-scoped credentials, row-level security or cross-account isolation. W11 owns that later boundary.",
+    "Changing private deal, review, trust, mutation, cron or shared-loader routes owned by other W3C children.",
+    "Supabase database schema, producer integration, module facts, UI shell design or public CORS policy."
+  ],
+  "files_owned": [
+    "docs/workstreams/W3C-8.json",
+    "package.json",
+    "pnpm-lock.yaml",
+    "lib/server/supabase-ssr.js",
+    "lib/server/internal-auth-config.js",
+    "lib/client/supabase-browser.js",
+    "pages/auth/sign-in.js",
+    "pages/api/auth/callback.js",
+    "lib/server/internal-csrf.js",
+    "docs/reports/w3c-internal-auth-readiness.schema.json",
+    "docs/reports/w3c-internal-auth-readiness.json",
+    "tests/w3c-auth/internal-sign-in.test.js",
+    "tests/fixtures/w3c-auth/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3C.json",
+    "docs/workstreams/W3C-1.json",
+    "docs/workstreams/W3C-7.json",
+    "docs/workstreams/W11.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/ROADMAP.json",
+    "pages/storylines/deals/[dealId].js",
+    "pages/api/storylines/span-context.js",
+    "pages/api/corrections.js",
+    "pages/api/storyline-feedback.js",
+    "pages/api/auth/sign-out.js",
+    "pages/api/cron/retry-pm-misses.js",
+    "lib/server/env.js",
+    "lib/server/internal-route-guards.js",
+    "tests/w3c-auth/guard-layer.test.js"
+  ],
+  "pinned_inputs": [
+    "W3C requires internal authentication and authorisation to fail closed when the provider or its configuration is absent.",
+    "W3C-1 is the only downstream shared guard and refusal contract. This child supplies its provider result and does not replace that contract.",
+    "The internal proof may use a server-only Supabase service-role credential only after W3C-1 authorises the caller. This is not a public account or row-level-security model.",
+    "The provider must use official Supabase SSR helpers for PKCE and cookie handling. No hand-rolled token parser or browser-supplied role is an accepted substitute.",
+    "W3C-7 owns the source-derived route inventory and must classify every sign-in, callback and logout route exactly once.",
+    "W3C-7 and W8-1 must prove the normal sign-in, authorised SSR page, authorised API and logout sequence plus denial cases after route adoption."
+  ],
+  "interfaces": [
+    "The provider exposes one server-side session result with explicit states for authenticated, anonymous, invalid or expired session, and misconfigured provider. It never returns a raw access token to a page or API response.",
+    "The server provider refreshes the Supabase session through the official cookie adapter, verifies identity through `getClaims()` where supported, and always performs a fresh `getUser()` lookup for current role and disabled-user checks before protected route work.",
+    "The provider exposes `app_metadata` for W3C-1 role checks but never treats `user_metadata`, query parameters, request bodies or client state as authority for a role.",
+    "Auth entry responses, callback responses, logout responses and session-bearing private responses are `private, no-store`. Redirects must not contain tokens or reusable authorisation codes.",
+    "The provider defines one same-origin and CSRF primitive bound to the cookie session: an exact configured `Origin` plus matching CSRF token cookie and request header. W3C-2 applies it to corrections, feedback, draft and logout mutations. Missing or wrong Origin or token is rejected before request-body parsing or database or model work. GET reads remain under the session and role guard only.",
+    "Live configuration uses exact `SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_AUTH_ORIGIN` and `SUPABASE_AUTH_REDIRECT_ALLOWLIST` keys. The loader rejects missing, malformed or stale values, and callback redirects and Origin checks accept only the configured allowlist. A non-secret readiness receipt records provider, project and user-role readiness; it never records URL credentials, keys, cookies, passwords or tokens.",
+    "The provider lifecycle is proved here. W3C-7 and W8-1 prove the later sign-in -> authorised SSR page -> authorised API -> logout sequence after route adoption.",
+    "Public accounts and row-level security remain a later W11 contract. This provider does not claim cross-account isolation or public access."
+  ],
+  "start_after": [
+    "W3D"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A pinned `@supabase/ssr` dependency and lockfile update owned by this child.",
+    "A server and browser Supabase SSR provider with official PKCE and cookie handling, verified identity and app-metadata-only role input.",
+    "Internal sign-in and callback routes, plus a provider-owned same-origin and CSRF helper, with private no-store responses and no token leakage. W3C-2 owns logout adoption.",
+    "A provider lifecycle proof covering sign-in, PKCE callback, cookie refresh, verified identity and logout contract, plus hostile and refusal cases. W3C-7 owns the complete guarded-flow proof.",
+    "A handoff to W3C-2 naming the CSRF helper and mutation adoption contract, to W3C-1 naming the provider result and helpers, and to W3C-7 naming the auth routes and later end-to-end proof.",
+    "A handoff to W3C-1 naming the provider result and helper functions it must consume, and to W3C-7 naming the auth routes and later end-to-end proof it must inventory.",
+    "A schema-valid `docs/reports/w3c-internal-auth-readiness.json` with provider, project reference, configured auth origin, redirect allowlist, opaque reviewer user ID, reviewer role, checked time and typed ready or blocked state, without any credential or session secret."
+  ],
+  "acceptance_criteria": [
+    "The provider uses the pinned `@supabase/ssr` version and official server and browser helpers for PKCE and cookie handling.",
+    "The live configuration handoff uses `SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_AUTH_ORIGIN` and `SUPABASE_AUTH_REDIRECT_ALLOWLIST`, rejects stale or incomplete environment state, and binds callback redirects and Origin checks to the configured allowlist. The readiness receipt contains only non-secret provider, project and user-role readiness facts.",
+    "The readiness verifier rejects a missing, stale, blocked, malformed or secret-bearing receipt and recomputes the configured origin and redirect allowlist before W3C-7 can use the reviewer session.",
+    "Server authorisation requires a fresh `getUser()` lookup after session refresh, including after any `getClaims()` identity check, so current roles and disabled or revoked users are verified. `getSession()` alone, a decoded token or a client assertion fails the tests.",
+    "Roles are read only from `app_metadata`; a role in `user_metadata` or a request field cannot authorise a private route.",
+    "Missing provider configuration, invalid callback state, missing PKCE verifier, forged or stale session, missing role and logout failure return typed refusal outcomes without protected work or token leakage.",
+    "Auth entry, refusal, callback, logout and authorised provider responses carry `Cache-Control: private, no-store` and do not expose session secrets.",
+    "The same-origin and CSRF primitive requires the exact configured Origin and matching cookie and header token. Hostile tests prove missing or wrong Origin and missing or mismatched token fail before request-body parsing or database or model work. W3C-2 proves adoption on corrections, feedback, draft and logout; GET reads use the session and role guard without this mutation check.",
+    "Public accounts, public sign-up, row-level security and cross-account isolation remain explicitly outside this internal-proof child and are handed to W11.",
+    "The brief validates against the shared schema and the central programme validator."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W3C-8.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w3c-auth/internal-sign-in.test.js",
+    "pnpm typecheck",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the changed files, pinned `@supabase/ssr` version and lockfile identity, exact provider helpers and route names, the four exact configuration keys, the readiness receipt path and digest, the provider lifecycle proof for sign-in, PKCE callback, cookie refresh, fresh identity and logout contract, every refusal and hostile case with pass or fail status, the no-store and no-token evidence, the W3C-1, W3C-2 and W3C-7 handoffs, and one exact blocker only if the provider contract cannot be verified without public-account or row-level-security assumptions.",
+  "review_state": "drafted"
+}

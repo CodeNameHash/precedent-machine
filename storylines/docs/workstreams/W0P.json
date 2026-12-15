@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W0P",
+  "title": "Precedent Machine handoff receipt verification",
+  "base_repository": "deal-storylines",
+  "base_commit": "28a78ac876dbe60d3775000af5cf8eec580c2a11",
+  "branch": "workstream/w0p-pm-handoff-receipts",
+  "owner": "coordination receipt agent",
+  "goal": "Record one exact live Precedent Machine coord/deal-terms capture for DA-C1, DA-C2, DA-C3 and DA-A0008, then preserve enough copied evidence for immediate offline replay from one sealed four-record snapshot, so Deal Storylines stops treating prose alone as a completed external milestone.",
+  "user_visible_result": "The programme has one exact machine-readable four-record live snapshot receipt set, bound to the fetched coord/deal-terms tip, copied PROTOCOL.md, PINS.md, A-0004, A-0006, A-0007 and A-0008 bytes, with offline replay proving the sealed snapshot and A-0008 preserved as informational only.",
+  "in_scope": [
+    "Define and verify one exact two-phase receipt shape for the PM handoff rows under docs/reports/pm-handoff-receipts/: a live capture phase and an immediate offline replay phase from the sealed snapshot.",
+    "Bind the exact fetched coord/deal-terms tip commit SHA and the exact local copies of PROTOCOL.md, PINS.md and the matching numbered A-message bytes for DA-C1, DA-C2, DA-C3 and DA-A0008.",
+    "Bind the exact tree path, Git blob object ID, byte_count and SHA-256 for each copied PROTOCOL.md, PINS.md and A-message file, plus the fetched remote ref and fetched tip commit SHA at capture time.",
+    "Make the live verifier fetch origin/coord/deal-terms, read the fetched remote ref, require the recorded fetched tip to equal that ref exactly at capture time, and use git ls-tree plus git cat-file to prove every recorded path, blob object ID and copied byte sequence at that exact commit.",
+    "Record digest-bound stdout and stderr logs for each live capture command as reproducible capture evidence, including fetch, rev-parse, ls-tree and cat-file runs.",
+    "Define the offline replay phase to re-read the copied local evidence, recompute byte_count and SHA-256, and prove that the stored receipt still matches the captured snapshot without requiring any remote advance.",
+    "Require A-0004, A-0006, A-0007 and A-0008 from the same fetched capture. None of the earlier contract drafts may stay optional once DA-C3 is treated as complete.",
+    "Preserve the boundary that A-0008 is informational selection input only, not a release, admission receipt, shared-50 approval or Ben approval.",
+    "Make the central validator reject made-up A-message references, wrong source paths, stale digests, missing capture logs, stale copied bytes and any attempt to complete those rows without both phases of exact receipt evidence."
+  ],
+  "out_of_scope": [
+    "Authoring later release-package receipts, which stay with W4-0 and the deal-terms external delivery contract.",
+    "Upgrading DA-C1, DA-C2, DA-C3 or DA-A0008 to complete before exact receipts exist.",
+    "Portable Git bundle, object-pack or other archival Git-object ceremony beyond the copied receipt evidence and reproducible capture logs.",
+    "Reading or relying on Precedent Machine internals outside the permitted coordination boundary."
+  ],
+  "files_owned": [
+    "docs/workstreams/W0P.json",
+    "docs/reports/pm-handoff-receipt.schema.json",
+    "docs/reports/pm-handoff-receipts/DA-C1.json",
+    "docs/reports/pm-handoff-receipts/DA-C2.json",
+    "docs/reports/pm-handoff-receipts/DA-C3.json",
+    "docs/reports/pm-handoff-receipts/DA-A0008.json",
+    "docs/reports/pm-handoff-receipts/**",
+    "scripts/verify-pm-handoff-receipts.js",
+    "tests/pm-handoff-receipts.test.js"
+  ],
+  "files_read_only": [
+    "docs/PLAN.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/DECISIONS.md",
+    "docs/workstreams/W4-0.json",
+    "scripts/validate-programme-registers.js",
+    "tests/programme-registers.test.js"
+  ],
+  "pinned_inputs": [
+    "Only the permitted coordination branch facts may enter these receipts: branch coord/deal-terms, PROTOCOL.md, PINS.md and the numbered A records.",
+    "DA-C1 binds A-0004, DA-C2 binds A-0006, DA-C3 binds A-0007, and DA-A0008 binds A-0008 from one fetched coord/deal-terms tip snapshot.",
+    "A-0008 remains informational only. It cannot satisfy any package row, gate row, corpus admission, shared-50 approval or Ben approval."
+  ],
+  "interfaces": [
+    "A handoff receipt is a machine-readable record that binds local copied bytes to one exact fetched coordination tip and one exact A-message identity. It is not a release package receipt.",
+    "Allowed source boundary means the receipt may bind only PROTOCOL.md, PINS.md and the matching numbered A-message bytes from the permitted coordination branch.",
+    "Informational only means the producer message can inform selection or contract planning, but it does not complete a release, gate or approval state."
+  ],
+  "start_after": [
+    "W0"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "Machine-readable W0P brief checked against docs/workstreams/BRIEF-SCHEMA.json.",
+    "One exact receipt schema and verifier for the two-phase PM handoff rows: live capture and offline replay.",
+    "One content-bound receipt for DA-C1, DA-C2 and DA-C3, plus one informational receipt for DA-A0008, under docs/reports/pm-handoff-receipts/.",
+    "Reproducible capture evidence logs for fetch, rev-parse, ls-tree and cat-file commands, each bound by digest, exit status and copied stdout or stderr path.",
+    "Central validation that rejects made-up references, stale digests, wrong source paths, missing capture evidence, stale copied bytes and classification drift."
+  ],
+  "acceptance_criteria": [
+    "Each receipt binds coord/deal-terms, one exact fetched tip commit SHA at capture time, exact local copies of PROTOCOL.md and PINS.md, the matching numbered A-message bytes, and the exact tree path, blob object ID, byte_count and SHA-256 for each copied file.",
+    "The live verifier fetches origin/coord/deal-terms, requires the recorded fetched tip to equal the fetched ref exactly at capture time, proves each source path and blob with git ls-tree and git cat-file at that commit, and requires the copied bytes to match.",
+    "Each live capture command records exact command text, exit status, and digest-bound stdout and stderr logs as reproducible capture evidence. These logs support replay of the capture process, but they do not by themselves prove resistance to malicious fabrication.",
+    "The offline replay verifier re-reads the copied local evidence from the sealed snapshot, recomputes byte_count and SHA-256 for every copied file, and refuses the receipt if any copied byte sequence or bound log has drifted. A later observed remote tip is optional context only.",
+    "The validator rejects a changed fetched-tip capture, a made-up A-message ID, wrong tree, wrong source path, stale digest, stale byte_count, wrong blob for copied bytes, missing copied evidence file, missing capture log, wrong classification or an attempt to complete with only one phase present.",
+    "DA-C1, DA-C2 and DA-C3 are classified as contract_delivery only.",
+    "DA-A0008 is classified as informational_only and cannot be upgraded into a release, admission or approval.",
+    "W0P cannot complete until the DA-C1 A-0004, DA-C2 A-0006, DA-C3 A-0007 and DA-A0008 A-0008 receipts all pass the live capture verification and the offline replay verification from the same sealed snapshot.",
+    "Hostile coverage includes wrong fetched tip, wrong tree path, wrong blob at the recorded commit, copied-byte drift, missing stdout or stderr log, stale log digest, wrong message ID, wrong classification and synthetic changed-tip replay resistance."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W0P.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/verify-pm-handoff-receipts.js",
+    "node --test tests/pm-handoff-receipts.test.js",
+    "node -e \"const fs=require('fs'); const { validateEarlyPmHandoffState } = require('./scripts/validate-programme-registers.js'); const roadmap=JSON.parse(fs.readFileSync('docs/core/ROADMAP.json','utf8')); for (const id of ['DA-C1','DA-C2','DA-C3','DA-A0008','W0P']) { const row=roadmap.workstreams.find((item) => item.id === id); if (row) row.status='complete'; } validateEarlyPmHandoffState(process.cwd(), roadmap);\""
+  ],
+  "core_documents_to_update": [
+    "docs/PLAN.md",
+    "docs/core/ROADMAP.json"
+  ],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, own head commit SHA, each acceptance command with pass or fail status, the exact receipt paths, the fetched coordination tip SHA used for each live capture, the exact numbered A-message bound for DA-C1, DA-C2, DA-C3 and DA-A0008, the copied evidence files and capture logs recorded for offline replay, any remaining risk or blocker, and one exact blocker or legal question only if the producer evidence is still missing.",
+  "review_state": "checked",
+  "reviewed_by": "codex",
+  "reviewed_commit": "28a78ac876dbe60d3775000af5cf8eec580c2a11"
+}

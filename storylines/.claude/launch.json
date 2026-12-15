@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "deal-storylines",
+      "runtimeExecutable": "/bin/zsh",
+      "runtimeArgs": ["-lc", "cd /Users/bengoodchild/Documents/Claude/deal-storylines && exec /opt/homebrew/bin/pnpm dev --port $PORT"],
+      "autoPort": true
+    },
+    {
+      "name": "merger-trace-flow",
+      "runtimeExecutable": "/bin/zsh",
+      "runtimeArgs": ["-lc", "cd /Users/bengoodchild/Documents/Claude/merger-trace-flow && exec npm run dev -- --port $PORT --strictPort"],
+      "autoPort": true
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "fixture_schema": "storylines-phase2-recorded-fixture/1.0.0",
+  "use": "DEVELOPMENT_RECORDED_NOT_LEGALLY_ADJUDICATED",
+  "qualification_eligibility": "INELIGIBLE_FOR_QUALIFICATION",
+  "human_adjudication": "NO_HUMAN_ADJUDICATION",
+  "analysis_snapshot_id": "analysis-snapshot:d84611f30a07f757028dcb60976819ee0d235c86726f80fbe0f085df9e7d02a0",
+  "audit_batch_id": "candidate-source-audit-batch:61be2990c30c67b9f831b870e919cc3626dd903a6e95e4b69e476ecbee9d0260",
+  "target_process_profile_binding": {
+    "profile_id": "storylines-process-extraction",
+    "version": "2.1.0",
+    "process_contract_version": "storylines-process-extraction/2.1.0",
+    "occurrence_identity_version": "4.0.0",
+    "concepts_digest": "83d81f526d8bac60fd5991cd935cedc50bed67edbf51839cb413f6bfcea033de"
+  },
+  "candidates": [
+    {
+      "candidate_id": "candidate:2117e4d871d8b6ee17822c207d633e98d7eda476b21e9279a6f71d5a30733e23",
+      "concept_id": "process.material_event",
+      "value": {
+        "event_date": null,
+        "relative_time": "in reaching its determinations and recommendations",
+        "actors": ["the Board"],
+        "subject": "Evaluation of the Transactions, including the Merger",
+        "description": "The Board did not quantify or assign relative or specific weights to individual factors. It based its decisions on the totality of the factors and information considered, including discussions and consultation with certain senior management members and independent financial and legal advisors. Each Board member applied personal business judgment and may have weighted factors differently.",
+        "conditions": [],
+        "related_event_references": []
+      },
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:6f64e88039615f5caf3b5499dcb2774001867032fdc8d46274079c9ca571fa72",
+      "evidence": {
+        "evidence_span_id": "evidence-span:2ef2e094904f2a0d082b5df4005a08c636f3bad1e80674656a45483b6840ee0b",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:6f64e88039615f5caf3b5499dcb2774001867032fdc8d46274079c9ca571fa72",
+        "start_byte": 178046,
+        "end_byte": 178788,
+        "quotation": "In light of the variety of factors considered in connection with its evaluation of the Transactions, including the Merger, the Board did not find it practicable to, and did not, quantify or otherwise assign relative or specific weights to the specific factors the Board considered in reaching its determinations and recommendations. Rather, the Board based its decisions on the totality of the factors and information it considered, including discussions and consultation with certain members of the Company’s senior management team and its independent financial and legal advisors. Moreover, each member of the Board applied his or her own personal business judgment to the process and may have given different weight to different factors.",
+        "quotation_sha256": "b7bf8a0565afb76998a1db838b8c2058767ea03623678c8b08921c56b51d50db",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:fa8eab83593c885e8052e4f360f52ebd1a3119ff38eea2fd199a94b604038d9f",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "event_date": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+        "relative_time": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+        "actors": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+        "subject": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+        "description": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+        "conditions": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+        "related_event_references": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] }
+      }
+    }
+  ],
+  "source_units": [
+    {
+      "source_unit_id": "source-unit:6f64e88039615f5caf3b5499dcb2774001867032fdc8d46274079c9ca571fa72",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 177743,
+      "end_byte": 178788,
+      "text_sha256": "375b09f2b9e0b872e7994ffba507b2ef824f011271a593bde6e3ad1da582e9e2",
+      "text": "The foregoing discussion of material factors considered by the Board in reaching its conclusions and recommendation includes the principal factors considered by the Board; however, the foregoing discussion is not intended to be exhaustive and may not include all of the factors considered by the Board. In light of the variety of factors considered in connection with its evaluation of the Transactions, including the Merger, the Board did not find it practicable to, and did not, quantify or otherwise assign relative or specific weights to the specific factors the Board considered in reaching its determinations and recommendations. Rather, the Board based its decisions on the totality of the factors and information it considered, including discussions and consultation with certain members of the Company’s senior management team and its independent financial and legal advisors. Moreover, each member of the Board applied his or her own personal business judgment to the process and may have given different weight to different factors.",
+      "sequence_index": 241
+    }
+  ],
+  "audit_findings": [
+    {
+      "candidate_id": "candidate:2117e4d871d8b6ee17822c207d633e98d7eda476b21e9279a6f71d5a30733e23",
+      "field_support": [
+        { "json_pointer": "/relative_time", "origin": "CANDIDATE_QUOTATION", "citations": [{ "source_unit_id": "source-unit:6f64e88039615f5caf3b5499dcb2774001867032fdc8d46274079c9ca571fa72", "quotation": "in reaching its determinations and recommendations" }] },
+        { "json_pointer": "/actors/0", "origin": "CANDIDATE_QUOTATION", "citations": [{ "source_unit_id": "source-unit:6f64e88039615f5caf3b5499dcb2774001867032fdc8d46274079c9ca571fa72", "quotation": "the Board did not find it practicable to" }] },
+        { "json_pointer": "/subject", "origin": "CANDIDATE_QUOTATION", "citations": [{ "source_unit_id": "source-unit:6f64e88039615f5caf3b5499dcb2774001867032fdc8d46274079c9ca571fa72", "quotation": "its evaluation of the Transactions, including the Merger" }] },
+        { "json_pointer": "/description", "origin": "CANDIDATE_QUOTATION", "citations": [{ "source_unit_id": "source-unit:6f64e88039615f5caf3b5499dcb2774001867032fdc8d46274079c9ca571fa72", "quotation": "In light of the variety of factors considered in connection with its evaluation of the Transactions, including the Merger, the Board did not find it practicable to, and did not, quantify or otherwise assign relative or specific weights to the specific factors the Board considered in reaching its determinations and recommendations. Rather, the Board based its decisions on the totality of the factors and information it considered, including discussions and consultation with certain members of the Company’s senior management team and its independent financial and legal advisors. Moreover, each member of the Board applied his or her own personal business judgment to the process and may have given different weight to different factors." }] }
+      ],
+      "source_findings": [],
+      "concept_fit": {
+        "state": "UNSUPPORTED",
+        "reason": "The fields accurately summarise how the Board assessed factors. The passage explains its decision method and does not identify one other material process event.",
+        "citations": [
+          { "source_unit_id": "source-unit:6f64e88039615f5caf3b5499dcb2774001867032fdc8d46274079c9ca571fa72", "quotation": "The foregoing discussion of material factors considered by the Board in reaching its conclusions and recommendation includes the principal factors considered by the Board; however, the foregoing discussion is not intended to be exhaustive and may not include all of the factors considered by the Board." },
+          { "source_unit_id": "source-unit:6f64e88039615f5caf3b5499dcb2774001867032fdc8d46274079c9ca571fa72", "quotation": "Moreover, each member of the Board applied his or her own personal business judgment to the process and may have given different weight to different factors." }
+        ]
+      }
+    }
+  ],
+  "audit_proposals": [],
+  "audit_request_binding": {
+    "purpose": "candidate-source-audit",
+    "contract_version": "storylines-candidate-source-audit/2.1.0",
+    "source_audit_profile": {
+      "profile_id": "storylines-candidate-source-audit",
+      "version": "2.1.0",
+      "contract_version": "storylines-candidate-source-audit/2.1.0",
+      "selector_version": "consecutive-source-window-with-direct-references/1.0.0",
+      "candidate_selector": "ALL_SNAPSHOT_CANDIDATES",
+      "reference_candidate_selector": "DIRECT_CANDIDATE_REFERENCES",
+      "coverage_scope": "CHECKED_SOURCE_UNITS_ONLY",
+      "limits": { "preceding_source_units": 1, "following_source_units": 2, "max_source_units_per_batch": 12, "max_candidates_per_batch": 6, "max_batch_bytes": 98304 }
+    },
+    "model_run_id": "candidate-source-audit-model-run:ff972e713c04c343b9e081445b711043d4099c8076e59d6fcedc70e4f4236dc7"
+  }
+}

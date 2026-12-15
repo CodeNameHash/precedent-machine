@@ -1,0 +1,43 @@
+INPHI DESCRIPTION-ONLY CORRECTION: INDEPENDENT SOURCE REVIEW
+27 October 2026
+
+Decision: SUPPORTED for the exact description-only deletion identified below.
+Scope: agent source-meaning qualification, not human acceptance, selection, application, publication or a finding that every field in the record is eligible. No model call or source/frozen edit was made.
+
+IDENTITIES
+Candidate: candidate:6c5e5695d54d7abe45e6f8019e43ef699ab7b2b3bc35ab5aad8d6497f08bcea6
+Proposal: candidate-source-audit-proposal:ce855af15021a739866596213337bbc51bc274ae3d082eb16e298d2745a5ccaa
+Audit model record: candidate-source-audit-model-run:118e0bd92e882055cef2fe232ac55e6d82f56da2c9d48db4a7165b029f117e72
+Final audit: candidate-source-audit:9673e2dafd5d02bd35ca156391fca18e81537c31f0207e784df184220a077b80
+Snapshot: analysis-snapshot:c5580ffdd48b151df97ecf5bb45184f55bbe609daa29366401b9039c66636365
+Source bundle: local-source-bundle:b48c935aa83430cebe08470031414b32b1f2ed0384fe37a62adc497684f024b2
+Canonical bundle file: .extract-runs/inphi-ordinary214-audit27-20261020-v2/registry/intake/7d2f750640528fa469ea536d709002bf53dfa84f1fe5050c8990f5bce0f003f0/source/local-source-bundle.json
+Document: 4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777
+Source unit: source-unit:f86bf952e0e202e4204ad354785998a06919859ca90b836adf0bcbfecd8ba7e6
+Sequence:30. Full passage bytes408021-408847.
+Full passage text SHA256:57e80f53647fa11d75407f692395afa17d55e818d0380287908069e47495c175.
+Candidate evidence: evidence-span:79fab136f5cc999910a65574a677d07c9f736b81556c86a6c9d18848dc2ededa
+Candidate evidence bytes408087-408516; quotation SHA256:ce306ac084a21a0143dde4dc118dfaf20a6bc675d5712b70ed94070c09ba0e6d.
+
+EXACT ORIGINAL DESCRIPTION
+During the October 3, 2020 telephone call, Dr. Tamer reported that the Inphi Board viewed Marvell’s $145.00 per share proposal as unacceptable. The source does not state when the Board formed that view.
+
+EXACT PROPOSED DESCRIPTION
+During the October 3, 2020 telephone call, Dr. Tamer reported that the Inphi Board viewed Marvell’s $145.00 per share proposal as unacceptable.
+
+COMPLETE CANONICAL PASSAGE
+On October 3, 2020, Dr. Tamer spoke by telephone with Mr. Murphy. During this call, Dr. Tamer communicated to Mr. Murphy that the Inphi Board viewed Marvell’s $145.00 per share proposal as unacceptable, but reiterated Inphi’s continued interest in pursuing a potential strategic transaction with Marvell and indicated that a purchase price of $175.00 per share, 55% of which would be paid in cash and the remaining 45% of which would be paid in shares of stock, would be acceptable to Inphi. Dr. Tamer also indicated that Inphi’s revenue forecast for fiscal year 2021 had improved significantly in recent weeks. Mr. Murphy requested additional due diligence meetings and additional financial information regarding Inphi’s financial forecasts, and Dr. Tamer agreed to schedule due diligence meetings on October 4, 2020.
+
+SOURCE-MEANING REASONS
+1. The first sentence fixes the date and form of the Tamer-Murphy communication. The next sentence expressly attributes the Board's view to Tamer's report during that call. The proposed description retains both the report and attribution. It does not state that the Board met, voted or formed its view on October3.
+2. The deletion removes an observation about what the source does not specify. It does not remove a source-stated qualification. The source does not date the Board's formation of its view in this passage, but the retained description does not claim such a date.
+3. event_date remains null. relative_time remains 'Reported during the October 3, 2020 call'. subject remains 'Reported Inphi Board view of Marvell’s $145.00 per share proposal'. These fields preserve the distinction between the dated communication and the undated underlying view.
+4. The proposed value leaves every non-description field unchanged. In particular, conditions retains Tamer's continued interest and the $175.00 per share,55%cash/45%stock wording. Deleting the commentary does not remove that contrasting position or imply that Inphi rejected any possible transaction with Marvell.
+5. The September29 proposal remains the related event, candidate:6fd3222f877382a95bba2953d9ead2f057a26356e1bbfa32d6db6b0dd8554b23, evidence-span:b2758e318187bbaad391c0127e81411081a9f2a8b8a1fc3c5f1b3ea8ea2384ca, source-unit:649578cb73c94b9d88d74b1e4f037f1aee65db2c5b6d96005e7f2f224aebe2a6. That passage expressly calls it a preliminary non-binding proposal at $145.00 per share. This correction does not change its status or terms.
+6. The complete passage also reports forecast improvement and further diligence. Those are separate parts of the call, not qualifications deleted from this description. This review does not claim that this one record exhausts the whole call or authorise their deletion elsewhere.
+
+CHECKS AND LIMITS
+Read the complete relevant passage and surrounding saved source context, not only the audit's selected quote. Independently checked the canonical bundle passage text hash and presence of the candidate's exact quotation. Compared original/proposed values: only the final description sentence is removed; all other fields are equal.
+The saved proposal's empty validation_errors was not used as source proof. The original FIELD_SUPPORT_INCOMPLETE is retained in the historical audit; this review does not clear it in place.
+No source-stated qualification is lost by this exact deletion. Do not turn this result into approval to set a Board-decision date, classify the counterproposal as an agreed term, treat all listed actors as call attendees, or change conditions/reference fields.
+Next step remains exact correction preparation and independent code/provenance checks by root. This text is not an attached machine review or an applied correction.

@@ -1,0 +1,958 @@
+{
+  "deal": "forest-city-realty-trust-inc",
+  "deal_id": "f9c61065-a935-42a3-bc90-2f5a76670191",
+  "target": "Forest City Realty Trust, Inc.",
+  "generated_by": "scripts/enrich/derive-stance.js",
+  "deriver_version": "stance-v1.0.0",
+  "stance_updates": [
+    {
+      "position_id": "01b73d09-b60c-4cbe-a81e-9b9478b75f1e",
+      "action_id": "1e305c06-184d-547c-9844-e97338f40ad1",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$26.00 per share"
+    },
+    {
+      "position_id": "969b2016-a706-4301-9693-87af9cbe6d3b",
+      "action_id": "9b1caaa6-93e0-5b51-ae61-98bbcf29ba45",
+      "action_type": "special_committee_met",
+      "term_key": "due_diligence_scope",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "requests from Sponsor C and Sponsor D to involve operating partners in their respective evaluation of the Company"
+    },
+    {
+      "position_id": "94cc9633-01c9-4f28-a0ad-9039184d2b66",
+      "action_id": "87ef55b3-7330-53fa-92a0-f96efcae337d",
+      "action_type": "process_letter_issued",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "requested the submission of preliminary, non-binding indications of interest (“Round 1 indications”) by October 25, 2017"
+    },
+    {
+      "position_id": "39faeae1-a1e5-40dd-a628-93038ac4ecd1",
+      "action_id": "dd3f9b51-ac0c-50f8-b6e3-62fd17adc935",
+      "action_type": "market_check_outreach_made",
+      "term_key": "nda_standstill",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a standstill provision ranging from one year to two years in duration"
+    },
+    {
+      "position_id": "c9b848bd-8b94-4b09-9d3d-a402366a8974",
+      "action_id": "9e7e79ce-0803-56d4-bba7-964bc4e8d09a",
+      "action_type": "exclusivity_requested",
+      "term_key": "exclusivity",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "45 days of exclusivity in negotiations with us"
+    },
+    {
+      "position_id": "13cae901-4051-4dcf-a852-5b038489eb25",
+      "action_id": "4fb95cac-0fea-5cda-8c1e-5de9ae60b313",
+      "action_type": "exclusivity_requested",
+      "term_key": "exclusivity",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "exclusivity in negotiations with us for an unspecified period"
+    },
+    {
+      "position_id": "041424ca-e3e6-4d4b-bda4-d727d0785db5",
+      "action_id": "ff22a1e2-aaa6-50c3-a4dc-79092953f3ca",
+      "action_type": "ioi_submitted",
+      "term_key": "dividend_policy",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "the suspension of dividends"
+    },
+    {
+      "position_id": "31e89687-2b41-4eb1-82fa-24a95d11a8d2",
+      "action_id": "b514a4ee-c4cd-5806-959e-84d1f9d1b355",
+      "action_type": "exclusivity_requested",
+      "term_key": "exclusivity",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "conditioned on Sponsor A being granted exclusivity in negotiations with us for an unspecified period"
+    },
+    {
+      "position_id": "a7a04a0c-c77d-4e29-99d3-916a1f275a65",
+      "action_id": "10b85435-e9f7-5ec5-bf14-705a1293fcb1",
+      "action_type": "exclusivity_extended",
+      "term_key": "price_per_share",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "$26.00 per share"
+    },
+    {
+      "position_id": "732d262f-a36d-4b34-914e-af019f1e03ea",
+      "action_id": "d8bba771-226d-5804-881a-c9909c42950a",
+      "action_type": "exclusivity_requested",
+      "term_key": "exclusivity",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "contingent on a 45-day exclusivity period in negotiations with us"
+    },
+    {
+      "position_id": "38334c94-5e52-448c-b492-b04330903b71",
+      "action_id": "bc80e318-07e9-5316-8773-d888bf13cff6",
+      "action_type": "exclusivity_granted",
+      "term_key": "exclusivity",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "approved up to a 45-day exclusive negotiating period with Brookfield"
+    },
+    {
+      "position_id": "8e3f7f4b-7577-454b-81dc-0611a61b0717",
+      "action_id": "10167aa4-3cc2-599b-b102-e1a31692fe02",
+      "action_type": "approach_made",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "Brookfield be permitted to share information related to certain of our assets or a portfolio of certain of our assets with Sponsor A"
+    },
+    {
+      "position_id": "ae21715d-4ed8-438e-9877-03799a2a09df",
+      "action_id": "3a9babcb-0c8d-55c4-8a61-4e065df773fd",
+      "action_type": "consortium_permission_conveyed",
+      "term_key": "other",
+      "stance": "rejected",
+      "rule": "lex.did_not_accept",
+      "evidence": "would not accept",
+      "value_text": "the Company would not accept Brookfield’s request to share certain information about our assets with Sponsor A"
+    },
+    {
+      "position_id": "35624a64-4689-428e-a7cc-fc4ec87bcf0b",
+      "action_id": "3d453b42-7023-5a9a-95d3-1c45eab04284",
+      "action_type": "draft_exchanged",
+      "term_key": "exclusivity",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an exclusivity period of 30 days"
+    },
+    {
+      "position_id": "afd9258c-f91b-4c44-b738-14dc4f242d17",
+      "action_id": "3d453b42-7023-5a9a-95d3-1c45eab04284",
+      "action_type": "draft_exchanged",
+      "term_key": "exclusivity",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an extension for an additional 15 days"
+    },
+    {
+      "position_id": "04bd1226-30a6-40c5-99b8-6e718128b0f7",
+      "action_id": "10b85435-e9f7-5ec5-bf14-705a1293fcb1",
+      "action_type": "exclusivity_extended",
+      "term_key": "exclusivity",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "an additional 15 days beyond the initial Exclusivity Period of 30 days ending February 14, 2018"
+    },
+    {
+      "position_id": "ffc702ed-223e-481c-bc39-27f0981c928d",
+      "action_id": "15442384-e73e-522d-bac3-162f856de118",
+      "action_type": "draft_exchanged",
+      "term_key": "financing_condition",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "that closing of the merger would not occur prior to the completion of a marketing period with respect to the Brookfield Parties’ debt financing without the Brookfield Parties’ consent (the “Marketing Period Proposal”)"
+    },
+    {
+      "position_id": "c36b10fe-6ce0-4c61-b65d-420042025a26",
+      "action_id": "837c414a-82a0-5b56-9a88-b508d65e4f1d",
+      "action_type": "approach_made",
+      "term_key": "voting_support",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "that Brookfield would require that a merger support agreement be entered into by certain Ratner family stockholders"
+    },
+    {
+      "position_id": "d08452f7-d9e4-4e09-96a7-be9675dc1693",
+      "action_id": "3c5e5b15-5c0d-5c52-ad5c-4c6ee1f0078a",
+      "action_type": "exclusivity_extended",
+      "term_key": "exclusivity",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "our Board approved the potential extension of the Exclusivity Period to no later than March 14, 2018."
+    },
+    {
+      "position_id": "cf61dcc5-442d-4764-ad79-240a11010e45",
+      "action_id": "d6bdb97c-1e37-5ecf-b8d7-83c247f8f43d",
+      "action_type": "draft_exchanged",
+      "term_key": "reverse_termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a reverse termination fee payable by the Brookfield Parties to the Company (the “Reverse Termination Fee”) of 8% of the equity value of the Company at the merger consideration"
+    },
+    {
+      "position_id": "f2b1b58e-b5be-4e9d-9fa1-624db73338f8",
+      "action_id": "d6bdb97c-1e37-5ecf-b8d7-83c247f8f43d",
+      "action_type": "draft_exchanged",
+      "term_key": "specific_performance",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "and not specific performance (the “Pure Option Proposal”)"
+    },
+    {
+      "position_id": "59ee7c69-c445-40f4-adf6-f8cac609284b",
+      "action_id": "23d6745f-97c7-50eb-86a2-99277dde9407",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a termination fee payable by the Company to the Brookfield Parties in customary circumstances (the “Company Termination Fee”) of 4.5% of the equity value of the Company at the merger consideration"
+    },
+    {
+      "position_id": "3535323d-e66d-4e1f-979c-9f864597b677",
+      "action_id": "42c8155b-1604-5e0a-b88a-cadd4952827c",
+      "action_type": "exclusivity_extended",
+      "term_key": "exclusivity",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "approved the extension of the Exclusivity Period to March 9, 2018"
+    },
+    {
+      "position_id": "2e812018-24f3-48d5-b7b6-950a9316a351",
+      "action_id": "abb03317-fdc2-5ec1-9a02-f8b1f22e6861",
+      "action_type": "draft_exchanged",
+      "term_key": "expense_reimbursement",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a capped expense reimbursement of up to 1% of the equity value of the Company at the merger consideration if we failed to obtain stockholder approval of the merger"
+    },
+    {
+      "position_id": "b137651f-7412-486d-bb11-cb72f3bbbd8c",
+      "action_id": "d81fb368-10d8-54da-830e-de99279e92e2",
+      "action_type": "draft_exchanged",
+      "term_key": "specific_performance",
+      "stance": "rejected",
+      "rule": "lex.did_not_accept",
+      "evidence": "did not accept",
+      "value_text": "did not accept the Pure Option Proposal and instead reinserted the Specific Performance Proposal"
+    },
+    {
+      "position_id": "98914967-6bd8-4f57-921c-910ca31e5d85",
+      "action_id": "d81fb368-10d8-54da-830e-de99279e92e2",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "granted",
+      "rule": "lex.accepted",
+      "evidence": "accepted the",
+      "value_text": "accepted the Marketing Period Proposal"
+    },
+    {
+      "position_id": "4ce2a603-53b9-4236-9ce3-1a6c91ba9e3a",
+      "action_id": "d81fb368-10d8-54da-830e-de99279e92e2",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "rejected",
+      "rule": "lex.did_not_accept",
+      "evidence": "did not accept",
+      "value_text": "did not accept the Third-Party Consents Proposal"
+    },
+    {
+      "position_id": "a89e0160-1fe8-4461-870b-ee3a9e7d4c7b",
+      "action_id": "f5538fb5-87e6-505c-b434-45def692c01f",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "countered",
+      "rule": "lex.rather_than",
+      "evidence": "rather than",
+      "value_text": "a Company Termination Fee of 3.75% of the equity value of the Company at the merger consideration (rather than 4% as proposed in the March 2 draft), which would be payable in customary circumstances"
+    },
+    {
+      "position_id": "da1c8e69-a84c-4ed3-b347-2c79e9b229c9",
+      "action_id": "f5538fb5-87e6-505c-b434-45def692c01f",
+      "action_type": "draft_exchanged",
+      "term_key": "expense_reimbursement",
+      "stance": "countered",
+      "rule": "lex.bracketed",
+      "evidence": "bracketed",
+      "value_text": "accepted the Expense Reimbursement Proposal but left bracketed the amount of the cap for further discussion"
+    },
+    {
+      "position_id": "49182e63-e704-4726-abc0-42eb8f3bd8c5",
+      "action_id": "7af2f02e-a6cd-550e-a061-14e4d40db934",
+      "action_type": "draft_exchanged",
+      "term_key": "dividend_policy",
+      "stance": "rejected",
+      "rule": "lex.did_not_accept",
+      "evidence": "did not accept",
+      "value_text": "the March 5 draft did not accept the dividend and distribution terms first proposed in the February 19 draft, which are described above"
+    },
+    {
+      "position_id": "7fadb90d-3e3b-44e1-9ffe-a25360be6155",
+      "action_id": "d1057972-92f3-54e0-84a0-cdffb5f38507",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "rejected",
+      "rule": "lex.did_not_accept",
+      "evidence": "did not accept",
+      "value_text": "did not accept the Marketing Period Proposal"
+    },
+    {
+      "position_id": "2cc55545-5066-4411-8d54-86c100f838a1",
+      "action_id": "d1057972-92f3-54e0-84a0-cdffb5f38507",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "countered",
+      "rule": "lex.bracketed",
+      "evidence": "bracketed",
+      "value_text": "left bracketed the Third-Party Consents Proposal"
+    },
+    {
+      "position_id": "de958b4c-9f3e-473f-aa73-7ef0f1f71df5",
+      "action_id": "d1057972-92f3-54e0-84a0-cdffb5f38507",
+      "action_type": "draft_exchanged",
+      "term_key": "reverse_termination_fee",
+      "stance": "countered",
+      "rule": "lex.rather_than",
+      "evidence": "rather than",
+      "value_text": "proposed a Reverse Termination Fee of 10% of the equity value of the Company at the merger consideration (rather than 8% as proposed in the February 19 draft)"
+    },
+    {
+      "position_id": "924260fc-f079-44c4-b261-01330448c36f",
+      "action_id": "019289be-dd99-56cf-9129-3a4347f50c0f",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "rejected",
+      "rule": "lex.did_not_accept",
+      "evidence": "did not accept",
+      "value_text": "did not accept the Specific Performance Proposal and instead reinserted the Pure Option Proposal"
+    },
+    {
+      "position_id": "208c7c0f-cbd5-42ae-838e-b06232b3a265",
+      "action_id": "019289be-dd99-56cf-9129-3a4347f50c0f",
+      "action_type": "draft_exchanged",
+      "term_key": "reverse_termination_fee",
+      "stance": "countered",
+      "rule": "lex.rather_than",
+      "evidence": "rather than",
+      "value_text": "a Reverse Termination Fee of 8% of the equity value of the Company at the merger consideration (rather than 10% as proposed in the February 27 draft)"
+    },
+    {
+      "position_id": "d26ff816-7c4e-4c96-b3ad-1c1a9396c0a2",
+      "action_id": "019289be-dd99-56cf-9129-3a4347f50c0f",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "countered",
+      "rule": "lex.reinserted",
+      "evidence": "reinserted",
+      "value_text": "reinserted the Marketing Period Proposal"
+    },
+    {
+      "position_id": "fde0a1b1-0608-4c99-b206-fd0eac4592f3",
+      "action_id": "715f3237-47ec-54fa-bdbd-d19554d45b4a",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$25.00 per share in cash"
+    },
+    {
+      "position_id": "fbbadc3a-1004-4073-a782-1b977842b6ef",
+      "action_id": "3605d50b-1783-5967-8b56-d5bc21c786b7",
+      "action_type": "draft_exchanged",
+      "term_key": "dividend_policy",
+      "stance": "countered",
+      "rule": "lex.bracketed",
+      "evidence": "bracketed",
+      "value_text": "the February 27 draft bracketed for further discussion the proposals set forth in the February 19 draft described above"
+    },
+    {
+      "position_id": "97248867-162d-4a0d-9b7b-8d7a84ef9903",
+      "action_id": "7925952d-8bd7-5b8c-abfc-f45d6c3fc231",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$24.50 per share in cash"
+    },
+    {
+      "position_id": "b8ee8358-b70d-48ad-b154-f7f248d86930",
+      "action_id": "23df3f23-a9b0-5768-92a8-66e5166af647",
+      "action_type": "draft_exchanged",
+      "term_key": "dividend_policy",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "the March 2 draft contained the same terms proposed in the February 19 draft, which are described above"
+    },
+    {
+      "position_id": "819d51c4-ba1b-4f50-8bf9-93050c4fa5b7",
+      "action_id": "2cdf8de9-af96-5cc1-ba4c-7be78ba35d90",
+      "action_type": "draft_exchanged",
+      "term_key": "dividend_policy",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "the March 7 draft contemplated the same dividend and distribution terms first proposed in the February 19 draft and included in the March 2 draft described above"
+    },
+    {
+      "position_id": "96377767-4db7-44d7-8c2f-7ce88eeb6e33",
+      "action_id": "7925952d-8bd7-5b8c-abfc-f45d6c3fc231",
+      "action_type": "ioi_submitted",
+      "term_key": "dividend_policy",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "our cessation of future quarterly dividend payments"
+    },
+    {
+      "position_id": "c9aaa805-34e2-4322-b1fe-eb45b0e392d0",
+      "action_id": "7925952d-8bd7-5b8c-abfc-f45d6c3fc231",
+      "action_type": "ioi_submitted",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "our procurement of consents from certain joint venture partners to a change of control prior to signing a merger agreement"
+    },
+    {
+      "position_id": "82959daf-f5ce-4074-afad-48991a197758",
+      "action_id": "e609507b-05f3-55f3-adb9-bde99d5c4ddf",
+      "action_type": "draft_exchanged",
+      "term_key": "reverse_termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a Reverse Termination Fee of 8% of the equity value of the Company at the merger consideration"
+    },
+    {
+      "position_id": "2065c5b8-0052-400e-8a58-903cd172e101",
+      "action_id": "f58c3498-ca94-5c5d-b96c-8c781fa00c40",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a Company Termination Fee of 3.75% of the equity value of the Company at the merger consideration"
+    },
+    {
+      "position_id": "5a7fd364-dd8f-4e24-bf95-f601c0a5f50e",
+      "action_id": "f58c3498-ca94-5c5d-b96c-8c781fa00c40",
+      "action_type": "draft_exchanged",
+      "term_key": "expense_reimbursement",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a capped expense reimbursement of up to 1% of the equity value of the Company at the merger consideration if we failed to obtain stockholder approval of the merger"
+    },
+    {
+      "position_id": "8f959645-af9d-41b4-b339-dcb131b7a365",
+      "action_id": "d707e863-6c92-50ac-89c4-0b1402255795",
+      "action_type": "public_statement_issued",
+      "term_key": "other",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "extended the Nomination Window from 5:00 p.m., Eastern Time, on March 21, 2018 to 5:00 p.m., Eastern Time, on March 28, 2018"
+    },
+    {
+      "position_id": "e0a384ce-fa97-40fb-8293-70dffb83b270",
+      "action_id": "a61bc2ef-4fad-50b3-a205-bcf897ce9f57",
+      "action_type": "ioi_submitted",
+      "term_key": "dividend_policy",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "subject to the cessation of future quarterly dividends"
+    },
+    {
+      "position_id": "bdf828c2-c9eb-4ded-b383-ef5ca4a039e5",
+      "action_id": "a2323b78-a338-5ef1-b82a-659b26fa168b",
+      "action_type": "ioi_submitted",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "the Company’s agreement to limit transaction fees payable to its advisors to a specified level"
+    },
+    {
+      "position_id": "2205216c-d865-4daf-b9d4-6d33320054f5",
+      "action_id": "8ad69fd1-2a63-58c3-b761-44ed7cd576cb",
+      "action_type": "diligence_access_granted",
+      "term_key": "due_diligence_scope",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "confirmatory financial, accounting, tax, legal and organizational diligence"
+    },
+    {
+      "position_id": "bef75d6c-fe19-482e-9fe1-7a58d702e2bd",
+      "action_id": "83f4603c-084a-5068-a6f0-2e03f3fbcdaa",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$25.25 per share in cash"
+    },
+    {
+      "position_id": "3703144e-4c7a-4f24-ba9c-01c4309727a2",
+      "action_id": "726df788-6357-55d0-8824-a957a655a516",
+      "action_type": "draft_exchanged",
+      "term_key": "expense_reimbursement",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "the cap of up to 1% of the equity value of the Company at the merger consideration"
+    },
+    {
+      "position_id": "f9487e26-3de2-4f53-90d1-75e05050dda9",
+      "action_id": "1d386711-5451-586e-937b-bc371b454a8c",
+      "action_type": "draft_exchanged",
+      "term_key": "closing_conditions",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "neither our procurement of consents from any third party nor our completion of a pre-closing internal reorganization would be a condition precedent to the Brookfield Parties’ obligation to close the merger"
+    },
+    {
+      "position_id": "f0c20d49-891b-4726-953e-b598e6c7a94e",
+      "action_id": "32315406-8bc9-59f0-a0b1-8a0a3e19db85",
+      "action_type": "draft_exchanged",
+      "term_key": "closing_conditions",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "the Brookfield Parties would not be obligated to close the merger until the earlier of the date that certain unspecified third party consents to the merger were obtained and the five-month anniversary of the execution of the merger agreemen"
+    },
+    {
+      "position_id": "80fb43e5-b2b1-40c2-9e25-848b32dc5d46",
+      "action_id": "ce07287e-489a-584a-95ed-b30517eb8c75",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a Company Termination Fee of 3.75% of the equity"
+    },
+    {
+      "position_id": "046bb632-3a94-45c6-a43d-730ccfdfffee",
+      "action_id": "a052d24e-c331-55c8-aad9-478e2dcfa05d",
+      "action_type": "draft_exchanged",
+      "term_key": "reverse_termination_fee",
+      "stance": "granted",
+      "rule": "lex.accepted",
+      "evidence": "accepted the",
+      "value_text": "accepted the RTF Proposal"
+    },
+    {
+      "position_id": "353a80f4-7be9-43ee-9d70-4a19e1350153",
+      "action_id": "a052d24e-c331-55c8-aad9-478e2dcfa05d",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "rejected",
+      "rule": "lex.did_not_accept",
+      "evidence": "did not accept",
+      "value_text": "did not accept the Third-Party Consents Proposal and the No-Shop Termination Proposal"
+    },
+    {
+      "position_id": "33ac65ec-bb50-4f79-80e3-f24bf44540c1",
+      "action_id": "269e7332-cb42-5300-9515-3976b2b43f2d",
+      "action_type": "draft_exchanged",
+      "term_key": "reverse_termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a Reverse Termination Fee of 7% of the equity value of the Company at the merger consideration"
+    },
+    {
+      "position_id": "3b938614-dfdd-4831-84ef-2ed9cd712040",
+      "action_id": "269e7332-cb42-5300-9515-3976b2b43f2d",
+      "action_type": "draft_exchanged",
+      "term_key": "specific_performance",
+      "stance": "granted",
+      "rule": "lex.accepted",
+      "evidence": "accepted the",
+      "value_text": "accepted the Specific Performance Proposal"
+    },
+    {
+      "position_id": "7eba2054-8314-4b74-9153-05bb1315101e",
+      "action_id": "9b1caaa6-93e0-5b51-ae61-98bbcf29ba45",
+      "action_type": "special_committee_met",
+      "term_key": "due_diligence_scope",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "requests from Sponsor C and Sponsor D to involve operating partners in their respective evaluation of the Company"
+    },
+    {
+      "position_id": "5758b8d0-fc4b-4f20-9c93-1ece89ced90b",
+      "action_id": "27229bbe-380c-5d61-9cc5-1a1c8cd2c069",
+      "action_type": "approach_made",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "each made several requests that Brookfield and Sponsor A be permitted to partner with each other in connection with the strategic process"
+    },
+    {
+      "position_id": "6a35f524-f7ef-4b2c-8ff5-2c18b2373ec7",
+      "action_id": "ef3feb18-29df-5f91-b189-9ea1a99630d1",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$25.00 per share"
+    },
+    {
+      "position_id": "c003c02f-5c18-44ab-8cdb-c0199de6ab18",
+      "action_id": "6a20ac63-b916-5315-aafb-c05aea7787ba",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$26.00 per share in cash"
+    },
+    {
+      "position_id": "a4aadbc4-9584-4dcb-9720-d8eb9074e8e9",
+      "action_id": "70352c9a-07c4-5b4e-b3c2-0552584bec85",
+      "action_type": "ioi_submitted",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$25.71 per share of aggregate consideration"
+    },
+    {
+      "position_id": "3b6e7577-2a00-469e-93c7-e2436436d33b",
+      "action_id": "103f7835-2eb7-5c60-9839-4b55d2b8a5fe",
+      "action_type": "approach_made",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a request to a representative of Lazard that we permit Brookfield to work with Sponsor C as a potential equity financing source in connection with the transaction"
+    },
+    {
+      "position_id": "1b985942-b0dd-43ce-9fe0-72a62afda935",
+      "action_id": "15442384-e73e-522d-bac3-162f856de118",
+      "action_type": "draft_exchanged",
+      "term_key": "closing_conditions",
+      "stance": "countered",
+      "rule": "lex.bracketed",
+      "evidence": "bracketed",
+      "value_text": "that the Brookfield Parties’ obligation to close the merger would be conditioned on our receipt of certain unidentified third party consents, which was bracketed as subject to ongoing due diligence (the “Third-Party Consents Proposal”)"
+    },
+    {
+      "position_id": "fb217c91-7c65-4f1a-968d-8bc853a486dd",
+      "action_id": "23d6745f-97c7-50eb-86a2-99277dde9407",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a termination fee of 1% of the equity value of the Company at the merger consideration payable by the Company to the Brookfield Parties if a stockholder meeting was convened to approve the merger and we failed to obtain stockholder approval"
+    },
+    {
+      "position_id": "502be9c0-2a7d-43c5-92df-1f80f4ea9a6d",
+      "action_id": "ad5cd1ae-c1fd-5416-b7d3-52b522599172",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$25.00 per share"
+    },
+    {
+      "position_id": "571c40ac-16e4-41e3-a6cf-479e38cd436f",
+      "action_id": "be7158c0-7ae4-5a67-b25c-dd83d16926cf",
+      "action_type": "negotiation_session_held",
+      "term_key": "closing_conditions",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "continued to require that we obtain certain of these third party consents in connection with the merger as a condition precedent to the Brookfield Parties’ obligation to close the merger"
+    },
+    {
+      "position_id": "ebbbc5b6-b6ff-4214-85f2-6743641e5d87",
+      "action_id": "e96f88a8-40e0-5835-b131-23775c17c4b0",
+      "action_type": "draft_exchanged",
+      "term_key": "dividend_policy",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "that the per share consideration payable upon the closing of the merger would be reduced by the per share amount of any quarterly dividend paid by us between the signing of the merger agreement and the closing of the merger"
+    },
+    {
+      "position_id": "c5a75041-6699-4d39-9aac-89818d79a4e2",
+      "action_id": "abb03317-fdc2-5ec1-9a02-f8b1f22e6861",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "countered",
+      "rule": "lex.rather_than",
+      "evidence": "rather than",
+      "value_text": "a Company Termination Fee of 4% of the equity value of the Company at the merger consideration (rather than 3.25% as proposed in the February 27 draft), which would be payable in customary circumstances"
+    },
+    {
+      "position_id": "6ef119a1-5678-400d-8158-798362c2e257",
+      "action_id": "d81fb368-10d8-54da-830e-de99279e92e2",
+      "action_type": "draft_exchanged",
+      "term_key": "reverse_termination_fee",
+      "stance": "countered",
+      "rule": "lex.rather_than",
+      "evidence": "rather than",
+      "value_text": "proposed a Reverse Termination Fee of 9% of the equity value of the Company at the merger consideration (rather than 8% as proposed in the March 2 draft), which would be payable in customary circumstances"
+    },
+    {
+      "position_id": "42dce2ad-fd16-494f-be85-c366b157fc9f",
+      "action_id": "019289be-dd99-56cf-9129-3a4347f50c0f",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "countered",
+      "rule": "lex.bracketed",
+      "evidence": "bracketed",
+      "value_text": "left bracketed the Third-Party Consents Proposal"
+    },
+    {
+      "position_id": "1d623149-eab2-42e7-9773-70352a754c3f",
+      "action_id": "0873024d-a4b5-5515-a694-80707c865801",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "countered",
+      "rule": "lex.rather_than",
+      "evidence": "rather than",
+      "value_text": "contemplated a Company Termination Fee of 3.25% of the equity value of the Company at the merger consideration (rather than 4.5% as proposed in the February 19 draft), which would be payable in customary circumstances"
+    },
+    {
+      "position_id": "8b5b7bdb-00cd-403e-b75b-31353fa5d9a2",
+      "action_id": "3605d50b-1783-5967-8b56-d5bc21c786b7",
+      "action_type": "draft_exchanged",
+      "term_key": "expense_reimbursement",
+      "stance": "countered",
+      "rule": "lex.bracketed",
+      "evidence": "bracketed",
+      "value_text": "proposed a capped expense reimbursement, the amount of which was bracketed for discussion, if prior to the date a stockholder meeting was convened to approve the merger, an alternative acquisition proposal was publicly disclosed and was not"
+    },
+    {
+      "position_id": "53ff94f0-6488-4fee-9088-ac3d6cfa37ae",
+      "action_id": "7925952d-8bd7-5b8c-abfc-f45d6c3fc231",
+      "action_type": "ioi_submitted",
+      "term_key": "closing_conditions",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "our procurement of consents from certain governmental entities to a change of control related to the Company’s assets and development projects as a condition precedent to the Brookfield Parties’ obligation to close the merger"
+    },
+    {
+      "position_id": "dcb6034b-f1b5-4683-b24a-d09ddc062980",
+      "action_id": "cf3baaa5-1310-5e21-8260-55d68c3dce7e",
+      "action_type": "ioi_submitted",
+      "term_key": "closing_conditions",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "not conditioning the Brookfield Parties’ obligation to close the merger on (1) our procurement of consents from any joint venture partners to a change of control prior to signing a merger agreement, (2) our procurement of consents from any "
+    },
+    {
+      "position_id": "f32eb330-b93c-4e7f-b3ca-2481ec5c50da",
+      "action_id": "2f18ca4d-36b6-50ab-a756-87bc828193bf",
+      "action_type": "draft_exchanged",
+      "term_key": "reverse_termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a Reverse Termination Fee of 9% of the equity value of the Company at the merger consideration"
+    },
+    {
+      "position_id": "e3d76cee-f85d-476c-b635-6c260fda49e1",
+      "action_id": "1d386711-5451-586e-937b-bc371b454a8c",
+      "action_type": "draft_exchanged",
+      "term_key": "specific_performance",
+      "stance": "granted",
+      "rule": "lex.acceptable",
+      "evidence": "would be acceptable",
+      "value_text": "the Specific Performance Proposal, as described above, which Mr. Ordan had previously confirmed would be acceptable to Brookfield"
+    },
+    {
+      "position_id": "0fcf0d65-087c-49e3-b018-6f5b3613f95b",
+      "action_id": "925547dd-60fb-5c4e-b9f7-dab2356236bf",
+      "action_type": "counterproposal_made",
+      "term_key": "price_per_share",
+      "stance": "countered",
+      "rule": "type.speech_act_counters",
+      "evidence": null,
+      "value_text": "$25.50 per share in cash"
+    },
+    {
+      "position_id": "470df7b4-4248-4d89-a98a-26085ca4f632",
+      "action_id": "a61bc2ef-4fad-50b3-a205-bcf897ce9f57",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$24.50 per share in cash"
+    },
+    {
+      "position_id": "68d14f11-cd8a-480b-ab46-65b57a050d48",
+      "action_id": "70352c9a-07c4-5b4e-b3c2-0552584bec85",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$22.60 per share"
+    },
+    {
+      "position_id": "c97895e6-5e1b-4271-a1cb-192d405e3eee",
+      "action_id": "a2323b78-a338-5ef1-b82a-659b26fa168b",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$25.35 per share in cash"
+    },
+    {
+      "position_id": "da7f78ca-fdfa-45fe-8776-c78d4c2568a4",
+      "action_id": "f45a686f-bfe7-5b78-ba3d-af2b7aadd3bd",
+      "action_type": "approach_made",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a per share amount in the “high $23s” range"
+    },
+    {
+      "position_id": "c3572223-0405-4dfa-b520-a1afc1e9a1a0",
+      "action_id": "f044e3c5-8023-5d11-8e68-56b1c3115ddb",
+      "action_type": "draft_exchanged",
+      "term_key": "expense_reimbursement",
+      "stance": "rejected",
+      "rule": "lex.did_not_accept",
+      "evidence": "did not accept",
+      "value_text": "did not accept the condition that such expense reimbursement would only be available if prior to the date a stockholder meeting was convened to approve the merger, an alternative acquisition proposal was publicly disclosed and was not withd"
+    },
+    {
+      "position_id": "838b701c-bdad-4b91-8beb-11f7fa8679b3",
+      "action_id": "e96f88a8-40e0-5835-b131-23775c17c4b0",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "that we would make the special REIT taxable income distribution, if applicable"
+    },
+    {
+      "position_id": "4b1b39e5-f022-4864-b476-f5c1a2436984",
+      "action_id": "d1057972-92f3-54e0-84a0-cdffb5f38507",
+      "action_type": "draft_exchanged",
+      "term_key": "specific_performance",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "proposed that we would be able to seek specific performance of the Brookfield Parties’ obligation to close the merger in the event all conditions precedent to the Brookfield Parties’ obligation to close the merger were satisfied and the Bro"
+    }
+  ],
+  "left_null": [
+    {
+      "position_id": "0309f343-f06b-4bcd-9692-6a1442c2cebe",
+      "action_id": "c039ea9c-72ec-5bb2-9074-75d30cd03818",
+      "action_type": "board_met",
+      "term_key": "governance_social_terms",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "pursue a settlement (the “settlement”) with Starboard, Scopia and RMS that would include the reconstitution of our Board",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "761305b1-637d-4c48-864a-5b43213e5ca4",
+      "action_id": "45337cdb-c1d5-5576-8cd6-2dc901b65768",
+      "action_type": "negotiation_session_held",
+      "term_key": "governance_social_terms",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "alter its director nomination rights from four members of the Ratner family to two designees",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "ca2e6165-59ec-485e-b943-78440998d452",
+      "action_id": "0d5cda72-b0b4-593f-bcc1-a6d9158d1c98",
+      "action_type": "negotiation_session_held",
+      "term_key": "management_retention",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "the treatment of equity and long-term incentive cash awards in the merger and certain employee compensation, retention and severance matters, including with respect to both executive and non-executive level employees",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "4f115539-3bde-40ce-ab38-02991d567342",
+      "action_id": "fb673284-3b02-582e-ad45-deb815e08e80",
+      "action_type": "negotiation_session_held",
+      "term_key": "consideration_mix",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "exchanging a portion of their common stock in connection with the merger for alternative consideration that would provide tax deferral to recipients of such alternative consideration",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "ce4faa76-ba42-4404-8573-ce3543f2365e",
+      "action_id": "af5b58b2-1210-5202-a850-44c63f618880",
+      "action_type": "negotiation_session_held",
+      "term_key": "closing_conditions",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "the Brookfield Parties would not be obligated to close the merger until the earlier of the date that an agreed list of third party consents to the merger were obtained and December 10, 2018",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "96e76128-cc1e-4ef6-a1a5-cf5e2b11ddee",
+      "action_id": "b5fec394-dde2-5b61-8885-1c7da4157eb4",
+      "action_type": "special_committee_met",
+      "term_key": "other",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "the initial transaction committee approved Brookfield’s request to share certain information about our assets with Sponsor A",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "70d091bd-9253-4f34-9997-04bba89c46fb",
+      "action_id": "47051915-6ae5-5ad5-b3c4-06d6b218f14a",
+      "action_type": "negotiation_session_held",
+      "term_key": "no_shop",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "the Brookfield Parties would be entitled to terminate the merger agreement and to receive a Company Termination Fee if, prior to the time stockholder approval of the merger is obtained, but not after, the Company or any director committed a",
+      "reason": "deliberative_no_speech_act"
+    }
+  ]
+}

@@ -20,11 +20,10 @@ test('browser-safe registry digests remain pinned to their payloads', () => {
   assert.equal(materialContracts.DIGEST, registryFingerprint(materialContracts.FINGERPRINT_INPUT_V1));
   assert.equal(materialityQualifiers.DIGEST, registryFingerprint(materialityQualifiers.FINGERPRINT_INPUT_V1));
 });
-test('Stage 2Y-C replay baseline is current', () => {
-  const root = path.resolve(__dirname, '..');
-  const run = spawnSync(process.execPath, [path.resolve(root, 'scripts/stage-2y-registry-substrate-replay.mjs'), '--check', '--baseline', 'evidence/canonical-v2/stage-2y-registry-substrate-head-baseline.json'], { cwd: root, encoding: 'utf8' });
-  assert.equal(run.status, 0, run.stderr);
-});
+// Whether the committed replay baseline is current is proved by the named CI
+// gate `npm run gate:replay-baseline` (see .github/workflows/ci.yml, job
+// evidence-gates), which replays every admitted corpus run once per exact
+// input digest. It is not part of `npm test`.
 
 test('the browser-consumed taxonomy does not load Node crypto through the registry', () => {
   const root = path.resolve(__dirname, '..');
@@ -66,10 +65,12 @@ function acceptedDiff(overrides = {}) {
       moved_previously_resolved_claim_count: 0,
       newly_resolved_claim_count: 1,
       replay_error_count: 0,
+      open_world_rise_family_count: 0,
     },
     moved_previously_resolved_claims: [],
     newly_resolved_claims: [{}],
     replay_errors: [],
+    open_world_by_family: [{ family: 'ONE', before: 1, after: 1, delta: 0 }],
     ...overrides,
   };
   return { ...body, comparison_digest: `sha256:${sha256Hex(Buffer.from(canonicalJson(body), 'utf8'))}` };
@@ -117,6 +118,24 @@ test('the audited writer derives a complete baseline from accepted semantic move
   assert.equal(baseline.accepted_resolution_diff.comparison_digest, acceptedDiff().comparison_digest);
 });
 
+test('the audited writer accepts the Phase A resolution diff shape', async () => {
+  const { buildAcceptedBaseline } = await import(path.resolve(__dirname, '..', 'scripts/stage-2y-registry-substrate-replay.mjs'));
+  const phaseA = acceptedDiff({
+    schema_version: 'STAGE_2Y_A_RESOLUTION_SET_DIFF/V1',
+    phase: 'PHASE_A_MATERIAL_CONTRACTS',
+  });
+  const baseline = buildAcceptedBaseline({
+    replay: baselineSourceReplay(),
+    accepted_diff: phaseA,
+    accepted_diff_path: 'evidence/canonical-v2/stage-2y-a-resolution-set-diff.json',
+    accepted_diff_sha256: 'sha256:phase-a-diff-file',
+    head_commit: 'a'.repeat(40),
+    replay_harness_sha256: 'sha256:harness',
+    resolver_source_digest: 'sha256:resolver',
+  });
+  assert.equal(baseline.accepted_resolution_diff.comparison_digest, phaseA.comparison_digest);
+});
+
 test('the audited writer rejects unaccepted movement, bad evidence identity and replay errors', async () => {
   const { buildAcceptedBaseline } = await import(path.resolve(__dirname, '..', 'scripts/stage-2y-registry-substrate-replay.mjs'));
   const args = {
@@ -129,6 +148,17 @@ test('the audited writer rejects unaccepted movement, bad evidence identity and 
   });
   assert.throws(() => buildAcceptedBaseline({ ...args, accepted_diff: moved }), /ACCEPTED_DIFF_MOVED_PREVIOUSLY_RESOLVED/);
   assert.throws(() => buildAcceptedBaseline({ ...args, accepted_diff: { ...acceptedDiff(), comparison_digest: 'sha256:bad' } }), /ACCEPTED_DIFF_DIGEST_MISMATCH/);
+  const openWorldRise = acceptedDiff({
+    summary: { ...acceptedDiff().summary, open_world_rise_family_count: 1 },
+    open_world_by_family: [{ family: 'ONE', before: 1, after: 2, delta: 1 }],
+  });
+  assert.throws(() => buildAcceptedBaseline({ ...args, accepted_diff: openWorldRise }), /ACCEPTED_DIFF_OPEN_WORLD_RISE/);
+  const { comparison_digest: _digest, open_world_by_family: _openWorld, ...missingOpenWorldBody } = acceptedDiff();
+  const missingOpenWorldEvidence = {
+    ...missingOpenWorldBody,
+    comparison_digest: `sha256:${sha256Hex(Buffer.from(canonicalJson(missingOpenWorldBody), 'utf8'))}`,
+  };
+  assert.throws(() => buildAcceptedBaseline({ ...args, accepted_diff: missingOpenWorldEvidence }), /ACCEPTED_DIFF_OPEN_WORLD_RISE/);
   const erroredReplay = baselineSourceReplay({
     excluded_runs: [{ name: 'two', reason: 'INPUT_REJECTED' }],
     runs: [baselineSourceReplay().runs[0], { name: 'two', outcome: 'EXCLUDED', reason: 'INPUT_REJECTED' }],

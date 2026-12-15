@@ -1,0 +1,51 @@
+INPHI: PROSPECTIVE OPINION WHOLE-VALUE SOURCE REVIEW
+27 October 2026
+
+Verdict: both unchanged proposed values are SOURCE_SUPPORTED, subject to the identity and eligibility limits below. This is independent agent source review, not application, selection, human acceptance, publication or retrospective validation under profile2.14. No source/frozen edits or model calls.
+
+FIRST PROPOSED VALUE
+Candidate: candidate:e56d0355a718e8a1cf83cf862ea864193957a0b868fe25dd0b39b852a393e0aa
+Retained proposal: candidate-source-audit-proposal:9a04d885a253c09331af9e514e3c08f1ad87252e3fa681faed0d450480b13fa6
+Root-reported in-memory prospective correction: prospective-audit-proposal-correction:2b360746e9dd57a4e77e352607412a98fe15a82cc3e472dbbeec8ea648a52332
+
+SECOND PROPOSED VALUE
+Candidate: candidate:73da7f347cbf3aef95842dce0138df5a104f10f57970d3e12063591b2f05b8cc
+Retained proposal: candidate-source-audit-proposal:956ca696b6fe20e5efe7b8ecfc493712d5baf6a69eccefa040dc4128b1184de7
+Root-reported in-memory prospective correction: prospective-audit-proposal-correction:728a32acab8c0b21c7c09096945cd120403ac56c5781ce8e14b23d9d43f09fdb
+
+COMMON RETAINED EVIDENCE
+Audit: candidate-source-audit:9673e2dafd5d02bd35ca156391fca18e81537c31f0207e784df184220a077b80.
+Snapshot: analysis-snapshot:c5580ffdd48b151df97ecf5bb45184f55bbe609daa29366401b9039c66636365.
+Canonical bundle: .extract-runs/inphi-ordinary214-audit27-20261020-v2/registry/intake/7d2f750640528fa469ea536d709002bf53dfa84f1fe5050c8990f5bce0f003f0/source/local-source-bundle.json.
+Document:4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777.
+Source73: source-unit:c02eddfd674586ec8b2dd121351633938910ab040962d128f08bc993f5da939c; bytes438595-439258; text SHA256:10d0f128e2cc83663a109bd4ad59c001ea1f794dafb7b423732b7946e827f28a.
+Source74: source-unit:a3d9c9ab91338b30521b7cd1548a33687d36f8800eec73cc724503ba819cb762; bytes439280-440330; text SHA256:b77b07da670a99e6228d9150937065939ec037eafacedd10ea5cf3ecb40cf099.
+Read both full canonical passages. Independently checked the text hashes and each proposal's cited field-support quotations against canonical text and exact offsets. Each proposal cites 11 distinct evidence identifiers. No mismatch in source wording was found.
+
+EXACT RELEVANT SOURCE WORDING
+Source73: 'Also on October 28, 2020, the Inphi Board held a meeting in the afternoon, with representatives of Qatalyst Partners and Pillsbury in attendance. At the meeting, representatives of Qatalyst Partners reviewed Qatalyst Partners’ financial analyses of the Delaware Merger Consideration with the Inphi Board, and rendered to the Inphi Board its oral opinion, which was subsequently confirmed in writing, to the effect that as of October 28, 2020, and based upon and subject to the various assumptions, qualifications, limitations and other matters set forth therein, the Delaware Merger Consideration to be received pursuant to, and in accordance with, the terms of'
+Source74 continues: 'the Merger Agreement, by the holders of Inphi Shares, other than Marvell or any affiliate of Marvell, was fair, from a financial point of view, to such holders, as more fully described in the section titled “The Mergers— Opinion of Inphi’s Financial Advisor, Qatalyst Partners.”'
+
+FIELD VERDICTS FOR EACH VALUE
+/opinion_date: SUPPORTED for both, October28,2020 is the oral delivery and opinion's as-of date, not an inferred written-confirmation date.
+/relative_time: SUPPORTED. First 'At the meeting'; second 'At the Inphi Board meeting in the afternoon'. Source73 states both facts expressly.
+/adviser: SUPPORTED for both, Qatalyst Partners, not Pillsbury or both attendees collectively.
+/recipient: SUPPORTED for both, Inphi Board. The financial fairness beneficiaries are the qualified holders, a different role retained in the conclusion.
+/subject: SUPPORTED. First 'Delaware Merger Consideration'; second financial fairness of that consideration to holders excluding Marvell/affiliates. Both match the joined source.
+/disclosed_conclusion: SUPPORTED for both. The identical proposed conclusion preserves 'to be received', October28 as-of qualification, assumptions/qualifications/limitations/other matters, Merger Agreement terms, financial-point-of-view limitation and the exclusion of Marvell/affiliates. It does not say consideration was already received, that closing occurred, or that the transaction was fair in every respect.
+/opinion_form: SUPPORTED for both, ORAL_CONFIRMED_IN_WRITING. The source expressly states oral delivery subsequently confirmed in writing.
+/written_opinion_date: UNKNOWN_PRESERVED for both, null. Neither passage states when the confirmation was written. Do not copy October28 into this field or infer October29 from the later signing account.
+/delivery_state: SUPPORTED for both, EXPRESSLY_DELIVERED, based on 'rendered to the Inphi Board its oral opinion'.
+/qualifications: SUPPORTED for both. Each retains the same three substantive items: October28 as-of date; assumptions/qualifications/limitations/other matters; holders other than Marvell or any affiliate. Different array order does not change their meaning. This does not reproduce or purport to exhaust the separate opinion's full assumptions.
+
+ADVICE REFERENCES
+First /advice_reference: SUPPORTED as a source anchor to the financial-analyses review immediately preceding delivery in the same sentence. Exact anchor: adviser.advice, document above, source73, evidence-span:9fbbb3b1ced1cf52f0fed073885d619ed36f3a722722f6ebf06dec877ca7c4e0; bytes438741-438900; quotation SHA256:8b100cb30829981b3a954c4b08c6e1b6083f37407f5eec2ff7930979605439bb.
+Exact quote: 'At the meeting, representatives of Qatalyst Partners reviewed Qatalyst Partners’ financial analyses of the Delaware Merger Consideration with the Inphi Board'.
+The retained advice candidate is candidate:fe9724df068822db48add7fcc123dfeacc7480825d0ce1e1f3d17e8ba0439f4b, ADVICE_REPORTED_ONLY with disclosed_substance null. Linking this review does not disclose the financial analyses' contents, clear that advice record's holds or attribute legal advice to Qatalyst.
+Second /advice_reference: NULL_PRESERVED, not a claim that no preceding review occurred. The source supports the same contextual relationship, but the retained proposal does not supply it. This is a linkage omission, not an unsupported positive assertion. Do not silently populate the reference during qualification. Any later grouping must account for the shared source activity.
+
+SINGLE-OPINION IDENTITY AND LIMITS
+Source74 continues source73's unfinished sentence. These are two extracted records of one reported Qatalyst opinion, not evidence of two oral deliveries or separate written opinions. Both proposed values may be source-supported independently, but downstream counting or presentation must not treat them as two opinions. This review does not merge them automatically.
+The rest of source74 separately reports no updates to an earlier conflicts letter, Pillsbury's legal review and Board approval. None expands the fairness conclusion. No updates is not no conflicts; Board approval is not execution or closing.
+The second original conclusion's 'received' wording and omitted qualifications remain unsupported in the historical audit. Both historical SOURCE_AUDIT_PROPOSAL_VALUE_INVALID results remain, and the second original FIELD_SUPPORT_INCOMPLETE remains. Prospective2.15 completeness is a separate qualification of the exact retained proposed values, not erasure of those findings.
+Preparation IDs above were supplied by root. This independent review read the retained proposals directly and did not reopen or apply root's in-memory corrections. Before use, bind this review to the exact saved correction/value/evidence and preserve all current holds until the authorised downstream route is checked.

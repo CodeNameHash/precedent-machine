@@ -1,0 +1,1281 @@
+generated_at: 2026-07-09T06:28:05.803Z
+source: derived from 12 seed deals (verified events only) + latest WP5 level-2 motif run
+min_cohort_n: 8
+sequence_motifs:
+  - pattern:
+      - indication_received
+      - board_meeting
+    support_count: 11
+  - pattern:
+      - outreach_by_bidder
+      - negotiation_meeting
+    support_count: 11
+  - pattern:
+      - outreach_by_bidder
+      - negotiation_meeting
+      - board_meeting
+    support_count: 10
+  - pattern:
+      - legal_counsel_engaged
+      - negotiation_meeting
+    support_count: 10
+  - pattern:
+      - management_projections_delivered
+      - negotiation_meeting
+      - board_meeting
+    support_count: 10
+  - pattern:
+      - legal_counsel_engaged
+      - board_meeting
+    support_count: 10
+  - pattern:
+      - financial_advisor_engaged
+      - board_meeting
+    support_count: 9
+  - pattern:
+      - outreach_by_bidder
+      - indication_received
+      - negotiation_meeting
+    support_count: 9
+  - pattern:
+      - outreach_by_bidder
+      - board_meeting
+    support_count: 9
+  - pattern:
+      - indication_received
+      - board_meeting
+      - negotiation_meeting
+    support_count: 9
+  - pattern:
+      - legal_counsel_engaged
+      - negotiation_meeting
+      - board_meeting
+    support_count: 9
+  - pattern:
+      - management_projections_delivered
+      - board_meeting
+      - negotiation_meeting
+    support_count: 9
+  - pattern:
+      - outreach_by_target
+      - board_meeting
+      - negotiation_meeting
+    support_count: 9
+  - pattern:
+      - fairness_opinion_delivered
+      - announcement
+    support_count: 9
+  - pattern:
+      - legal_counsel_engaged
+      - board_meeting
+      - fairness_opinion_delivered
+      - announcement
+    support_count: 8
+cohorts:
+  all_deals:
+    n: 12
+    typical_sections_in_order: &a1
+      - initial_engagement_with_advisors
+      - first_bidder_contact
+      - nda
+      - management_projections_delivery
+      - board_committee_formation
+      - competing_outreach_summary
+      - price_negotiation_rounds
+      - exclusivity_period
+      - fairness_opinion
+      - final_terms_and_signing
+    typical_events_present:
+      - event_type: board_meeting
+        presence_rate: 1
+        deals_present: 12
+        deals_total: 12
+        section: price_negotiation_rounds
+        example: &a4
+          deal: BCPE Pequod Buyer, Inc. / Envestnet, Inc.
+          filing_version_id: b636becb-d899-4cca-9a35-255fbef79993
+          char_start: 181909
+          char_end: 181988
+          verbatim: On March 27, 2024, the Board held a meeting to discuss the March Bain Proposal.
+      - event_type: financial_advisor_engaged
+        presence_rate: 1
+        deals_present: 12
+        deals_total: 12
+        section: initial_engagement_with_advisors
+        example: &a8
+          deal: Merck & Co., Inc. / Prometheus Biosciences, Inc.
+          filing_version_id: 865df0c8-a30c-4a34-b831-23b2d4581cb3
+          char_start: 181913
+          char_end: 181988
+          verbatim: On April 3, 2023, Prometheus executed an engagement letter with Centerview.
+      - event_type: indication_received
+        presence_rate: 1
+        deals_present: 12
+        deals_total: 12
+        section: first_bidder_contact
+        example: &a9
+          deal: Pfizer Inc. / Metsera, Inc.
+          filing_version_id: 2e9c389b-3531-4e09-8075-80c5adbf3024
+          char_start: 150462
+          char_end: 150575
+          verbatim: "On August 11, 2025, both Pfizer and Party 2 sent non-binding proposals to acquire Metsera on the following terms:"
+      - event_type: legal_counsel_engaged
+        presence_rate: 1
+        deals_present: 12
+        deals_total: 12
+        section: initial_engagement_with_advisors
+        example: &a10
+          deal: Antlia Holdings LLC / Forest City Realty Trust, Inc.
+          filing_version_id: 57485cfc-fbc6-4988-86a9-aedc0ab156ac
+          char_start: 221165
+          char_end: 221302
+          verbatim: On June 22, 2018, our Board retained Wachtell, Lipton, Rosen & Katz (“Wachtell Lipton”) to provide legal advice regarding these subjects.
+      - event_type: negotiation_meeting
+        presence_rate: 1
+        deals_present: 12
+        deals_total: 12
+        section: price_negotiation_rounds
+        example: &a13
+          deal: The Goodyear Tire & Rubber Company / Cooper Tire & Rubber Company
+          filing_version_id: 6d9df795-b75e-47f3-8401-9619d93e0e85
+          char_start: 240363
+          char_end: 240438
+          verbatim: On January 29, 2021, Paul Weiss sent a draft merger agreement to Jones Day.
+      - event_type: outreach_by_bidder
+        presence_rate: 1
+        deals_present: 12
+        deals_total: 12
+        section: first_bidder_contact
+        example: &a14
+          deal: QXO, Inc. / TopBuild Corp.
+          filing_version_id: 40dbde7e-9616-406e-bf45-5bc6725e8082
+          char_start: 284689
+          char_end: 284763
+          verbatim: In early January 2026, Mr. Essaid contacted Mr. Buck requesting a meeting.
+      - event_type: agreement_signed
+        presence_rate: 0.92
+        deals_present: 11
+        deals_total: 12
+        section: final_terms_and_signing
+        example: &a2
+          deal: BCPE Pequod Buyer, Inc. / Envestnet, Inc.
+          filing_version_id: b636becb-d899-4cca-9a35-255fbef79993
+          char_start: 237007
+          char_end: 237121
+          verbatim: Following the meeting of the Board, the Merger Agreement and the Ancillary Agreements were executed July 11, 2024.
+      - event_type: announcement
+        presence_rate: 0.92
+        deals_present: 11
+        deals_total: 12
+        section: final_terms_and_signing
+        example: &a3
+          deal: QXO, Inc. / TopBuild Corp.
+          filing_version_id: 40dbde7e-9616-406e-bf45-5bc6725e8082
+          char_start: 315041
+          char_end: 315138
+          verbatim: On April 19, 2026, TopBuild and QXO issued a joint press release announcing the proposed mergers.
+      - event_type: fairness_opinion_delivered
+        presence_rate: 0.92
+        deals_present: 11
+        deals_total: 12
+        section: fairness_opinion
+        example: &a6
+          deal: QXO, Inc. / TopBuild Corp.
+          filing_version_id: 40dbde7e-9616-406e-bf45-5bc6725e8082
+          char_start: 309613
+          char_end: 309762
+          verbatim: Morgan Stanley subsequently delivered to the QXO board its written opinion, dated April 18, 2026, to the effect that, as of that date, and based upon
+      - event_type: nda_signed
+        presence_rate: 0.92
+        deals_present: 11
+        deals_total: 12
+        section: nda
+        example: &a12
+          deal: The Goodyear Tire & Rubber Company / Cooper Tire & Rubber Company
+          filing_version_id: 6d9df795-b75e-47f3-8401-9619d93e0e85
+          char_start: 229497
+          char_end: 229589
+          verbatim: Cooper Tire and Goodyear executed the mutual confidentiality agreement on November 20, 2020.
+      - event_type: outreach_by_target
+        presence_rate: 0.92
+        deals_present: 11
+        deals_total: 12
+        section: competing_outreach_summary
+        example: &a15
+          deal: Pfizer Inc. / Metsera, Inc.
+          filing_version_id: 2e9c389b-3531-4e09-8075-80c5adbf3024
+          char_start: 147299
+          char_end: 147382
+          verbatim: Also on January 24, 2025, Pfizer was granted access to Metsera’s virtual data room.
+      - event_type: management_projections_delivered
+        presence_rate: 0.75
+        deals_present: 9
+        deals_total: 12
+        section: management_projections_delivery
+        example: &a11
+          deal: QXO, Inc. / TopBuild Corp.
+          filing_version_id: 40dbde7e-9616-406e-bf45-5bc6725e8082
+          char_start: 297091
+          char_end: 297250
+          verbatim: On March 10, 2026, at the instruction of the TopBuild board, representatives of Goldman Sachs and RBCCM shared TopBuild’s forecast with QXO and Morgan Stanley.
+      - event_type: financial_advisor_disclosure_letter_delivered
+        presence_rate: 0.67
+        deals_present: 8
+        deals_total: 12
+        section: initial_engagement_with_advisors
+        example: &a17
+          deal: The Goodyear Tire & Rubber Company / Cooper Tire & Rubber Company
+          filing_version_id: 6d9df795-b75e-47f3-8401-9619d93e0e85
+          char_start: 229705
+          char_end: 229799
+          verbatim: On November 23, 2020, Goldman Sachs delivered to Cooper Tire a relationship disclosure letter.
+      - event_type: process_paused
+        presence_rate: 0.67
+        deals_present: 8
+        deals_total: 12
+        section: price_negotiation_rounds
+        example: &a16
+          deal: Pfizer Inc. / Metsera, Inc.
+          filing_version_id: 2e9c389b-3531-4e09-8075-80c5adbf3024
+          char_start: 147149
+          char_end: 147297
+          verbatim: On January 24, 2025, representatives of Party 1 advised representatives of Metsera that it did not intend to submit a revised proposal at that time.
+      - event_type: exclusivity_requested
+        presence_rate: 0.5
+        deals_present: 6
+        deals_total: 12
+        section: null
+        example: &a5
+          deal: BCPE Pequod Buyer, Inc. / Envestnet, Inc.
+          filing_version_id: b636becb-d899-4cca-9a35-255fbef79993
+          char_start: 222738
+          char_end: 222903
+          verbatim: On June 22, 2024, a representative of Bain contacted Morgan Stanley with an offer price of $63.00 per share in cash with an exclusivity period through July 10, 2024.
+      - event_type: financial_advisor_conflict_cleared
+        presence_rate: 0.5
+        deals_present: 6
+        deals_total: 12
+        section: initial_engagement_with_advisors
+        example: null
+      - event_type: related_party_agreement_disclosed
+        presence_rate: 0.33
+        deals_present: 4
+        deals_total: 12
+        section: null
+        example: &a21
+          deal: Sophos Inc. / SecureWorks Corp.
+          filing_version_id: c054fa04-537c-43f3-bee2-b25285dad96c
+          char_start: 161800
+          char_end: 161956
+          verbatim: Sophos, Dell, Merger Sub and the Company executed and delivered the Support Agreement, in each case, prior to the opening of the market on October 21, 2024.
+      - event_type: contingent_payout_disclosed
+        presence_rate: 0.25
+        deals_present: 3
+        deals_total: 12
+        section: null
+        example: null
+      - event_type: director_conflict_cleared
+        presence_rate: 0.25
+        deals_present: 3
+        deals_total: 12
+        section: board_committee_formation
+        example: null
+      - event_type: exclusivity_granted
+        presence_rate: 0.25
+        deals_present: 3
+        deals_total: 12
+        section: exclusivity_period
+        example: &a19
+          deal: BCPE Pequod Buyer, Inc. / Envestnet, Inc.
+          filing_version_id: b636becb-d899-4cca-9a35-255fbef79993
+          char_start: 232308
+          char_end: 232465
+          verbatim: On June 25, 2024, representatives of Paul, Weiss and Ropes exchanged drafts of the exclusivity agreement, the final form of which was agreed to that evening.
+      - event_type: financial_advisor_conflict_disclosed
+        presence_rate: 0.25
+        deals_present: 3
+        deals_total: 12
+        section: initial_engagement_with_advisors
+        example: &a7
+          deal: Rocket Companies, Inc. / Redfin Corporation
+          filing_version_id: a23c3bf2-5039-4866-a0c4-c2ba8ef7b1c9
+          char_start: 207591
+          char_end: 207887
+          verbatim: On January 21, 2025, representatives of Goldman Sachs provided to management of Redfin materials that summarized, based on theoretical models, the potential effects of the announcement and of the consummation of the Merger on the Capped Call Transactions to which Goldman Sachs is a counterparty.
+      - event_type: special_committee_formed
+        presence_rate: 0.25
+        deals_present: 3
+        deals_total: 12
+        section: board_committee_formation
+        example: &a22
+          deal: Rocket Companies, Inc. / Redfin Corporation
+          filing_version_id: a23c3bf2-5039-4866-a0c4-c2ba8ef7b1c9
+          char_start: 198711
+          char_end: 198894
+          verbatim: On December 12, 2024, the Redfin Board established a committee of independent directors (the “Strategic Matters Committee”), comprised of David Lissy, Bradley Singer and James Slavet.
+      - event_type: special_committee_meeting
+        presence_rate: 0.25
+        deals_present: 3
+        deals_total: 12
+        section: board_committee_formation
+        example: &a23
+          deal: Rocket Companies, Inc. / Redfin Corporation
+          filing_version_id: a23c3bf2-5039-4866-a0c4-c2ba8ef7b1c9
+          char_start: 199775
+          char_end: 199928
+          verbatim: On December 13, 2024, the Strategic Matters Committee met, with members of Redfin’s senior management and representatives of Goldman Sachs in attendance.
+      - event_type: director_ownership_disclosed
+        presence_rate: 0.17
+        deals_present: 2
+        deals_total: 12
+        section: board_committee_formation
+        example: &a18
+          deal: IonQ, Inc. / SkyWater Technology, Inc.
+          filing_version_id: a7c84047-3ed8-4b50-a74c-18452eeffe90
+          char_start: 159085
+          char_end: 159293
+          verbatim: On November 26, 2025, Loren Unterseher, a SkyWater director and a significant holder of SkyWater common stock, also had a telephone discussion with Mr. de Masi regarding IonQ’s interest in acquiring SkyWater.
+      - event_type: process_resumed
+        presence_rate: 0.17
+        deals_present: 2
+        deals_total: 12
+        section: price_negotiation_rounds
+        example: null
+      - event_type: activist_position_disclosed
+        presence_rate: 0.08
+        deals_present: 1
+        deals_total: 12
+        section: null
+        example: &a24
+          deal: Antlia Holdings LLC / Forest City Realty Trust, Inc.
+          filing_version_id: 57485cfc-fbc6-4988-86a9-aedc0ab156ac
+          char_start: 136649
+          char_end: 136841
+          verbatim: We received feedback from stockholders who held, in the aggregate, approximately 55 percent of the outstanding shares of our common stock as of August 22, 2017, including Starboard and Scopia.
+      - event_type: director_conflict_disclosed
+        presence_rate: 0.08
+        deals_present: 1
+        deals_total: 12
+        section: board_committee_formation
+        example: null
+      - event_type: exclusivity_terminated
+        presence_rate: 0.08
+        deals_present: 1
+        deals_total: 12
+        section: exclusivity_period
+        example: null
+      - event_type: family_member_relationship_disclosed
+        presence_rate: 0.08
+        deals_present: 1
+        deals_total: 12
+        section: null
+        example: null
+      - event_type: legal_counsel_conflict_disclosed
+        presence_rate: 0.08
+        deals_present: 1
+        deals_total: 12
+        section: initial_engagement_with_advisors
+        example: null
+      - event_type: litigation_filed
+        presence_rate: 0.08
+        deals_present: 1
+        deals_total: 12
+        section: null
+        example: &a20
+          deal: Pfizer Inc. / Metsera, Inc.
+          filing_version_id: 5767f5a2-89b5-492e-b744-c89ca73b92a5
+          char_start: 70513
+          char_end: 70653
+          verbatim: On November 3, 2025, Pfizer filed the Sherman Act and Clayton Act Complaint in the United States District Court for the District of Delaware
+  sector:Healthcare:
+    n: 1
+    typical_sections_in_order: *a1
+    typical_events_present:
+      - event_type: agreement_signed
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: final_terms_and_signing
+        example: *a2
+      - event_type: announcement
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: final_terms_and_signing
+        example: *a3
+      - event_type: board_meeting
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: price_negotiation_rounds
+        example: *a4
+      - event_type: contingent_payout_disclosed
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: null
+        example: null
+      - event_type: director_conflict_cleared
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: board_committee_formation
+        example: null
+      - event_type: exclusivity_requested
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: null
+        example: *a5
+      - event_type: fairness_opinion_delivered
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: fairness_opinion
+        example: *a6
+      - event_type: financial_advisor_conflict_cleared
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: initial_engagement_with_advisors
+        example: null
+      - event_type: financial_advisor_conflict_disclosed
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: initial_engagement_with_advisors
+        example: *a7
+      - event_type: financial_advisor_engaged
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: initial_engagement_with_advisors
+        example: *a8
+      - event_type: indication_received
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: first_bidder_contact
+        example: *a9
+      - event_type: legal_counsel_engaged
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: initial_engagement_with_advisors
+        example: *a10
+      - event_type: management_projections_delivered
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: management_projections_delivery
+        example: *a11
+      - event_type: nda_signed
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: nda
+        example: *a12
+      - event_type: negotiation_meeting
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: price_negotiation_rounds
+        example: *a13
+      - event_type: outreach_by_bidder
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: first_bidder_contact
+        example: *a14
+      - event_type: outreach_by_target
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: competing_outreach_summary
+        example: *a15
+      - event_type: process_paused
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: price_negotiation_rounds
+        example: *a16
+    insufficient_data: true
+  sector:Food & Beverage:
+    n: 1
+    typical_sections_in_order: *a1
+    typical_events_present:
+      - event_type: agreement_signed
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: final_terms_and_signing
+        example: *a2
+      - event_type: announcement
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: final_terms_and_signing
+        example: *a3
+      - event_type: board_meeting
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: price_negotiation_rounds
+        example: *a4
+      - event_type: fairness_opinion_delivered
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: fairness_opinion
+        example: *a6
+      - event_type: financial_advisor_conflict_cleared
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: initial_engagement_with_advisors
+        example: null
+      - event_type: financial_advisor_disclosure_letter_delivered
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: initial_engagement_with_advisors
+        example: *a17
+      - event_type: financial_advisor_engaged
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: initial_engagement_with_advisors
+        example: *a8
+      - event_type: indication_received
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: first_bidder_contact
+        example: *a9
+      - event_type: legal_counsel_engaged
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: initial_engagement_with_advisors
+        example: *a10
+      - event_type: management_projections_delivered
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: management_projections_delivery
+        example: *a11
+      - event_type: nda_signed
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: nda
+        example: *a12
+      - event_type: negotiation_meeting
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: price_negotiation_rounds
+        example: *a13
+      - event_type: outreach_by_bidder
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: first_bidder_contact
+        example: *a14
+      - event_type: outreach_by_target
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: competing_outreach_summary
+        example: *a15
+    insufficient_data: true
+  sector:Biopharma:
+    n: 3
+    typical_sections_in_order: *a1
+    typical_events_present:
+      - event_type: agreement_signed
+        presence_rate: 1
+        deals_present: 3
+        deals_total: 3
+        section: final_terms_and_signing
+        example: *a2
+      - event_type: announcement
+        presence_rate: 1
+        deals_present: 3
+        deals_total: 3
+        section: final_terms_and_signing
+        example: *a3
+      - event_type: board_meeting
+        presence_rate: 1
+        deals_present: 3
+        deals_total: 3
+        section: price_negotiation_rounds
+        example: *a4
+      - event_type: fairness_opinion_delivered
+        presence_rate: 1
+        deals_present: 3
+        deals_total: 3
+        section: fairness_opinion
+        example: *a6
+      - event_type: financial_advisor_engaged
+        presence_rate: 1
+        deals_present: 3
+        deals_total: 3
+        section: initial_engagement_with_advisors
+        example: *a8
+      - event_type: indication_received
+        presence_rate: 1
+        deals_present: 3
+        deals_total: 3
+        section: first_bidder_contact
+        example: *a9
+      - event_type: legal_counsel_engaged
+        presence_rate: 1
+        deals_present: 3
+        deals_total: 3
+        section: initial_engagement_with_advisors
+        example: *a10
+      - event_type: nda_signed
+        presence_rate: 1
+        deals_present: 3
+        deals_total: 3
+        section: nda
+        example: *a12
+      - event_type: negotiation_meeting
+        presence_rate: 1
+        deals_present: 3
+        deals_total: 3
+        section: price_negotiation_rounds
+        example: *a13
+      - event_type: outreach_by_bidder
+        presence_rate: 1
+        deals_present: 3
+        deals_total: 3
+        section: first_bidder_contact
+        example: *a14
+      - event_type: outreach_by_target
+        presence_rate: 1
+        deals_present: 3
+        deals_total: 3
+        section: competing_outreach_summary
+        example: *a15
+      - event_type: contingent_payout_disclosed
+        presence_rate: 0.67
+        deals_present: 2
+        deals_total: 3
+        section: null
+        example: null
+      - event_type: exclusivity_requested
+        presence_rate: 0.67
+        deals_present: 2
+        deals_total: 3
+        section: null
+        example: *a5
+      - event_type: management_projections_delivered
+        presence_rate: 0.67
+        deals_present: 2
+        deals_total: 3
+        section: management_projections_delivery
+        example: *a11
+      - event_type: process_paused
+        presence_rate: 0.67
+        deals_present: 2
+        deals_total: 3
+        section: price_negotiation_rounds
+        example: *a16
+      - event_type: director_conflict_cleared
+        presence_rate: 0.33
+        deals_present: 1
+        deals_total: 3
+        section: board_committee_formation
+        example: null
+      - event_type: director_ownership_disclosed
+        presence_rate: 0.33
+        deals_present: 1
+        deals_total: 3
+        section: board_committee_formation
+        example: *a18
+      - event_type: exclusivity_granted
+        presence_rate: 0.33
+        deals_present: 1
+        deals_total: 3
+        section: exclusivity_period
+        example: *a19
+      - event_type: exclusivity_terminated
+        presence_rate: 0.33
+        deals_present: 1
+        deals_total: 3
+        section: exclusivity_period
+        example: null
+      - event_type: financial_advisor_conflict_cleared
+        presence_rate: 0.33
+        deals_present: 1
+        deals_total: 3
+        section: initial_engagement_with_advisors
+        example: null
+      - event_type: financial_advisor_disclosure_letter_delivered
+        presence_rate: 0.33
+        deals_present: 1
+        deals_total: 3
+        section: initial_engagement_with_advisors
+        example: *a17
+      - event_type: litigation_filed
+        presence_rate: 0.33
+        deals_present: 1
+        deals_total: 3
+        section: null
+        example: *a20
+      - event_type: process_resumed
+        presence_rate: 0.33
+        deals_present: 1
+        deals_total: 3
+        section: price_negotiation_rounds
+        example: null
+      - event_type: related_party_agreement_disclosed
+        presence_rate: 0.33
+        deals_present: 1
+        deals_total: 3
+        section: null
+        example: *a21
+      - event_type: special_committee_formed
+        presence_rate: 0.33
+        deals_present: 1
+        deals_total: 3
+        section: board_committee_formation
+        example: *a22
+      - event_type: special_committee_meeting
+        presence_rate: 0.33
+        deals_present: 1
+        deals_total: 3
+        section: board_committee_formation
+        example: *a23
+    insufficient_data: true
+  sector:Real Estate:
+    n: 2
+    typical_sections_in_order: *a1
+    typical_events_present:
+      - event_type: agreement_signed
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: final_terms_and_signing
+        example: *a2
+      - event_type: announcement
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: final_terms_and_signing
+        example: *a3
+      - event_type: board_meeting
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: price_negotiation_rounds
+        example: *a4
+      - event_type: fairness_opinion_delivered
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: fairness_opinion
+        example: *a6
+      - event_type: financial_advisor_conflict_disclosed
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: initial_engagement_with_advisors
+        example: *a7
+      - event_type: financial_advisor_disclosure_letter_delivered
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: initial_engagement_with_advisors
+        example: *a17
+      - event_type: financial_advisor_engaged
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: initial_engagement_with_advisors
+        example: *a8
+      - event_type: indication_received
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: first_bidder_contact
+        example: *a9
+      - event_type: legal_counsel_engaged
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: initial_engagement_with_advisors
+        example: *a10
+      - event_type: management_projections_delivered
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: management_projections_delivery
+        example: *a11
+      - event_type: nda_signed
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: nda
+        example: *a12
+      - event_type: negotiation_meeting
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: price_negotiation_rounds
+        example: *a13
+      - event_type: outreach_by_bidder
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: first_bidder_contact
+        example: *a14
+      - event_type: outreach_by_target
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: competing_outreach_summary
+        example: *a15
+      - event_type: process_paused
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: price_negotiation_rounds
+        example: *a16
+      - event_type: special_committee_formed
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: board_committee_formation
+        example: *a22
+      - event_type: special_committee_meeting
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: board_committee_formation
+        example: *a23
+      - event_type: activist_position_disclosed
+        presence_rate: 0.5
+        deals_present: 1
+        deals_total: 2
+        section: null
+        example: *a24
+      - event_type: director_conflict_cleared
+        presence_rate: 0.5
+        deals_present: 1
+        deals_total: 2
+        section: board_committee_formation
+        example: null
+      - event_type: exclusivity_granted
+        presence_rate: 0.5
+        deals_present: 1
+        deals_total: 2
+        section: exclusivity_period
+        example: *a19
+      - event_type: exclusivity_requested
+        presence_rate: 0.5
+        deals_present: 1
+        deals_total: 2
+        section: null
+        example: *a5
+      - event_type: family_member_relationship_disclosed
+        presence_rate: 0.5
+        deals_present: 1
+        deals_total: 2
+        section: null
+        example: null
+      - event_type: financial_advisor_conflict_cleared
+        presence_rate: 0.5
+        deals_present: 1
+        deals_total: 2
+        section: initial_engagement_with_advisors
+        example: null
+      - event_type: legal_counsel_conflict_disclosed
+        presence_rate: 0.5
+        deals_present: 1
+        deals_total: 2
+        section: initial_engagement_with_advisors
+        example: null
+      - event_type: process_resumed
+        presence_rate: 0.5
+        deals_present: 1
+        deals_total: 2
+        section: price_negotiation_rounds
+        example: null
+      - event_type: related_party_agreement_disclosed
+        presence_rate: 0.5
+        deals_present: 1
+        deals_total: 2
+        section: null
+        example: *a21
+    insufficient_data: true
+  sector:Automotive:
+    n: 1
+    typical_sections_in_order: *a1
+    typical_events_present:
+      - event_type: board_meeting
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: price_negotiation_rounds
+        example: *a4
+      - event_type: fairness_opinion_delivered
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: fairness_opinion
+        example: *a6
+      - event_type: financial_advisor_disclosure_letter_delivered
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: initial_engagement_with_advisors
+        example: *a17
+      - event_type: financial_advisor_engaged
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: initial_engagement_with_advisors
+        example: *a8
+      - event_type: indication_received
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: first_bidder_contact
+        example: *a9
+      - event_type: legal_counsel_engaged
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: initial_engagement_with_advisors
+        example: *a10
+      - event_type: nda_signed
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: nda
+        example: *a12
+      - event_type: negotiation_meeting
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: price_negotiation_rounds
+        example: *a13
+      - event_type: outreach_by_bidder
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: first_bidder_contact
+        example: *a14
+      - event_type: outreach_by_target
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: competing_outreach_summary
+        example: *a15
+    insufficient_data: true
+  sector:Financial Technology:
+    n: 1
+    typical_sections_in_order: *a1
+    typical_events_present:
+      - event_type: agreement_signed
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: final_terms_and_signing
+        example: *a2
+      - event_type: announcement
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: final_terms_and_signing
+        example: *a3
+      - event_type: board_meeting
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: price_negotiation_rounds
+        example: *a4
+      - event_type: exclusivity_granted
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: exclusivity_period
+        example: *a19
+      - event_type: exclusivity_requested
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: null
+        example: *a5
+      - event_type: financial_advisor_conflict_cleared
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: initial_engagement_with_advisors
+        example: null
+      - event_type: financial_advisor_disclosure_letter_delivered
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: initial_engagement_with_advisors
+        example: *a17
+      - event_type: financial_advisor_engaged
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: initial_engagement_with_advisors
+        example: *a8
+      - event_type: indication_received
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: first_bidder_contact
+        example: *a9
+      - event_type: legal_counsel_engaged
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: initial_engagement_with_advisors
+        example: *a10
+      - event_type: management_projections_delivered
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: management_projections_delivery
+        example: *a11
+      - event_type: nda_signed
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: nda
+        example: *a12
+      - event_type: negotiation_meeting
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: price_negotiation_rounds
+        example: *a13
+      - event_type: outreach_by_bidder
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: first_bidder_contact
+        example: *a14
+      - event_type: outreach_by_target
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: competing_outreach_summary
+        example: *a15
+      - event_type: process_paused
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: price_negotiation_rounds
+        example: *a16
+    insufficient_data: true
+  sector:Technology:
+    n: 2
+    typical_sections_in_order: *a1
+    typical_events_present:
+      - event_type: agreement_signed
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: final_terms_and_signing
+        example: *a2
+      - event_type: announcement
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: final_terms_and_signing
+        example: *a3
+      - event_type: board_meeting
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: price_negotiation_rounds
+        example: *a4
+      - event_type: fairness_opinion_delivered
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: fairness_opinion
+        example: *a6
+      - event_type: financial_advisor_engaged
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: initial_engagement_with_advisors
+        example: *a8
+      - event_type: indication_received
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: first_bidder_contact
+        example: *a9
+      - event_type: legal_counsel_engaged
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: initial_engagement_with_advisors
+        example: *a10
+      - event_type: nda_signed
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: nda
+        example: *a12
+      - event_type: negotiation_meeting
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: price_negotiation_rounds
+        example: *a13
+      - event_type: outreach_by_bidder
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: first_bidder_contact
+        example: *a14
+      - event_type: related_party_agreement_disclosed
+        presence_rate: 1
+        deals_present: 2
+        deals_total: 2
+        section: null
+        example: *a21
+      - event_type: director_conflict_disclosed
+        presence_rate: 0.5
+        deals_present: 1
+        deals_total: 2
+        section: board_committee_formation
+        example: null
+      - event_type: director_ownership_disclosed
+        presence_rate: 0.5
+        deals_present: 1
+        deals_total: 2
+        section: board_committee_formation
+        example: *a18
+      - event_type: exclusivity_requested
+        presence_rate: 0.5
+        deals_present: 1
+        deals_total: 2
+        section: null
+        example: *a5
+      - event_type: financial_advisor_conflict_cleared
+        presence_rate: 0.5
+        deals_present: 1
+        deals_total: 2
+        section: initial_engagement_with_advisors
+        example: null
+      - event_type: financial_advisor_disclosure_letter_delivered
+        presence_rate: 0.5
+        deals_present: 1
+        deals_total: 2
+        section: initial_engagement_with_advisors
+        example: *a17
+      - event_type: management_projections_delivered
+        presence_rate: 0.5
+        deals_present: 1
+        deals_total: 2
+        section: management_projections_delivery
+        example: *a11
+      - event_type: outreach_by_target
+        presence_rate: 0.5
+        deals_present: 1
+        deals_total: 2
+        section: competing_outreach_summary
+        example: *a15
+      - event_type: process_paused
+        presence_rate: 0.5
+        deals_present: 1
+        deals_total: 2
+        section: price_negotiation_rounds
+        example: *a16
+    insufficient_data: true
+  sector:Building Products:
+    n: 1
+    typical_sections_in_order: *a1
+    typical_events_present:
+      - event_type: agreement_signed
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: final_terms_and_signing
+        example: *a2
+      - event_type: announcement
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: final_terms_and_signing
+        example: *a3
+      - event_type: board_meeting
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: price_negotiation_rounds
+        example: *a4
+      - event_type: fairness_opinion_delivered
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: fairness_opinion
+        example: *a6
+      - event_type: financial_advisor_disclosure_letter_delivered
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: initial_engagement_with_advisors
+        example: *a17
+      - event_type: financial_advisor_engaged
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: initial_engagement_with_advisors
+        example: *a8
+      - event_type: indication_received
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: first_bidder_contact
+        example: *a9
+      - event_type: legal_counsel_engaged
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: initial_engagement_with_advisors
+        example: *a10
+      - event_type: management_projections_delivered
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: management_projections_delivery
+        example: *a11
+      - event_type: negotiation_meeting
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: price_negotiation_rounds
+        example: *a13
+      - event_type: outreach_by_bidder
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: first_bidder_contact
+        example: *a14
+      - event_type: outreach_by_target
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: competing_outreach_summary
+        example: *a15
+      - event_type: process_paused
+        presence_rate: 1
+        deals_present: 1
+        deals_total: 1
+        section: price_negotiation_rounds
+        example: *a16
+    insufficient_data: true

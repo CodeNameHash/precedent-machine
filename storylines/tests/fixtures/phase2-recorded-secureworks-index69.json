@@ -1,0 +1,101 @@
+{
+  "fixture_schema": "storylines-phase2-recorded-fixture/1.0.0",
+  "use": "DEVELOPMENT_RECORDED_NOT_LEGALLY_ADJUDICATED",
+  "qualification_eligibility": "INELIGIBLE_FOR_QUALIFICATION",
+  "human_adjudication": "NO_HUMAN_ADJUDICATION",
+  "analysis_snapshot_id": "analysis-snapshot:d84611f30a07f757028dcb60976819ee0d235c86726f80fbe0f085df9e7d02a0",
+  "audit_batch_id": "candidate-source-audit-batch:166ecf042df884d381586e14e20eec82593b69a27a746c3b5096652753c9588f",
+  "target_process_profile_binding": {
+    "profile_id": "storylines-process-extraction",
+    "version": "2.1.0",
+    "process_contract_version": "storylines-process-extraction/2.1.0",
+    "occurrence_identity_version": "4.0.0",
+    "concepts_digest": "83d81f526d8bac60fd5991cd935cedc50bed67edbf51839cb413f6bfcea033de"
+  },
+  "candidates": [
+    {
+      "candidate_id": "candidate:f946a5944751eabb197d21cd543a292181195d4c031f425c0ff260c0f481a2d1",
+      "concept_id": "agreement.termination_right",
+      "value": {
+        "agreement_name": "Merger Agreement",
+        "right_holder": "Sophos",
+        "trigger": "Dell had failed to execute and deliver the Written Consent",
+        "deadline": "the day following the execution of the Merger Agreement"
+      },
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:0b12f5e658ad2f9bef8c765e5429b4b6062301afdc1e6f43713eb8b7aa73b50a",
+      "evidence": {
+        "evidence_span_id": "evidence-span:9cc7c2d6ca1516dd50ebc88bb623be42cd8792f5f82181544a5898b3123a973b",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:0b12f5e658ad2f9bef8c765e5429b4b6062301afdc1e6f43713eb8b7aa73b50a",
+        "start_byte": 176554,
+        "end_byte": 176741,
+        "quotation": "Sophos would have been permitted to terminate the Merger Agreement if Dell had failed to execute and deliver the Written Consent by the day following the execution of the Merger Agreement",
+        "quotation_sha256": "0c330b50fe91902e8d9c76ee5a6d80f5fc862b53e58297b05e5ba791101f0175",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:a4b8a9656ccd7c2712691bfb3f8797e76f7f0be671b8cffbf418c19ba353418b",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "agreement_name": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+        "right_holder": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+        "trigger": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+        "deadline": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] }
+      }
+    }
+  ],
+  "source_units": [
+    {
+      "source_unit_id": "source-unit:626899f79f62b66d07c30fcd31ba43f7d5a1d29f66eb24721b1037c369ecd41b",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 176301,
+      "end_byte": 176514,
+      "text_sha256": "1e92cfe7a41d693ac02bd0fe8af24da3fa30e8b4dde01683f2ef36c826c6c345",
+      "text": "No Solicitation. The fact that the Merger Agreement restricts the Company’s ability to actively solicit Acquisition Proposals, subject to certain exceptions that expired upon the delivery of the Written Consent.",
+      "sequence_index": 227
+    },
+    {
+      "source_unit_id": "source-unit:0b12f5e658ad2f9bef8c765e5429b4b6062301afdc1e6f43713eb8b7aa73b50a",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 176523,
+      "end_byte": 176877,
+      "text_sha256": "9b64817ea7d9588aea84fd442e30dc043e545466c016d9bafd46e90afce90ff3",
+      "text": "Written Consent. The fact that Sophos would have been permitted to terminate the Merger Agreement if Dell had failed to execute and deliver the Written Consent by the day following the execution of the Merger Agreement, and the obligation, for the Company to pay Sophos $26,000,000, in certain circumstances, upon the termination of the Merger Agreement.",
+      "sequence_index": 230
+    }
+  ],
+  "audit_findings": [
+    {
+      "candidate_id": "candidate:f946a5944751eabb197d21cd543a292181195d4c031f425c0ff260c0f481a2d1",
+      "field_support": [
+        { "json_pointer": "/agreement_name", "origin": "CANDIDATE_QUOTATION", "citations": [{ "source_unit_id": "source-unit:0b12f5e658ad2f9bef8c765e5429b4b6062301afdc1e6f43713eb8b7aa73b50a", "quotation": "terminate the Merger Agreement" }] },
+        { "json_pointer": "/right_holder", "origin": "CANDIDATE_QUOTATION", "citations": [{ "source_unit_id": "source-unit:0b12f5e658ad2f9bef8c765e5429b4b6062301afdc1e6f43713eb8b7aa73b50a", "quotation": "Sophos would have been permitted to terminate the Merger Agreement" }] },
+        { "json_pointer": "/trigger", "origin": "CANDIDATE_QUOTATION", "citations": [{ "source_unit_id": "source-unit:0b12f5e658ad2f9bef8c765e5429b4b6062301afdc1e6f43713eb8b7aa73b50a", "quotation": "if Dell had failed to execute and deliver the Written Consent" }] },
+        { "json_pointer": "/deadline", "origin": "CANDIDATE_QUOTATION", "citations": [{ "source_unit_id": "source-unit:0b12f5e658ad2f9bef8c765e5429b4b6062301afdc1e6f43713eb8b7aa73b50a", "quotation": "by the day following the execution of the Merger Agreement" }] }
+      ],
+      "source_findings": [],
+      "concept_fit": {
+        "state": "UNCERTAIN",
+        "reason": "The source supports the stated conditional termination permission. No canonical concept semantics were supplied, so concept fit cannot be confirmed.",
+        "citations": [{ "source_unit_id": "source-unit:0b12f5e658ad2f9bef8c765e5429b4b6062301afdc1e6f43713eb8b7aa73b50a", "quotation": "Sophos would have been permitted to terminate the Merger Agreement if Dell had failed to execute and deliver the Written Consent by the day following the execution of the Merger Agreement" }]
+      }
+    }
+  ],
+  "audit_proposals": [],
+  "audit_request_binding": {
+    "purpose": "candidate-source-audit",
+    "contract_version": "storylines-candidate-source-audit/2.1.0",
+    "source_audit_profile": {
+      "profile_id": "storylines-candidate-source-audit",
+      "version": "2.1.0",
+      "contract_version": "storylines-candidate-source-audit/2.1.0",
+      "selector_version": "consecutive-source-window-with-direct-references/1.0.0",
+      "candidate_selector": "ALL_SNAPSHOT_CANDIDATES",
+      "reference_candidate_selector": "DIRECT_CANDIDATE_REFERENCES",
+      "coverage_scope": "CHECKED_SOURCE_UNITS_ONLY",
+      "limits": { "preceding_source_units": 1, "following_source_units": 2, "max_source_units_per_batch": 12, "max_candidates_per_batch": 6, "max_batch_bytes": 98304 }
+    },
+    "model_run_id": "candidate-source-audit-model-run:26c8a3bdbccd356b010c4dcb1dc47471ecc67b96d696caaed950ec910690ece4"
+  }
+}

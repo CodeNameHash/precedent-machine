@@ -1,0 +1,7 @@
+'use strict';
+const {createRegisteredCombinedReadingRegistration}=require('./registered-combined-reading-binding');
+const prior=require('./registered-qts-may14-reading');
+const {registration_id:oldId,...body}=prior.registration;
+const registration=createRegisteredCombinedReadingRegistration({...body,registration_key:'qts-june6-detail-background-20261019',reading_revision:'f730cb202242fad25fa21bd060818299a2ff80b6956ff83e55bcbc0471641257',preview_id:'combined-lawyer-reading-preview:88346172b22fb30da226ff99078ab604974135b77523e49e490b005eceb03c63',source_account_id:'ordinary-chronological-account:bf95b34022d87de4bf275989c8b9653979eebb22884a1b8662ed9b451800dc12',fact_account_id:'combined-fact-account:a1f6977b89acbb0866b70cf30a65f9b36c9932227e63bdd03b2857bb8ee8f20b',event_account_id:'combined-event-account:2b3b2d91b691c70b6b964a67c91643657aec01d04e9428a919b4782d0b4a3453',source_index_id:'combined-lawyer-reading-source-index:defd789d672781a58e2376c99fe38229ecff889b75a80a8a66bff4d66d01ded8',layout_id:'combined-lawyer-reading-layout:c4f51decd12933a878919cff1656b28d9714b681988e561286d1d86d71d3dbe8'});
+const artifact={...prior.artifact,previewDirectory:'.extract-runs/qts-june6-quotation-preview-20261019-v2',compiled:{path:'.extract-runs/qts-june6-quotation-compiled-20261019-v2/compiled.json',sha256:'8c47d7df94a8758785d9e936da024cffff003921d81b3ba3f6fdaa1487f7f89a'},boardTopicReview:require('../../server-data/qts-june6-detail-board-topic-review-20261019.json')};
+module.exports={registration,artifact};

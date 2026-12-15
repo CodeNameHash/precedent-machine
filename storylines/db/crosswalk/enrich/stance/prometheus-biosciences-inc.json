@@ -1,0 +1,267 @@
+{
+  "deal": "prometheus-biosciences-inc",
+  "deal_id": "eee4f270-4f7b-48b8-a66d-4d1a0ddc82d7",
+  "target": "Prometheus Biosciences, Inc.",
+  "generated_by": "scripts/enrich/derive-stance.js",
+  "deriver_version": "stance-v1.0.0",
+  "stance_updates": [
+    {
+      "position_id": "813f7c0d-fc43-422e-9035-647ee8393dcc",
+      "action_id": "0559fc9f-80d4-59aa-a917-c23613c2816e",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$167.50 per share, in cash"
+    },
+    {
+      "position_id": "5426dbdc-d4d0-46ad-af38-b91451f11f35",
+      "action_id": "519183d6-cc23-54f7-a5eb-98b21b1c2e03",
+      "action_type": "document_executed",
+      "term_key": "nda_standstill",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "ten included a standstill provision, none of which included a “don’t ask, don’t waive” provision"
+    },
+    {
+      "position_id": "812ac035-9e00-4543-babe-6ae7c3e6c648",
+      "action_id": "4adc0889-bef8-5c13-aa13-36b15c9ec397",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$150.00 per share in cash"
+    },
+    {
+      "position_id": "ab541f9c-a56f-42a0-8c31-2f9e648b7ce1",
+      "action_id": "c0193e0b-eee2-5bfc-aa45-f8d082972f26",
+      "action_type": "diligence_access_granted",
+      "term_key": "price_per_share",
+      "stance": "countered",
+      "rule": "lex.would_need_to",
+      "evidence": "would need to",
+      "value_text": "Merck would need to significantly increase its offer price before Prometheus would be willing to enter into a potential strategic transaction"
+    },
+    {
+      "position_id": "00e939f6-9eae-4683-8e6e-db60c6757026",
+      "action_id": "ecc86387-4749-56dd-a6a1-efe97cf97021",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "included seller-friendly provisions with respect to representations, warranties and covenants"
+    },
+    {
+      "position_id": "f1a6f870-f417-4c86-8aa3-79443746a1a5",
+      "action_id": "ecc86387-4749-56dd-a6a1-efe97cf97021",
+      "action_type": "draft_exchanged",
+      "term_key": "reverse_termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "no reverse termination fee"
+    },
+    {
+      "position_id": "d3170f6c-195b-4e57-b8a9-bfe177723ba6",
+      "action_id": "ecc86387-4749-56dd-a6a1-efe97cf97021",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a termination fee of 2.0% of the enterprise value of the potential transaction"
+    },
+    {
+      "position_id": "06f04525-ceb9-49f2-be7f-be6f6200e5ff",
+      "action_id": "15b08ef1-ee2c-5dfd-818f-5b34b756b1ff",
+      "action_type": "negotiation_session_held",
+      "term_key": "exclusivity",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "Merck’s desire for exclusivity"
+    },
+    {
+      "position_id": "a7982f34-3289-4dce-a30e-b6aa6e2698f2",
+      "action_id": "808706d3-2fd2-5d67-a70c-3a75a39e4f01",
+      "action_type": "exclusivity_requested",
+      "term_key": "exclusivity",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "Prometheus would be willing to enter into exclusivity with Merck"
+    },
+    {
+      "position_id": "7e2a922d-60e0-4e06-9297-db961f9f65ce",
+      "action_id": "e4a31e53-aa32-5be4-8d1a-0422eabd205d",
+      "action_type": "negotiation_session_held",
+      "term_key": "voting_support",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "the request that specified Prometheus stockholders execute agreements to vote in favor of the transaction at signing"
+    },
+    {
+      "position_id": "5ff405dd-2f6e-416c-8fa5-dbf1d7a26294",
+      "action_id": "e4a31e53-aa32-5be4-8d1a-0422eabd205d",
+      "action_type": "negotiation_session_held",
+      "term_key": "termination_fee",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "the size of the Prometheus termination fee, which Merck had proposed at 4.25% of the equity value of the potential transaction"
+    },
+    {
+      "position_id": "71141087-6f02-4444-885d-05f846c54b38",
+      "action_id": "e4a31e53-aa32-5be4-8d1a-0422eabd205d",
+      "action_type": "negotiation_session_held",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "the structure of the transaction as a one-step merger as proposed by Merck or a tender offer structure as proposed in the initial draft of the Merger Agreement"
+    },
+    {
+      "position_id": "07a233aa-30b8-4f2d-a255-9a45a59c112e",
+      "action_id": "c250bf1f-7ee7-5591-9d17-73728ccdbb85",
+      "action_type": "approach_made",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$150.00 per share"
+    },
+    {
+      "position_id": "b4984485-10e5-42bb-bbd6-f6f655e94acd",
+      "action_id": "83985ac2-7b65-5284-acc3-3b59f1a114bd",
+      "action_type": "negotiation_session_held",
+      "term_key": "exclusivity",
+      "stance": "rejected",
+      "rule": "lex.non_exclusive_basis",
+      "evidence": "non-exclusive basis",
+      "value_text": "on an expedited but non-exclusive basis"
+    },
+    {
+      "position_id": "70ebe071-468c-4916-808c-f95d182ba879",
+      "action_id": "4adc0889-bef8-5c13-aa13-36b15c9ec397",
+      "action_type": "ioi_submitted",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "with a targeted signing date of April 21, 2023"
+    },
+    {
+      "position_id": "df896f8c-a6b2-4c5b-8acd-8490477d09c2",
+      "action_id": "ecc86387-4749-56dd-a6a1-efe97cf97021",
+      "action_type": "draft_exchanged",
+      "term_key": "antitrust_efforts",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "proposed a “hell or high water” standard for regulatory efforts"
+    },
+    {
+      "position_id": "46a5b8b4-04d3-40b1-96a0-0fbc2c583aca",
+      "action_id": "ecc86387-4749-56dd-a6a1-efe97cf97021",
+      "action_type": "draft_exchanged",
+      "term_key": "outside_date",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "did not propose an outside date for a potential transaction"
+    },
+    {
+      "position_id": "8dfa094b-4dff-4e23-8970-e715e071cf9a",
+      "action_id": "4869e8a0-4e4e-55ba-a38c-976d2bacb9fd",
+      "action_type": "board_met",
+      "term_key": "exclusivity",
+      "stance": "rejected",
+      "rule": "lex.not_willing",
+      "evidence": "not willing to",
+      "value_text": "Prometheus was not willing to enter into an exclusivity agreement"
+    },
+    {
+      "position_id": "93854a8f-8dda-4b46-9228-f609b9a2aade",
+      "action_id": "15b08ef1-ee2c-5dfd-818f-5b34b756b1ff",
+      "action_type": "negotiation_session_held",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "a transaction price of $200.00 per Company Share"
+    }
+  ],
+  "left_null": [
+    {
+      "position_id": "64cbea7c-c0f1-41ec-864a-7da787fe97ce",
+      "action_id": "4869e8a0-4e4e-55ba-a38c-976d2bacb9fd",
+      "action_type": "board_met",
+      "term_key": "price_per_share",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "$200.00 per Company Share, in cash",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "b92b9e2e-b7cd-4ffa-b67f-056966cce1ef",
+      "action_id": "83985ac2-7b65-5284-acc3-3b59f1a114bd",
+      "action_type": "negotiation_session_held",
+      "term_key": "price_per_share",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "Merck was willing to enter into a transaction at $200.00 per Company Share in cash",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "c64d22ae-3d03-4e7d-b0a6-df45eb8fd083",
+      "action_id": "83985ac2-7b65-5284-acc3-3b59f1a114bd",
+      "action_type": "negotiation_session_held",
+      "term_key": "price_per_share",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "a purchase price of $200.00 per Company Share in cash",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "13e6cad6-5163-4835-a7cf-a81f1cdbeb59",
+      "action_id": "e4a31e53-aa32-5be4-8d1a-0422eabd205d",
+      "action_type": "negotiation_session_held",
+      "term_key": "antitrust_efforts",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "the efforts required by Merck to obtain required regulatory approvals",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "2814cce2-1bae-492a-b158-cb81d6ef98cb",
+      "action_id": "e4a31e53-aa32-5be4-8d1a-0422eabd205d",
+      "action_type": "negotiation_session_held",
+      "term_key": "outside_date",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "the appropriate Termination Date",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "b5b36453-b690-4ddc-b71f-6d1c4069e667",
+      "action_id": "e4a31e53-aa32-5be4-8d1a-0422eabd205d",
+      "action_type": "negotiation_session_held",
+      "term_key": "reverse_termination_fee",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "whether to request from Merck a reverse break fee in connection with the potential failure to obtain required regulatory approvals and the size of any such reverse break fee",
+      "reason": "deliberative_no_speech_act"
+    }
+  ]
+}

@@ -71,7 +71,6 @@ export default function ProvisionRail({ sections, title = null, topOffset = 0 })
     setActive(sectionKey);
     if (typeof window === 'undefined') return;
     event.preventDefault();
-    window.history.replaceState(window.history.state, '', '#provision-section-' + encodeURIComponent(sectionKey));
     window.dispatchEvent(new CustomEvent('pm:open-section', { detail: { sectionKey } }));
     window.setTimeout(() => {
       const element = document.getElementById(`provision-section-${sectionKey}`);

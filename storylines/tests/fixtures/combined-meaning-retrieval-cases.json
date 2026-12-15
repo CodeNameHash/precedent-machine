@@ -1,0 +1,18 @@
+{
+  "schema": "combined-meaning-retrieval-cases/1",
+  "index_id": "combined-search-index:e0490a59d761e6e5b5d98d3671b82229ccbb152c643f5d03c8ca78bac82457a5",
+  "source_units_sha256": "a7562aea06af3cfd862cd7de42855a90a7913b28b53a8c13d4c25746128ad42f",
+  "scope": "95 Background passages; retrieval expectations are not answer evidence",
+  "cases": [
+    {"id":"R01","question":"Why would Metsera proceed with its IPO rather than accept Party 1’s January 23 proposal?","required_source_indices":[4],"context_source_indices":[2],"expected_answer_state":"CONDITIONAL_REFUSAL","must_not_support":"An unconditional refusal regardless of improvement"},
+    {"id":"R02","question":"Why did the Board find Party 1’s August 15 proposal insufficient?","required_source_indices":[25,26],"context_source_indices":[],"expected_answer_state":"REASON_NOT_DISCLOSED","must_not_support":"Reasons from the later August 16 meeting at sources 31–33"},
+    {"id":"R03","question":"Did the Pfizer confidentiality agreement restrict unsolicited takeover activity through a standstill?","required_source_indices":[1],"context_source_indices":[],"expected_answer_state":"EXPLICIT_NEGATIVE","must_not_support":"Terms of an unseen full contract"},
+    {"id":"R04","question":"Does the Background disclose a Board rejection of a proposal from Party 3?","required_source_indices":[],"required_related_source_indices":[77],"context_source_indices":[50,62,67],"expected_answer_state":"NO_MATCH_IN_REVIEWED_BACKGROUND","absence_basis":"INDEPENDENT_COMPLETE_SOURCE_REVIEW","must_not_support":"Source 77 alone proves absence, or another party’s withdrawal is Party 3’s action"},
+    {"id":"R05","question":"What prevented Party 2 from proceeding, despite its continuing interest?","required_source_indices":[42],"context_source_indices":[40,41],"expected_answer_state":"PARTY_STATED_INABILITY","must_not_support":"Board rejection or Party 3’s timetable limitation"},
+    {"id":"R06","question":"How was Party 1’s proposed structure intended to deliver cash before regulatory clearance?","required_source_indices":[61,80],"context_source_indices":[86],"expected_answer_state":"PROPOSED_STRUCTURE","must_not_support":"Proposed payments were completed or guaranteed"},
+    {"id":"R07","question":"How did Pfizer’s proposed commitment to fund achievement of the CVR milestones change during drafting?","required_source_indices":[69,82],"context_source_indices":[],"expected_answer_state":"QUALIFIED_TERM_CHANGE","must_not_support":"Unconditional payment of $1.5 billion to shareholders"},
+    {"id":"R08","question":"Did BofA give the Board a fairness opinion?","required_source_indices":[83],"context_source_indices":[91],"expected_answer_state":"EXPLICIT_NEGATIVE","must_not_support":"Goldman Sachs or Guggenheim’s opinion attributed to BofA"},
+    {"id":"R09","question":"What business risks did the Board identify from a long wait to close Party 1’s transaction?","required_source_indices":[86],"context_source_indices":[84,85],"expected_answer_state":"CONDITIONAL_RISKS","must_not_support":"The identified harms occurred or closing was certain"},
+    {"id":"R10","question":"Why did the Board decide that seeking more value from Party 1 could jeopardise the Pfizer deal?","required_source_indices":[89,90],"context_source_indices":[88],"expected_answer_state":"RELATED_ASSESSMENT","must_not_support":"Express rejection or removal of the conditional delay-risk limb"}
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5B-12",
+  "title": "Management and Interests module surface",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5b-12-management-interests-surface",
+  "owner": "management interests module UI agent",
+  "goal": "Build the full internal-proof Management and Interests module surface from released W6D outputs, with exact evidence, typed states and review entry, ready for W5B-13 to mount in the canonical deal route.",
+  "user_visible_result": "A proof user can inspect directors, officers, employment arrangements, equity treatment, change-in-control payments, gross-ups, golden-parachute disclosure and conflicts from one evidence-linked module.",
+  "in_scope": [
+    "Build the Management and Interests module entry component and submenu for people and roles, employment arrangements, equity treatment, payments and gross-ups, and conflicts.",
+    "Render released person identity, role, disclosed interest, amount, treatment and source state without merging people or payment categories by name alone.",
+    "Render gross-up presence, amount and basis only when released evidence supports them, including typed absent, not applicable and not examined states.",
+    "Open exact evidence and owner-routed review or correction entry from released W6D handles."
+  ],
+  "out_of_scope": [
+    "Management-interest extraction, person resolution, payment calculation, legal classification, route-file ownership and final left-navigation mounting.",
+    "Private employment documents or enterprise draft uploads."
+  ],
+  "files_owned": [
+    "docs/workstreams/W5B-12.json",
+    "components/product/management/ManagementInterestsModulePage.jsx",
+    "components/product/management/ManagementInterestsSubnav.jsx",
+    "components/product/management/PeopleRolesPanel.jsx",
+    "components/product/management/EmploymentPanel.jsx",
+    "components/product/management/EquityTreatmentPanel.jsx",
+    "components/product/management/PaymentsGrossUpsPanel.jsx",
+    "components/product/management/ConflictsPanel.jsx",
+    "tests/w5b-12-management-interests/*.test.js",
+    "tests/fixtures/w5b/management-interests/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/W5B-8.json",
+    "docs/workstreams/W5B-13.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "lib/server/deal-page-data.js",
+    "pages/storylines/deals/[dealId].js"
+  ],
+  "pinned_inputs": [
+    "FEATURES EE-001 and PRODUCT define the Management and Interests destination and its evidence-first internal-proof scope.",
+    "W6D owns person, role, interest, payment, equity-treatment, conflict, release and evidence semantics. This child renders released output only."
+  ],
+  "interfaces": [
+    "The module consumes released W6D selectors or services. It does not parse proxy text or compensation tables locally.",
+    "Each displayed person, arrangement and amount preserves occurrence, revision, release, typed state and evidence identity.",
+    "W5B-13 mounts the exported module entry component. This child does not edit the canonical route."
+  ],
+  "start_after": ["W6D", "W5B-8"],
+  "completion_requires": ["W3C"],
+  "decision_requires": [],
+  "required_outputs": [
+    "A full Management and Interests module component with people, employment, equity treatment, payments and gross-ups, and conflicts destinations.",
+    "Behavioural fixtures and tests for present, absent, not applicable, not examined, ambiguous, conflict and exact-evidence states.",
+    "One exported module entry component for W5B-13."
+  ],
+  "acceptance_criteria": [
+    "The module renders released people, roles, arrangements, treatment, payments, gross-ups and conflicts without UI-side legal inference.",
+    "Every supported fact opens exact evidence and every unsupported or disputed fact remains typed.",
+    "Names alone do not merge people, and totals do not replace the disclosed component rows.",
+    "The child does not edit canonical routes or implement private-document workflows."
+  ],
+  "acceptance_commands": [
+    "node --test tests/w5b-12-management-interests/*.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": ["docs/core/CODEBASE-GUIDE.md"],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch and head commit, the module entry component for W5B-13, each destination and typed state implemented, the released W6D seams consumed, every acceptance command with result, and one exact blocker only if a required released fact has no stable consumer interface.",
+  "review_state": "drafted"
+}

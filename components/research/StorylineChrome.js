@@ -6,7 +6,7 @@ import navigation from '../../storylines/components/chrome/ProductNavigation.mod
 import {ViewModeProvider, ViewModeToggle} from '../ViewModeContext';
 import styles from './StorylineChrome.module.css';
 
-const links=[['/storylines/deals','Deals'],['/storylines/companies','Companies'],['/storylines/explore','General search']];
+const links=[['/research/storylines/deals','Deals'],['/research/storylines/companies','Companies'],['/research/storylines/explore','General search']];
 
 export default function StorylineChrome({children,active}) {
   const [error,setError]=useState(false);
@@ -26,7 +26,7 @@ export default function StorylineChrome({children,active}) {
       </Link>
       <nav aria-label="Sections" className={styles.sections}>
         <Link href="/research/seed">Index</Link><Link href="/research/compare">Compare</Link>
-        <Link href="/storylines" aria-current="page">Sale Process</Link>
+        <Link href="/research/storylines" aria-current="page">Sale Process</Link>
       </nav>
       <div className={styles.account}>{deal&&<details className={styles.dealLinks}>
         <summary>Deal links</summary>
@@ -39,7 +39,7 @@ export default function StorylineChrome({children,active}) {
     </header>
     {error&&<p role="alert">Sign out failed. Please try again.</p>}
     <header className={navigation.header+' '+navigation.reading}>
-      <Link href="/storylines/deals" className={navigation.brand}>Deal Storylines</Link>
+      <Link href="/research/storylines/deals" className={navigation.brand}>Deal Storylines</Link>
       <nav aria-label="Product navigation">{links.map(([url,label])=><Link key={url} href={url} className={navigation.link}
         aria-current={active===url?'page':undefined}>{label}</Link>)}</nav>
     </header>

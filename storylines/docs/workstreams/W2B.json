@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W2B",
+  "title": "W2 foundation brief review",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w2b-branch-ready-agent-briefs",
+  "owner": "integration owner",
+  "goal": "Check and finish the W2 foundation child briefs, so the shared-contract execution wave starts from one schema-valid, base-commit-pinned brief per W2 child with exact commands, sealed interfaces and an implementation-ready handoff.",
+  "user_visible_result": "The programme has one checked W2 foundation brief set, and the matching ROADMAP review metadata is aligned before the shared-contract execution wave starts.",
+  "in_scope": [
+    "Create or finish `docs/workstreams/W2-1.json` through `docs/workstreams/W2-8.json` as the checked execution briefs for the shared-contract foundation wave.",
+    "Check every W2 child brief against `docs/workstreams/BRIEF-SCHEMA.json`, the W2 contract rules, the W1 product rules and the roadmap dependency split between `start_after` and `completion_requires`.",
+    "Prove that parallel W2 child briefs do not claim the same owned file. A shared file is allowed only when one brief reaches the other through `start_after` dependency edges, which proves sequential execution.",
+    "Require exact base commit, branch name, owner, pinned inputs, sealed interfaces, acceptance commands and return contract on every W2 child brief.",
+    "Update only the W2 child brief review fields and the exact matching ROADMAP metadata slice for W2 and W2-1 through W2-8.",
+    "Add brief-catalog validation and test coverage that can fail on missing W2 child brief files, invalid schema fields, duplicate `files_owned`, weak commands, missing pinned inputs or dependency drift against the current roadmap."
+  ],
+  "out_of_scope": [
+    "Changing the roadmap register, feature register, technical specification or operating rules to repair plan drift. That belongs to W2I or W2R.",
+    "Implementing product code, contracts, source admission, module extraction or UI behaviour.",
+    "Running the adversarial review itself or repairing its findings after the integrated package exists. That belongs to W2R.",
+    "Changing Precedent Machine files, package schema content or any external programme state."
+  ],
+  "files_owned": [
+    "docs/workstreams/W2B.json",
+    "docs/workstreams/W2-1.json",
+    "docs/workstreams/W2-2.json",
+    "docs/workstreams/W2-3.json",
+    "docs/workstreams/W2-4.json",
+    "docs/workstreams/W2-5.json",
+    "docs/workstreams/W2-6.json",
+    "docs/workstreams/W2-7.json",
+    "docs/workstreams/W2-8.json",
+    "docs/core/ROADMAP.json",
+    "scripts/validate-brief-catalog.js",
+    "tests/brief-catalog.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W1.json",
+    "docs/workstreams/W2.json",
+    "docs/PLAN.md",
+    "docs/core/OPERATING-RULES.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "package.json"
+  ],
+  "pinned_inputs": [
+    "Base branch state at 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb.",
+    "The current executable workstream map in `docs/core/ROADMAP.json` and the detailed expansion rules in `docs/PLAN.md` dated 2026-09-04. W2B may update only the W2 and W2-1 through W2-8 brief-review metadata slice.",
+    "The brief contract in `docs/workstreams/BRIEF-SCHEMA.json` and the review rule in `docs/core/OPERATING-RULES.md` that no outside agent starts before a second reviewer checks the brief.",
+    "The W1 and W2 source-of-truth rules in `docs/core/PRODUCT.md`, `docs/core/TECHNICAL-SPEC.md` and the checked parent workstream briefs already in the repository."
+  ],
+  "interfaces": [
+    "A branch-ready brief is one complete authority file for one implementation branch. It names exact base commit, branch, owner, files, dependencies, commands and return contract.",
+    "A parent programme group is not an executable branch. W2B checks only the W2 foundation child briefs before that execution wave starts.",
+    "Parallel briefs must not claim the same owned file. If two branches must meet, one brief owns the interface or shared file and the other brief uses that sealed seam through fixtures, stubs or read-only consumption.",
+    "A second review means an independent human or agent checks the brief after drafting and before implementation. Schema-valid JSON alone is not enough.",
+    "Acceptance commands must be behavioural and exact. A vague instruction like 'run tests' is not sufficient."
+  ],
+  "start_after": [
+    "W1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W2 child-brief set for `docs/workstreams/W2-1.json` through `docs/workstreams/W2-8.json`.",
+    "The matching `docs/core/ROADMAP.json` metadata slice for W2 and W2-1 through W2-8, limited to brief path, owner, branch, base commit and review state.",
+    "A brief-catalog validator that checks schema validity, coverage, exact commands and conflicting parallel file ownership across the W2 child briefs.",
+    "A test that proves the W2 foundation brief set is complete against the current roadmap and that no W2 child brief is missing, invalid or overlapping.",
+    "An implementation-ready handoff list that names which W2 child briefs still need second review and which change a structural contract."
+  ],
+  "acceptance_criteria": [
+    "Every W2 child brief from W2-1 through W2-8 has a brief file at the path named by the catalogue, and each file validates against `docs/workstreams/BRIEF-SCHEMA.json`.",
+    "Every W2 child brief records exact base commit, branch, owner, files owned, read-only inputs, dependency split, sealed interfaces, behavioural acceptance commands and return contract.",
+    "The brief-catalog validator fails when overlapping `files_owned` paths have no `start_after` reachability in either direction, or when it finds missing brief files, missing pinned inputs, weak acceptance commands or dependency drift against the current roadmap. `completion_requires` does not make shared ownership safe because it allows parallel execution.",
+    "The output makes clear which W2 child briefs require adversarial review because they change a structural contract, and which require only ordinary second review before implementation starts.",
+    "W2B edits only the W2 foundation brief review layer and the matching ROADMAP metadata slice. It does not change unrelated roadmap fields, later briefs, plan text or operating rules."
+  ],
+  "acceptance_commands": [
+    "node scripts/validate-brief-catalog.js",
+    "node --test tests/brief-catalog.test.js",
+    "pnpm validate:programme"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name and head commit SHA; the exact brief files drafted or repaired; the validator and test command outputs with pass or fail status; the list of executable workstreams now covered; the list of briefs still awaiting second review; and any exact unresolved overlap or authority defect that blocks outside implementation. Do not claim a brief is ready unless the second-review requirement is recorded explicitly.",
+  "review_state": "drafted"
+}

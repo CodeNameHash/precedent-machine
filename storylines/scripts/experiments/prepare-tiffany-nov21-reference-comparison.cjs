@@ -1,0 +1,17 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'../..'),at=n=>path.join(root,'.extract-runs',n),pins={},hash=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex'),read=f=>{pins[f]=hash(f);return JSON.parse(fs.readFileSync(f));};
+const basis=read(at('tiffany-centerview-deferred-extension-20261019/basis.json')),snapshot=basis.source_origin_snapshot,current=read(at('tiffany-nov3-selected-20261019/application.json')).fact_account;
+const child=snapshot.candidates.find(c=>c.candidate_id==='candidate:8df83963b7cf44237eb1578eafe1b5c26964f54a0c5a583952390fb1f9759e7c'),old=snapshot.candidates.find(c=>c.candidate_id==='candidate:b5c167933b9aff50c42e19de74caf32a54b75f4a4678a1dfa46cd59775033fa7');assert(child&&old);
+const selection=read(at('tiffany-negotiation-reference-selections-20261019-v2/selection-0.json')),target=current.records.find(r=>r.draft_correction_lineage?.selection_id===selection.selection_id);assert(target);assert.equal(target.record_ref.concept_id,'negotiation.event');assert.deepEqual(target.record.value.related_event_references,[]);
+const selected=require('../../lib/server/draft-correction-selection').verifyDraftCorrectionSelection({snapshot,selection,expected_review_id:selection.source_review_id});assert.deepEqual(selected,selection);
+const proposed_value={...structuredClone(child.value),related_event_references:[{kind:'CANDIDATE',concept_id:'negotiation.event',candidate_id:target.record_ref.record_id,evidence_span_id:old.evidence.evidence_span_id}]};
+const units=[...new Set([old.source_unit_id,child.source_unit_id])].map(id=>{const index=snapshot.source_units.findIndex(u=>u.source_unit_id===id);assert(index>=0);return {index,...snapshot.source_units[index]};});
+const receipt={schema:'negotiation-reference-source-comparison/1',analysis_snapshot_id:snapshot.analysis_snapshot_id,current_fact_account_id:current.account_id,
+ child:{candidate_id:child.candidate_id,original_value:child.value,original_evidence:child.evidence,proposed_value},original_target:{candidate_id:old.candidate_id,value:old.value,evidence:old.evidence,remains_held:true},
+ selected_target:{record_ref:target.record_ref,value:target.record.value,selection_id:selection.selection_id,source_review_id:selection.source_review_id,correction_id:selection.correction.correction_id},source_units:units,
+ existing_contact_event_id:'occurrence:e021e46842e99ecd23d59d17416bb1608b20f4f231cd6ad70ea9e14b9e51bd1e',
+ interpretation:'November21 reiterates the exact earlier $130 negotiating position. Its best-price assertion and possible withdrawal are Parent’s stated position, not a new offer or actual withdrawal. The earlier clean negotiation retains the original November11 conditional words. Only the related reference would change; all current dates, actors, conditions and wording remain exact.',
+ implementation_limit:'The existing REBIND_REVIEWED_NEGOTIATION operation accepts governance.decision only. A separate explicit negotiation-child operation is required; the existing guard must not be silently widened.',
+ provider_calls:0,application:false,human_acceptance:false,publication:false,input_hashes:pins};
+for(const[f,h]of Object.entries(pins))assert.equal(hash(f),h);const file=at('tiffany-nov21-reference-comparison-20261019.json');fs.writeFileSync(file,JSON.stringify(receipt,null,2)+'\n',{flag:'wx',mode:0o600});console.log(JSON.stringify({file,source_indices:units.map(u=>u.index),provider_calls:0}));

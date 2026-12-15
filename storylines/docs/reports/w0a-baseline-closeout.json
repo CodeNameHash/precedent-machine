@@ -1,0 +1,453 @@
+{
+  "schema_version": 1,
+  "audit_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+  "attestation_rule": {
+    "candidate_head": "derive current HEAD at verifier run time",
+    "clean_worktree": true,
+    "allowed_diff_paths": [
+      "docs/workstreams/W0A.json",
+      "docs/core/CODEBASE-GUIDE.md",
+      "docs/reports/w0a-baseline-closeout.schema.json",
+      "docs/reports/w0a-baseline-closeout.json",
+      "docs/reports/w0a-route-inventory.schema.json",
+      "docs/reports/w0a-route-inventory.json",
+      "docs/reports/w0a-seam-inventory.schema.json",
+      "docs/reports/w0a-seam-inventory.json",
+      "docs/reports/w0a-git-recovery-manifest.schema.json",
+      "docs/reports/w0a-git-recovery-manifest.json",
+      "scripts/verify-w0a-baseline-closeout.js",
+      "tests/w0a-baseline-closeout.test.js",
+      "docs/reports/w0a-command-logs/**"
+    ],
+    "self_referential_commit_sha": "forbidden"
+  },
+  "evidence": [
+    {
+      "path": "docs/workstreams/W0A.json",
+      "sha256": "557a140f4b9cdac93253899217b1f25de5076f08ceec1b1fdc226e1ce381790c"
+    },
+    {
+      "path": "docs/core/CODEBASE-GUIDE.md",
+      "sha256": "aa52fe1fc4760642d0cfa1f1b520c2c903b5c580d63d52050a0fba4008acff44"
+    },
+    {
+      "path": "docs/reports/w0a-baseline-closeout.schema.json",
+      "sha256": "394476132b03486c055bcd3d79b253fda8aff6e71d39697e36bf51dedb602fbc"
+    },
+    {
+      "path": "docs/reports/w0a-route-inventory.schema.json",
+      "sha256": "d8996d13b3a378a839ae4f3f96595de8eda8da77798b9263b127f43caab96c83"
+    },
+    {
+      "path": "docs/reports/w0a-route-inventory.json",
+      "sha256": "217fb3dc7a0fe39aafc8c93e3592a06f5b7a674b2729fa658364a19ddc7b571a"
+    },
+    {
+      "path": "docs/reports/w0a-seam-inventory.schema.json",
+      "sha256": "434f06fe632a13de2c9860601811ea8e1bdcf1fcaf681a22b3598b78a802b4ed"
+    },
+    {
+      "path": "docs/reports/w0a-seam-inventory.json",
+      "sha256": "57498ccb203876b77a7532d07f948073755523d1036236c87ed13d94dd234fd8"
+    },
+    {
+      "path": "docs/reports/w0a-git-recovery-manifest.schema.json",
+      "sha256": "c6a1ea60855a474467f0e2f32ca30be7068f7b9365b937798c8bdc32e176e6cb"
+    },
+    {
+      "path": "docs/reports/w0a-git-recovery-manifest.json",
+      "sha256": "c8f104ee2920b05b231d9b2d526bbebd4996a60410c96367843a9cb918046969"
+    },
+    {
+      "path": "scripts/verify-w0a-baseline-closeout.js",
+      "sha256": "fe09ff0544f8b5a647e2221a05898f1c1c3ad66a509f601ef244372931db62b2"
+    },
+    {
+      "path": "tests/w0a-baseline-closeout.test.js",
+      "sha256": "a015f2d5fdf5843bf22fc391308b3d241ae5667ce062eb1948a83505a6859c8a"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/api-pages.json",
+      "sha256": "01387cbabda1a61d4e6be0dccbd60dc0807bb5832902c8b6e5c08b091ff4aece"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/api-pages.log",
+      "sha256": "c71d65fb12fef4b0dee2537c8f0bb9d5b1d4ab4fb1c7267af93c3250053ae82a"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/ci-true-pnpm-test.json",
+      "sha256": "a8d78513d3d3d7368b01894234b911d0adb5d9cb91c46325d3890bd593f7066b"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/ci-true-pnpm-test.log",
+      "sha256": "e81d1cf488077f2b3d5e97c6fd9d30ff13992ed2f2c14ce4a3dc41ac9215f194"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/git-diff-cached.json",
+      "sha256": "331d94133f2e5228e66864789e45e898b215fb82a664a8ee72d4a98e8bf4a1e5"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/git-diff-cached.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/git-diff-check.json",
+      "sha256": "37f683d0d10c35191c9d23a5057d5a03f97e64b339f74405743436ccd2ce6c48"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/git-diff-check.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/git-diff.json",
+      "sha256": "ab1b93d50f6016eff22a9b2a54c363a50cb91b201ab07c167122f756d9318ab4"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/git-diff.log",
+      "sha256": "494af7ee6ce162ffda9005ef82ad3f6fff262c9880a5033e805b1cc78a94f009"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/git-head.json",
+      "sha256": "b2e5a6802690856c3f372904cb365d4ea6eb85cdaccf9a4ea55f71ccbbdfb5e9"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/git-head.log",
+      "sha256": "11fe36dd926a3921c0131dbcc766618be18084d50185da997aa91cd1bf273237"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/git-recovery-refs.json",
+      "sha256": "6ac2b8d00d9f741df211bb1af450dbd190d4b5cec7af7bb9fef46596434b1a7c"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/git-recovery-refs.log",
+      "sha256": "22e81206f98a4837a794d8cdf0a45c04b5ffaf88911177ce8f4365e83d14dc2f"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/git-status.json",
+      "sha256": "d6142a8a78079baaa5709e89a383c73bd5920f0ba66a68d2cb68a1ae4ed1b452"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/git-status.log",
+      "sha256": "85e23ef5f8904753a0f612df8016fadee5c1d320049b99e8d69df56a7fb962ab"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/package-state.json",
+      "sha256": "d52e9ede095ff1a0815e4403b1b271f14cd7b7e0bb7c7195fa34966e22e0bdd6"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/package-state.log",
+      "sha256": "8dfcaa04abec515703dcd16df8e8fa43230afff73dfafa9b2224352938ea8a7c"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/pages.json",
+      "sha256": "00ae5e341faf4be8d5aee88f90f13dc2efeca276aacdeb8d2631280e163e2c9a"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/pages.log",
+      "sha256": "cd89a4e50c474402f94c665ce4bdfe581c0a9948485b535abf11c09f10625cbf"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/pnpm-audit-prod.json",
+      "sha256": "7cd8c11adba70ea94c813c08323f265f28e298d113c1747c8db4d28c6251a3b1"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/pnpm-audit-prod.log",
+      "sha256": "7bf0a45cb4bf23c6ea0dc070075a8cf52d57fc2fba09f193e77f583faf072cc8"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/pnpm-build.json",
+      "sha256": "eba018c7fe6ecea2f5fd88a6c76b1f720c631bbe6dfdcd3250842a85cc1c075e"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/pnpm-build.log",
+      "sha256": "fe098a9ee59c0d85e19c910e8321a3032b69f76c72f41803e308d7a56ade01a4"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/pnpm-lint.json",
+      "sha256": "6de92158f0b61bf61bb316b666e857b0b1c8ae0a844191c0143256246c418461"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/pnpm-lint.log",
+      "sha256": "e20af027e00b05f9f01f7d89b0cdb77f3d15cb28d342a6478d10372de9cc726d"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/pnpm-test.json",
+      "sha256": "57ed0be5ccde4d0f282bfee0775cde1de35a39f8b53b49a42c9c4b32acdd41a0"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/pnpm-test.log",
+      "sha256": "12d4ec8bfb711ece860d4b2e047cde0753bbca92ca3f8b0159a62d9b5281d1dc"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/pnpm-typecheck.json",
+      "sha256": "34635e95a345e7aec0424d40a124732cdf8fd2b8226a1404fd7fdb8d497d52aa"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/pnpm-typecheck.log",
+      "sha256": "c99cb9685055582e578d2c049477e00d3aff200c52d6438f0d0dd77f58d5c8fd"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/pnpm-why.json",
+      "sha256": "07a5ca4d3dcd7aaec4ef75c680f84fcbeeb7f4b8dd98f7632dd2f4038d6e67f7"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/pnpm-why.log",
+      "sha256": "1aa43a196c5e4938aab939b7a6e8ce6b73bcbe25e1570d681422c6329e534056"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/programme-registers.json",
+      "sha256": "2808e54a2041693129ebf21f0684f5a2b149967aaeaee9eba8fc6fc79ed4e00c"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/programme-registers.log",
+      "sha256": "79feaff5e9fdb6c78ea96e54357763d87013ce98b139178fd76631d2f872f70e"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/rg-admin-gates.json",
+      "sha256": "bccb58d9c987e060558db742974af6f3c57bd676836038005cefc4f8cda223e9"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/rg-admin-gates.log",
+      "sha256": "1bd4286291be06575e6074d382942c4bb3554b6f0701d8a6c03851fded1c52dc"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/rg-surfaces.json",
+      "sha256": "c77c4976f8a842564be52786a162e785a29d2cfe32cd08c5390eb38133c5b4a4"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/rg-surfaces.log",
+      "sha256": "9da5a14e2e21f8b591acd40d781ac75d1d76a2b1d8c8101ce24e8584419d3e8f"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/w0a-test.json",
+      "sha256": "d07e01db31288ecb35268ca16c9b4d7a256c90e4ebc3efa883ed51c6f313da0c"
+    },
+    {
+      "path": "docs/reports/w0a-command-logs/w0a-test.log",
+      "sha256": "d52de419725252d1e4caf96d7c6c14b7d6e62d14ff95c63ff420cfcc7bc733d2"
+    }
+  ],
+  "command_records": [
+    {
+      "command": "find pages/api -type f | sort",
+      "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_ref": "DETACHED",
+      "executed_at_utc": "2026-09-04T19:17:35.484Z",
+      "exit_code": 0,
+      "environment_policy": "captured without secrets",
+      "output_path": "docs/reports/w0a-command-logs/api-pages.log",
+      "output_sha256": "c71d65fb12fef4b0dee2537c8f0bb9d5b1d4ab4fb1c7267af93c3250053ae82a"
+    },
+    {
+      "command": "CI=true pnpm test",
+      "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_ref": "DETACHED",
+      "executed_at_utc": "2026-09-04T19:17:36.207Z",
+      "exit_code": 1,
+      "environment_policy": "CI=true required for baseline test evidence; command captured without secrets",
+      "output_path": "docs/reports/w0a-command-logs/ci-true-pnpm-test.log",
+      "output_sha256": "e81d1cf488077f2b3d5e97c6fd9d30ff13992ed2f2c14ce4a3dc41ac9215f194"
+    },
+    {
+      "command": "git diff --cached --name-only",
+      "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_ref": "DETACHED",
+      "executed_at_utc": "2026-09-04T19:17:35.444Z",
+      "exit_code": 0,
+      "environment_policy": "captured without secrets",
+      "output_path": "docs/reports/w0a-command-logs/git-diff-cached.log",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "git diff --check",
+      "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_ref": "DETACHED",
+      "executed_at_utc": "2026-09-04T19:17:57.905Z",
+      "exit_code": 0,
+      "environment_policy": "captured without secrets",
+      "output_path": "docs/reports/w0a-command-logs/git-diff-check.log",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "git diff --name-only",
+      "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_ref": "DETACHED",
+      "executed_at_utc": "2026-09-04T19:17:35.428Z",
+      "exit_code": 0,
+      "environment_policy": "captured without secrets",
+      "output_path": "docs/reports/w0a-command-logs/git-diff.log",
+      "output_sha256": "494af7ee6ce162ffda9005ef82ad3f6fff262c9880a5033e805b1cc78a94f009"
+    },
+    {
+      "command": "git rev-parse HEAD",
+      "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_ref": "DETACHED",
+      "executed_at_utc": "2026-09-04T19:17:35.266Z",
+      "exit_code": 0,
+      "environment_policy": "captured without secrets",
+      "output_path": "docs/reports/w0a-command-logs/git-head.log",
+      "output_sha256": "11fe36dd926a3921c0131dbcc766618be18084d50185da997aa91cd1bf273237"
+    },
+    {
+      "command": "git for-each-ref --format='%(refname) %(objectname)' refs/heads refs/remotes refs/archive/trash-unreachable",
+      "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_ref": "DETACHED",
+      "executed_at_utc": "2026-09-04T19:17:35.543Z",
+      "exit_code": 0,
+      "environment_policy": "captured without secrets",
+      "output_path": "docs/reports/w0a-command-logs/git-recovery-refs.log",
+      "output_sha256": "22e81206f98a4837a794d8cdf0a45c04b5ffaf88911177ce8f4365e83d14dc2f"
+    },
+    {
+      "command": "git status --porcelain=v1 --untracked-files=all",
+      "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_ref": "DETACHED",
+      "executed_at_utc": "2026-09-04T19:17:35.282Z",
+      "exit_code": 0,
+      "environment_policy": "captured without secrets",
+      "output_path": "docs/reports/w0a-command-logs/git-status.log",
+      "output_sha256": "85e23ef5f8904753a0f612df8016fadee5c1d320049b99e8d69df56a7fb962ab"
+    },
+    {
+      "command": "node -p \"const p=require('./package.json'); JSON.stringify({dependencies:p.dependencies,devDependencies:p.devDependencies},null,2)\"",
+      "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_ref": "DETACHED",
+      "executed_at_utc": "2026-09-04T19:17:36.154Z",
+      "exit_code": 0,
+      "environment_policy": "captured without secrets",
+      "output_path": "docs/reports/w0a-command-logs/package-state.log",
+      "output_sha256": "8dfcaa04abec515703dcd16df8e8fa43230afff73dfafa9b2224352938ea8a7c"
+    },
+    {
+      "command": "find pages -type f | sort",
+      "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_ref": "DETACHED",
+      "executed_at_utc": "2026-09-04T19:17:35.459Z",
+      "exit_code": 0,
+      "environment_policy": "captured without secrets",
+      "output_path": "docs/reports/w0a-command-logs/pages.log",
+      "output_sha256": "cd89a4e50c474402f94c665ce4bdfe581c0a9948485b535abf11c09f10625cbf"
+    },
+    {
+      "command": "pnpm audit --prod --json",
+      "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_ref": "DETACHED",
+      "executed_at_utc": "2026-09-04T19:17:35.568Z",
+      "exit_code": 1,
+      "environment_policy": "captured without secrets",
+      "output_path": "docs/reports/w0a-command-logs/pnpm-audit-prod.log",
+      "output_sha256": "7bf0a45cb4bf23c6ea0dc070075a8cf52d57fc2fba09f193e77f583faf072cc8"
+    },
+    {
+      "command": "pnpm build",
+      "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_ref": "DETACHED",
+      "executed_at_utc": "2026-09-04T19:17:46.248Z",
+      "exit_code": 0,
+      "environment_policy": "captured without secrets",
+      "output_path": "docs/reports/w0a-command-logs/pnpm-build.log",
+      "output_sha256": "fe098a9ee59c0d85e19c910e8321a3032b69f76c72f41803e308d7a56ade01a4"
+    },
+    {
+      "command": "pnpm lint",
+      "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_ref": "DETACHED",
+      "executed_at_utc": "2026-09-04T19:17:43.016Z",
+      "exit_code": 0,
+      "environment_policy": "captured without secrets",
+      "output_path": "docs/reports/w0a-command-logs/pnpm-lint.log",
+      "output_sha256": "e20af027e00b05f9f01f7d89b0cdb77f3d15cb28d342a6478d10372de9cc726d"
+    },
+    {
+      "command": "pnpm test",
+      "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_ref": "DETACHED",
+      "executed_at_utc": "2026-09-04T19:17:38.846Z",
+      "exit_code": 0,
+      "environment_policy": "captured without secrets",
+      "output_path": "docs/reports/w0a-command-logs/pnpm-test.log",
+      "output_sha256": "12d4ec8bfb711ece860d4b2e047cde0753bbca92ca3f8b0159a62d9b5281d1dc"
+    },
+    {
+      "command": "pnpm typecheck",
+      "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_ref": "DETACHED",
+      "executed_at_utc": "2026-09-04T19:17:41.666Z",
+      "exit_code": 0,
+      "environment_policy": "captured without secrets",
+      "output_path": "docs/reports/w0a-command-logs/pnpm-typecheck.log",
+      "output_sha256": "c99cb9685055582e578d2c049477e00d3aff200c52d6438f0d0dd77f58d5c8fd"
+    },
+    {
+      "command": "pnpm why next @supabase/supabase-js",
+      "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_ref": "DETACHED",
+      "executed_at_utc": "2026-09-04T19:17:35.959Z",
+      "exit_code": 0,
+      "environment_policy": "captured without secrets",
+      "output_path": "docs/reports/w0a-command-logs/pnpm-why.log",
+      "output_sha256": "1aa43a196c5e4938aab939b7a6e8ce6b73bcbe25e1570d681422c6329e534056"
+    },
+    {
+      "command": "node scripts/validate-programme-registers.js",
+      "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_ref": "DETACHED",
+      "executed_at_utc": "2026-09-04T19:17:55.785Z",
+      "exit_code": 0,
+      "environment_policy": "captured without secrets",
+      "output_path": "docs/reports/w0a-command-logs/programme-registers.log",
+      "output_sha256": "79feaff5e9fdb6c78ea96e54357763d87013ce98b139178fd76631d2f872f70e"
+    },
+    {
+      "command": "rg -n 'NODE_ENV !== '\\''development'\\''|loopback_only|assertExactRequestOrigin|isLoopbackAddress|requireTrustedFetchMetadata' pages/admin pages/api/admin lib/admin",
+      "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_ref": "DETACHED",
+      "executed_at_utc": "2026-09-04T19:17:35.528Z",
+      "exit_code": 0,
+      "environment_policy": "captured without secrets",
+      "output_path": "docs/reports/w0a-command-logs/rg-admin-gates.log",
+      "output_sha256": "1bd4286291be06575e6074d382942c4bb3554b6f0701d8a6c03851fded1c52dc"
+    },
+    {
+      "command": "rg -n 'fetch\\(|axios|got\\(|undici|openai|anthropic|model|LLM|gpt-|Responses|PM_SUPABASE|precedent-machine|deal-terms|edgar|process\\.env|SUPABASE|postgres|new Client\\(|createClient\\(' lib pages scripts package.json next.config.* pnpm-lock.yaml",
+      "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_ref": "DETACHED",
+      "executed_at_utc": "2026-09-04T19:17:35.497Z",
+      "exit_code": 0,
+      "environment_policy": "captured without secrets",
+      "output_path": "docs/reports/w0a-command-logs/rg-surfaces.log",
+      "output_sha256": "9da5a14e2e21f8b591acd40d781ac75d1d76a2b1d8c8101ce24e8584419d3e8f"
+    },
+    {
+      "command": "node --test tests/w0a-baseline-closeout.test.js",
+      "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "executed_ref": "DETACHED",
+      "executed_at_utc": "2026-09-04T19:17:55.643Z",
+      "exit_code": 0,
+      "environment_policy": "captured without secrets",
+      "output_path": "docs/reports/w0a-command-logs/w0a-test.log",
+      "output_sha256": "d52de419725252d1e4caf96d7c6c14b7d6e62d14ff95c63ff420cfcc7bc733d2"
+    }
+  ],
+  "pm_boundary": "Commit 99d9e952e039b2853320a5faafd1ee710945c41d is design learning only. Producer contract facts may come only from PROTOCOL.md, PINS.md and numbered A records. This closeout asserts no Precedent Machine runtime, database, CI, credential or undocumented-field dependency."
+}

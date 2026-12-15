@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3C-5",
+  "title": "Bounded deal-page serving contract",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3c-5-bounded-deal-page-serving",
+  "owner": "application security agent",
+  "goal": "Define and prove the per-deal, per-page bounds contract that W5B-8 must adopt in the private deal-page loader.",
+  "user_visible_result": "The programme has a tested bounds contract that permits one named deal and one bounded action page, ready for verified adoption inside the actual live loader in W5B-8.",
+  "in_scope": [
+    "Define the per-deal bounds seam for later adoption by `lib/server/deal-page-data.js` in one owned helper module without owning the live loader, route proof or page UI.",
+    "Define and enforce the bounded request shape for `loadDealPage(dealId, { page })`. A bounded request may load the named deal row, that deal's direct package, fact, track, phase and boundary-action rows, plus one paginated slice of that same deal's action list.",
+    "Prove one request cannot read another deal's rows or substitute a corpus-wide helper. Example: action-page, boundary-action and actor lookups must stay chained to ids derived from the named deal only.",
+    "Preserve the existing page-facing return contract after the bounded read succeeds. This child may change helper-level bound checks, the merger-brief adapter seam or query contracts, but it must not own the live loader or redesign UI view models or auth behaviour.",
+    "Add targeted loader or server tests that prove authorised per-deal serving stays bounded across deal id and page variations, including a negative case where another deal's rows exist in the fixture corpus.",
+    "Prove that the internal-proof service-role database client is reached only after the W3C-4 route guard succeeds. This proof does not make service-role access suitable for public accounts."
+  ],
+  "out_of_scope": [
+    "Page-route or API-route auth adoption. That belongs to W3C-4.",
+    "Shared auth primitives, refusal tags, role rules or configuration checks. Those belong to W3C-1.",
+    "Shared phrasebook or library loaders, their cache rules, or corpus-wide index reads. Those belong to W3C-6.",
+    "UI shell changes, banner composition, tab rendering, review logic, trust logic or span-context disclosure semantics.",
+    "Any loader not named in this brief."
+  ],
+  "files_owned": [
+    "docs/workstreams/W3C-5.json",
+    "lib/server/deal-page-bounds.js",
+    "lib/server/merger-brief-adapter.js",
+    "tests/w3c-serving/bounded-deal-page-serving.test.js",
+    "tests/ui/merger-brief-adapter.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3C.json",
+    "docs/workstreams/W3C-4.json",
+    "docs/workstreams/W11.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "components/storylines/deal/lib.js",
+    "lib/server/deal-page-data.js",
+    "lib/server/data-layer.js",
+    "lib/server/rest-client.js",
+    "lib/db.js",
+    "tests/query-exec/fake-client.js",
+    "pages/storylines/deals/[dealId].js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3C.json",
+    "docs/workstreams/W3C-4.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/server/deal-page-data.js",
+    "pages/storylines/deals/[dealId].js",
+    "docs/workstreams/W11.json",
+    "lib/db.js",
+    "W3C parent brief dated 2026-09-03 defines bounded serving as one request limited to the authorised deal, page or review scope it needs, not corpus-wide private data.",
+    "The current loader dated 2026-09-03 already paginates actions with `ACTION_LIST_PAGE_SIZE` and page bounds, but this child must turn that implementation shape into an explicit helper-level security contract with tests.",
+    "The current deal page route calls `loadDealPage(params.dealId, { page })`, so the loader seam must stay page-facing and per-deal."
+  ],
+  "interfaces": [
+    "This child owns the per-deal bounds seam, not the route guard seam. W3C-4 must call the current loader only after auth passes, and this child must not duplicate auth policy.",
+    "A bounded deal-page request is one call for one `dealId` and one action `page`. It may fetch rows that reference only that deal, and it may fetch actor or link rows only by ids first derived from those deal-scoped rows.",
+    "Another deal's row is any row whose `deal_id` differs from the requested `dealId`, or any row fetched through a corpus helper that is not first narrowed by ids from the requested deal.",
+    "Pagination in this child is part of the serving boundary, not just a UX choice. The brief must require page clamping and proof that one page fetch cannot expand into the full action history.",
+    "Regression tests in this child stay loader-focused. They prove request-shape bounds and deal isolation, and they do not re-test route auth or broader corpus-index cache rules.",
+    "The service-role client is a server-only internal-proof mechanism. W11 must replace request-time service-role access with account-scoped access and row-level security, including a two-user cross-account denial test, before public accounts are enabled."
+  ],
+  "start_after": [
+    "W3C-4"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W3C-5 brief that limits ownership to the per-deal bounds seam, the merger-brief adapter seam and their bounded serving proof.",
+    "A bounded-serving contract for the current deal-page loader that names each allowed table family and forbids cross-deal or corpus-wide side loads through `lib/server/deal-page-bounds.js` and `lib/server/merger-brief-adapter.js`, ready for live-loader adoption in W5B-8.",
+    "Namespaced loader tests that prove one request cannot load another deal or the corpus, and that action-page pagination stays bounded.",
+    "A negative proof that no service-role database call occurs before route authorisation and that no service credential enters the page result."
+  ],
+  "acceptance_criteria": [
+    "The brief owns one helper-level per-deal bounds seam and the merger-brief adapter seam, and names a per-deal bounded request shape for later W5B-8 adoption.",
+    "The brief requires proof that one request cannot load another deal or a corpus-wide payload as a side effect.",
+    "The brief keeps route auth in W3C-4, shared auth primitives in W3C-1, and shared loader cache work in W3C-6.",
+    "The brief requires loader and server tests that cover page variation, cross-deal negative cases and the bounded success path.",
+    "The internal-proof service-role client is server-only and unreachable before guard success. Public account access is explicitly deferred to W11 account-scoped row-level security and two-user denial proof.",
+    "Validation passes for the new child brief and the updated `W3C-5` roadmap metadata."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W3C-5.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w3c-serving/bounded-deal-page-serving.test.js tests/ui/merger-brief-adapter.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact per-deal request bounds enforced for `loadDealPage`, the tables or helper reads allowed inside that contract, the validation commands run with pass or fail status, and one exact blocker only if repository evidence is insufficient to decide whether a current helper call is still deal-scoped or silently corpus-wide.",
+  "review_state": "drafted"
+}

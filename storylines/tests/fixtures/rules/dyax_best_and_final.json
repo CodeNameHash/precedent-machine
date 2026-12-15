@@ -1,0 +1,52 @@
+{
+  "_source": "Live corpus rows extracted from Dyax Corp. DEFM14A (2015-12-14), Background of the Merger.",
+  "deal": {
+    "deal_id": "fixture:dyax",
+    "target": "Dyax Corp.",
+    "acquirer": "Shire plc",
+    "announce_date": "2015-11-02"
+  },
+  "events": [
+    {
+      "id": "86a01a65-3a09-4010-814d-775284d5e4ad",
+      "event_type": "indication_received",
+      "date_start": null,
+      "date_end": null,
+      "date_expression": null,
+      "verbatim_span": "Dyax received a written proposal that Shire presented as its best and final proposal, which confirmed the proposal that was orally communicated earlier by Dr. Ornskov.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "2fd6480b-254e-4640-af97-6ea7547c6c30",
+          "name": "Dyax",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "ac8de2ef-0712-43c3-bf30-00458abc981a",
+          "name": "Shire",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "7a33d0c6-75e1-43a4-94e8-dca304aaeb2f",
+          "name": "Dr. Ornskov",
+          "role": "management",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+'use strict';
+const assert=require('node:assert/strict'),crypto=require('node:crypto');
+const {contentId}=require('../storylines/phase0-analysis');
+const {currentRevision}=require('../storylines/revision-lineage');
+const {verifyQuotation}=require('../storylines/phase1a-analysis');
+const {AGGREGATE_PROCESS_PROFILE,validateAggregateProcessValue}=require('../storylines/phase2-aggregate-process-profile');
+const {assertRepairPlainData:plain,assertRepairExactKeys:keys}=require('../storylines/extraction-response-repair');
+const seal=(x,key,kind)=>{const {[key]:id,...body}=x;assert.equal(id,contentId(kind,body));return body;};
+function prepareSourceReviewedContactConditions({snapshot,review}){
+ plain({snapshot,review});seal(snapshot,'analysis_snapshot_id','analysis-snapshot');
+ const body=seal(review,'review_id','contact-conditions-source-review');
+ keys(body,['version','analysis_snapshot_id','candidate_id','revision_id','canonical_sha256','source_unit','added_condition','proposed_value','direct_continuation','rationale','reviewer_kind','human_acceptance']);
+ assert.equal(body.version,'contact-conditions-source-review/1');assert.equal(body.analysis_snapshot_id,snapshot.analysis_snapshot_id);
+ assert.equal(body.reviewer_kind,'AGENT_WHOLE_VALUE_SOURCE_REVIEW');assert.equal(body.human_acceptance,false);assert.equal(body.direct_continuation,true);assert(typeof body.rationale==='string'&&body.rationale.trim());
+ const candidates=snapshot.candidates.filter(c=>c.candidate_id===body.candidate_id);assert.equal(candidates.length,1);const candidate=candidates[0];
+ assert.equal(candidate.concept_id,'contact.event');assert.equal(candidate.review_state,'PROPOSED');assert.equal(candidate.disposition,'resolved');
+ const revision=currentRevision(snapshot.revisions,candidate.candidate_id);assert(revision);assert.equal(revision.revision_id,body.revision_id);assert.equal(revision.review_state,'PROPOSED');assert.equal(revision.disposition,'resolved');assert.deepEqual(revision.proposed_value,candidate.value);
+ const documents=snapshot.documents.filter(d=>d.document_id===candidate.document_id);assert.equal(documents.length,1);assert.equal(body.canonical_sha256,documents[0].canonical_sha256);
+ const units=snapshot.source_units.filter(u=>u.source_unit_id===candidate.source_unit_id);assert.equal(units.length,1);const unit=units[0];assert.deepEqual(body.source_unit,unit);assert.equal(unit.document_id,candidate.document_id);
+ assert.equal(crypto.createHash('sha256').update(unit.text).digest('hex'),unit.text_sha256);
+ const primary=verifyQuotation(unit,candidate.evidence.quotation);assert.equal(primary.verification_state,'EXACT_UNIQUE_MATCH');assert.equal(primary.evidence_span_id,candidate.evidence.evidence_span_id);
+ assert(typeof body.added_condition==='string'&&body.added_condition.trim());
+ const proof=verifyQuotation(unit,body.added_condition);assert.equal(proof.verification_state,'EXACT_UNIQUE_MATCH');assert(proof.start_byte>=primary.end_byte);
+ const start=unit.text.indexOf(body.added_condition),primaryEnd=unit.text.indexOf(primary.quotation)+primary.quotation.length;
+ assert.equal(unit.text.slice(primaryEnd,start).trim(),'','CONTACT_CONDITION_GAP');
+ assert.equal(unit.text.slice(start).trim(),body.added_condition,'CONTACT_CONDITION_QUALIFIER_OMITTED');
+ const prior=candidate.value.conditions;assert(Array.isArray(prior));assert(!prior.includes(body.added_condition));
+ const expected={...candidate.value,conditions:[...prior,body.added_condition]};assert.deepEqual(body.proposed_value,expected);validateAggregateProcessValue('contact.event',expected);
+ const result={version:'source-reviewed-contact-conditions-correction/1',base_analysis_snapshot_id:snapshot.analysis_snapshot_id,candidate_id:candidate.candidate_id,prior_revision_id:revision.revision_id,original_concept_id:candidate.concept_id,original_value:structuredClone(candidate.value),target_concept_id:candidate.concept_id,target_profile:AGGREGATE_PROCESS_PROFILE,proposed_value:structuredClone(expected),evidence:[primary,proof],source_review:structuredClone(review),application:false,human_acceptance:false,publication:false};
+ return {...result,correction_id:contentId('source-reviewed-contact-conditions-correction',result)};
+}
+module.exports={prepareSourceReviewedContactConditions};

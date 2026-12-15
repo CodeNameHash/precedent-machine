@@ -1,0 +1,294 @@
+{
+  "schema": "reviewed-proposal-history-presentation/1",
+  "reading_revision": "54e55a3cf8f3c1e9cfd42dbb9e1fc07e3104ac89957399783f5539aa52aea653",
+  "reviewer_kind": "AGENT_SOURCE_REVIEW",
+  "human_review": "NOT_REVIEWED",
+  "fact_acceptance": false,
+  "provider_calls": 0,
+  "limitation": "Negotiation records do not type proposal versus discussion. This exact source-reviewed display selection does not fix extraction classification, change facts, or imply acceptance.",
+  "criteria": "Keep existing saved proposal selections. Add only an expressly communicated acquisition proposal or counterproposal supported by an owned negotiation record and displayed claim. Exclude intention, internal deliberation, generic improvement requests, document negotiations and reports of existing proposals.",
+  "entries": [
+    {
+      "event_id": "occurrence:7eacaa4069be568c00ac270d0c509cf04425b1c01bb1e178e708b770e20177a6",
+      "detail_id": "combined-event-detail:d0437d1e044755b50163922a1bebf06d1a0a6a4db1485ed72cf12f355b26d480",
+      "note": "The CVR figures are risk-adjusted present values, not nominal payouts. Amount basis and cash payment timing are not stated.",
+      "counterparty": {"name":"Pfizer","field":"disclosed_position","field_value":"Metsera counterproposed that Pfizer acquire Metsera for $50.00 in cash plus one non-tradeable CVR representing the right to receive cash with a risk-adjusted net present value between $15.00 and $20.00. These were requested terms.","source_quotation":"Pfizer acquire Metsera"},
+      "record_ref": {
+        "occurrence_id": "occurrence:746d6408909104d8ead5a881acefa056e02f7c557583231a9f9c2cec1328deeb",
+        "concept_id": "negotiation.event",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:a8d4da49023b8f87fecb08db99a931f724e6763ef2055e3a3f91d73ed88f9f59",
+        "selected_revision_id": "revision:83a6f98de42682ef0f5aec3469af3cd8eaca04c2a6d4c12f317e46b05533ef5f"
+      },
+      "claim_ids": [
+        "combined-event-claim:22a422988a9f1229a3737d2db7afc21b775395da7b73c8a34556aaa24f1ec20c"
+      ],
+      "evidence_span_ids": [
+        "evidence-span:e7ff0b0150658a972984bcc3923c78459e8821a514bc8a8a5b62eb7f64eca895"
+      ],
+      "source": {
+        "index": 53,
+        "source_unit_id": "source-unit:dc55d2b619a76baca65c7443559ad3ad907f8f222b766adf86acd6621c9fa477",
+        "sha256": "f637bb096c0764bcf881cd640d74d3aa9668a797f0404e842c5b0689464ac9f9"
+      }
+    }
+  ],
+  "audited_excluded_events": [
+    {
+      "event_id": "occurrence:763d6ea701a701ed1ed7ceb1c46d2503259c3f6cc5ccbca3540f196eeeb8ac3e",
+      "detail_id": "combined-event-detail:0568601aac4b177d40e62412aa71c30a8afef7f346e65be79c7c33ab6d19293c",
+      "source_indices": [
+        4
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:a282155d07b628071ced30dbf4e29d7706f37700a12027d47873e8273acf35f7",
+      "detail_id": "combined-event-detail:ae138c5b8affead979872d9c36aabe9597c7ac9266a4f9e319e77521989eaf18",
+      "source_indices": [
+        5
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:400d311128afae7813053caff79d0a34a5517cf3fc2e361f5c348b0fbb4d1015",
+      "detail_id": "combined-event-detail:4b4660005d1320e731cc0af38cf7b50ab46fe3e1211708d319505880d2c91f58",
+      "source_indices": [
+        10
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:50c1c24c81b7a7183fd9349f3d56bf634fe822d75be574e8a49e3ec9ae2322cc",
+      "detail_id": "combined-event-detail:d4e73e98348478d0ff548a7867cc175e6a81a558b8317cbe1f110d6e74f39c4c",
+      "source_indices": [
+        12
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:9fbcff93832c2c1a4cd057eeda509dddc9765847ced29e86fcd1dd9fd2f63e57",
+      "detail_id": "combined-event-detail:1b0b004fe4d033d0a6a9b6747d947482060da56525475c8e4e6172f304f29111",
+      "source_indices": [
+        12,
+        13
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:c9fe2d1e85d609dc570e16b352763ff78793cfb7ce53314e2bd633653a66d474",
+      "detail_id": "combined-event-detail:54088d85ec2d06a7a6f6305fe65f1aaa38b069af6f7bf741d515fd1abf923d1d",
+      "source_indices": [
+        16
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:28b99dfdb517bf5112c4a27ec50412711bee61692d94e96497d6c63043909bd3",
+      "detail_id": "combined-event-detail:a8a13071f5845851f4f30ccdbabb912e0bbd14cfed9da9a667fa8889c1a9c511",
+      "source_indices": [
+        18
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:45333f0b39f8098f8103e0bd1be7f285866ad08ae8fbd1348d59695d5675091e",
+      "detail_id": "combined-event-detail:3ba57681c10f7483ad3cf54d77b41dc0609071f2b233c0e9f16b44326cc2b6f6",
+      "source_indices": [
+        19,
+        20,
+        21
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:b1eac79f4eb43501793a838f724acea2fe1e727c13a6f9f74d9e9cdf4dd3e86f",
+      "detail_id": "combined-event-detail:8d4bca49af650649573a79e616ea6ed9faae2d8989d7573b4b481aba56e70177",
+      "source_indices": [
+        22
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:8317b5bcbd4f345c2808dc742e100f5baddaedd71292cc501d71db2e0a1984e0",
+      "detail_id": "combined-event-detail:e76b13491ea883363341b94f5be099a43eb793e108947f72228bbf0b921f4d82",
+      "source_indices": [
+        23
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:7a803e88a8037af6fe2dde6954e8987712dccc145ba57e581d299b53f6f517b7",
+      "detail_id": "combined-event-detail:115c2db33312968d14000ea283f29473cd310f467d557e720f205ed5bf883140",
+      "source_indices": [
+        25,
+        26
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:ec5dd82c7b0c9058e08cae6e164f3e802a06c0ef0831582edc35ec8f35deb806",
+      "detail_id": "combined-event-detail:37609954fbc0d6f68bf02b4c5dd42daaa6e0aaaec7c53f3e7f93faefe3f1c405",
+      "source_indices": [
+        29
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:111750c8fb7912320398d94a132d3109e45b40c5d484f8380b237bfce96991f1",
+      "detail_id": "combined-event-detail:fc8066c8c42716ee93e224b10a395d0b6a1104f73535e9cf9053496f50961997",
+      "source_indices": [
+        31
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:d73be6179e14af03eca7e4b6cdb639a8351834646256d68f207aff19da446295",
+      "detail_id": "combined-event-detail:fabda67c8827e7516cf1871eb1d19d51fb7e688de9cf34ebee9cc9fe4218cded",
+      "source_indices": [
+        31,
+        33,
+        34
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:b458bed6bfa194c86ca5d8845ab3dbcfc398e6d67cd94bdf4b7c7716d1411fc7",
+      "detail_id": "combined-event-detail:bd18c49583cd0ad5751abaa2f1a0604031d85982d7ed5eb6585cb2870bbb0b1d",
+      "source_indices": [
+        33,
+        34
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:d71e41f716632bf341b45ba2cef90076763acc921552967446adc116ea88b5b7",
+      "detail_id": "combined-event-detail:ff69c07829b274720c5e1b390d953bc07fa5ddc7c0621f09c14267ab191631db",
+      "source_indices": [
+        38
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:fbe328cd5b9bc43a3b6ac5f30df556283cbc60b1facc79a0ab00b29636cfdd91",
+      "detail_id": "combined-event-detail:7e2be0cebda72b95c727f42bca305e50b93d3d54d95719ca3c09fb9c4a7ffc60",
+      "source_indices": [
+        42
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:7eacaa4069be568c00ac270d0c509cf04425b1c01bb1e178e708b770e20177a6",
+      "detail_id": "combined-event-detail:d0437d1e044755b50163922a1bebf06d1a0a6a4db1485ed72cf12f355b26d480",
+      "source_indices": [
+        53
+      ],
+      "outcome": "INCLUDE_COUNTERPROPOSAL",
+      "reason": "The Background expressly discloses a communicated acquisition counterproposal and its requested consideration."
+    },
+    {
+      "event_id": "occurrence:00f1abf84955dad846b2526860453ca233a64889813150363fc6c3e4b8015fb8",
+      "detail_id": "combined-event-detail:7645d03399d5741f253a6fc67d9b1197ccb18345833a54f9df85eda7a309600a",
+      "source_indices": [
+        63,
+        64
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:f61871747bdbb5c4dafb2f721387f4548f61fb355d565b26c238c1561fed96f2",
+      "detail_id": "combined-event-detail:7418e9d8bb651c1d62f8cdade10df91877ae3dd6c096d7bda58295052bc7baac",
+      "source_indices": [
+        63,
+        64
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:0bad33bbc6427a560d9d914b4b1db31a6dbee24a25ad551af643afb34a1b5458",
+      "detail_id": "combined-event-detail:0e2ca7cca384b1f7ddbc54551717ecd3ea55bb22276d988ec224e7f011a74a54",
+      "source_indices": [
+        68
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:344e613b2c538da746ca2df638db35805d08d9b75e9897c6e47463b1de65bb12",
+      "detail_id": "combined-event-detail:d276f802307e65ea7b3c9d737cadf98d946064d88478ee09f21d88077f0fb46f",
+      "source_indices": [
+        69
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:e38d806b620325909f14e5651479d66fa91c04f22eb3c8cadd8d729b4399e1f6",
+      "detail_id": "combined-event-detail:1f1c4ff335ad6876088653908dd0c4d23b13e7ec00cf1cdc176f0f0643878f12",
+      "source_indices": [
+        61,
+        73
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "Conditional willingness at an unspecified lower value, not a separately stated offer. Preserve this qualification in Timeline and Process."
+    },
+    {
+      "event_id": "occurrence:d0db2d548bab706641bbaa00797d57aa945275a0eb142da7a69b451c75495225",
+      "detail_id": "combined-event-detail:2683b90b0208512b3833de2f8eba6e0fd15ae38b472faecc78a10cf4260c2d8c",
+      "source_indices": [
+        61,
+        75
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:51264b1dce1014d3ca96ae0273ca50d4b6302c8938882e0489ca7f3df6ccb687",
+      "detail_id": "combined-event-detail:1382365be4dc43c2198f7f24934a7967997bbfced3d21626ae7c9a7e0a134030",
+      "source_indices": [
+        77
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:919f2593927c031d90042df9d2edfe8a14915b2724ccde9ebf4648a6f79e1284",
+      "detail_id": "combined-event-detail:c418a9ecfe3247b831028321852c4689a38b8de3b1a329856c174e43f1d9d6de",
+      "source_indices": [
+        69,
+        82
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    },
+    {
+      "event_id": "occurrence:1e21649b5e07df54efccd46f09de88145ed3eafe656706cb22a31e77bb4aedcd",
+      "detail_id": "combined-event-detail:bd4b1d190042a838998243a59a88e256d7e6226b645d1cc331ed66642fa7a110",
+      "source_indices": [
+        88
+      ],
+      "outcome": "KEEP_EXISTING_VIEW",
+      "reason": "This event reports an existing proposal, requests improvement, discusses or agrees individual terms, records internal consideration, or reports withdrawal or timing. It does not disclose a separate acquisition offer or counterproposal."
+    }
+  ],
+  "review_id": "proposal-history-presentation-review:2a28c4a72ea05f34e0ec05e5d38f9219fdaaf24d4ea70e69effb9c0f3ee7fbc4"
+}

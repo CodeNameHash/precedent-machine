@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3A-2",
+  "title": "Canonical bytes and verified reads",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3a-2-canonical-bytes-verified-reads",
+  "owner": "shared foundation agent",
+  "goal": "Build the second W3A child contract for immutable admitted bytes, canonical text derived from those bytes, stored digests, and verified read helpers that refuse unverified source content.",
+  "user_visible_result": "Later extraction and evidence paths can read one immutable admitted document version, know its byte and text digests, and fail closed when stored text does not match its recorded canonical source.",
+  "in_scope": [
+    "Consume the W3A-1 admission helper and produce immutable admitted source bytes plus stable document digests for the admitted document version.",
+    "Record canonical normalized text as a deterministic function of the admitted bytes, with stored identity fields that prove which bytes produced which text.",
+    "Add verified read helpers for normalized text and related stored artefacts so downstream modules can detect digest mismatch or missing canonical artefacts instead of trusting raw storage content.",
+    "Refactor the current ingest and storage seams so filing version persistence records the canonical raw-byte and normalized-text contract explicitly.",
+    "Add targeted behavioural tests for deterministic canonical text, digest persistence, verified read success, and verified read failure on mismatch."
+  ],
+  "out_of_scope": [
+    "Source allowlisting, redirect rejection, and admission policy. Those belong to W3A-1.",
+    "UTF-8 half-open byte range serving and prevention of character-offset writes. Those belong to W3A-3.",
+    "Legacy character-offset relocation and review fallback. That belongs to W3A-4.",
+    "Full hostile replay and zero-network certification breadth beyond the direct canonical-byte and verified-read proofs needed here. That belongs to W3A-5.",
+    "Manual filing manifest review, amendment judgement, section extraction, table extraction, or product UI work."
+  ],
+  "files_owned": [
+    "docs/workstreams/W3A-2.json",
+    "lib/storage.js",
+    "tests/extract-resume.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/W3A-1.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "lib/edgar.js",
+    "lib/ingest.js",
+    "lib/server/filing-text.js",
+    "lib/normalize.js",
+    "lib/locate-sections.js",
+    "lib/classify-paragraphs.js",
+    "tests/source-admission.test.js",
+    "tests/utf8-byte-evidence.test.js",
+    "tests/storylines/span-window.test.js",
+    "tests/fixtures/defm14a-old.html",
+    "tests/fixtures/defm14a-modern.html",
+    "tests/fixtures/dfan14a.html",
+    "tests/fixtures/defm14c.html",
+    "tests/fixtures/sc14d9.html",
+    "tests/fixtures/s4.html"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/W3A-1.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "lib/ingest.js",
+    "lib/storage.js",
+    "lib/server/filing-text.js",
+    "tests/storylines/span-window.test.js",
+    "tests/extract-resume.test.js"
+  ],
+  "interfaces": [
+    "This child owns immutable admitted bytes, canonical normalized text, digest fields, and verified reads over stored canonical artefacts.",
+    "W3A-2 must consume the admission helper from W3A-1. It must not recreate allowlist or receipt logic.",
+    "A canonical text is the deterministic normalized text derived from one admitted byte sequence. The same input bytes must always produce the same output text and the same recorded digest.",
+    "A verified read is a helper that reads stored canonical artefacts only after checking that the stored content matches the recorded digest and version metadata. A mismatch must fail closed with a typed error or review outcome, not a silent fallback.",
+    "W3A-3 may build byte coordinates on top of the canonical-byte and verified-read contract from this child, but it must not redefine canonical text storage or digest verification."
+  ],
+  "start_after": [
+    "W3A-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A persisted canonical-byte and normalized-text contract for filing versions, including the digest and version fields needed for later verification.",
+    "A verified read helper for normalized text and any directly coupled stored artefact needed by current extractor or evidence-read seams.",
+    "Behavioural tests that prove deterministic canonical text from fixed bytes, successful verified reads, and mismatch failure behaviour.",
+    "A short handoff note that names the exact helper seams W3A-3 must use for byte-coordinate work."
+  ],
+  "acceptance_criteria": [
+    "The same admitted bytes always produce the same canonical text and stored digest values.",
+    "A downstream read path cannot silently serve normalized text when the stored content no longer matches its recorded digest or version fields.",
+    "Ingest records enough canonical artefact metadata for later byte-coordinate and evidence work to bind to one immutable document version.",
+    "Current extractor or filing-text read seams keep working through the verified helper, without a parallel unverified storage read path.",
+    "Tests cover at least one deterministic canonical-text case, one verified-read success case, and one mismatch or corruption failure case."
+  ],
+  "acceptance_commands": [
+    "node scripts/validate-programme-registers.js",
+    "node --test tests/utf8-byte-evidence.test.js tests/storylines/span-window.test.js tests/extract-resume.test.js",
+    "pnpm typecheck",
+    "CI=true pnpm test"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact canonical-byte and verified-read helpers added or changed, the digest and version fields now relied on, the commands run with pass or fail status, and the precise seam W3A-3 must consume for byte-coordinate work. If one existing consumer still reads unverified text directly, name the file and call path exactly.",
+  "review_state": "drafted"
+}

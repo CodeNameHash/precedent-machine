@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "public_inclusion_policy",
+  "policy_id": "public-inclusion-policy-v1",
+  "policy_version": "1.0.0",
+  "status": "open",
+  "authority": "Ben Goodchild",
+  "can_be_satisfied_by_machine": false,
+  "proposed_on": "2026-09-04",
+  "decided_on": null,
+  "approved_by": null,
+  "rule": "Include announced U.S. public-company change-of-control transactions from 2010 onward only through the approved SEC filing-path and typed exclusion rules derived from W6F discovery evidence.",
+  "evidence": []
+}

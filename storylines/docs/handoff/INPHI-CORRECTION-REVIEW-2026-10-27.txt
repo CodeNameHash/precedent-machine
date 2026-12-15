@@ -1,0 +1,69 @@
+INPHI: EIGHT PROPOSED CORRECTIONS, READ-ONLY REVIEW
+27 October 2026
+
+Scope: saved final audit under .extract-runs/inphi-ordinary214-audit27-20261020-v2.
+Audit candidate-source-audit:9673e2dafd5d02bd35ca156391fca18e81537c31f0207e784df184220a077b80.
+Snapshot analysis-snapshot:c5580ffdd48b151df97ecf5bb45184f55bbe609daa29366401b9039c66636365.
+All proposals remain MACHINE_PROPOSED. No acceptance, source edits, frozen edits, model calls or application.
+Proposal validation success does not establish semantic correctness or remove original holds.
+
+1. Candidate e32631527b7011a04c1c7e26cd9920ea602dbb6e8547486312a3e8583c62656a
+Proposal 291e77355d3f2b846d8fa0e6bf26496ab0e9163bfab3931e6c22a5dcb64a2a3b
+Adds a meeting_reference for Tamer's meeting with Gary Ignatin. Proposal validation_errors is empty.
+Original issue: CONCEPT_FIT_UNCERTAIN. Source 4272e14c3d42a4a2d0d50ca6bb9647b0870c7066d2ebc59fd86df87d15f435f4 expressly says they met shortly thereafter to discuss products, markets, customers and a possible transaction.
+Classification: meeting ownership/completeness. Existing description-only correction route cannot consume this change.
+
+2. Candidate 0f17ee4b110d0a774f0685a6cdc81b79e19002c77eaf336f32b7986273a9d158
+Proposal e6423757dda6e98cb267e8641878ced9e2796c3dc11caa4f43b1ee2c3a3ee101
+Completes Tamer's position and removes source-cutoff commentary from subject. Adds the stated timing qualification to conditions. Proposal validation_errors is empty; original FIELD_SUPPORT_INCOMPLETE remains.
+Sources a829627059505ea8efb15063aa9db14892e44642d602eac252e5d29337525af2 and 4806f8f214530c01f2b410019dec900baa4ee1d86d97d133929fdaece52735fe join 'better to continue discussions' to 'after Marvell completed the acquisition and subsequent integration with Cavium'.
+Classification: continuation and processing-commentary extraction defects. This is not a description-only change.
+
+3. Candidate b32171a165018fa98b2a26d0108bd07130707644ac5da3f3090b04bf554444b9
+Proposal c3b676c149679599e9018911b1163c68111e1ed1ba73608933dbd0dffff8a277
+Changes relative_time from 'Before the September 30, 2020 Inphi Board discussion; reported alongside the meeting earlier that day' to 'Before the Inphi Board discussion of the strategic party’s refusal to engage'. Proposal validation_errors is empty; original FIELD_SUPPORT_INCOMPLETE remains.
+Source 07d74ae0e74b5aa5ffd2bad3bb8bc5279ed29d14812f84c6615328e7bebf068f, sequence26, explicitly opens with the September30 Board meeting. It later says the party 'had met ... earlier that day and had declined' to engage.
+IMPORTANT CORRECTION TO EARLIER CHAT SUMMARY: the September30 Board-discussion anchor is source-supported. The original does not assign an exact refusal date. The proposal may be an over-strict audit deletion of supported timing context. Keep this disputed; do not treat the audit's FIELD_SUPPORT_INCOMPLETE as proof that this timing is wrong. No correction recommended without full field-level semantic qualification.
+
+4. Candidate 6c5e5695d54d7abe45e6f8019e43ef699ab7b2b3bc35ab5aad8d6497f08bcea6
+Proposal ce855af15021a739866596213337bbc51bc274ae3d082eb16e298d2745a5ccaa
+Removes only the description sentence 'The source does not state when the Board formed that view.' Proposal validation_errors is empty; original FIELD_SUPPORT_INCOMPLETE remains.
+Source f86bf952e0e202e4204ad354785998a06919859ca90b836adf0bcbfecd8ba7e6 expressly dates Tamer's report to Murphy to October3, not the Board's formation of its view.
+Classification: processing commentary within a factual field. This is the only one of the six shape-valid proposals whose changed-field shape fits the existing description-only correction route. Eligibility and exact saved-request reconstruction still require checking. Do not infer a date for the Board's view.
+
+5. Candidate 9ccbb9407971e162b89e466390e9e4897a7eff2f5a05697a6783fd00f2f88a87
+Proposal f83692443f997ced0688f37efde9e34b54c1a8e8800a60658f9dfe05d65dffac
+Restores 'if Marvell wanted to pursue a potential transaction with Inphi' in subject and conditions. Proposal validation_errors is empty; original FIELD_SUPPORT_INCOMPLETE remains.
+Source e099478f1df503c45b6ce8cefce5951488910242da693f7d5ebcdfc82afbe3f9 expressly states that qualification on Inphi's higher-price requirement.
+Classification: omitted source qualification. Not a description-only change. Preserve attributed negotiating wording, not an agreed contractual condition.
+
+6. Candidate 69150f68a0b4fd8e8ce43fb743ae42c7603a17e8cd9f9ede0475911abb0e470f
+Proposal 19cebd5ad016b382fa78fdf37f3a98b1358e7a8e0de2fa6a5835d0d7b3ef1aaa
+Replaces cutoff commentary in conditions with the completed standstill automatic-termination wording. Proposal validation_errors is empty; original FIELD_SUPPORT_INCOMPLETE remains.
+Sources c2f3f81f9a02754a8546e19181981cf0ef83be894f06ef7ba1c8db4bb7d6905b and 02abd89579f3fcaba1514d2573f11f61ff60246e19c206d2c3c12ca1c31d4f71 join the agreement-to-purchase, tender-offer and acquisition wording, retaining the 20% shares/substantial-assets qualification.
+Classification: continuation and processing-commentary extraction defects. Not a description-only change. Review the whole joined provision; do not broaden its triggers.
+
+7. Candidate e56d0355a718e8a1cf83cf862ea864193957a0b868fe25dd0b39b852a393e0aa
+Proposal 9a04d885a253c09331af9e514e3c08f1ad87252e3fa681faed0d450480b13fa6
+8. Candidate 73da7f347cbf3aef95842dce0138df5a104f10f57970d3e12063591b2f05b8cc
+Proposal 956ca696b6fe20e5efe7b8ecfc493712d5baf6a69eccefa040dc4128b1184de7
+Both proposals have SOURCE_AUDIT_PROPOSAL_VALUE_INVALID. Both originals have SOURCE_AUDIT_PROPOSAL_INVALID; the second also has FIELD_SUPPORT_INCOMPLETE.
+Sources c02eddfd674586ec8b2dd121351633938910ab040962d128f08bc993f5da939c (sequence73) and a3d9c9ab91338b30521b7cd1548a33687d36f8800eec73cc724503ba819cb762 (sequence74) describe one Qatalyst opinion: oral delivery October28, subsequently confirmed in writing. They disclose no written-confirmation date.
+Both proposed values preserve opinion_form ORAL_CONFIRMED_IN_WRITING and written_opinion_date null. They restore the consideration 'to be received', date qualification, assumptions and excluded Marvell/affiliate holders. Do not count two opinion deliveries or invent a written date.
+
+EXACT COMPLETENESS DIAGNOSIS
+The frozen profile2.14 validateProcessValueForProfile accepts both proposed values. isProcessValueCompleteForProfile returns false. Frozen phase2-process-profile.js lines246-247 requires a non-null written_opinion_date for WRITTEN or ORAL_CONFIRMED_IN_WRITING. An in-memory diagnostic changing only that field to a nonempty sentinel makes completeness true. That sentinel is not source evidence and was not saved.
+phase1c-candidate-source-audit.js lines1733-1758 uses VALUE_INVALID for both malformed shape and completeness failure. These are faithful unknown-date values, not malformed model JSON. No safe deterministic fact edit or regeneration under the same policy fixes them.
+Prospective recommendation: distinguish shape errors from incomplete disclosure; explicitly version any completeness change allowing known oral delivery/subsequent written confirmation with unknown written date. Replay unchanged output only under that authorised new policy. Test null-date preservation, invented-date refusal, unchanged old-policy refusal and one-opinion grouping across the page break.
+
+OTHER EXISTING ISSUES
+390883773e7bbbac0b7775aa1568a1cf143457b771bfb0e5f00c4449fbc8e921: CONCEPT_FIT_UNSUPPORTED. A business-review meeting request does not establish a negotiating position; source says no price or specific terms discussed.
+90eb4398e379cb962dfc4218a816998181582215fa96c02b2a584ad61a73b6e2: CONCEPT_FIT_UNCERTAIN. Multiple diligence calls have no stated participants or individual occurrence. Preserve unknowns and ongoing scope.
+ee0a089411151e93b2ff6733e23ccec0fe01ad2314544a9f53b322ccbf7e65a7: FIELD_SUPPORT_INCOMPLETE and SOURCE_AUDIT_FINDING_INVALID. SOURCE_AUDIT_CITATION_OUTSIDE_BATCH correctly rejects the truncated source ID for /negotiation_date. Null position/owner remain separate completeness limits.
+
+NEXT READ-ONLY QUALIFICATION
+The existing valid-source-audit-proposal-correction/1 path is description-only, requires resolved candidate AND resolved revision, exact complete target inventory, exact reconstructed audit request and batch, zero proposal errors, SUPPORTED concept, unchanged non-description fields and exact source quotations. Of the first six, only proposal ce855af... is even shape-compatible. It still needs saved selected-revision and request/profile compatibility checks. None is applied by this review.
+
+CURRENT PATH COMPATIBILITY GAP
+valid-source-audit-proposal-correction.js builds expectedRequest with the fixed SOURCE_AUDIT_PROMPT. The normal audit runner instead selects PROSE_SUPPORT_SOURCE_AUDIT_PROMPT for audit2.7. The actual ce855af... producer request uses that newer prompt and does not equal the helper's default. Therefore even this description-only proposal cannot pass the existing helper unchanged. Do not bypass exact request equality. Smallest prospective technical change is to reuse the runner's profile-specific request construction and add a real2.7 positive plus changed-profile/prompt/target-scope negatives. This is separate from authority to apply a correction.
+Read-only checks still needed before preparation: pin final snapshot and full audit; establish the unique base revision and resolved disposition; reproduce the exact historical2.7 batch/request and full target inventory; compare saved raw proposal and verified field assessments; verify every whole-value quotation and concept support; inspect all non-description fields unchanged. Existing tests/valid-source-audit-proposal-correction.test.js cover old-profile request substitution, duplicate proposals, unsupported fields, missing support, held candidates/revisions, numeric holds and source tampering. They do not by themselves establish actual Inphi2.7 compatibility.

@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6E-4",
+  "title": "Governance, vote and support facts",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6e-4-governance-vote-support-facts",
+  "owner": "overview governance agent",
+  "goal": "Extract the Overview-owned governance facts from the curated proof documents and shared source units, so the deal page can show vote mechanics, voting support, committee presence and controller markers with typed state and exact evidence, while conflict attention markers are consumed from released Sale Process output.",
+  "user_visible_result": "A proof deal can show source-backed governance facts, such as written consent, voting support percentage, special committee presence and controller markers, while Overview conflict attention markers come from released Sale Process classifications with their owner and evidence preserved.",
+  "in_scope": [
+    "Implement extraction for W6E-owned governance facts, including vote mechanics, vote results where W6E owns the display fact, written consent, voting support, special committee presence and controller markers.",
+    "Preserve typed distinctions between present, absent, not applicable, not examined, ambiguous and failed for governance facts.",
+    "Use governed evidence from the proof documents and shared source units without duplicating W4's legal-term meaning, W6D's person-level interests or W3B Sale Process conflict classification.",
+    "Handle path differences such as tender offers and written-consent structures where target stockholder vote mechanics differ from a standard merger vote.",
+    "Add targeted behavioural tests for standard merger, written-consent or controller cases, special committee disclosure and typed non-results, while proving that conflict attention remains consumed-from-ST-007 rather than re-extracted or reclassified locally."
+  ],
+  "out_of_scope": [
+    "The W6E fact contract, structure facts, identity facts, board reasons, and final resolution or publication. Those belong to W6E-1, W6E-2, W6E-3, W6E-5 and W6E-6.",
+    "Deal Terms ownership of force-the-vote and other Legal Deal Points meanings, Sale Process process metrics, closing-status meaning, adviser facts and management interests.",
+    "Independent parser work, source admission or UI rendering."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6E-4.json",
+    "lib/core-deal-facts/extract-governance.js",
+    "tests/core-deal-facts/extract-governance.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6E-1.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6H-5.json",
+    "docs/workstreams/W4.json",
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/W6B.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/PLAN.md",
+    "lib/source-units/index.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W6E-1.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6H-5.json",
+    "docs/workstreams/W4.json",
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/W6B.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/PLAN.md"
+  ],
+  "interfaces": [
+    "This child consumes the W6E-1 contract and must not redefine it.",
+    "A governance fact is one Overview-level fact about approval mechanics, support, committee structure or controller position. Example: majority written consent replaced a stockholder vote.",
+    "W6E may show vote and support facts in Overview, but it must not duplicate W4's Legal Deal Points meaning, W6D's person-level interests meaning or W3B conflict classification meaning.",
+    "A conflict attention marker in Overview is consumed from released ST-007 Sale Process output. W6E does not re-extract, reclassify or locally override the underlying conflict occurrence.",
+    "A document subject is not automatically a party. A Joint Proxy Statement subject, for example, does not become an obligated party unless the disclosure expressly assigns party capacity.",
+    "One shared provision may yield more than one atomic governance row when the disclosure assigns separate parties or separate claim identities. Shared text does not justify row merge.",
+    "Recommendation-change and vote-failure termination are governance or meeting follow-on facts. A tender-offer minimum condition belongs to W6B closing-condition ownership.",
+    "Path-specific governance differences must stay explicit. A tender path without a stockholder vote is not a missing value if the structure makes the vote not applicable."
+  ],
+  "start_after": [
+    "W6E-1"
+  ],
+  "completion_requires": [
+    "W6A",
+    "W6H",
+    "W3B"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A governance extraction module for W6E-owned vote, support, committee and controller facts.",
+    "Targeted tests for written consent, tender or merger paths, special committee disclosure, controller cases and typed non-results, plus proof that conflict attention is consumed from ST-007 rather than duplicated or reclassified.",
+    "A short handoff note naming the governance fact keys, party-neutral document-subject handling, shared-provision atomic-row rule, ST-007 conflict-consumption boundary and tender-minimum-condition boundary that W6E-6 may resolve and publish."
+  ],
+  "acceptance_criteria": [
+    "Approved W6E-owned governance facts resolve to typed states with exact evidence on representative proof deals.",
+    "Tender, written-consent and controller paths are handled without proxy-only or standard-merger-only assumptions.",
+    "The extractor does not duplicate W4 legal term meaning, W6B status meaning, W6C adviser ownership, W6D person-level interests or W3B ST-007 conflict classification.",
+    "At least one test proves a not-applicable governance result and at least one test proves an ambiguous or absent result.",
+    "Tests prove that a document subject stays party-neutral, a shared provision yields separate atomic rows for separate parties, conflict attention stays consumed from released ST-007 with owner, release identity and evidence preserved, and a tender minimum condition stays outside W6E-4 governance ownership.",
+    "The child does not edit fact-contract, structure, identity, board-reason, resolution or fixture-pack files."
+  ],
+  "acceptance_commands": [
+    "node --test tests/core-deal-facts/extract-governance.test.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact governance fact keys extracted, the path-specific rules enforced, the commands run with pass or fail status, and any unsupported governance pattern that later W6E branches must preserve as a typed non-result. Name exact files only.",
+  "review_state": "drafted"
+}

@@ -1,0 +1,60 @@
+{
+  "_source": "Live corpus rows from TopBuild DEFM14A: affiliated_entity relationship disclosed 2026-03-13, five weeks before announcement; real price_terms row (no CVR) doubles as the APPENDIX topbuild_no_cvr negative.",
+  "deal": {
+    "deal_id": "fixture:topbuild",
+    "target": "TopBuild Corp.",
+    "acquirer": "QXO, Inc.",
+    "announce_date": "2026-04-18"
+  },
+  "events": [
+    {
+      "id": "919a2d5f-a6b3-41eb-87bb-521349fb7312",
+      "event_type": "related_party_agreement_disclosed",
+      "date_start": "2026-03-13",
+      "verbatim_span": "Over the course of the week following delivery of the revised draft on March 13, 2026, representatives of Jones Day and Paul, Weiss had various discussions and exchanged further drafts of the merger agreement to address open terms as well as the disclosure schedules, the voting agreement to be entered into by a certain shareholder affiliated with Mr. Jacobs and QXO’s financing commitment letter for the transaction.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "tb-target",
+          "name": "TopBuild",
+          "role": "target"
+        }
+      ]
+    }
+  ],
+  "actor_relationships": [
+    {
+      "id": "ce038ac4-2a14-43c7-9590-e08bf86496c7",
+      "relationship_type": "affiliated_entity",
+      "disclosed_status": "disclosed_at_time",
+      "cleared_by": null,
+      "source_event_id": "919a2d5f-a6b3-41eb-87bb-521349fb7312",
+      "verbatim_span": "Over the course of the week following delivery of the revised draft on March 13, 2026, representatives of Jones Day and Paul, Weiss had various discussions and exchanged further drafts of the merger agreement to address open terms as well as the disclosure schedules, the voting agreement to be entered into by a certain shareholder affiliated with Mr. Jacobs and QXO’s financing commitment letter for the transaction."
+    }
+  ],
+  "price_terms": [
+    {
+      "deal_id": "7dc3a05f-b170-4d59-a255-b7103cca16e1",
+      "per_share_cash": "175",
+      "per_share_stock_ratio": "10.703",
+      "reference_price": null,
+      "cvr_present": false,
+      "cvr_max_value": null,
+      "collar_present": false,
+      "collar_low": null,
+      "collar_high": null,
+      "structure_notes": {
+        "notes": "Headline purchase price of $500 per share, composed of $175 per share in cash and $325 per share in QXO shares (the January 23 Proposal)."
+      },
+      "_source_event_id": "e95c30b7-8e2b-4262-ac04-a15538dbb74f",
+      "_extractor_version": "extractor-v0.1.0",
+      "_confidence": "0.9"
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

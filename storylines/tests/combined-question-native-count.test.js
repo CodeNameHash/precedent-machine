@@ -1,0 +1,30 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {validateCompleteScan,validateCompleteScanAudit}=require('../lib/server/combined-question-complete-scan');
+const directory=path.resolve('.extract-runs/complete-count-metsera-v2-20261018-sOsCue');
+test('native Metsera full scan preserves six candidates and refuses an ambiguous exact total',{skip:!fs.existsSync(path.join(directory,'result.json'))},()=>{
+ const read=file=>JSON.parse(fs.readFileSync(path.join(directory,file)));
+ const scanRequest=read('COMPLETE_SCAN.request.json'),scan=validateCompleteScan(read('COMPLETE_SCAN-work/final.json'),scanRequest);
+ const auditRequest=read('COMPLETE_AUDIT.request.json'),audit=validateCompleteScanAudit(read('COMPLETE_AUDIT-work/final.json'),auditRequest);
+ assert.deepEqual(auditRequest.scan,scan);assert.deepEqual(auditRequest.passages,scanRequest.passages);
+ assert.equal(scanRequest.passages.length,95);assert.equal(scan.items.length,6);
+ const expectedIndices=[2,25,36,49,58,81];
+ for(const index of expectedIndices)assert(scan.items.some(item=>item.citations.some(c=>c.passage_id===scanRequest.passages[index].passage_id)));
+ assert(scan.ambiguities.length>0);assert(audit.ambiguities.length>0);
+ const answer=read('result.json');assert.equal(answer.enumeration.total,null);
+ assert.equal(answer.status,'INSUFFICIENT_EVIDENCE');assert.deepEqual(answer.claims,[]);
+ assert.equal(answer.fact_acceptance,false);assert.equal(answer.human_review,'NOT_REVIEWED');
+});
+const namedDirectory=path.resolve('.extract-runs/named-count-metsera-20261018-ywFvWe');
+test('native precise named-proposal question yields the four source-defined names',{skip:!fs.existsSync(path.join(namedDirectory,'result.json'))},()=>{
+ const read=file=>JSON.parse(fs.readFileSync(path.join(namedDirectory,file)));
+ const request=read('COMPLETE_SCAN.request.json'),scan=validateCompleteScan(read('COMPLETE_SCAN-work/final.json'),request);
+ const auditRequest=read('COMPLETE_AUDIT.request.json'),audit=validateCompleteScanAudit(read('COMPLETE_AUDIT-work/final.json'),auditRequest);
+ assert.deepEqual(auditRequest.scan,scan);assert.deepEqual(auditRequest.passages,request.passages);
+ assert.equal(request.passages.length,95);assert.deepEqual(scan.ambiguities,[]);assert.deepEqual(audit.ambiguities,[]);
+ assert.deepEqual(scan.items.map(item=>item.label),['January 23 Party 1 Proposal','September 8 Party 1 Proposal','September 11 Party 1 Proposal','September 20 Party 1 Proposal']);
+ for(const [i,sourceIndex] of [2,49,58,81].entries())assert(scan.items[i].citations.some(c=>c.passage_id===request.passages[sourceIndex].passage_id));
+ const answer=read('result.json');assert.equal(answer.enumeration.total,4);assert.equal(answer.claims.length,4);
+ assert.equal(answer.complete_source_examination,true);assert.equal(answer.fact_acceptance,false);
+ assert.equal(answer.enumeration.scope,'SUPPLIED_BACKGROUND_ONLY');
+});

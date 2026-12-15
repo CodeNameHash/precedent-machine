@@ -35,7 +35,7 @@ const CANONICAL_V2_PREVIEW_LANE_LABEL = 'Canonical V2 Preview';
 // row.marketState. Exported so the four config files reference ONE constant
 // instead of four independent string literals -- the actual value is
 // unchanged (still 'DARK_REVIEW_ONLY', still what
-// lib/market-metrics/section-rows.js's enumerateMarketSectionRows already
+// components/review/table-configs/market-section-rows.js's enumerateMarketSectionRows already
 // keys off), so every existing pinned assertion on that literal string
 // keeps passing.
 const DARK_PREVIEW_MARKET_STATE = 'DARK_REVIEW_ONLY';

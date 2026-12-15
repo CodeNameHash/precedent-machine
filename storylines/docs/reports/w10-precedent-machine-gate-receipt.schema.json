@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deal-storylines.local/schemas/w10-precedent-machine-gate-receipt-v1.json",
+  "title": "Precedent Machine typed gate receipt consumed by W10",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["milestone_id", "outcome", "producer_commit", "governing_binding", "evidence_digest", "superseded_milestone_receipt"],
+  "properties": {
+    "milestone_id": {"type": "string", "pattern": "^DA-[A-Z0-9-]+$"},
+    "outcome": {"enum": ["PASSED", "FAILED", "SUPERSEDED"]},
+    "producer_commit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha", "branch"],
+      "properties": {
+        "sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "branch": {"type": "string", "minLength": 1}
+      }
+    },
+    "governing_binding": {"$ref": "#/$defs/binding"},
+    "evidence_digest": {"$ref": "#/$defs/sha256"},
+    "superseded_milestone_receipt": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/binding"}]},
+    "ben_approval_id": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "path": {"type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"},
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "schema", "record_id", "bytes", "sha256"],
+      "properties": {
+        "path": {"$ref": "#/$defs/path"},
+        "schema": {"type": "string", "minLength": 1},
+        "record_id": {"type": "string", "minLength": 1},
+        "bytes": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

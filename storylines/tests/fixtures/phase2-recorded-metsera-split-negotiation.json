@@ -1,0 +1,253 @@
+{
+  "fixture_schema": "storylines-recorded-metsera-split-negotiation/1.0.0",
+  "use": "DEVELOPMENT_RECORDED_NOT_LEGALLY_ADJUDICATED",
+  "qualification_eligibility": "INELIGIBLE_FOR_QUALIFICATION",
+  "human_adjudication": "NO_HUMAN_ADJUDICATION",
+  "acceptance_state": "NOT_ACCEPTED",
+  "base_analysis_snapshot_id": "analysis-snapshot:dc52063ee8a9a5d491a2faab6c62dd5e6d7e2a098439e6ae9786bc120e54a348",
+  "candidate_source_audit_id": "candidate-source-audit:d8cd064d1f070c9705b9db4e359d7bcad7da3e2e3fa4d612ec4c781ab278f73a",
+  "source_units": [
+    {
+      "source_unit_id": "source-unit:51feecd981a8e8e08ff940f464a73e115ce7bd0d16cbafe2cdb8de661428b5d4",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "start_byte": 173230,
+      "end_byte": 173452,
+      "text_sha256": "4f492ea4b7718166f90b2ff2909fd73943937c6b2420da12e8f04f08b4dac904",
+      "text": "Later, on September 13, 2025 and on September 14, 2025, representatives of Metsera and its advisors had various conversations with (i) representatives of Pfizer in which they sought to improve the terms of the September 10",
+      "sequence_index": 63
+    },
+    {
+      "source_unit_id": "source-unit:9c1f97df6fc0f1e47c55d152c4b6bfaf4aa0ad0afda846eefa443bc76fda0663",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "start_byte": 173474,
+      "end_byte": 173685,
+      "text_sha256": "b27242dd5344b6ee4ce203648a12b24f8531ebce044193f4abbfb2a977217ee7",
+      "text": "Pfizer Proposal and (ii) representatives of Party 1 and its advisors in which they sought to improve the terms of the September 11 Party 1 Proposal and to explore the potential alternative transaction structure.",
+      "sequence_index": 64
+    }
+  ],
+  "candidate": {
+    "candidate_id": "candidate:8a4bdfd41a72496c6f5356c9adf57b78b0200c5ba36e9b68373790457b2398e6",
+    "concept_id": "negotiation.event",
+    "value": {
+      "actors": [
+        "representatives of Metsera",
+        "Metsera’s advisors",
+        "representatives of Pfizer"
+      ],
+      "conditions": [],
+      "disclosed_position": "Sought to improve the terms.",
+      "negotiation_date": "September 13, 2025 and September 14, 2025",
+      "position_owner": "representatives of Metsera and its advisors",
+      "related_event_references": [],
+      "relative_time": "Later",
+      "subject": "Improvement of terms in conversations with Pfizer; the source ends at “the September 10”."
+    },
+    "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+    "source_unit_id": "source-unit:51feecd981a8e8e08ff940f464a73e115ce7bd0d16cbafe2cdb8de661428b5d4",
+    "evidence": {
+      "evidence_span_id": "evidence-span:f259111a858804fcaf40da9206fb2afbc584395f6748a983234cd477d7de0a27",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:51feecd981a8e8e08ff940f464a73e115ce7bd0d16cbafe2cdb8de661428b5d4",
+      "start_byte": 173230,
+      "end_byte": 173452,
+      "quotation": "Later, on September 13, 2025 and on September 14, 2025, representatives of Metsera and its advisors had various conversations with (i) representatives of Pfizer in which they sought to improve the terms of the September 10",
+      "quotation_sha256": "4f492ea4b7718166f90b2ff2909fd73943937c6b2420da12e8f04f08b4dac904",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    "producer_model_run_id": "model-run:d0c6591fa84b0c614b941e697996a4ab6740be07e30a0a32707bdebbe224de06",
+    "extraction_profile_id": "storylines-process-extraction",
+    "extraction_profile_version": "2.1.0",
+    "field_evidence": {
+      "actors": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+      "conditions": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+      "disclosed_position": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+      "negotiation_date": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+      "position_owner": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+      "related_event_references": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+      "relative_time": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+      "subject": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] }
+    },
+    "review_state": "PROPOSED",
+    "disposition": "resolved",
+    "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+    "route_provenance": {
+      "router": "BOUNDED_SOURCE_UNIT/V1",
+      "source_unit_id": "source-unit:51feecd981a8e8e08ff940f464a73e115ce7bd0d16cbafe2cdb8de661428b5d4",
+      "model_run_id": "model-run:d0c6591fa84b0c614b941e697996a4ab6740be07e30a0a32707bdebbe224de06",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0"
+    },
+    "context_field_support": {},
+    "supporting_evidence": [],
+    "supporting_evidence_span_ids": []
+  },
+  "field_support_assessment": {
+    "candidate_id": "candidate:8a4bdfd41a72496c6f5356c9adf57b78b0200c5ba36e9b68373790457b2398e6",
+    "candidate_evidence_span_id": "evidence-span:f259111a858804fcaf40da9206fb2afbc584395f6748a983234cd477d7de0a27",
+    "field_support": [
+      { "json_pointer": "/actors/0", "origin": "CANDIDATE_QUOTATION", "evidence_span_ids": ["candidate-source-audit-evidence:4ec1b8973a238f69ecd58bd8928e7ee1a47ddfc297629f727c2e5500f9dda064"] },
+      { "json_pointer": "/actors/1", "origin": "CANDIDATE_QUOTATION", "evidence_span_ids": ["candidate-source-audit-evidence:4ec1b8973a238f69ecd58bd8928e7ee1a47ddfc297629f727c2e5500f9dda064"] },
+      { "json_pointer": "/actors/2", "origin": "CANDIDATE_QUOTATION", "evidence_span_ids": ["candidate-source-audit-evidence:58fd102f33d719163a9cd42687816a94c4aba0d451c6c33833f74ff90638d6ce"] },
+      { "json_pointer": "/disclosed_position", "origin": "CANDIDATE_QUOTATION", "evidence_span_ids": ["candidate-source-audit-evidence:16082c9a3a4e817168d039c7e418684ccdfdd379f7302c7e6c809586572ab20c"] },
+      { "json_pointer": "/negotiation_date", "origin": "CANDIDATE_QUOTATION", "evidence_span_ids": ["candidate-source-audit-evidence:6b59d38f902b2022641f7c9f3f7e21b0d208ff8604fbd9ecdfa3579dd779e553"] },
+      { "json_pointer": "/position_owner", "origin": "CANDIDATE_QUOTATION", "evidence_span_ids": ["candidate-source-audit-evidence:a0ace11c77bf991e6c6ffb7d3ecc382fb07e3704acb7e1675a6ed5c1d2a3ff2b"] },
+      { "json_pointer": "/relative_time", "origin": "CANDIDATE_QUOTATION", "evidence_span_ids": ["candidate-source-audit-evidence:1866468cbaabc1c57b0225555355938877341d3422f1e4a8e8613b408518c283"] },
+      { "json_pointer": "/subject", "origin": "UNSUPPORTED", "evidence_span_ids": [] }
+    ],
+    "evidence_state": "PARTIAL",
+    "source_findings": [],
+    "concept_fit": {
+      "state": "SUPPORTED",
+      "reason": "The source discloses one negotiating position: Metsera and its advisors sought improved Pfizer proposal terms across conversations on two dates. It does not assert that Pfizer agreed. The subject needs repair because it includes a source-boundary note and omits the proposal name supplied by the next unit.",
+      "evidence_span_ids": [
+        "candidate-source-audit-evidence:f259111a858804fcaf40da9206fb2afbc584395f6748a983234cd477d7de0a27",
+        "candidate-source-audit-evidence:2f2697fec4e6b5b76e49a8a309345c136c50308741044f5d520b7e8eed7794f7"
+      ]
+    },
+    "concept_fit_validation_errors": [],
+    "validation_errors": []
+  },
+  "audit_proposal": {
+    "audit_proposal_id": "candidate-source-audit-proposal:48d20e5f21726b062100a6027759e8a1b8e24a4f771e87bb134ec1ce251586fe",
+    "proposal_kind": "NORMALISED_CANDIDATE_VALUE",
+    "proposal_state": "MACHINE_PROPOSED",
+    "candidate_id": "candidate:8a4bdfd41a72496c6f5356c9adf57b78b0200c5ba36e9b68373790457b2398e6",
+    "proposed_value": {
+      "actors": ["representatives of Metsera", "Metsera’s advisors", "representatives of Pfizer"],
+      "conditions": [],
+      "disclosed_position": "Sought to improve the terms.",
+      "negotiation_date": "September 13, 2025 and September 14, 2025",
+      "position_owner": "representatives of Metsera and its advisors",
+      "related_event_references": [],
+      "relative_time": "Later",
+      "subject": "Improvement of the terms of the September 10 Pfizer Proposal in conversations with Pfizer."
+    },
+    "field_support": [
+      { "json_pointer": "/actors/0", "origin": "CANDIDATE_QUOTATION", "evidence_span_ids": ["candidate-source-audit-evidence:4ec1b8973a238f69ecd58bd8928e7ee1a47ddfc297629f727c2e5500f9dda064"] },
+      { "json_pointer": "/actors/1", "origin": "CANDIDATE_QUOTATION", "evidence_span_ids": ["candidate-source-audit-evidence:4ec1b8973a238f69ecd58bd8928e7ee1a47ddfc297629f727c2e5500f9dda064"] },
+      { "json_pointer": "/actors/2", "origin": "CANDIDATE_QUOTATION", "evidence_span_ids": ["candidate-source-audit-evidence:58fd102f33d719163a9cd42687816a94c4aba0d451c6c33833f74ff90638d6ce"] },
+      { "json_pointer": "/disclosed_position", "origin": "CANDIDATE_QUOTATION", "evidence_span_ids": ["candidate-source-audit-evidence:16082c9a3a4e817168d039c7e418684ccdfdd379f7302c7e6c809586572ab20c"] },
+      { "json_pointer": "/negotiation_date", "origin": "CANDIDATE_QUOTATION", "evidence_span_ids": ["candidate-source-audit-evidence:6b59d38f902b2022641f7c9f3f7e21b0d208ff8604fbd9ecdfa3579dd779e553"] },
+      { "json_pointer": "/position_owner", "origin": "CANDIDATE_QUOTATION", "evidence_span_ids": ["candidate-source-audit-evidence:a0ace11c77bf991e6c6ffb7d3ecc382fb07e3704acb7e1675a6ed5c1d2a3ff2b"] },
+      { "json_pointer": "/relative_time", "origin": "CANDIDATE_QUOTATION", "evidence_span_ids": ["candidate-source-audit-evidence:1866468cbaabc1c57b0225555355938877341d3422f1e4a8e8613b408518c283"] },
+      {
+        "json_pointer": "/subject",
+        "origin": "MULTI_UNIT_COMPOSITION",
+        "evidence_span_ids": [
+          "candidate-source-audit-evidence:d9eb679e3aa04806b0a34335edfb5e9a414041a188fe4aae1048094fdb490d60",
+          "candidate-source-audit-evidence:2f2697fec4e6b5b76e49a8a309345c136c50308741044f5d520b7e8eed7794f7"
+        ]
+      }
+    ],
+    "consideration_components": [],
+    "validation_errors": []
+  },
+  "audit_evidence_spans": [
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:16082c9a3a4e817168d039c7e418684ccdfdd379f7302c7e6c809586572ab20c",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:51feecd981a8e8e08ff940f464a73e115ce7bd0d16cbafe2cdb8de661428b5d4",
+      "start_byte": 173400,
+      "end_byte": 173432,
+      "quotation": "they sought to improve the terms",
+      "quotation_sha256": "b4a862e7b51c73b85fa632331d9076680e976c9dfb2231c96a86177ede68b059",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:1866468cbaabc1c57b0225555355938877341d3422f1e4a8e8613b408518c283",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:51feecd981a8e8e08ff940f464a73e115ce7bd0d16cbafe2cdb8de661428b5d4",
+      "start_byte": 173230,
+      "end_byte": 173236,
+      "quotation": "Later,",
+      "quotation_sha256": "08edb7d522f736fa0734b788a51d95ae5bdff1d492371db9909ca636e5e44d1d",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:2f2697fec4e6b5b76e49a8a309345c136c50308741044f5d520b7e8eed7794f7",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:9c1f97df6fc0f1e47c55d152c4b6bfaf4aa0ad0afda846eefa443bc76fda0663",
+      "start_byte": 173474,
+      "end_byte": 173489,
+      "quotation": "Pfizer Proposal",
+      "quotation_sha256": "877bdd36ebbb5f0b148460f0deed7920149e4a140b65b34e207fabc306eec430",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:4ec1b8973a238f69ecd58bd8928e7ee1a47ddfc297629f727c2e5500f9dda064",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:51feecd981a8e8e08ff940f464a73e115ce7bd0d16cbafe2cdb8de661428b5d4",
+      "start_byte": 173286,
+      "end_byte": 173329,
+      "quotation": "representatives of Metsera and its advisors",
+      "quotation_sha256": "7a85cf659b676dd93f0fd99952ee46e7f28338f5bfde13c1469111ba8c68d86d",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:58fd102f33d719163a9cd42687816a94c4aba0d451c6c33833f74ff90638d6ce",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:51feecd981a8e8e08ff940f464a73e115ce7bd0d16cbafe2cdb8de661428b5d4",
+      "start_byte": 173365,
+      "end_byte": 173390,
+      "quotation": "representatives of Pfizer",
+      "quotation_sha256": "832807297494b54838502a23a364a939271984ad9a7c3d8ed7af823748e6ef61",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:6b59d38f902b2022641f7c9f3f7e21b0d208ff8604fbd9ecdfa3579dd779e553",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:51feecd981a8e8e08ff940f464a73e115ce7bd0d16cbafe2cdb8de661428b5d4",
+      "start_byte": 173237,
+      "end_byte": 173284,
+      "quotation": "on September 13, 2025 and on September 14, 2025",
+      "quotation_sha256": "b03d984760ccdbc738f7750fda4aa83c65d53544b4d8cef1fed6762299875600",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:a0ace11c77bf991e6c6ffb7d3ecc382fb07e3704acb7e1675a6ed5c1d2a3ff2b",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:51feecd981a8e8e08ff940f464a73e115ce7bd0d16cbafe2cdb8de661428b5d4",
+      "start_byte": 173286,
+      "end_byte": 173432,
+      "quotation": "representatives of Metsera and its advisors had various conversations with (i) representatives of Pfizer in which they sought to improve the terms",
+      "quotation_sha256": "e501489b9b67293b6971dba8930dc7cdcf95309736ec262733eb483ece9e3b6b",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:d9eb679e3aa04806b0a34335edfb5e9a414041a188fe4aae1048094fdb490d60",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:51feecd981a8e8e08ff940f464a73e115ce7bd0d16cbafe2cdb8de661428b5d4",
+      "start_byte": 173286,
+      "end_byte": 173452,
+      "quotation": "representatives of Metsera and its advisors had various conversations with (i) representatives of Pfizer in which they sought to improve the terms of the September 10",
+      "quotation_sha256": "47a417aed6a0b32ef37ada79dd6109bc3ab5886047c1ee6aef40eb283b18f2ca",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:f259111a858804fcaf40da9206fb2afbc584395f6748a983234cd477d7de0a27",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:51feecd981a8e8e08ff940f464a73e115ce7bd0d16cbafe2cdb8de661428b5d4",
+      "start_byte": 173230,
+      "end_byte": 173452,
+      "quotation": "Later, on September 13, 2025 and on September 14, 2025, representatives of Metsera and its advisors had various conversations with (i) representatives of Pfizer in which they sought to improve the terms of the September 10",
+      "quotation_sha256": "4f492ea4b7718166f90b2ff2909fd73943937c6b2420da12e8f04f08b4dac904",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    }
+  ],
+  "issue_projection": {
+    "candidate_id": "candidate:8a4bdfd41a72496c6f5356c9adf57b78b0200c5ba36e9b68373790457b2398e6",
+    "issue_codes": ["FIELD_SUPPORT_INCOMPLETE"]
+  },
+  "saved_audit_record": {
+    "audit_batch_id": "candidate-source-audit-batch:5bcb71708b2a64d89031794232832173cbe60f3ddb213fc20bb4bbb290691254",
+    "model_run_id": "candidate-source-audit-model-run:ef465fd5eaf6868eb0adc39dbe68e33163f6873a7c9018f1dfcb53013dded35b",
+    "request_digest": "model-request:a49bdd5208c211b2c2e88a0927d9a5761689825056e004bf1d2fd7641a031eb6",
+    "status": "COMPLETED"
+  },
+  "preservation_constraints": [
+    "RECORD_SOURCE_BOUNDARY_CONTAMINATION_WITHOUT_REWRITING_SOURCE",
+    "NORMALISATION_IS_MACHINE_PROPOSED_NOT_ACCEPTED",
+    "NO_HUMAN_LEGAL_OR_REVIEW_DECISION"
+  ]
+}

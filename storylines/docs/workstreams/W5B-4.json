@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5B-4",
+  "title": "Readiness, conflict and hide rules",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5b-4-readiness-conflict-hide-rules",
+  "owner": "availability-state integration agent",
+  "goal": "Build the availability-state seam that decides when live module surfaces and Overview facts are shown, hidden or marked as conflict or unavailable based on released module readiness and state, without changing owner facts, evidence handles or permission policy.",
+  "user_visible_result": "A proof user sees only live modules and facts that are actually released and ready, while unavailable, incomplete or conflicting module outputs stay hidden or render as typed states instead of appearing as blank or falsely complete content.",
+  "in_scope": [
+    "Define readiness and hide rules for released module surfaces and Overview-backed fields using released module readiness, failure and availability states from W3B, W4, W6B, W6C, W6D and W6E. Every derived published manifest must also bind `active_w6a_document_release_digest` to the exact active W6A document-release digest.",
+    "Define conflict display rules for Overview and integrated summary surfaces when more than one released fact remains relevant and unresolved.",
+    "Preserve typed unavailable, failed, hidden-by-policy, dependency_blocked and conflict-visible states for the rendering layer. A stale W6A document-release dependency returns `dependency_blocked` until the successor module release is replayed and verified.",
+    "Apply no-empty-module and no-false-completeness rules to the W5A shell by swapping fixture availability states for released availability inputs.",
+    "Add read-only fixtures and tests for at least one ready module, one unreleased module, one failed module, one field-level unavailable state and one visible conflict state."
+  ],
+  "out_of_scope": [
+    "Overview field composition and owner mapping, which remain in W5B-1.",
+    "Evidence-open plumbing, which remains in W5B-2.",
+    "Correction routing, which remains in W5B-3.",
+    "Permission checks, which remain in W5B-5.",
+    "Any module-side release generation, fact resolution or conflict adjudication."
+  ],
+  "files_owned": [
+    "lib/server/module-readiness.js",
+    "lib/server/conflict-visibility.js",
+    "components/product/deal/live-states/**",
+    "tests/w5b-4-readiness/*.test.js",
+    "tests/fixtures/w5b/readiness-conflicts/**",
+    "docs/workstreams/W5B-4.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W5B.json",
+    "docs/workstreams/W5A.json",
+    "docs/workstreams/W3B.json",
+    "docs/workstreams/W4.json",
+    "docs/workstreams/W6B.json",
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/W6E.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "pages/deals/[dealId].js",
+    "lib/server/deal-page-data.js"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W5B-4 entry dated 2026-09-03: hide unavailable modules and preserve typed unavailable and conflict states.",
+    "W5B parent brief dated 2026-09-03: readiness and hide rules are driven by released module state, and conflicting facts must stay visible as typed conflict states unless the owner module already resolved them.",
+    "FEATURES CORE-002 dated 2026-09-03: no unavailable module appears across all 50 deals.",
+    "W5A introduced static unavailable states and the no-empty-module rule. W5B-4 replaces those fixture decisions with released readiness inputs only.",
+    "W5B-5 will later apply permission-denial behaviour. W5B-4 must separate readiness or conflict state from access-denied state."
+  ],
+  "interfaces": [
+    "Readiness means a released module says its data is safe to serve for the requested surface. It is not the same as a fact being present. Example: a ready module may still return an absent state for one field.",
+    "Hide means do not show the module or field as available product content. Hidden-by-readiness is different from denied-by-permission.",
+    "A conflict state means more than one released owner fact remains relevant and unresolved. W5B-4 may choose where to display the conflict, but it must not resolve the conflict.",
+    "W5B-4 must act only on released state and policy inputs. It must not inspect raw source evidence or module-private draft outputs to decide whether to show content.",
+    "The gating seam must be reusable by both Overview and full-module summary surfaces so the no-empty-module rule is consistent.",
+    "A published derived manifest is current only when its recomputed active W6A document-release digest matches. A corrected document hides or blocks the old derived release until a verified successor replay is available."
+  ],
+  "start_after": [
+    "W5A"
+  ],
+  "completion_requires": [
+    "W3B",
+    "W4",
+    "W6B",
+    "W6C",
+    "W6D",
+    "W6E"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A released-state readiness and hide policy for integrated Overview and module-summary surfaces.",
+    "A conflict-visibility contract that preserves unresolved released conflicts as explicit UI states.",
+    "Fixture-backed proof that unavailable and failed modules do not appear as empty or complete content."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W5B-4 consumes released readiness and state only and does not change owner facts or adjudicate conflicts.",
+    "The brief keeps readiness, hidden, unavailable, failed, dependency_blocked and conflict states distinct from permission-denied states.",
+    "The brief returns `dependency_blocked` for a stale W6A document-release dependency and keeps the old derived release hidden or blocked until successor replay is verified.",
+    "The brief applies the no-empty-module rule to live integration surfaces.",
+    "The owned files do not overlap W5B-1, W5B-2, W5B-3, W5B-5 or W5B-6 ownership."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W5B-4.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w5b-4-readiness/*.test.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact readiness and hide states implemented, the conflict cases covered, and any remaining blocker only if one integrated module still lacks a released readiness signal needed to enforce the no-empty-module rule.",
+  "review_state": "drafted"
+}

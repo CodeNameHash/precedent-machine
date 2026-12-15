@@ -1,0 +1,114 @@
+{
+  "_source": "Live corpus rows from Dyax DEFM14A: target has both regular outside counsel and dedicated M&A counsel engaged.",
+  "deal": {
+    "deal_id": "fixture:dyax",
+    "target": "Dyax Corp.",
+    "acquirer": "Shire plc",
+    "announce_date": "2015-11-02"
+  },
+  "events": [
+    {
+      "id": "8978ca45-535b-4252-8c56-0badb29a97c1",
+      "event_type": "legal_counsel_engaged",
+      "date_start": "2015-09-13",
+      "date_end": "2015-09-13",
+      "date_expression": "September 13, 2015",
+      "verbatim_span": "Members of senior management of Dyax and representatives of Centerview and Locke Lord LLP, Dyax’s external corporate counsel, whom we refer to as Locke Lord, attended the meeting at the request of the board of directors.",
+      "hallucination_check_passed": false,
+      "actors": [
+        {
+          "actor_id": "6a0b6fbb-35cc-44f4-abc6-a92faaf453e0",
+          "name": "Locke Lord LLP",
+          "role": "target_regular_counsel",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": "Dyax’s external corporate counsel"
+        },
+        {
+          "actor_id": "2fd6480b-254e-4640-af97-6ea7547c6c30",
+          "name": "Dyax",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "df957d7c-9705-4674-a89c-6ace26b0dae7",
+      "event_type": "legal_counsel_engaged",
+      "date_start": "2015-09-17",
+      "date_end": "2015-09-17",
+      "date_expression": "September 17, 2015",
+      "verbatim_span": "On September 17, 2015, Dyax engaged Sullivan & Cromwell LLP, whom we refer to as Sullivan & Cromwell, as its external mergers and acquisitions counsel to assist Dyax in considering a potential transaction with Shire as well as to assist it in evaluating strategic alternatives more generally.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "2fd6480b-254e-4640-af97-6ea7547c6c30",
+          "name": "Dyax",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "7668c674-174d-4c72-919c-95c799251803",
+          "name": "Sullivan & Cromwell LLP",
+          "role": "target_legal_counsel",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": "external mergers and acquisitions counsel"
+        }
+      ]
+    },
+    {
+      "id": "eaeef5d3-ee2d-4929-a423-3fc677a311cc",
+      "event_type": "legal_counsel_engaged",
+      "date_start": "2015-10-09",
+      "date_end": "2015-10-09",
+      "date_expression": "From that date through October 9, 2015",
+      "verbatim_span": "From that date through October 9, 2015, senior management of Dyax and Shire, together with representatives of Sullivan & Cromwell and representatives of Ropes & Gray LLP, external counsel for Shire, whom we refer to as Ropes & Gray, negotiated the terms of a confidentiality agreement.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "c838ff6a-42b5-4478-9b63-804dfe0121f7",
+          "name": "Sullivan & Cromwell",
+          "role": "target_legal_counsel",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "6e28a122-9030-4479-803e-41102935a31c",
+          "name": "Ropes & Gray LLP",
+          "role": "bidder_legal_counsel",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": "external counsel for Shire"
+        },
+        {
+          "actor_id": "2fd6480b-254e-4640-af97-6ea7547c6c30",
+          "name": "Dyax",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "ac8de2ef-0712-43c3-bf30-00458abc981a",
+          "name": "Shire",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

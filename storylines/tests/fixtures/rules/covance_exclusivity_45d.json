@@ -1,0 +1,31 @@
+{
+  "_source": "APPENDIX-fixtures.md fixture covance_exclusivity_45d — Covance DEFM14A (2015-01-16), Background.",
+  "deal": {
+    "deal_id": "fixture:covance",
+    "target": "Covance Inc.",
+    "acquirer": "Laboratory Corporation of America Holdings",
+    "announce_date": "2014-11-02"
+  },
+  "events": [
+    {
+      "id": "cov-excl-45d",
+      "event_type": "negotiation_meeting",
+      "date_start": null,
+      "verbatim_span": "LabCorp also requested a 45-day exclusivity period.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "cov-labcorp",
+          "name": "LabCorp",
+          "role": "bidder"
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

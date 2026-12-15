@@ -1,0 +1,11 @@
+'use strict';
+const {REPORTED_CALCULATION_PROCESS_PROFILE}=require('./phase2-reported-calculation-profile');
+function freeze(value){if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;}
+const profile=structuredClone(REPORTED_CALCULATION_PROCESS_PROFILE);
+profile.version='2.9.0';
+profile.process_contract_version='storylines-process-extraction/2.9.0';
+profile.proposal_origin_version='1.0.0';
+profile.concepts['bid.proposal'].semantics+=' Emit bid.proposal only for terms expressly offered or indicated by the prospective buyer. Determine who authored the position from the complete supplied source, not from the named buyer, recipient, transaction subject or a number described as a purchase price. A target-authored counterproposal or requested improvement is not a buyer offer. Unknown authorship does not qualify for the buyer-offer series. Do not duplicate target terms as a buyer proposal. Keep an actual buyer offer separate from the target response even when both occur in one passage. These instructions do not reclassify historical records.';
+profile.concepts['negotiation.event'].semantics+=' A target-authored counterproposal or requested improvement belongs here, with the source-disclosed target or its representative as position_owner. Retain the recipient in actors, the complete disclosed economics in disclosed_position and all applicable conditions. Do not substitute the recipient or prospective buyer for the person or party making the position. A target request is not an agreed term, a revised buyer offer or an acquisition decision. When authorship is unclear, preserve uncertainty rather than assigning the position to the buyer. Separate consideration-calculation records may retain expressly reported results, but do not establish proposal authorship.';
+profile.concepts['negotiation.event'].semantics+=' Preserve withdrawal modality: a threat, willingness, conditional intention or statement that a party could withdraw is not a completed withdrawal. Do not infer that an offer ended or that its terms changed without express source support.';
+module.exports={PROPOSAL_ORIGIN_PROCESS_PROFILE:freeze(profile),PROPOSAL_ORIGIN_PROCESS_CONTRACT_VERSION:profile.process_contract_version};

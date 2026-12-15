@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W8-4A",
+  "title": "Final approval candidate assembly",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w8-4a-final-approval-candidate-assembly",
+  "owner": "five-deal approval-candidate agent",
+  "goal": "Assemble the final five-deal approval candidate from the exact measured and closeout artefacts so direct approval can bind one exact candidate without owning or writing the approval record.",
+  "user_visible_result": "The programme gets one final digest-bound five-deal approval candidate tied to the exact runner, measurements, review and closeout artefacts.",
+  "in_scope": [
+    "Create the dedicated final approval-candidate assembler helper.",
+    "Write the canonical final approval-candidate artefact.",
+    "Install the strict W8 schema and recomputation checks required by TECHNICAL-SPEC before W8-4B can bind direct approval.",
+    "Create focused tests that reject stale artefact digests, missing run receipts and missing closeout bindings."
+    ,"Independently recompute the correction and review matrix from the governed producer classes W6A documents, W3B Sale Process, W6B Closing Status, W6C Opinions and Projections, W6D Management and Interests, W6E Overview and external W4 Deal Terms. Do not accept a self-declared matrix from an earlier child."
+  ],
+  "out_of_scope": [
+    "Writing or owning the direct Ben approval record.",
+    "Verifying direct approval, which belongs to W8-4B."
+  ],
+  "files_owned": [
+    "docs/workstreams/W8-4A.json",
+    "lib/five-deal-gate/w8-4a-approval-candidate.js",
+    "docs/reports/five-deal-gate-approval-candidate.json",
+    "scripts/validate-programme-registers.js",
+    "tests/programme-registers.test.js",
+    "tests/gates/w8-4a-approval-candidate.test.js",
+    "tests/fixtures/gates/w8-4a/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W8-3B.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/reports/five-deal-gate-run-receipts/**",
+    "docs/reports/five-deal-gate-readiness-matrix.json",
+    "docs/reports/five-deal-gate-measurements.json",
+    "docs/reports/five-deal-gate-forecast.json",
+    "docs/reports/five-deal-gate-adversarial-result.json",
+    "docs/reports/five-deal-gate-closeout.json",
+    "docs/reports/five-deal-gate-workflows.json",
+    "docs/review/five-deal-gate-demo.md",
+    "docs/core/TECHNICAL-SPEC.md"
+  ],
+  "pinned_inputs": [
+    "The final approval candidate must bind the exact earlier-child artefacts by digest.",
+    "The candidate is the only machine-owned artefact that direct approval may later bind.",
+    "The child must not own or write the approval JSON."
+  ],
+  "interfaces": [
+    "A final approval candidate is the digest-bound identity record for the exact five-deal gate package shown for direct approval.",
+    "Candidate assembly is separate from approval verification."
+    ,"The correction and review matrix is complete only when every named producer class is present, stale-release blocking is evidenced, successor-release visibility is evidenced, and missing-producer hostile input is rejected."
+  ],
+  "start_after": [
+    "W8-3B"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A machine-readable approval candidate that binds by digest to the W8-1 workflow and demo artefacts, the W8-2A and W8-2B run, readiness, measurement, forecast and run-receipt artefacts, the W8-3A and W8-3B adversarial and closeout artefacts, and the exact code, data and module identities shown to Ben.",
+    "The strict W8 validator and hostile tests that recompute and reject stale candidate inputs before W8-4B direct approval.",
+    "A candidate-assembly helper.",
+    "Focused candidate-assembly tests."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed helper, report, test and fixture paths because they do not yet exist in the repository.",
+    "The approval candidate binds by digest to the exact W8 artefacts and exact code, data and module identities shown to Ben.",
+    "The candidate binds the exact W8-1 workflow and demo artefacts and the exact W8-2A, W8-2B, W8-3A and W8-3B artefacts from earlier children.",
+    "The validator recomputes the strict W8 candidate inputs required by TECHNICAL-SPEC and rejects stale or missing governed artefacts before W8-4B direct approval can close.",
+    "The validator independently recomputes the correction and review matrix for W6A documents, W3B Sale Process, W6B Closing Status, W6C Opinions and Projections, W6D Management and Interests, W6E Overview and external W4 Deal Terms. It rejects a missing producer class, stale-release matrix, missing stale-release blocking, or missing successor-release visibility.",
+    "The focused tests reject stale digests, missing run receipts and missing closeout binding.",
+    "A hostile test removes one producer class and the candidate is rejected. A hostile document correction must show the old derived release hidden or dependency_blocked and only a verified successor release visible.",
+    "The child does not own or write approval JSON."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W8-4A.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/gates/w8-4a-approval-candidate.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the final approval-candidate artefact created, the validation command run and one exact blocker only if repository evidence is insufficient to assemble the candidate without changing earlier-child evidence.",
+  "review_state": "drafted"
+}

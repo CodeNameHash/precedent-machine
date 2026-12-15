@@ -1,0 +1,911 @@
+{
+  "review_id": "board-topic-presentation-review:a24d7c72893ca804678440f37f2e2c87c10cccdff503e69f2248d45dd6000b7f",
+  "schema": "reviewed-board-topic-labels/1",
+  "reading_revision": "791c9499de43c600cb0043c3482fc9164ec347525abafcf61b6ab7e2bd7160bd",
+  "reviewer_kind": "AGENT_SOURCE_REVIEW",
+  "fact_acceptance": false,
+  "human_review": "NOT_REVIEWED",
+  "entries": [
+    {
+      "event_id": "occurrence:aa4dbf122a508bcb955bc14d92d6fc8fb0bac57fd759aefc4a815b7b18cd5152",
+      "detail_id": "combined-event-detail:c94a05f93b9dca13c98b414667e0f35426949138a31795e06d3f62faf1756e85",
+      "label": "Potential transaction with Party A",
+      "original_subjects_sha256": "49e0d234181eef1c239879775b1ea914c37a8c5e301adbd627a9b3da64bb3a8e",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:b09b05ae7ef5f02958d3ea7d98ab71e064e86c25ded0122e011f047cc68ffec9",
+          "quotation_sha256": "749d556a736836082c1b47638d829e7d37d11d327c9d13dd87a39a90dc292c08",
+          "source": {
+            "index": 6,
+            "source_unit_id": "source-unit:d65cdc233fca425f68ef4a4e025c5030d38b0929f3102fcca54ce7c1befc2c72",
+            "sha256": "cbcf76a7929dff3dead50e3566d7d2b85f42b5524e2394d408026ed04246f0d3"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:4e8b499a0b22b10c60934bd6f8b10d913558e225f4e3bb3ecc8e5959b97135de",
+      "detail_id": "combined-event-detail:76948d4ea47842cdba759f4869ecf61e3c12235f5a0c1c27de6af4dcb45c9e42",
+      "label": "Four additional potential counterparties, including Marvell",
+      "original_subjects_sha256": "83acef59716a6f890c568d2cbf93177c535a15b0088f88fa9527b0031a815c17",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:d6b9724f212d333b6d4e2f44540e4a34e873a2f066b7980a52ac2fc769f79cf7",
+          "quotation_sha256": "c8e59b7f82e34f763b3f551d10002951247d2dc4380dc45046bbd109695c8f0c",
+          "source": {
+            "index": 6,
+            "source_unit_id": "source-unit:d65cdc233fca425f68ef4a4e025c5030d38b0929f3102fcca54ce7c1befc2c72",
+            "sha256": "cbcf76a7929dff3dead50e3566d7d2b85f42b5524e2394d408026ed04246f0d3"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:6a8866388d032a6f3919c5a0bc07e09043d29aa84b09c0095e4ac02f38dfa770",
+      "detail_id": "combined-event-detail:a75dc7fe3790f3dd758e55cc6a7da3d3cf38447556424c3612da8c3bdf066f65",
+      "label": "Potential strategic transaction",
+      "original_subjects_sha256": "d124503e4d37ed5fe52d10ac627f8d1dc68de88c1a4fe857c903c669106ad9a6",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:0eae20ea8a6da838a8c04d36defe11f1a8f76fb87243639b11f9848952ab5087",
+          "quotation_sha256": "701c1344e62eb5053a1b5de660f32437167b989d92ca366ad08228014bed9701",
+          "source": {
+            "index": 6,
+            "source_unit_id": "source-unit:d65cdc233fca425f68ef4a4e025c5030d38b0929f3102fcca54ce7c1befc2c72",
+            "sha256": "cbcf76a7929dff3dead50e3566d7d2b85f42b5524e2394d408026ed04246f0d3"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:b25aadf952a73e9f8d8a9c218628cadef857af9bf04957e63abb7dc88f754cbd",
+      "detail_id": "combined-event-detail:844a9eac37022d013809d21401b8918658d54887d04771a9df029c1e639ae355",
+      "label": "Marvell discussions and outreach to other parties",
+      "original_subjects_sha256": "103eff82f94ceda544ff50e2495aad9a777959997f7a60f3946a8f8439af3c7a",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:6e41edb0af9ceb1fa07d63c1e6f55e75ffc0cf0eecc63026b285d33b5f86449b",
+          "quotation_sha256": "91aa6885a9c019f5d444f7f2a992b9165875ac1e8e974c26479097f77fd53a83",
+          "source": {
+            "index": 17,
+            "source_unit_id": "source-unit:423689942bde518d0d52452107d7b335f409fc46d2708b43495fb606a1da42e5",
+            "sha256": "61007ff91a53be1361ae8f95fda83c24108f778b4d5de86462d72cc81f1f6821"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:057f0635fc0005f9d346f974d8a4f78da5120dfad8968f5e148acf1620da1d1e",
+          "quotation_sha256": "25e9cfecd2f3dca1257aee543064584a94e7032d5223a558711e3731281e3b6c",
+          "source": {
+            "index": 17,
+            "source_unit_id": "source-unit:423689942bde518d0d52452107d7b335f409fc46d2708b43495fb606a1da42e5",
+            "sha256": "61007ff91a53be1361ae8f95fda83c24108f778b4d5de86462d72cc81f1f6821"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:ca3f64b5716fa5dd8e6d52bd460fa7f3f5fb8533d7d91d2a9499ce68ee79dd8e",
+          "quotation_sha256": "f99a025d6ef8af0710b78bdd36e3d8f0d22bf3f81a2447b5104745831f2e941c",
+          "source": {
+            "index": 12,
+            "source_unit_id": "source-unit:d9f5a9d1565884bf1b71c650ea77b594b6572aeb35c237a532035e49a21408d0",
+            "sha256": "12a9628ba7b005883d1a714040e9049a9e357ce8117ba30c609582a6b1c485d6"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:ec9979fdc4175b37930c23f8d684fdef317c43644baf0f97ea9310ccaae2c7d4",
+          "quotation_sha256": "f027432531b1facb6c2bd2b268c2a947e42d6366673deab6f593ae782706e626",
+          "source": {
+            "index": 17,
+            "source_unit_id": "source-unit:423689942bde518d0d52452107d7b335f409fc46d2708b43495fb606a1da42e5",
+            "sha256": "61007ff91a53be1361ae8f95fda83c24108f778b4d5de86462d72cc81f1f6821"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:d0021c1e4a57084ceb9fd9b4a7b5e23058ba426f5ff55a6d8862d019884fb652",
+          "quotation_sha256": "2a87747eaff957e09d7a37992bedf5ace216413a67c8b41bea06ea68f67b2df4",
+          "source": {
+            "index": 17,
+            "source_unit_id": "source-unit:423689942bde518d0d52452107d7b335f409fc46d2708b43495fb606a1da42e5",
+            "sha256": "61007ff91a53be1361ae8f95fda83c24108f778b4d5de86462d72cc81f1f6821"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:6e25d327721e78c2a30b7017e3315a20d1a9c0f99114897dfbebb81912a01153",
+          "quotation_sha256": "466d203202e852090b83a14a754ba4d3c4428a741448155f58b41136ca9df2ca",
+          "source": {
+            "index": 17,
+            "source_unit_id": "source-unit:423689942bde518d0d52452107d7b335f409fc46d2708b43495fb606a1da42e5",
+            "sha256": "61007ff91a53be1361ae8f95fda83c24108f778b4d5de86462d72cc81f1f6821"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:9c61afb6b047c9eba93576fcecc220c2e4463e742c2e8d587e2d183ca982d7ee",
+          "quotation_sha256": "5fe9c33cfe1581cab84321ff850883dc8facc1c397d964010d0b8818ea78724e",
+          "source": {
+            "index": 17,
+            "source_unit_id": "source-unit:423689942bde518d0d52452107d7b335f409fc46d2708b43495fb606a1da42e5",
+            "sha256": "61007ff91a53be1361ae8f95fda83c24108f778b4d5de86462d72cc81f1f6821"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:d1187ff960c367e36ed173f7ad8669f928bebdb6d1a56b08e9a0fdb321a4ea36",
+      "detail_id": "combined-event-detail:5e35ffa83a6cfe9a294a11237415e2669a4b0d572ccc4ac05def90508b59499d",
+      "label": "Initial proposal to Inphi: transaction rationale, consideration and negotiating strategy",
+      "original_subjects_sha256": "a53942f96c5db2e41a00e9093f26c6cff21145cf295859c0034c1af410fc1551",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:92ff70eb764ecea70ffd052e68e8f5da9c93a55a82974b7ffecee2d30b632647",
+          "quotation_sha256": "5a04c0a64f054960796bb2216a78388838a0293bcbba6383034320ebf441b2ed",
+          "source": {
+            "index": 21,
+            "source_unit_id": "source-unit:df5d12f0aa58e3f8537c3b62c2f03b6df36f93c6e3acaac455d62a4ec36be806",
+            "sha256": "bab4abbc678a61c9cc632ad488dcb00eff1ba2b17fa20c0ea35f6f29c8e93995"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:a605c2dcc53072aebfc82574577baf085805320dc42d99c6d2f6ca0154f6c10f",
+          "quotation_sha256": "28675268f7fd3459af0cb5322be6613ed8da7d3dc4c47fed51b9bd55bb48b29a",
+          "source": {
+            "index": 21,
+            "source_unit_id": "source-unit:df5d12f0aa58e3f8537c3b62c2f03b6df36f93c6e3acaac455d62a4ec36be806",
+            "sha256": "bab4abbc678a61c9cc632ad488dcb00eff1ba2b17fa20c0ea35f6f29c8e93995"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:66c90fa4afb5c79c9a584e84f67e619046bb52486a427af411f4f1a9606bd5a0",
+          "quotation_sha256": "fc6d32d3def04641ac6852aa6ac397b2352246740fb64dfde0baae2b94796319",
+          "source": {
+            "index": 21,
+            "source_unit_id": "source-unit:df5d12f0aa58e3f8537c3b62c2f03b6df36f93c6e3acaac455d62a4ec36be806",
+            "sha256": "bab4abbc678a61c9cc632ad488dcb00eff1ba2b17fa20c0ea35f6f29c8e93995"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:bb3a3b0a7d26f9c57733cb3e094e9d8c1941a12aed6bbf5419b366a993012cee",
+          "quotation_sha256": "d6692c42d3dd7e34bf86a02a75056170381555061aaf295cbf057f6c490409b1",
+          "source": {
+            "index": 21,
+            "source_unit_id": "source-unit:df5d12f0aa58e3f8537c3b62c2f03b6df36f93c6e3acaac455d62a4ec36be806",
+            "sha256": "bab4abbc678a61c9cc632ad488dcb00eff1ba2b17fa20c0ea35f6f29c8e93995"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:78e6d63714ceeedbf1bf67d4a418496a2b8cacb65734a75cec8213abf2e1717c",
+      "detail_id": "combined-event-detail:b39b256d7e4f63fd97656d9b4a19e5409f20e29ab79f717a85473396d2edccdd",
+      "label": "Marvell’s September 29 proposal, alternatives, counterproposal and exclusivity",
+      "original_subjects_sha256": "faad9038b8bd09852c1f72c14d40db080164a44dd06b801849938bcc03e738e7",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:f3228fdca39135ec4cc6494de08ddf4cbdc4ca726bbede2035b11d92f3273ad8",
+          "quotation_sha256": "0588bc220a32b5aea063c426853bcdad02fd368f64d66cd9b420a0905ca22876",
+          "source": {
+            "index": 26,
+            "source_unit_id": "source-unit:07d74ae0e74b5aa5ffd2bad3bb8bc5279ed29d14812f84c6615328e7bebf068f",
+            "sha256": "8b48f21b593533fe4554abf14c3beb43c5c324b3691632dc61ebd6dfb7e9a804"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:c545e06222207c1a849db2141fd5421bfc9d349b94856b63466400d2026f17e1",
+          "quotation_sha256": "0dd65a7445b10a5e7dc351c5be47307266b37ced771034b8ca03b2995f25b696",
+          "source": {
+            "index": 25,
+            "source_unit_id": "source-unit:649578cb73c94b9d88d74b1e4f037f1aee65db2c5b6d96005e7f2f224aebe2a6",
+            "sha256": "bc0fc2020215ffd889d25cd648951783b4b0437b79c4d8d94cdd414acdeeedca"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:57d4e848b84f9d100c2650f407d3cff00c9b42e008f699a66a49687120aa5588",
+          "quotation_sha256": "a642b447045d482ec3f0158c25fbd6906cc3bfc76ca9ea4cc3d8e863edc99f4e",
+          "source": {
+            "index": 26,
+            "source_unit_id": "source-unit:07d74ae0e74b5aa5ffd2bad3bb8bc5279ed29d14812f84c6615328e7bebf068f",
+            "sha256": "8b48f21b593533fe4554abf14c3beb43c5c324b3691632dc61ebd6dfb7e9a804"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:d0aae56390304492336407d3c0387fb752f3e36b7dfa5973b350db3ed31f2f1d",
+          "quotation_sha256": "29cf195ea091d2f31fe555b374c7477f2374b86b3e0884de93b5918f3674b429",
+          "source": {
+            "index": 26,
+            "source_unit_id": "source-unit:07d74ae0e74b5aa5ffd2bad3bb8bc5279ed29d14812f84c6615328e7bebf068f",
+            "sha256": "8b48f21b593533fe4554abf14c3beb43c5c324b3691632dc61ebd6dfb7e9a804"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:5e6874b77433ea652dc5b5714cd3add9fdf469ffb97db49673b0905625d616e5",
+          "quotation_sha256": "397845e356498025aeff43365e20eda2eb82b4f5388bad8d70956d29d1ccf575",
+          "source": {
+            "index": 26,
+            "source_unit_id": "source-unit:07d74ae0e74b5aa5ffd2bad3bb8bc5279ed29d14812f84c6615328e7bebf068f",
+            "sha256": "8b48f21b593533fe4554abf14c3beb43c5c324b3691632dc61ebd6dfb7e9a804"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:77034d01c76b65a8172ee27556b954f80115329e2cd438689c0652973c765563",
+          "quotation_sha256": "e8c15a6fdc9ec6e3103e21b565e6939fb6af7085e14f3d632efbe8a186786da5",
+          "source": {
+            "index": 26,
+            "source_unit_id": "source-unit:07d74ae0e74b5aa5ffd2bad3bb8bc5279ed29d14812f84c6615328e7bebf068f",
+            "sha256": "8b48f21b593533fe4554abf14c3beb43c5c324b3691632dc61ebd6dfb7e9a804"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:1f052ced86405dc5dd12ce715556c4077f4d6601280c994277c286cb36dd63d3",
+          "quotation_sha256": "79d326d72e61bc0f429aa5f9d79c756e308285d8c42b9495020109b98e1e9e26",
+          "source": {
+            "index": 27,
+            "source_unit_id": "source-unit:a3fae12d7b99665c93205c0237c7371e171d8107a248cb5ebbb882d6a42d07ba",
+            "sha256": "5338e8c8afbc294c5c4fdd00824509c478d20a1efce00fd67729a78ca55b749a"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:3587654315130ca9f1a3fb55b450f925375eaf2aae297dc4f87f4b997c2c11b2",
+          "quotation_sha256": "3fc3b5ef282f667190b4382238bd3869c5c17d1566ca96199f2e2246dbef3c01",
+          "source": {
+            "index": 27,
+            "source_unit_id": "source-unit:a3fae12d7b99665c93205c0237c7371e171d8107a248cb5ebbb882d6a42d07ba",
+            "sha256": "5338e8c8afbc294c5c4fdd00824509c478d20a1efce00fd67729a78ca55b749a"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:b80fa6d5ae44dba88d5fe00a49ccb75abffd24234553947b6ee290bd70d8907c",
+      "detail_id": "combined-event-detail:a8ea08dfc3c6797b0e9091a3f7900513efc2b5cd79185e3604b4f158f0cef54b",
+      "label": "Inphi’s counterproposal: financial effects, board representation and negotiating strategy",
+      "original_subjects_sha256": "4dc7616724da938048c7a48dc84bfe129c62f62c964c2a1165950a2b5d0c998e",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:48db59a9f9651c6cdfc9d9cf31b57d1f1e11d7bc79f24da1d963d273879bd74e",
+          "quotation_sha256": "9070715d6b1dacd64fb72497660af649b91ff5cc8c8b0c7bb42be2aa6631410d",
+          "source": {
+            "index": 32,
+            "source_unit_id": "source-unit:4a44c6814d75a3c273fe5da7fa8f27ad9bc636f566a844d16b11edaf6b970195",
+            "sha256": "be1eb0c7b039757271b87c1bd9fd481b725e86d80be0c878ca127bb32e360656"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:e38daa595b1a03b843ce254ddf69664afacbe5a40ec1a401152e2ac8a0bcddd3",
+          "quotation_sha256": "c0060870fe1f11771516c160dfa87f880bbdc7c4b599f1027460851c54a32c6d",
+          "source": {
+            "index": 32,
+            "source_unit_id": "source-unit:4a44c6814d75a3c273fe5da7fa8f27ad9bc636f566a844d16b11edaf6b970195",
+            "sha256": "be1eb0c7b039757271b87c1bd9fd481b725e86d80be0c878ca127bb32e360656"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:37e26111d14e6c1aab3e7e01e72efd56c6db5960e4fa586e633e1f0d0c5567ba",
+          "quotation_sha256": "557b1ef8a7ec17cfcdd07aed0334674c5f835d623836bf92d315ac14d37bc91a",
+          "source": {
+            "index": 32,
+            "source_unit_id": "source-unit:4a44c6814d75a3c273fe5da7fa8f27ad9bc636f566a844d16b11edaf6b970195",
+            "sha256": "be1eb0c7b039757271b87c1bd9fd481b725e86d80be0c878ca127bb32e360656"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:4f1e87509d50f34ceb3f1d9dbdf05722d3af2d8374da13df773bc49333134874",
+          "quotation_sha256": "b358235d4e2e35a167bc0931e8045257a4b8387714f17e067907dcbf61333d28",
+          "source": {
+            "index": 32,
+            "source_unit_id": "source-unit:4a44c6814d75a3c273fe5da7fa8f27ad9bc636f566a844d16b11edaf6b970195",
+            "sha256": "be1eb0c7b039757271b87c1bd9fd481b725e86d80be0c878ca127bb32e360656"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:85a954e9f197f2554e7cd69ea7ec75e999c680bfc3477589812559515fa1f4f6",
+      "detail_id": "combined-event-detail:f5e29071fa181935f2efd15a451adeeecd0d8c5dd1ad129caf67ea77dad77d93",
+      "label": "Revised proposal to Inphi: financial analysis and negotiating authority",
+      "original_subjects_sha256": "24da419dd57996f84a59ab8d9c10fa9e7f07ff8fb030e1fef3e67344879b1d2b",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:aac136b09acbcf891798d6bcde8072474d2a8f40741c60376b6dc5ee1a3764c1",
+          "quotation_sha256": "d4f5b9c6d0e68fcfbca6a60103cd19cd159da445819a0f5ac0dbb6c75df16c37",
+          "source": {
+            "index": 36,
+            "source_unit_id": "source-unit:886598978cefc538cc3870e1182ef2c5bfa947f37987f6f8902792dcb841520d",
+            "sha256": "0bd1446909f2f63f0b78c189a0d57951f0d4d98606b1f585b560813fa206da9e"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:8bfa5cdda08e5bdbd444b3df75592dd9f7acf541d4789dde9f4f9ad2d0cb1691",
+          "quotation_sha256": "5738bdca47aa90f394c2e3a9fdff48dee00af64728ff51aa84fb9079cca5cb27",
+          "source": {
+            "index": 33,
+            "source_unit_id": "source-unit:7b65b089f51aacb52e9664bd4f16d480a07695cf18c2bf582b233c32a1d80798",
+            "sha256": "da8ff63db587a7c7a240c130f42165601c9579deb1dea4165a0117c6a446814b"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:b55f1946f74d96e84ecaf646c26d8cee64a1aea0368c6ebb0a8d102687620b81",
+          "quotation_sha256": "32d2b583e33dc0efdf182d0cd55e0232a0d1abafadd14d351e97a18c07c9ae0b",
+          "source": {
+            "index": 33,
+            "source_unit_id": "source-unit:7b65b089f51aacb52e9664bd4f16d480a07695cf18c2bf582b233c32a1d80798",
+            "sha256": "da8ff63db587a7c7a240c130f42165601c9579deb1dea4165a0117c6a446814b"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:f70671eb1f5d970e1d0d17b079ccac5baa7e46ab341ec3081e39c5ffc589c1f0",
+          "quotation_sha256": "6c9dcc5106666683920efb114525ce9953d4661c93b7712024d29a5552ef673c",
+          "source": {
+            "index": 36,
+            "source_unit_id": "source-unit:886598978cefc538cc3870e1182ef2c5bfa947f37987f6f8902792dcb841520d",
+            "sha256": "0bd1446909f2f63f0b78c189a0d57951f0d4d98606b1f585b560813fa206da9e"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:48189e6dd053603a2ffb4c38f78b053686f00c7610245e65800a010645c2d471",
+          "quotation_sha256": "1d3f44924932ce94fff9ae8ca8c5c0e0ec470c83a80809c0a950887aa4631ec5",
+          "source": {
+            "index": 36,
+            "source_unit_id": "source-unit:886598978cefc538cc3870e1182ef2c5bfa947f37987f6f8902792dcb841520d",
+            "sha256": "0bd1446909f2f63f0b78c189a0d57951f0d4d98606b1f585b560813fa206da9e"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:aeb32b13f01244936338c6e48d359375eafe8b5d8548c41f3d26ec55da5efdaf",
+          "quotation_sha256": "2483c1318ab77fa24a8e4ae131bc8aa0d8f239a4c7ced41416c2c428658e5eda",
+          "source": {
+            "index": 36,
+            "source_unit_id": "source-unit:886598978cefc538cc3870e1182ef2c5bfa947f37987f6f8902792dcb841520d",
+            "sha256": "0bd1446909f2f63f0b78c189a0d57951f0d4d98606b1f585b560813fa206da9e"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:94b5586989241ff8f4b3cec24da14b3a0d92f43406a4cddcd9959887cc40cfc9",
+      "detail_id": "combined-event-detail:3864c147536d952be4b5a0b394416a80016d34e420cf50af6ff7a9cb9d24b4fb",
+      "label": "Marvell’s October 8 proposal, alternatives and negotiating authority",
+      "original_subjects_sha256": "e1797a1873b814119ca2d18c178b3c9e1b4795bd5a6ea7b51fe1af541ecd846f",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:0f3c1d68ce5c7dc31a71fc22ea65cf0969beaf3c8ed0b9184291521234ee4dbd",
+          "quotation_sha256": "fcc740b115c16844587545f7813cf2ec57aebbce52eaf93a1c687fe7d541d77d",
+          "source": {
+            "index": 38,
+            "source_unit_id": "source-unit:fde91a1a8490a4cbac34e927426c24a00ae88966908f9f0b23af6d8bc3b5adb5",
+            "sha256": "f68869a267dfa6db505b2a656ce827107520352d58b7d266cfc23533a9555500"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:3dfa36e948b81d78375acc68c1f8ec5e408645863c2f64411fb1f2a3e3f6ee5f",
+          "quotation_sha256": "2d134fe19119d2ce53a4676fb8c91b5e5882570941c2e3da51841ad7ae362947",
+          "source": {
+            "index": 38,
+            "source_unit_id": "source-unit:fde91a1a8490a4cbac34e927426c24a00ae88966908f9f0b23af6d8bc3b5adb5",
+            "sha256": "f68869a267dfa6db505b2a656ce827107520352d58b7d266cfc23533a9555500"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:27be66c4b1ee9aab315dd7e10306f8e22d74d28fe3fa4ea5093406c2b532ff89",
+          "quotation_sha256": "35f5bfb5ba8b0564e2434045b5bd1e44921ba9a43f4d94b1e69f3d7c8d3c7a21",
+          "source": {
+            "index": 38,
+            "source_unit_id": "source-unit:fde91a1a8490a4cbac34e927426c24a00ae88966908f9f0b23af6d8bc3b5adb5",
+            "sha256": "f68869a267dfa6db505b2a656ce827107520352d58b7d266cfc23533a9555500"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:1782659e8c26857edac0ca07207db2cd49a5ac2be9ddf1463cd04ab3e0032819",
+          "quotation_sha256": "69b5f414243389b6ca700b7b890ecf7e9ebb8ed122a99318f6039f87bb71bd4a",
+          "source": {
+            "index": 38,
+            "source_unit_id": "source-unit:fde91a1a8490a4cbac34e927426c24a00ae88966908f9f0b23af6d8bc3b5adb5",
+            "sha256": "f68869a267dfa6db505b2a656ce827107520352d58b7d266cfc23533a9555500"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:80ec18bebf226801028fc7baad62daca514561884b0ded5f44c5cd341bbbe314",
+          "quotation_sha256": "67ed1da16f7ac75a466e17b28eabab07dfae46b41d01cf5f0406ddba3cc64a33",
+          "source": {
+            "index": 38,
+            "source_unit_id": "source-unit:fde91a1a8490a4cbac34e927426c24a00ae88966908f9f0b23af6d8bc3b5adb5",
+            "sha256": "f68869a267dfa6db505b2a656ce827107520352d58b7d266cfc23533a9555500"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:e8ee0def00e3af1ef3aeb7329d583a9fb6101cf6ec03b125f9f89bb2294fd8e4",
+          "quotation_sha256": "1f5556bafd840d8af0edb70ce0f81a4a21e4b33cc0cbb6680d10157c0c3c498e",
+          "source": {
+            "index": 38,
+            "source_unit_id": "source-unit:fde91a1a8490a4cbac34e927426c24a00ae88966908f9f0b23af6d8bc3b5adb5",
+            "sha256": "f68869a267dfa6db505b2a656ce827107520352d58b7d266cfc23533a9555500"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:b534405349cc6dc39f9f84bdd858c0e1e65d8cd9021d5977df321addfce27a26",
+          "quotation_sha256": "54fb986857ec6d188c640bb3d6f177ca760c0ee1b63ddd9a8e6de09e2bb56f15",
+          "source": {
+            "index": 38,
+            "source_unit_id": "source-unit:fde91a1a8490a4cbac34e927426c24a00ae88966908f9f0b23af6d8bc3b5adb5",
+            "sha256": "f68869a267dfa6db505b2a656ce827107520352d58b7d266cfc23533a9555500"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:bf15e802f8f7390c96cb74b7c2a9eed3fff54266a211de25c13d205687ced60a",
+          "quotation_sha256": "ddcd9f2f50a839db08fee6e12e118a4614d4e53a235dcbd4a94cd14a5faf3827",
+          "source": {
+            "index": 38,
+            "source_unit_id": "source-unit:fde91a1a8490a4cbac34e927426c24a00ae88966908f9f0b23af6d8bc3b5adb5",
+            "sha256": "f68869a267dfa6db505b2a656ce827107520352d58b7d266cfc23533a9555500"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:f76f02686eff3557ecb58940f9bca0461d7130e2ce5ae2f6a1794034e7675d8e",
+          "quotation_sha256": "2847b060c169cb33ff5741709f9e8e92b4fe6efed13000bb85f3db91472e7ce0",
+          "source": {
+            "index": 38,
+            "source_unit_id": "source-unit:fde91a1a8490a4cbac34e927426c24a00ae88966908f9f0b23af6d8bc3b5adb5",
+            "sha256": "f68869a267dfa6db505b2a656ce827107520352d58b7d266cfc23533a9555500"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:89370354fcffa6668103cc1257dfdb884d720c361bc73a428733a73eea12b165",
+          "quotation_sha256": "6d673317adf938ed8feba10a52de8e430db85507a541e427b691120d26316dc5",
+          "source": {
+            "index": 38,
+            "source_unit_id": "source-unit:fde91a1a8490a4cbac34e927426c24a00ae88966908f9f0b23af6d8bc3b5adb5",
+            "sha256": "f68869a267dfa6db505b2a656ce827107520352d58b7d266cfc23533a9555500"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:3fd2028a000e2e0760a3d0dcd7891edd381d1e3e7765fe588550d3c5f40c61fe",
+      "detail_id": "combined-event-detail:39b4c355defa927aead58c5b302182afa00034e626c5a4d33db8acdcddd9d91e",
+      "label": "Marvell’s October 9 written proposal: premium and fixed exchange ratio",
+      "original_subjects_sha256": "b31bbaa73ab118ebcd1abd57cccf93ed1742deb47697071ff1d1e57b2de61455",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:f9e264c7b3da19b1c881810247fc5fea8409a4b0594da7a04c1876a81228331f",
+          "quotation_sha256": "b0ee89d14080d7c49b89e97eb9f286c3db38a50ae594f6b4eaa97376060914cc",
+          "source": {
+            "index": 41,
+            "source_unit_id": "source-unit:4dda6fec6a50c5faae1bcb586b921a428d0fd60864a9ae506a84426ae0f847d1",
+            "sha256": "b0ee89d14080d7c49b89e97eb9f286c3db38a50ae594f6b4eaa97376060914cc"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:21db94c3670a932d9a9cba82c3b525b11440da02ad557cd72f63b4e8763bc483",
+          "quotation_sha256": "66b156a3661413b6d5ec8fcf9966d1fcc525889c852015e34efdb8adf9429d58",
+          "source": {
+            "index": 40,
+            "source_unit_id": "source-unit:d468cabdabfd1a1e027e561b0e373c9cf35a27e340e661466f5312cdebb289d9",
+            "sha256": "1bdb968e9091f90c02294e97e04c7a2570aa27469614a6a47531912343280d0d"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:477d7f24a2f126846f0133ee05615a472c400a078ccef13d9cc31b61a01893c0",
+          "quotation_sha256": "8b3b557394e8f9fd60c922866159c6b3e2d44e2bfb019b8eb3847b285341d888",
+          "source": {
+            "index": 41,
+            "source_unit_id": "source-unit:4dda6fec6a50c5faae1bcb586b921a428d0fd60864a9ae506a84426ae0f847d1",
+            "sha256": "b0ee89d14080d7c49b89e97eb9f286c3db38a50ae594f6b4eaa97376060914cc"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:92628bbad9f63c035015eea66c80088eed6e7fdb5c9d5af656bb9a31b705f522",
+          "quotation_sha256": "c0c804d6ed13829c0ad918802feb0ea00af7be2422d45fe6c9105d2371fae325",
+          "source": {
+            "index": 41,
+            "source_unit_id": "source-unit:4dda6fec6a50c5faae1bcb586b921a428d0fd60864a9ae506a84426ae0f847d1",
+            "sha256": "b0ee89d14080d7c49b89e97eb9f286c3db38a50ae594f6b4eaa97376060914cc"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:c364609cb3922ff736b12c4afd42cd7bfa59d45c5c12aacdf787f2903be881d8",
+      "detail_id": "combined-event-detail:18210bc0cf3278759f909a794c4e79e06171828559e9391a15759b0ca817e034",
+      "label": "Draft merger agreement, diligence and Qatalyst’s conflicts disclosure",
+      "original_subjects_sha256": "ca2d7f72018042e5150f7d5d478f01871a6290a158460d55ae66ab9a2ac324b0",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:7c0017165ad868934ed76b6b4a891cecf10bb8968cca338224b12603f87ad721",
+          "quotation_sha256": "24cd6f47ed6786162ffe7ea549ef442749214f11056fc84556529bbbc1b43a69",
+          "source": {
+            "index": 50,
+            "source_unit_id": "source-unit:04a97c8eeaf8d2fda264fd8ce1a589f9ddc7cd6de2331d1ee4cfd4e149ec7927",
+            "sha256": "58e983dfe4cdfbd587a465f087063f7924950aded94eaffaf5d506dafc351e8f"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:305679e7335574111f259ea880397ac8388ab7d7cbd962bfb3481848a7d444af",
+          "quotation_sha256": "941e6396e9e6857aef540193603c3a7ab30f58e1d88ec4fbd0f684a8fef7ff61",
+          "source": {
+            "index": 50,
+            "source_unit_id": "source-unit:04a97c8eeaf8d2fda264fd8ce1a589f9ddc7cd6de2331d1ee4cfd4e149ec7927",
+            "sha256": "58e983dfe4cdfbd587a465f087063f7924950aded94eaffaf5d506dafc351e8f"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:f3987644ea17d5660c14c0bccf7ccdc13aca71bb25289c562d407978185f908f",
+          "quotation_sha256": "a2e2d86f2ab5d39e3fc4b604c79671f0d9ede66b78bca8257a6f789cb0288b5c",
+          "source": {
+            "index": 50,
+            "source_unit_id": "source-unit:04a97c8eeaf8d2fda264fd8ce1a589f9ddc7cd6de2331d1ee4cfd4e149ec7927",
+            "sha256": "58e983dfe4cdfbd587a465f087063f7924950aded94eaffaf5d506dafc351e8f"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:e8c9321d9bebd1a38ab4e751edd42f7fd4dc33adcef4dabbc3029d49feb248b1",
+          "quotation_sha256": "fad813d6afbaba31a88544641c97d147d16b54e0ed3352f18ed1c1106d2e2a86",
+          "source": {
+            "index": 50,
+            "source_unit_id": "source-unit:04a97c8eeaf8d2fda264fd8ce1a589f9ddc7cd6de2331d1ee4cfd4e149ec7927",
+            "sha256": "58e983dfe4cdfbd587a465f087063f7924950aded94eaffaf5d506dafc351e8f"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:2716aa079c762af663d5c2def51380aff8f41caa10d179a25ff40cf5a1bb471d",
+      "detail_id": "combined-event-detail:e83f877ecc34c0e9a2f72515763950d5f1df759a4e3062949d47e571df4f76cb",
+      "label": "Open merger agreement terms and continued negotiations",
+      "original_subjects_sha256": "3ab280d3dae878401f2fcd63df5a23ef631cbb2532c1d58733f879f3aff1567a",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:9a0ca1a1af2d758c7db285c06b2ac2f4f11bd197eddab6bcc3cf9cd8563c01fe",
+          "quotation_sha256": "db622bb4de76d449542c1dbf8bf2a35568f695ec1ad589fe6af0b3eaa95df90d",
+          "source": {
+            "index": 55,
+            "source_unit_id": "source-unit:c63a97232eb4ddc25c16b65d2c499f6e3f886507c24de95867c9777d8b8bc111",
+            "sha256": "f254957960546eb093fcc0ceb78bb21617d57e923df7e30c93b827f07e434bd8"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:3009d4777991f4f61422e19a7b1e08be985e1583ccfc694a75bbf1a8df3a42f9",
+          "quotation_sha256": "c79dd3e7f26f3bfdb07ce67c3e0c87a4908c4832f29ef8220cee6428fe03bdf5",
+          "source": {
+            "index": 55,
+            "source_unit_id": "source-unit:c63a97232eb4ddc25c16b65d2c499f6e3f886507c24de95867c9777d8b8bc111",
+            "sha256": "f254957960546eb093fcc0ceb78bb21617d57e923df7e30c93b827f07e434bd8"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:e716c9a78e1f5316efefd4475b69582222ed73dbc6cc5d1d03aab7fda0bb0116",
+          "quotation_sha256": "8197af6c00061d642465bcdde256354bf82a4d9e8d91b59a89428bd1f6c029c8",
+          "source": {
+            "index": 55,
+            "source_unit_id": "source-unit:c63a97232eb4ddc25c16b65d2c499f6e3f886507c24de95867c9777d8b8bc111",
+            "sha256": "f254957960546eb093fcc0ceb78bb21617d57e923df7e30c93b827f07e434bd8"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:8a7c847a736389f3aa2bb777080c27f62debd0cc830ee270a4fb6f05e391275f",
+      "detail_id": "combined-event-detail:795beb8e78e2cffb133a7f5fdeeeed6eca08b0613a3e8085bb2828d46531ce0b",
+      "label": "Management meetings with Marvell and open merger agreement terms",
+      "original_subjects_sha256": "a563fd68a9d407aaa82ee4ef5dea1b2dfab48172af75a0949d0282a0f285ec9e",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:a35bd41580a072b2693a26c485768bd946f6137754d95936f30a057f2a5c8329",
+          "quotation_sha256": "881e38b24aab6bcf08717e4fe429ee91a3f039c71035cd3ef12e6ae1fa2e76c4",
+          "source": {
+            "index": 60,
+            "source_unit_id": "source-unit:dda66974a58be2f72567d4fc565fc98f690121ea52ebf8dac7c034487187a7ee",
+            "sha256": "412ec9b17652c227106ecf375c1dfc5eb1e174b6461ca9f30f679535ae49a33c"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:2a9d4c2da9572df363166542cd017ad9272f6941684922b4e2f592429cfa81f1",
+          "quotation_sha256": "aca34a206e8b3c0e6812619b10d037fc94039736219e7de46fd7d0d3a1680ce7",
+          "source": {
+            "index": 60,
+            "source_unit_id": "source-unit:dda66974a58be2f72567d4fc565fc98f690121ea52ebf8dac7c034487187a7ee",
+            "sha256": "412ec9b17652c227106ecf375c1dfc5eb1e174b6461ca9f30f679535ae49a33c"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:650c1cec9d50278f6e7ef442c0079916663b2e570daa33451f8adced1bf731a6",
+          "quotation_sha256": "ae2d83660cd438eb0d35c3c9aa27f6327aefd1d6bd88cbd4ddb549ccc017ba42",
+          "source": {
+            "index": 60,
+            "source_unit_id": "source-unit:dda66974a58be2f72567d4fc565fc98f690121ea52ebf8dac7c034487187a7ee",
+            "sha256": "412ec9b17652c227106ecf375c1dfc5eb1e174b6461ca9f30f679535ae49a33c"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:3bdbbc3b474cf8e6fb1fddd455b75f02d7d4f489bffe6a604950f77bb640e306",
+      "detail_id": "combined-event-detail:c951963223afd86cdcda291497248f79546c6c8f7d5f58c9624ee211522ef05f",
+      "label": "Transaction terms, financing, diligence, possible Tamer board seat and J.P. Morgan engagement",
+      "original_subjects_sha256": "a20be07a1232d39f5dbd09cc3bea9ce5bf70cd5a88cfa8cdbaca81cd42b38142",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:8e9eda5b87c4b4637f7571f3e564f404cba354ada6162320bf6e5eaee51d00d1",
+          "quotation_sha256": "d7216061b136b775c6ea7dccd6aa004ee4b84e9ebd9ca5237d0c1a72ff6d86cf",
+          "source": {
+            "index": 63,
+            "source_unit_id": "source-unit:22c7fc7969324fcc2c3b3f98883013aad220e45b4f7021049c9d1aaa9c32370a",
+            "sha256": "4057385949ae4a0a0b3c5db414531c547dbd5a8a48bec1bc104545247c943590"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:d1c11a4ce4eaa1c333563a00600686ce191d399dd9a57515b35f865fd9c35f25",
+          "quotation_sha256": "555f5cf302180f94b61d1c94f5e2303bceba90226ddf73957d77ceb7226eb193",
+          "source": {
+            "index": 63,
+            "source_unit_id": "source-unit:22c7fc7969324fcc2c3b3f98883013aad220e45b4f7021049c9d1aaa9c32370a",
+            "sha256": "4057385949ae4a0a0b3c5db414531c547dbd5a8a48bec1bc104545247c943590"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:a0659109dc44e804127416d5dc3de8927ebfc1dae1ff8fe4581e425b67c29c3d",
+          "quotation_sha256": "ee46a69a6309149b766191d84b368bc3cd9aa42975f628ac1b010e171ea233fc",
+          "source": {
+            "index": 63,
+            "source_unit_id": "source-unit:22c7fc7969324fcc2c3b3f98883013aad220e45b4f7021049c9d1aaa9c32370a",
+            "sha256": "4057385949ae4a0a0b3c5db414531c547dbd5a8a48bec1bc104545247c943590"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:4b2090438d06a0862b76f821208ca91ea3601a29af25f22f06d1d8f570edc4fb",
+          "quotation_sha256": "dfa5ee9782dd8c106dcff0a0313e9c539d8b4b951c269259d742bd667652abb3",
+          "source": {
+            "index": 63,
+            "source_unit_id": "source-unit:22c7fc7969324fcc2c3b3f98883013aad220e45b4f7021049c9d1aaa9c32370a",
+            "sha256": "4057385949ae4a0a0b3c5db414531c547dbd5a8a48bec1bc104545247c943590"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:ee98dc3f5e1d388974a3cc9e12d26d011dd06ac77f27b38690306a3b5b6c68f7",
+          "quotation_sha256": "af76258068c2901a8cd752f42ca8d065ec65e29eaf8694b9580ce146a75bc75b",
+          "source": {
+            "index": 63,
+            "source_unit_id": "source-unit:22c7fc7969324fcc2c3b3f98883013aad220e45b4f7021049c9d1aaa9c32370a",
+            "sha256": "4057385949ae4a0a0b3c5db414531c547dbd5a8a48bec1bc104545247c943590"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:33ec7640c5a766341a612aac448791cd70f82650dfbbd5d29697fdb5816ecf37",
+          "quotation_sha256": "3cab296f5b1edfc5d4b010d411594a4b688d29661ef52398ccea522afcb34340",
+          "source": {
+            "index": 63,
+            "source_unit_id": "source-unit:22c7fc7969324fcc2c3b3f98883013aad220e45b4f7021049c9d1aaa9c32370a",
+            "sha256": "4057385949ae4a0a0b3c5db414531c547dbd5a8a48bec1bc104545247c943590"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:b4b5218f0e360bdc3e75629580132dc674316e418c53fcd954d75ce0aa6040ed",
+      "detail_id": "combined-event-detail:f9e35d5559edbc0a8ec4c7141f2f483906cb02ea7598031bd2850bb21f9d21d0",
+      "label": "Transaction value, diligence, fiduciary duties and open merger agreement terms",
+      "original_subjects_sha256": "4329829c6044b32d9be1fa5432652fffd901991d2739a38cd6d29fecc0cc9f32",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:28768c1d41dc2ccdc30ea920906cb8c57be99fd16106ec5d9e90308520fb6aab",
+          "quotation_sha256": "2aa6a0068addc5f82579b36ad39ad6015e935b2a060b468d410a55e707d41a7f",
+          "source": {
+            "index": 64,
+            "source_unit_id": "source-unit:b93a87158ab678243cc98b074c4cc43ad7a498b70ffed38c0a8f30e3d57c2e81",
+            "sha256": "2b678436af5089c1f6f909b229036ba13e1d2496601f5886f0ebaa94d39af8e7"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:a6f4eebd83145b23c34bd0a45b68a75636c29fc9696d31da5979d29f013d6db7",
+          "quotation_sha256": "9ebec3e28e96aec3398513600d39095815288b681d8a334d7ae479aff7ae3579",
+          "source": {
+            "index": 64,
+            "source_unit_id": "source-unit:b93a87158ab678243cc98b074c4cc43ad7a498b70ffed38c0a8f30e3d57c2e81",
+            "sha256": "2b678436af5089c1f6f909b229036ba13e1d2496601f5886f0ebaa94d39af8e7"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:6aec81f91c84397227465c8ea4e94559c86a1b36f7e12529663493dd9befffba",
+          "quotation_sha256": "b0c25df90b68a30f2f526025948d7436742b97383a5d4122f8ceaf937783df9a",
+          "source": {
+            "index": 64,
+            "source_unit_id": "source-unit:b93a87158ab678243cc98b074c4cc43ad7a498b70ffed38c0a8f30e3d57c2e81",
+            "sha256": "2b678436af5089c1f6f909b229036ba13e1d2496601f5886f0ebaa94d39af8e7"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:e40a1bf208cdac57690d0b17871d4492f31267503c4200557c12c63b01a53d13",
+          "quotation_sha256": "64cc23a0bb6780e39062429c324d1b9fe472d0e427209cfad4caf731b523ef7d",
+          "source": {
+            "index": 64,
+            "source_unit_id": "source-unit:b93a87158ab678243cc98b074c4cc43ad7a498b70ffed38c0a8f30e3d57c2e81",
+            "sha256": "2b678436af5089c1f6f909b229036ba13e1d2496601f5886f0ebaa94d39af8e7"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:e247d643888fc30a0133bd3e5b241e1eb5da233a05338c630716da29f5dfb7d8",
+          "quotation_sha256": "de31da9b3fffa87f4b14ddca9dc7b9f6e549977c1fbf7ddf93b6061c82d109e6",
+          "source": {
+            "index": 64,
+            "source_unit_id": "source-unit:b93a87158ab678243cc98b074c4cc43ad7a498b70ffed38c0a8f30e3d57c2e81",
+            "sha256": "2b678436af5089c1f6f909b229036ba13e1d2496601f5886f0ebaa94d39af8e7"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:17764d2b766e9e9234ecdea5cacd77aefc10181c8ccb5ee0364055ceb1d2818c",
+          "quotation_sha256": "15d48334c44d6e9d6192e802362ba81687524b624cc31bb8f8cdb2882208daf8",
+          "source": {
+            "index": 64,
+            "source_unit_id": "source-unit:b93a87158ab678243cc98b074c4cc43ad7a498b70ffed38c0a8f30e3d57c2e81",
+            "sha256": "2b678436af5089c1f6f909b229036ba13e1d2496601f5886f0ebaa94d39af8e7"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:39521cafb831e5e23cf1998a99f966e7e21dd02a6c99a881179d8bc78c21ed1c",
+      "detail_id": "combined-event-detail:ad78ad4fd8eea43225489c9d1a04c1b511560a26e55efb271154853d7c7b2b93",
+      "label": "Merger consideration, transaction review and approval of transaction documents",
+      "original_subjects_sha256": "a3f5a1ad0e596a123050c3311c0eddda607daa0f68afc00c26cba4861c64fddb",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:3ae904ac7ff36057f3ba697a1486abd6f33806bd5526417fcae65fe753e641b2",
+          "quotation_sha256": "8d9f4991c1ed95884a111e7c84c154fb461075f8d8182ab4036df941735ce9e6",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:741d7ba0a2ba138903170a848bd9103d10815476918ee3eb2689f304b27d8d7f",
+            "sha256": "bfbcd5e8f7f0c07491014b552680658e24f6e92252bb8f195ee36a911703a724"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:c04b587db27817b6329f65de3150beff9fc2f5e3f361248aba35488c37315cb7",
+          "quotation_sha256": "4e818041fc0b059a51d84366113f2397f3620f5d5a92d2de27f90863662d95fd",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:741d7ba0a2ba138903170a848bd9103d10815476918ee3eb2689f304b27d8d7f",
+            "sha256": "bfbcd5e8f7f0c07491014b552680658e24f6e92252bb8f195ee36a911703a724"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:9906f49ae6092629297d5975990ab71f8e50674a44833f13f47d0cac69264516",
+          "quotation_sha256": "41b59fe0a31634635f07c1824499dd4d1c5834cb9b337aaa2b8051a900455824",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:741d7ba0a2ba138903170a848bd9103d10815476918ee3eb2689f304b27d8d7f",
+            "sha256": "bfbcd5e8f7f0c07491014b552680658e24f6e92252bb8f195ee36a911703a724"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:23ea3416b77f64338b88142ff8c31b1fe64b32fedfd88681e2ca9f87511772a1",
+          "quotation_sha256": "ec2bee6fca044b760f520b07a00664b16acaada73df5649d2e242328a430a8ce",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:741d7ba0a2ba138903170a848bd9103d10815476918ee3eb2689f304b27d8d7f",
+            "sha256": "bfbcd5e8f7f0c07491014b552680658e24f6e92252bb8f195ee36a911703a724"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:4e46b2bfb426e5e2a4ed377727647000a9982faab2e2f0c14d02756bd6fef83f",
+          "quotation_sha256": "fb4be41fcb1609550c848f3a95e01dbde3c9e0d66f4afab094b3bd5f3c023add",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:741d7ba0a2ba138903170a848bd9103d10815476918ee3eb2689f304b27d8d7f",
+            "sha256": "bfbcd5e8f7f0c07491014b552680658e24f6e92252bb8f195ee36a911703a724"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:7f25ac300719f6bcfee48ccf4d69d843338cc26e630d25fa1169b68c353c8c69",
+          "quotation_sha256": "94e8702531ff09ec8fd4b69dc2918057e6ffc0ece865606824750fc639b207e4",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:741d7ba0a2ba138903170a848bd9103d10815476918ee3eb2689f304b27d8d7f",
+            "sha256": "bfbcd5e8f7f0c07491014b552680658e24f6e92252bb8f195ee36a911703a724"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:ca5675f01ed13d4fab80f25a260c51bc5e1d32e34695b78412a00da991bdd20f",
+          "quotation_sha256": "aae46a2f9cc9835586ce2fbe33d45ca9201823a398c83c7267f68fe2dee9e67d",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:741d7ba0a2ba138903170a848bd9103d10815476918ee3eb2689f304b27d8d7f",
+            "sha256": "bfbcd5e8f7f0c07491014b552680658e24f6e92252bb8f195ee36a911703a724"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:992ee11a681aad3abefeaefce97d720c018aa035846fbdcdc088973cc58897d5",
+          "quotation_sha256": "fd985a4f597dc30f91faafec2cd1012163d05d3211bb0fa4ad72f08d0f9359f5",
+          "source": {
+            "index": 72,
+            "source_unit_id": "source-unit:741d7ba0a2ba138903170a848bd9103d10815476918ee3eb2689f304b27d8d7f",
+            "sha256": "bfbcd5e8f7f0c07491014b552680658e24f6e92252bb8f195ee36a911703a724"
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "occurrence:d862112afd69755df3b3a40026cb4c1cdb61d40ffafc63cebb31f7ecdede8caa",
+      "detail_id": "combined-event-detail:96c1947421a20372dae851e9919d5b7e55f089b989675ea82d56ae7e72e7fce4",
+      "label": "Qatalyst’s analysis and opinion, final agreement terms and approval to sign",
+      "original_subjects_sha256": "3ff723a4901af74495606003aec284fb1341debaba2d3ebf0e4c3fa5f6417d10",
+      "evidence": [
+        {
+          "evidence_span_id": "evidence-span:237c9cb335d1e1d1d878c6df09f793d3adae12dbd20b4a3a019ba8be2f288be4",
+          "quotation_sha256": "0a6a257822554a1aef6abf0ae9e731e32440f12004bd4692604dbb7f4d1f9d1f",
+          "source": {
+            "index": 73,
+            "source_unit_id": "source-unit:c02eddfd674586ec8b2dd121351633938910ab040962d128f08bc993f5da939c",
+            "sha256": "10d0f128e2cc83663a109bd4ad59c001ea1f794dafb7b423732b7946e827f28a"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:9fbbb3b1ced1cf52f0fed073885d619ed36f3a722722f6ebf06dec877ca7c4e0",
+          "quotation_sha256": "8b100cb30829981b3a954c4b08c6e1b6083f37407f5eec2ff7930979605439bb",
+          "source": {
+            "index": 73,
+            "source_unit_id": "source-unit:c02eddfd674586ec8b2dd121351633938910ab040962d128f08bc993f5da939c",
+            "sha256": "10d0f128e2cc83663a109bd4ad59c001ea1f794dafb7b423732b7946e827f28a"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:26e56d0ac74e4ae41872086a1a119348363b79ab6b374d8ac86bc5535acf7f1c",
+          "quotation_sha256": "cc46153a7ff37459879c564898c4bc9341f5fac46423db63ade49133657f80a7",
+          "source": {
+            "index": 74,
+            "source_unit_id": "source-unit:a3d9c9ab91338b30521b7cd1548a33687d36f8800eec73cc724503ba819cb762",
+            "sha256": "b77b07da670a99e6228d9150937065939ec037eafacedd10ea5cf3ecb40cf099"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:1a39e365691c4e8568ee76c0685b672163fc5fa868df43175f1cb5e771722c17",
+          "quotation_sha256": "2f1345e4efd3061e415efb99c85a0e3d84215376ceadfeda5e3bc4b4c33fadd9",
+          "source": {
+            "index": 73,
+            "source_unit_id": "source-unit:c02eddfd674586ec8b2dd121351633938910ab040962d128f08bc993f5da939c",
+            "sha256": "10d0f128e2cc83663a109bd4ad59c001ea1f794dafb7b423732b7946e827f28a"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:681c847225cdb290fb1ea233c1d81189a204001f926f1c0da24ba534a876f890",
+          "quotation_sha256": "0dbc4f72e23cc24a706a61373e5a13ae08074309611979ba8ee114fc231dc8bd",
+          "source": {
+            "index": 73,
+            "source_unit_id": "source-unit:c02eddfd674586ec8b2dd121351633938910ab040962d128f08bc993f5da939c",
+            "sha256": "10d0f128e2cc83663a109bd4ad59c001ea1f794dafb7b423732b7946e827f28a"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:f8b8840fc6e68cfc62e7981417c430008fed34713a2fa88b1b43e8252ee04e9c",
+          "quotation_sha256": "fd7d3f7151203d435407a6d652de7dee795b354af1b7fe47aab010a5cd93d31d",
+          "source": {
+            "index": 73,
+            "source_unit_id": "source-unit:c02eddfd674586ec8b2dd121351633938910ab040962d128f08bc993f5da939c",
+            "sha256": "10d0f128e2cc83663a109bd4ad59c001ea1f794dafb7b423732b7946e827f28a"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:4011c4d2ca21d5c3ff0c864e11efab2a614f7d5d8c69b845ef9c3d811c1be2c6",
+          "quotation_sha256": "a929d8fa444c1bdac0548008b5a0650de2150277a0b0190d2e7fdfee6e4dc8fb",
+          "source": {
+            "index": 74,
+            "source_unit_id": "source-unit:a3d9c9ab91338b30521b7cd1548a33687d36f8800eec73cc724503ba819cb762",
+            "sha256": "b77b07da670a99e6228d9150937065939ec037eafacedd10ea5cf3ecb40cf099"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:df82da006d8b452fb64e765986bee16c00da76802c69c4c373ad01adc43612da",
+          "quotation_sha256": "802ba627b75a3ce866f68a1802f7d3ebcb57991ca76de336f375b6e66e43a6ee",
+          "source": {
+            "index": 74,
+            "source_unit_id": "source-unit:a3d9c9ab91338b30521b7cd1548a33687d36f8800eec73cc724503ba819cb762",
+            "sha256": "b77b07da670a99e6228d9150937065939ec037eafacedd10ea5cf3ecb40cf099"
+          }
+        },
+        {
+          "evidence_span_id": "evidence-span:5ad0a2d4191891c2dc4ffc632bc41a3bcf1e00612a9e581534cc975cb3c1ee81",
+          "quotation_sha256": "d1c6210c4620ab5bd24b721723e76788f3e28e9d12b5a46ad15667e058fc3177",
+          "source": {
+            "index": 74,
+            "source_unit_id": "source-unit:a3d9c9ab91338b30521b7cd1548a33687d36f8800eec73cc724503ba819cb762",
+            "sha256": "b77b07da670a99e6228d9150937065939ec037eafacedd10ea5cf3ecb40cf099"
+          }
+        }
+      ]
+    }
+  ]
+}

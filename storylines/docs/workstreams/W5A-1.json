@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5A-1",
+  "title": "Design tokens and shell frame",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5a-1-design-tokens-shell-frame",
+  "owner": "UI shell-frame agent",
+  "goal": "Build the shared application shell frame and design-token layer for the deal page, preserving the agreed restrained lawyer-facing black-and-white visual language, one stable navigation system and accessible interaction states, without taking ownership of masthead content, module content, routes, evidence or search.",
+  "user_visible_result": "The product gains a reusable page frame, spacing scale, typography, colour tokens, borders, focus states and reduced-motion rules that make the deal page feel like one coherent legal product before any live or static module content is wired in.",
+  "in_scope": [
+    "Define the shared shell-frame layout primitives for the deal page: page canvas, left navigation rail slot, main content frame, right-side or stacked detail frame, footer zone and responsive breakpoints.",
+    "Define the core design-token layer for the approved visual direction: paper, ink, muted ink, rule lines, restrained blue accent, spacing scale, radius policy, type scale, tabular-number treatment and elevation policy.",
+    "Define accessible interaction states for navigation items, shell buttons, tabs and disclosure triggers, including hover, focus-visible, active, disabled and reduced-motion behaviour.",
+    "Keep one navigation system as a structural rule. The frame must support one stable left navigation with Overview first and full modules below, without implementing the module entries themselves.",
+    "Add shell-only fixture or rendering tests that prove the frame and tokens render cleanly at one narrow mobile width and one standard desktop width without any data integration."
+  ],
+  "out_of_scope": [
+    "Masthead structure, party identity, signed-status line or adviser presentation.",
+    "Overview facts, module summaries, module content, evidence drawers, correction controls or any typed fact state rendering.",
+    "Page-route ownership, route redirects, data loaders, API routes or any integration with live or fixture deal data.",
+    "Search, comparison, auth, provenance, trust strips or any module-specific backend boundary.",
+    "Any visual move away from the agreed restrained lawyer-facing black-and-white design language."
+  ],
+  "files_owned": [
+    "docs/workstreams/W5A-1.json",
+    "components/product/deal/DealShell.jsx",
+    "components/product/deal/deal-shell.module.css",
+    "components/product/deal/DealShellFrame.jsx",
+    "components/product/deal/deal-shell-tokens.css",
+    "components/product/deal/deal-shell-layout.module.css",
+    "tests/w5a-1-shell-frame/*.test.js"
+  ],
+  "files_read_only": [
+    "docs/core/PRODUCT.md",
+    "docs/core/DECISIONS.md",
+    "docs/core/FEATURES.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W5A.json",
+    "pages/deals/[dealId].js",
+    "pages/storylines/deals/[dealId].js",
+    "components/chrome/**",
+    "components/storylines/**",
+    "components/ui/**",
+    "lib/ui/**"
+  ],
+  "pinned_inputs": [
+    "Base branch state at 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb.",
+    "Approved deal-page direction in docs/core/PRODUCT.md dated 2026-09-03: one stable left navigation, Overview first, restrained paper and ink language, compact legal reading order and reduced motion.",
+    "Current deal-page prototype patterns in pages/storylines/deals/[dealId].js and pages/deals/[dealId].js are reference implementations for spacing, reading density and interaction tone, not ownership targets for this child task.",
+    "W5A parent brief dated 2026-09-03 limits this work to shared shell layout and reusable presentation tokens without live data plumbing or write paths."
+  ],
+  "interfaces": [
+    "The shell frame is a structural wrapper, not a content owner. Example: it may expose slots named navigation, masthead, overview and detail panel, but it does not define the text or facts that fill those slots.",
+    "The token layer must keep the restrained lawyer-facing visual system. Paper is the near-white page ground. Ink is the primary reading text. The blue accent is sparse and signals action or state, not decoration.",
+    "One navigation system means one stable structural rail for Overview and module destinations. W5A-1 may define the rail container and item states, but it must not own the final module list or route wiring.",
+    "Accessible interaction states are required at the shell level. Focus-visible must be distinct without relying on colour alone, and reduced-motion users must not get decorative transitions."
+  ],
+  "start_after": [
+    "W3D"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A reusable deal-page shell frame component with slot-based layout only.",
+    "A shell-only design-token layer for colour, typography, spacing, borders, focus treatment and reduced-motion behaviour.",
+    "Shell-frame tests that prove responsive layout integrity and accessible state classes without any data integration."
+  ],
+  "acceptance_criteria": [
+    "The brief keeps W5A-1 limited to shell frame and design tokens, with no masthead, module content, route, evidence or search ownership.",
+    "The defined design language stays restrained, lawyer-facing and black-and-white first, with blue used only as a sparse accent.",
+    "The shell supports one stable left navigation system and accessible interaction states without implementing module-specific content or data loading.",
+    "The owned files do not overlap later W5A child ownership for masthead, navigation content, Overview content, detail summaries, evidence interaction or page routes."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W5A-1.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w5a-1-shell-frame/*.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact shell slots defined, the token groups defined, the responsive widths covered, and any remaining blocker only if one approved W5A child boundary still overlaps the shell frame or token layer.",
+  "review_state": "drafted"
+}

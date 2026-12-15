@@ -1,0 +1,30 @@
+INPHI LOCAL FULL-REGROUP CALLER FAILURE
+27 October 2026
+
+TTY52397 exited1 after normal packet assembly returned.
+No provider calls, retries, source edits or acceptance occurred.
+
+Original caller remains unchanged:
+/tmp/prepare-inphi-full-regroup.cjs
+SHA39702c9eedc2417b9338117426ec1be34b2bea6781380541c655ce4bbe82b241.
+Its line35 asserted event_account.pending_record_ids equals [].
+The normal API omits that field when no records remain unprocessed:
+lib/server/combined-event-account.js237.
+Observed error: AssertionError [ERR_ASSERTION]: undefined !== [].
+The preceding exact325-member assertion passed. Later assertions did not run.
+The save at line38 did not run. No grouped output directory was created.
+The in-memory assembled value was not retained. Do not claim final success.
+
+Preserved saved packet:
+.extract-runs/inphi-six-reviewed-full-regroup-packet-20261027-v1
+Receipt3867d76dea516e5894be7a125dedd4f7236f3a3a9374c81be13057f03ad43e46.
+Independent review9f38671b70243b5765b836297390b1bc73f274e1176541418d55f86ada156797.
+All337 decisions passed normal validation and independent source review.
+This failure is a local caller assertion error, not a source or validator refusal.
+
+Root authorised preparation only of a separate resume-assembly caller.
+/tmp/resume-inphi-full-regroup-assembly.cjs
+It pins all six saved packet files and both original script hashes, rebuilds
+through normal APIs, compares every saved packet byte, and uses absent-to-empty
+only for the pending-record assertion. It does not change the assembled output.
+It requires independent review and new root run authority. No run yet.

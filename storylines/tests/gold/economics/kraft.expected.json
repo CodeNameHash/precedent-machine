@@ -1,0 +1,108 @@
+{
+  "fixture": "kraft",
+  "deal_id": "kraft",
+  "wp": "WP-V5-013",
+  "source": "docs/spec/research/corpus-mapping-report.md — Economics verdict ('stock-for-stock + sponsor-funded special dividend + ownership split (Kraft 47%)'; 'Kraft perSharePrice null'); REBUILD-ROADMAP.md VII.3 step 9 gate (Kraft non-per-share represented).",
+  "description": "Kraft/Heinz stock-for-stock package: one-for-one exchange ratio, a sponsor-funded special dividend of $12.50 per share, and a 47% pro forma ownership split. There is NO firm per-share dollar value: headline_per_share must be null WITH a typed null_reason in headline_basis (never a naked null, and never 12.50 — the special dividend alone — presented as the price). The sponsor payer on the dividend must survive (F13: sponsor-funded Kraft vs target-paid Metsera dividends are distinct structures).",
+  "id_note": "Expectations reference input positions by {term_key, value_text}; the harness resolves them to synthetic row ids.",
+  "proposal_groups": [
+    {
+      "ref": "heinz-merger",
+      "as_of": "2015-03-24",
+      "input_positions": [
+        {
+          "ref": "pos-ratio",
+          "term_key": "consideration_mix",
+          "value_text": "each share of Kraft common stock converted into one share of the combined company",
+          "value_struct": { "exchange_ratio": 1.0 },
+          "stated_on": "2015-03-24",
+          "date_kind": "stated"
+        },
+        {
+          "ref": "pos-dividend",
+          "term_key": "consideration_mix",
+          "value_text": "a special cash dividend of $12.50 per share funded by an equity contribution from the sponsors",
+          "value_struct": {
+            "special_dividend_per_share": 12.5,
+            "special_dividend_payer": "sponsor"
+          },
+          "stated_on": "2015-03-24",
+          "date_kind": "stated"
+        },
+        {
+          "ref": "pos-ownership",
+          "term_key": "consideration_mix",
+          "value_text": "Kraft shareholders would own 47% of the combined company",
+          "value_struct": { "pro_forma_ownership_pct": 47 },
+          "stated_on": "2015-03-24",
+          "date_kind": "stated"
+        }
+      ],
+      "expected_package": {
+        "deal_id": "kraft",
+        "components": [
+          {
+            "form": "stock",
+            "amount": 1.0,
+            "unit": "ratio",
+            "per_share_or_aggregate": "per_share",
+            "payer": "acquirer",
+            "contingency": null
+          },
+          {
+            "form": "special_dividend",
+            "amount": 12.5,
+            "unit": "usd_per_share",
+            "per_share_or_aggregate": "per_share",
+            "payer": "sponsor",
+            "contingency": null
+          },
+          {
+            "form": "stock",
+            "amount": 47,
+            "unit": "pct_ownership",
+            "per_share_or_aggregate": "aggregate",
+            "payer": "acquirer",
+            "contingency": null
+          }
+        ],
+        "headline_per_share": null,
+        "value_basis": null,
+        "headline_basis": {
+          "formula": null,
+          "null_reason": "unvalued_stock_component",
+          "inputs": [],
+          "excluded": [
+            {
+              "input": { "term_key": "consideration_mix", "value_text": "each share of Kraft common stock converted into one share of the combined company" },
+              "reason": "exchange_ratio_without_reference_price"
+            },
+            {
+              "input": { "term_key": "consideration_mix", "value_text": "a special cash dividend of $12.50 per share funded by an equity contribution from the sponsors" },
+              "reason": "partial_sum_would_misstate_package"
+            },
+            {
+              "input": { "term_key": "consideration_mix", "value_text": "Kraft shareholders would own 47% of the combined company" },
+              "reason": "ownership_split_is_aggregate_not_per_share"
+            }
+          ]
+        }
+      },
+      "must_not": [
+        {
+          "assertion": "headline_not_in",
+          "values": [12.5, 1.0, 47],
+          "note": "12.50 as headline would present the sponsor dividend alone as the deal price; 1.0/47 would present the ratio or ownership split as a per-share dollar value."
+        },
+        {
+          "assertion": "no_naked_null_headline",
+          "note": "headline_per_share null MUST carry headline_basis.null_reason — a bare null (the recorded 'Kraft perSharePrice null' with no reason) is the bug."
+        },
+        {
+          "assertion": "dividend_payer_is_sponsor",
+          "note": "special_dividend component payer must be 'sponsor', never 'target' (Metsera) or dropped."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2909 @@
+{
+  "fixture_schema": "storylines-recorded-original-candidate/1.0.0",
+  "use": "DEVELOPMENT_RECORDED_NOT_LEGALLY_ADJUDICATED",
+  "qualification_eligibility": "INELIGIBLE_FOR_QUALIFICATION",
+  "human_adjudication": "NO_HUMAN_ADJUDICATION",
+  "phase2_fact_group_item": {
+    "concept_id": "process.deal_jump",
+    "display_name": "Deal jump"
+  },
+  "analysis_run_id": "analysis-run:b155a322edfbe6bc20b9b4058bc6d211196b60025dfdd5c439e39ab9e0aacd47",
+  "candidate": {
+    "candidate_id": "candidate:c72114dc7209e4fe835c8dbc968931580d56ba1eb65337ea3446b0318756e0c7",
+    "concept_id": "process.deal_jump",
+    "value": {
+      "approach_date": "October 25, 2025",
+      "relative_time": null,
+      "target": "Metsera",
+      "approaching_party": "Novo Nordisk",
+      "signed_up_buyer": "Pfizer",
+      "post_signing_basis": "The supplied prior source states that Metsera, Pfizer and Merger Sub executed and delivered the Merger Agreement following the September 21 Board meeting. The current source dates Novo Nordisk's approach October 25, 2025.",
+      "approach_description": "Novo Nordisk sent Metsera an unsolicited non-binding proposal to acquire Metsera for up to $77.75 per common share.",
+      "conditions": [],
+      "signed_agreement_reference": {
+        "kind": "SOURCE_ANCHOR",
+        "concept_id": "process.signing",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:b466704aa1d2cfcf0c36757bd12ada01d873df65947d20b61d8e258cd0ef3a09",
+        "evidence_span_id": "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+      },
+      "related_event_references": []
+    },
+    "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+    "source_unit_id": "source-unit:9ff67a22fe584ac399d7d6050c2fbbb92f080f3b692a988f7e4069e7b825970c",
+    "evidence": {
+      "evidence_span_id": "evidence-span:7cdcb38b44a93c8361bdad7b8ddddf6b3c33edb1fdbd3aafdaacd4017179e1e2",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "source_unit_id": "source-unit:9ff67a22fe584ac399d7d6050c2fbbb92f080f3b692a988f7e4069e7b825970c",
+      "start_byte": 60268,
+      "end_byte": 60489,
+      "quotation": "On October 25, 2025, Novo Nordisk sent to Metsera an unsolicited non-binding proposal (which we refer to as the “October 25 Novo Nordisk Proposal”) to acquire Metsera for up to $77.75 per share of Metsera common stock",
+      "quotation_sha256": "ff00115a29e87f22b9cc4898259a58be2a9245d64f9d4e3f9c6473e47538b3fa",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    "producer_model_run_id": "model-run:056a12e643a52ced2340d018902772dc87df0dc3e0c5048195a825ec85a4915b",
+    "extraction_profile_id": "storylines-process-extraction",
+    "extraction_profile_version": "2.3.0",
+    "field_evidence": {
+      "approach_date": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "relative_time": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "target": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "approaching_party": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "signed_up_buyer": {
+        "origin": "PRIOR_CONTEXT",
+        "evidence_span_ids": [
+          "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+        ]
+      },
+      "post_signing_basis": {
+        "origin": "PRIOR_CONTEXT",
+        "evidence_span_ids": [
+          "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd",
+          "evidence-span:eedc6d33704a58e3f1cd8a607425d4bb3e6c9c0a0488b31d1dda5304825ed7c3"
+        ]
+      },
+      "approach_description": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "conditions": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "signed_agreement_reference": {
+        "origin": "PRIOR_CONTEXT",
+        "evidence_span_ids": [
+          "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+        ]
+      },
+      "related_event_references": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      }
+    },
+    "review_state": "PROPOSED",
+    "disposition": "review_queue",
+    "disposition_reason": "PROCESS_REFERENCE_UNRESOLVED",
+    "route_provenance": {
+      "router": "BOUNDED_SOURCE_UNIT/V1",
+      "source_unit_id": "source-unit:9ff67a22fe584ac399d7d6050c2fbbb92f080f3b692a988f7e4069e7b825970c",
+      "model_run_id": "model-run:056a12e643a52ced2340d018902772dc87df0dc3e0c5048195a825ec85a4915b",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.3.0"
+    },
+    "context_field_support": {
+      "signed_up_buyer": [
+        "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+      ],
+      "post_signing_basis": [
+        "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd",
+        "evidence-span:eedc6d33704a58e3f1cd8a607425d4bb3e6c9c0a0488b31d1dda5304825ed7c3"
+      ],
+      "signed_agreement_reference": [
+        "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+      ]
+    },
+    "supporting_evidence": [
+      {
+        "evidence_span_id": "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:b466704aa1d2cfcf0c36757bd12ada01d873df65947d20b61d8e258cd0ef3a09",
+        "start_byte": 196092,
+        "end_byte": 196340,
+        "quotation": "Following the conclusion of the September 21 Board meeting, Metsera, Pfizer and Merger Sub executed and delivered the Merger Agreement and Metsera, Pfizer and the stockholder parties thereto executed and delivered the Voting and Support Agreements.",
+        "quotation_sha256": "475cfb180d4c7df8b7fd55e221a07364804da5bdbdc6b66c9d189cc9288ab9be",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      {
+        "evidence_span_id": "evidence-span:eedc6d33704a58e3f1cd8a607425d4bb3e6c9c0a0488b31d1dda5304825ed7c3",
+        "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+        "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+        "start_byte": 997,
+        "end_byte": 2606,
+        "quotation": "On or about October 24, 2025, we mailed to you a definitive proxy statement (which we refer to as the “definitive proxy statement” and together with this proxy supplement, the “proxy statement”) relating to a special meeting (including any adjournments or postponements thereof, which we refer to as the “Special Meeting”) of stockholders of Metsera, Inc., a Delaware corporation (which we refer to as “Metsera”, the “Company”, “we”, “us” and “our”), to be held virtually via live webcast on November 13, 2025, beginning at 9:00 a.m. Eastern Time, to consider and vote on (a) a proposal to adopt the Agreement and Plan of Merger, dated as of September 21, 2025 (which we refer to as the “Original Merger Agreement”), by and among Pfizer Inc., a Delaware corporation (which we refer to as “Parent” or “Pfizer”), Mayfair Merger Sub, Inc., a Delaware corporation and a wholly-owned subsidiary of Parent (which we refer to as “Merger Sub”), and Metsera, including the form of contingent value rights agreement (which we refer to as the “CVR Agreement”) to be entered into at or immediately prior to the Effective Time (which we define below), by Parent and a rights agent determined in accordance with the Original Merger Agreement (which we refer to as the “Merger Agreement Proposal”) and (b) a proposal to adjourn the Special Meeting, if necessary or appropriate, to solicit additional proxies if there are insufficient votes to adopt the Original Merger Agreement at the time of the Special Meeting (which we refer to as the “Adjournment Proposal”).",
+        "quotation_sha256": "155a92986f207a1ffca0bee7df6793c992825131807b36a54d386c44e0c293a8",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      }
+    ],
+    "supporting_evidence_span_ids": [
+      "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd",
+      "evidence-span:eedc6d33704a58e3f1cd8a607425d4bb3e6c9c0a0488b31d1dda5304825ed7c3"
+    ]
+  },
+  "base_revision": {
+    "revision_id": "revision:dc6e46369d187ca681aff340df1b06ae5d66a22b7271b3e5fd303bc3f7e889b7",
+    "occurrence_id": "occurrence:f5299562e1019e7a44cfb918f3b11cf9631b65bc317b03004143be9b818d71fc",
+    "candidate_id": "candidate:c72114dc7209e4fe835c8dbc968931580d56ba1eb65337ea3446b0318756e0c7",
+    "proposed_value": {
+      "approach_date": "October 25, 2025",
+      "relative_time": null,
+      "target": "Metsera",
+      "approaching_party": "Novo Nordisk",
+      "signed_up_buyer": "Pfizer",
+      "post_signing_basis": "The supplied prior source states that Metsera, Pfizer and Merger Sub executed and delivered the Merger Agreement following the September 21 Board meeting. The current source dates Novo Nordisk's approach October 25, 2025.",
+      "approach_description": "Novo Nordisk sent Metsera an unsolicited non-binding proposal to acquire Metsera for up to $77.75 per common share.",
+      "conditions": [],
+      "signed_agreement_reference": {
+        "kind": "SOURCE_ANCHOR",
+        "concept_id": "process.signing",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:b466704aa1d2cfcf0c36757bd12ada01d873df65947d20b61d8e258cd0ef3a09",
+        "evidence_span_id": "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+      },
+      "related_event_references": []
+    },
+    "evidence_span_id": "evidence-span:7cdcb38b44a93c8361bdad7b8ddddf6b3c33edb1fdbd3aafdaacd4017179e1e2",
+    "producer_model_run_id": "model-run:056a12e643a52ced2340d018902772dc87df0dc3e0c5048195a825ec85a4915b",
+    "disposition": "review_queue",
+    "disposition_reason": "PROCESS_REFERENCE_UNRESOLVED",
+    "review_state": "PROPOSED"
+  },
+  "extraction_model_record": {
+    "model_run_id": "model-run:056a12e643a52ced2340d018902772dc87df0dc3e0c5048195a825ec85a4915b",
+    "analysis_run_id": "analysis-run:b155a322edfbe6bc20b9b4058bc6d211196b60025dfdd5c439e39ab9e0aacd47",
+    "purpose": "source-unit-extraction",
+    "request_digest": "model-request:7e3b55a79a6d7889d66f7fd083653681558146f5eebc072bbfe1086daf582c71",
+    "response_digest": "model-response:661c43e99955bab0ec9331cd8b45e98c579b6623e3f69d862d7c325a0e81ce1d",
+    "prompt_template_digest": "prompt-template:2cc33a3b56109809cb0cd8df541bbaccca09cdd86248e868466835c7a2d44dff",
+    "extraction_profile_version": "2.3.0",
+    "source_unit_digest": "2fa635f5cf41b599c183773835e563551414396d16e8ad301a945932a15b3904",
+    "status": "COMPLETED",
+    "response": {
+      "provider": "codex-cli",
+      "model": "gpt-6-astra",
+      "parameters": {
+        "reasoning_effort": "medium",
+        "live_call": true,
+        "actual_model_reporting": "NOT_REPORTED_BY_CLI",
+        "cost_reporting": "NOT_REPORTED_BY_CLI",
+        "output_contract_version": "storylines-codex-cli-process-output/2.2.0",
+        "output_contract_digest": "e05ab2becc4d543f43c2f9616c7553987386b79d21f36021032b83b50d223e46",
+        "permission_profile_version": "storylines-extraction/1.0.0",
+        "native_final_response": "REQUIRED"
+      },
+      "output": {
+        "candidates": [
+          {
+            "concept_id": "bid.proposal",
+            "value": {
+              "bidder": "Novo Nordisk",
+              "target": "Metsera",
+              "proposal_date": "October 25, 2025",
+              "consideration": "Up to $77.75 per share of Metsera common stock. Immediately following signing of definitive agreements, Novo Nordisk would pay Metsera $56.50 in cash per common share and certain other amounts for non-voting preferred stock representing 50% of Metsera's post-issuance share capital. Promptly following signing, without regulatory clearance, Metsera would pay a $56.50 cash dividend per common share. At closing, following regulatory clearance and Metsera stockholder approval, Novo Nordisk would issue one non-tradeable CVR per common share, providing up to $21.25 in cash upon specified clinical development and regulatory milestones by specified deadlines consistent with the CVR Agreement.",
+              "proposal_label": "October 25 Novo Nordisk Proposal",
+              "source_binding_characterisation": "unsolicited non-binding proposal"
+            },
+            "quotation": "On October 25, 2025, Novo Nordisk sent to Metsera an unsolicited non-binding proposal (which we refer to as the “October 25 Novo Nordisk Proposal”) to acquire Metsera for up to $77.75 per share of Metsera common stock in a transaction in which: (i) immediately following the signing of definitive agreements, Novo Nordisk would pay Metsera $56.50 in cash per share of Metsera common stock and certain other amounts in exchange for Metsera issuing non-voting preferred stock to Novo Nordisk that represented 50% of the share capital of Metsera, on a post-issuance basis, (ii) promptly following the signing of definitive agreements, without the need to obtain regulatory clearance, Metsera would pay a dividend of $56.50 in cash per share of Metsera common stock, and (iii) at the closing of the transaction, following receipt of regulatory clearance and Metsera stockholder approval, Novo Nordisk would issue, in respect of each share of Metsera common stock, one non-tradeable CVR representing the right to receive up to $21.25 in cash upon the achievement of certain clinical development and regulatory milestones by specified deadlines, which milestones and deadlines were consistent with the CVR Agreement.",
+            "field_evidence": {
+              "bidder": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "target": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "proposal_date": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "consideration": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "proposal_label": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "source_binding_characterisation": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            }
+          },
+          {
+            "concept_id": "contact.event",
+            "value": {
+              "contact_date": "October 25, 2025",
+              "relative_time": null,
+              "actors": [
+                "Novo Nordisk",
+                "Metsera"
+              ],
+              "contact_form": "Sent an unsolicited non-binding proposal",
+              "subject": "Proposed acquisition of Metsera for up to $77.75 per common share",
+              "conditions": [],
+              "related_event_references": [
+                {
+                  "kind": "SOURCE_ANCHOR",
+                  "concept_id": "bid.proposal",
+                  "quotation": "On October 25, 2025, Novo Nordisk sent to Metsera an unsolicited non-binding proposal (which we refer to as the “October 25 Novo Nordisk Proposal”)"
+                }
+              ]
+            },
+            "quotation": "On October 25, 2025, Novo Nordisk sent to Metsera an unsolicited non-binding proposal (which we refer to as the “October 25 Novo Nordisk Proposal”) to acquire Metsera for up to $77.75 per share of Metsera common stock",
+            "field_evidence": {
+              "contact_date": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "relative_time": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "actors": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "contact_form": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "subject": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "conditions": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "related_event_references": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            }
+          },
+          {
+            "concept_id": "process.deal_jump",
+            "value": {
+              "approach_date": "October 25, 2025",
+              "relative_time": null,
+              "target": "Metsera",
+              "approaching_party": "Novo Nordisk",
+              "signed_up_buyer": "Pfizer",
+              "post_signing_basis": "The supplied prior source states that Metsera, Pfizer and Merger Sub executed and delivered the Merger Agreement following the September 21 Board meeting. The current source dates Novo Nordisk's approach October 25, 2025.",
+              "approach_description": "Novo Nordisk sent Metsera an unsolicited non-binding proposal to acquire Metsera for up to $77.75 per common share.",
+              "conditions": [],
+              "signed_agreement_reference": {
+                "kind": "SOURCE_ANCHOR",
+                "concept_id": "process.signing",
+                "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+                "source_unit_id": "source-unit:b466704aa1d2cfcf0c36757bd12ada01d873df65947d20b61d8e258cd0ef3a09",
+                "evidence_span_id": "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+              },
+              "related_event_references": [
+                {
+                  "kind": "SOURCE_ANCHOR",
+                  "concept_id": "bid.proposal",
+                  "quotation": "On October 25, 2025, Novo Nordisk sent to Metsera an unsolicited non-binding proposal (which we refer to as the “October 25 Novo Nordisk Proposal”)"
+                }
+              ]
+            },
+            "quotation": "On October 25, 2025, Novo Nordisk sent to Metsera an unsolicited non-binding proposal (which we refer to as the “October 25 Novo Nordisk Proposal”) to acquire Metsera for up to $77.75 per share of Metsera common stock",
+            "field_evidence": {
+              "approach_date": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "relative_time": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "target": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "approaching_party": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "signed_up_buyer": {
+                "origin": "PRIOR_CONTEXT",
+                "evidence_span_ids": [
+                  "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+                ]
+              },
+              "post_signing_basis": {
+                "origin": "PRIOR_CONTEXT",
+                "evidence_span_ids": [
+                  "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd",
+                  "evidence-span:eedc6d33704a58e3f1cd8a607425d4bb3e6c9c0a0488b31d1dda5304825ed7c3"
+                ]
+              },
+              "approach_description": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "conditions": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "signed_agreement_reference": {
+                "origin": "PRIOR_CONTEXT",
+                "evidence_span_ids": [
+                  "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+                ]
+              },
+              "related_event_references": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            }
+          },
+          {
+            "concept_id": "process.consideration_calculation",
+            "value": {
+              "calculation_kind": "CONSIDERATION",
+              "subject": "Up to $77.75 per common share under the October 25 Novo Nordisk Proposal",
+              "inputs": [
+                {
+                  "label": "Cash dividend to Metsera common stockholders",
+                  "input_role": "CONSIDERATION_COMPONENT",
+                  "amount": "56.50",
+                  "currency": "USD",
+                  "amount_basis": "PER_SHARE",
+                  "contingency_state": "FIXED",
+                  "payment_time_text": "promptly following the signing of definitive agreements",
+                  "disclosed_qualifiers": [
+                    "without the need to obtain regulatory clearance"
+                  ]
+                },
+                {
+                  "label": "Non-tradeable CVR",
+                  "input_role": "CONSIDERATION_COMPONENT",
+                  "amount": "21.25",
+                  "currency": "USD",
+                  "amount_basis": "PER_SHARE",
+                  "contingency_state": "CONTINGENT",
+                  "payment_time_text": "upon the achievement of certain clinical development and regulatory milestones by specified deadlines",
+                  "disclosed_qualifiers": [
+                    "up to $21.25 in cash",
+                    "One non-tradeable CVR per common share would be issued at closing, following regulatory clearance and Metsera stockholder approval.",
+                    "Milestones and deadlines were consistent with the CVR Agreement."
+                  ]
+                }
+              ],
+              "formula": "$56.50 cash dividend per share plus up to $21.25 in cash per share under the CVR",
+              "result_amount": "77.75",
+              "result_unit": "MONEY",
+              "result_currency": "USD",
+              "result_basis": "PER_SHARE",
+              "conversion_inputs": [],
+              "conversion_formula": null,
+              "result_origin": "SOURCE_REPORTED",
+              "related_event_references": [
+                {
+                  "kind": "SOURCE_ANCHOR",
+                  "concept_id": "bid.proposal",
+                  "quotation": "On October 25, 2025, Novo Nordisk sent to Metsera an unsolicited non-binding proposal (which we refer to as the “October 25 Novo Nordisk Proposal”)"
+                }
+              ]
+            },
+            "quotation": "On October 25, 2025, Novo Nordisk sent to Metsera an unsolicited non-binding proposal (which we refer to as the “October 25 Novo Nordisk Proposal”) to acquire Metsera for up to $77.75 per share of Metsera common stock in a transaction in which: (i) immediately following the signing of definitive agreements, Novo Nordisk would pay Metsera $56.50 in cash per share of Metsera common stock and certain other amounts in exchange for Metsera issuing non-voting preferred stock to Novo Nordisk that represented 50% of the share capital of Metsera, on a post-issuance basis, (ii) promptly following the signing of definitive agreements, without the need to obtain regulatory clearance, Metsera would pay a dividend of $56.50 in cash per share of Metsera common stock, and (iii) at the closing of the transaction, following receipt of regulatory clearance and Metsera stockholder approval, Novo Nordisk would issue, in respect of each share of Metsera common stock, one non-tradeable CVR representing the right to receive up to $21.25 in cash upon the achievement of certain clinical development and regulatory milestones by specified deadlines, which milestones and deadlines were consistent with the CVR Agreement.",
+            "field_evidence": {
+              "calculation_kind": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "subject": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "inputs": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "formula": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "result_amount": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "result_unit": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "result_currency": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "result_basis": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "conversion_inputs": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "conversion_formula": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "result_origin": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "related_event_references": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            }
+          }
+        ],
+        "unresolved_references": [
+          {
+            "reference_text": "milestones and deadlines were consistent with the CVR Agreement",
+            "quotation": "which milestones and deadlines were consistent with the CVR Agreement."
+          }
+        ],
+        "proposed_coverage": {
+          "state": "COMPLETE",
+          "concept_ids": [
+            "bid.proposal",
+            "contact.event",
+            "process.deal_jump",
+            "process.consideration_calculation"
+          ]
+        }
+      },
+      "usage": {
+        "input_tokens": 32681,
+        "cached_input_tokens": 9088,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2630,
+        "reasoning_output_tokens": 97,
+        "cost_usd": null,
+        "cost_basis": "NOT_REPORTED_BY_CLI"
+      },
+      "diagnostics": [
+        {
+          "code": "CODE_MODE_HOST_DISABLED",
+          "state": "FAIL_CLOSED",
+          "phase": "BEFORE_TURN"
+        }
+      ]
+    },
+    "request": {
+      "purpose": "source-unit-extraction",
+      "extraction_profile": {
+        "profile_id": "storylines-process-extraction",
+        "version": "2.3.0",
+        "process_contract_version": "storylines-process-extraction/2.3.0",
+        "occurrence_identity_version": "4.0.0",
+        "context_selector_version": "ordered-section-context/2.0.0",
+        "mode": "ordered-section-v1",
+        "bounded_input": "ONE_ORDERED_SOURCE_UNIT_WITH_PRIOR_CONTEXT",
+        "limits": {
+          "max_source_unit_bytes": 16384,
+          "max_linkage_candidates": 128,
+          "max_context_items": 64,
+          "max_context_bytes": 65536,
+          "max_extraction_request_bytes": 98304,
+          "max_reconciliation_batch_items": 8,
+          "max_reconciliation_batch_bytes": 65536,
+          "max_reconciliation_evidence_items": 64,
+          "max_reconciliation_request_bytes": 131072
+        },
+        "concepts": {
+          "bid.proposal": {
+            "semantics": "A disclosed offer with bidder, target, date and consideration. Preserve anonymous party labels. Preserve the source's express characterisation of this proposal's binding nature in source_binding_characterisation, including its scope and exceptions. Otherwise use null. This records source language, not a legal conclusion. Signing a separate agreement does not establish that the proposal is binding.",
+            "required_value_fields": [
+              "bidder",
+              "target",
+              "proposal_date",
+              "consideration"
+            ],
+            "value_schema": {
+              "bidder": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "target": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "proposal_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "consideration": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "proposal_label": {
+                "type": "string",
+                "required": false,
+                "required_for_completeness": false,
+                "nullable": true
+              },
+              "source_binding_characterisation": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              }
+            }
+          },
+          "bid.change": {
+            "semantics": "A disclosed change or same-consideration relationship between offer rounds.",
+            "required_value_fields": [
+              "change_date",
+              "change_type"
+            ],
+            "value_schema": {
+              "change_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "prior_bid_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "bid.proposal"
+              },
+              "revised_bid_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "bid.proposal"
+              },
+              "change_type": {
+                "type": "enum",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true,
+                "values": [
+                  "SAME_CONSIDERATION",
+                  "INCREASE",
+                  "DECREASE",
+                  "MIXED",
+                  "OTHER"
+                ]
+              },
+              "description": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              }
+            }
+          },
+          "bid.collective_offer_label": {
+            "semantics": "An explicit source label that names two or more offer rounds together.",
+            "required_value_fields": [
+              "label",
+              "member_bid_references"
+            ],
+            "value_schema": {
+              "label": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "member_bid_references": {
+                "type": "reference_array",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": false,
+                "reference_concept": "bid.proposal"
+              }
+            }
+          },
+          "entity.alias": {
+            "semantics": "An alias stated expressly in the source. Do not infer an undisclosed identity.",
+            "required_value_fields": [
+              "entity_name",
+              "alias"
+            ],
+            "value_schema": {
+              "entity_name": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "alias": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              }
+            }
+          },
+          "meeting.occurrence": {
+            "semantics": "One disclosed meeting. Do not infer attendees from later contacts.",
+            "required_value_fields": [
+              "meeting_date"
+            ],
+            "value_schema": {
+              "meeting_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "meeting_label": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              }
+            }
+          },
+          "meeting.attendance": {
+            "semantics": "One person or group expressly stated to be present at a linked meeting.",
+            "required_value_fields": [
+              "meeting_reference",
+              "attendee_name"
+            ],
+            "value_schema": {
+              "meeting_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true,
+                "reference_concept": "meeting.occurrence"
+              },
+              "attendee_name": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "attendee_role": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              }
+            }
+          },
+          "exclusivity.request": {
+            "semantics": "A request to negotiate exclusively. It is not an agreement. Keep an express duration separate from an express scheduled end. A duration is source period wording, such as seven days. A scheduled end is a source date or timestamp. Never calculate one from the other; preserve both when both are stated.",
+            "required_value_fields": [
+              "request_date",
+              "requester",
+              "counterparty"
+            ],
+            "value_schema": {
+              "request_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "requester": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "counterparty": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "related_bid_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "bid.proposal"
+              },
+              "scheduled_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              },
+              "scheduled_duration": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              }
+            }
+          },
+          "exclusivity.conditional_authorisation": {
+            "semantics": "Authority to enter exclusivity only if stated conditions are met. Keep an express duration separate from an express scheduled end. A duration is source period wording, such as seven days. A scheduled end is a source date or timestamp. Never calculate one from the other; preserve both when both are stated.",
+            "required_value_fields": [
+              "authorisation_date",
+              "decision_maker",
+              "authorised_counterparty"
+            ],
+            "value_schema": {
+              "authorisation_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "decision_maker": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "authorised_counterparty": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "related_bid_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "bid.proposal"
+              },
+              "scheduled_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": false
+              },
+              "scheduled_duration": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              }
+            }
+          },
+          "exclusivity.entered": {
+            "semantics": "A disclosed entry into an exclusivity agreement with a scheduled end. Keep an express duration separate from an express scheduled end. A duration is source period wording, such as seven days. A scheduled end is a source date or timestamp. Never calculate one from the other; preserve both when both are stated.",
+            "required_value_fields": [
+              "entered_date",
+              "parties"
+            ],
+            "value_schema": {
+              "entered_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "parties": {
+                "type": "string_array",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": false
+              },
+              "related_bid_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "bid.proposal"
+              },
+              "scheduled_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              },
+              "scheduled_duration": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              }
+            }
+          },
+          "exclusivity.proposed_term_change": {
+            "semantics": "A proposed change to exclusivity terms. It is not an agreed change. Keep an express duration separate from an express scheduled end. A duration is source period wording, such as seven days. A scheduled end is a source date or timestamp. Never calculate one from the other; preserve both when both are stated.",
+            "required_value_fields": [
+              "proposal_date",
+              "proposer",
+              "change_type"
+            ],
+            "value_schema": {
+              "proposal_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "proposer": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "agreement_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "exclusivity.entered"
+              },
+              "change_type": {
+                "type": "enum",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true,
+                "values": [
+                  "SHORTEN",
+                  "EXTEND",
+                  "OTHER"
+                ]
+              },
+              "proposed_scheduled_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              },
+              "proposed_scheduled_duration": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              }
+            }
+          },
+          "exclusivity.extension": {
+            "semantics": "A disclosed agreed extension. Do not infer it from a proposed later end. Keep an express duration separate from an express scheduled end. A duration is source period wording, such as seven days. A scheduled end is a source date or timestamp. Never calculate one from the other; preserve both when both are stated.",
+            "required_value_fields": [
+              "extension_date",
+              "parties"
+            ],
+            "value_schema": {
+              "extension_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "parties": {
+                "type": "string_array",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": false
+              },
+              "agreement_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "exclusivity.entered"
+              },
+              "prior_scheduled_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              },
+              "scheduled_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              },
+              "prior_scheduled_duration": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "scheduled_duration": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              }
+            }
+          },
+          "exclusivity.termination": {
+            "semantics": "A disclosed actual termination. Keep actual end distinct from scheduled end. Keep an express duration separate from an express scheduled end. A duration is source period wording, such as seven days. A scheduled end is a source date or timestamp. Never calculate one from the other; preserve both when both are stated.",
+            "required_value_fields": [
+              "termination_date",
+              "parties",
+              "actual_end_at"
+            ],
+            "value_schema": {
+              "termination_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "parties": {
+                "type": "string_array",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": false
+              },
+              "agreement_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "exclusivity.entered"
+              },
+              "prior_scheduled_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              },
+              "actual_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "prior_scheduled_duration": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              }
+            }
+          },
+          "contact.event": {
+            "semantics": "One disclosed contact. It is not a negotiation, offer or agreement unless the source states that separately.",
+            "required_value_fields": [
+              "actors",
+              "subject"
+            ],
+            "value_schema": {
+              "contact_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "actors": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": true
+              },
+              "contact_form": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "contact_date",
+                  "relative_time"
+                ]
+              }
+            ]
+          },
+          "negotiation.event": {
+            "semantics": "One disclosed negotiation or negotiating position. Keep willingness, direction and execution distinct.",
+            "required_value_fields": [
+              "actors",
+              "position_owner",
+              "subject",
+              "disclosed_position"
+            ],
+            "value_schema": {
+              "negotiation_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "actors": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": true
+              },
+              "position_owner": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "disclosed_position": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "negotiation_date",
+                  "relative_time"
+                ]
+              }
+            ]
+          },
+          "process.deal_jump": {
+            "semantics": "One source-disclosed approach to the target after signing by a party other than the signed-up buyer. An approach before signing or by the signed-up buyer is not a process.deal_jump. A completed switch, termination, winning bid or agreement with the approaching party is not required. Preserve express party identity and the source basis for post-signing timing. Do not infer identity or timing when the source is uncertain.",
+            "required_value_fields": [
+              "target",
+              "approaching_party",
+              "signed_up_buyer",
+              "post_signing_basis",
+              "approach_description",
+              "signed_agreement_reference"
+            ],
+            "value_schema": {
+              "approach_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "target": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "approaching_party": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "signed_up_buyer": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "post_signing_basis": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "approach_description": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "signed_agreement_reference": {
+                "type": "reference",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true,
+                "reference_concepts": [
+                  "process.signing"
+                ]
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DISTINCT_PARTIES",
+                "fields": [
+                  "target",
+                  "approaching_party",
+                  "signed_up_buyer"
+                ]
+              }
+            ]
+          },
+          "governance.decision": {
+            "semantics": "One expressly disclosed Board or committee decision, including its decision maker and action.",
+            "required_value_fields": [
+              "decision_body",
+              "decision_action",
+              "subject"
+            ],
+            "value_schema": {
+              "decision_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "decision_body": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "decision_action": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "decision_date",
+                  "relative_time"
+                ]
+              }
+            ]
+          },
+          "process.signing": {
+            "semantics": "One expressly disclosed signing or execution event. A direction or authorisation is not execution.",
+            "required_value_fields": [
+              "parties",
+              "agreement_name"
+            ],
+            "value_schema": {
+              "signing_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "parties": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": true
+              },
+              "agreement_name": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "signing_date",
+                  "relative_time"
+                ]
+              }
+            ]
+          },
+          "process.material_event": {
+            "semantics": "One other source-disclosed material process event, without classifying it as unusual.",
+            "required_value_fields": [
+              "actors",
+              "subject",
+              "description"
+            ],
+            "value_schema": {
+              "event_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "actors": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": true
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "description": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "event_date",
+                  "relative_time"
+                ]
+              }
+            ]
+          },
+          "adviser.engagement": {
+            "semantics": "One disclosed adviser engagement, the client served and the disclosed role.",
+            "required_value_fields": [
+              "adviser",
+              "client",
+              "disclosed_role"
+            ],
+            "value_schema": {
+              "engagement_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "adviser": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "client": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "disclosed_role": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_reference": {
+                "type": "reference",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": []
+          },
+          "adviser.advice": {
+            "semantics": "One disclosed advice event or one source-disclosed recurring advisory activity. Preserve adviser, recipient, subject, substance and any linked meeting. Substance is an actual disclosed recommendation, conclusion or analytical point, not the fact that advice was given or its topic. Use SUBSTANCE_STATED only for disclosed substance. Use ADVICE_REPORTED_ONLY when advice is reported without its substance, and keep disclosed_substance null. If the disclosure state is unknown, use null for both fields. A disclosed recommendation remains substance even if its supporting analyses are not disclosed. occurrence_scope distinguishes one disclosed occurrence from recurring advisory activity. Keep adviser limited to the professional adviser. Use JOINT_ATTRIBUTION and joint_attributors when the source attributes the statement jointly to the adviser and other speakers. Do not infer adviser-only attribution from a composite source clause. Do not invent an advice_date for recurring activity. Do not treat the Board or management as the professional adviser merely because the source jointly attributes a statement to them and an adviser. Do not use the recipient as its own adviser. Professional briefings may be ADVICE_REPORTED_ONLY; a recommendation is not required. Counterparty professional communications are not advice unless the source states an advice relationship.",
+            "required_value_fields": [
+              "adviser",
+              "recipient",
+              "subject",
+              "disclosed_substance",
+              "substance_disclosure",
+              "occurrence_scope",
+              "attribution_mode"
+            ],
+            "value_schema": {
+              "advice_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "adviser": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "recipient": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "disclosed_substance": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "meeting_reference": {
+                "type": "reference",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "meeting.occurrence"
+                ]
+              },
+              "substance_disclosure": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true,
+                "values": [
+                  "SUBSTANCE_STATED",
+                  "ADVICE_REPORTED_ONLY"
+                ]
+              },
+              "occurrence_scope": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true,
+                "values": [
+                  "INDIVIDUAL_EVENT",
+                  "RECURRING_ACTIVITY"
+                ]
+              },
+              "attribution_mode": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true,
+                "values": [
+                  "ADVISER_ONLY",
+                  "JOINT_ATTRIBUTION"
+                ]
+              },
+              "joint_attributors": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "advice_date",
+                  "relative_time"
+                ]
+              },
+              {
+                "type": "ADVICE_SUBSTANCE_DISCLOSED",
+                "state_field": "substance_disclosure",
+                "substance_field": "disclosed_substance"
+              }
+            ]
+          },
+          "adviser.fee": {
+            "semantics": "One disclosed adviser fee. Keep amount or formula, basis and payment conditions separate from opinion delivery.",
+            "required_value_fields": [
+              "adviser",
+              "client",
+              "amount_basis"
+            ],
+            "value_schema": {
+              "adviser": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "client": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "amount": {
+                "type": "decimal_string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "currency": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "amount_basis": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true,
+                "values": [
+                  "PER_SHARE",
+                  "AGGREGATE"
+                ]
+              },
+              "formula": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "payment_conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "payment_timing": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "values": [
+                  "UPFRONT",
+                  "CONTINGENT",
+                  "MIXED"
+                ]
+              },
+              "engagement_reference": {
+                "type": "reference",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "adviser.engagement"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "MONEY_AMOUNT_OR_FORMULA",
+                "amount_field": "amount",
+                "currency_field": "currency",
+                "basis_field": "amount_basis",
+                "formula_field": "formula"
+              }
+            ]
+          },
+          "adviser.opinion": {
+            "semantics": "One expressly disclosed opinion delivery or non-delivery. Missing disclosure is not non-delivery.",
+            "required_value_fields": [
+              "adviser",
+              "subject",
+              "delivery_state"
+            ],
+            "value_schema": {
+              "opinion_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "adviser": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "recipient": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "disclosed_conclusion": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "opinion_form": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "values": [
+                  "ORAL",
+                  "WRITTEN",
+                  "ORAL_CONFIRMED_IN_WRITING"
+                ]
+              },
+              "written_opinion_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "delivery_state": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true,
+                "values": [
+                  "EXPRESSLY_DELIVERED",
+                  "EXPRESSLY_NOT_DELIVERED"
+                ]
+              },
+              "qualifications": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "advice_reference": {
+                "type": "reference",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "adviser.advice"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "OPINION_DISCLOSURE",
+                "delivery_state_field": "delivery_state",
+                "date_fields": [
+                  "opinion_date",
+                  "relative_time"
+                ],
+                "delivered_fields": [
+                  "recipient",
+                  "opinion_form"
+                ]
+              }
+            ]
+          },
+          "process.disclosed_interest": {
+            "semantics": "One source-disclosed conflict or process interest. Preserve the disclosure without inventing a legal classification.",
+            "required_value_fields": [
+              "interested_person",
+              "interest_description",
+              "process_relevance"
+            ],
+            "value_schema": {
+              "disclosure_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "interested_person": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "interest_description": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "process_relevance": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "source_characterisation": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": []
+          },
+          "projection.version_count": {
+            "semantics": "One count of projection versions expressly stated by the source. Draft references are not counted.",
+            "required_value_fields": [
+              "version_count",
+              "count_basis"
+            ],
+            "value_schema": {
+              "disclosure_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "preparer": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "version_count": {
+                "type": "positive_integer",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "count_basis": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "related_event_reference": {
+                "type": "reference",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": []
+          },
+          "process.consideration_calculation": {
+            "semantics": "One expressly disclosed price, consideration or premium calculation. Preserve visible inputs and formula without calculating or classifying legal value. contingency_state distinguishes a disclosed base or non-milestone component from a contingent component; FIXED does not mean unconditional or paid at a particular time. Use null when the source does not support either classification. payment_time_text contains only express payment-time wording. Keep express tranche conditions and deadlines in disclosed_qualifiers; qualifier amounts are descriptive and are not additional arithmetic inputs.",
+            "required_value_fields": [
+              "calculation_kind",
+              "subject",
+              "inputs",
+              "formula",
+              "result_amount",
+              "result_unit",
+              "result_origin"
+            ],
+            "value_schema": {
+              "calculation_kind": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true,
+                "values": [
+                  "PRICE",
+                  "CONSIDERATION",
+                  "PREMIUM"
+                ]
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "inputs": {
+                "type": "money_component_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": true,
+                "item_schema": {
+                  "label": {
+                    "type": "string",
+                    "required": true,
+                    "nullable": false,
+                    "required_for_completeness": true
+                  },
+                  "input_role": {
+                    "type": "enum",
+                    "required": true,
+                    "nullable": false,
+                    "required_for_completeness": true,
+                    "values": [
+                      "COMPARISON_PRICE",
+                      "CONSIDERATION_COMPONENT"
+                    ]
+                  },
+                  "amount": {
+                    "type": "decimal_string",
+                    "required": true,
+                    "nullable": true,
+                    "required_for_completeness": true
+                  },
+                  "currency": {
+                    "type": "string",
+                    "required": true,
+                    "nullable": true,
+                    "required_for_completeness": true
+                  },
+                  "amount_basis": {
+                    "type": "enum",
+                    "required": true,
+                    "nullable": true,
+                    "required_for_completeness": true,
+                    "values": [
+                      "PER_SHARE",
+                      "AGGREGATE"
+                    ]
+                  },
+                  "contingency_state": {
+                    "type": "enum",
+                    "required": true,
+                    "nullable": true,
+                    "required_for_completeness": true,
+                    "values": [
+                      "FIXED",
+                      "CONTINGENT"
+                    ]
+                  },
+                  "payment_time_text": {
+                    "type": "string",
+                    "required": true,
+                    "nullable": true,
+                    "required_for_completeness": false
+                  },
+                  "disclosed_qualifiers": {
+                    "type": "string_array",
+                    "required": true,
+                    "nullable": false,
+                    "required_for_completeness": false
+                  }
+                }
+              },
+              "formula": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "result_amount": {
+                "type": "decimal_string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "result_unit": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true,
+                "values": [
+                  "MONEY",
+                  "PERCENT"
+                ]
+              },
+              "result_currency": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "result_basis": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "values": [
+                  "PER_SHARE",
+                  "AGGREGATE"
+                ]
+              },
+              "conversion_inputs": {
+                "type": "conversion_input_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "item_schema": {
+                  "label": {
+                    "type": "string",
+                    "required": true,
+                    "nullable": false,
+                    "required_for_completeness": true
+                  },
+                  "from_unit": {
+                    "type": "string",
+                    "required": true,
+                    "nullable": false,
+                    "required_for_completeness": true
+                  },
+                  "to_unit": {
+                    "type": "string",
+                    "required": true,
+                    "nullable": false,
+                    "required_for_completeness": true
+                  },
+                  "factor": {
+                    "type": "decimal_string",
+                    "required": true,
+                    "nullable": false,
+                    "required_for_completeness": true
+                  }
+                }
+              },
+              "conversion_formula": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "result_origin": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true,
+                "values": [
+                  "SOURCE_REPORTED"
+                ]
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "COMPLETE_MONEY_COMPONENTS",
+                "field": "inputs"
+              },
+              {
+                "type": "CONSISTENT_CALCULATION_UNITS",
+                "field": "inputs",
+                "conversion_inputs_field": "conversion_inputs",
+                "conversion_formula_field": "conversion_formula"
+              },
+              {
+                "type": "COMPLETE_CALCULATION_RESULT"
+              }
+            ]
+          },
+          "process.important_event": {
+            "semantics": "One residual important process event with a proposed importance reason. It is not labelled unusual.",
+            "required_value_fields": [
+              "actors",
+              "subject",
+              "description",
+              "importance_reason"
+            ],
+            "value_schema": {
+              "event_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "actors": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": true
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "description": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "importance_reason": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "event_date",
+                  "relative_time"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "section_manifest_id": "ordered-section-manifest:a1601407f3c594b3affacfe5de687fda238f83e295267620d45c66ee05118bf8",
+      "sequence_index": 2,
+      "preceding_context_checkpoint": {
+        "context_checkpoint_id": "section-context-checkpoint:d36d2066de5f2bea728b7770bc1a7c43a3033c4c3bafd1503feda9c15c72cac1",
+        "section_manifest_id": "ordered-section-manifest:a1601407f3c594b3affacfe5de687fda238f83e295267620d45c66ee05118bf8",
+        "reducer_version": "ordered-structural-range-context/1.0.0",
+        "next_sequence_index": 2,
+        "current_source_unit_id": "source-unit:9ff67a22fe584ac399d7d6050c2fbbb92f080f3b692a988f7e4069e7b825970c",
+        "current_source_unit_digest": "2fa635f5cf41b599c183773835e563551414396d16e8ad301a945932a15b3904",
+        "prior_result_count": 2,
+        "prior_result_digest": "ordered-section-prior-results:16d29f5221815cbc0b06557862d60890bcf224ce7d90bc872192e6152180e119",
+        "included_item_count": 10,
+        "included_item_digest": "ordered-context-included:b862c918153cd248581f08d1d2609ec2116e1debb11167a454457ca49666545b",
+        "context_delivery": {
+          "state": "FULL",
+          "omitted_item_count": 0,
+          "omitted_item_digest": "ordered-context-omissions:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "mandatory_items_omitted": 0
+        },
+        "prior_source_evidence_digest": "prior-source-evidence:fee137fe5917c0b8a95598fa5a73d33bec2d34c03e3b9022d2ccd78ae7a80d48",
+        "collection_version": "storylines-ordered-structural-range-collection/1.0.0",
+        "current_range_ref": {
+          "range_id": "structural-range:6598a5dd3d55815918540029d6ff04469cefd4d3d18aac4c27eaec477692a9e3",
+          "range_key": "SUPPLEMENT_UPDATE",
+          "scope_role": "SUPPLEMENT_UPDATE",
+          "structural_heading": {
+            "label": "Update to Background of the Merger",
+            "start_byte": 59704,
+            "end_byte": 59738,
+            "text_sha256": "ea49fa744ac30a472d30170651eb1dcd6208460a4af6d4791940dd8f1fda19e7"
+          },
+          "noncontiguous_with_prior_selected_range": false,
+          "preceding_exclusion_ids": []
+        },
+        "source_scope_digest": "ordered-range-source-scope:4427558f3ca426ae395c50e504a7a7e7062cd1ab21a6bf33ff231f36988c1f8f"
+      },
+      "section_context": {
+        "context_checkpoint_id": "section-context-checkpoint:d36d2066de5f2bea728b7770bc1a7c43a3033c4c3bafd1503feda9c15c72cac1",
+        "candidates": [
+          {
+            "kind": "candidate",
+            "sequence_index": 1,
+            "candidate_id": "candidate:c280887b7da8eb948c1480d87dcfc5d81a45c7a55498fefd6a27ef6554ad69f9",
+            "concept_id": "entity.alias",
+            "value": {
+              "entity_name": "Novo Nordisk",
+              "alias": "Party 1"
+            },
+            "source_unit_id": "source-unit:0900bac485e731105ea4981b6b99a08b07853bc884e740abcfd90e9c43b7d4b3",
+            "evidence_span_id": "evidence-span:54f26fee07f370cf6b8b9f577b2f2a6888634b37ecdfc893a1183d894fd55e1a",
+            "quotation": "References to Party 1 in the definitive proxy statement, including the Background Section, shall be deemed to be references to Novo Nordisk.",
+            "evidence": {
+              "evidence_span_id": "evidence-span:54f26fee07f370cf6b8b9f577b2f2a6888634b37ecdfc893a1183d894fd55e1a",
+              "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+              "source_unit_id": "source-unit:0900bac485e731105ea4981b6b99a08b07853bc884e740abcfd90e9c43b7d4b3",
+              "start_byte": 60127,
+              "end_byte": 60267,
+              "quotation": "References to Party 1 in the definitive proxy statement, including the Background Section, shall be deemed to be references to Novo Nordisk.",
+              "quotation_sha256": "4a1898a7188e215e2ad1fc7a4d8c623dc3a7e4fd8c936a133c0d1ecf0fcbce33",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "field_evidence": {
+              "entity_name": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "alias": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            },
+            "supporting_evidence": [],
+            "context_scope": "CONTIGUOUS_PRIOR_CONTEXT",
+            "crossed_exclusion_ids": []
+          },
+          {
+            "kind": "candidate",
+            "sequence_index": 0,
+            "candidate_id": "candidate:5ef841687969bd0f2ea8e892e93e029a1d236b09f3442cddbcd4d82a44cf8409",
+            "concept_id": "entity.alias",
+            "value": {
+              "entity_name": "Metsera, Inc.",
+              "alias": "Metsera"
+            },
+            "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+            "evidence_span_id": "evidence-span:dc691a9d6eb96359e9ef4701dfbcbbd3a3277602872ae7a4347cd9f90d659b88",
+            "quotation": "Metsera, Inc., a Delaware corporation (which we refer to as “Metsera”, the “Company”, “we”, “us” and “our”)",
+            "evidence": {
+              "evidence_span_id": "evidence-span:dc691a9d6eb96359e9ef4701dfbcbbd3a3277602872ae7a4347cd9f90d659b88",
+              "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+              "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+              "start_byte": 1351,
+              "end_byte": 1478,
+              "quotation": "Metsera, Inc., a Delaware corporation (which we refer to as “Metsera”, the “Company”, “we”, “us” and “our”)",
+              "quotation_sha256": "ebaacf233bdf95d84de141bdd8ace3c34625dd1a3d76d854d1e636d940093f1a",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "field_evidence": {
+              "entity_name": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "alias": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            },
+            "supporting_evidence": [],
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": [
+              "structural-range-exclusion:ab82f0d4a86c329359104081cad024629e3cc1a30a241b70c7bd510c7fb6b857"
+            ]
+          },
+          {
+            "kind": "candidate",
+            "sequence_index": 0,
+            "candidate_id": "candidate:27f2c3d390359f636012b44a189e245b56b6e0ecea66a4c00169052cd1932681",
+            "concept_id": "process.material_event",
+            "value": {
+              "event_date": "On or about October 24, 2025",
+              "relative_time": null,
+              "actors": [
+                "Metsera, Inc."
+              ],
+              "subject": "Mailing of definitive proxy statement",
+              "description": "Metsera mailed a definitive proxy statement relating to a special meeting of stockholders scheduled for November 13, 2025, at 9:00 a.m. Eastern Time via live webcast, to vote on adoption of the Original Merger Agreement and a proposal to adjourn the meeting if necessary or appropriate to solicit additional proxies.",
+              "conditions": [],
+              "related_event_references": []
+            },
+            "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+            "evidence_span_id": "evidence-span:eedc6d33704a58e3f1cd8a607425d4bb3e6c9c0a0488b31d1dda5304825ed7c3",
+            "quotation": "On or about October 24, 2025, we mailed to you a definitive proxy statement (which we refer to as the “definitive proxy statement” and together with this proxy supplement, the “proxy statement”) relating to a special meeting (including any adjournments or postponements thereof, which we refer to as the “Special Meeting”) of stockholders of Metsera, Inc., a Delaware corporation (which we refer to as “Metsera”, the “Company”, “we”, “us” and “our”), to be held virtually via live webcast on November 13, 2025, beginning at 9:00 a.m. Eastern Time, to consider and vote on (a) a proposal to adopt the Agreement and Plan of Merger, dated as of September 21, 2025 (which we refer to as the “Original Merger Agreement”), by and among Pfizer Inc., a Delaware corporation (which we refer to as “Parent” or “Pfizer”), Mayfair Merger Sub, Inc., a Delaware corporation and a wholly-owned subsidiary of Parent (which we refer to as “Merger Sub”), and Metsera, including the form of contingent value rights agreement (which we refer to as the “CVR Agreement”) to be entered into at or immediately prior to the Effective Time (which we define below), by Parent and a rights agent determined in accordance with the Original Merger Agreement (which we refer to as the “Merger Agreement Proposal”) and (b) a proposal to adjourn the Special Meeting, if necessary or appropriate, to solicit additional proxies if there are insufficient votes to adopt the Original Merger Agreement at the time of the Special Meeting (which we refer to as the “Adjournment Proposal”).",
+            "evidence": {
+              "evidence_span_id": "evidence-span:eedc6d33704a58e3f1cd8a607425d4bb3e6c9c0a0488b31d1dda5304825ed7c3",
+              "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+              "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+              "start_byte": 997,
+              "end_byte": 2606,
+              "quotation": "On or about October 24, 2025, we mailed to you a definitive proxy statement (which we refer to as the “definitive proxy statement” and together with this proxy supplement, the “proxy statement”) relating to a special meeting (including any adjournments or postponements thereof, which we refer to as the “Special Meeting”) of stockholders of Metsera, Inc., a Delaware corporation (which we refer to as “Metsera”, the “Company”, “we”, “us” and “our”), to be held virtually via live webcast on November 13, 2025, beginning at 9:00 a.m. Eastern Time, to consider and vote on (a) a proposal to adopt the Agreement and Plan of Merger, dated as of September 21, 2025 (which we refer to as the “Original Merger Agreement”), by and among Pfizer Inc., a Delaware corporation (which we refer to as “Parent” or “Pfizer”), Mayfair Merger Sub, Inc., a Delaware corporation and a wholly-owned subsidiary of Parent (which we refer to as “Merger Sub”), and Metsera, including the form of contingent value rights agreement (which we refer to as the “CVR Agreement”) to be entered into at or immediately prior to the Effective Time (which we define below), by Parent and a rights agent determined in accordance with the Original Merger Agreement (which we refer to as the “Merger Agreement Proposal”) and (b) a proposal to adjourn the Special Meeting, if necessary or appropriate, to solicit additional proxies if there are insufficient votes to adopt the Original Merger Agreement at the time of the Special Meeting (which we refer to as the “Adjournment Proposal”).",
+              "quotation_sha256": "155a92986f207a1ffca0bee7df6793c992825131807b36a54d386c44e0c293a8",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "field_evidence": {
+              "event_date": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "relative_time": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "actors": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "subject": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "description": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "conditions": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "related_event_references": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            },
+            "supporting_evidence": [],
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": [
+              "structural-range-exclusion:ab82f0d4a86c329359104081cad024629e3cc1a30a241b70c7bd510c7fb6b857"
+            ]
+          },
+          {
+            "kind": "candidate",
+            "sequence_index": 0,
+            "candidate_id": "candidate:4b6c825d322c1ad63193d585644fb7ac067b31ebaab8f608c5294a51e9577695",
+            "concept_id": "entity.alias",
+            "value": {
+              "entity_name": "Mayfair Merger Sub, Inc.",
+              "alias": "Merger Sub"
+            },
+            "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+            "evidence_span_id": "evidence-span:e92dfd2c4db40c0d815811d999f91549c6bd45ceae4397225c1236401bcbfee3",
+            "quotation": "Mayfair Merger Sub, Inc., a Delaware corporation and a wholly-owned subsidiary of Parent (which we refer to as “Merger Sub”)",
+            "evidence": {
+              "evidence_span_id": "evidence-span:e92dfd2c4db40c0d815811d999f91549c6bd45ceae4397225c1236401bcbfee3",
+              "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+              "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+              "start_byte": 1852,
+              "end_byte": 1980,
+              "quotation": "Mayfair Merger Sub, Inc., a Delaware corporation and a wholly-owned subsidiary of Parent (which we refer to as “Merger Sub”)",
+              "quotation_sha256": "76ca5c87f71345e0dc561c00dfe40d25c60734e5bb16be16afebb25428ed1a0c",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "field_evidence": {
+              "entity_name": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "alias": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            },
+            "supporting_evidence": [],
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": [
+              "structural-range-exclusion:ab82f0d4a86c329359104081cad024629e3cc1a30a241b70c7bd510c7fb6b857"
+            ]
+          },
+          {
+            "kind": "candidate",
+            "sequence_index": 0,
+            "candidate_id": "candidate:4f5b326cfff1fab027bb808e412bfdffd5fe32863aa66b1bdfc8a58cd86f2a96",
+            "concept_id": "entity.alias",
+            "value": {
+              "entity_name": "Pfizer Inc.",
+              "alias": "Parent"
+            },
+            "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+            "evidence_span_id": "evidence-span:6455d97f58ee097bbcf358855baac3b4a19c0ed5ffd5e750cf8e5e6d58ad7741",
+            "quotation": "Pfizer Inc., a Delaware corporation (which we refer to as “Parent” or “Pfizer”)",
+            "evidence": {
+              "evidence_span_id": "evidence-span:6455d97f58ee097bbcf358855baac3b4a19c0ed5ffd5e750cf8e5e6d58ad7741",
+              "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+              "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+              "start_byte": 1763,
+              "end_byte": 1850,
+              "quotation": "Pfizer Inc., a Delaware corporation (which we refer to as “Parent” or “Pfizer”)",
+              "quotation_sha256": "6292bce3df8112f7ce70662e7aa5688ff2c6f471b276b23d65c5ea14a6065f51",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "field_evidence": {
+              "entity_name": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "alias": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            },
+            "supporting_evidence": [],
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": [
+              "structural-range-exclusion:ab82f0d4a86c329359104081cad024629e3cc1a30a241b70c7bd510c7fb6b857"
+            ]
+          },
+          {
+            "kind": "candidate",
+            "sequence_index": 0,
+            "candidate_id": "candidate:55c28c9d928dd8ab67798abe1d5c33b4d0d39b882d513634241828b81593e4b9",
+            "concept_id": "entity.alias",
+            "value": {
+              "entity_name": "Metsera, Inc.",
+              "alias": "Company"
+            },
+            "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+            "evidence_span_id": "evidence-span:dc691a9d6eb96359e9ef4701dfbcbbd3a3277602872ae7a4347cd9f90d659b88",
+            "quotation": "Metsera, Inc., a Delaware corporation (which we refer to as “Metsera”, the “Company”, “we”, “us” and “our”)",
+            "evidence": {
+              "evidence_span_id": "evidence-span:dc691a9d6eb96359e9ef4701dfbcbbd3a3277602872ae7a4347cd9f90d659b88",
+              "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+              "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+              "start_byte": 1351,
+              "end_byte": 1478,
+              "quotation": "Metsera, Inc., a Delaware corporation (which we refer to as “Metsera”, the “Company”, “we”, “us” and “our”)",
+              "quotation_sha256": "ebaacf233bdf95d84de141bdd8ace3c34625dd1a3d76d854d1e636d940093f1a",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "field_evidence": {
+              "entity_name": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "alias": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            },
+            "supporting_evidence": [],
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": [
+              "structural-range-exclusion:ab82f0d4a86c329359104081cad024629e3cc1a30a241b70c7bd510c7fb6b857"
+            ]
+          },
+          {
+            "kind": "candidate",
+            "sequence_index": 0,
+            "candidate_id": "candidate:a27f2b83ebba9d5a586c79fbd1a4bcf2d5b8b16e11f83fa7f0c518dada07077a",
+            "concept_id": "entity.alias",
+            "value": {
+              "entity_name": "Metsera, Inc.",
+              "alias": "our"
+            },
+            "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+            "evidence_span_id": "evidence-span:dc691a9d6eb96359e9ef4701dfbcbbd3a3277602872ae7a4347cd9f90d659b88",
+            "quotation": "Metsera, Inc., a Delaware corporation (which we refer to as “Metsera”, the “Company”, “we”, “us” and “our”)",
+            "evidence": {
+              "evidence_span_id": "evidence-span:dc691a9d6eb96359e9ef4701dfbcbbd3a3277602872ae7a4347cd9f90d659b88",
+              "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+              "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+              "start_byte": 1351,
+              "end_byte": 1478,
+              "quotation": "Metsera, Inc., a Delaware corporation (which we refer to as “Metsera”, the “Company”, “we”, “us” and “our”)",
+              "quotation_sha256": "ebaacf233bdf95d84de141bdd8ace3c34625dd1a3d76d854d1e636d940093f1a",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "field_evidence": {
+              "entity_name": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "alias": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            },
+            "supporting_evidence": [],
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": [
+              "structural-range-exclusion:ab82f0d4a86c329359104081cad024629e3cc1a30a241b70c7bd510c7fb6b857"
+            ]
+          },
+          {
+            "kind": "candidate",
+            "sequence_index": 0,
+            "candidate_id": "candidate:a8c4132bcd04e38519f6ead6c8e837c4f22759ee07f711f8657e1f0088dcc097",
+            "concept_id": "entity.alias",
+            "value": {
+              "entity_name": "Metsera, Inc.",
+              "alias": "we"
+            },
+            "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+            "evidence_span_id": "evidence-span:dc691a9d6eb96359e9ef4701dfbcbbd3a3277602872ae7a4347cd9f90d659b88",
+            "quotation": "Metsera, Inc., a Delaware corporation (which we refer to as “Metsera”, the “Company”, “we”, “us” and “our”)",
+            "evidence": {
+              "evidence_span_id": "evidence-span:dc691a9d6eb96359e9ef4701dfbcbbd3a3277602872ae7a4347cd9f90d659b88",
+              "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+              "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+              "start_byte": 1351,
+              "end_byte": 1478,
+              "quotation": "Metsera, Inc., a Delaware corporation (which we refer to as “Metsera”, the “Company”, “we”, “us” and “our”)",
+              "quotation_sha256": "ebaacf233bdf95d84de141bdd8ace3c34625dd1a3d76d854d1e636d940093f1a",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "field_evidence": {
+              "entity_name": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "alias": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            },
+            "supporting_evidence": [],
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": [
+              "structural-range-exclusion:ab82f0d4a86c329359104081cad024629e3cc1a30a241b70c7bd510c7fb6b857"
+            ]
+          },
+          {
+            "kind": "candidate",
+            "sequence_index": 0,
+            "candidate_id": "candidate:b1a7b63f4ecc7cf5a188271131e85d22d525b5839169039e6893b65325fa206a",
+            "concept_id": "entity.alias",
+            "value": {
+              "entity_name": "Pfizer Inc.",
+              "alias": "Pfizer"
+            },
+            "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+            "evidence_span_id": "evidence-span:6455d97f58ee097bbcf358855baac3b4a19c0ed5ffd5e750cf8e5e6d58ad7741",
+            "quotation": "Pfizer Inc., a Delaware corporation (which we refer to as “Parent” or “Pfizer”)",
+            "evidence": {
+              "evidence_span_id": "evidence-span:6455d97f58ee097bbcf358855baac3b4a19c0ed5ffd5e750cf8e5e6d58ad7741",
+              "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+              "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+              "start_byte": 1763,
+              "end_byte": 1850,
+              "quotation": "Pfizer Inc., a Delaware corporation (which we refer to as “Parent” or “Pfizer”)",
+              "quotation_sha256": "6292bce3df8112f7ce70662e7aa5688ff2c6f471b276b23d65c5ea14a6065f51",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "field_evidence": {
+              "entity_name": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "alias": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            },
+            "supporting_evidence": [],
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": [
+              "structural-range-exclusion:ab82f0d4a86c329359104081cad024629e3cc1a30a241b70c7bd510c7fb6b857"
+            ]
+          },
+          {
+            "kind": "candidate",
+            "sequence_index": 0,
+            "candidate_id": "candidate:ea50b085060c1c618f19a014e96fca8eeb50ccf22c256a8e30942c0239bf8bf0",
+            "concept_id": "entity.alias",
+            "value": {
+              "entity_name": "Metsera, Inc.",
+              "alias": "us"
+            },
+            "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+            "evidence_span_id": "evidence-span:dc691a9d6eb96359e9ef4701dfbcbbd3a3277602872ae7a4347cd9f90d659b88",
+            "quotation": "Metsera, Inc., a Delaware corporation (which we refer to as “Metsera”, the “Company”, “we”, “us” and “our”)",
+            "evidence": {
+              "evidence_span_id": "evidence-span:dc691a9d6eb96359e9ef4701dfbcbbd3a3277602872ae7a4347cd9f90d659b88",
+              "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+              "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+              "start_byte": 1351,
+              "end_byte": 1478,
+              "quotation": "Metsera, Inc., a Delaware corporation (which we refer to as “Metsera”, the “Company”, “we”, “us” and “our”)",
+              "quotation_sha256": "ebaacf233bdf95d84de141bdd8ace3c34625dd1a3d76d854d1e636d940093f1a",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            "field_evidence": {
+              "entity_name": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "alias": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            },
+            "supporting_evidence": [],
+            "context_scope": "NONCONTIGUOUS_PRIOR_RANGE_CONTEXT",
+            "crossed_exclusion_ids": [
+              "structural-range-exclusion:ab82f0d4a86c329359104081cad024629e3cc1a30a241b70c7bd510c7fb6b857"
+            ]
+          }
+        ],
+        "unresolved_references": [],
+        "prior_source_evidence": {
+          "version": "storylines-phase1a-prior-source-context/1.0.0",
+          "sources": [
+            {
+              "transaction_id": "1cf52f329e480f8186f696e36c3f569ac4716c725bb3d45d830f03a9089d6d7a",
+              "admission_set_id": "504ff4df0e6fa278f88d5a663ccc2575e2fcede44e41fd70c9146eca3347ec0e",
+              "evidence": {
+                "evidence_span_id": "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd",
+                "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+                "source_unit_id": "source-unit:b466704aa1d2cfcf0c36757bd12ada01d873df65947d20b61d8e258cd0ef3a09",
+                "start_byte": 196092,
+                "end_byte": 196340,
+                "quotation": "Following the conclusion of the September 21 Board meeting, Metsera, Pfizer and Merger Sub executed and delivered the Merger Agreement and Metsera, Pfizer and the stockholder parties thereto executed and delivered the Voting and Support Agreements.",
+                "quotation_sha256": "475cfb180d4c7df8b7fd55e221a07364804da5bdbdc6b66c9d189cc9288ab9be",
+                "verification_state": "EXACT_UNIQUE_MATCH"
+              }
+            }
+          ]
+        },
+        "evidence_scope_index": [
+          {
+            "evidence_span_id": "evidence-span:54f26fee07f370cf6b8b9f577b2f2a6888634b37ecdfc893a1183d894fd55e1a",
+            "source_unit_id": "source-unit:0900bac485e731105ea4981b6b99a08b07853bc884e740abcfd90e9c43b7d4b3",
+            "range_ref": {
+              "range_id": "structural-range:6598a5dd3d55815918540029d6ff04469cefd4d3d18aac4c27eaec477692a9e3",
+              "range_key": "SUPPLEMENT_UPDATE",
+              "scope_role": "SUPPLEMENT_UPDATE",
+              "structural_heading": {
+                "label": "Update to Background of the Merger",
+                "start_byte": 59704,
+                "end_byte": 59738,
+                "text_sha256": "ea49fa744ac30a472d30170651eb1dcd6208460a4af6d4791940dd8f1fda19e7"
+              },
+              "noncontiguous_with_prior_selected_range": true,
+              "preceding_exclusion_ids": [
+                "structural-range-exclusion:ab82f0d4a86c329359104081cad024629e3cc1a30a241b70c7bd510c7fb6b857"
+              ]
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:9ff67a22fe584ac399d7d6050c2fbbb92f080f3b692a988f7e4069e7b825970c",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "SAME_RANGE",
+                "crossed_exclusion_ids": []
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:6455d97f58ee097bbcf358855baac3b4a19c0ed5ffd5e750cf8e5e6d58ad7741",
+            "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+            "range_ref": {
+              "range_id": "structural-range:602e3b0a47088f8eb126c38648902d167271e2af86ac0f3899e2637e439d9d19",
+              "range_key": "SUPPLEMENT_SIGNING_CONTEXT",
+              "scope_role": "SUPPLEMENT_SIGNING_CONTEXT",
+              "structural_heading": {
+                "label": "On or about October 24, 2025, we mailed to you a definitive proxy statement (which we refer to as the “definitive proxy statement” and together with this proxy supplement, the “proxy statement”) relating to a special meeting (including any adjournments or postponements thereof, which we refer to as the “Special Meeting”) of stockholders of Metsera, Inc., a Delaware corporation (which we refer to as “Metsera”, the “Company”, “we”, “us” and “our”), to be held virtually via live webcast on November 13, 2025, beginning at 9:00 a.m. Eastern Time, to consider and vote on (a) a proposal to adopt the Agreement and Plan of Merger, dated as of September 21, 2025 (which we refer to as the “Original Merger Agreement”), by and among Pfizer Inc., a Delaware corporation (which we refer to as “Parent” or “Pfizer”), Mayfair Merger Sub, Inc., a Delaware corporation and a wholly-owned subsidiary of Parent (which we refer to as “Merger Sub”), and Metsera, including the form of contingent value rights agreement (which we refer to as the “CVR Agreement”) to be entered into at or immediately prior to the Effective Time (which we define below), by Parent and a rights agent determined in accordance with the Original Merger Agreement (which we refer to as the “Merger Agreement Proposal”) and (b) a proposal to adjourn the Special Meeting, if necessary or appropriate, to solicit additional proxies if there are insufficient votes to adopt the Original Merger Agreement at the time of the Special Meeting (which we refer to as the “Adjournment Proposal”). Pursuant to the terms of the Original Merger Agreement, subject to the terms and conditions set forth therein, Merger Sub will merge with and into Metsera (which we refer to as the “Merger”), with Metsera continuing as the surviving corporation in the Merger and as a wholly-owned subsidiary of Parent.",
+                "start_byte": 997,
+                "end_byte": 2913,
+                "text_sha256": "e806bcf6cd11e80a45c8598647f490d1afaa2c3776280e1d5ddf66a77181970e"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:9ff67a22fe584ac399d7d6050c2fbbb92f080f3b692a988f7e4069e7b825970c",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": [
+                  "structural-range-exclusion:ab82f0d4a86c329359104081cad024629e3cc1a30a241b70c7bd510c7fb6b857"
+                ]
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:dc691a9d6eb96359e9ef4701dfbcbbd3a3277602872ae7a4347cd9f90d659b88",
+            "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+            "range_ref": {
+              "range_id": "structural-range:602e3b0a47088f8eb126c38648902d167271e2af86ac0f3899e2637e439d9d19",
+              "range_key": "SUPPLEMENT_SIGNING_CONTEXT",
+              "scope_role": "SUPPLEMENT_SIGNING_CONTEXT",
+              "structural_heading": {
+                "label": "On or about October 24, 2025, we mailed to you a definitive proxy statement (which we refer to as the “definitive proxy statement” and together with this proxy supplement, the “proxy statement”) relating to a special meeting (including any adjournments or postponements thereof, which we refer to as the “Special Meeting”) of stockholders of Metsera, Inc., a Delaware corporation (which we refer to as “Metsera”, the “Company”, “we”, “us” and “our”), to be held virtually via live webcast on November 13, 2025, beginning at 9:00 a.m. Eastern Time, to consider and vote on (a) a proposal to adopt the Agreement and Plan of Merger, dated as of September 21, 2025 (which we refer to as the “Original Merger Agreement”), by and among Pfizer Inc., a Delaware corporation (which we refer to as “Parent” or “Pfizer”), Mayfair Merger Sub, Inc., a Delaware corporation and a wholly-owned subsidiary of Parent (which we refer to as “Merger Sub”), and Metsera, including the form of contingent value rights agreement (which we refer to as the “CVR Agreement”) to be entered into at or immediately prior to the Effective Time (which we define below), by Parent and a rights agent determined in accordance with the Original Merger Agreement (which we refer to as the “Merger Agreement Proposal”) and (b) a proposal to adjourn the Special Meeting, if necessary or appropriate, to solicit additional proxies if there are insufficient votes to adopt the Original Merger Agreement at the time of the Special Meeting (which we refer to as the “Adjournment Proposal”). Pursuant to the terms of the Original Merger Agreement, subject to the terms and conditions set forth therein, Merger Sub will merge with and into Metsera (which we refer to as the “Merger”), with Metsera continuing as the surviving corporation in the Merger and as a wholly-owned subsidiary of Parent.",
+                "start_byte": 997,
+                "end_byte": 2913,
+                "text_sha256": "e806bcf6cd11e80a45c8598647f490d1afaa2c3776280e1d5ddf66a77181970e"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:9ff67a22fe584ac399d7d6050c2fbbb92f080f3b692a988f7e4069e7b825970c",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": [
+                  "structural-range-exclusion:ab82f0d4a86c329359104081cad024629e3cc1a30a241b70c7bd510c7fb6b857"
+                ]
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:e92dfd2c4db40c0d815811d999f91549c6bd45ceae4397225c1236401bcbfee3",
+            "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+            "range_ref": {
+              "range_id": "structural-range:602e3b0a47088f8eb126c38648902d167271e2af86ac0f3899e2637e439d9d19",
+              "range_key": "SUPPLEMENT_SIGNING_CONTEXT",
+              "scope_role": "SUPPLEMENT_SIGNING_CONTEXT",
+              "structural_heading": {
+                "label": "On or about October 24, 2025, we mailed to you a definitive proxy statement (which we refer to as the “definitive proxy statement” and together with this proxy supplement, the “proxy statement”) relating to a special meeting (including any adjournments or postponements thereof, which we refer to as the “Special Meeting”) of stockholders of Metsera, Inc., a Delaware corporation (which we refer to as “Metsera”, the “Company”, “we”, “us” and “our”), to be held virtually via live webcast on November 13, 2025, beginning at 9:00 a.m. Eastern Time, to consider and vote on (a) a proposal to adopt the Agreement and Plan of Merger, dated as of September 21, 2025 (which we refer to as the “Original Merger Agreement”), by and among Pfizer Inc., a Delaware corporation (which we refer to as “Parent” or “Pfizer”), Mayfair Merger Sub, Inc., a Delaware corporation and a wholly-owned subsidiary of Parent (which we refer to as “Merger Sub”), and Metsera, including the form of contingent value rights agreement (which we refer to as the “CVR Agreement”) to be entered into at or immediately prior to the Effective Time (which we define below), by Parent and a rights agent determined in accordance with the Original Merger Agreement (which we refer to as the “Merger Agreement Proposal”) and (b) a proposal to adjourn the Special Meeting, if necessary or appropriate, to solicit additional proxies if there are insufficient votes to adopt the Original Merger Agreement at the time of the Special Meeting (which we refer to as the “Adjournment Proposal”). Pursuant to the terms of the Original Merger Agreement, subject to the terms and conditions set forth therein, Merger Sub will merge with and into Metsera (which we refer to as the “Merger”), with Metsera continuing as the surviving corporation in the Merger and as a wholly-owned subsidiary of Parent.",
+                "start_byte": 997,
+                "end_byte": 2913,
+                "text_sha256": "e806bcf6cd11e80a45c8598647f490d1afaa2c3776280e1d5ddf66a77181970e"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:9ff67a22fe584ac399d7d6050c2fbbb92f080f3b692a988f7e4069e7b825970c",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": [
+                  "structural-range-exclusion:ab82f0d4a86c329359104081cad024629e3cc1a30a241b70c7bd510c7fb6b857"
+                ]
+              }
+            ]
+          },
+          {
+            "evidence_span_id": "evidence-span:eedc6d33704a58e3f1cd8a607425d4bb3e6c9c0a0488b31d1dda5304825ed7c3",
+            "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+            "range_ref": {
+              "range_id": "structural-range:602e3b0a47088f8eb126c38648902d167271e2af86ac0f3899e2637e439d9d19",
+              "range_key": "SUPPLEMENT_SIGNING_CONTEXT",
+              "scope_role": "SUPPLEMENT_SIGNING_CONTEXT",
+              "structural_heading": {
+                "label": "On or about October 24, 2025, we mailed to you a definitive proxy statement (which we refer to as the “definitive proxy statement” and together with this proxy supplement, the “proxy statement”) relating to a special meeting (including any adjournments or postponements thereof, which we refer to as the “Special Meeting”) of stockholders of Metsera, Inc., a Delaware corporation (which we refer to as “Metsera”, the “Company”, “we”, “us” and “our”), to be held virtually via live webcast on November 13, 2025, beginning at 9:00 a.m. Eastern Time, to consider and vote on (a) a proposal to adopt the Agreement and Plan of Merger, dated as of September 21, 2025 (which we refer to as the “Original Merger Agreement”), by and among Pfizer Inc., a Delaware corporation (which we refer to as “Parent” or “Pfizer”), Mayfair Merger Sub, Inc., a Delaware corporation and a wholly-owned subsidiary of Parent (which we refer to as “Merger Sub”), and Metsera, including the form of contingent value rights agreement (which we refer to as the “CVR Agreement”) to be entered into at or immediately prior to the Effective Time (which we define below), by Parent and a rights agent determined in accordance with the Original Merger Agreement (which we refer to as the “Merger Agreement Proposal”) and (b) a proposal to adjourn the Special Meeting, if necessary or appropriate, to solicit additional proxies if there are insufficient votes to adopt the Original Merger Agreement at the time of the Special Meeting (which we refer to as the “Adjournment Proposal”). Pursuant to the terms of the Original Merger Agreement, subject to the terms and conditions set forth therein, Merger Sub will merge with and into Metsera (which we refer to as the “Merger”), with Metsera continuing as the surviving corporation in the Merger and as a wholly-owned subsidiary of Parent.",
+                "start_byte": 997,
+                "end_byte": 2913,
+                "text_sha256": "e806bcf6cd11e80a45c8598647f490d1afaa2c3776280e1d5ddf66a77181970e"
+              },
+              "noncontiguous_with_prior_selected_range": false,
+              "preceding_exclusion_ids": []
+            },
+            "anchor_scopes": [
+              {
+                "anchor_source_unit_id": "source-unit:9ff67a22fe584ac399d7d6050c2fbbb92f080f3b692a988f7e4069e7b825970c",
+                "sequence_relation": "BEFORE",
+                "selected_range_relation": "CROSS_RANGE",
+                "crossed_exclusion_ids": [
+                  "structural-range-exclusion:ab82f0d4a86c329359104081cad024629e3cc1a30a241b70c7bd510c7fb6b857"
+                ]
+              }
+            ]
+          }
+        ],
+        "delivery_summary": {
+          "state": "FULL",
+          "omitted_item_count": 0,
+          "omitted_item_digest": "ordered-context-omissions:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "mandatory_items_omitted": 0
+        }
+      },
+      "selected_source_scope": {
+        "state": "SELECTED_RANGES_ONLY",
+        "whole_document_complete": false,
+        "selected_range_ids": [
+          "structural-range:602e3b0a47088f8eb126c38648902d167271e2af86ac0f3899e2637e439d9d19",
+          "structural-range:6598a5dd3d55815918540029d6ff04469cefd4d3d18aac4c27eaec477692a9e3"
+        ],
+        "excluded_range_ids": [
+          "structural-range-exclusion:ab82f0d4a86c329359104081cad024629e3cc1a30a241b70c7bd510c7fb6b857"
+        ]
+      },
+      "source_unit": {
+        "source_unit_id": "source-unit:9ff67a22fe584ac399d7d6050c2fbbb92f080f3b692a988f7e4069e7b825970c",
+        "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+        "start_byte": 60268,
+        "end_byte": 61482,
+        "text_sha256": "2fa635f5cf41b599c183773835e563551414396d16e8ad301a945932a15b3904",
+        "text": "On October 25, 2025, Novo Nordisk sent to Metsera an unsolicited non-binding proposal (which we refer to as the “October 25 Novo Nordisk Proposal”) to acquire Metsera for up to $77.75 per share of Metsera common stock in a transaction in which: (i) immediately following the signing of definitive agreements, Novo Nordisk would pay Metsera $56.50 in cash per share of Metsera common stock and certain other amounts in exchange for Metsera issuing non-voting preferred stock to Novo Nordisk that represented 50% of the share capital of Metsera, on a post-issuance basis, (ii) promptly following the signing of definitive agreements, without the need to obtain regulatory clearance, Metsera would pay a dividend of $56.50 in cash per share of Metsera common stock, and (iii) at the closing of the transaction, following receipt of regulatory clearance and Metsera stockholder approval, Novo Nordisk would issue, in respect of each share of Metsera common stock, one non-tradeable CVR representing the right to receive up to $21.25 in cash upon the achievement of certain clinical development and regulatory milestones by specified deadlines, which milestones and deadlines were consistent with the CVR Agreement.",
+        "paragraph_ref": {
+          "paragraph_id": "source-paragraph:9ff67a22fe584ac399d7d6050c2fbbb92f080f3b692a988f7e4069e7b825970c",
+          "start_byte": 60268,
+          "end_byte": 61482,
+          "fragment_index": 0,
+          "fragment_count": 1,
+          "text_kind": "paragraph"
+        },
+        "range_ref": {
+          "range_id": "structural-range:6598a5dd3d55815918540029d6ff04469cefd4d3d18aac4c27eaec477692a9e3",
+          "range_key": "SUPPLEMENT_UPDATE",
+          "scope_role": "SUPPLEMENT_UPDATE",
+          "structural_heading": {
+            "label": "Update to Background of the Merger",
+            "start_byte": 59704,
+            "end_byte": 59738,
+            "text_sha256": "ea49fa744ac30a472d30170651eb1dcd6208460a4af6d4791940dd8f1fda19e7"
+          },
+          "noncontiguous_with_prior_selected_range": false,
+          "preceding_exclusion_ids": []
+        }
+      },
+      "prompt_template": {
+        "template_id": "storylines-ordered-structural-range-source-unit",
+        "version": "1.0.0",
+        "text": "Read only the current selected source unit and supplied preceding context. Selected ranges can be separated by disclosed substantive exclusions. Treat NONCONTIGUOUS_PRIOR_RANGE_CONTEXT as earlier evidence, not continuous prose. Propose atomic meanings with a verbatim quotation from the current unit. For every value field, state CURRENT_EVIDENCE or map PRIOR_CONTEXT to exact earlier evidence span IDs. CONTEXT_ONLY evidence cannot support field_evidence. Per-span range and exclusion scope is metadata, not evidence. Do not infer temporal or legal meaning across an exclusion from words such as thereafter. Record an unresolved reference unless exact supplied evidence supports the link. A heading is structural context, not standalone proof of an event. A range key and scope role are selection metadata, not evidence for any candidate field. A projection version count requires an express prose count and must not be inferred from table years. Do not use future text or accept legal meaning.",
+        "digest": "prompt-template:2cc33a3b56109809cb0cd8df541bbaccca09cdd86248e868466835c7a2d44dff"
+      },
+      "request_digest": "model-request:7e3b55a79a6d7889d66f7fd083653681558146f5eebc072bbfe1086daf582c71"
+    },
+    "started_at_ms": 1789045753397,
+    "completed_at_ms": 1789045836444,
+    "elapsed_ms": 83047,
+    "cost_usd": null
+  },
+  "source_units": [
+    {
+      "source_unit_id": "source-unit:9ff67a22fe584ac399d7d6050c2fbbb92f080f3b692a988f7e4069e7b825970c",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "start_byte": 60268,
+      "end_byte": 61482,
+      "text_sha256": "2fa635f5cf41b599c183773835e563551414396d16e8ad301a945932a15b3904",
+      "text": "On October 25, 2025, Novo Nordisk sent to Metsera an unsolicited non-binding proposal (which we refer to as the “October 25 Novo Nordisk Proposal”) to acquire Metsera for up to $77.75 per share of Metsera common stock in a transaction in which: (i) immediately following the signing of definitive agreements, Novo Nordisk would pay Metsera $56.50 in cash per share of Metsera common stock and certain other amounts in exchange for Metsera issuing non-voting preferred stock to Novo Nordisk that represented 50% of the share capital of Metsera, on a post-issuance basis, (ii) promptly following the signing of definitive agreements, without the need to obtain regulatory clearance, Metsera would pay a dividend of $56.50 in cash per share of Metsera common stock, and (iii) at the closing of the transaction, following receipt of regulatory clearance and Metsera stockholder approval, Novo Nordisk would issue, in respect of each share of Metsera common stock, one non-tradeable CVR representing the right to receive up to $21.25 in cash upon the achievement of certain clinical development and regulatory milestones by specified deadlines, which milestones and deadlines were consistent with the CVR Agreement."
+    },
+    {
+      "source_unit_id": "source-unit:b466704aa1d2cfcf0c36757bd12ada01d873df65947d20b61d8e258cd0ef3a09",
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "start_byte": 196092,
+      "end_byte": 196340,
+      "text_sha256": "475cfb180d4c7df8b7fd55e221a07364804da5bdbdc6b66c9d189cc9288ab9be",
+      "text": "Following the conclusion of the September 21 Board meeting, Metsera, Pfizer and Merger Sub executed and delivered the Merger Agreement and Metsera, Pfizer and the stockholder parties thereto executed and delivered the Voting and Support Agreements."
+    },
+    {
+      "source_unit_id": "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "start_byte": 997,
+      "end_byte": 2913,
+      "text_sha256": "e806bcf6cd11e80a45c8598647f490d1afaa2c3776280e1d5ddf66a77181970e",
+      "text": "On or about October 24, 2025, we mailed to you a definitive proxy statement (which we refer to as the “definitive proxy statement” and together with this proxy supplement, the “proxy statement”) relating to a special meeting (including any adjournments or postponements thereof, which we refer to as the “Special Meeting”) of stockholders of Metsera, Inc., a Delaware corporation (which we refer to as “Metsera”, the “Company”, “we”, “us” and “our”), to be held virtually via live webcast on November 13, 2025, beginning at 9:00 a.m. Eastern Time, to consider and vote on (a) a proposal to adopt the Agreement and Plan of Merger, dated as of September 21, 2025 (which we refer to as the “Original Merger Agreement”), by and among Pfizer Inc., a Delaware corporation (which we refer to as “Parent” or “Pfizer”), Mayfair Merger Sub, Inc., a Delaware corporation and a wholly-owned subsidiary of Parent (which we refer to as “Merger Sub”), and Metsera, including the form of contingent value rights agreement (which we refer to as the “CVR Agreement”) to be entered into at or immediately prior to the Effective Time (which we define below), by Parent and a rights agent determined in accordance with the Original Merger Agreement (which we refer to as the “Merger Agreement Proposal”) and (b) a proposal to adjourn the Special Meeting, if necessary or appropriate, to solicit additional proxies if there are insufficient votes to adopt the Original Merger Agreement at the time of the Special Meeting (which we refer to as the “Adjournment Proposal”). Pursuant to the terms of the Original Merger Agreement, subject to the terms and conditions set forth therein, Merger Sub will merge with and into Metsera (which we refer to as the “Merger”), with Metsera continuing as the surviving corporation in the Merger and as a wholly-owned subsidiary of Parent."
+    }
+  ]
+}

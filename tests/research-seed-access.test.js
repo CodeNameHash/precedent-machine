@@ -18,3 +18,16 @@ test('only the designated signed-in owner can open hosted research', async () =>
   assert.equal(await seedAccessStatus(owner, { ...local, VERCEL: '1' }), 403);
   assert.equal(await seedAccessStatus(owner, { ...local, SEED_RESEARCH_PROJECT_REF: 'project' }), 403);
 });
+
+test('engine branch selects research only on the configured owner’s bare landing page', () => {
+  const { shouldOpenResearchHome } = require('../lib/research/seed-home');
+  const env = { SEED_RESEARCH_OWNER_SUB: 'lawyer', SEED_RESEARCH_PROJECT_REF: 'x'.repeat(20),
+    SEED_RESEARCH_SNAPSHOT_SHA256: 'a'.repeat(64) };
+  assert.equal(shouldOpenResearchHome('/', '', 'lawyer', env), true);
+  for (const sub of ['other', '', undefined]) assert.equal(shouldOpenResearchHome('/', '', sub, env), false);
+  assert.equal(shouldOpenResearchHome('/', '?workspace=corpus', 'lawyer', env), false);
+  assert.equal(shouldOpenResearchHome('/', '', 'lawyer', {}), false);
+  for (const path of ['/api/product/runs/example', '/api/storylines/source-intakes', '/review', '/storylines/deals']) {
+    assert.equal(shouldOpenResearchHome(path, '', 'lawyer', env), false);
+  }
+});

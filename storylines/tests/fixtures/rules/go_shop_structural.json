@@ -1,0 +1,49 @@
+{
+  "_source": "Structural fixture: go-shop fee tier. No seed-corpus deal carries a go_shop termination_fees row; models WP4-rules.md rule 16 (tier presence is the entire predicate).",
+  "deal": {
+    "deal_id": "fixture:goshop",
+    "target": "Target Co.",
+    "acquirer": "Acquirer Co.",
+    "announce_date": "2024-06-01"
+  },
+  "events": [
+    {
+      "id": "gs-e1",
+      "event_type": "agreement_signed",
+      "date_start": "2024-06-01",
+      "verbatim_span": "On June 1, 2024, the parties executed the merger agreement, which included a 30-day go-shop period with a reduced termination fee.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "gs-target",
+          "name": "Target Co.",
+          "role": "target"
+        }
+      ]
+    }
+  ],
+  "termination_fees": [
+    {
+      "id": "gs-fee-1",
+      "direction": "target_pays",
+      "tier": "go_shop",
+      "amount_pct_of_equity": 1.5,
+      "source_event_id": "gs-e1",
+      "verbatim_span": "a 30-day go-shop period with a reduced termination fee"
+    },
+    {
+      "id": "gs-fee-2",
+      "direction": "target_pays",
+      "tier": "full",
+      "amount_pct_of_equity": 3,
+      "source_event_id": "gs-e1",
+      "verbatim_span": "the merger agreement, which included a 30-day go-shop period"
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W9",
+  "title": "Fixed 50-deal processing and review",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w9-fixed-50-processing-review",
+  "owner": "proof operations lead",
+  "goal": "Govern the fixed 50-deal proof run as a non-executable parent that freezes the approved universe, delegates generated tranche execution, reconciles exact-once outcomes and derives truthful closeout without hiding the run inside one broad task.",
+  "user_visible_result": "The programme has one governed fixed-50 execution plan, exact child ownership, generated tranche metadata and a truthful route from approved universe to measured closeout.",
+  "in_scope": [
+    "Define the four fixed child tasks and the generated tranche contract for fixed-50 execution.",
+    "Keep the parent non-executable and move exact output ownership to W9-1 through W9-4.",
+    "Record the generated-child metadata that binds the tranche plan path, result root, completion evidence path, child ID pattern and reducer child.",
+    "Require a governed frozen-universe file, exact tranche partition, DA-R50 receipt and package-manifest binding, per-member state and evidence digest, and strict parent completion."
+  ],
+  "out_of_scope": [
+    "Approved-50 freezing and tranche plan content, which belong to W9-1.",
+    "Runner implementation and restart-safe mechanics, which belong to W9-2.",
+    "Exact-once processing and review reconciliation, which belong to W9-3.",
+    "Quality sampling, measurements, capacity, forecast and closeout content, which belong to W9-4.",
+    "The internal proof release candidate and live security checks, which belong to W10."
+  ],
+  "files_owned": [
+    "docs/workstreams/W9.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W8.json",
+    "docs/workstreams/W8-1.json",
+    "docs/workstreams/W8-2B.json",
+    "docs/workstreams/W8-3B.json",
+    "docs/workstreams/W8-4B.json",
+    "docs/workstreams/W9-1.json",
+    "docs/workstreams/W9-2.json",
+    "docs/workstreams/W9-3.json",
+    "docs/workstreams/W9-4.json",
+    "docs/PLAN.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/OPERATING-RULES.md",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "The fixed 50-deal proof corpus must be approved before execution, through D-PROOF-CORPUS-50 and DA-R50.",
+    "W8 provides the measured baseline for accepted throughput, review-start lag, review throughput, pipeline tail and repair time.",
+    "Generated tranche execution must stay restart-safe and exact-once, and parent completion must derive from reconciled per-member outcomes rather than one tranche-wide success claim."
+  ],
+  "interfaces": [
+    "This parent is non-executable. It governs child ownership and generated tranche rules only.",
+    "W9-1 freezes the approved universe and tranche plan, W9-2 owns runner mechanics, W9-3 owns exact-once reconciliation, and W9-4 owns completion reduction, measurements and closeout.",
+    "Generated child IDs match `^W9-T[0-9]{3}$` and write results under `docs/reports/w9-tranches`.",
+    "For parent completion, only per-member state `ready` is accepted. States `repair_pending`, `review_required`, `review_rejected`, `source_missing`, and `failed` block completion.",
+    "The frozen universe binds `db/crosswalk/proof-corpus-selection.json` by recomputed digest, accounts for every source member, and the plan partitions all 50 included members exactly once. Every result member binds a safe evidence path and recomputed digest.",
+    "The DA-R50 pin binds one content-addressed receipt below `docs/reports/external-delivery-receipts/DA-R50/`. That receipt binds the numbered producer claim, package, verifier and passing consumer verification."
+  ],
+  "start_after": [
+    "W8"
+  ],
+  "completion_requires": [
+    "DA-R50"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A non-executable parent brief that assigns all fixed W9 artefacts exactly once across W9-1 through W9-4.",
+    "A generated-child contract that binds the governed universe, tranche plan, external receipt, package manifest, per-member results and completion evidence."
+  ],
+  "acceptance_criteria": [
+    "The parent owns only `docs/workstreams/W9.json` and does not retain child runtime, report or test artefacts.",
+    "W9-1 through W9-4 own the fixed W9 artefacts exactly once, with no ownership overlap.",
+    "The generated-child metadata records `docs/reports/w9-tranche-plan.json`, `docs/reports/w9-tranches`, `docs/reports/w9-completion-evidence.json`, reducer child `W9-4` and child ID pattern `^W9-T[0-9]{3}$`.",
+    "The parent completion policy accepts only `ready` and blocks `repair_pending`, `review_required`, `review_rejected`, `source_missing`, and `failed`.",
+    "The contract rejects a missing, duplicate or out-of-universe member, a stale or unsafe artefact reference, and a DA-R50 receipt or package-manifest mismatch."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W9.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the fixed child ownership map, the generated tranche contract recorded, and every acceptance command with pass or fail status.",
+  "review_state": "drafted"
+}

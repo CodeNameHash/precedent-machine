@@ -1,0 +1,85 @@
+{
+  "fixture_schema": "storylines-recorded-phase2-secureworks-interest/1.0.0",
+  "use": "DEVELOPMENT_RECORDED_NOT_LEGALLY_ADJUDICATED",
+  "qualification_eligibility": "INELIGIBLE_FOR_QUALIFICATION",
+  "analysis_snapshot_id": "analysis-snapshot:d7e32567e1160bb0a8ce9e586c99493054063621f8874c528323f481562a85b3",
+  "candidate": {
+    "candidate_id": "candidate:07b5c6a87907969bfec21576654cbbce3b802f562679e5724210dde774631ec8",
+    "concept_id": "process.disclosed_interest",
+    "value": {
+      "disclosure_date": null,
+      "interested_person": "some of the Company’s directors and executive officers",
+      "interest_description": "Interests in the Merger, including those resulting from employment and compensation arrangements with the Company.",
+      "process_relevance": "The Board was aware of and considered these interests in the Merger.",
+      "source_characterisation": "different from, or in addition to, the Company’s stockholders generally",
+      "conditions": [],
+      "related_event_references": []
+    },
+    "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+    "source_unit_id": "source-unit:ce0137f1ad094ef11364033c15068d2a6e1184a7cb2b6b10ce72bedd4c4f780b",
+    "evidence": {
+      "evidence_span_id": "evidence-span:9b0dabafb6d7d83c256061bb94dec953c83852bacaa27838267b90fdab82807a",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:ce0137f1ad094ef11364033c15068d2a6e1184a7cb2b6b10ce72bedd4c4f780b",
+      "start_byte": 177252,
+      "end_byte": 177588,
+      "quotation": "In addition, the Board was aware of, and considered the fact, that some of the Company’s directors and executive officers have interests in the Merger that are different from, or in addition to, the Company’s stockholders generally, including those interests resulting from employment and compensation arrangements with the Company.",
+      "quotation_sha256": "a766070a8abd4f5ef99a50cb7e50265b49aacc653f389d30f6ed66de1f1652a7",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    "producer_model_run_id": "model-run:46a8fb7be3abdc60313c41628522bd1863c74f73ecfd02ab191ef623ce6e575f",
+    "extraction_profile_id": "storylines-process-extraction",
+    "extraction_profile_version": "2.1.0",
+    "field_evidence": {
+      "disclosure_date": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "interested_person": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "interest_description": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "process_relevance": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "source_characterisation": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "conditions": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "related_event_references": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      }
+    },
+    "review_state": "PROPOSED",
+    "disposition": "resolved",
+    "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+    "route_provenance": {
+      "router": "BOUNDED_SOURCE_UNIT/V1",
+      "source_unit_id": "source-unit:ce0137f1ad094ef11364033c15068d2a6e1184a7cb2b6b10ce72bedd4c4f780b",
+      "model_run_id": "model-run:46a8fb7be3abdc60313c41628522bd1863c74f73ecfd02ab191ef623ce6e575f",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0"
+    },
+    "context_field_support": {},
+    "supporting_evidence": [],
+    "supporting_evidence_span_ids": []
+  },
+  "source_unit": {
+    "source_unit_id": "source-unit:ce0137f1ad094ef11364033c15068d2a6e1184a7cb2b6b10ce72bedd4c4f780b",
+    "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+    "start_byte": 177252,
+    "end_byte": 177742,
+    "text_sha256": "e74a44ae3be6a30ec92c199afd3ad77ae171f69c08997a7404549f5cb47595c6",
+    "text": "In addition, the Board was aware of, and considered the fact, that some of the Company’s directors and executive officers have interests in the Merger that are different from, or in addition to, the Company’s stockholders generally, including those interests resulting from employment and compensation arrangements with the Company. For more information, see the section entitled “The Merger — Interests of Our Directors and Executive Officers in the Merger” beginning on page 58."
+  }
+}

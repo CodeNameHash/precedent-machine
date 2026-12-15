@@ -1,0 +1,38 @@
+{
+  "_source": "Structural fixture (pseudonymous) modeled on the Apogee pattern named in WP4-rules.md rule 12: a target director’s former spouse employed at the bidder. The Apogee filing is not in the seed corpus.",
+  "deal": {
+    "deal_id": "fixture:family",
+    "target": "Target Co.",
+    "acquirer": "Acquirer Co.",
+    "announce_date": "2024-06-01"
+  },
+  "events": [
+    {
+      "id": "fam-e1",
+      "event_type": "family_member_relationship_disclosed",
+      "date_start": "2024-03-20",
+      "verbatim_span": "On March 20, 2024, a director disclosed that a former spouse is employed in a senior role at Acquirer Co.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "fam-dir",
+          "name": "Director (Target Co.)",
+          "role": "director"
+        },
+        {
+          "actor_id": "fam-acq",
+          "name": "Acquirer Co.",
+          "role": "bidder",
+          "is_related_party": true,
+          "related_party_type": "family member (former spouse) employed at bidder"
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

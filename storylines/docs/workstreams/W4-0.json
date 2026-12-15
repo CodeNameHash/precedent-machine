@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W4-0",
+  "title": "External delivery receipt and dependency gate",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w4-0-external-delivery-receipt",
+  "owner": "Deal Terms boundary agent",
+  "goal": "Create the only machine path by which a permitted Deal Terms external delivery can close the matching DA external row. Split package delivery, producer gate evidence, and contract or informational delivery so one class cannot satisfy another, while binding the numbered producer message, coordination commit, package bytes, governing-record bytes, verifier bytes and consumer result without reading Precedent Machine internals.",
+  "user_visible_result": "A Deal Terms dependency changes from open to delivered only after Deal Storylines verifies the exact evidence class required for that row. Progress notes, local files, contract drafts, selection answers, pilot adapters and producer assertions cannot make the product show Deal Terms as ready for the wrong milestone.",
+  "in_scope": [
+    "Validate one consumer-owned external delivery receipt against the governed receipt schema.",
+    "Read producer evidence only from CodeNameHash/precedent-machine branch coord/deal-terms at the exact receipt commit.",
+    "Separate package delivery, producer gate evidence, and contract or informational delivery into disjoint receipt classes that fail closed on mismatch.",
+    "Separate producer claim fields from consumer-derived bindings so the receipt records both what was claimed and what Deal Storylines recomputed from the permitted commit.",
+    "Recompute the digest, byte count and git blob ID of every bound coordination file, package, governing record and verifier from repository-relative paths at that commit.",
+    "Require the claimed A-message to exist in the receipt evidence and to name the same external milestone and the same bound artefacts that the chosen receipt class permits.",
+    "Bind reproducible verifier execution by exact command, exit code, stdout digest, stderr digest and byte counts.",
+    "Close a local DA milestone only when the claim is delivered, every binding is current, the producer and consumer bindings match, the consumer verifier passes, and the evidence class matches that milestone policy.",
+    "Define pilot or adapter governance for the early wiring package path, including current owner, sunset trigger, sunset date, migration path and required removal proof so provisional wiring cannot survive as release evidence.",
+    "Reject absolute paths, parent traversal, symlinks that escape the checked repository tree, dirty working-tree substitutes, uncommitted package bytes, non-blob object substitutions and class or milestone mismatch."
+  ],
+  "out_of_scope": [
+    "Reading Precedent Machine code, database rows, CI state, credentials or evidence outside the permitted coordination branch.",
+    "Treating A-0008 selection data, a package-contract example or a synthetic fixture as a released package.",
+    "Implementing the Deal Terms package contract verifier, importer, serving seam or user interface.",
+    "Creating a delivery receipt before the producer supplies a numbered message that binds the exact permitted evidence class for that row.",
+    "Letting a pilot adapter or internal wiring fixture count as proof evidence or public release evidence."
+  ],
+  "files_owned": [
+    "docs/workstreams/W4-0.json",
+    "docs/contracts/deal-terms-external-delivery-receipt.schema.json",
+    "lib/deal-terms/external-delivery-receipt.js",
+    "scripts/record-deal-terms-delivery.js",
+    "tests/w4-0-external-delivery-receipt/*.test.js",
+    "tests/fixtures/deal-terms-external-delivery/**",
+    "docs/reports/external-delivery-receipts/**"
+  ],
+  "files_read_only": [
+    "docs/PLAN.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "docs/core/OPERATING-RULES.md",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W4.json",
+    "docs/workstreams/W4-1.json",
+    "docs/workstreams/W4-2.json",
+    "docs/workstreams/W4-3.json",
+    "docs/workstreams/W4-4.json",
+    "docs/workstreams/W4-5.json",
+    "docs/workstreams/W4-6.json"
+  ],
+  "pinned_inputs": [
+    "The coordination protocol and pins on CodeNameHash/precedent-machine branch coord/deal-terms at the exact receipt commit.",
+    "Only numbered A-message delivery claims and released package artefacts named through that permitted git channel.",
+    "A-0008 is selection input only. It is not a release, admission receipt, shared-50 approval or package delivery.",
+    "Package schema version 1.2.0 is the latest reported contract draft, but no released package exists as recorded by PINS.md on 2026-09-03.",
+    "A-0009 is authoritative for the split evidence contract: package rows are DA-R1, DA-R5W, DA-R5G, DA-R50 and DA-RP; gate rows are DA-E1, DA-E2, DA-LG, DA-S5, DA-C40, DA-C50, DA-I50 and DA-PA; contract or informational rows are DA-C1, DA-C2, DA-C3 and DA-A0008."
+  ],
+  "interfaces": [
+    "The receipt ID is SHA-256 over canonical JSON after omitting receipt_id. The recorder must reproduce the same ID from the same bytes.",
+    "Producer claim fields state what the numbered A-message asserts. Consumer derivation fields state what Deal Storylines recomputes from the exact permitted coordination commit.",
+    "Each receipt declares one evidence_class: package_delivery, producer_gate_evidence, or contract_or_information_delivery. A row may be closed only by the matching class.",
+    "All producer paths are repository-relative and resolve inside a clean checkout of the exact coordination commit. The recorder must reject path traversal, escaping symlinks, dirty working trees and non-blob object substitutions.",
+    "Every bound coordination file, package, governing record and verifier records digest, byte count and git blob ID where applicable. The consumer must recompute each value from current bytes at the recorded commit.",
+    "A closed package-delivery milestone requires producer_claim.claim_state=delivered, consumer_verification.result=passed, exit_code=0, matching producer and consumer package plus verifier bindings, and an exact package policy match.",
+    "DA-R1 requires one_deal_review_only and exactly 1 transaction. DA-R5W requires five_deal_review_only and exactly 5 transactions. DA-R5G requires five_deal_internal_display and exactly 5 transactions under LEGAL_GATE_PASSED_INTERNAL release state. DA-R50 requires shared_fifty_internal and exactly 50 transactions. DA-RP is only a PUBLIC re-release of the same shared 50 corpus under a new release manifest, not new extraction and not 2010-present coverage.",
+    "DA-I50 is producer gate evidence, not package delivery. DA-R50 is package delivery and additionally depends on C50, I50 and a 50-deal legal-gate rerun outside this receipt schema.",
+    "A producer gate receipt binds outcome PASSED, FAILED or SUPERSEDED, the producer branch and commit, the governing record path, schema, id, bytes and SHA-256, one evidence digest, any superseded receipt, and ben_approval_id for DA-LG and DA-PA.",
+    "A contract draft or informational selection answer such as A-0008 cannot satisfy a package row or a gate row.",
+    "The verifier run is evidence. It must bind the exact command string, exit code, stdout digest, stderr digest, stdout byte count and stderr byte count.",
+    "The receipt records evidence. W4-1 remains the package contract gate and may start in parallel after W2R, but it cannot complete until this child is complete and DA-R1 has been verified."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A strict JSON schema for the consumer-owned external evidence receipt with disjoint package-delivery, producer-gate-evidence and contract-or-information branches.",
+    "A deterministic recorder and validator that bind the coordination commit, numbered A-message, producer claim, consumer-derived package, governing-record and verifier bindings, git blob IDs and verifier-run output for the matching receipt class only.",
+    "Typed refusal results for unsupported claim state, missing message, stale digest, stale blob ID, wrong evidence class, wrong milestone class, wrong package scope, wrong transaction count, wrong gate outcome, missing governing-record binding, missing required ben_approval_id, failed verifier, unsafe path, escaping symlink, dirty or uncommitted producer bytes, non-blob object substitution and receipt-ID mismatch.",
+    "Offline fixtures that cover every DA milestone class without claiming that a synthetic fixture is a real delivery.",
+    "A typed pilot-adapter governance note that names the current owner, sunset trigger, sunset date, migration path and removal-test obligation for any provisional W4 adapter path."
+  ],
+  "acceptance_criteria": [
+    "No DA external milestone closes from prose, a status field, an uncommitted file, a contract draft, an informational answer, a pilot adapter or a producer claim without the exact evidence class and successful consumer verification required for that row.",
+    "Every accepted byte is recoverable from the exact recorded coordination commit, every digest and blob ID is recomputed rather than trusted, and the commit is treated as a clean immutable snapshot.",
+    "A-0008 and contract examples remain non-deliveries.",
+    "The recorder fails closed for every unsafe, stale, mismatched or incomplete state and emits one typed reason code, including producer-claim versus consumer-derivation mismatch, evidence-class mismatch and milestone-class mismatch.",
+    "A package-delivery receipt cannot satisfy a producer gate row, a producer-gate receipt cannot satisfy a package-delivery row, and a contract or informational receipt cannot satisfy either.",
+    "Producer gate rows must bind the A-0009 fields exactly, including governing-record identity and ben_approval_id for DA-LG and DA-PA, and fail closed if any required gate field is missing or mismatched.",
+    "DA-R50 cannot close from package bytes alone. The package receipt remains distinct from the I50 gate evidence and the required 50-deal legal-gate rerun evidence.",
+    "Any pilot adapter or internal wiring package remains explicitly provisional, names its current owner, sunset trigger, sunset date and migration path, includes a removal test, and cannot count as proof evidence or public release evidence.",
+    "A valid receipt can be replayed offline from a clean checkout with byte-identical results."
+  ],
+  "acceptance_commands": [
+    "node --test tests/w4-0-external-delivery-receipt/*.test.js",
+    "node scripts/validate-programme-registers.js",
+    "pnpm typecheck",
+    "CI=true pnpm test"
+  ],
+  "core_documents_to_update": [
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json"
+  ],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch, head commit, receipt schema version, the evidence classes and milestone classes covered, the exact producer commit used by each fixture, refusal reason coverage, commands and results. State that no real delivery receipt was created unless a numbered A-message supplied the exact permitted evidence class for that row, every required governing field matched, and the consumer check passed.",
+  "review_state": "drafted"
+}

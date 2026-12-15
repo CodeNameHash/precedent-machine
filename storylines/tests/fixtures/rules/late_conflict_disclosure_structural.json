@@ -1,0 +1,41 @@
+{
+  "_source": "Structural fixture: an ownership_interest relationship whose source event lands 45 days after announcement. No seed-corpus deal has a post-announcement relationship disclosure; models WP4-rules.md rule 10.",
+  "deal": {
+    "deal_id": "fixture:late",
+    "target": "Target Co.",
+    "acquirer": "Acquirer Co.",
+    "announce_date": "2024-01-01"
+  },
+  "events": [
+    {
+      "id": "late-e1",
+      "event_type": "director_ownership_disclosed",
+      "date_start": "2024-02-15",
+      "verbatim_span": "On February 15, 2024, a director disclosed an ownership interest in an entity affiliated with Acquirer Co.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "late-dir",
+          "name": "Director (Target Co.)",
+          "role": "director"
+        }
+      ]
+    }
+  ],
+  "actor_relationships": [
+    {
+      "id": "late-rel-1",
+      "relationship_type": "ownership_interest",
+      "disclosed_status": "disclosed_at_time",
+      "cleared_by": null,
+      "source_event_id": "late-e1",
+      "verbatim_span": "a director disclosed an ownership interest in an entity affiliated with Acquirer Co."
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

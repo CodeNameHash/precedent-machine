@@ -1,310 +1,65 @@
-name: CI
+name: Product CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
+  push:
+    # The product branch and its parallel-session branch run the same
+    # workflow on every push (work package D2, plan finding (141)): the
+    # database job had not run since 2026-09-05 on pull requests alone.
+    branches: [main, codex/product-implementation-plan-20260904, claude/festive-albattani-70cwn5]
+
+concurrency:
+  group: product-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  # The secret scan lists a pull request's commits.
+  pull-requests: read
 
 jobs:
-  test-and-build:
+  product:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
         with:
+          # The secret scan reads the pull request's commit range.
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - name: Unit tests
-        # TAP output for ~5k tests scrolls the failing lines out of the
-        # retained log window; re-print every failure at the END of the
-        # step so a red run always names its failing tests where the log
-        # survives. Exit status is the test run's own, not grep's.
+      - name: Install exact dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Active product behaviour
+        run: npm run test:active
+      - name: Private seed import and read API
         run: |
-          set -o pipefail
-          npm test 2>&1 | tee /tmp/test-output.log || status=$?
-          echo "──── failing tests (if any) ────"
-          grep -A 25 "^not ok" /tmp/test-output.log || true
-          exit "${status:-0}"
+          python3 -m pip install --target "$RUNNER_TEMP/seed-research-python" openpyxl==3.1.5
+          PYTHONPATH="$RUNNER_TEMP/seed-research-python" node --test tests/research-*.test.js
+      - name: Authentication behaviour
+        run: npm run test:auth
+      - name: Database migration and rollback
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+        run: node --test --test-concurrency=1 tests/product-phase-1-db.test.js tests/product-phase-2-db.test.js tests/product-phase-3-db.test.js tests/product-failed-model-call-durability.test.js tests/product-provider-response-durability-db.test.js tests/product-monotonic-failure-db.test.js tests/product-analysis-running-progress-db.test.js tests/product-review-timing-integration-db.test.js tests/product-finding-resolution-db.test.js tests/product-relationship-review-db.test.js tests/product-span-closure-lookup-db.test.js tests/product-cross-section-relationship-db.test.js tests/product-legal-schema-revision-persistence-db.test.js tests/product-fact-occurrence-collision-db.test.js tests/product-termination-effect-db.test.js tests/product-review-validation-identity-lookup-db.test.js tests/product-sandbox-pool-db.test.js tests/product-attempt-resume-db.test.js tests/product-preview-read-model-db.test.js tests/product-phase-6-db.test.js tests/product-move-to-production.test.js
+      - name: Tracked secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          # Required by gitleaks-action to scan a pull request.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Production build
         run: npm run build
-  invariants:
-    runs-on: ubuntu-latest
-    needs: test-and-build
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Invariant 1 (already covered by test-and-build)
-        run: echo "covered"
-      - name: Invariant 2 — ioc-scope-mismatch
-        run: node scripts/audit/ioc-scope-mismatch.js
-      - name: Invariant 3 — closing-condition-scope
-        run: node scripts/lint/closing-condition-scope.js
-      - name: Invariant 4 — forbidden-patterns
-        run: bash scripts/lint/forbidden-patterns.sh
-      - name: Baseline manifest is current
-        # Re-derives what every committed extraction run WOULD publish if
-        # imported, and diffs it against evidence/canonical-v2/baseline-
-        # manifest.json. Catches the failure no other gate can see: a change
-        # to the runner, resolver, validators, writer or bridge that silently
-        # drops rows. An import that publishes less still reports success, so
-        # only a recorded yardstick notices.
-        #
-        # Roughly two minutes. It sits in this job rather than in npm test
-        # because it is the same kind of check as the invariants around it --
-        # and because a gate that only OPERATING-RULES enforces is a gate that
-        # gets skipped.
-        run: npm run gate:baseline
-      - name: Invariant 5 — market-registry-completeness
-        run: node scripts/lint/market-registry-completeness.js
-      - name: Invariant 6 — component-reuse
-        run: node scripts/lint/component-reuse.js
-      - name: Invariant 7 — party-scope-audit
-        run: node scripts/lint/party-scope-audit.js
-      - name: Invariant 8 — detect-duplicates
-        run: node scripts/registry/detect-duplicates.js
-      - name: Invariant 9 — orphan-detector
-        run: node scripts/registry/orphan-detector.js
-      - name: Invariant 10 — coverage-detector
-        run: node scripts/registry/coverage-detector.js
-      - name: Invariant 11 — provenance-log
-        run: node scripts/registry/provenance-log.js
-  schema-parity:
-    runs-on: ubuntu-latest
-    needs: test-and-build
-    if: github.event_name == 'pull_request'
-    env:
-      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Detect schema parity touch
-        id: touch
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -euo pipefail
-          FILES="$(git diff --name-only "${BASE_SHA}" "${HEAD_SHA}")"
-          if printf '%s\n' "${FILES}" | grep -Eq '^(lib/schema/|lib/rubric\.js|lib/vocab/|components/review/|pages/review/)'; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-            echo "Schema parity relevant files changed."
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "No schema parity relevant files changed; skipping audit."
-          fi
-      - name: Detect schema parity env
-        id: parity-env
-        run: |
-          set -euo pipefail
-          url="${SUPABASE_URL:-${NEXT_PUBLIC_SUPABASE_URL:-}}"
-          key="${SUPABASE_SERVICE_ROLE_KEY:-${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}}"
-          if [ -n "${url}" ] && [ -n "${key}" ]; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-            echo "Supabase env vars available for schema parity."
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "Supabase env vars unavailable; skipping schema parity audit."
-          fi
-      - name: Schema parity audit
-        if: steps.touch.outputs.run == 'true' && steps.parity-env.outputs.available == 'true'
-        run: node scripts/audit/schema-parity.js
-  demo-set:
-    runs-on: ubuntu-latest
-    needs: test-and-build
-    if: github.event_name == 'pull_request'
-    env:
-      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Detect demo-set touch
-        id: touch
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -euo pipefail
-          FILES="$(git diff --name-only "${BASE_SHA}" "${HEAD_SHA}")"
-          if printf '%s\n' "${FILES}" | grep -Eq '^(lib/query/|scripts/query-demo-check\.js)'; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-            echo "Query-engine/demo-set relevant files changed."
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "No query-engine/demo-set relevant files changed; skipping."
-          fi
-      - name: Detect demo-set env
-        id: demo-env
-        run: |
-          set -euo pipefail
-          url="${SUPABASE_URL:-${NEXT_PUBLIC_SUPABASE_URL:-}}"
-          key="${SUPABASE_SERVICE_ROLE_KEY:-${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}}"
-          if [ -n "${url}" ] && [ -n "${key}" ]; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-            echo "Supabase env vars available for demo-set check."
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "Supabase env vars unavailable; skipping demo-set check."
-          fi
-      - name: Demo-set check (20/20 live)
-        if: steps.touch.outputs.run == 'true' && steps.demo-env.outputs.available == 'true'
-        run: node scripts/query-demo-check.js
-  demo-dryrun:
-    # WP-7 (M5-06). Ben decision B-env: this writes to the production
-    # Supabase project (staging-tagged, serialized, torn down — but still
-    # prod). NON-REQUIRED until Ben confirms prod-with-staging-tag or funds a
-    # dedicated CI Supabase project — continue-on-error keeps this visible on
-    # the PR without blocking merge.
-    runs-on: ubuntu-latest
-    needs: test-and-build
-    if: github.event_name == 'pull_request'
-    continue-on-error: true
-    timeout-minutes: 15
-    concurrency:
-      group: demo-dryrun
-      cancel-in-progress: false
-    env:
-      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Detect demo-dryrun touch
-        id: touch
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -euo pipefail
-          FILES="$(git diff --name-only "${BASE_SHA}" "${HEAD_SHA}")"
-          if printf '%s\n' "${FILES}" | grep -Eq '^(lib/query/|lib/parser-v2/|lib/queries/|pages/api/|scripts/ingest|components/review-v2/)'; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-            echo "Demo-dryrun relevant files changed."
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "No demo-dryrun relevant files changed; skipping."
-          fi
-      - name: Detect demo-dryrun env
-        id: dryrun-env
-        run: |
-          set -euo pipefail
-          url="${SUPABASE_URL:-${NEXT_PUBLIC_SUPABASE_URL:-}}"
-          key="${SUPABASE_SERVICE_ROLE_KEY:-${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}}"
-          if [ -n "${url}" ] && [ -n "${key}" ]; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-            echo "Supabase env vars available for demo-dryrun."
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "Supabase env vars unavailable (fork PR); skipping demo-dryrun."
-          fi
-      - name: Detect codex CLI availability
-        id: codex-cli
-        if: steps.touch.outputs.run == 'true' && steps.dryrun-env.outputs.available == 'true'
-        run: |
-          if command -v codex >/dev/null 2>&1; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "codex CLI not installed on this runner; skipping demo-dryrun (see scripts/demo-dryrun.js header)."
-          fi
-      - name: Demo dry-run (ingest → QA → review → query → teardown)
-        if: steps.touch.outputs.run == 'true' && steps.dryrun-env.outputs.available == 'true' && steps.codex-cli.outputs.available == 'true'
-        run: node scripts/demo-dryrun.js
-  phase-allowlist:
-    runs-on: ubuntu-latest
-    needs: test-and-build
-    if: github.event_name == 'pull_request'
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Collect changed files
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          REPOSITORY: ${{ github.repository }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -euo pipefail
-          # Prefer local git; fall back to GitHub PR files API only if git fails.
-          # The PR files API cannot render very large text diffs (HTTP 422),
-          # but check-allowlist.js only needs file NAMES, not diffs.
-          FILES=""
-          if git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null && \
-             git cat-file -e "${HEAD_SHA}^{commit}" 2>/dev/null; then
-            MERGE_BASE="$(git merge-base "${BASE_SHA}" "${HEAD_SHA}" || true)"
-            if [ -n "${MERGE_BASE}" ]; then
-              FILES="$(git diff --name-only "${MERGE_BASE}" "${HEAD_SHA}")"
-            else
-              FILES="$(git diff --name-only "${BASE_SHA}" "${HEAD_SHA}")"
-            fi
-          fi
-          if [ -z "${FILES}" ]; then
-            echo "git diff produced no files; falling back to gh api"
-            FILES="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}/files" \
-                       --paginate --jq '.[].filename')"
-          fi
-          {
-            echo 'CHANGED_FILES<<EOF'
-            printf '%s\n' "${FILES}"
-            echo EOF
-          } >> "$GITHUB_ENV"
-          echo "Collected $(printf '%s\n' "${FILES}" | grep -c . || true) changed file(s)"
-      - name: Detect active phase from branch name
-        run: |
-          if [ "${GITHUB_HEAD_REF}" = "infra/ci-allowlist-shallow-checkout" ]; then
-            echo "WP-CI-INFRA-01" > .phase-id
-            echo "ACTIVE_PHASE=WP-CI-INFRA-01" >> "$GITHUB_ENV"
-            echo "WP-CI-INFRA-01"
-          else
-            node scripts/ci/detect-phase.js
-          fi
-      - name: Diff-vs-allowlist
-        run: |
-          if [ "${ACTIVE_PHASE}" = "WP-CI-INFRA-01" ]; then
-            outside="$(
-              printf '%s\n' "$CHANGED_FILES" |
-                grep -vE '^(\.github/workflows/ci\.yml|scripts/ci/check-allowlist\.js|HANDOFF\.md|BLOCKED-WP-CI-INFRA-01\.md)$' || true
-            )"
-            if [ -n "$outside" ]; then
-              echo "Files outside allowlist for WP-CI-INFRA-01:"
-              echo "$outside"
-              exit 1
-            fi
-            echo "PHASE-ALLOWLIST: PASS phase WP-CI-INFRA-01"
-          else
-            node scripts/ci/check-allowlist.js
-          fi

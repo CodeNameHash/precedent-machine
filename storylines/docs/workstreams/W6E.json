@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6E",
+  "title": "Overview transaction, governance, people and board reasons",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6e-overview-core-facts",
+  "owner": "core deal facts agent",
+  "goal": "Build the internal-proof Overview-owned core deal facts that no other module owns, using the curated proof documents, shared source units, released Deal Terms outputs and released Sale Process conflict classifications without duplicating module-owned analysis.",
+  "user_visible_result": "A user can open a proof deal and see stable Overview facts for transaction structure, key dates, consideration basics, parties, directors and officers, counsel, vote and support, committee markers, conflict attention markers consumed from Sale Process, and board reasons, each with typed state and direct evidence.",
+  "in_scope": [
+    "Overview-owned transaction basics from curated W6A documents, W6H source units and W4 Deal Terms outputs where needed for shared shell display.",
+    "Key dates and structure facts such as announced, signed, revised, vote and closed dates, transaction form, consideration form, governing-law or structural basics and source-of-funds basics where the approved Overview requires them.",
+    "Core party and person identity facts for target, acquirer, merger subsidiary where applicable, directors, officers and disclosed counsel.",
+    "Governance facts for vote requirements and results, voting support, special committee presence, controller markers and board-reason facts disclosed in the proxy or tender materials, plus consumed conflict attention markers from released Sale Process output.",
+    "Typed fact states, evidence linkage and proof-stage serving shapes for the Overview and entity-result surfaces.",
+    "Append-only correction and exact replay for W6E-owned facts, while consumed facts retain their original owner correction path."
+  ],
+  "out_of_scope": [
+    "Adviser, named-lawyer-under-adviser, fee, opinion and projection facts owned by W6C.",
+    "Agreement term meaning, provision comparison or imported Deal Terms ownership beyond consuming released outputs from W4 for shared display.",
+    "Sale Process metrics and process-narrative facts such as bidders, bid rounds, time to signing, exclusivity periods, deal jumps or price-path analytics owned by W3B.",
+    "Management treatment, golden parachute, employment, retention, rollover economics or person-level interests owned by W6D.",
+    "Automated SEC discovery, completeness logic, live monitoring, public alerts or any independent source-admission or sectioning implementation."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6E.json"
+  ],
+  "files_read_only": [
+    "docs/core/PRODUCT.md",
+    "docs/core/DECISIONS.md",
+    "docs/core/FEATURES.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "pages/storylines/deals/[dealId].js",
+    "pages/query.js",
+    "scripts/publish/run-publish.js",
+    "lib/server/filing-text.js",
+    "lib/server/deal-page-data.js",
+    "lib/ui/**",
+    "lib/locate-sections.js",
+    "components/storylines/deal/ActionList.js",
+    "components/storylines/deal/ActionInspector.js",
+    "components/storylines/deal/TracksChart.js",
+    "components/merger/TermsTab.jsx",
+    "components/merger/PeopleTab.jsx"
+  ],
+  "pinned_inputs": [
+    "Base branch state at 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb.",
+    "W6A curated 50-deal proof document manifest.",
+    "W6H shared section and table source units for the curated proof documents.",
+    "W4 released Deal Terms package interface and imported proof outputs, only to the extent needed for Overview display.",
+    "Approved Overview hierarchy and ownership boundaries in docs/core/PRODUCT.md, docs/core/DECISIONS.md and docs/core/FEATURES.json as of 2026-09-03."
+  ],
+  "interfaces": [
+    "W6E owns only facts that no other module owns. If a deeper module owns the meaning of a fact, W6E may display the released value in Overview but must not redefine that meaning or create a parallel correction route.",
+    "Overview rollover display is a consumed released fact from W6D when rollover remains module-owned there. W6E must preserve owner, release identity, typed state and evidence, and must not create a second rollover fact model.",
+    "Every fact must return a typed state and direct evidence. A blank value is not an allowed result.",
+    "Party and person identity facts must preserve aliases and disclosed roles, but W6E must not invent undisclosed relationships to fill gaps.",
+    "Board reasons are disclosed reasons, not inferred strategic summaries. The module must report the disclosed reason text or a typed non-result, not rewrite it into a lawyer summary.",
+    "Vote, support and committee facts must distinguish disclosed presence from absence, not applicable, not examined or ambiguity. Conflict attention markers must preserve the released Sale Process classification and its typed unavailable or ambiguity states.",
+    "Where Deal Terms owns a legal term in the Legal Deal Points block, W6E consumes the released output from W4 and routes the user to the owning module rather than creating a second local fact model.",
+    "This parent must leave exact integration seams for the canonical deal route, query surface and publish run. That means the outputs must be consumable by `pages/storylines/deals/[dealId].js`, `pages/query.js` and `scripts/publish/run-publish.js` without module-local reinterpretation. Every derived published W6E manifest binds `active_w6a_document_release_digest` to the exact active W6A document-release digest and is stale until successor replay verifies a matching digest."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [
+    "W4",
+    "W6A",
+    "W6H",
+    "W3B"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A parent coordination brief that assigns the core-deal-facts contract, structure, identity, governance, reasons, resolve and publish outputs to the W6E children without owning their implementation files directly.",
+    "Child-coordinated Overview fact assembly for transaction structure, key dates, consideration basics, parties, people, vote and support, committee markers, consumed conflict attention markers, consumed rollover display where module-owned by W6D, and board reasons.",
+    "Child-coordinated evidence-backed serving shapes for the deal Overview and any shared entity-result use that depends on these core facts.",
+    "Child-coordinated fixture coverage for merger and tender-style proof deals, including absent, not-applicable and ambiguous fact states.",
+    "An executable correction and review path for every displayed W6E-owned fact, with consumed facts routed to their original owner."
+  ],
+  "acceptance_criteria": [
+    "Every W1-approved required Overview fact in W6E scope resolves to a correct typed state with direct evidence on all applicable proof deals.",
+    "The module does not duplicate adviser facts from W6C, agreement-term ownership from W4, process metrics from W3B or interests from W6D.",
+    "Target and acquirer identity, key dates, structure facts, vote or support facts, committee markers, consumed conflict attention markers and board reasons appear in the Overview serving shape with explicit ownership and evidence.",
+    "At least one fixture each covers a standard merger path, a tender or registration path, a deal with a special committee or conflict disclosure and a deal where one or more Overview facts are absent or not applicable.",
+    "Board-reason output stays tied to disclosed reasons and does not collapse into an invented generic summary.",
+    "No independent SEC search, no source-admission rewrite and no module-local parser fork is introduced.",
+    "Accepted W6E-owned corrections create append-only revisions and corrected owner releases, survive only exact replay and never create a second correction path for consumed facts. A published W6E manifest with a stale W6A digest is hidden or dependency_blocked until verified successor replay."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6E.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md"
+  ],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact commands run with outcomes, the fact groups served, the owned versus consumed fact boundary and any remaining gap that must wait for W4, W6C, W6D or W3B.",
+  "review_state": "drafted"
+}

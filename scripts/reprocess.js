@@ -803,7 +803,7 @@ function isV1TypeCompleteAfterClassification(deal, type) {
 async function extractDeal(sb, deal, types, client, { resumeV1 = false, stopOnError = false } = {}) {
   const { runExtractTypePhase, markExtractFailed } = require('../lib/parser-v2/run-extract');
   const { diffSnapshots, formatDiff, snapshotStoredProvision } = require('../lib/run-history');
-  const { computeCounts } = require('./ingest-qa');
+  const { computeCounts } = require('../lib/ingest-qa-gates');
 
   const meta = deal.metadata || {};
   let snapshot = Array.isArray(meta.classified_sections) && meta.classified_sections.length > 0
@@ -849,7 +849,7 @@ async function extractDeal(sb, deal, types, client, { resumeV1 = false, stopOnEr
     }
   }
 
-  // QA delta — reuses scripts/ingest-qa.js counting so the numbers line up
+  // QA delta — reuses the ingest-qa counting (lib/ingest-qa-gates.js) so the numbers line up
   // with the post-ingest gate.
   const countsAfter = computeCounts(await fetchAllTypes(sb, deal.id));
   const deltas = Object.keys(countsAfter)

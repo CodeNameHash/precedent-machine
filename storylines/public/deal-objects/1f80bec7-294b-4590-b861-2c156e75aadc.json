@@ -1,0 +1,4165 @@
+{
+ "deal_id": "1f80bec7-294b-4590-b861-2c156e75aadc",
+ "pmDealUrl": "https://precedent-machine.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc",
+ "storylinesDealUrl": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc",
+ "target": "Envestnet, Inc.",
+ "targetTicker": null,
+ "acquirer": "BCPE Pequod Buyer, Inc.",
+ "acquirerTicker": null,
+ "competingBidder": "Financial Sponsor A",
+ "announcementDate": "2024-07-11",
+ "sector": "Financial Technology",
+ "signingDate": "2024-07-11",
+ "firstContactDate": "2023-01-01",
+ "perSharePrice": 63.15,
+ "enterpriseValue": null,
+ "unaffectedPrice": 56.54,
+ "premium": 11.7,
+ "status": "Signed — Announced",
+ "bidders": [
+  "BCPE Pequod Buyer, Inc.",
+  "Financial Sponsor A",
+  "Strategic Party A"
+ ],
+ "cvrs": {
+  "present": false,
+  "maxValuePerShare": null,
+  "impliedValueInclCvr": null,
+  "triggerDescription": null
+ },
+ "metrics": {
+  "daysFirstContactToSigning": 557,
+  "totalBidRounds": 2,
+  "bidders": 3,
+  "initialHighBid": 72.5,
+  "finalPrice": 63.15,
+  "priceIncrease": -9.35,
+  "priceIncreasePct": -12.9,
+  "premium": 11.7,
+  "unaffectedPrice": 56.54,
+  "terminationFeePct": null,
+  "terminationFeeValue": null,
+  "matchingPeriodDays": null,
+  "enterpriseValue": null
+ },
+ "bidHistory": [
+  {
+   "bidder": "BCPE Pequod Buyer, Inc.",
+   "round": "First-round IOI",
+   "date": "2024-05-20",
+   "price": 67.5
+  },
+  {
+   "bidder": "Financial Sponsor A",
+   "round": "First-round IOI",
+   "date": "2024-05-20",
+   "price": 72.5
+  },
+  {
+   "bidder": "Strategic Party A",
+   "round": "First-round IOI",
+   "date": "2024-05-21",
+   "price": 71
+  },
+  {
+   "bidder": "BCPE Pequod Buyer, Inc.",
+   "round": "Exclusivity raise",
+   "date": "2024-06-19",
+   "price": 62.75
+  },
+  {
+   "bidder": "BCPE Pequod Buyer, Inc.",
+   "round": "Exclusivity raise",
+   "date": "2024-06-22",
+   "price": 63
+  },
+  {
+   "bidder": "Strategic Party A",
+   "round": "Exclusivity raise",
+   "date": "2024-06-22",
+   "price": 70
+  },
+  {
+   "bidder": "BCPE Pequod Buyer, Inc.",
+   "round": "Exclusivity raise",
+   "date": "2024-06-25",
+   "price": 63.15
+  }
+ ],
+ "events": [
+  {
+   "id": 1,
+   "date": "2020-05-27",
+   "category": "bid",
+   "title": "Indication of interest received",
+   "description": "Bain submitted a non-binding indicative proposal to acquire the Company for $57.00-$62.00 per share in cash, contingent on a successful sale of the D&A Business.",
+   "disclosure": "On May 27, 2020, in connection with that strategic review process, Bain submitted a non-binding indicative proposal to the Board and members of Company senior management, offering to acquire the Company for a price in the range of $57.00-$62.00 per share, in cash, contingent on a successful sale of the D&A Business at a segment enterprise value between $1.7 billion and $2.0 billion.",
+   "dateKind": "stated",
+   "occurrenceId": "2220ddf0-7fc3-48e2-85a1-a540af0ae957",
+   "mentionId": "1dbad079-b8c6-419a-a4b4-47aefa268fce",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: May 27, 2020"
+   }
+  },
+  {
+   "id": 2,
+   "date": "2022-01-06",
+   "category": "other",
+   "title": "Document agreed",
+   "description": "The Company and Bain entered into a mutual non-disclosure agreement (the January 2022 NDA) with a one-year standstill including a customary fallaway provision.",
+   "disclosure": "On January 6, 2022, the Company entered into a mutual non-disclosure agreement with Bain to facilitate due diligence by Bain and its advisors in respect of a potential strategic transaction with the Company (the “January 2022 NDA”). The January 2022 NDA included a standstill provision for the benefit of the Company for a period of one year with a customary “fallaway” provision providing that the standstill obligations would terminate in certain circumstances, including upon the Company entering into a binding agreement related to the sale or a change of control of the Company.",
+   "dateKind": "stated",
+   "occurrenceId": "3674c740-42aa-483d-a997-5eb035b84d73",
+   "mentionId": "b32b84ee-1f56-466f-871d-da50f62217bc",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 6, 2022"
+   }
+  },
+  {
+   "id": 3,
+   "date": "2022-04-21",
+   "category": "other",
+   "title": "Process paused",
+   "description": "Bain and its advisors conducted due diligence and explored a transaction with the Company until late April 2022, when the process ended without a deal.",
+   "disclosure": "Thereafter, Bain and its advisors conducted due diligence on the Company, including through a number of discussions with representatives of the Company and its advisors in various functions and the parties explored such a transaction until late April 2022, but no transaction ultimately resulted.",
+   "dateKind": "stated",
+   "occurrenceId": "76a7f217-4b46-49a6-a029-820658830da4",
+   "mentionId": "13a24be6-9c9f-4da3-8d1c-fbf27e4b7cbb",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: late April 2022"
+   }
+  },
+  {
+   "id": 4,
+   "date": "2022-08-30",
+   "category": "other",
+   "title": "Document agreed",
+   "description": "The Company and Bain amended the January 2022 NDA to allow Bain to acquire beneficial ownership of less than 5% of the Company's securities notwithstanding the standstill.",
+   "disclosure": "On August 30, 2022, the Company entered into an amendment to the January 2022 NDA to provide that the standstill provision in the January 2022 NDA would not preclude Bain from acquiring beneficial ownership of less than five percent (5%) of the Company’s publicly traded securities.",
+   "dateKind": "stated",
+   "occurrenceId": "262e0242-f456-46d8-ad2a-7e8716283fc1",
+   "mentionId": "4dad8e6a-e226-47bc-9b02-e76b84bf08bd",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: August 30, 2022"
+   }
+  },
+  {
+   "id": 5,
+   "date": "2023-01-01",
+   "category": "other",
+   "title": "Envestnet initiates outreach",
+   "description": "A financial advisory firm representing the Company contacted Bain in January 2023 to gauge interest in a potential sale of the Company.",
+   "disclosure": "In January 2023, in connection with ongoing strategic review, a financial advisory firm representing the Company contacted representatives of Bain to gauge potential interest in a strategic transaction involving the sale of the Company.",
+   "dateKind": "stated",
+   "occurrenceId": "4c5acadf-e804-4c16-bfe1-9e0ea95d8577",
+   "mentionId": "3400edda-0fbf-4ac1-979c-e7c775f56430",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 2023"
+   }
+  },
+  {
+   "id": 6,
+   "date": "2023-01-21",
+   "category": "other",
+   "title": "Bidder outreach to Envestnet",
+   "description": "Potential Bain Partner 1 notified the Company in late January 2023 that it could not participate in a proposal to acquire the Company at a premium price per share.",
+   "disclosure": "In late-January 2023, Potential Bain Partner 1 notified the Company that it was unable to be party to a proposal to acquire the Company at a price per share that would have represented a premium to the Company’s then-current trading price.",
+   "dateKind": "stated",
+   "occurrenceId": "b678bdd1-f37d-4089-8a93-3ca190ed47bc",
+   "mentionId": "0fcb47de-b6c6-46b4-b65a-d6ff95442c9f",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: late-January 2023"
+   }
+  },
+  {
+   "id": 7,
+   "date": "2023-01-21",
+   "category": "other",
+   "title": "Process paused",
+   "description": "Potential Bain Partner 1 informed the Company it could not participate in a proposal to acquire the Company at a premium price per share.",
+   "disclosure": "In late-January 2023, Potential Bain Partner 1 notified the Company that it was unable to be party to a proposal to acquire the Company at a price per share that would have represented a premium to the Company’s then-current trading price.",
+   "dateKind": "stated",
+   "occurrenceId": "15095d7c-3bda-49fe-9faa-94c79d673663",
+   "mentionId": "2e756adc-1a48-4b7d-aa95-ad09cd777f71",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: late-January 2023"
+   }
+  },
+  {
+   "id": 8,
+   "date": "2023-01-27",
+   "category": "other",
+   "title": "Document agreed",
+   "description": "The Company and Bain entered into a second amendment to the January 2022 NDA extending Bain's standstill obligations until January 5, 2024.",
+   "disclosure": "On January 27, 2023, the Company entered into a second amendment to the January 2022 NDA to extend Bain’s standstill obligations until January 5, 2024.",
+   "dateKind": "stated",
+   "occurrenceId": "f4ecbef3-c47f-47ea-b09d-54f395511f0e",
+   "mentionId": "f2b1b70c-c40d-4d34-b95b-bee4772b03c7",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 27, 2023"
+   }
+  },
+  {
+   "id": 9,
+   "date": "2023-01-27",
+   "category": "other",
+   "title": "Bidder outreach to Envestnet",
+   "description": "Bain explored partnering with a private equity firm referred to as Potential Bain Partner 1 to jointly acquire the Company.",
+   "disclosure": "Bain explored a potential partnership with a private equity firm we refer to as “Potential Bain Partner 1” to acquire the Company.",
+   "dateKind": "interval",
+   "occurrenceId": "49255e61-632c-4627-b79c-14eae0c6b396",
+   "mentionId": "11d7492d-719b-4888-9be9-c5d98bb34f50",
+   "dateStart": "2023-01-27",
+   "dateEnd": "2023-01-31",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 10,
+   "date": "2023-01-27",
+   "category": "other",
+   "title": "Bidder outreach to Envestnet",
+   "description": "Before partnering with Bain, Potential Bain Partner 1 had independently explored acquiring the Company and conducted due diligence.",
+   "disclosure": "Prior to such partnership discussions, Potential Bain Partner 1 had independently explored a potential transaction to acquire the Company, and Potential Bain Partner 1 conducted due diligence on the Company.",
+   "dateKind": "interval",
+   "occurrenceId": "7e0d9e74-8198-4283-a617-6edec05331c7",
+   "mentionId": "084f9d6d-4990-420b-94ea-0ed9c6054c9f",
+   "dateStart": "2023-01-27",
+   "dateEnd": "2023-01-31",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 11,
+   "date": "2023-02-01",
+   "category": "other",
+   "title": "BCPE contacts Envestnet",
+   "description": "Bain explored a potential partnership with Potential Bain Partner 2, which conducted due diligence on the Company.",
+   "disclosure": "In early-February 2023, Bain explored a potential partnership with a private equity firm we refer to as “Potential Bain Partner 2,” and Potential Bain Partner 2 conducted due diligence on the Company.",
+   "dateKind": "stated",
+   "occurrenceId": "ff5e470d-bc4d-4af9-8986-d9f3f3b8e1b1",
+   "mentionId": "4f95b36f-c1e9-4c80-9949-903174058651",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: early-February 2023"
+   }
+  },
+  {
+   "id": 12,
+   "date": "2023-02-01",
+   "category": "other",
+   "title": "Potential contacts Envestnet",
+   "description": "Potential Bain Partner 2 told the Company it could not join a proposal to acquire it at a premium price per share.",
+   "disclosure": "In early-February 2023, Potential Bain Partner 2 notified the Company that it was unable to be party to a proposal to acquire the Company at a price per share that would have represented a premium to the Company’s then-current trading price.",
+   "dateKind": "stated",
+   "occurrenceId": "e9fdb85d-c25a-4e38-961e-07123dbbb3cd",
+   "mentionId": "394da9af-d7f3-427e-9357-8e064f4d69af",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: early-February 2023"
+   }
+  },
+  {
+   "id": 13,
+   "date": "2023-02-12",
+   "category": "other",
+   "title": "BCPE contacts Envestnet",
+   "description": "Bain representatives told Envestnet CEO William Crager that Bain could not submit a proposal at an acceptable price.",
+   "disclosure": "On February 12, 2023, representatives from Bain notified William Crager, then the Chief Executive Officer of the Company, that Bain was unable to submit a proposal for a strategic transaction with the Company at a price they expected would be acceptable.",
+   "dateKind": "stated",
+   "occurrenceId": "3c4549f1-3349-4afb-aca2-3743fe6c6c5f",
+   "mentionId": "32f8f9ff-1ac8-42a2-9e4e-ec0dedeb66d8",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 12, 2023"
+   }
+  },
+  {
+   "id": 14,
+   "date": "2023-10-01",
+   "category": "other",
+   "title": "D&A Business engaged as financial advisor",
+   "description": "In Q4 2023 the Board engaged a financial advisor to help consider a possible sale process for the D&A Business.",
+   "disclosure": "In the fourth quarter of 2023, as part of its cost reduction initiatives and annual strategic planning review, the Board engaged a financial advisor (the “D&A Business Financial Advisor”) in connection with its consideration of a possible sale process of the D&A Business.",
+   "dateKind": "stated",
+   "occurrenceId": "63b1dafe-2e07-4d97-8888-18678d420605",
+   "mentionId": "dcaf6d82-2048-48bc-875c-7fd23aa6a7fe",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: the fourth quarter of 2023"
+   }
+  },
+  {
+   "id": 15,
+   "date": "2023-12-14",
+   "category": "other",
+   "title": "Transaction announced",
+   "description": "Bloomberg publicly reported that the Company was exploring a sale of its D&A Business and had hired an advisor to solicit buyers.",
+   "disclosure": "On December 14, 2023, Bloomberg reported that the Company was exploring the sale of its D&A Business and had hired an advisor to help solicit interest from potential buyers.",
+   "dateKind": "stated",
+   "occurrenceId": "dd0a7f80-afe6-4494-8756-7942cef7093b",
+   "mentionId": "7dd99f67-4811-45a6-aff5-f1f8671a96ec",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: December 14, 2023"
+   }
+  },
+  {
+   "id": 16,
+   "date": "2024-01-08",
+   "category": "other",
+   "title": "Transaction announced",
+   "description": "The Company announced that CEO William Crager would step down effective March 31, 2024, with Chairman Jim Fox becoming Interim CEO on April 1, 2024.",
+   "disclosure": "On January 8, 2024, the Company reported that Mr. Crager would step down as the Company’s Chief Executive Officer, effective March 31, 2024, and that Jim Fox, Chairman of the Board, would serve as the Company’s Interim Chief Executive Officer commencing on April 1, 2024.",
+   "dateKind": "stated",
+   "occurrenceId": "38250a90-3777-46bc-a6fe-39d292d1cb63",
+   "mentionId": "63b0341a-6b96-4dc2-a8f3-7acc6ce108dc",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 8, 2024"
+   }
+  },
+  {
+   "id": 17,
+   "date": "2024-01-16",
+   "category": "other",
+   "title": "Envestnet and BCPE meet",
+   "description": "Company management met with Bain representatives to discuss the Company and the fintech industry generally.",
+   "disclosure": "On January 16, 2024, Mr. Fox, Mr. Crager and other representatives of the Company, met with representatives of Bain to discuss the Company and the financial technology industry generally, including recent developments in the industry.",
+   "dateKind": "stated",
+   "occurrenceId": "93aca803-f31e-4e64-8b66-fd6deb45701d",
+   "mentionId": "2d6f8eba-5f41-4e72-bd8d-56cfa690788a",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 16, 2024"
+   }
+  },
+  {
+   "id": 18,
+   "date": "2024-02-01",
+   "category": "other",
+   "title": "D&A Business engaged as financial advisor",
+   "description": "The Board directed the D&A Business Financial Advisor to begin a sale process for the D&A Business.",
+   "disclosure": "In February 2024, the Board directed the D&A Business Financial Advisor to commence a sale process for the D&A Business.",
+   "dateKind": "stated",
+   "occurrenceId": "fcc1a25d-4377-487f-b5e5-5385d3034273",
+   "mentionId": "a5a0510d-0721-47b5-9769-126102439839",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 2024"
+   }
+  },
+  {
+   "id": 19,
+   "date": "2024-03-23",
+   "category": "other",
+   "title": "BCPE contacts Envestnet",
+   "description": "A Bain representative called Mr. Fox to notify him that Bain would submit a non-binding proposal later that day.",
+   "disclosure": "On March 23, 2024, a representative from Bain called Mr. Fox and communicated to him that Bain would submit a non-binding proposal for the Company later that day.",
+   "dateKind": "stated",
+   "occurrenceId": "a8942bae-44f2-4be3-b9d3-4659a1629ff1",
+   "mentionId": "d9acb96c-2016-40dc-8e94-8d8ba18696b4",
+   "dateResolution": {
+    "method": "stated_retrospectively",
+    "note": "retrospective narration with its own date (cues: date_regression)"
+   }
+  },
+  {
+   "id": 20,
+   "date": "2024-03-23",
+   "category": "bid",
+   "title": "BCPE offer: terms indicated",
+   "description": "Bain submitted a non-binding proposal letter offering $62.00-$64.00 per share in cash, a 9-13% premium to the prior day's closing price.",
+   "disclosure": "Later that day, on March 23, 2024, Bain submitted a non-binding proposal letter to Mr. Fox to acquire the Company for a price in the range of $62.00-$64.00 per share, in cash (the “March Bain Proposal”), which proposal represented a nine percent (9%) to thirteen percent (13%) premium to the Company’s closing share price of $56.67 on March 22, 2024, the day prior to the proposal.",
+   "dateKind": "stated",
+   "occurrenceId": "79517900-7fbd-46ca-82fd-79129c7df677",
+   "mentionId": "0b71c371-ffbb-46cc-9c6a-c331b3c125e9",
+   "dateResolution": {
+    "method": "stated_retrospectively",
+    "note": "retrospective narration with its own date (cues: date_regression)"
+   },
+   "bidder": "BCPE Pequod Buyer, Inc."
+  },
+  {
+   "id": 21,
+   "date": "2024-03-27",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "The Board met to review prior Bain conversations, the terms of the March Bain Proposal, and the need to engage a financial advisor.",
+   "disclosure": "On March 27, 2024, the Board held a meeting to discuss the March Bain Proposal. At this meeting, the Board reviewed and discussed, among other things, the conversations between representatives of Bain and members of Company management preceding the March Bain Proposal, the terms of the March Bain Proposal and engaging a financial advisor to assist the Board in reviewing and responding to the March Bain Proposal.",
+   "dateKind": "stated",
+   "occurrenceId": "d45128e5-19e2-4a9e-a6a6-23d94e70fa3f",
+   "mentionId": "c6ab0f8f-6bc5-4a52-85de-59a0ce3bee0d",
+   "dateResolution": {
+    "method": "stated_retrospectively",
+    "note": "retrospective narration with its own date (cues: date_regression)"
+   }
+  },
+  {
+   "id": 22,
+   "date": "2024-03-28",
+   "category": "other",
+   "title": "Morgan Stanley engaged as financial advisor",
+   "description": "Mr. Fox contacted Morgan Stanley, which had a pre-existing unrelated engagement with the Company, to also advise on the March Bain Proposal and other strategic alternatives.",
+   "disclosure": "before the Board met again, Mr. Fox would contact Morgan Stanley with whom the Company had a pre-existing and unrelated engagement to ask them to also advise on the March Bain Proposal and the Board’s review of other strategic alternatives (which he did on March 28, 2024), on the basis of, among other factors, Morgan Stanley’s qualifications, extensive experience in advising companies operating in the same industry as the Company in connection with potential strategic transactions, and its knowledge and understanding of the Company’s business and industry.",
+   "dateKind": "stated",
+   "occurrenceId": "140253c6-593d-44df-b19c-92509bbe14a5",
+   "mentionId": "50fa4ff6-ef8c-4114-97f2-cd834f741700",
+   "dateResolution": {
+    "method": "stated_retrospectively",
+    "note": "retrospective narration with its own date (cues: date_regression)"
+   }
+  },
+  {
+   "id": 23,
+   "date": "2024-03-29",
+   "category": "other",
+   "title": "Envestnet contacts BCPE",
+   "description": "Mr. Fox informed Bain representatives that the Board was considering the March Bain Proposal.",
+   "disclosure": "Mr. Fox would communicate to representatives of Bain that the Board was considering the March Bain Proposal (which he did on March 29, 2024)",
+   "dateKind": "stated",
+   "occurrenceId": "e4344768-63bc-4f1a-9d7e-4cc5e7c62972",
+   "mentionId": "50535031-86d8-43f1-9fb0-a18e6338b1d9",
+   "dateResolution": {
+    "method": "stated_retrospectively",
+    "note": "retrospective narration with its own date (cues: date_regression)"
+   }
+  },
+  {
+   "id": 24,
+   "date": "2024-04-01",
+   "category": "other",
+   "title": "Paul, Weiss engaged as legal counsel",
+   "description": "The Board retained Paul, Weiss as its legal counsel to advise on the March Bain Proposal and other strategic alternatives.",
+   "disclosure": "Also in early April, the Board retained Paul, Weiss, Rifkind, Wharton & Garrison LLP (“Paul, Weiss”), as legal counsel, in connection with the Board’s consideration of the March Bain Proposal and of the Board’s review of other strategic alternatives.",
+   "dateKind": "stated",
+   "occurrenceId": "25feb405-0d7b-4d08-a092-dcf9a87675a1",
+   "mentionId": "8eb69338-1acf-469a-b707-85e92d5625c9",
+   "dateResolution": {
+    "method": "stated_retrospectively",
+    "note": "retrospective narration with its own date (cues: date_regression)"
+   }
+  },
+  {
+   "id": 25,
+   "date": "2024-04-01",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "The Compensation Committee met with Paul, Weiss to discuss potential compensation proposals to bidders and Mr. Fox's discretionary cash bonus.",
+   "disclosure": "In April 2024, the compensation committee of the Board (the “Compensation Committee”) held a meeting with a representative of Paul, Weiss in attendance to discuss (i) the initial proposals that the Company should make in respect of employee compensation matters, if requested to do so by the Bidders and (ii) the discretionary cash bonus to which Mr. Fox was eligible under his employment contract.",
+   "dateKind": "stated",
+   "occurrenceId": "7f9a440b-0dc5-41f9-a2ca-a59ee3ff590d",
+   "mentionId": "8e00a149-61d3-4676-bfb4-433b789234db",
+   "dateResolution": {
+    "method": "stated_retrospectively",
+    "note": "retrospective narration with its own date (cues: date_regression)"
+   }
+  },
+  {
+   "id": 26,
+   "date": "2024-04-02",
+   "category": "document",
+   "title": "Morgan Stanley delivers relationship disclosure letter",
+   "description": "Morgan Stanley delivered its initial relationship disclosure letter to the Board detailing its relationships with the Company and Bain.",
+   "disclosure": "On April 2, 2024, Morgan Stanley delivered its initial relationship disclosure letter to the Board describing its relationships with the Company, Bain and its majority-owned affiliates.",
+   "dateKind": "stated",
+   "occurrenceId": "81cd7287-991c-4503-86c5-046f01d52b25",
+   "mentionId": "40e46466-5cfb-4289-b905-5339b48ccea4",
+   "dateResolution": {
+    "method": "stated_retrospectively",
+    "note": "retrospective narration with its own date (cues: date_regression)"
+   },
+   "retellings": [
+    {
+     "kind": "recap",
+     "quote": "On April 3, 2024, the Board held a meeting with representatives of Paul, Weiss and Morgan Stanley in attendance to discuss the March Bain Proposal. Prior to the meeting, representatives of Morgan Stanley delivered an updated relationship disclosure letter to the Board describing its relationships w…",
+     "mentionId": "bd9648ed-7769-4240-8249-422db3f9bffb",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=bd9648ed-7769-4240-8249-422db3f9bffb#mk-bd9648ed-7769-4240-8249-422db3f9bffb"
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "date": "2024-04-03",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "The Board met with Paul, Weiss and Morgan Stanley to discuss the March Bain Proposal.",
+   "disclosure": "On April 3, 2024, the Board held a meeting with representatives of Paul, Weiss and Morgan Stanley in attendance to discuss the March Bain Proposal.",
+   "dateKind": "stated",
+   "occurrenceId": "5e093483-81df-4bbe-8fc3-b6fa6297cb13",
+   "mentionId": "130d09a9-cdab-4ee9-b80a-f77a669e1991",
+   "dateResolution": {
+    "method": "stated_retrospectively",
+    "note": "retrospective narration with its own date (cues: date_regression)"
+   }
+  },
+  {
+   "id": 28,
+   "date": "2024-04-14",
+   "category": "other",
+   "title": "Morgan Stanley engaged as financial advisor",
+   "description": "The Company formally engaged Morgan Stanley as its financial advisor to evaluate the March Bain Proposal and other strategic alternatives.",
+   "disclosure": "On April 14, 2024, with the approval of the Board, the Company entered into an engagement letter with Morgan Stanley to act as financial advisor to the Company in connection with its evaluation of the March Bain Proposal and its review of other strategic alternatives.",
+   "dateKind": "stated",
+   "occurrenceId": "c8b07961-f327-47f8-870a-1728635384f1",
+   "mentionId": "65266782-56a3-49cc-968c-e3a44b3c8040",
+   "dateResolution": {
+    "method": "stated_retrospectively",
+    "note": "retrospective narration with its own date (cues: date_regression)"
+   }
+  },
+  {
+   "id": 29,
+   "date": "2024-04-17",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "The Board met with Company management, Paul, Weiss and Morgan Stanley.",
+   "disclosure": "On April 17, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance.",
+   "dateKind": "stated",
+   "occurrenceId": "b75cf08d-a45a-44b7-9012-7171b2d39a72",
+   "mentionId": "504a2c08-0c75-4af6-9844-1040dacc2fcc",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: April 17, 2024"
+   }
+  },
+  {
+   "id": 30,
+   "date": "2024-04-17",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Company management presented preliminary draft long-range financial projections for fiscal years 2024-2028 to the Board.",
+   "disclosure": "On April 17, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance. At the meeting, representatives of Company management presented preliminary draft long-range projections for the fiscal year ending 2024 through the fiscal year ending 2028 (the “Preliminary Draft Projections”), which were prepared on the basis noted at the Board’s April 3, 2024 meeting and are described in the section entitled “The Merger—Projections” beginning on page 66 of this Proxy Statement.",
+   "dateKind": "stated",
+   "occurrenceId": "8c18eca9-70d9-4632-be63-39d674180b82",
+   "mentionId": "5af9ac3b-fe0a-4b94-a79e-b3289f8b3c31",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: April 17, 2024"
+   }
+  },
+  {
+   "id": 31,
+   "date": "2024-04-17",
+   "category": "other",
+   "title": "Envestnet contacts BCPE",
+   "description": "Morgan Stanley, on behalf of the target, contacted Bain to convey the Board's response following an earlier meeting.",
+   "disclosure": "Following the meeting on April 17, 2024, representatives of Morgan Stanley contacted representatives of Bain to inform Bain of the Board’s response.",
+   "dateKind": "interval",
+   "occurrenceId": "7882b1a8-c721-4c34-97cb-67818ebee31f",
+   "mentionId": "742b1ab8-69e6-4b4e-84fe-232cec1af026",
+   "dateStart": "2024-04-17",
+   "dateEnd": "2024-04-18",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 32,
+   "date": "2024-04-18",
+   "category": "other",
+   "title": "Document agreed",
+   "description": "The Company and Bain entered into a new mutual non-disclosure agreement including a one-year standstill with a fallaway provision.",
+   "disclosure": "On April 18, 2024, the Company entered into a mutual non-disclosure agreement with Bain (the “April 2024 NDA”) to facilitate due diligence by Bain, the January 2022 NDA having expired in January 2024. The April 2024 NDA included a standstill provision for the benefit of the Company for a period of one year with a customary “fallaway” provision providing that the standstill obligations would terminate in certain circumstances, including upon the Company entering into a binding agreement related to the sale or a change of control of the Company.",
+   "dateKind": "stated",
+   "occurrenceId": "dccf8313-736a-43c2-abc6-e69f737de9fa",
+   "mentionId": "28ab38c7-f7c2-4444-8bbb-3a5099f9774d",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: April 18, 2024"
+   }
+  },
+  {
+   "id": 33,
+   "date": "2024-04-20",
+   "category": "other",
+   "title": "Envestnet contacts BCPE",
+   "description": "The Company gave Bain's representatives access to a virtual data room of non-public information.",
+   "disclosure": "On April 20, 2024, the Company provided representatives of Bain access to a virtual data room containing non-public information regarding the Company (the “Virtual Data Room”).",
+   "dateKind": "stated",
+   "occurrenceId": "206464bf-7b5d-4604-b047-84890646bfcb",
+   "mentionId": "fbb17e2b-f517-478b-9d91-c089e22176f8",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: April 20, 2024"
+   }
+  },
+  {
+   "id": 34,
+   "date": "2024-04-20",
+   "category": "other",
+   "title": "Envestnet and BCPE meet",
+   "description": "Between April 20 and the July 11 signing, Bain and its advisors conducted extensive due diligence on the Company, including numerous expert sessions with management.",
+   "disclosure": "From April 20, 2024 through the signing of the Merger Agreement on July 11, 2024, Bain and its advisors conducted due diligence on the Company, including reviewing materials in the Virtual Data Room, submitting diligence requests for additional information and documents, to which representatives of the Company and its advisors provided responses, and through a number of discussions with representatives of the Company and its advisors in various functions, including in over fifteen targeted “expert” due diligence sessions with members of Company management on a range of topics in order to aid Bain’s due diligence review of the Company, including in respect of the litigation involving the D&A Business.",
+   "dateKind": "stated",
+   "occurrenceId": "07c594e6-1d43-46b5-bb58-d13a64252237",
+   "mentionId": "6a449ccc-3c8f-4abb-a5c7-ba0eadd10fe8",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: April 20, 2024 through the signing of the Merger Agreement on July 11, 2024"
+   },
+   "retellings": [
+    {
+     "kind": "pluperfect_backstory",
+     "quote": "Representatives of Morgan Stanley stated that Morgan Stanley had discussed the D&A Business further with Bain and noted that while Bain believed the risks and contingencies associated with the D&A Business negatively affected the Company’s valuation, Bain’s offer was not contingent on a sale of the…",
+     "mentionId": "3003914b-f201-4c0b-9867-576e2df6a41d",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=3003914b-f201-4c0b-9867-576e2df6a41d#mk-3003914b-f201-4c0b-9867-576e2df6a41d"
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "date": "2024-04-26",
+   "category": "other",
+   "title": "Financial contacts Envestnet",
+   "description": "Financial Sponsor A initiated contact with the target by submitting an unsolicited proposal letter to Mr. Fox.",
+   "disclosure": "On April 26, 2024, a private equity firm we refer to as “Financial Sponsor A” submitted an unsolicited non-binding proposal letter to Mr. Fox to acquire the Company for a price in the range of $70.00-$75.00 per share, in cash (the “April Financial Sponsor A Proposal”).",
+   "dateKind": "stated",
+   "occurrenceId": "d89789f3-7f48-4489-9088-4579434cd3c8",
+   "mentionId": "97a21074-06e8-4299-898c-a6d1f56a9df4",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: April 26, 2024"
+   }
+  },
+  {
+   "id": 36,
+   "date": "2024-04-26",
+   "category": "bid",
+   "title": "Financial offer: terms indicated",
+   "description": "Financial Sponsor A submitted an unsolicited non-binding proposal to Mr. Fox to acquire the Company for $70.00-$75.00 per share in cash.",
+   "disclosure": "On April 26, 2024, a private equity firm we refer to as “Financial Sponsor A” submitted an unsolicited non-binding proposal letter to Mr. Fox to acquire the Company for a price in the range of $70.00-$75.00 per share, in cash (the “April Financial Sponsor A Proposal”).",
+   "dateKind": "stated",
+   "occurrenceId": "101f9d09-7051-43a4-be1c-ca1047b0acb4",
+   "mentionId": "bdcb4e70-51c9-460e-90c9-4ffec53e2568",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: April 26, 2024"
+   },
+   "bidder": "Financial Sponsor A"
+  },
+  {
+   "id": 37,
+   "date": "2024-04-26",
+   "category": "other",
+   "title": "Strategic contacts Envestnet",
+   "description": "Strategic Party A's representatives called Mr. Fox to inform him it intended to submit a non-binding proposal for the Company.",
+   "disclosure": "On April 26, 2024, representatives of a party we refer to as “Strategic Party A” called Mr. Fox to inform Mr. Fox that it intended to submit a non-binding proposal letter for the Company.",
+   "dateKind": "stated",
+   "occurrenceId": "bef93a86-ae41-437a-87f7-f16ecdf65c60",
+   "mentionId": "f621c0a1-cc9e-4657-b85f-310e912960ec",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: April 26, 2024"
+   }
+  },
+  {
+   "id": 38,
+   "date": "2024-04-27",
+   "category": "bid",
+   "title": "Strategic offer: terms indicated",
+   "description": "Strategic Party A submitted an unsolicited non-binding proposal to Mr. Fox to acquire the Company for $67.00-$71.00 per share in cash.",
+   "disclosure": "On April 27, 2024, Strategic Party A submitted an unsolicited non-binding proposal letter to Mr. Fox to acquire the Company for a price in the range of $67.00-$71.00 per share, in cash (the “April Strategic Party A Proposal”).",
+   "dateKind": "stated",
+   "occurrenceId": "40b9603b-0267-4b36-b05d-6255b66c0a3c",
+   "mentionId": "d94e759c-a480-400d-a0d4-2dc834c59cb4",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: April 27, 2024"
+   },
+   "bidder": "Strategic Party A"
+  },
+  {
+   "id": 39,
+   "date": "2024-04-29",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "The Board met with management, Paul Weiss and Morgan Stanley to review the recent April proposals and the bidders' financing capability.",
+   "disclosure": "On April 29, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance.",
+   "dateKind": "stated",
+   "occurrenceId": "a823999b-0170-4340-9572-282bd8b975ea",
+   "mentionId": "b49a54bd-1cff-4815-89b9-b93a656297a3",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: April 29, 2024"
+   }
+  },
+  {
+   "id": 40,
+   "date": "2024-04-29",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "The Envestnet Board met with management, Paul, Weiss and Morgan Stanley to review the terms of the two recent April bidder proposals.",
+   "disclosure": "On April 29, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance. Representatives of Morgan Stanley reviewed certain terms of the two recent April proposals with the Board.",
+   "dateKind": "stated",
+   "occurrenceId": "5b854984-60a5-4bff-90ea-4013cf788592",
+   "mentionId": "0ca48df6-b3a1-44d0-b4d4-322c74865aaa",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: April 29, 2024"
+   }
+  },
+  {
+   "id": 41,
+   "date": "2024-04-29",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "The Board directed its advisors and management to hold further discussions with Financial Sponsor A and Strategic Party A on their funding structures and regulatory risk.",
+   "disclosure": "After discussion, the Board determined that (i) its advisors and members of Company management should have discussions with representatives of Financial Sponsor A and Strategic Party A to obtain further detail on their proposed funding structures, the likelihood of them obtaining funding, the risk (of not obtaining or a delay in respect of) the required regulatory approvals",
+   "dateKind": "contained",
+   "occurrenceId": "c8484da3-8cd2-4e25-a664-eb3c7f1d236d",
+   "mentionId": "1fcb3fb4-de85-46af-b259-95a9000b07ee",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "assisted+verified: llm occasion match, anchor date verbatim in anchor span; anchor 2 paragraph(s) back"
+   }
+  },
+  {
+   "id": 42,
+   "date": "2024-04-29",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "The Board determined that, if viable, it would pursue NDAs and diligence access with Financial Sponsor A and Strategic Party A and require revised proposals by May 20, 2024 with more financing detail.",
+   "disclosure": "to Financial Sponsor A or Strategic Party A, to (a) negotiate and execute a non-disclosure agreement, (b) provide the applicable Bidder access to diligence materials and (c) request revised proposals by May 20, 2024, with such proposals including significantly greater detail on their proposed financing structures and financing sources.",
+   "dateKind": "contained",
+   "occurrenceId": "5eb994d9-5aff-4ebc-b11f-2efa8cf5c1a0",
+   "mentionId": "249e35a6-b34e-4af1-890b-dbaccf8439cd",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "assisted+verified: llm occasion match, anchor date verbatim in anchor span; anchor 2 paragraph(s) back"
+   }
+  },
+  {
+   "id": 43,
+   "date": "2024-04-29",
+   "category": "other",
+   "title": "Envestnet initiates outreach",
+   "description": "Morgan Stanley, on behalf of the Company, told Bain, Strategic Party A and Financial Sponsor A to submit revised proposals by May 20, 2024.",
+   "disclosure": "As part of ongoing discussions, representatives of Morgan Stanley subsequently notified each of Bain, Strategic Party A and Financial Sponsor A that they should submit a revised proposal by May 20, 2024.",
+   "dateKind": "interval",
+   "occurrenceId": "879f757f-aff2-45a9-b8aa-8e1a5fdbc5eb",
+   "mentionId": "bef36db7-cb5b-4755-8859-2c8c04516df6",
+   "dateStart": "2024-04-29",
+   "dateEnd": "2024-04-30",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 44,
+   "date": "2024-04-30",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "The Company met with Strategic Party A and Financial Sponsor A to discuss financing plans and regulatory risk, and Financial Sponsor A's counsel offered comfort on a clear skies provision.",
+   "disclosure": "Between April 30, 2024 and May 1, 2024, representatives of the Company and each of Strategic Party A and Financial Sponsor A met to discuss the Bidders’ respective financing plans, financing sources and potential regulatory risk associated with a potential strategic transaction with the Company. During those meetings legal counsel to Financial Sponsor A indicated that it would provide the Company with “comfort” on the “clear skies” provision as part of the bidding discussions.",
+   "dateKind": "stated",
+   "occurrenceId": "3534cd4a-b707-434c-b62f-a030c03e6b64",
+   "mentionId": "8e21dd9e-c716-4cbd-a77c-7032ec411c30",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: April 30, 2024 and May 1, 2024"
+   }
+  },
+  {
+   "id": 45,
+   "date": "2024-05-01",
+   "category": "other",
+   "title": "Envestnet contacts BCPE",
+   "description": "The D&A Business Financial Advisor conducted broad outreach to strategic and financial buyers, including a Bain affiliate, about acquiring the D&A Business.",
+   "disclosure": "In connection with the D&A Business sale process, during the period from mid-February to early May 2024, the D&A Business Financial Advisor conducted broad outreach to potential strategic and financial counterparties (including to an affiliate of Bain) to gauge their potential interest in acquiring the D&A Business.",
+   "dateKind": "stated",
+   "occurrenceId": "1d059b1c-bb4a-4bff-901a-7e9ff4f67532",
+   "mentionId": "c157ff24-4ade-4d66-8d65-ee5b885a96f7",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: mid-February to early May 2024"
+   }
+  },
+  {
+   "id": 46,
+   "date": "2024-05-05",
+   "category": "other",
+   "title": "Document agreed",
+   "description": "The Company and Financial Sponsor A executed a mutual non-disclosure agreement with a one-year standstill and a fallaway provision.",
+   "disclosure": "On May 5, 2024, the Company entered into a mutual non-disclosure agreement with Financial Sponsor A, which included a standstill provision for the benefit of the Company for a period of one year with a customary “fallaway” provision providing that the standstill obligations would terminate in certain circumstances, including upon the Company entering into a binding agreement related to the sale or a change of control of the Company.",
+   "dateKind": "stated",
+   "occurrenceId": "e96014fd-5649-4f0d-a88e-9bc159185649",
+   "mentionId": "b71fd52f-67fe-48da-a3ec-8f613f4c838a",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: May 5, 2024"
+   }
+  },
+  {
+   "id": 47,
+   "date": "2024-05-05",
+   "category": "other",
+   "title": "Document agreed",
+   "description": "Envestnet and Financial Sponsor A entered into a mutual non-disclosure agreement with a one-year standstill and fallaway provision, and the Company gave Financial Sponsor A data room access the same day.",
+   "disclosure": "On May 5, 2024, the Company entered into a mutual non-disclosure agreement with Financial Sponsor A, which included a standstill provision for the benefit of the Company for a period of one year with a customary “fallaway” provision providing that the standstill obligations would terminate in certain circumstances, including upon the Company entering into a binding agreement related to the sale or a change of control of the Company. On May 5, 2024, the Company provided representatives of Financial Sponsor A with access to the Virtual Data Room.",
+   "dateKind": "stated",
+   "occurrenceId": "567338ab-f322-42fe-a8cc-146fd29ab6e2",
+   "mentionId": "1a6fe649-08e6-451a-8a8e-0aa678fdad99",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: May 5, 2024"
+   }
+  },
+  {
+   "id": 48,
+   "date": "2024-05-08",
+   "category": "other",
+   "title": "Document agreed",
+   "description": "The Company and Strategic Party A entered into a mutual NDA with a one-year standstill containing a customary fallaway provision.",
+   "disclosure": "On May 8, 2024, the Company entered into a mutual non-disclosure agreement with Strategic Party A, which included a standstill provision for the benefit of the Company for a period of one year with a customary “fallaway” provision providing that the standstill obligations would terminate in certain circumstances, including upon the Company entering into a binding agreement related to the sale or a change of control of the Company.",
+   "dateKind": "stated",
+   "occurrenceId": "64c7c9f1-6597-4771-ab86-8d01d07a10fc",
+   "mentionId": "51214398-d447-42a6-816c-fe0ca8cd1c14",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: May 8, 2024"
+   }
+  },
+  {
+   "id": 49,
+   "date": "2024-05-08",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "The Board met with Company management and Paul, Weiss to discuss the D&A Business sale process and long-range projections.",
+   "disclosure": "Also on May 8, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss in attendance.",
+   "dateKind": "stated",
+   "occurrenceId": "3e1b00df-d054-4633-8bd6-4e82d6627b45",
+   "mentionId": "3bc7bb31-c0d0-446c-b5e0-c5f4bccdf0b2",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: May 8, 2024"
+   }
+  },
+  {
+   "id": 50,
+   "date": "2024-05-20",
+   "category": "bid",
+   "title": "Financial offer: $72.50/share",
+   "description": "Financial Sponsor A submitted a revised non-binding all-cash proposal to acquire the Company at $72.50 per share.",
+   "disclosure": "On May 20, 2024, Financial Sponsor A submitted a revised non-binding proposal to acquire the Company for $72.50 per share, in cash (the “May Financial Sponsor A Proposal”), representing a premium of twenty-eight percent (28%) to the Company’s Unaffected Share Price.",
+   "dateKind": "stated",
+   "occurrenceId": "aa091b62-f02b-4adb-ab7f-d1b71864199e",
+   "mentionId": "6a950c3b-90fc-4cff-9fed-433878fdae03",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: May 20, 2024"
+   },
+   "bidder": "Financial Sponsor A",
+   "price": 72.5
+  },
+  {
+   "id": 51,
+   "date": "2024-05-20",
+   "category": "bid",
+   "title": "BCPE offer: $67.50/share",
+   "description": "Bain submitted a revised non-binding all-cash proposal to acquire the Company at $67.50 per share.",
+   "disclosure": "On May 20, 2024, Bain submitted a revised non-binding proposal to acquire the Company for $67.50 per share, in cash (the “May Bain Proposal”), representing a premium of 19.4% to the Company’s Unaffected Share Price.",
+   "dateKind": "stated",
+   "occurrenceId": "debfb80a-caee-4331-b724-8f310381e0a2",
+   "mentionId": "f97198cb-61a9-483d-9b3c-a16cca35f003",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: May 20, 2024"
+   },
+   "bidder": "BCPE Pequod Buyer, Inc.",
+   "price": 67.5
+  },
+  {
+   "id": 52,
+   "date": "2024-05-21",
+   "category": "bid",
+   "title": "Strategic offer: $71/share",
+   "description": "Strategic Party A submitted a revised non-binding all-cash proposal to acquire the Company at $71.00 per share.",
+   "disclosure": "On May 21, 2024, Strategic Party A submitted a revised non-binding proposal to acquire the Company for $71.00 per share, in cash (the “May Strategic Party A Proposal,” together with the May Financial Sponsor A Proposal and the May Bain Proposal, the “May Proposals”), representing a premium of 25.6% to the Company’s Unaffected Share Price.",
+   "dateKind": "stated",
+   "occurrenceId": "5d527840-eb14-4b91-9773-38f9a0bdcd8a",
+   "mentionId": "86e76b43-d035-4c9a-8baf-6dfc636cc265",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: May 21, 2024"
+   },
+   "bidder": "Strategic Party A",
+   "price": 71
+  },
+  {
+   "id": 53,
+   "date": "2024-05-23",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "The Envestnet Board met with management, Paul Weiss and Morgan Stanley to review the May Proposals, financing structures and pricing dynamics among the bidders.",
+   "disclosure": "On May 23, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance. The Board reviewed the May Proposals and representatives of Morgan Stanley discussed certain financial aspects of the proposals. The representatives of Morgan Stanley discussed each Bidder’s proposed financing structure and sources, and the anticipated time to signing of definitive transaction documentation, if the Board determined to proceed in discussions with the Bidders. The representatives of Morgan Stanley also noted both Strategic Party A and Financial Sponsor A were able to offer a higher price for the Company in part due to their expectations that the transaction would be able to achieve synergies.",
+   "dateKind": "stated",
+   "occurrenceId": "57830dd8-0fd5-4616-9fb6-a10f972a68c6",
+   "mentionId": "397b2011-8eaf-457a-bbf8-e3914ee5d362",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: May 23, 2024"
+   },
+   "retellings": [
+    {
+     "kind": "pluperfect_backstory",
+     "quote": "Representatives of Morgan Stanley and Company management updated the Board on discussions with the Bidders and noted that (i) representatives of Strategic Party A had reached out to seek feedback on the June Strategic Party A Proposal and that representatives of Morgan Stanley and Company managemen…",
+     "mentionId": "e5164af9-cb92-4484-bb95-4642dfc2ebc5",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=e5164af9-cb92-4484-bb95-4642dfc2ebc5#mk-e5164af9-cb92-4484-bb95-4642dfc2ebc5"
+    }
+   ]
+  },
+  {
+   "id": 54,
+   "date": "2024-05-23",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "After considering that no bidder had fully committed financing, the Board decided to continue discussions with all bidders.",
+   "disclosure": "After discussion, which included, among other things, consideration of the fact that none of the Bidders yet had fully committed financing, the Board determined to proceed in discussions with all of the Bidders.",
+   "dateKind": "contained",
+   "occurrenceId": "1383e75f-d934-4c49-b6d1-503cfaf33568",
+   "mentionId": "4dcef3a0-0baa-4816-ba48-e84b1e0ff8a6",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "assisted+verified: llm occasion match, anchor date verbatim in anchor span; anchor 1 paragraph(s) back"
+   }
+  },
+  {
+   "id": 55,
+   "date": "2024-05-23",
+   "category": "other",
+   "title": "Envestnet initiates outreach",
+   "description": "The Board directed Morgan Stanley to inform each Bidder that final bids were due by June 19, 2024 with complete diligence and committed financing.",
+   "disclosure": "The Board directed Morgan Stanley to communicate with each Bidder and instruct each Bidder that final bids would be due by June 19, 2024, with the aim of having complete diligence and fully committed financing by that date (which Morgan Stanley did thereafter).",
+   "dateKind": "contained",
+   "occurrenceId": "ea458650-af73-404f-9f57-3b793f76bebe",
+   "mentionId": "d6cd1221-6371-45dd-866c-a8e332c52e48",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "assisted+verified: llm occasion match, anchor date verbatim in anchor span; anchor 1 paragraph(s) back"
+   }
+  },
+  {
+   "id": 56,
+   "date": "2024-05-23",
+   "category": "document",
+   "title": "Draft shared",
+   "description": "Bidders were instructed to submit an initial markup of the Draft Merger Agreement, to be provided by Paul, Weiss in the data room, along with their bids.",
+   "disclosure": "Bidders were also instructed to provide an initial markup of a draft merger agreement to be provided by Paul, Weiss in the Virtual Data Room (the “Draft Merger Agreement”) with their bids.",
+   "dateKind": "interval",
+   "occurrenceId": "37cba253-4f1d-459f-93b8-a6b5563b16e9",
+   "mentionId": "3818d6b3-4b7d-44ca-b3f6-f4ab9fe702ea",
+   "dateStart": "2024-05-23",
+   "dateEnd": "2024-05-30",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 57,
+   "date": "2024-05-30",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "The Envestnet Board held a meeting on May 30, 2024 with management, Paul Weiss and Morgan Stanley.",
+   "disclosure": "On May 30, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance.",
+   "dateKind": "stated",
+   "occurrenceId": "46321c80-ef58-4ca3-a093-b73aab699494",
+   "mentionId": "7495b49a-fc31-4faf-b780-b2a51c9cef4a",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: May 30, 2024"
+   }
+  },
+  {
+   "id": 58,
+   "date": "2024-05-30",
+   "category": "document",
+   "title": "Morgan Stanley delivers relationship disclosure letter",
+   "description": "Prior to the May 30, 2024 board meeting, Morgan Stanley delivered an updated relationship disclosure letter describing its relationships with the Company and the three Bidders and their affiliates.",
+   "disclosure": "On May 30, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance. Prior to the meeting, representatives of Morgan Stanley delivered an updated relationship disclosure letter to the Board describing its relationships with the Company, each of the three Bidders and their majority-owned affiliates.",
+   "dateKind": "stated",
+   "occurrenceId": "0ea503a2-16a2-4e87-9118-879f880bc562",
+   "mentionId": "4e095f5b-02bc-46ec-b8e1-329f67472ab4",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: May 30, 2024"
+   }
+  },
+  {
+   "id": 59,
+   "date": "2024-05-30",
+   "category": "document",
+   "title": "Management projections delivered",
+   "description": "At the May 30, 2024 meeting, Company management reviewed the updated May Projections with the Board.",
+   "disclosure": "On May 30, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance. Prior to the meeting, representatives of Morgan Stanley delivered an updated relationship disclosure letter to the Board describing its relationships with the Company, each of the three Bidders and their majority-owned affiliates. Members of Company management reviewed the May Projections (as defined and further described in the section entitled “The Merger—Projections” beginning on page 66 of this Proxy Statement) with the Board",
+   "dateKind": "stated",
+   "occurrenceId": "0dad99a5-03d2-4ffd-b926-41493f1ebcf3",
+   "mentionId": "0430245d-e9de-4523-aa27-1deb0cb614dd",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: May 30, 2024"
+   }
+  },
+  {
+   "id": 60,
+   "date": "2024-06-05",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "Paul, Weiss reviewed the Board's fiduciary duties and discussed regulatory risk for each bidder, noting a deal with Financial Sponsor A could be less certain and slower to close than with Bain or Strategic Party A.",
+   "disclosure": "Representatives of Paul, Weiss reviewed with the Board its fiduciary duties in connection with conducting a process for a potential transaction involving the sale of the Company. Representatives of Paul, Weiss then discussed the regulatory risk associated with each of the Bidders, reflecting further diligence and discussions with the each of the Bidders; ultimately noting that a potential strategic transaction with Financial Sponsor A could be less certain to close and could likely take longer to close than a transaction with Bain or Strategic Party A.",
+   "dateKind": "contained",
+   "occurrenceId": "b9fdbcf8-6ba1-4abc-889e-50b3d0e1dda1",
+   "mentionId": "bccdf6d5-bc9b-4a1e-a41f-7c51d98fcbe1",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (60) as dated mention"
+   }
+  },
+  {
+   "id": 61,
+   "date": "2024-06-05",
+   "category": "other",
+   "title": "Draft shared",
+   "description": "The Board approved the May Projections for Morgan Stanley's use and directed Paul, Weiss to finalize the Draft Merger Agreement, which was posted to the data room on June 5, 2024.",
+   "disclosure": "Following discussion, the Board (i) approved the May Projections for use and reliance by Morgan Stanley and (ii) instructed Paul, Weiss to move forward with finalizing the Draft Merger Agreement to post to the Virtual Data Room (which it did on June 5, 2024).",
+   "dateKind": "stated",
+   "occurrenceId": "6bbc73d9-bd12-4ceb-9cf7-66859e80da3a",
+   "mentionId": "646207bc-367f-493a-891a-ac616d6b3be1",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 5, 2024"
+   }
+  },
+  {
+   "id": 62,
+   "date": "2024-06-12",
+   "category": "bid",
+   "title": "Indication of interest received",
+   "description": "On June 12, 2024, Envestnet received round-two proposals from potential buyers for the D&A Business valuing it between $100 million and $220 million.",
+   "disclosure": "On June 12, 2024, the Company received “round two” proposals from potential buyers to acquire the D&A Business, which proposals valued the D&A Business from $100 million to $220 million and requested further information on the public litigation involving the D&A Business.",
+   "dateKind": "stated",
+   "occurrenceId": "6b1f3760-6c2c-4ddb-a766-94713bda43d7",
+   "mentionId": "44dc701c-f77f-4a81-bd43-4a5ddb15697b",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 12, 2024"
+   }
+  },
+  {
+   "id": 63,
+   "date": "2024-06-12",
+   "category": "other",
+   "title": "Process paused",
+   "description": "Financial Sponsor A sent a letter to Mr. Fox on June 12, 2024 stating it would not continue discussions with the Company because it could not submit a final proposal on the requested timeline.",
+   "disclosure": "On June 12, 2024, Financial Sponsor A submitted a letter to Mr. Fox (the “June 12 Letter”) that stated that, following internal discussions, Financial Sponsor A had decided it would not be continuing discussions with the Company with respect to a potential strategic transaction due to its inability to submit a final proposal on the timeline requested.",
+   "dateKind": "stated",
+   "occurrenceId": "b5da2f93-ec04-43a7-8591-a78a6bd2179e",
+   "mentionId": "deeee459-f632-4d5b-b666-e7bc40feadb0",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 12, 2024"
+   }
+  },
+  {
+   "id": 64,
+   "date": "2024-06-12",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "After receiving the June 12 Letter, the Board requested to meet with Company management and its advisors.",
+   "disclosure": "The June 12 Letter, was promptly shared with the Board, who requested to meet with Company management and its advisors.",
+   "dateKind": "contained",
+   "occurrenceId": "05cdec1a-2d63-4edc-b6a1-ea107751ad68",
+   "mentionId": "3db88623-7098-4dfd-9c7e-bb7da2302dd8",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (62) as dated mention"
+   }
+  },
+  {
+   "id": 65,
+   "date": "2024-06-13",
+   "category": "other",
+   "title": "Envestnet contacts Financial",
+   "description": "Morgan Stanley, acting for the target, contacted Financial Sponsor A to discuss what diligence information it felt was missing.",
+   "disclosure": "On June 13, 2024, representatives of Morgan Stanley contacted Financial Sponsor A to discuss additional detail on what information Financial Sponsor A felt had not been provided.",
+   "dateKind": "stated",
+   "occurrenceId": "be27a1d3-8902-4585-b763-8b186a46e58c",
+   "mentionId": "0216e073-d609-48ac-8ef9-38d778dd6e45",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 13, 2024"
+   }
+  },
+  {
+   "id": 66,
+   "date": "2024-06-13",
+   "category": "document",
+   "title": "Merger agreement mark-up exchanged",
+   "description": "Ropes and Gray, as Bain's legal counsel, submitted a markup of the draft merger agreement to Paul, Weiss.",
+   "disclosure": "On June 13, 2024, Ropes and Gray LLP (“Ropes”), legal counsel for Bain, submitted a markup of the Draft Merger Agreement to Paul, Weiss.",
+   "dateKind": "stated",
+   "occurrenceId": "cd07ccf5-c65c-4540-bbfb-497516342332",
+   "mentionId": "902ec8dd-b32a-4b67-87ea-c1365d547031",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 13, 2024"
+   }
+  },
+  {
+   "id": 67,
+   "date": "2024-06-14",
+   "category": "document",
+   "title": "Merger agreement mark-up exchanged",
+   "description": "Legal counsel for Strategic Party A submitted a markup of the draft merger agreement to Paul, Weiss.",
+   "disclosure": "On June 14, 2024, legal counsel for Strategic Party A submitted a markup of the Draft Merger Agreement to Paul, Weiss.",
+   "dateKind": "stated",
+   "occurrenceId": "4c331f5c-c8bd-4d4a-aa84-02e2ca96daeb",
+   "mentionId": "eae9eb53-ae9e-4c24-a2b3-b48b29872ca8",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 14, 2024"
+   }
+  },
+  {
+   "id": 68,
+   "date": "2024-06-14",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "The Envestnet board met with management, Paul Weiss and Morgan Stanley to discuss Financial Sponsor A's withdrawal from the process.",
+   "disclosure": "On June 14, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance. Representatives from Morgan, Stanley updated the Board on developments since their last meeting, primarily the June 12 Letter and Financial Sponsor A’s stated withdrawal from the discussions with the Company.",
+   "dateKind": "stated",
+   "occurrenceId": "d4f5c42e-e638-4538-96d0-6e60d16cdad4",
+   "mentionId": "8953ed29-beeb-4254-bae6-dd9c141c11f2",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 14, 2024"
+   }
+  },
+  {
+   "id": 69,
+   "date": "2024-06-16",
+   "category": "other",
+   "title": "Envestnet contacts Bidders",
+   "description": "With Board authorization, Company representatives gave each active bidder a verbal update on the ongoing D&A Business sale process.",
+   "disclosure": "On June 16, 2024 and June 17, 2024, with the authorization of the Board, representatives of the Company provided each of the active Bidders with a verbal update on the Company’s ongoing process to sell the D&A Business (the “D&A Business Process Update”).",
+   "dateKind": "stated",
+   "occurrenceId": "77c9343d-a3e5-499a-b4c6-935f9f9cb44b",
+   "mentionId": "e3c4da8b-3827-4027-ac46-520c396f0af5",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 16, 2024 and June 17, 2024"
+   }
+  },
+  {
+   "id": 70,
+   "date": "2024-06-17",
+   "category": "other",
+   "title": "Process paused",
+   "description": "Financial Sponsor A confirmed it would not continue in the sale process, reiterating its position from the June 12 Letter.",
+   "disclosure": "Financial Sponsor A responded four days later, on June 17, 2024, and re-affirmed that it did not wish to continue in the process, as outlined in the June 12 Letter.",
+   "dateKind": "stated",
+   "occurrenceId": "57172b7d-96eb-42da-abb8-d60a56aeca76",
+   "mentionId": "d24de2f6-582a-42ef-b490-9441fd35f277",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 17, 2024"
+   }
+  },
+  {
+   "id": 71,
+   "date": "2024-06-18",
+   "category": "document",
+   "title": "Morgan Stanley delivers relationship disclosure letter",
+   "description": "Morgan Stanley delivered an updated relationship disclosure letter to the Board covering its relationships with the Company and the three Bidders.",
+   "disclosure": "On June 18, 2024, representatives of Morgan Stanley delivered an updated relationship disclosure letter to the Board describing its relationships with the Company, each of the three Bidders and their majority-owned affiliates.",
+   "dateKind": "stated",
+   "occurrenceId": "e3444acc-1320-4c3d-9c81-ae8a4883c57d",
+   "mentionId": "8f5e67c5-c880-4b9b-835f-a6bbdb26b7ca",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 18, 2024"
+   }
+  },
+  {
+   "id": 72,
+   "date": "2024-06-18",
+   "category": "other",
+   "title": "Bidder outreach to Envestnet",
+   "description": "Strategic Party A told Mr. Fox it lacked financing to submit a final proposal by the June 19 deadline.",
+   "disclosure": "On June 18, 2024, representatives of Strategic Party A contacted Mr. Fox and stated that Strategic Party A did not have the financing necessary to submit a final proposal to acquire the Company and therefore would not be in a position to submit a final proposal by June 19, 2024.",
+   "dateKind": "stated",
+   "occurrenceId": "77c60676-b291-4607-aac3-aa6f256b41e0",
+   "mentionId": "08f8e752-9141-4547-833e-397c6c2e7f7f",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 18, 2024"
+   }
+  },
+  {
+   "id": 73,
+   "date": "2024-06-19",
+   "category": "bid",
+   "title": "Indication of interest received: $62.75/share",
+   "description": "Bain submitted a \"final\" proposal to acquire the Company for $62.75 per share in cash plus contingent additional consideration tied to D&A Business sale proceeds.",
+   "disclosure": "On June 19, 2024, Bain and its advisors submitted a “final” proposal letter to acquire the Company for (i) $62.75 per share, in cash, plus (ii) an additional amount, in cash, equal to any consideration received by the Company in respect of the sale of the D&A Business prior to the closing of a transaction with the Company and Bain provided that net proceeds from the sale of the D&A Business exceeded $50 million and that any such transaction was consummated on such terms reasonably acceptable to Bain (the “June Bain Proposal”).",
+   "dateKind": "stated",
+   "occurrenceId": "10d6c8c8-a467-484a-bd89-55d3b6ac5937",
+   "mentionId": "34b520ee-6159-4e58-92bb-dfe5d7826857",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 19, 2024"
+   },
+   "price": 62.75
+  },
+  {
+   "id": 74,
+   "date": "2024-06-19",
+   "category": "bid",
+   "title": "BCPE offer: $62.75/share",
+   "description": "Bain submitted a final proposal letter to acquire the Company for $62.75 per share in cash plus a contingent payment tied to net proceeds from the D&A Business sale.",
+   "disclosure": "On June 19, 2024, Bain and its advisors submitted a “final” proposal letter to acquire the Company for (i) $62.75 per share, in cash, plus (ii) an additional amount, in cash, equal to any consideration received by the Company in respect of the sale of the D&A Business prior to the closing of a transaction with the Company and Bain provided that net proceeds from the sale of the D&A Business exceeded $50 million and that any such transaction was consummated on such terms reasonably acceptable to Bain",
+   "dateKind": "stated",
+   "occurrenceId": "61f95a23-9369-456f-83cf-810f5d0335f8",
+   "mentionId": "0a9f8b41-418b-4fa5-86b1-7ca997891622",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 19, 2024"
+   },
+   "bidder": "BCPE Pequod Buyer, Inc.",
+   "price": 62.75
+  },
+  {
+   "id": 75,
+   "date": "2024-06-19",
+   "category": "bid",
+   "title": "Indication of interest received",
+   "description": "The June Bain Proposal represented an 11% premium to the Unaffected Share Price and disclosed its financing sources, including approximately $1.8 billion of equity commitments from Bain-advised funds and co-investors.",
+   "disclosure": "The June Bain Proposal was not contingent on the sale of the D&A Business and, assuming no additional consideration was paid in respect of the sale of the D&A Business, the June Bain Proposal represented a premium of eleven percent (11%) to the Company’s Unaffected Share Price. The June Bain Proposal noted that the proposed aggregate purchase price would be funded with (i) committed debt and preferred equity financing and (ii) the remainder (approximately $1.8 billion) funded by equity commitments from funds advised by Bain and third-party co-investors and additional investments from strategic partners.",
+   "dateKind": "contained",
+   "occurrenceId": "7c749488-990a-4605-9ddc-45df5153601c",
+   "mentionId": "9805c435-b40a-475f-93c1-7ad0bbb066fc",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (74) as dated mention"
+   }
+  },
+  {
+   "id": 76,
+   "date": "2024-06-19",
+   "category": "bid",
+   "title": "BCPE offer: terms indicated",
+   "description": "The June Bain Proposal represented an 11% premium to the Company's unaffected share price and was not contingent on the D&A Business sale.",
+   "disclosure": "The June Bain Proposal was not contingent on the sale of the D&A Business and, assuming no additional consideration was paid in respect of the sale of the D&A Business, the June Bain Proposal represented a premium of eleven percent (11%) to the Company’s Unaffected Share Price.",
+   "dateKind": "contained",
+   "occurrenceId": "a344f8f7-b2ad-4f2f-9909-8b5fde669875",
+   "mentionId": "e8c96bf1-496a-4bd3-b5cc-678ab8120511",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (74) as dated mention"
+   },
+   "bidder": "BCPE Pequod Buyer, Inc."
+  },
+  {
+   "id": 77,
+   "date": "2024-06-19",
+   "category": "bid",
+   "title": "BCPE offer: terms indicated",
+   "description": "Bain described the financing structure for the June Bain Proposal, including committed debt/preferred equity and roughly $1.8 billion in equity commitments.",
+   "disclosure": "The June Bain Proposal noted that the proposed aggregate purchase price would be funded with (i) committed debt and preferred equity financing and (ii) the remainder (approximately $1.8 billion) funded by equity commitments from funds advised by Bain and third-party co-investors and additional investments from strategic partners.",
+   "dateKind": "contained",
+   "occurrenceId": "58817653-3871-4c68-a0a6-712ecaa22bff",
+   "mentionId": "9db72e55-eb77-498a-9663-0a2716aba644",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (74) as dated mention"
+   },
+   "bidder": "BCPE Pequod Buyer, Inc."
+  },
+  {
+   "id": 78,
+   "date": "2024-06-20",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "The Envestnet Board met on June 20, 2024 with management, Paul, Weiss, and Morgan Stanley to consider the June Bain Proposal.",
+   "disclosure": "On June 20, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance.",
+   "dateKind": "stated",
+   "occurrenceId": "3588cb25-ad14-4573-af71-44edebf76923",
+   "mentionId": "292375c6-49cc-4f7f-a54a-466ea9312e75",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 20, 2024"
+   }
+  },
+  {
+   "id": 79,
+   "date": "2024-06-20",
+   "category": "document",
+   "title": "Relationship disclosure letter delivered",
+   "description": "Ahead of the June 20 board meeting, Morgan Stanley delivered a written update to its relationship disclosure letter describing its relationships with the Company and the Bidders.",
+   "disclosure": "On June 20, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance. Prior to the meeting, representatives of Morgan Stanley delivered a written update to its relationship disclosure letter to the Board describing its relationships with the Company, each of the Bidders and their majority-owned affiliates.",
+   "dateKind": "stated",
+   "occurrenceId": "61f39b51-58c7-486e-8d6d-d59fc04cd057",
+   "mentionId": "a505d807-8c1a-4c9a-8d92-d0f9ce66cc20",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 20, 2024"
+   }
+  },
+  {
+   "id": 80,
+   "date": "2024-06-20",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "The Board directed management and Morgan Stanley to incorporate the D&A Business sale into the financial analysis and agreed to reconvene the next day.",
+   "disclosure": "After discussion, the Board determined (i) Company management should provide Morgan Stanley with the amount of net proceeds expected from the sale of the D&A Business based on the “round two” proposals and ongoing negotiations, (ii) Morgan Stanley should reflect the sale of the D&A Business and the associated reduction to corporate expenses based on its ongoing financial analyses and (iii) to reconvene the following day to further consider the June Bain Proposal with the benefit of Morgan Stanley’s ongoing financial analyses.",
+   "dateKind": "contained",
+   "occurrenceId": "4918f7d5-5a00-40b5-a63e-603e61682768",
+   "mentionId": "575a8bde-9c84-4715-a40a-350a67a0f2db",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (77) as dated mention"
+   }
+  },
+  {
+   "id": 81,
+   "date": "2024-06-21",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "The Envestnet Board reconvened on June 21, 2024 with management, Paul, Weiss, and Morgan Stanley to continue discussing the June Bain Proposal.",
+   "disclosure": "On June 21, 2024, the Board met to continue the discussion held the previous day with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance.",
+   "dateKind": "stated",
+   "occurrenceId": "8aa62047-3693-4669-ad15-46b04f7ba1a6",
+   "mentionId": "a0941bdf-d00d-4d11-af77-cd1dc7269e2c",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 21, 2024"
+   }
+  },
+  {
+   "id": 82,
+   "date": "2024-06-21",
+   "category": "document",
+   "title": "Management projections delivered",
+   "description": "Company management reviewed updates to the May Projections with the Board, including a 67% probability weighting for financial results from new initiatives.",
+   "disclosure": "Representatives of Company management reviewed with the Board the limited updates to the May Projections and assumptions contained therein, specifically (i) that its best then-currently available estimate was that the probability of achieving the financial results expected to be generated by new initiatives should be subject to an additional sixty-seven percent (67%) probability weighting of achieving such results",
+   "dateKind": "contained",
+   "occurrenceId": "ec822855-d32f-414d-ae76-2607a460a294",
+   "mentionId": "049bdf86-ddd9-41b3-a522-939bf0059232",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (78) as dated mention"
+   }
+  },
+  {
+   "id": 83,
+   "date": "2024-06-21",
+   "category": "document",
+   "title": "Management projections delivered",
+   "description": "The Board approved Management Projections for Morgan Stanley's use in its financial analyses and fairness opinion.",
+   "disclosure": "After discussion, the Board approved Management Projections (as defined and described in the section further described in the section entitled “The Merger—Projections” beginning on page 66 of this Proxy Statement) for Morgan Stanley’s use and reliance upon such forecasts in performing its financial analyses relating to the rendering of its fairness opinion to the Board as described in the section entitled “The Merger— Opinion of Morgan Stanley” beginning on page 56 of this Proxy Statement.",
+   "dateKind": "contained",
+   "occurrenceId": "7b32f083-9bf8-400c-8434-5adbfdfe8c98",
+   "mentionId": "b76a2407-4f31-4be1-95e1-4008d6a99cd8",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (78) as dated mention"
+   }
+  },
+  {
+   "id": 84,
+   "date": "2024-06-21",
+   "category": "document",
+   "title": "Merger agreement mark-up exchanged",
+   "description": "Paul, Weiss reviewed Bain's mark-up of the Draft Merger Agreement submitted with the June Bain Proposal, noting it was more favorable than the June 13 draft, including a limited scope of representations and an increased Parent Termination Fee.",
+   "disclosure": "Representatives of Paul, Weiss reviewed the material terms of the Draft Merger Agreement, noting that the mark-up of the Draft Merger Agreement submitted in connection with the June Bain Proposal was more favorable than the prior draft submitted on June 13, 2024 because, among other reasons, the markup limited the scope of the Company’s representations and warranties, increased the Parent Termination Fee, and increased the cap on interest payable by Parent or the Company in the event that such party failed to timely pay the Parent Termination Fee or the Company Termination fee, as applicable.",
+   "dateKind": "contained",
+   "occurrenceId": "a914fcb7-3fb2-455e-a63c-9d06d60306e9",
+   "mentionId": "cfe52e30-3712-48c3-bd31-67ebd50edf7c",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (78) as dated mention"
+   }
+  },
+  {
+   "id": 85,
+   "date": "2024-06-21",
+   "category": "bid",
+   "title": "Envestnet board meets",
+   "description": "The Board authorized Morgan Stanley to counter Bain's proposal with $64.00 per share in cash and one week of exclusivity, conditioned on the deal not being contingent on the D&A Business sale.",
+   "disclosure": "After discussion, Morgan Stanley was authorized by the Board to counter Bain’s proposal with a price of $64.00 per share in cash with one week of exclusivity, subject to Bain’s confirmation that the consummation of the potential transaction would not be subject to the successful sale of the D&A Business.",
+   "dateKind": "contained",
+   "occurrenceId": "386d7811-29c9-47ba-9e33-5d46717d6157",
+   "mentionId": "d5211eab-1118-40ac-be95-091d24bdc7fa",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (78) as dated mention"
+   },
+   "price": 64
+  },
+  {
+   "id": 86,
+   "date": "2024-06-21",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Morgan Stanley called Bain and delivered the Board's counter-offer discussed at the June 21 board meeting.",
+   "disclosure": "On June 21, 2024, representatives of Morgan Stanley spoke with Bain and presented the counter-offer discussed at the Board’s June 21, 2024 meeting.",
+   "dateKind": "stated",
+   "occurrenceId": "c3d1aa67-03ba-4c26-97dc-6d5e2abb2cca",
+   "mentionId": "64170135-4de5-46f6-9f91-a788657ea17f",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 21, 2024"
+   }
+  },
+  {
+   "id": 87,
+   "date": "2024-06-21",
+   "category": "other",
+   "title": "Strategic contacts Envestnet",
+   "description": "A representative of Strategic Party A emailed Mr. Fox to notify him that Strategic Party A would submit a non-binding proposal the next day.",
+   "disclosure": "On June 21, 2024, a representative of Strategic Party A emailed Mr. Fox to communicate that Strategic Party A would submit a non-binding proposal for the Company the following day.",
+   "dateKind": "stated",
+   "occurrenceId": "75561433-d6a1-4070-9696-bdbff6a7c862",
+   "mentionId": "85472cec-b73a-4981-aea8-4d53c6d13133",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 21, 2024"
+   }
+  },
+  {
+   "id": 88,
+   "date": "2024-06-21",
+   "category": "other",
+   "title": "Envestnet contacts Financial",
+   "description": "Mr. Fox contacted a senior representative of Financial Sponsor A, who indicated Financial Sponsor A could not make a revised offer.",
+   "disclosure": "Also on June 21, 2024, Mr. Fox contacted a senior representative of Financial Sponsor A who stated that Financial Sponsor A was not in a position to make a revised offer for the Company.",
+   "dateKind": "stated",
+   "occurrenceId": "88681d3a-ab1a-4de8-a8d6-79df0cfa559a",
+   "mentionId": "d0d5ea19-f6bc-453c-898a-389027795f9f",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 21, 2024"
+   }
+  },
+  {
+   "id": 89,
+   "date": "2024-06-22",
+   "category": "bid",
+   "title": "BCPE offer: $63/share",
+   "description": "Bain conveyed to Morgan Stanley an offer of $63.00 per share in cash with an exclusivity period through July 10, 2024, and confirmed the deal would not be conditioned on the D&A Business sale.",
+   "disclosure": "On June 22, 2024, a representative of Bain contacted Morgan Stanley with an offer price of $63.00 per share in cash with an exclusivity period through July 10, 2024. Bain also confirmed that the consummation of the potential transaction would not be subject to the successful sale of the D&A Business.",
+   "dateKind": "stated",
+   "occurrenceId": "bc10100f-f1df-4eeb-b676-ee1b76b62888",
+   "mentionId": "2281cdbc-cb0c-47b1-8586-f9c14dedd24c",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 22, 2024"
+   },
+   "bidder": "BCPE Pequod Buyer, Inc.",
+   "price": 63
+  },
+  {
+   "id": 90,
+   "date": "2024-06-22",
+   "category": "exclusivity",
+   "title": "BCPE requests exclusivity",
+   "description": "Bain requested an exclusivity period through July 10, 2024 as part of its offer conveyed to Morgan Stanley.",
+   "disclosure": "On June 22, 2024, a representative of Bain contacted Morgan Stanley with an offer price of $63.00 per share in cash with an exclusivity period through July 10, 2024.",
+   "dateKind": "stated",
+   "occurrenceId": "e4212fac-9195-49d5-9612-d51b27e946f3",
+   "mentionId": "1f99982f-7ab0-4f9f-a19c-8d814029e4dc",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 22, 2024"
+   }
+  },
+  {
+   "id": 91,
+   "date": "2024-06-22",
+   "category": "other",
+   "title": "Strategic contacts Envestnet",
+   "description": "Strategic Party A, a pseudonymous bidder, reached out to Mr. Fox with a revised non-binding acquisition proposal.",
+   "disclosure": "On June 22, 2024, Strategic Party A submitted a revised non-binding proposal to Mr. Fox to acquire the Company for $70.00 per share, in cash (the “June Strategic Party A Proposal”), representing a premium of 23.8% to the Company’s Unaffected Share Price, assuming no additional consideration was paid in respect of the sale of the D&A Business.",
+   "dateKind": "stated",
+   "occurrenceId": "eff3053c-bc59-42ea-b363-507cef159c33",
+   "mentionId": "72dab6de-8ab3-439b-973f-6eba4e99eee7",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 22, 2024"
+   }
+  },
+  {
+   "id": 92,
+   "date": "2024-06-22",
+   "category": "bid",
+   "title": "Strategic offer: $70/share",
+   "description": "Strategic Party A submitted a revised non-binding proposal to acquire Envestnet for $70.00 per share in cash, a 23.8% premium, to be funded via debt, preferred equity, a primary equity raise and rollover investments.",
+   "disclosure": "On June 22, 2024, Strategic Party A submitted a revised non-binding proposal to Mr. Fox to acquire the Company for $70.00 per share, in cash (the “June Strategic Party A Proposal”), representing a premium of 23.8% to the Company’s Unaffected Share Price, assuming no additional consideration was paid in respect of the sale of the D&A Business. The June Strategic Party A Proposal stated that Strategic Party A envisioned it would fund the proposed aggregate purchase price with a combination of debt financing, preferred equity financing, proceeds from a primary equity raise in Strategic Party A’s equity and strategic rollover investments.",
+   "dateKind": "stated",
+   "occurrenceId": "3921297e-c55b-4937-9812-bb7ff4652d4b",
+   "mentionId": "3c29de6b-e06b-4700-931e-3780230c1c14",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 22, 2024"
+   },
+   "bidder": "Strategic Party A",
+   "price": 70
+  },
+  {
+   "id": 93,
+   "date": "2024-06-22",
+   "category": "exclusivity",
+   "title": "Strategic requests exclusivity",
+   "description": "Strategic Party A's proposal requested up to a four-week exclusivity period, anticipated finalizing financing in three to four weeks, and conditioned the transaction on the sale of the D&A Business.",
+   "disclosure": "The June Strategic Party A Proposal stated that Strategic Party A anticipated being able to finalize such financing arrangements within three to four weeks and requested an exclusivity period of up to four weeks. The June Strategic Party A Proposal noted that the consummation of the potential transaction would be subject to the successful sale of the D&A Business.",
+   "dateKind": "contained",
+   "occurrenceId": "043c3412-d640-4763-b2e6-fd4b3eac4328",
+   "mentionId": "577d8989-8a10-4f78-9d46-9a07841a716c",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (84) as dated mention"
+   }
+  },
+  {
+   "id": 94,
+   "date": "2024-06-24",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "The Envestnet Board met with Company management, Paul, Weiss and Morgan Stanley to receive an update on discussions with prospective bidders.",
+   "disclosure": "On June 24, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance.",
+   "dateKind": "stated",
+   "occurrenceId": "ab7a9302-cb23-4097-891e-140974763c5a",
+   "mentionId": "0d646e17-aa07-490b-9dc4-b3832af75aa0",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 24, 2024"
+   }
+  },
+  {
+   "id": 95,
+   "date": "2024-06-24",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "The Board's advisors compared Bain's and Strategic Party A's treatment of the D&A Business as a closing condition, and the Board weighed the associated closing risk.",
+   "disclosure": "The advisors compared the treatment of the D&A Business in June Bain Proposal (which indicated that the sale of the D&A Business would not be a closing condition) to the June Strategic Party A Proposal (which indicated that the sale of the D&A Business would be a closing condition) and the Board considered the closing risk associated with entering into a transaction contingent on the sale of the D&A Business.",
+   "dateKind": "contained",
+   "occurrenceId": "1140d3d9-4aae-49d9-a9e5-0a6d8de25c34",
+   "mentionId": "cad9208d-ab13-47cc-8181-a07b2c3239f4",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "assisted+verified: llm occasion match, anchor date verbatim in anchor span; anchor 1 paragraph(s) back"
+   }
+  },
+  {
+   "id": 96,
+   "date": "2024-06-24",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "The Board weighed risks of delay, including potential harm from Press Reports, diverted management time on unviable bidders, and the risk that Bain might abandon discussions if the process timeline were extended.",
+   "disclosure": "During the meeting, the Board also considered, among other things, (i) the potential adverse impact on the Company’s business of extending the timeline for the transaction process, particularly in light of concerns that the Press Reports could create additional uncertainty for employees, business partners and customers of the Company, (ii) the potential downsides of diverting Company management time towards pursuing a transaction with parties who had not indicated continuing interest in pursuing a transaction with the Company or had not submitted viable bids, (iii) the risk that Bain would abandon the discussions with the Company if the Board extended the process timeline, (iv) certain financial analyses of Morgan Stanley and",
+   "dateKind": "contained",
+   "occurrenceId": "fcf375e9-3523-42a1-b91b-06fb7a7959a7",
+   "mentionId": "1a819fe9-3d1a-4cd4-baa8-55f6e9973a35",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "assisted+verified: llm occasion match, anchor date verbatim in anchor span; anchor 1 paragraph(s) back"
+   }
+  },
+  {
+   "id": 97,
+   "date": "2024-06-24",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "The Board decided it would accept the June Bain Proposal's value but directed Morgan Stanley to try to push Bain's price up to $64.00 per share.",
+   "disclosure": "After discussion, the Board determined that the amount and certainty of the June Bain Proposal, on the terms included in that proposal, would provide greater value to the Company’s stockholders than the Company’s standalone plan and that it would be willing to transact at that price. Nonetheless, to ensure that it had maximized value, the Board directed Morgan Stanley to attempt to obtain an increase Bain’s offer price by $1.25 per share to the maximum of Bain’s price range in its original March Bain Proposal of $64.00 per share, in cash.",
+   "dateKind": "contained",
+   "occurrenceId": "e073acb2-f395-4852-b96d-98c20fc5fa4c",
+   "mentionId": "11117794-8691-49a0-a9ad-e7f7b843fda2",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "assisted+verified: llm occasion match, anchor date verbatim in anchor span; anchor 4 paragraph(s) back"
+   }
+  },
+  {
+   "id": 98,
+   "date": "2024-06-24",
+   "category": "other",
+   "title": "Envestnet and BCPE meet",
+   "description": "Morgan Stanley met with Bain to present the Company's revised proposal.",
+   "disclosure": "Later on June 24, 2024, representatives of Morgan Stanley met with representatives of Bain, in which the representatives of Morgan Stanley presented the Company’s revised proposal to Bain.",
+   "dateKind": "stated",
+   "occurrenceId": "099765bb-e540-47ce-b190-28f300c241c2",
+   "mentionId": "a2bd2a1b-7306-4404-8ca4-95fbf241ab3d",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 24, 2024"
+   }
+  },
+  {
+   "id": 99,
+   "date": "2024-06-25",
+   "category": "bid",
+   "title": "BCPE offer: $63.15/share",
+   "description": "Bain informed Morgan Stanley it would raise its offer to $63.15 per share as its best and final offer, conditioned on entering exclusivity through July 10, 2024.",
+   "disclosure": "The following day, on June 25, 2024, a representative of Bain contacted Morgan Stanley and indicated Bain would increase its offer from $62.75 to $63.15 per share as its “best and final” offer, if the Company entered into an exclusive period with Bain through July 10, 2024 (the “Final Bain Proposal”).",
+   "dateKind": "stated",
+   "occurrenceId": "5cc3f178-f2f1-4351-9e80-beadbe7bfc8e",
+   "mentionId": "e53ad527-4b72-46f8-9647-37e703192633",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 25, 2024"
+   },
+   "bidder": "BCPE Pequod Buyer, Inc.",
+   "price": 63.15
+  },
+  {
+   "id": 100,
+   "date": "2024-06-25",
+   "category": "exclusivity",
+   "title": "BCPE requests exclusivity",
+   "description": "Bain conditioned its increased offer on the Company agreeing to an exclusive negotiating period with Bain through July 10, 2024.",
+   "disclosure": "The following day, on June 25, 2024, a representative of Bain contacted Morgan Stanley and indicated Bain would increase its offer from $62.75 to $63.15 per share as its “best and final” offer, if the Company entered into an exclusive period with Bain through July 10, 2024 (the “Final Bain Proposal”).",
+   "dateKind": "stated",
+   "occurrenceId": "64227df7-0d72-41b3-82d3-551cfe9478b5",
+   "mentionId": "da1b929a-c225-4ce5-b4a7-3feedfeaf235",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 25, 2024"
+   }
+  },
+  {
+   "id": 101,
+   "date": "2024-06-25",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "The Board met with management, Paul Weiss, and Morgan Stanley, where Morgan Stanley updated the Board on the Final Bain Proposal.",
+   "disclosure": "Also on June 25, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance. Representatives of Morgan Stanley updated the Board on the Final Bain Proposal.",
+   "dateKind": "stated",
+   "occurrenceId": "42d765e4-2a6a-4418-9f95-93e0a76f8fc1",
+   "mentionId": "f747917a-83d7-40d7-aab5-160ce2f2da52",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 25, 2024"
+   }
+  },
+  {
+   "id": 102,
+   "date": "2024-06-25",
+   "category": "document",
+   "title": "Draft shared",
+   "description": "Paul, Weiss and Ropes exchanged drafts of the exclusivity agreement.",
+   "disclosure": "On June 25, 2024, representatives of Paul, Weiss and Ropes exchanged drafts of the exclusivity agreement, the final form of which was agreed to that evening.",
+   "dateKind": "stated",
+   "occurrenceId": "8d549387-cf85-4da1-8555-90d6df475219",
+   "mentionId": "d86646fe-6caf-4d79-a4d3-59dadc67c139",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 25, 2024"
+   }
+  },
+  {
+   "id": 103,
+   "date": "2024-06-25",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Paul, Weiss and Ropes agreed to the final form of the exclusivity agreement that evening.",
+   "disclosure": "On June 25, 2024, representatives of Paul, Weiss and Ropes exchanged drafts of the exclusivity agreement, the final form of which was agreed to that evening.",
+   "dateKind": "stated",
+   "occurrenceId": "ef57f89a-3ad7-466e-b271-e4c82965c143",
+   "mentionId": "7cae6a63-113e-48f3-b658-68101f8730af",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 25, 2024"
+   }
+  },
+  {
+   "id": 104,
+   "date": "2024-06-26",
+   "category": "exclusivity",
+   "title": "Exclusivity granted to BCPE",
+   "description": "The Board approved and the parties signed an exclusivity agreement running until July 10, 2024 that would terminate if Bain lowered its $63.15 per share offer price.",
+   "disclosure": "On June 26, 2024, with the approval of the Board, the parties signed the exclusivity agreement, which provided for an exclusivity period until July 10, 2024, that would expire immediately if Bain reduced its offer price of $63.15 per share in any way.",
+   "dateKind": "stated",
+   "occurrenceId": "71f8db82-7dd8-480e-82de-228773620984",
+   "mentionId": "d07a0bf5-9a4b-4999-9254-b09ad59a613d",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 26, 2024"
+   }
+  },
+  {
+   "id": 105,
+   "date": "2024-06-26",
+   "category": "document",
+   "title": "Draft shared",
+   "description": "Between June 26 and July 11, 2024 the parties and their legal advisors exchanged multiple drafts and negotiated the Merger Agreement and various ancillary agreements, finalizing them the morning of July 11, 2024.",
+   "disclosure": "From June 26, 2024 until the execution of the Merger Agreement on July 11, 2024, the parties and their respective legal advisors exchanged several drafts of, and engaged in numerous discussions and negotiations concerning the terms of, the Draft Merger Agreement and the Ancillary Agreements (including the Limited Guarantees, Equity Commitment Letters, debt commitment letters, preferred equity commitment letter and the support and rollover agreements), with the agreements being finalized in the morning of July 11, 2024.",
+   "dateKind": "stated",
+   "occurrenceId": "356c0ea5-1103-47be-a70c-bb21d1d81a4e",
+   "mentionId": "86189297-83be-4480-8568-5545347b825e",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: From June 26, 2024 until the execution of the Merger Agreement on July 11, 2024"
+   }
+  },
+  {
+   "id": 106,
+   "date": "2024-07-09",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "The Board met with management, Paul Weiss and Morgan Stanley to review fiduciary duties, Morgan Stanley's financial analyses, and key merger agreement terms regarding the Final Bain Proposal, and agreed to reconvene July 11.",
+   "disclosure": "On July 9, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance. Representatives of Paul, Weiss reviewed with the directors their fiduciary duties in connection with the Board’s evaluation of the Final Bain Proposal. Representatives of Morgan Stanley provided an overview of Morgan Stanley’s financial analyses. Representatives of Paul, Weiss reviewed the key terms of the Draft Merger Agreement. After discussion, the Board agreed to reconvene on July 11, 2024 to receive a further update on the proposed transaction with Bain.",
+   "dateKind": "stated",
+   "occurrenceId": "b4260e5e-fb99-4a8d-8f0e-82b2a57be924",
+   "mentionId": "dfa02b01-1ce6-4a95-9f12-fa0f1548e476",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: July 9, 2024"
+   }
+  },
+  {
+   "id": 107,
+   "date": "2024-07-10",
+   "category": "document",
+   "title": "Morgan Stanley delivers relationship disclosure letter",
+   "description": "Morgan Stanley delivered an updated relationship disclosure letter to the Board describing its relationships with Envestnet, Bain, and other Parent Financing Sources.",
+   "disclosure": "On July 10, 2024, representatives of Morgan Stanley delivered an updated relationship disclosure letter to the Board describing its relationships with the Company, Bain, the other Parent Financing Sources and their majority-owned affiliates.",
+   "dateKind": "stated",
+   "occurrenceId": "9c662bef-07d9-4932-a308-fb87b8aab13b",
+   "mentionId": "58baf858-556d-4a24-b3fc-c0344a1ac2d4",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: July 10, 2024"
+   }
+  },
+  {
+   "id": 108,
+   "date": "2024-07-11",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "The Board met on July 11, 2024 with Company management, Paul Weiss and Morgan Stanley in attendance.",
+   "disclosure": "On July 11, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance.",
+   "dateKind": "stated",
+   "occurrenceId": "96f6110f-84f2-454e-8963-d2543c808238",
+   "mentionId": "1b8258eb-b75f-47ef-b2ab-20c86bb50d9f",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: July 11, 2024"
+   }
+  },
+  {
+   "id": 109,
+   "date": "2024-07-11",
+   "category": "conflict",
+   "title": "Morgan Stanley conflict cleared",
+   "description": "The Board reviewed Morgan Stanley's relationship disclosure letter and concluded the disclosed relationships with Envestnet, Bain and other financing sources would not interfere with Morgan Stanley's ability to render a fairness opinion.",
+   "disclosure": "On July 11, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance. The Board reviewed Morgan Stanley’s relationship disclosure letter received on July 10, 2024 regarding Morgan Stanley’s prior relationship with the Company, Bain, and the other Parent Financing Sources and their majority-owned affiliates majority-owned affiliates, and concluded that such relationships would not interfere with Morgan Stanley’s ability to provide advisory services or render a fairness opinion to the Board.",
+   "dateKind": "stated",
+   "occurrenceId": "ea63679c-5591-4321-ab7c-fdef14f2cd6e",
+   "mentionId": "d4e4c91b-8549-4362-b2d5-8d71e449abda",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: July 11, 2024"
+   }
+  },
+  {
+   "id": 110,
+   "date": "2024-07-11",
+   "category": "board",
+   "title": "Envestnet board meets",
+   "description": "Paul, Weiss reported to the Board on the outcome of negotiations regarding the remaining open Merger Agreement terms.",
+   "disclosure": "Representatives of Paul, Weiss reviewed with the Board the outcome of negotiations on the few remaining open terms in the Merger Agreement.",
+   "dateKind": "contained",
+   "occurrenceId": "dcf79129-e74a-4ea3-a0a8-17042c2336d9",
+   "mentionId": "8dfa6228-6780-468a-a3bf-6895a92daa14",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (104) as dated mention"
+   }
+  },
+  {
+   "id": 111,
+   "date": "2024-07-11",
+   "category": "document",
+   "title": "Morgan Stanley delivers fairness opinion",
+   "description": "Morgan Stanley delivered an oral fairness opinion, subsequently confirmed in writing dated July 11, 2024, that the Merger Consideration was fair from a financial point of view to Common Stock holders.",
+   "disclosure": "Representatives from Morgan Stanley provided its final financial analyses of the Merger Consideration and rendered to the Board of Directors an oral opinion, which was subsequently confirmed by a delivery of a written opinion dated as of July 11, 2024, to the effect that, as of such date, and based upon and subject to the assumptions made, procedures followed, matters considered and qualifications and limitations on the scope of review undertaken by Morgan Stanley in preparing its opinion, the Merger Consideration to be received by the holders of shares of the Common Stock pursuant to the Merger Agreement was fair from a financial point of view to the holders of shares of the Common Stock",
+   "dateKind": "stated",
+   "occurrenceId": "0d8bfd81-0604-4724-b066-8e3587c91162",
+   "mentionId": "c7e2ba63-9648-423e-b69c-04292f42e9db",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: July 11, 2024"
+   }
+  },
+  {
+   "id": 112,
+   "date": "2024-07-11",
+   "category": "document",
+   "title": "Definitive merger agreement executed",
+   "description": "Following the Board meeting, the Merger Agreement and the Ancillary Agreements were executed on July 11, 2024.",
+   "disclosure": "Following the meeting of the Board, the Merger Agreement and the Ancillary Agreements were executed July 11, 2024.",
+   "dateKind": "stated",
+   "occurrenceId": "f4bf0454-68d7-41bb-8b84-19c6682733ed",
+   "mentionId": "7745c82d-f86a-49aa-b350-e10929d33c03",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: July 11, 2024"
+   }
+  },
+  {
+   "id": 113,
+   "date": "2024-07-11",
+   "category": "other",
+   "title": "Document agreed",
+   "description": "The Ancillary Agreements (including guarantees, commitment letters, and support/rollover agreements) were executed alongside the Merger Agreement on July 11, 2024.",
+   "disclosure": "Following the meeting of the Board, the Merger Agreement and the Ancillary Agreements were executed July 11, 2024.",
+   "dateKind": "stated",
+   "occurrenceId": "d2d1bfda-d272-4f28-a372-5a147bbcfbb1",
+   "mentionId": "d73e47e7-122c-46cc-b05c-6429d8c6c1b7",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: July 11, 2024"
+   }
+  },
+  {
+   "id": 114,
+   "date": null,
+   "category": "other",
+   "title": "Document agreed",
+   "description": "The Company entered into confidentiality agreements with standstill provisions with interested D&A Business bidders and gave them access to confidential information.",
+   "disclosure": "During this period, the Company entered into confidentiality agreements (with customary standstill provisions for the benefit of the Company) with interested parties, and provided those counterparties with access to certain confidential information regarding the D&A Business.",
+   "dateKind": "unresolved",
+   "occurrenceId": "ed177538-f56d-4c03-9a0d-ec730ce1d1de",
+   "mentionId": "f405f156-0941-4ed8-a93f-579c3b56b01d"
+  },
+  {
+   "id": 115,
+   "date": null,
+   "category": "bid",
+   "title": "BCPE offer: terms indicated",
+   "description": "Bain's proposal described its intended financing structure, expressed confidence in obtaining financing, listed remaining diligence items, and stated it could sign definitive documentation within five weeks.",
+   "disclosure": "The March Bain Proposal noted the proposed transaction would be funded with a combination of equity from funds advised by Bain and third-party co-investors, and debt financing from third-parties, stated that Bain was confident in its ability to provide financing commitments given its long-standing relationships and debt capital market expertise, identified the remaining open items required by Bain to complete its due diligence and stated that Bain could sign definitive transaction documentation in five weeks.",
+   "dateKind": "unresolved",
+   "occurrenceId": "53f31b8b-e6b0-4a3b-92ab-37e656ce9a5c",
+   "mentionId": "1113e1e4-0eef-463c-889a-c6a2768e8dd0",
+   "bidder": "BCPE Pequod Buyer, Inc."
+  },
+  {
+   "id": 116,
+   "date": null,
+   "category": "exclusivity",
+   "title": "Exclusivity requested",
+   "description": "Bain stated it could sign definitive documents within a week provided the Company agreed to an exclusivity period, and no other bidder submitted a proposal by the deadline.",
+   "disclosure": "had completed its due diligence, had received the requisite internal approvals to proceed with the June Bain Proposal, and could be in a position to sign definitive transaction documents within one week, provided that the Company agree to an exclusivity period. No other Bidder submitted a proposal by the June 19 deadline.",
+   "dateKind": "unresolved",
+   "occurrenceId": "f269dbff-62c8-408e-b16e-cee22ffd4c36",
+   "mentionId": "1a661258-97e7-402b-82ff-8ca9d20fe3da"
+  },
+  {
+   "id": 117,
+   "date": null,
+   "category": "exclusivity",
+   "title": "BCPE requests exclusivity",
+   "description": "Bain stated it could sign definitive transaction documents within a week provided the Company agreed to an exclusivity period.",
+   "disclosure": "had completed its due diligence, had received the requisite internal approvals to proceed with the June Bain Proposal, and could be in a position to sign definitive transaction documents within one week, provided that the Company agree to an exclusivity period.",
+   "dateKind": "unresolved",
+   "occurrenceId": "79ad6e2e-d533-4071-8b93-8becaebfb04f",
+   "mentionId": "757e4dc3-af59-4aa2-ac6e-e6422c3ddecf"
+  }
+ ],
+ "parties": [
+  {
+   "name": "Envestnet, Inc.",
+   "role": "Target",
+   "financialAdvisor": {
+    "firm": "D&A Business Financial Advisor / Morgan Stanley",
+    "people": []
+   },
+   "legalCounsel": {
+    "firm": "Paul, Weiss, Rifkind, Wharton & Garrison LLP",
+    "people": []
+   },
+   "individuals": [
+    {
+     "name": "Jim Fox",
+     "title": "Chairman of the Board; Interim Chief Executive Officer"
+    },
+    {
+     "name": "Board (Envestnet)",
+     "title": null
+    },
+    {
+     "name": "Company management",
+     "title": null
+    }
+   ]
+  },
+  {
+   "name": "BCPE Pequod Buyer, Inc.",
+   "role": "Acquirer (Selected)",
+   "financialAdvisor": null,
+   "legalCounsel": {
+    "firm": "Ropes & Gray LLP",
+    "people": []
+   },
+   "financing": []
+  },
+  {
+   "name": "Financial Sponsor A",
+   "role": "Competing Bidder",
+   "financialAdvisor": null,
+   "legalCounsel": null,
+   "financing": []
+  },
+  {
+   "name": "Strategic Party A",
+   "role": "Competing Bidder",
+   "financialAdvisor": null,
+   "legalCounsel": {
+    "firm": "legal counsel for Strategic Party A",
+    "people": []
+   },
+   "financing": []
+  }
+ ],
+ "conflicts": [
+  {
+   "id": 1,
+   "date": "2024-07-11",
+   "party": "Morgan Stanley",
+   "status": "Cleared",
+   "description": "The Board reviewed Morgan Stanley's relationship disclosure letter and concluded the disclosed relationships with Envestnet, Bain and other financing sources would not interfere with Morgan Stanley's ability to render a fairness opinion.",
+   "interestKind": "advisor_ownership",
+   "interestKindLabel": "Advisor — ownership interest",
+   "counterparty": "Bain",
+   "amountUsd": null,
+   "sources": [
+    {
+     "mentionId": "d4e4c91b-8549-4362-b2d5-8d71e449abda",
+     "date": "2024-07-11",
+     "quote": "On July 11, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance. The Board reviewed Morgan Stanley’s relationship disclosure letter received on July 10, 2024…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=d4e4c91b-8549-4362-b2d5-8d71e449abda#mk-d4e4c91b-8549-4362-b2d5-8d71e449abda"
+    }
+   ]
+  }
+ ],
+ "documents": [
+  {
+   "id": 1,
+   "date": "2022-01-06",
+   "name": "NDA — Execution version",
+   "type": "NDA",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "addc539c-e8e5-4ad5-b98a-4a9d84d837d5",
+   "agreementType": "nda",
+   "counterparty": null,
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 1,
+   "chainLength": 5,
+   "mentionId": "b32b84ee-1f56-466f-871d-da50f62217bc"
+  },
+  {
+   "id": 2,
+   "date": "2022-08-30",
+   "name": "NDA — Execution version",
+   "type": "NDA",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "addc539c-e8e5-4ad5-b98a-4a9d84d837d5",
+   "agreementType": "nda",
+   "counterparty": null,
+   "versionKind": "execution",
+   "versionSeq": 2,
+   "dateKind": "stated",
+   "chainId": 1,
+   "chainLength": 5,
+   "mentionId": "4dad8e6a-e226-47bc-9b02-e76b84bf08bd"
+  },
+  {
+   "id": 3,
+   "date": "2023-01-27",
+   "name": "NDA — Execution version",
+   "type": "NDA",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "addc539c-e8e5-4ad5-b98a-4a9d84d837d5",
+   "agreementType": "nda",
+   "counterparty": null,
+   "versionKind": "execution",
+   "versionSeq": 3,
+   "dateKind": "stated",
+   "chainId": 1,
+   "chainLength": 5,
+   "mentionId": "f2b1b70c-c40d-4d34-b95b-bee4772b03c7"
+  },
+  {
+   "id": 4,
+   "date": "2024-04-02",
+   "name": "Disclosure Letter (Bain) — Execution version",
+   "type": "Disclosure Letter",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "82d582cd-4edf-489b-870b-8d1b50a9ec96",
+   "agreementType": "disclosure_letter",
+   "counterparty": "Bain",
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 2,
+   "chainLength": 3,
+   "mentionId": "40e46466-5cfb-4289-b905-5339b48ccea4"
+  },
+  {
+   "id": 5,
+   "date": "2024-04-02",
+   "name": "Disclosure Letter (Bain) — Execution version",
+   "type": "Disclosure Letter",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "82d582cd-4edf-489b-870b-8d1b50a9ec96",
+   "agreementType": "disclosure_letter",
+   "counterparty": "Bain",
+   "versionKind": "execution",
+   "versionSeq": 2,
+   "dateKind": "stated",
+   "chainId": 2,
+   "chainLength": 3,
+   "mentionId": "bd9648ed-7769-4240-8249-422db3f9bffb"
+  },
+  {
+   "id": 6,
+   "date": "2024-04-18",
+   "name": "NDA (Bain) — Execution version",
+   "type": "NDA",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "cea78692-56a7-4297-98a7-09e16f9fd3b9",
+   "agreementType": "nda",
+   "counterparty": "Bain",
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 3,
+   "chainLength": 1,
+   "mentionId": "28ab38c7-f7c2-4444-8bbb-3a5099f9774d"
+  },
+  {
+   "id": 7,
+   "date": "2024-05-05",
+   "name": "NDA — Execution version",
+   "type": "NDA",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "addc539c-e8e5-4ad5-b98a-4a9d84d837d5",
+   "agreementType": "nda",
+   "counterparty": null,
+   "versionKind": "execution",
+   "versionSeq": 4,
+   "dateKind": "stated",
+   "chainId": 1,
+   "chainLength": 5,
+   "mentionId": "b71fd52f-67fe-48da-a3ec-8f613f4c838a"
+  },
+  {
+   "id": 8,
+   "date": "2024-05-05",
+   "name": "NDA (Financial) — Execution version",
+   "type": "NDA",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "4b62b358-3c8e-4da1-a5d3-0eab8cbd17bb",
+   "agreementType": "nda",
+   "counterparty": "Financial Sponsor A",
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 4,
+   "chainLength": 1,
+   "mentionId": "1a6fe649-08e6-451a-8a8e-0aa678fdad99"
+  },
+  {
+   "id": 9,
+   "date": "2024-05-08",
+   "name": "NDA (Strategic) — Execution version",
+   "type": "NDA",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "e0cca0c3-3751-4734-aec6-1f2d1f026363",
+   "agreementType": "nda",
+   "counterparty": "Strategic Party A",
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 5,
+   "chainLength": 1,
+   "mentionId": "51214398-d447-42a6-816c-fe0ca8cd1c14"
+  },
+  {
+   "id": 10,
+   "date": "2024-05-30",
+   "name": "Disclosure Letter — Execution version",
+   "type": "Disclosure Letter",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "b6b1f762-787c-4f75-a289-183fc15e1f98",
+   "agreementType": "disclosure_letter",
+   "counterparty": null,
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 6,
+   "chainLength": 3,
+   "mentionId": "4e095f5b-02bc-46ec-b8e1-329f67472ab4"
+  },
+  {
+   "id": 11,
+   "date": "2024-06-05",
+   "name": "Merger Agreement — Version (kind under review)",
+   "type": "Merger Agreement",
+   "from": "Paul, Weiss",
+   "to": null,
+   "openTerms": [],
+   "agreementId": "961a9ceb-f8b3-4615-82d4-e7246c81dcae",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "unknown",
+   "versionSeq": 2,
+   "dateKind": "stated",
+   "chainId": 11,
+   "chainLength": 5,
+   "mentionId": "646207bc-367f-493a-891a-ac616d6b3be1"
+  },
+  {
+   "id": 12,
+   "date": "2024-06-13",
+   "name": "Merger Agreement — Mark-up",
+   "type": "Merger Agreement",
+   "from": "Ropes & Gray",
+   "to": "Paul, Weiss",
+   "openTerms": [],
+   "agreementId": "961a9ceb-f8b3-4615-82d4-e7246c81dcae",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "markup",
+   "versionSeq": 3,
+   "dateKind": "stated",
+   "chainId": 11,
+   "chainLength": 5,
+   "mentionId": "902ec8dd-b32a-4b67-87ea-c1365d547031"
+  },
+  {
+   "id": 13,
+   "date": "2024-06-14",
+   "name": "Merger Agreement — Mark-up",
+   "type": "Merger Agreement",
+   "from": "legal counsel",
+   "to": "Paul, Weiss",
+   "openTerms": [],
+   "agreementId": "961a9ceb-f8b3-4615-82d4-e7246c81dcae",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "markup",
+   "versionSeq": 4,
+   "dateKind": "stated",
+   "chainId": 11,
+   "chainLength": 5,
+   "mentionId": "eae9eb53-ae9e-4c24-a2b3-b48b29872ca8"
+  },
+  {
+   "id": 14,
+   "date": "2024-06-18",
+   "name": "Disclosure Letter — Execution version",
+   "type": "Disclosure Letter",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "b6b1f762-787c-4f75-a289-183fc15e1f98",
+   "agreementType": "disclosure_letter",
+   "counterparty": null,
+   "versionKind": "execution",
+   "versionSeq": 2,
+   "dateKind": "stated",
+   "chainId": 6,
+   "chainLength": 3,
+   "mentionId": "8f5e67c5-c880-4b9b-835f-a6bbdb26b7ca"
+  },
+  {
+   "id": 15,
+   "date": "2024-06-20",
+   "name": "Disclosure Letter — Execution version",
+   "type": "Disclosure Letter",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "b6b1f762-787c-4f75-a289-183fc15e1f98",
+   "agreementType": "disclosure_letter",
+   "counterparty": null,
+   "versionKind": "execution",
+   "versionSeq": 3,
+   "dateKind": "stated",
+   "chainId": 6,
+   "chainLength": 3,
+   "mentionId": "a505d807-8c1a-4c9a-8d92-d0f9ce66cc20"
+  },
+  {
+   "id": 16,
+   "date": "2024-06-21",
+   "name": "Merger Agreement — Mark-up",
+   "type": "Merger Agreement",
+   "from": null,
+   "to": null,
+   "openTerms": [
+    "Scope of representations and warranties",
+    "Parent Termination Fee amount",
+    "Interest-payment cap on late fee payments"
+   ],
+   "agreementId": "961a9ceb-f8b3-4615-82d4-e7246c81dcae",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "markup",
+   "versionSeq": 5,
+   "dateKind": "contained",
+   "chainId": 11,
+   "chainLength": 5,
+   "mentionId": "cfe52e30-3712-48c3-bd31-67ebd50edf7c"
+  },
+  {
+   "id": 17,
+   "date": "2024-06-25",
+   "name": "Exclusivity — Version (kind under review)",
+   "type": "Exclusivity",
+   "from": "Paul, Weiss",
+   "to": "Ropes & Gray",
+   "openTerms": [],
+   "agreementId": "25a1c22a-f918-411e-acf3-ced62de6569b",
+   "agreementType": "exclusivity",
+   "counterparty": null,
+   "versionKind": "unknown",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 7,
+   "chainLength": 2,
+   "mentionId": "d86646fe-6caf-4d79-a4d3-59dadc67c139"
+  },
+  {
+   "id": 18,
+   "date": "2024-06-25",
+   "name": "Exclusivity — Execution version",
+   "type": "Exclusivity",
+   "from": "Paul, Weiss",
+   "to": "Ropes & Gray",
+   "openTerms": [],
+   "agreementId": "25a1c22a-f918-411e-acf3-ced62de6569b",
+   "agreementType": "exclusivity",
+   "counterparty": null,
+   "versionKind": "execution",
+   "versionSeq": 2,
+   "dateKind": "stated",
+   "chainId": 7,
+   "chainLength": 2,
+   "mentionId": "7cae6a63-113e-48f3-b658-68101f8730af"
+  },
+  {
+   "id": 19,
+   "date": "2024-06-26",
+   "name": "Merger Agreement (Bain) — Execution version",
+   "type": "Merger Agreement",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "c96f43ce-40b5-403b-9782-3277e56b5765",
+   "agreementType": "merger_agreement",
+   "counterparty": "Bain",
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 8,
+   "chainLength": 3,
+   "mentionId": "86189297-83be-4480-8568-5545347b825e"
+  },
+  {
+   "id": 20,
+   "date": "2024-06-26",
+   "name": "Exclusivity (Bain) — Execution version",
+   "type": "Exclusivity",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "b3905ae4-1494-49e9-8ce9-82671d079c33",
+   "agreementType": "exclusivity",
+   "counterparty": "Bain",
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 9,
+   "chainLength": 1,
+   "mentionId": "d07a0bf5-9a4b-4999-9254-b09ad59a613d"
+  },
+  {
+   "id": 21,
+   "date": "2024-07-09",
+   "name": "Merger Agreement (Bain) — Version (kind under review)",
+   "type": "Merger Agreement",
+   "from": "Paul, Weiss",
+   "to": null,
+   "openTerms": [],
+   "agreementId": "c96f43ce-40b5-403b-9782-3277e56b5765",
+   "agreementType": "merger_agreement",
+   "counterparty": "Bain",
+   "versionKind": "unknown",
+   "versionSeq": 2,
+   "dateKind": "stated",
+   "chainId": 8,
+   "chainLength": 3,
+   "mentionId": "dfa02b01-1ce6-4a95-9f12-fa0f1548e476"
+  },
+  {
+   "id": 22,
+   "date": "2024-07-10",
+   "name": "Disclosure Letter (Bain) — Execution version",
+   "type": "Disclosure Letter",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "82d582cd-4edf-489b-870b-8d1b50a9ec96",
+   "agreementType": "disclosure_letter",
+   "counterparty": "Bain",
+   "versionKind": "execution",
+   "versionSeq": 3,
+   "dateKind": "stated",
+   "chainId": 2,
+   "chainLength": 3,
+   "mentionId": "58baf858-556d-4a24-b3fc-c0344a1ac2d4"
+  },
+  {
+   "id": 23,
+   "date": "2024-07-11",
+   "name": "Merger Agreement (Bain) — Execution version",
+   "type": "Merger Agreement",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "c96f43ce-40b5-403b-9782-3277e56b5765",
+   "agreementType": "merger_agreement",
+   "counterparty": "Bain",
+   "versionKind": "execution",
+   "versionSeq": 3,
+   "dateKind": "stated",
+   "chainId": 8,
+   "chainLength": 3,
+   "mentionId": "7745c82d-f86a-49aa-b350-e10929d33c03"
+  },
+  {
+   "id": 24,
+   "date": "2024-07-11",
+   "name": "Other Agreement (Bain) — Execution version",
+   "type": "Other Agreement",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "50b5c3ac-ceea-4ba8-a9dc-254b00d5414d",
+   "agreementType": "other",
+   "counterparty": "Bain",
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 10,
+   "chainLength": 1,
+   "mentionId": "d73e47e7-122c-46cc-b05c-6429d8c6c1b7"
+  },
+  {
+   "id": 25,
+   "date": null,
+   "name": "NDA — Execution version",
+   "type": "NDA",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "addc539c-e8e5-4ad5-b98a-4a9d84d837d5",
+   "agreementType": "nda",
+   "counterparty": null,
+   "versionKind": "execution",
+   "versionSeq": 5,
+   "dateKind": "unresolved",
+   "chainId": 1,
+   "chainLength": 5,
+   "mentionId": "f405f156-0941-4ed8-a93f-579c3b56b01d"
+  },
+  {
+   "id": 26,
+   "date": null,
+   "name": "Merger Agreement — Mark-up",
+   "type": "Merger Agreement",
+   "from": "Paul, Weiss",
+   "to": null,
+   "openTerms": [],
+   "agreementId": "961a9ceb-f8b3-4615-82d4-e7246c81dcae",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "markup",
+   "versionSeq": 1,
+   "dateKind": "interval",
+   "chainId": 11,
+   "chainLength": 5,
+   "mentionId": "3818d6b3-4b7d-44ca-b3f6-f4ab9fe702ea"
+  }
+ ],
+ "funnel": [
+  {
+   "stage": "Parties in the process",
+   "count": 6
+  },
+  {
+   "stage": "Indications of interest received",
+   "count": 3
+  },
+  {
+   "stage": "Final offers submitted",
+   "count": 1
+  },
+  {
+   "stage": "Selected bidder",
+   "count": 1
+  }
+ ],
+ "termsEvolution": {
+  "dates": [
+   "2024-06-13",
+   "2024-06-14",
+   "2024-06-21",
+   "2024-07-11"
+  ],
+  "drafts": [
+   "Initial draft",
+   "Mark-up",
+   "Mark-up",
+   "Definitive agreement"
+  ],
+  "terms": [
+   {
+    "term": "Consideration",
+    "values": [
+     "$71/share",
+     "$71/share",
+     "$62.75/share",
+     "$63.15/share cash"
+    ]
+   },
+   {
+    "term": "Exclusivity",
+    "values": [
+     "—",
+     "—",
+     "Counter offer: 1 week exclusivity",
+     "Agreed through July 10, 2024"
+    ]
+   }
+  ]
+ },
+ "agreements": [
+  {
+   "id": 1,
+   "agreementId": "addc539c-e8e5-4ad5-b98a-4a9d84d837d5",
+   "type": "NDA",
+   "agreementType": "nda",
+   "counterparty": null,
+   "versions": [
+    {
+     "date": "2022-01-06",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "b32b84ee-1f56-466f-871d-da50f62217bc",
+     "quote": "On January 6, 2022, the Company entered into a mutual non-disclosure agreement with Bain to facilitate due diligence by Bain and its advisors in respect of a potential strategic transaction with the Company (the “January 2022 NDA”). The Ja…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=b32b84ee-1f56-466f-871d-da50f62217bc#mk-b32b84ee-1f56-466f-871d-da50f62217bc"
+    },
+    {
+     "date": "2022-08-30",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 2,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "4dad8e6a-e226-47bc-9b02-e76b84bf08bd",
+     "quote": "On August 30, 2022, the Company entered into an amendment to the January 2022 NDA to provide that the standstill provision in the January 2022 NDA would not preclude Bain from acquiring beneficial ownership of less than five percent (5%) o…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=4dad8e6a-e226-47bc-9b02-e76b84bf08bd#mk-4dad8e6a-e226-47bc-9b02-e76b84bf08bd"
+    },
+    {
+     "date": "2023-01-27",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 3,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "f2b1b70c-c40d-4d34-b95b-bee4772b03c7",
+     "quote": "On January 27, 2023, the Company entered into a second amendment to the January 2022 NDA to extend Bain’s standstill obligations until January 5, 2024.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=f2b1b70c-c40d-4d34-b95b-bee4772b03c7#mk-f2b1b70c-c40d-4d34-b95b-bee4772b03c7"
+    },
+    {
+     "date": "2024-05-05",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 4,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "b71fd52f-67fe-48da-a3ec-8f613f4c838a",
+     "quote": "On May 5, 2024, the Company entered into a mutual non-disclosure agreement with Financial Sponsor A, which included a standstill provision for the benefit of the Company for a period of one year with a customary “fallaway” provision provid…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=b71fd52f-67fe-48da-a3ec-8f613f4c838a#mk-b71fd52f-67fe-48da-a3ec-8f613f4c838a"
+    },
+    {
+     "date": null,
+     "dateKind": "unresolved",
+     "versionKind": "execution",
+     "versionSeq": 5,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "f405f156-0941-4ed8-a93f-579c3b56b01d",
+     "quote": "During this period, the Company entered into confidentiality agreements (with customary standstill provisions for the benefit of the Company) with interested parties, and provided those counterparties with access to certain confidential in…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=f405f156-0941-4ed8-a93f-579c3b56b01d#mk-f405f156-0941-4ed8-a93f-579c3b56b01d"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "agreementId": "82d582cd-4edf-489b-870b-8d1b50a9ec96",
+   "type": "Disclosure Letter",
+   "agreementType": "disclosure_letter",
+   "counterparty": "Bain",
+   "versions": [
+    {
+     "date": "2024-04-02",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "40e46466-5cfb-4289-b905-5339b48ccea4",
+     "quote": "On April 2, 2024, Morgan Stanley delivered its initial relationship disclosure letter to the Board describing its relationships with the Company, Bain and its majority-owned affiliates.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=40e46466-5cfb-4289-b905-5339b48ccea4#mk-40e46466-5cfb-4289-b905-5339b48ccea4"
+    },
+    {
+     "date": "2024-04-02",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 2,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "bd9648ed-7769-4240-8249-422db3f9bffb",
+     "quote": "On April 3, 2024, the Board held a meeting with representatives of Paul, Weiss and Morgan Stanley in attendance to discuss the March Bain Proposal. Prior to the meeting, representatives of Morgan Stanley delivered an updated relationship d…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=bd9648ed-7769-4240-8249-422db3f9bffb#mk-bd9648ed-7769-4240-8249-422db3f9bffb"
+    },
+    {
+     "date": "2024-07-10",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 3,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "58baf858-556d-4a24-b3fc-c0344a1ac2d4",
+     "quote": "On July 10, 2024, representatives of Morgan Stanley delivered an updated relationship disclosure letter to the Board describing its relationships with the Company, Bain, the other Parent Financing Sources and their majority-owned affiliate…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=58baf858-556d-4a24-b3fc-c0344a1ac2d4#mk-58baf858-556d-4a24-b3fc-c0344a1ac2d4"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "agreementId": "cea78692-56a7-4297-98a7-09e16f9fd3b9",
+   "type": "NDA",
+   "agreementType": "nda",
+   "counterparty": "Bain",
+   "versions": [
+    {
+     "date": "2024-04-18",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "28ab38c7-f7c2-4444-8bbb-3a5099f9774d",
+     "quote": "On April 18, 2024, the Company entered into a mutual non-disclosure agreement with Bain (the “April 2024 NDA”) to facilitate due diligence by Bain, the January 2022 NDA having expired in January 2024. The April 2024 NDA included a standsti…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=28ab38c7-f7c2-4444-8bbb-3a5099f9774d#mk-28ab38c7-f7c2-4444-8bbb-3a5099f9774d"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "agreementId": "4b62b358-3c8e-4da1-a5d3-0eab8cbd17bb",
+   "type": "NDA",
+   "agreementType": "nda",
+   "counterparty": "Financial Sponsor A",
+   "versions": [
+    {
+     "date": "2024-05-05",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "1a6fe649-08e6-451a-8a8e-0aa678fdad99",
+     "quote": "On May 5, 2024, the Company entered into a mutual non-disclosure agreement with Financial Sponsor A, which included a standstill provision for the benefit of the Company for a period of one year with a customary “fallaway” provision provid…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=1a6fe649-08e6-451a-8a8e-0aa678fdad99#mk-1a6fe649-08e6-451a-8a8e-0aa678fdad99"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "agreementId": "e0cca0c3-3751-4734-aec6-1f2d1f026363",
+   "type": "NDA",
+   "agreementType": "nda",
+   "counterparty": "Strategic Party A",
+   "versions": [
+    {
+     "date": "2024-05-08",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "51214398-d447-42a6-816c-fe0ca8cd1c14",
+     "quote": "On May 8, 2024, the Company entered into a mutual non-disclosure agreement with Strategic Party A, which included a standstill provision for the benefit of the Company for a period of one year with a customary “fallaway” provision providin…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=51214398-d447-42a6-816c-fe0ca8cd1c14#mk-51214398-d447-42a6-816c-fe0ca8cd1c14"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "agreementId": "b6b1f762-787c-4f75-a289-183fc15e1f98",
+   "type": "Disclosure Letter",
+   "agreementType": "disclosure_letter",
+   "counterparty": null,
+   "versions": [
+    {
+     "date": "2024-05-30",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "4e095f5b-02bc-46ec-b8e1-329f67472ab4",
+     "quote": "On May 30, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance. Prior to the meeting, representatives of Morgan Stanley delivered an updated relationship dis…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=4e095f5b-02bc-46ec-b8e1-329f67472ab4#mk-4e095f5b-02bc-46ec-b8e1-329f67472ab4"
+    },
+    {
+     "date": "2024-06-18",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 2,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "8f5e67c5-c880-4b9b-835f-a6bbdb26b7ca",
+     "quote": "On June 18, 2024, representatives of Morgan Stanley delivered an updated relationship disclosure letter to the Board describing its relationships with the Company, each of the three Bidders and their majority-owned affiliates.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=8f5e67c5-c880-4b9b-835f-a6bbdb26b7ca#mk-8f5e67c5-c880-4b9b-835f-a6bbdb26b7ca"
+    },
+    {
+     "date": "2024-06-20",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 3,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "a505d807-8c1a-4c9a-8d92-d0f9ce66cc20",
+     "quote": "On June 20, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance. Prior to the meeting, representatives of Morgan Stanley delivered a written update to its re…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=a505d807-8c1a-4c9a-8d92-d0f9ce66cc20#mk-a505d807-8c1a-4c9a-8d92-d0f9ce66cc20"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "agreementId": "25a1c22a-f918-411e-acf3-ced62de6569b",
+   "type": "Exclusivity",
+   "agreementType": "exclusivity",
+   "counterparty": null,
+   "versions": [
+    {
+     "date": "2024-06-25",
+     "dateKind": "stated",
+     "versionKind": "unknown",
+     "versionSeq": 1,
+     "kindLabel": "Version (kind under review)",
+     "from": "Paul, Weiss",
+     "to": "Ropes & Gray",
+     "mentionId": "d86646fe-6caf-4d79-a4d3-59dadc67c139",
+     "quote": "On June 25, 2024, representatives of Paul, Weiss and Ropes exchanged drafts of the exclusivity agreement, the final form of which was agreed to that evening.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=d86646fe-6caf-4d79-a4d3-59dadc67c139#mk-d86646fe-6caf-4d79-a4d3-59dadc67c139"
+    },
+    {
+     "date": "2024-06-25",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 2,
+     "kindLabel": "Execution version",
+     "from": "Paul, Weiss",
+     "to": "Ropes & Gray",
+     "mentionId": "7cae6a63-113e-48f3-b658-68101f8730af",
+     "quote": "On June 25, 2024, representatives of Paul, Weiss and Ropes exchanged drafts of the exclusivity agreement, the final form of which was agreed to that evening.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=7cae6a63-113e-48f3-b658-68101f8730af#mk-7cae6a63-113e-48f3-b658-68101f8730af"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "agreementId": "c96f43ce-40b5-403b-9782-3277e56b5765",
+   "type": "Merger Agreement",
+   "agreementType": "merger_agreement",
+   "counterparty": "Bain",
+   "versions": [
+    {
+     "date": "2024-06-26",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "86189297-83be-4480-8568-5545347b825e",
+     "quote": "From June 26, 2024 until the execution of the Merger Agreement on July 11, 2024, the parties and their respective legal advisors exchanged several drafts of, and engaged in numerous discussions and negotiations concerning the terms of, the…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=86189297-83be-4480-8568-5545347b825e#mk-86189297-83be-4480-8568-5545347b825e"
+    },
+    {
+     "date": "2024-07-09",
+     "dateKind": "stated",
+     "versionKind": "unknown",
+     "versionSeq": 2,
+     "kindLabel": "Version (kind under review)",
+     "from": "Paul, Weiss",
+     "to": null,
+     "mentionId": "dfa02b01-1ce6-4a95-9f12-fa0f1548e476",
+     "quote": "On July 9, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance. Representatives of Paul, Weiss reviewed with the directors their fiduciary duties in connecti…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=dfa02b01-1ce6-4a95-9f12-fa0f1548e476#mk-dfa02b01-1ce6-4a95-9f12-fa0f1548e476"
+    },
+    {
+     "date": "2024-07-11",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 3,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "7745c82d-f86a-49aa-b350-e10929d33c03",
+     "quote": "Following the meeting of the Board, the Merger Agreement and the Ancillary Agreements were executed July 11, 2024.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=7745c82d-f86a-49aa-b350-e10929d33c03#mk-7745c82d-f86a-49aa-b350-e10929d33c03"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "agreementId": "b3905ae4-1494-49e9-8ce9-82671d079c33",
+   "type": "Exclusivity",
+   "agreementType": "exclusivity",
+   "counterparty": "Bain",
+   "versions": [
+    {
+     "date": "2024-06-26",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "d07a0bf5-9a4b-4999-9254-b09ad59a613d",
+     "quote": "On June 26, 2024, with the approval of the Board, the parties signed the exclusivity agreement, which provided for an exclusivity period until July 10, 2024, that would expire immediately if Bain reduced its offer price of $63.15 per share…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=d07a0bf5-9a4b-4999-9254-b09ad59a613d#mk-d07a0bf5-9a4b-4999-9254-b09ad59a613d"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "agreementId": "50b5c3ac-ceea-4ba8-a9dc-254b00d5414d",
+   "type": "Other Agreement",
+   "agreementType": "other",
+   "counterparty": "Bain",
+   "versions": [
+    {
+     "date": "2024-07-11",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "d73e47e7-122c-46cc-b05c-6429d8c6c1b7",
+     "quote": "Following the meeting of the Board, the Merger Agreement and the Ancillary Agreements were executed July 11, 2024.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=d73e47e7-122c-46cc-b05c-6429d8c6c1b7#mk-d73e47e7-122c-46cc-b05c-6429d8c6c1b7"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "agreementId": "961a9ceb-f8b3-4615-82d4-e7246c81dcae",
+   "type": "Merger Agreement",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versions": [
+    {
+     "date": null,
+     "dateKind": "interval",
+     "versionKind": "markup",
+     "versionSeq": 1,
+     "kindLabel": "Mark-up",
+     "from": "Paul, Weiss",
+     "to": null,
+     "mentionId": "3818d6b3-4b7d-44ca-b3f6-f4ab9fe702ea",
+     "quote": "Bidders were also instructed to provide an initial markup of a draft merger agreement to be provided by Paul, Weiss in the Virtual Data Room (the “Draft Merger Agreement”) with their bids.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=3818d6b3-4b7d-44ca-b3f6-f4ab9fe702ea#mk-3818d6b3-4b7d-44ca-b3f6-f4ab9fe702ea"
+    },
+    {
+     "date": "2024-06-05",
+     "dateKind": "stated",
+     "versionKind": "unknown",
+     "versionSeq": 2,
+     "kindLabel": "Version (kind under review)",
+     "from": "Paul, Weiss",
+     "to": null,
+     "mentionId": "646207bc-367f-493a-891a-ac616d6b3be1",
+     "quote": "Following discussion, the Board (i) approved the May Projections for use and reliance by Morgan Stanley and (ii) instructed Paul, Weiss to move forward with finalizing the Draft Merger Agreement to post to the Virtual Data Room (which it d…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=646207bc-367f-493a-891a-ac616d6b3be1#mk-646207bc-367f-493a-891a-ac616d6b3be1"
+    },
+    {
+     "date": "2024-06-13",
+     "dateKind": "stated",
+     "versionKind": "markup",
+     "versionSeq": 3,
+     "kindLabel": "Mark-up",
+     "from": "Ropes & Gray",
+     "to": "Paul, Weiss",
+     "mentionId": "902ec8dd-b32a-4b67-87ea-c1365d547031",
+     "quote": "On June 13, 2024, Ropes and Gray LLP (“Ropes”), legal counsel for Bain, submitted a markup of the Draft Merger Agreement to Paul, Weiss.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=902ec8dd-b32a-4b67-87ea-c1365d547031#mk-902ec8dd-b32a-4b67-87ea-c1365d547031"
+    },
+    {
+     "date": "2024-06-14",
+     "dateKind": "stated",
+     "versionKind": "markup",
+     "versionSeq": 4,
+     "kindLabel": "Mark-up",
+     "from": "legal counsel",
+     "to": "Paul, Weiss",
+     "mentionId": "eae9eb53-ae9e-4c24-a2b3-b48b29872ca8",
+     "quote": "On June 14, 2024, legal counsel for Strategic Party A submitted a markup of the Draft Merger Agreement to Paul, Weiss.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=eae9eb53-ae9e-4c24-a2b3-b48b29872ca8#mk-eae9eb53-ae9e-4c24-a2b3-b48b29872ca8"
+    },
+    {
+     "date": "2024-06-21",
+     "dateKind": "contained",
+     "versionKind": "markup",
+     "versionSeq": 5,
+     "kindLabel": "Mark-up",
+     "from": null,
+     "to": null,
+     "mentionId": "cfe52e30-3712-48c3-bd31-67ebd50edf7c",
+     "quote": "Representatives of Paul, Weiss reviewed the material terms of the Draft Merger Agreement, noting that the mark-up of the Draft Merger Agreement submitted in connection with the June Bain Proposal was more favorable than the prior draft sub…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=cfe52e30-3712-48c3-bd31-67ebd50edf7c#mk-cfe52e30-3712-48c3-bd31-67ebd50edf7c"
+    }
+   ]
+  }
+ ],
+ "advisorCoverage": [
+  {
+   "firm": "legal counsel",
+   "fullName": "legal counsel for Strategic Party A",
+   "kind": "counsel",
+   "state": "nothing_on_record",
+   "roles": [
+    "bidder_legal_counsel"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  },
+  {
+   "firm": "Paul, Weiss",
+   "fullName": "Paul, Weiss, Rifkind, Wharton & Garrison LLP",
+   "kind": "counsel",
+   "state": "nothing_on_record",
+   "roles": [
+    "target_legal_counsel"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  },
+  {
+   "firm": "Ropes & Gray",
+   "fullName": "Ropes & Gray LLP",
+   "kind": "counsel",
+   "state": "nothing_on_record",
+   "roles": [
+    "bidder_legal_counsel"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  },
+  {
+   "firm": "D&A Business",
+   "fullName": "D&A Business Financial Advisor",
+   "kind": "financial_advisor",
+   "state": "nothing_on_record",
+   "roles": [
+    "target_financial_advisor"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  },
+  {
+   "firm": "Morgan Stanley",
+   "fullName": "Morgan Stanley",
+   "kind": "financial_advisor",
+   "state": "letter",
+   "roles": [
+    "target_financial_advisor"
+   ],
+   "letters": 4,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 1
+  }
+ ],
+ "priceChart": {
+  "series": [
+   {
+    "bidder": "BCPE Pequod Buyer, Inc.",
+    "isWinner": true,
+    "points": [
+     {
+      "date": "2024-05-20",
+      "kind": "priced",
+      "cash": 67.5,
+      "label": "$67.50"
+     },
+     {
+      "date": "2024-06-19",
+      "kind": "priced",
+      "cash": 62.75,
+      "label": "$62.75"
+     },
+     {
+      "date": "2024-06-22",
+      "kind": "priced",
+      "cash": 63,
+      "label": "$63"
+     },
+     {
+      "date": "2024-06-25",
+      "kind": "priced",
+      "cash": 63.15,
+      "label": "$63.15"
+     }
+    ]
+   },
+   {
+    "bidder": "Financial Sponsor A",
+    "isWinner": false,
+    "points": [
+     {
+      "date": "2024-05-20",
+      "kind": "priced",
+      "cash": 72.5,
+      "label": "$72.50"
+     }
+    ]
+   },
+   {
+    "bidder": "Strategic Party A",
+    "isWinner": false,
+    "points": [
+     {
+      "date": "2024-05-21",
+      "kind": "priced",
+      "cash": 71,
+      "label": "$71"
+     },
+     {
+      "date": "2024-06-22",
+      "kind": "priced",
+      "cash": 70,
+      "label": "$70"
+     }
+    ]
+   }
+  ],
+  "exits": [
+   {
+    "bidder": "Financial Sponsor A",
+    "date": "2024-06-21",
+    "label": "Financial exits"
+   },
+   {
+    "bidder": "Strategic Party A",
+    "date": "2024-06-24",
+    "label": "Strategic exits"
+   }
+  ],
+  "exclusivity": [
+   {
+    "start": "2024-06-26",
+    "end": null,
+    "openEnded": true,
+    "holder": "BCPE Pequod Buyer, Inc.",
+    "label": "BCPE exclusivity"
+   }
+  ]
+ },
+ "termsSource": "positions",
+ "termThreads": [
+  {
+   "counterparty": "Bain",
+   "termKey": "closing_conditions",
+   "positions": [
+    {
+     "value": "Bain’s offer was not contingent on a sale of the D&A Business being consummated prior to the closing of a proposed transaction with the Company",
+     "valueNumeric": null,
+     "unit": null,
+     "proposedBy": "Bain",
+     "directedAt": "Morgan Stanley",
+     "channel": null,
+     "proposalGroupId": "5d311b17-9cdd-4374-b51a-f017054f9a38",
+     "date": "2024-04-20",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "3003914b-f201-4c0b-9867-576e2df6a41d",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=3003914b-f201-4c0b-9867-576e2df6a41d#mk-3003914b-f201-4c0b-9867-576e2df6a41d"
+    },
+    {
+     "value": "the consummation of the potential transaction would not be subject to the successful sale of the D&A Business",
+     "valueNumeric": null,
+     "unit": null,
+     "proposedBy": "Bain",
+     "directedAt": "Morgan Stanley",
+     "channel": null,
+     "proposalGroupId": "16e389f6-dc5f-4afc-a7b1-29513f5a7b00",
+     "date": "2024-06-22",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "2281cdbc-cb0c-47b1-8586-f9c14dedd24c",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=2281cdbc-cb0c-47b1-8586-f9c14dedd24c#mk-2281cdbc-cb0c-47b1-8586-f9c14dedd24c"
+    },
+    {
+     "value": "June Bain Proposal (which indicated that the sale of the D&A Business would not be a closing condition)",
+     "valueNumeric": null,
+     "unit": null,
+     "proposedBy": "Bain",
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "8a32e0ff-018a-4fda-aa8a-3aafc0c46b25",
+     "date": "2024-06-24",
+     "dateKind": "contained",
+     "isFinal": false,
+     "mentionId": "cad9208d-ab13-47cc-8181-a07b2c3239f4",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=cad9208d-ab13-47cc-8181-a07b2c3239f4#mk-cad9208d-ab13-47cc-8181-a07b2c3239f4"
+    }
+   ]
+  },
+  {
+   "counterparty": "Bain",
+   "termKey": "due_diligence_scope",
+   "positions": [
+    {
+     "value": "identified the remaining open items required by Bain to complete its due diligence",
+     "valueNumeric": null,
+     "unit": null,
+     "proposedBy": "Bain",
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "502b0987-c064-466b-8084-739f299e5073",
+     "date": null,
+     "dateKind": "unresolved",
+     "isFinal": false,
+     "mentionId": "1113e1e4-0eef-463c-889a-c6a2768e8dd0",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=1113e1e4-0eef-463c-889a-c6a2768e8dd0#mk-1113e1e4-0eef-463c-889a-c6a2768e8dd0"
+    }
+   ]
+  },
+  {
+   "counterparty": "Bain",
+   "termKey": "exclusivity",
+   "positions": [
+    {
+     "value": "an exclusivity period through July 10, 2024",
+     "valueNumeric": null,
+     "unit": null,
+     "proposedBy": "Bain",
+     "directedAt": "Morgan Stanley",
+     "channel": null,
+     "proposalGroupId": "16e389f6-dc5f-4afc-a7b1-29513f5a7b00",
+     "date": "2024-06-22",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "2281cdbc-cb0c-47b1-8586-f9c14dedd24c",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=2281cdbc-cb0c-47b1-8586-f9c14dedd24c#mk-2281cdbc-cb0c-47b1-8586-f9c14dedd24c"
+    },
+    {
+     "value": "an exclusivity period through July 10, 2024",
+     "valueNumeric": null,
+     "unit": null,
+     "proposedBy": "Bain",
+     "directedAt": "Morgan Stanley",
+     "channel": null,
+     "proposalGroupId": "fb2234fc-9690-46a1-97df-ded049c470a2",
+     "date": "2024-06-22",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "1f99982f-7ab0-4f9f-a19c-8d814029e4dc",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=1f99982f-7ab0-4f9f-a19c-8d814029e4dc#mk-1f99982f-7ab0-4f9f-a19c-8d814029e4dc"
+    },
+    {
+     "value": "an exclusive period with Bain through July 10, 2024",
+     "valueNumeric": null,
+     "unit": "other",
+     "proposedBy": "Bain",
+     "directedAt": "Company",
+     "channel": "call",
+     "proposalGroupId": "4eaceb33-0b08-49c9-8394-6f7d160a1f93",
+     "date": "2024-06-25",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "da1b929a-c225-4ce5-b4a7-3feedfeaf235",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=da1b929a-c225-4ce5-b4a7-3feedfeaf235#mk-da1b929a-c225-4ce5-b4a7-3feedfeaf235"
+    },
+    {
+     "value": "an exclusivity period until July 10, 2024",
+     "valueNumeric": null,
+     "unit": null,
+     "proposedBy": null,
+     "directedAt": "Bain",
+     "channel": null,
+     "proposalGroupId": "094dbf88-1c58-45ad-b2d1-3a54fcfa801d",
+     "date": "2024-06-26",
+     "dateKind": "stated",
+     "isFinal": true,
+     "mentionId": "d07a0bf5-9a4b-4999-9254-b09ad59a613d",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=d07a0bf5-9a4b-4999-9254-b09ad59a613d#mk-d07a0bf5-9a4b-4999-9254-b09ad59a613d"
+    },
+    {
+     "value": "provided that the Company agree to an exclusivity period",
+     "valueNumeric": null,
+     "unit": null,
+     "proposedBy": "Bain",
+     "directedAt": "Envestnet",
+     "channel": null,
+     "proposalGroupId": "079703af-ebf6-489b-8b90-8b17c6cf31fe",
+     "date": null,
+     "dateKind": "unresolved",
+     "isFinal": false,
+     "mentionId": "757e4dc3-af59-4aa2-ac6e-e6422c3ddecf",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=757e4dc3-af59-4aa2-ac6e-e6422c3ddecf#mk-757e4dc3-af59-4aa2-ac6e-e6422c3ddecf"
+    }
+   ]
+  },
+  {
+   "counterparty": "Bain",
+   "termKey": "financing_commitment",
+   "positions": [
+    {
+     "value": "committed debt and preferred equity financing",
+     "valueNumeric": null,
+     "unit": null,
+     "proposedBy": "Bain",
+     "directedAt": "Envestnet",
+     "channel": null,
+     "proposalGroupId": "65780cda-b7b1-4e4a-8a67-d987b66fe9ba",
+     "date": "2024-06-19",
+     "dateKind": "contained",
+     "isFinal": false,
+     "mentionId": "9db72e55-eb77-498a-9663-0a2716aba644",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=9db72e55-eb77-498a-9663-0a2716aba644#mk-9db72e55-eb77-498a-9663-0a2716aba644"
+    },
+    {
+     "value": "the proposed transaction would be funded with a combination of equity from funds advised by Bain and third-party co-investors, and debt financing from third-parties",
+     "valueNumeric": null,
+     "unit": null,
+     "proposedBy": "Bain",
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "502b0987-c064-466b-8084-739f299e5073",
+     "date": null,
+     "dateKind": "unresolved",
+     "isFinal": false,
+     "mentionId": "1113e1e4-0eef-463c-889a-c6a2768e8dd0",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=1113e1e4-0eef-463c-889a-c6a2768e8dd0#mk-1113e1e4-0eef-463c-889a-c6a2768e8dd0"
+    }
+   ]
+  },
+  {
+   "counterparty": "Bain",
+   "termKey": "nda_standstill",
+   "positions": [
+    {
+     "value": "a standstill provision for the benefit of the Company for a period of one year with a customary “fallaway” provision",
+     "valueNumeric": 1,
+     "unit": "other",
+     "proposedBy": null,
+     "directedAt": "Bain",
+     "channel": null,
+     "proposalGroupId": "ba09eead-15db-4b58-b675-5c1de3031897",
+     "date": "2022-01-06",
+     "dateKind": "stated",
+     "isFinal": true,
+     "mentionId": "b32b84ee-1f56-466f-871d-da50f62217bc",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=b32b84ee-1f56-466f-871d-da50f62217bc#mk-b32b84ee-1f56-466f-871d-da50f62217bc"
+    },
+    {
+     "value": "a standstill provision for the benefit of the Company for a period of one year with a customary “fallaway” provision providing that the standstill obligations would terminate in certain circumstances, including upon the Company entering into a binding agreement related to the sale or a change of control of the Company",
+     "valueNumeric": 1,
+     "unit": "other",
+     "proposedBy": "Company",
+     "directedAt": "Bain",
+     "channel": null,
+     "proposalGroupId": "035a455b-4121-4b7f-aac3-20c8a33610f7",
+     "date": "2024-04-18",
+     "dateKind": "stated",
+     "isFinal": true,
+     "mentionId": "28ab38c7-f7c2-4444-8bbb-3a5099f9774d",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=28ab38c7-f7c2-4444-8bbb-3a5099f9774d#mk-28ab38c7-f7c2-4444-8bbb-3a5099f9774d"
+    }
+   ]
+  },
+  {
+   "counterparty": "Bain",
+   "termKey": "other",
+   "positions": [
+    {
+     "value": "contingent on a successful sale of the D&A Business at a segment enterprise value between $1.7 billion and $2.0 billion",
+     "valueNumeric": null,
+     "unit": null,
+     "proposedBy": "Bain",
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "53f909bc-83a7-437a-8bc6-488ed899ba79",
+     "date": "2020-05-27",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "1dbad079-b8c6-419a-a4b4-47aefa268fce",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=1dbad079-b8c6-419a-a4b4-47aefa268fce#mk-1dbad079-b8c6-419a-a4b4-47aefa268fce"
+    },
+    {
+     "value": "the standstill provision in the January 2022 NDA would not preclude Bain from acquiring beneficial ownership of less than five percent (5%) of the Company’s publicly traded securities",
+     "valueNumeric": 5,
+     "unit": "pct",
+     "proposedBy": null,
+     "directedAt": "Bain",
+     "channel": null,
+     "proposalGroupId": "dc52a8d6-721c-4a48-aa4d-e407c950d6de",
+     "date": "2022-08-30",
+     "dateKind": "stated",
+     "isFinal": true,
+     "mentionId": "4dad8e6a-e226-47bc-9b02-e76b84bf08bd",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=4dad8e6a-e226-47bc-9b02-e76b84bf08bd#mk-4dad8e6a-e226-47bc-9b02-e76b84bf08bd"
+    },
+    {
+     "value": "any sale of the D&A Business prior to closing would require Bain’s prior approval",
+     "valueNumeric": null,
+     "unit": null,
+     "proposedBy": "Bain",
+     "directedAt": "Morgan Stanley",
+     "channel": null,
+     "proposalGroupId": "5d311b17-9cdd-4374-b51a-f017054f9a38",
+     "date": "2024-04-20",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "3003914b-f201-4c0b-9867-576e2df6a41d",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=3003914b-f201-4c0b-9867-576e2df6a41d#mk-3003914b-f201-4c0b-9867-576e2df6a41d"
+    },
+    {
+     "value": "approximately $1.8 billion",
+     "valueNumeric": 1800000000,
+     "unit": "usd",
+     "proposedBy": "Bain",
+     "directedAt": "Envestnet",
+     "channel": null,
+     "proposalGroupId": "65780cda-b7b1-4e4a-8a67-d987b66fe9ba",
+     "date": "2024-06-19",
+     "dateKind": "contained",
+     "isFinal": false,
+     "mentionId": "9db72e55-eb77-498a-9663-0a2716aba644",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=9db72e55-eb77-498a-9663-0a2716aba644#mk-9db72e55-eb77-498a-9663-0a2716aba644"
+    },
+    {
+     "value": "an additional amount, in cash, equal to any consideration received by the Company in respect of the sale of the D&A Business prior to the closing of a transaction with the Company and Bain provided that net proceeds from the sale of the D&A Business exceeded $50 million",
+     "valueNumeric": 50000000,
+     "unit": "usd",
+     "proposedBy": "Bain",
+     "directedAt": "Envestnet",
+     "channel": "letter",
+     "proposalGroupId": "11c4761b-c7fe-49d8-b149-b2b9b6821caf",
+     "date": "2024-06-19",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "0a9f8b41-418b-4fa5-86b1-7ca997891622",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=0a9f8b41-418b-4fa5-86b1-7ca997891622#mk-0a9f8b41-418b-4fa5-86b1-7ca997891622"
+    },
+    {
+     "value": "Bain could sign definitive transaction documentation in five weeks",
+     "valueNumeric": 5,
+     "unit": "other",
+     "proposedBy": "Bain",
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "502b0987-c064-466b-8084-739f299e5073",
+     "date": null,
+     "dateKind": "unresolved",
+     "isFinal": false,
+     "mentionId": "1113e1e4-0eef-463c-889a-c6a2768e8dd0",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=1113e1e4-0eef-463c-889a-c6a2768e8dd0#mk-1113e1e4-0eef-463c-889a-c6a2768e8dd0"
+    }
+   ]
+  },
+  {
+   "counterparty": "Bain",
+   "termKey": "premium",
+   "positions": [
+    {
+     "value": "which proposal represented a nine percent (9%) to thirteen percent (13%) premium to the Company’s closing share price of $56.67 on March 22, 2024",
+     "valueNumeric": null,
+     "unit": "pct",
+     "proposedBy": "Bain",
+     "directedAt": null,
+     "channel": "letter",
+     "proposalGroupId": "3adf296c-7462-4170-8788-2e9ae4fe7934",
+     "date": "2024-03-23",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "0b71c371-ffbb-46cc-9c6a-c331b3c125e9",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=0b71c371-ffbb-46cc-9c6a-c331b3c125e9#mk-0b71c371-ffbb-46cc-9c6a-c331b3c125e9"
+    },
+    {
+     "value": "a premium of 19.4% to the Company’s Unaffected Share Price",
+     "valueNumeric": 19.4,
+     "unit": "pct",
+     "proposedBy": "Bain",
+     "directedAt": "Company",
+     "channel": null,
+     "proposalGroupId": "9e99830c-68df-439d-b97a-6de110689407",
+     "date": "2024-05-20",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "f97198cb-61a9-483d-9b3c-a16cca35f003",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=f97198cb-61a9-483d-9b3c-a16cca35f003#mk-f97198cb-61a9-483d-9b3c-a16cca35f003"
+    },
+    {
+     "value": "a premium of eleven percent (11%) to the Company’s Unaffected Share Price",
+     "valueNumeric": 11,
+     "unit": "pct",
+     "proposedBy": "Bain",
+     "directedAt": "Envestnet",
+     "channel": null,
+     "proposalGroupId": "dbe150c2-cbfd-425d-a285-8052893c90ca",
+     "date": "2024-06-19",
+     "dateKind": "contained",
+     "isFinal": false,
+     "mentionId": "e8c96bf1-496a-4bd3-b5cc-678ab8120511",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=e8c96bf1-496a-4bd3-b5cc-678ab8120511#mk-e8c96bf1-496a-4bd3-b5cc-678ab8120511"
+    }
+   ]
+  },
+  {
+   "counterparty": "Bain",
+   "termKey": "price_per_share",
+   "positions": [
+    {
+     "value": "a price in the range of $57.00-$62.00 per share, in cash",
+     "valueNumeric": null,
+     "unit": "usd_per_share",
+     "proposedBy": "Bain",
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "53f909bc-83a7-437a-8bc6-488ed899ba79",
+     "date": "2020-05-27",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "1dbad079-b8c6-419a-a4b4-47aefa268fce",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=1dbad079-b8c6-419a-a4b4-47aefa268fce#mk-1dbad079-b8c6-419a-a4b4-47aefa268fce"
+    },
+    {
+     "value": "a price in the range of $62.00-$64.00 per share, in cash",
+     "valueNumeric": null,
+     "unit": "usd_per_share",
+     "proposedBy": "Bain",
+     "directedAt": null,
+     "channel": "letter",
+     "proposalGroupId": "3adf296c-7462-4170-8788-2e9ae4fe7934",
+     "date": "2024-03-23",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "0b71c371-ffbb-46cc-9c6a-c331b3c125e9",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=0b71c371-ffbb-46cc-9c6a-c331b3c125e9#mk-0b71c371-ffbb-46cc-9c6a-c331b3c125e9"
+    },
+    {
+     "value": "$67.50 per share",
+     "valueNumeric": 67.5,
+     "unit": "usd_per_share",
+     "proposedBy": "Bain",
+     "directedAt": "Company",
+     "channel": null,
+     "proposalGroupId": "9e99830c-68df-439d-b97a-6de110689407",
+     "date": "2024-05-20",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "f97198cb-61a9-483d-9b3c-a16cca35f003",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=f97198cb-61a9-483d-9b3c-a16cca35f003#mk-f97198cb-61a9-483d-9b3c-a16cca35f003"
+    },
+    {
+     "value": "$62.75 per share, in cash",
+     "valueNumeric": 62.75,
+     "unit": "usd_per_share",
+     "proposedBy": "Bain",
+     "directedAt": "Envestnet",
+     "channel": "letter",
+     "proposalGroupId": "11c4761b-c7fe-49d8-b149-b2b9b6821caf",
+     "date": "2024-06-19",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "0a9f8b41-418b-4fa5-86b1-7ca997891622",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=0a9f8b41-418b-4fa5-86b1-7ca997891622#mk-0a9f8b41-418b-4fa5-86b1-7ca997891622"
+    },
+    {
+     "value": "an offer price of $63.00 per share in cash",
+     "valueNumeric": 63,
+     "unit": "usd_per_share",
+     "proposedBy": "Bain",
+     "directedAt": "Morgan Stanley",
+     "channel": null,
+     "proposalGroupId": "16e389f6-dc5f-4afc-a7b1-29513f5a7b00",
+     "date": "2024-06-22",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "2281cdbc-cb0c-47b1-8586-f9c14dedd24c",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=2281cdbc-cb0c-47b1-8586-f9c14dedd24c#mk-2281cdbc-cb0c-47b1-8586-f9c14dedd24c"
+    },
+    {
+     "value": "$64.00 per share, in cash",
+     "valueNumeric": 64,
+     "unit": "usd_per_share",
+     "proposedBy": null,
+     "directedAt": "Bain",
+     "channel": null,
+     "proposalGroupId": "f73d990e-5aa0-4442-afbc-8c6b436c8be1",
+     "date": "2024-06-24",
+     "dateKind": "contained",
+     "isFinal": false,
+     "mentionId": "11117794-8691-49a0-a9ad-e7f7b843fda2",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=11117794-8691-49a0-a9ad-e7f7b843fda2#mk-11117794-8691-49a0-a9ad-e7f7b843fda2"
+    },
+    {
+     "value": "$63.15 per share",
+     "valueNumeric": 63.15,
+     "unit": "usd_per_share",
+     "proposedBy": "Bain",
+     "directedAt": "Morgan Stanley",
+     "channel": "call",
+     "proposalGroupId": "91b9466c-fad6-4f45-8a75-285cce22831e",
+     "date": "2024-06-25",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "e53ad527-4b72-46f8-9647-37e703192633",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=e53ad527-4b72-46f8-9647-37e703192633#mk-e53ad527-4b72-46f8-9647-37e703192633"
+    },
+    {
+     "value": "$63.15 per share",
+     "valueNumeric": 63.15,
+     "unit": "usd_per_share",
+     "proposedBy": "Bain",
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "55bfac22-4519-45f8-8a09-2a02e8387351",
+     "date": "2024-06-26",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "d07a0bf5-9a4b-4999-9254-b09ad59a613d",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=d07a0bf5-9a4b-4999-9254-b09ad59a613d#mk-d07a0bf5-9a4b-4999-9254-b09ad59a613d"
+    }
+   ]
+  },
+  {
+   "counterparty": "Financial Sponsor A",
+   "termKey": "nda_standstill",
+   "positions": [
+    {
+     "value": "included a standstill provision for the benefit of the Company for a period of one year with a customary “fallaway” provision providing that the standstill obligations would terminate in certain circumstances, including upon the Company entering into a binding agreement related to the sale or a change of control of the Company",
+     "valueNumeric": 1,
+     "unit": "other",
+     "proposedBy": "Envestnet",
+     "directedAt": "Financial Sponsor A",
+     "channel": null,
+     "proposalGroupId": "c1083bd2-55da-4763-b59e-f9d4c095f004",
+     "date": "2024-05-05",
+     "dateKind": "stated",
+     "isFinal": true,
+     "mentionId": "1a6fe649-08e6-451a-8a8e-0aa678fdad99",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=1a6fe649-08e6-451a-8a8e-0aa678fdad99#mk-1a6fe649-08e6-451a-8a8e-0aa678fdad99"
+    }
+   ]
+  },
+  {
+   "counterparty": "Financial Sponsor A",
+   "termKey": "premium",
+   "positions": [
+    {
+     "value": "a premium of twenty-eight percent (28%) to the Company’s Unaffected Share Price",
+     "valueNumeric": 28,
+     "unit": "pct",
+     "proposedBy": "Financial Sponsor A",
+     "directedAt": "Company",
+     "channel": null,
+     "proposalGroupId": "b7cfd9e9-6ded-4182-8019-35d57bf8ab71",
+     "date": "2024-05-20",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "6a950c3b-90fc-4cff-9fed-433878fdae03",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=6a950c3b-90fc-4cff-9fed-433878fdae03#mk-6a950c3b-90fc-4cff-9fed-433878fdae03"
+    }
+   ]
+  },
+  {
+   "counterparty": "Financial Sponsor A",
+   "termKey": "price_per_share",
+   "positions": [
+    {
+     "value": "a price in the range of $70.00-$75.00 per share, in cash",
+     "valueNumeric": null,
+     "unit": "usd_per_share",
+     "proposedBy": "Financial Sponsor A",
+     "directedAt": null,
+     "channel": "letter",
+     "proposalGroupId": "d3b09f34-c3f1-41ba-933c-1d019178667c",
+     "date": "2024-04-26",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "bdcb4e70-51c9-460e-90c9-4ffec53e2568",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=bdcb4e70-51c9-460e-90c9-4ffec53e2568#mk-bdcb4e70-51c9-460e-90c9-4ffec53e2568"
+    },
+    {
+     "value": "$72.50 per share",
+     "valueNumeric": 72.5,
+     "unit": "usd_per_share",
+     "proposedBy": "Financial Sponsor A",
+     "directedAt": "Company",
+     "channel": null,
+     "proposalGroupId": "b7cfd9e9-6ded-4182-8019-35d57bf8ab71",
+     "date": "2024-05-20",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "6a950c3b-90fc-4cff-9fed-433878fdae03",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=6a950c3b-90fc-4cff-9fed-433878fdae03#mk-6a950c3b-90fc-4cff-9fed-433878fdae03"
+    }
+   ]
+  },
+  {
+   "counterparty": "Strategic Party A",
+   "termKey": "closing_conditions",
+   "positions": [
+    {
+     "value": "the consummation of the potential transaction would be subject to the successful sale of the D&A Business",
+     "valueNumeric": null,
+     "unit": null,
+     "proposedBy": "Strategic Party A",
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "e3d0c86f-1abd-4109-9467-34054c5f3840",
+     "date": "2024-06-22",
+     "dateKind": "contained",
+     "isFinal": false,
+     "mentionId": "577d8989-8a10-4f78-9d46-9a07841a716c",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=577d8989-8a10-4f78-9d46-9a07841a716c#mk-577d8989-8a10-4f78-9d46-9a07841a716c"
+    },
+    {
+     "value": "the June Strategic Party A Proposal (which indicated that the sale of the D&A Business would be a closing condition)",
+     "valueNumeric": null,
+     "unit": null,
+     "proposedBy": "Strategic Party A",
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "69866b02-b8db-4638-8707-62d4c8ae63b6",
+     "date": "2024-06-24",
+     "dateKind": "contained",
+     "isFinal": false,
+     "mentionId": "cad9208d-ab13-47cc-8181-a07b2c3239f4",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=cad9208d-ab13-47cc-8181-a07b2c3239f4#mk-cad9208d-ab13-47cc-8181-a07b2c3239f4"
+    }
+   ]
+  },
+  {
+   "counterparty": "Strategic Party A",
+   "termKey": "exclusivity",
+   "positions": [
+    {
+     "value": "requested an exclusivity period of up to four weeks",
+     "valueNumeric": 4,
+     "unit": "other",
+     "proposedBy": "Strategic Party A",
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "e3d0c86f-1abd-4109-9467-34054c5f3840",
+     "date": "2024-06-22",
+     "dateKind": "contained",
+     "isFinal": false,
+     "mentionId": "577d8989-8a10-4f78-9d46-9a07841a716c",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=577d8989-8a10-4f78-9d46-9a07841a716c#mk-577d8989-8a10-4f78-9d46-9a07841a716c"
+    }
+   ]
+  },
+  {
+   "counterparty": "Strategic Party A",
+   "termKey": "financing_commitment",
+   "positions": [
+    {
+     "value": "anticipated being able to finalize such financing arrangements within three to four weeks",
+     "valueNumeric": null,
+     "unit": null,
+     "proposedBy": "Strategic Party A",
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "e3d0c86f-1abd-4109-9467-34054c5f3840",
+     "date": "2024-06-22",
+     "dateKind": "contained",
+     "isFinal": false,
+     "mentionId": "577d8989-8a10-4f78-9d46-9a07841a716c",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=577d8989-8a10-4f78-9d46-9a07841a716c#mk-577d8989-8a10-4f78-9d46-9a07841a716c"
+    },
+    {
+     "value": "Strategic Party A envisioned it would fund the proposed aggregate purchase price with a combination of debt financing, preferred equity financing, proceeds from a primary equity raise in Strategic Party A’s equity and strategic rollover investments",
+     "valueNumeric": null,
+     "unit": null,
+     "proposedBy": "Strategic Party A",
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "6fdfd86d-48e7-43a0-8252-73ff62887bbc",
+     "date": "2024-06-22",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "3c29de6b-e06b-4700-931e-3780230c1c14",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=3c29de6b-e06b-4700-931e-3780230c1c14#mk-3c29de6b-e06b-4700-931e-3780230c1c14"
+    }
+   ]
+  },
+  {
+   "counterparty": "Strategic Party A",
+   "termKey": "financing_condition",
+   "positions": [
+    {
+     "value": "the Board expects any financing to be fully committed at signing",
+     "valueNumeric": null,
+     "unit": null,
+     "proposedBy": null,
+     "directedAt": "Strategic Party A",
+     "channel": null,
+     "proposalGroupId": "a4793887-cd2d-449c-88ed-580e335f6072",
+     "date": "2024-05-23",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "e5164af9-cb92-4484-bb95-4642dfc2ebc5",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=e5164af9-cb92-4484-bb95-4642dfc2ebc5#mk-e5164af9-cb92-4484-bb95-4642dfc2ebc5"
+    }
+   ]
+  },
+  {
+   "counterparty": "Strategic Party A",
+   "termKey": "nda_standstill",
+   "positions": [
+    {
+     "value": "a standstill provision for the benefit of the Company for a period of one year with a customary “fallaway” provision",
+     "valueNumeric": 1,
+     "unit": "other",
+     "proposedBy": "Company",
+     "directedAt": "Strategic Party A",
+     "channel": null,
+     "proposalGroupId": "cb3e4b66-576b-4b7a-b8a5-d90fe99d7403",
+     "date": "2024-05-08",
+     "dateKind": "stated",
+     "isFinal": true,
+     "mentionId": "51214398-d447-42a6-816c-fe0ca8cd1c14",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=51214398-d447-42a6-816c-fe0ca8cd1c14#mk-51214398-d447-42a6-816c-fe0ca8cd1c14"
+    }
+   ]
+  },
+  {
+   "counterparty": "Strategic Party A",
+   "termKey": "premium",
+   "positions": [
+    {
+     "value": "a premium of 25.6% to the Company’s Unaffected Share Price",
+     "valueNumeric": 25.6,
+     "unit": "pct",
+     "proposedBy": "Strategic Party A",
+     "directedAt": "Company",
+     "channel": null,
+     "proposalGroupId": "1849809f-a1c8-40e0-9c43-58a93c6a2eea",
+     "date": "2024-05-21",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "86e76b43-d035-4c9a-8baf-6dfc636cc265",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=86e76b43-d035-4c9a-8baf-6dfc636cc265#mk-86e76b43-d035-4c9a-8baf-6dfc636cc265"
+    },
+    {
+     "value": "representing a premium of 23.8% to the Company’s Unaffected Share Price",
+     "valueNumeric": 23.8,
+     "unit": "pct",
+     "proposedBy": "Strategic Party A",
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "6fdfd86d-48e7-43a0-8252-73ff62887bbc",
+     "date": "2024-06-22",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "3c29de6b-e06b-4700-931e-3780230c1c14",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=3c29de6b-e06b-4700-931e-3780230c1c14#mk-3c29de6b-e06b-4700-931e-3780230c1c14"
+    }
+   ]
+  },
+  {
+   "counterparty": "Strategic Party A",
+   "termKey": "price_per_share",
+   "positions": [
+    {
+     "value": "a price in the range of $67.00-$71.00 per share, in cash",
+     "valueNumeric": null,
+     "unit": "usd_per_share",
+     "proposedBy": "Strategic Party A",
+     "directedAt": null,
+     "channel": "letter",
+     "proposalGroupId": "7556292b-5ed8-4814-a9b9-bbbaa8c834b0",
+     "date": "2024-04-27",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "d94e759c-a480-400d-a0d4-2dc834c59cb4",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=d94e759c-a480-400d-a0d4-2dc834c59cb4#mk-d94e759c-a480-400d-a0d4-2dc834c59cb4"
+    },
+    {
+     "value": "$71.00 per share",
+     "valueNumeric": 71,
+     "unit": "usd_per_share",
+     "proposedBy": "Strategic Party A",
+     "directedAt": "Company",
+     "channel": null,
+     "proposalGroupId": "1849809f-a1c8-40e0-9c43-58a93c6a2eea",
+     "date": "2024-05-21",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "86e76b43-d035-4c9a-8baf-6dfc636cc265",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=86e76b43-d035-4c9a-8baf-6dfc636cc265#mk-86e76b43-d035-4c9a-8baf-6dfc636cc265"
+    },
+    {
+     "value": "to acquire the Company for $70.00 per share, in cash",
+     "valueNumeric": 70,
+     "unit": "usd_per_share",
+     "proposedBy": "Strategic Party A",
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "6fdfd86d-48e7-43a0-8252-73ff62887bbc",
+     "date": "2024-06-22",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "3c29de6b-e06b-4700-931e-3780230c1c14",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=3c29de6b-e06b-4700-931e-3780230c1c14#mk-3c29de6b-e06b-4700-931e-3780230c1c14"
+    }
+   ]
+  },
+  {
+   "counterparty": "Target-internal / market-wide",
+   "termKey": "aggregate_value",
+   "positions": [
+    {
+     "value": "valued the D&A Business from $100 million to $220 million",
+     "valueNumeric": null,
+     "unit": "usd",
+     "proposedBy": null,
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "d8ac579b-274f-4b21-a886-41753f0734eb",
+     "date": "2024-06-12",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "44dc701c-f77f-4a81-bd43-4a5ddb15697b",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=44dc701c-f77f-4a81-bd43-4a5ddb15697b#mk-44dc701c-f77f-4a81-bd43-4a5ddb15697b"
+    }
+   ]
+  },
+  {
+   "counterparty": "Target-internal / market-wide",
+   "termKey": "other",
+   "positions": [
+    {
+     "value": "final bids would be due by June 19, 2024",
+     "valueNumeric": null,
+     "unit": "other",
+     "proposedBy": null,
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "a8401584-d02a-442f-a366-379e606ef407",
+     "date": "2024-05-23",
+     "dateKind": "contained",
+     "isFinal": false,
+     "mentionId": "d6cd1221-6371-45dd-866c-a8e332c52e48",
+     "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=d6cd1221-6371-45dd-866c-a8e332c52e48#mk-d6cd1221-6371-45dd-866c-a8e332c52e48"
+    }
+   ]
+  }
+ ],
+ "postureMarkers": [
+  {
+   "date": "2024-06-17",
+   "dateKind": "stated",
+   "actor": "Financial Sponsor A",
+   "directedAt": "Morgan Stanley",
+   "stance": "other",
+   "description": "re-affirmed that it did not wish to continue in the process",
+   "channel": null,
+   "mentionId": "d24de2f6-582a-42ef-b490-9441fd35f277"
+  },
+  {
+   "date": "2024-05-23",
+   "dateKind": "contained",
+   "actor": null,
+   "directedAt": null,
+   "stance": "deadline_ultimatum",
+   "description": "final bids would be due by June 19, 2024, with the aim of having complete diligence and fully committed financing by that date",
+   "channel": null,
+   "mentionId": "d6cd1221-6371-45dd-866c-a8e332c52e48"
+  },
+  {
+   "date": "2024-06-12",
+   "dateKind": "stated",
+   "actor": "Financial Sponsor A",
+   "directedAt": null,
+   "stance": "walk_away_threat",
+   "description": "Financial Sponsor A had decided it would not be continuing discussions with the Company with respect to a potential strategic transaction",
+   "channel": "letter",
+   "mentionId": "deeee459-f632-4d5b-b666-e7bc40feadb0"
+  },
+  {
+   "date": "2024-06-25",
+   "dateKind": "stated",
+   "actor": "Bain",
+   "directedAt": "Morgan Stanley",
+   "stance": "best_and_final",
+   "description": "as its “best and final” offer",
+   "channel": "call",
+   "mentionId": "e53ad527-4b72-46f8-9647-37e703192633"
+  },
+  {
+   "date": "2024-06-25",
+   "dateKind": "stated",
+   "actor": "Bain",
+   "directedAt": "Company",
+   "stance": "exclusivity_demand",
+   "description": "if the Company entered into an exclusive period with Bain through July 10, 2024",
+   "channel": "call",
+   "mentionId": "da1b929a-c225-4ce5-b4a7-3feedfeaf235"
+  },
+  {
+   "date": "2024-06-26",
+   "dateKind": "stated",
+   "actor": null,
+   "directedAt": "Bain",
+   "stance": "price_floor_demand",
+   "description": "would expire immediately if Bain reduced its offer price of $63.15 per share in any way",
+   "channel": null,
+   "mentionId": "d07a0bf5-9a4b-4999-9254-b09ad59a613d"
+  },
+  {
+   "date": "2024-06-24",
+   "dateKind": "contained",
+   "actor": "Bain",
+   "directedAt": null,
+   "stance": "walk_away_threat",
+   "description": "the risk that Bain would abandon the discussions with the Company if the Board extended the process timeline",
+   "channel": "meeting",
+   "mentionId": "1a819fe9-3d1a-4cd4-baa8-55f6e9973a35"
+  }
+ ],
+ "resolved": {
+  "resolverVersion": "v2.0.0",
+  "occurrences": 117,
+  "references": 4,
+  "retellings": 3,
+  "dateKinds": {
+   "stated": 89,
+   "interval": 5,
+   "contained": 19,
+   "unresolved": 4
+  }
+ },
+ "_basis": {
+  "daysFirstContactToSigning": {
+   "formula": "daysBetween(firstContactDate, signingDate)",
+   "inputs": [
+    {
+     "name": "firstContactDate",
+     "value": "2023-01-01",
+     "source": {
+      "kind": "mention",
+      "mentionId": "3400edda-0fbf-4ac1-979c-e7c775f56430",
+      "quote": "In January 2023, in connection with ongoing strategic review, a financial advisory firm representing the Company contacted representatives of Bain to gauge potential interest in a strategic transaction involving the sale of the Company.",
+      "citation": {
+       "filing_version_id": "b636becb-d899-4cca-9a35-255fbef79993",
+       "char_start": 176468,
+       "char_end": 176704
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=3400edda-0fbf-4ac1-979c-e7c775f56430#mk-3400edda-0fbf-4ac1-979c-e7c775f56430"
+     }
+    },
+    {
+     "name": "signingDate",
+     "value": "2024-07-11",
+     "source": {
+      "kind": "mention",
+      "mentionId": "7745c82d-f86a-49aa-b350-e10929d33c03",
+      "quote": "Following the meeting of the Board, the Merger Agreement and the Ancillary Agreements were executed July 11, 2024.",
+      "citation": {
+       "filing_version_id": "b636becb-d899-4cca-9a35-255fbef79993",
+       "char_start": 237007,
+       "char_end": 237121
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=7745c82d-f86a-49aa-b350-e10929d33c03#mk-7745c82d-f86a-49aa-b350-e10929d33c03"
+     }
+    }
+   ]
+  },
+  "priceIncrease": {
+   "formula": "finalPrice - initialHighBid",
+   "inputs": [
+    {
+     "name": "initialHighBid",
+     "value": 72.5,
+     "source": {
+      "kind": "mention",
+      "mentionId": "6a950c3b-90fc-4cff-9fed-433878fdae03",
+      "quote": "On May 20, 2024, Financial Sponsor A submitted a revised non-binding proposal to acquire the Company for $72.50 per share, in cash (the “May Financial Sponsor A Proposal”), representing a premium of twenty-eight percent (28%) to the Compan…",
+      "citation": {
+       "filing_version_id": "b636becb-d899-4cca-9a35-255fbef79993",
+       "char_start": 202160,
+       "char_end": 202426
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=6a950c3b-90fc-4cff-9fed-433878fdae03#mk-6a950c3b-90fc-4cff-9fed-433878fdae03"
+     }
+    },
+    {
+     "name": "finalPrice",
+     "value": 63.15,
+     "source": {
+      "kind": "price_terms",
+      "mentionId": "7745c82d-f86a-49aa-b350-e10929d33c03",
+      "quote": "Following the meeting of the Board, the Merger Agreement and the Ancillary Agreements were executed July 11, 2024.",
+      "citation": {
+       "filing_version_id": "b636becb-d899-4cca-9a35-255fbef79993",
+       "char_start": 237007,
+       "char_end": 237121
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=7745c82d-f86a-49aa-b350-e10929d33c03#mk-7745c82d-f86a-49aa-b350-e10929d33c03"
+     }
+    }
+   ]
+  },
+  "priceIncreasePct": {
+   "formula": "(finalPrice - initialHighBid) / initialHighBid * 100",
+   "inputs": [
+    {
+     "name": "initialHighBid",
+     "value": 72.5,
+     "source": {
+      "kind": "mention",
+      "mentionId": "6a950c3b-90fc-4cff-9fed-433878fdae03",
+      "quote": "On May 20, 2024, Financial Sponsor A submitted a revised non-binding proposal to acquire the Company for $72.50 per share, in cash (the “May Financial Sponsor A Proposal”), representing a premium of twenty-eight percent (28%) to the Compan…",
+      "citation": {
+       "filing_version_id": "b636becb-d899-4cca-9a35-255fbef79993",
+       "char_start": 202160,
+       "char_end": 202426
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=6a950c3b-90fc-4cff-9fed-433878fdae03#mk-6a950c3b-90fc-4cff-9fed-433878fdae03"
+     }
+    },
+    {
+     "name": "finalPrice",
+     "value": 63.15,
+     "source": {
+      "kind": "price_terms",
+      "mentionId": "7745c82d-f86a-49aa-b350-e10929d33c03",
+      "quote": "Following the meeting of the Board, the Merger Agreement and the Ancillary Agreements were executed July 11, 2024.",
+      "citation": {
+       "filing_version_id": "b636becb-d899-4cca-9a35-255fbef79993",
+       "char_start": 237007,
+       "char_end": 237121
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=7745c82d-f86a-49aa-b350-e10929d33c03#mk-7745c82d-f86a-49aa-b350-e10929d33c03"
+     }
+    }
+   ]
+  },
+  "perSharePrice": {
+   "formula": "stated (no computation)",
+   "inputs": [
+    {
+     "name": "perSharePrice",
+     "value": 63.15,
+     "source": {
+      "kind": "price_terms",
+      "mentionId": "7745c82d-f86a-49aa-b350-e10929d33c03",
+      "quote": "Following the meeting of the Board, the Merger Agreement and the Ancillary Agreements were executed July 11, 2024.",
+      "citation": {
+       "filing_version_id": "b636becb-d899-4cca-9a35-255fbef79993",
+       "char_start": 237007,
+       "char_end": 237121
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=7745c82d-f86a-49aa-b350-e10929d33c03#mk-7745c82d-f86a-49aa-b350-e10929d33c03"
+     }
+    }
+   ]
+  },
+  "premium": {
+   "formula": "(finalPrice - unaffectedPrice) / unaffectedPrice * 100",
+   "inputs": [
+    {
+     "name": "finalPrice",
+     "value": 63.15,
+     "source": {
+      "kind": "price_terms",
+      "mentionId": "7745c82d-f86a-49aa-b350-e10929d33c03",
+      "quote": "Following the meeting of the Board, the Merger Agreement and the Ancillary Agreements were executed July 11, 2024.",
+      "citation": {
+       "filing_version_id": "b636becb-d899-4cca-9a35-255fbef79993",
+       "char_start": 237007,
+       "char_end": 237121
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/1f80bec7-294b-4590-b861-2c156e75aadc/background?event=7745c82d-f86a-49aa-b350-e10929d33c03#mk-7745c82d-f86a-49aa-b350-e10929d33c03"
+     }
+    },
+    {
+     "name": "unaffectedPrice",
+     "value": 56.54,
+     "source": {
+      "kind": "enriched",
+      "quote": "the Company’s share price at the close of business on April 15, 2024 of $56.54 (the “Unaffected Share Price”)",
+      "citation": {
+       "filing_version_id": "b636becb-d899-4cca-9a35-255fbef79993",
+       "char_start": 191284,
+       "char_end": 191393
+      },
+      "deepLink": null
+     }
+    }
+   ],
+   "computed_value": 11.7,
+   "stated_check": {
+    "stated_value": 11.7,
+    "citation": {
+     "filing_version_id": "b636becb-d899-4cca-9a35-255fbef79993",
+     "char_start": 229182,
+     "char_end": 229281
+    },
+    "quote": "The Final Bain Proposal price represented an 11.7% premium to the Company’s Unaffected Share Price.",
+    "disagrees": false
+   }
+  },
+  "unaffectedPrice": {
+   "formula": "stated (no computation)",
+   "inputs": [
+    {
+     "name": "unaffectedPrice",
+     "value": 56.54,
+     "source": {
+      "kind": "enriched",
+      "quote": "the Company’s share price at the close of business on April 15, 2024 of $56.54 (the “Unaffected Share Price”)",
+      "citation": {
+       "filing_version_id": "b636becb-d899-4cca-9a35-255fbef79993",
+       "char_start": 191284,
+       "char_end": 191393
+      },
+      "deepLink": null
+     }
+    }
+   ]
+  }
+ },
+ "_provenance": {
+  "perSharePrice": {
+   "source": "price_terms.per_share_cash"
+  },
+  "enterpriseValue": {
+   "nullReason": "PM deals.value_usd is null (WP6 deal-value source); enrichment may fill from a stated figure"
+  },
+  "targetTicker": {
+   "nullReason": "not in SEC company_tickers_exchange.json (likely delisted)"
+  },
+  "acquirerTicker": {
+   "nullReason": "no CIK on file and no unambiguous SEC name match (private, foreign, or delisted)"
+  },
+  "unaffectedPrice": {
+   "filing_version_id": "b636becb-d899-4cca-9a35-255fbef79993",
+   "char_start": 191284,
+   "char_end": 191393,
+   "quote": "the Company’s share price at the close of business on April 15, 2024 of $56.54 (the “Unaffected Share Price”)"
+  },
+  "premium": {
+   "filing_version_id": "b636becb-d899-4cca-9a35-255fbef79993",
+   "char_start": 229182,
+   "char_end": 229281,
+   "quote": "The Final Bain Proposal price represented an 11.7% premium to the Company’s Unaffected Share Price."
+  },
+  "matchingPeriodDays": {
+   "nullReason": "not stated in the Background section"
+  },
+  "documents[16].openTerms": {
+   "filing_version_id": "b636becb-d899-4cca-9a35-255fbef79993",
+   "char_start": 221555,
+   "char_end": 221737,
+   "quote": "the markup limited the scope of the Company’s representations and warranties, increased the Parent Termination Fee, and increased the cap on interest payable by Parent or the Company"
+  },
+  "termsEvolution.Exclusivity[2]": {
+   "filing_version_id": "b636becb-d899-4cca-9a35-255fbef79993",
+   "char_start": 221926,
+   "char_end": 222051,
+   "quote": "counter Bain’s proposal with a price of $64.00 per share in cash with one week of exclusivity, subject to Bain’s confirmation"
+  },
+  "termsEvolution.Exclusivity[3]": {
+   "filing_version_id": "b636becb-d899-4cca-9a35-255fbef79993",
+   "char_start": 232563,
+   "char_end": 232718,
+   "quote": "which provided for an exclusivity period until July 10, 2024, that would expire immediately if Bain reduced its offer price of $63.15 per share in any way."
+  }
+ }
+}

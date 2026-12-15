@@ -1,0 +1,23 @@
+name: activist_opposition_present
+version: 1
+description: |
+  An activist position, activist opposition filing, or counter-proxy exists
+  in the deal record.
+severity:
+  base: 0.5
+match:
+  all:
+    - select: events
+      as: activist
+      where:
+        event_type: { any_of: [activist_position_disclosed, activist_opposition_filed, counter_proxy_filed] }
+fires_storyline:
+  headline_template: "Activist pressure shaped the {target} process ({actor:activist})."
+  cite: [activist]
+tests:
+  positive:
+    - fixture: frontier_jana_activist
+      expected_severity_min: 0.5
+  negative:
+    - fixture: kraft_quiet
+      note: "APPENDIX kraft_no_activist: no activist events in Kraft"

@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6A-3",
+  "title": "Manual filing and exhibit selection",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6a-3-manual-filing-exhibit-selection",
+  "owner": "proof-document review agent",
+  "goal": "Retain the five W6A-3P transaction paths and complete the proof-source manifest with the exact manually selected filings, exhibits, reviewed document roles and known reviewed relationship labels for the remaining 45 transactions, while keeping the work manual, reviewable and separate from automated discovery.",
+  "user_visible_result": "Each proof deal has an exact reviewed filing and exhibit set that names the real SEC submission or approved official source, the document role it plays and any known later-or-earlier relationship needed for proof extraction.",
+  "in_scope": [
+    "Read and verify the W6A-3P receipt and retained five-deal manifest before adding the remaining 45. Do not reselect a valid pilot path.",
+    "Use the fixed 50-transaction ledger from W6A-2 and the manifest contract from W6A-1 to populate real reviewed proof-source rows.",
+    "Select exact SEC filings and, where needed, exact filed exhibits or approved non-SEC official documents for each proof transaction through manual review.",
+    "Record reviewed document-role labels such as merger agreement, merger agreement amendment, proxy statement, proxy supplement, tender offer document, support agreement, voting agreement, CVR agreement, equity commitment letter, guarantee, engagement letter, press release, regulator notice and closing-status evidence.",
+    "Record known reviewed relationship labels between selected rows when manual review can prove them. Example: a later DEFM14A may be a filing amendment to an earlier PREM14A, while Amendment No. 1 to the merger agreement is an instrument amendment to the original merger agreement.",
+    "Preserve exact source identity and retrieval fields for each selected row, including filing date, form type, registrant, SEC accession number, SEC document name, SEC sequence and retrieval URL."
+  ],
+  "out_of_scope": [
+    "Changing the 50-transaction scope set by W6A-2.",
+    "Changing the manifest schema or validator contract owned by W6A-1.",
+    "Final review outcome notes, exclusions, duplicate dispositions or source-missing explanation records, which belong to W6A-4.",
+    "Any automated SEC candidate discovery, binding, amendment classification or completeness monitoring.",
+    "Fact extraction for Overview, Closing, Opinions and Projections, Management and Interests or section and table parsing."
+    ,"Re-performing valid pilot work or changing its measured receipt without a recorded invalidation."
+  ],
+  "files_owned": [
+    "db/crosswalk/proof-source-manifest.json",
+    "tests/w6a-3-manifest-selection.test.js",
+    "docs/workstreams/W6A-3.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6A-1.json",
+    "docs/workstreams/W6A-2.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/PROOF-CORPUS-PROPOSAL.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "db/crosswalk/proof-source-manifest.schema.json",
+    "db/crosswalk/proof-corpus-selection.json",
+    "docs/reports/w6a-manifest-pilot.json",
+    "docs/reports/w6a-manifest-pilot.schema.json"
+  ],
+  "pinned_inputs": [
+    "W6A parent brief dated 2026-09-03: the first 50 deals use manually selected exact filings, not automated discovery.",
+    "DECISIONS dated 2026-09-03: each proof deal needs exact filer CIKs, accessions, SEC document names, document roles and known amendment relationships before extraction begins.",
+    "PROOF-CORPUS-PROPOSAL dated 2026-09-03 remains proposed_not_approved. W6A-3 may verify and pin exact filings for selected rows, but it must not treat proposal status as a licence to swap transactions.",
+    "A-0008 delivered ten producer selection rows. W6A-3 must keep those rows, must not treat them as admission or shared-50 approval, and must fill target_cik, transaction_anchor and ordinal only from Deal Storylines review. Amendment status remains NOT_EXAMINED until W6A examines it.",
+    "W3A is a completion dependency because later extraction depends on admitted immutable source identity and byte evidence, but W6A-3 itself owns manual reviewed source selection rather than admission mechanics."
+  ],
+  "interfaces": [
+    "W6A-3 is manual proof work. A reviewer or operator chooses exact filings and documents, then records them in the W6A-1 manifest shape.",
+    "Exact filing identity must be sufficient to retrieve one SEC submission without inference. Example: filer CIK plus accession number plus form plus filing date.",
+    "Exact document identity must be sufficient to retrieve one filing member or official document inside or beside that filing. Example: SEC sequence plus SEC document name plus reviewed role.",
+    "Known relationships are reviewed labels, not machine predictions. W6A-3 records them only when manual review has enough basis.",
+    "If a row cannot yet be selected because producer identity is pending or a document is not yet found, W6A-3 must leave that to W6A-4 as an explicit typed review outcome rather than inventing a substitute."
+  ],
+  "start_after": [
+    "W6A-3P"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W6A-3 brief that defines the manual reviewed filing and exhibit selection work for the fixed 50 deals.",
+    "One child-owned 50-deal proof-source manifest made from five retained pilot paths plus 45 completed paths, with exact source identity, reviewed document role and known reviewed relationship labels.",
+    "A governed reviewed proof-source input contract that downstream extraction work can rely on for exact selected source identity, without implying Ben approval of the 50-deal corpus or permission to infer unresolved fields.",
+    "The task creates `tests/w6a-3-manifest-selection.test.js` because the repository does not yet contain the child-specific manifest-selection proof test."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6A-3 is manual filing and exhibit selection, not automated discovery.",
+    "The brief requires exact filing identity and exact document identity fields on each selected row.",
+    "The brief keeps filing amendment and instrument amendment separate and records known reviewed relationships only when manual review can support them.",
+    "The brief does not substitute or silently remove a selected transaction, including the pending Modiv row.",
+    "The set of transaction IDs in the manifest equals the fixed 50-deal ledger exactly. Each transaction appears once in the transaction summary and can have many distinct source rows. Each exact source identity appears once, with no silent substitution.",
+    "A transaction is not complete because one source row exists. Every expected role is linked to one or more selected sources or represented by a typed gap with search evidence.",
+    "The five pilot paths remain byte-for-byte unchanged unless a recorded invalidation names the changed rows and a new receipt version.",
+    "Actual operator effort remains separate from the formula forecast.",
+    "The owned files do not overlap work that can run in parallel; W6A-3 reuses the W6A-3P manifest only after that pilot closes."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6A-3.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-proof-source-manifest.js db/crosswalk/proof-source-manifest.json",
+    "node scripts/validate-w6a-manifest-pilot.js docs/reports/w6a-manifest-pilot.json",
+    "node --test tests/w6a-3-manifest-selection.test.js",
+    "git diff --check 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb...HEAD"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact proof-source rows added or changed, the validation command run with outcome, and one exact blocker only if a specific selected transaction still lacks enough approved identity to pin a real source row without invention.",
+  "review_state": "drafted"
+}

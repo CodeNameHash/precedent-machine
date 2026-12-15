@@ -68,7 +68,7 @@ function createLawyerReadingDemandClient({revision,previewId,fetcher,
   endpoint='/api/storylines/lawyer-reading-demand',requestContext=null,
   registrationId=null,bindingId=null}={}) {
   if(!REVISION.test(revision||'')||!PREVIEW.test(previewId||''))fail('The saved reading version is invalid.');
-  if((endpoint!=='/api/research/storyline'&&!API_PATH.test(endpoint))||(requestContext===null
+  if(!API_PATH.test(endpoint)||(requestContext===null
     ?registrationId!==null||bindingId!==null||endpoint!=='/api/storylines/lawyer-reading-demand'
     :(!REGISTRATION.test(registrationId||'')||!BINDING.test(bindingId||''))))fail('The saved reading version is invalid.');
   const boundContext=requestContext===null?null:context(requestContext,revision);

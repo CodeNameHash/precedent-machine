@@ -1,0 +1,2 @@
+drop function if exists public.storyline_replay_compare_and_swap(text, bigint, text, bigint, jsonb);
+drop table if exists public.storyline_review_workspaces;

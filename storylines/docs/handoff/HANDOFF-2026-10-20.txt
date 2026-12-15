@@ -1,0 +1,433 @@
+DEAL STORYLINES: START HERE
+Read CURRENT-HANDOFF-2026-10-27.txt first. It replaces all current-state claims
+below. This file retains the full historical evidence trail.
+CURRENT UPDATE:27 October2026. This block overrides historical process states below.
+Old process handles are gone. No calls restarted.
+Inphi batch35 FINISHED READY at version414.4332saved+3batch hashes verified.
+Result c3e361659a94db00616a0ab20f5d514efc9c3292d5e5e42a6d3520266038c537.
+Final audit60batches,341assessments,8proposals. Coverage/field support PARTIAL.
+Actual final issue for ee0a0894... contains FIELD_SUPPORT_INCOMPLETE and
+SOURCE_AUDIT_FINDING_INVALID; invalid /negotiation_date support is absent.
+Final measurement command REFUSED: ORDINARY_SOURCE_EXECUTION_REGISTRY_POLICY_INVALID.
+Launcher device number changed16777233->16777234; byte hashes, inode, size,
+mtime match. Do not alter frozen identity or claim full measurement passed.
+QTS packet5 FAILED: transport explicitly reports account usage limit.
+One call,0retries. No successful result. Failure and transport preserved in
+.extract-runs/qts-pending-grouping-20261020-v1/grouping-5-v7.
+Account usage has reset to0%; no repeated call on27October.
+Local launch-plan tests16PASS. Parser15remaining/24deferred. Online not reverified.
+Next work: historical measurement that does not require current execution
+identity, source qualification of final Inphi findings, deliberate QTS recovery
+without overwriting the failed attempt, and remaining Phase4/5 product work.
+No INPHI-FINAL-AUDIT-2026-10-20.txt was found. /tmp logs did not survive the pause.
+
+Checkpoint: 20 October 2026. Prepared at Ben's request to conserve usage.
+
+FIRST FIVE MINUTES FOR THE NEXT AGENT
+1. Preserve the current working tree. Read the CURRENT WORK sections below.
+2. QTS29969/96957 finished with preserved failures. Inphi batch32 finished.
+   Measurement61938 passed:128 completed calls,0failures.
+   Batch34 and measurement44895 finished. Batch35 root78425 runs.
+   Adapter4/v7 passed code review and stable test53334:9PASS/0FAIL/0SKIP.
+   Actual packet4 conversion74617 finished, with no AI call:
+   /tmp/ds-root-qts-grouping4-duplicate-derive-20261020.log.
+   Review attachment54561 and packet5 preparation11916 finished.
+   Packet5 run76794 is active: /tmp/ds-root-qts-grouping5-run-20261020.log.
+   Process handles may not survive a new session. Inspect its
+   named logs and output files before starting anything.
+3. Never repeat a model call because a log is empty. Check its saved reservation,
+   native response and result first.
+4. QTS packet3 failed on an edge citation outside its endpoints. Do not retry.
+   Strict adapter3/v6 and the actual converted output passed tests/review.
+   The review is attached. Do not repeat packet3.
+5. Inphi batch34 byte hashes/measurement pass, but one raw audit citation is invalid.
+   Validator drops its field support and records an error. Confirm final issue.
+   Wait for batch35, then measure and review. Do not call this a clean audit.
+   Read Goodall's source findings first.
+The guide contains code locations, evidence identities and remaining plan work.
+
+CURRENT WORK
+Ben subsequently said: "Keep going and update before you run out of usage".
+Latest usage check:100% used,0% reported remaining account-wide. Ben warned at100%,
+with both links. Transfer requires this working folder, not GitHub alone.
+At this check root has NOT collected terminal results for Inphi batch35
+session78425 or QTS packet5 session76794. They may finish after this handoff.
+Inspect logs/reservations/native responses before any restart. Do not duplicate.
+Goodall may save late final findings in INPHI-FINAL-AUDIT-2026-10-20.txt beside
+this file. Check whether it exists; its creation is not yet confirmed.
+QTS actual immutable replay PASSED4/4,0skips,80.7seconds,zeroAI:
+/tmp/ds-root-qts-immutable-snapshot-v2-conversion-20261020.log.
+Permanent conversion is saved with receipt SHA256
+47e196cb18d59c5e0ae07ea3ecf7b320072101a2cbafe27454857e23770ae6be.
+Root added explicit pending_record_ids handling in the working tree, with
+opt-in policy DEFER_UNPROCESSED_GROUPING_RECORDS_V1. All 107 related tests pass.
+59consumer tests also pass. Future records remain unassigned, and incomplete
+grouping cannot produce a reading. Independent code review passed.
+Raman completed the separate bridge/v3 path. Original v1/v2 remain unchanged.
+Do not retry the old reviewConverted path. It cannot handle pending records.
+
+INPHI CHECKPOINT
+All76 source passages extracted,341 candidates. Original extraction had
+35 structural holds. All passages independently reviewed; audit2.7 is ongoing.
+Two reconciliation responses propose four clarifications, all unapplied.
+Split Qatalyst opinion73/74 remains held, not two opinions. Prior-document
+links remain incomplete. Audit21 caught source30 commentary; audit34 caught
+source45 commentary. Proposed corrections remain unselected.
+Audit also found uncertain meeting ownership and an unsupported negotiation
+classification. No automatic reclassification, selection or fact acceptance.
+Batch23 completed, four calls/no retries:
+/tmp/ds-root-inphi-v2-batch23-20261020.log.
+Result803dc7e8e819383485f59ac62d0a45fc3874fe794e0ae8123b590799af94734b.
+4102 saved hashes+5 batch hashes verified, version276 PAUSED.
+23 targets/129 exact citations, no new negative findings.14/60 audit groups.
+Measurement complete:92 native/completed calls,0 failures.
+Batch24 completed, result5f0c1ab7ed2979a9c8e6f68671c6916aa8b264a9862a6bcf1d327022cb06777f.
+4122 saved hashes+5 batch hashes verified, version288 PAUSED.18/60 audit groups.
+21 targets/158 exact citations. Timing b321... negative may be an overreach
+against valid reporting context; proposed change remains unselected.
+Measurement complete:96 native/completed,0failures.
+Batch25 completed, /tmp/ds-root-inphi-v2-batch25-20261020.log.
+Result4b3cbf3710b3c3425251f721609072bc71774ee636ccea841b683c336aa254bc.
+4142 saved hashes+5 batch hashes PASS, version300.22/60 audit groups.
+Measurement34405 completed:100 native/completed,0failures.
+/tmp/ds-root-inphi-v2-batch25-measurement-20261020.json.
+Batch25:19 targets,165 exact citations, one unsupported field/proposed change.
+Batch26 completed, resultf2d0b90ea655f8d2f4ece441314d7b9f4bf13aa33c20b479da0f13643a7af6a1.
+4162 saved hashes+5 batch hashes PASS, version312.26/60 audit groups.
+Measurement complete:104 native/completed,0failures.
+Batch26 review:22 targets,155 exact citations, all concepts supported.
+One subject omits "if Marvell wanted to pursue a potential transaction".
+Proposed restoration remains unselected. Reported33% premium not verified maths.
+Batch27 completed, /tmp/ds-root-inphi-v2-batch27-20261020.log.
+Result83bacba1a5b8d161f1b0037fadfe806c6d1e7ed4b84f3a18c62357a6993051b1.
+4182 saved hashes+5 batch hashes PASS,version324.30/60 audit groups.
+Review:22targets/164exactcitations,no negative fields/proposed repairs.
+Measurement52980 complete:108native/completed,0failures.
+/tmp/ds-root-inphi-v2-batch27-measurement-20261020.json.
+Batch28 completed,/tmp/ds-root-inphi-v2-batch28-20261020.log.
+Resulte6ee8be679c4e44fd451d321be27b29f0ed5f73c69a9ca507bd03550d38202b2.
+4202 saved hashes+5 batch hashes PASS,version336.34/60 audit groups.
+Review20targets/195exactcitations,no negative fields/proposed repairs.
+Measurement19146 completed112calls/0failures.
+/tmp/ds-root-inphi-v2-batch28-measurement-20261020.json.
+Batch29 completed,/tmp/ds-root-inphi-v2-batch29-20261020.log.
+Resultb41b09f3eb27223aca204d8f2295e33330dbf2be8f256979201bc6c56779c734.
+4222saved+5batchhashes PASS,version348.38/60 audit groups.
+24targets/180exactcitations,one unsupported field/proposal (source45).
+Measurement79517 completed116calls/0failures.
+/tmp/ds-root-inphi-v2-batch29-measurement-20261020.json.
+Batch30 completed,/tmp/ds-root-inphi-v2-batch30-20261020.log.
+Resultee7628192a7eae273ec21db213a1305b15b5dfc1b66f7049db4bfc59cf333516.
+4242saved+5batchhashes PASS,version360.42/60 audit groups.
+24targets/119quotes,no negative fields/proposals.
+Measurement59751 complete120calls/0failures.
+/tmp/ds-root-inphi-v2-batch30-measurement-20261020.json.
+Batch31 completed,/tmp/ds-root-inphi-v2-batch31-20261020.log.
+Resultcedba09484c6ae171d7006dd391630a411773bf1aed47a6201462622651f0fa3.
+4262saved+5batchhashes PASS,version372.46/60 audit groups.
+24targets/133quotes,no negative fields/proposals.
+Measurement11658 complete124calls/0failures.
+/tmp/ds-root-inphi-v2-batch31-measurement-20261020.json.
+Batch32 finished,/tmp/ds-root-inphi-v2-batch32-20261020.log.
+Result9e0713ba9fd92699818765091837d8eb336146da586d6ef1a8de56e265f94dfc.
+4282saved+5batchhashes PASS,version384.50/60 audit groups.
+24targets/145quotes,no negative fields or repair proposals.
+Measurement61938 complete:128calls/0failures.
+/tmp/ds-root-inphi-v2-batch32-measurement-20261020.json.
+Batch33 root99069 finished,/tmp/ds-root-inphi-v2-batch33-20261020.log.
+Result076a0f3a04075738ba609856bd6f8607925f3d994b53829e8f9c3760a15885b2.
+4302saved+5batchhashes PASS,version396.54/60audit groups.
+24targets/171quotes,23supported,1uncertain,no repair proposals.
+Measurement71645 complete:132calls/0failures.
+/tmp/ds-root-inphi-v2-batch33-measurement-20261020.json.
+Batch34 root96684 runs,/tmp/ds-root-inphi-v2-batch34-20261020.log.
+UPDATE: batch34 finished. Result5b4b06557dd55c76d4f3714499c33585ecfb16c5237f6a46b82f4b5521fb4488.
+4322saved+5batchhashes PASS,version408.58/60audit groups.
+Measurement44895 complete136calls/0failures. Byte integrity is not source validity.
+24targets,147/148citations match. One truncated source ID persisted in audit54.
+Candidate ee0a089411151e93b2ff6733e23ccec0fe01ad2314544a9f53b322ccbf7e65a7,
+field_support /negotiation_date citations[1].
+Stored source-unit:901c8ca6e77b82459e089627641dabc810509b72fbe2537df is invalid.
+Exact quote matches source-unit:901c8ca6e77b82459e089627641dabc810509b72fbe4c2a8b13163b7be2537df.
+Model candidate-source-audit-model-run:4f9dc949c97e0e5c189b92721974b4b3dc937eec1b9df3caea0e438eb336ba1f.
+Persisted in source/analysis/candidate-source-audit.json, PASSTHROUGH normalisation.
+No correction made. Raw persistence is NOT positive validation.
+lib/storylines/phase1c-candidate-source-audit.js:1385 rejects unknown ID;
+1454 drops support row,1713 records PARTIAL/SOURCE_AUDIT_CITATION_OUTSIDE_BATCH;
+1870 projects SOURCE_AUDIT_FINDING_INVALID. Verify actual final bundle.
+Nearest regression tests/phase1c-candidate-source-audit.test.js:924.
+Regression added for unknown ID in multi-unit field: error, dropped support
+and projected issue all asserted.22tests pass in that file, no runtime edits.
+Root inspected the diff. Preserve original raw response.
+Batch35 root78425 runs,/tmp/ds-root-inphi-v2-batch35-20261020.log.
+Audit58 flags73da7... /disclosed_conclusion: "received" versus "to be received",
+omitted date/assumptions. Two whole-value proposals restore qualified Qatalyst
+opinion, explicitly same opinion as e56d..., not two deliveries. Not selected.
+No-updates conflicts confirmation is October28, not15, and not "no conflicts".
+Audit51 keeps90eb4398... uncertain: plural diligence calls do not identify
+participants or one individual contact. No correction proposed.
+Negotiation topic records6c980.../d9d327... retain missing position/owner holds.
+Audit34 now flags source45 candidate69150f68... /conditions/2 as unsupported
+processing commentary. Proposed full condition uses source46 continuation,
+including third-party agreement/tender/acquisition thresholds. Not selected.
+Goodall reviews Inphi. Singer reviews actual QTS packet3 when saved.
+Audit21 flags known source30 processing commentary; proposed removal preserves
+unknown Board-decision date. Not selected or accepted.
+Batch21's first saved response targets source4 and correctly flags its
+processing commentary as unsupported. It also restores both acquisition and
+integration prerequisites in a proposed correction. Correction is not selected.
+
+QTS CONTINUATION
+The immutable verifier and v3 reading-account/policy fixes are implemented.
+Full portable reading path PASS3/3,0skips,189.8seconds:
+/tmp/ds-pending-grouping-final-portable-v2.log.
+The original validator and downstream runtime were different code versions.
+Separate snapshot/2 preserves the exact validator and helper identities.
+Focused snapshot tests3/3PASS. Independent review clear. Old snapshots intact.
+Snapshot: .extract-runs/qts-ordinary214-historical-validator-20261020-v2
+receiptSHA1bdc4fb5516640e93eef4e6a07066441b13af68beae876d7fae74fa0c538dc5e.
+Never weaken a check, overwrite the old runtime or rewrite historical hashes.
+New runtime frozen: .extract-runs/qts-pending-reading-runtime-20261020-v1
+SHA4ace056f635fe96a1fd2b1885db54195e18b681c0ded6a3f55b889ba4805a491.
+New target grouping prepared,12packets, same fact account:
+.extract-runs/qts-pending-grouping-20261020-v1
+receiptSHA15447048804bf84f39c742fd742eb26d60c259a2b903329da77c6b38cc7fa13e.
+Bridge derived successfully,0AIcalls, original packet0 unchanged,253pending:
+.extract-runs/qts-pending-grouping-bridge-20261020-v1
+receiptSHAd3bf96ee68d3dff3f5f0348432c0df164b8d2f82669b4f7da2b5838525c89089.
+Grouping1 frozen: .extract-runs/qts-pending-grouping-20261020-v1/grouping-1-v3
+frozenSHA3e7e42b4c98474f6811c077d6c123b6b4f739e23a4785d85bee1c2f45aa15258.
+Requestce147cfc...,33768promptbytes. Run FAILED,1call0retries:
+/tmp/ds-root-qts-pending-grouping1-run-20261020.log.
+COMBINED_GROUPING_PACKET_EVIDENCE_INVALID. Exactly two redundant decision
+citations at decisions[1].evidence[1] and decisions[16].evidence[1], retained
+verbatim in context_edges0/1. Frozen generic converter removes just those and
+passes validation.22decisions,6owned meeting records,4unresolved,2context edges.
+Raman source review clear. Singer native/hash check clear, original failure
+preserved, no result.json. Native final SHAbd78eec18b552be9432c23ce0504ab3f2f7df76bdeac43d1cbb96a47930c3716.
+Multi-duplicate adapter and v4 implemented and independently reviewed.
+Oldv3 must stay unchanged. Earlier test-only assertion failure is preserved
+in /tmp/ds-duplicate-continuation-portable.log and corrected in the later run.
+Combined test12427 PASSED2/2,0failures/skips,26m18s:
+/tmp/ds-duplicate-four-packet-portable.log.
+Both failed-v3 and failed-v4 conversion paths passed, including exact removals.
+Native-v4 continuation also passed. All six synthetic reading batches passed.
+Final assembleReading passed. Cold repeated prefix verification is slow.
+No retry or semantic repair authorised.
+New adapter SHAe269c517757cd4b81175193cc89f69a944824333b8f7f013e70de92190bdddd0.
+New v4 SHA730f56743f054c82ef0401a93bf3b279a780b6cdd1080c9f6968ac07b7cc41ec.
+Prepared conversion input:
+.extract-runs/qts-pending-grouping1-duplicate-conversion-20261020.input.json.
+After both conversion paths and native continuation passed, root started
+actual format-only derive session47038, now completed. No model call:
+/tmp/ds-root-qts-grouping1-duplicate-derive-20261020.log.
+ReceiptSHA8eeee6a65e3effad0e6c03ef927fc013cf410df49dd20db263228df209db5e4d.
+Exactly two expected removals, validation36f597..., original result still absent.
+Agent review attachment42708 completed:
+/tmp/ds-root-qts-grouping1-duplicate-review-20261020.log.
+Packet2 input is drafted at .extract-runs/qts-pending-grouping2-20261020-v4.input.json.
+Its review hash is now corrected to the actual attached hash:
+ea24475e337c478e446dea05cc6d4bfaaf500b648d9bd65ce54ae13233c4515f.
+Packet2 freeze39179 completed:
+/tmp/ds-root-qts-grouping2-freeze-20261020.log.
+FrozenSHA88c0cedc63abab6b797631927857f1d9a9ba4836365f8397d39514c6f0da9159.
+Request0f36998c887d47f4ef8fdfdba7da4e3b3687a6575a76f14653cb85306c267c68,
+33435 prompt bytes. Actual run10369 completed,1call0retries:
+/tmp/ds-root-qts-grouping2-run-20261020.log.
+ResultSHA6d32158e80762eec9b528a9a1618c8f3ca0d2cbbe87bf629b2bda47bb5d55777.
+Independent reviewPASS19 decisions/28exactquotes,8fixed meeting links retained.
+Ninth owned record explicitly links discussions to ongoing diligence.
+No invented dates/counts/positions. Standalone review:
+.extract-runs/qts-ordinary214-grouping2-source-review-20261020.json,
+SHA0c4b6a28483e820eeb374041d57e3d5ff6d655e9f86e007ee7b217be7eb9f282.
+Attachment through v4 completed root60164, /tmp/ds-root-qts-grouping2-review-20261020.log.
+Attached SHA964b4710997d97856f831a113c4211a81fc2dbc3fa4b353084d8706723252f5e.
+Packet3 freeze completed root25647 using testedv5:
+/tmp/ds-root-qts-grouping3-freeze-20261020.log.
+Input .extract-runs/qts-pending-grouping3-20261020-v5.input.json.
+FrozenSHAa4279891bbfbddc2fc980a8100f1288fc2403263f30d6ace9d541771d0429bcf.
+Request47075460f1332cbd6eed2cf2cde0e5c5128e767d3ff8950656284c6a2880e52f.
+45669promptbytes. Actual run29969 FAILED, one call/no retries:
+/tmp/ds-root-qts-grouping3-run-20261020.log.
+COMBINED_GROUPING_PACKET_EVIDENCE_INVALID.
+context_edges[4].evidence[2] cites meeting detail0c20ffd0... rather than
+either endpoint a55180... or c23c3.... Quote exact, but endpoint-only rule fails.
+Not covered by duplicate-citation adapter2. No review/result or acceptance.
+FailureSHA6ada374438f587e20bf3af8cc4d5a25144fe8006f81829aba0f6a4ccd2a5af94.
+Singer completed diagnosis: exactly one invalid citation; same citation remains
+in decisions[24].evidence[0]. Its record has verified locked owner a55180...,
+which is an edge endpoint. Prompt requires both endpoints but does not state
+endpoint-only restriction. No unsupported relation was found.
+Raman found the EXISTING frozen converter supports
+REMOVE_DUPLICATE_OWNED_MEMBER_CITATION. Root chose strict adapter3+wrapperv6,
+not a changed grouping contract/runtime. Implementation now in progress.
+Allow only exact edge copy retained in unchanged OWNED decision whose non-held
+request record is locked-owned by an endpoint; both endpoint proofs remain.
+Reject changed semantics/holds/references; unchanged frozen validator must pass.
+Singer and root delta reviews clear. Stable compact test41550 PASS2/2,
+0failures/skips,473.981seconds. Both failed-parent paths and full reading pass.
+(Raman's session), /tmp/ds-v6-owned-proof-portable.log:
+node --test tests/package-bound-owned-proof-conversion.test.js tests/package-bound-owned-proof-continuation.test.js
+Adapter3 SHA8fc326e046e41e5f2a621f60664050f5121b37d426628f2238be3ca5a90812e0.
+V6 SHAe3fed7e0569a04a6a651d4dd46e213736900fa7a8ae1fd7dd134e6cecdb81522.
+Do not edit these/test/runtime files during the run.
+Old scripts/runtime/raw failure stay unchanged. Actual derive47982 completed:
+/tmp/ds-root-qts-grouping3-owned-proof-derive-api-20261020.log.
+ReceiptSHA4ad71d0a4a7086634294811387351dcbbc735127457d84eb86f3ea37ea8f3d44.
+Exactly one expected edge duplicate removed, retained at decisions[24].evidence.
+No model call. Singer saved source-review/3:
+.extract-runs/qts-ordinary214-grouping3-converted-source-review-20261020.json,
+SHAbb96b9f70ea17e983c38d9a12baf6e721d83f2f69e339810925e793dab25e2c4.
+Normal frozen constructor PASS.29decisions,2unresolved,5contextedges,183pending.
+No human acceptance. Review attachment54965 completed:
+/tmp/ds-root-qts-grouping3-owned-proof-review-20261020.log.
+Attached SHAcf56ed65a2a76842e3ad2e0aa7fec4a93a37e9d13db396210841356a0ac0540f.
+Packet4 freeze2072 completed with testedv6:
+/tmp/ds-root-qts-grouping4-freeze-20261020.log.
+Input .extract-runs/qts-pending-grouping4-20261020-v6.input.json.
+FrozenSHA0782ef76268a25fd8ca44bc3db5c1b4620c620c45fa4d98917fe59cebea20858.
+Request4b1c107c5cb7568bc637af7acca5a7daef5d19986584aa53cd0bc38f1d77531c.
+60265promptbytes. Actual run96957 FAILED, onecall/0retries:
+/tmp/ds-root-qts-grouping4-run-20261020.log. Singer reviews actual output.
+COMBINED_GROUPING_PACKET_EVIDENCE_INVALID at decision quotes validation.
+Raw response/failure preserved; no result. Singer checks exact invalid locations
+and whether already-tested adapter3 applies. Do not blindly retry.
+Diagnosis:7 duplicate removals. Frozen converter PASS in memory. Adapter3
+correctly refuses two REMOVE_DUPLICATE_CONTEXT_MEMBER_CITATION changes:
+decisions[27].evidence[1] and [28].evidence[1], retained in OWNED decisions25/26.
+Other5 are supported removal forms (3decision→edge,2edge→owned).
+Do not use adapter3 for this response. Raman assesses/implements strict
+adapter4/wrapperv7, all frozen removal-only forms reviewed now, no MOVE/semantic
+changes. Non-held locked ownership, exact retained proof, full output diff and
+unchanged frozen validator required. Singer independent review plus focused tests.
+Actual derive74617 finished. No retry or AI call.
+Receipt8e57abc21f8133a7a0f06bcb6c55f0e39638007c123fea7ebe5fe8be420fbdc8.
+Singer source review passed and is saved:
+.extract-runs/qts-ordinary214-grouping4-converted-source-review-20261020.json.
+Standalone SHA98db6ed7c497fdd1f979e6a3054d81622b22d43483d23917ab0b539d105d16ad.
+Frozen constructor passes:30decisions,3context links,2holds,153pending.
+Attachment54561 finished,/tmp/ds-root-qts-grouping4-duplicate-review-20261020.log.
+Actual attached hashb7dfa0cf5dcfca88de16ad926433df19d5e905370c8d7f3e321db3b06db5157a.
+Packet5 preparation11916 finished,/tmp/ds-root-qts-grouping5-freeze-20261020.log.
+Input .extract-runs/qts-pending-grouping5-20261020-v7.input.json.
+Frozen db7a247be626a84d7ba440a16d113032a9c2c0f37427f85988efdaf5bd9d3978.
+Request a5aadece0dee4b7e2400c8c7efb3cf000fc2e050f4040e10a347718c18a9b0a5.
+81190promptbytes. Run76794 active,/tmp/ds-root-qts-grouping5-run-20261020.log.
+One call allowed, no retry. Inspect reservation/result before any restart.
+Adapter4 scope is all six EXISTING removal-only forms: EDGE_CITATION,
+OWNED_MEMBER_CITATION, CONTEXT_MEMBER_CITATION, UNRESOLVED_COMPARATOR_TO_AUDIT,
+UNRESOLVED_COMPARATOR_CITATION, RELATED_MEMBER_CITATION. Every removed quote
+must remain in unchanged selected proof. Strict locked nonheld ownership where
+owned. Reject all four MOVE operations and EXPAND. Unit branch/adverse tests
+and compact continuation required; independent Singer review.
+Singer/root reviews clear. Stable suite53334 passed9/9,0skips,472.962seconds:
+/tmp/ds-v7-removal-only-portable.log.
+node --test tests/package-bound-removal-only-conversion.test.js tests/package-bound-removal-only-continuation.test.js
+Adapter4 SHA08c0813e24f46e8eeb505afd3f1ce696022dd4c269dcaea42d5cd178b6b6acca.
+V7 SHA7bf400b76150dcc9aae42a2a2a6f296021133e7aa332d68cdaeab0ea2b1b3495.
+No edits during stable run. Actual conversion input:
+.extract-runs/qts-pending-grouping4-duplicate-conversion-20261020.input.json.
+Use exported .derive(input) API, not command-line "derive". Initial direct CLI
+invocation failed on empty stdin before any child/write/call; preserved:
+/tmp/ds-root-qts-grouping3-owned-proof-derive-20261020.log.
+No model calls. Singer checks actual conversion and prepares source-review/3.
+Both tests registered in active catalogue; catalogue test PASS.
+Prepared input only:
+.extract-runs/qts-pending-grouping3-owned-proof-conversion-20261020.input.json.
+For packet1, Singer verified attached review/preparation and corrected input.
+PreparationSHA40deaa833c046f742168b0195ad870564abb27db42faa788632dd22e135c0092.
+Raman completed NEW v5/private verifier to reuse fully verified prefixes
+within one checked child. Oldv3/v4/adapter/runtime bytes must remain unchanged.
+No global cache, caller trust, skipped checks or automatic adoption. Singer
+reviewed independently. Tests now pass; it has not been used on actual runs.
+V5 first compact test46900 stopped before wrapper testing because a source
+file changed while the fixture copied it. No product-test result from that run.
+Log /tmp/ds-v5-portable.log. Do not edit sources during the next test.
+Old duplicate adapter supports onlyv3/v4 failed parents. New adapter2 now
+supports failed-v5 duplicate continuation and passed the compact test.
+Singer confirmed two mutation-check fixes and reviewed the adapter2 delta.
+All old code remains unchanged.
+Singer's adapter2 delta review is clear. Stable compact test81085 PASS1/1:
+/tmp/ds-v5-compact-stable.log, node --test tests/package-bound-reading-session.test.js.
+Duration618.429seconds,0failures/skips. Failed-v5 conversion, five reading batches,
+full assembly and both changed-file refusals passed. No actualv5 model calls.
+New test registered in scripts/run-active-tests.js, catalogue testPASS.
+New files frozen for test:
+v5 SHA169114c936d6cc29fa2403d11114eedec807c7022b6e327ddd5584c1ffccd484;
+adapter2 SHA4dd789658d8f46064e35dd63eeb803516420b0198939dc79c04b1bb0e8fb7652.
+Singer independently verified both exact removals and unchanged holds/owners.
+Original standalone agent source-review file, now attached with new formatting:
+.extract-runs/qts-ordinary214-grouping1-converted-source-review-20261020.json
+SHAa76f9b52d6bb8db3819056f933f4aa4ca352c8f597b436d786ff61b6b12e93fa.
+Normal constructor/assembly validation passed.22 decisions,4 unresolved,
+2 context links,231 pending after this packet. No human acceptance.
+
+THE GOAL IS NOT COMPLETE.
+Do not infer completion from an extraction job marked READY or from passing tests.
+Phase 4 and Phase 5 still have open work. The 50-deal expansion is deferred.
+
+LOCATION AND SAFETY
+Repository: /Users/bengoodchild/Documents/Claude/deal-storylines
+Branch: codex/baseline-audit-20260903
+HEAD at handoff: 8953384, Record verified search completion and remaining run limits.
+There are extensive existing modified and untracked files. They are essential.
+Do not reset, clean, discard, stage everything, or reconstruct from HEAD alone.
+Read CODE-AND-STATUS-GUIDE-2026-10-20.txt beside this file.
+The current plan is docs/core/PLAN.md. Do not read that entire large file first.
+
+USAGE AND AUTHORITY
+Ben asked for a clean handoff, then told root to keep going and update it.
+The usage window resets 27 October 2026 at 06:16:42 New York time.
+This is shared account usage, not a measurement of this task alone.
+No new deployment, publication, shared database change or fact acceptance occurred.
+
+BASE RUN STATE
+QTS: source extraction finished, 74/74 passages; 3 reconciliation calls and 52
+source-audit groups finished. Total 129 calls in the ordinary development run.
+The checked package and 12 grouping packets exist.
+Grouping packet 0 used one further call. It failed a strict citation check.
+The raw response and failure are preserved. No successful result was fabricated.
+A separate format-only conversion adapter is implemented. Portable tests pass.
+The actual immutable replay and bridge pass. Grouping1 failed as described.
+
+Inphi: all76 extracted; batch34 processed58 of60 audit groups, one bad citation.
+Batch35 root78425 remains active. Use CURRENT WORK for later updates.
+Run: .extract-runs/inphi-ordinary214-audit27-20261020-v2
+Frozen descriptor SHA256:
+73cdfae0b0fa168ae53ce13d644ca8874b6a5a37f7cf0c4ca1dfc667da5c3f13
+
+FIRST ACTIONS FOR THE NEXT AGENT
+1. Read this file and the adjacent guide. Inspect git status, not the whole diff.
+2. Check batch35 root78425 before advancing Inphi. Do not overlap
+   execution or source measurement against the same run.
+3. QTS packets0-3 have completed conversion or native processing and review.
+   Do not repeat their model calls, conversion or attached reviews.
+4. Packet4 conversion74617, test53334 and Singer's source review passed.
+   Attachment54561 finished. Packet5 run76794 is active. Do not repeat it.
+   Use the returned attached review hash, not the standalone formatting hash.
+5. Continue with reviewed packets, retaining all holds. No model rerun for0.
+6. Keep usage checks and this handoff current. Do not restart either entire deal.
+
+IMPORTANT TRAPS
+- A hash proves unchanged bytes, not legal accuracy.
+- READY means the processing run finished, not that facts are accepted.
+- Never choose a candidate revision just because it is the latest array entry.
+  Use the normal selected-fact reader.
+- Do not edit frozen runtime folders to make an old run pass.
+- Do not remove real source uncertainty to improve the display.
+- Preserve source text, raw responses, failure journals and review bindings.
+- QTS used audit 2.1. The current Inphi run uses audit 2.7. They are not equivalent.
+- No 50-deal run, sixth pilot, blind retries, automatic acceptance or default
+  activation. Current work is local. A deploy needs its separate authority.
+
+HANDOFF PROMPT
+Continue Deal Storylines from docs/handoff/HANDOFF-2026-10-20.txt and its code/status
+guide. First report the verified checkpoint and the smallest useful next action.
+Conserve model calls. Do not repeat completed extraction, run broad exploratory
+agents, or treat old failures as successful. Preserve the dirty worktree.
+Finish the existing plan, not new features. The plan is not complete.
+
+TRANSFER WARNING
+These files are local and uncommitted. A different machine needs the current
+working tree and relevant .extract-runs data, not just the GitHub branch.
+Do not copy secrets or .env files into a handoff message or commit.
