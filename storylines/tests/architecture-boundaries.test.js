@@ -16,6 +16,11 @@ for (const [from, edges] of graph) for (const edge of edges) if (edge.kind === '
 
 // A literal specifier that is not an import: the text of a shell command.
 const UNRESOLVED_ALLOWED = new Set(['scripts/verify-w0a-baseline-closeout.js -> ./package.json']);
+// The older APIs under pages/api/storylines/legacy take the signed-in session
+// identity from one host module (lib/auth/session-reviewer.js), which lies
+// outside this module's graph. No other host import is allowed.
+const HOST_IMPORT_ALLOWED = (from, specifier) => from.startsWith('pages/api/storylines/legacy/')
+  && specifier === '../../../../lib/auth/session-reviewer';
 
 // Layer rule: lib/ is below pages/, components/, scripts/ and tests/;
 // components/ is below pages/; pages/ and components/ never import scripts/ or
@@ -121,7 +126,8 @@ const CYCLE_ALLOWANCES = [
 test('every literal relative or @/ import resolves to a file', () => {
   const unresolved = [];
   for (const [from, edges] of graph) for (const edge of edges) {
-    if (edge.kind === 'unresolved' && !UNRESOLVED_ALLOWED.has(`${from} -> ${edge.specifier}`)) unresolved.push(`${from} -> ${edge.specifier}`);
+    if (edge.kind === 'unresolved' && !UNRESOLVED_ALLOWED.has(`${from} -> ${edge.specifier}`)
+      && !HOST_IMPORT_ALLOWED(from, edge.specifier)) unresolved.push(`${from} -> ${edge.specifier}`);
   }
   assert.deepEqual(unresolved, []);
 });

@@ -1,3 +1,6 @@
+import { withLegacyReviewer } from '../../../../storylines/lib/server/legacy-review-route';
+import { sessionReviewer } from '../../../../lib/auth/session-reviewer';
+
 // WP10 API: POST a draft chronology + deal facts, get the six-section
 // review back. Free-text drafts go through the LLM backend when one is
 // available; structured drafts are fully deterministic. GO-LIVE NOTE: on
@@ -13,7 +16,7 @@ const { createLlmBackend } = require('../../../../storylines/lib/extract/llm');
 
 export const config = { api: { bodyParser: { sizeLimit: '2mb' } } };
 
-export default async function handler(req, res) {
+async function handler(req, res, reviewer) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'POST only' });
@@ -42,3 +45,5 @@ export default async function handler(req, res) {
     if (client) await client.end().catch(() => {});
   }
 }
+
+export default withLegacyReviewer(handler, { authenticate: sessionReviewer, publicResearchOnly: true });

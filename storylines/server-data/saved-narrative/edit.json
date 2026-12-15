@@ -1,0 +1,116 @@
+{
+  "command": {
+    "request_id": "67ef3a31-95ea-4e35-b30f-f7d44fbaf727",
+    "expected_narrative_head_id": "narrative-revision:97cffd8ce1844ef9fd557ec9842e47aa64dab24aafb7635f655ddb20a9c62ece",
+    "parent_narrative_revision_id": "narrative-revision:97cffd8ce1844ef9fd557ec9842e47aa64dab24aafb7635f655ddb20a9c62ece",
+    "assertions": [
+      {
+        "text": "Pfizer proposed on 21 September 2025 to acquire Metsera for $47.50 in cash per share plus one non-tradeable contingent value right to receive up to $22.50 in cash per share.",
+        "references": [
+          {
+            "occurrence_id": "occurrence:89ab76e9071b15cc832a23310a3b1cd5a474f80afbd1d0d268cf9f536dbd36f2",
+            "revision_id": "reviewed-revision:f5ed0b0bee60c6a9fedad73e4223da6f5cefac6f0290ab153aded68885c2dc8a",
+            "evidence_span_ids": [
+              "evidence-span:2b2ce854e84e6ea366fcd0c3cae13c233074c5e2eec0b0411b1a63e5cc5cb357"
+            ]
+          }
+        ]
+      },
+      {
+        "text": "The proposal was made on the basis that Metsera would announce a transaction with Pfizer on or around 22 September 2025.",
+        "references": [
+          {
+            "occurrence_id": "occurrence:61a5d5fe09cf7b49d8838ffcf000872e232625ff139433a1a81bc4ce6228d80a",
+            "revision_id": "reviewed-revision:5e8e131c3848124d6ee1fb1c38d27dcb9c8cab046c8c44256e9061c59d6a0428",
+            "evidence_span_ids": [
+              "evidence-span:383123ca82c24fe7ee843cb192a2101a6653e212146f25861c77b252c4472712"
+            ]
+          }
+        ]
+      },
+      {
+        "text": "Pfizer might not be prepared to enter into a transaction with Metsera thereafter.",
+        "references": [
+          {
+            "occurrence_id": "occurrence:ff04147c8087ea9a8d7e61158f46a5f9a4a162f30c380d6e3e1f79f48d0e4ad4",
+            "revision_id": "reviewed-revision:ab1ad8ee4016583a661899aa4d805293929f91720efca9890fe2e8875fe12b03",
+            "evidence_span_ids": [
+              "evidence-span:02fe35680afd08dbeb3e4da575a9805c1088c675ed5ac84d5a88d45e29ef4f4e"
+            ]
+          }
+        ]
+      }
+    ],
+    "actor_id": "codex-local-draft-edit-proof",
+    "recorded_at": "2026-10-18T19:40:18.717Z"
+  },
+  "revision": {
+    "narrative_revision_id": "narrative-revision:d32b5fbc99bb0f0f1573acd40df23e58116ad8fb02a5040f6abe3074fadde39c",
+    "schema": "storylines-ordinary-narrative-revision/1.0.0",
+    "revision_kind": "EDITED",
+    "support_status": "DRAFT",
+    "storyline_release_id": "storyline-release:2a7148abfa7df30bddf0b3ce77e4084859fb386b03755749307667f5398900aa",
+    "analysis_snapshot_id": "analysis-snapshot:a2aa67e075946bd863844d8f3756cd6bc1c6c87dc820ec99f0616e25955f60e6",
+    "narrative_input_id": "narrative-input:8dcf70c21e3f0296f3cc543605db1214f062bc877ac4864ba45e928111ec54e1",
+    "parent_narrative_revision_id": "narrative-revision:97cffd8ce1844ef9fd557ec9842e47aa64dab24aafb7635f655ddb20a9c62ece",
+    "assertions": [
+      {
+        "assertion_id": "narrative-assertion:59b0ecbca621f470ac630359bf23e2dd6c5091e78b3b67c67efc7cd8ca7e0790",
+        "narrative_input_id": "narrative-input:8dcf70c21e3f0296f3cc543605db1214f062bc877ac4864ba45e928111ec54e1",
+        "text": "Pfizer proposed on 21 September 2025 to acquire Metsera for $47.50 in cash per share plus one non-tradeable contingent value right to receive up to $22.50 in cash per share.",
+        "references": [
+          {
+            "occurrence_id": "occurrence:89ab76e9071b15cc832a23310a3b1cd5a474f80afbd1d0d268cf9f536dbd36f2",
+            "revision_id": "reviewed-revision:f5ed0b0bee60c6a9fedad73e4223da6f5cefac6f0290ab153aded68885c2dc8a",
+            "evidence_span_ids": [
+              "evidence-span:2b2ce854e84e6ea366fcd0c3cae13c233074c5e2eec0b0411b1a63e5cc5cb357"
+            ]
+          }
+        ]
+      },
+      {
+        "assertion_id": "narrative-assertion:101e4ff0c9a4d5732d74e8bee9ace7d6b60b7ebb58ac4400c2455530ef6c4075",
+        "narrative_input_id": "narrative-input:8dcf70c21e3f0296f3cc543605db1214f062bc877ac4864ba45e928111ec54e1",
+        "text": "The proposal was made on the basis that Metsera would announce a transaction with Pfizer on or around 22 September 2025.",
+        "references": [
+          {
+            "occurrence_id": "occurrence:61a5d5fe09cf7b49d8838ffcf000872e232625ff139433a1a81bc4ce6228d80a",
+            "revision_id": "reviewed-revision:5e8e131c3848124d6ee1fb1c38d27dcb9c8cab046c8c44256e9061c59d6a0428",
+            "evidence_span_ids": [
+              "evidence-span:383123ca82c24fe7ee843cb192a2101a6653e212146f25861c77b252c4472712"
+            ]
+          }
+        ]
+      },
+      {
+        "assertion_id": "narrative-assertion:7440a9ca415e6b26a5a5aea3b1d18c9c48620a2c7e627d62f1b1c42c0a48dd14",
+        "narrative_input_id": "narrative-input:8dcf70c21e3f0296f3cc543605db1214f062bc877ac4864ba45e928111ec54e1",
+        "text": "Pfizer might not be prepared to enter into a transaction with Metsera thereafter.",
+        "references": [
+          {
+            "occurrence_id": "occurrence:ff04147c8087ea9a8d7e61158f46a5f9a4a162f30c380d6e3e1f79f48d0e4ad4",
+            "revision_id": "reviewed-revision:ab1ad8ee4016583a661899aa4d805293929f91720efca9890fe2e8875fe12b03",
+            "evidence_span_ids": [
+              "evidence-span:02fe35680afd08dbeb3e4da575a9805c1088c675ed5ac84d5a88d45e29ef4f4e"
+            ]
+          }
+        ]
+      }
+    ],
+    "actor_id": "codex-local-draft-edit-proof",
+    "recorded_at": "2026-10-18T19:40:18.717Z",
+    "request_id": "67ef3a31-95ea-4e35-b30f-f7d44fbaf727"
+  },
+  "verification": {
+    "replay_exact": true,
+    "stale_head_refused": true,
+    "original_generated_revision_unchanged": true,
+    "citations_unchanged": true,
+    "accepted_facts_unchanged": true,
+    "support_status": "DRAFT",
+    "model_calls": 0,
+    "database_writes": 0,
+    "human_acceptance": false,
+    "original_parent_sha256": "fe5170fca373c140db3a758bcaa99db3c942ae37bcfc070eddbef981316942b3"
+  }
+}

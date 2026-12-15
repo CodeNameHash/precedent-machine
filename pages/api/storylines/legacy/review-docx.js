@@ -1,3 +1,6 @@
+import { withLegacyReviewer } from '../../../../storylines/lib/server/legacy-review-route';
+import { sessionReviewer } from '../../../../lib/auth/session-reviewer';
+
 // WP10 API: render a review markdown document as .docx (watermarked,
 // ENTERPRISE-CLAUDE §8). Deterministic transform of the markdown the
 // client already holds — no recompute, no DB.
@@ -7,7 +10,7 @@ const { WATERMARK } = require('../../../../storylines/lib/review/review');
 
 export const config = { api: { bodyParser: { sizeLimit: '2mb' } } };
 
-export default function handler(req, res) {
+function handler(req, res, reviewer) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'POST only' });
@@ -21,3 +24,5 @@ export default function handler(req, res) {
   res.setHeader('Content-Disposition', 'attachment; filename="chronology-review.docx"');
   return res.status(200).send(buf);
 }
+
+export default withLegacyReviewer(handler, { authenticate: sessionReviewer });
