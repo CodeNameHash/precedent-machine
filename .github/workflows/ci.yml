@@ -63,3 +63,22 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Production build
         run: npm run build
+  sale-process:
+    # Sale Process tests run beside the product job, not inside it: they take
+    # longer than its 20-minute budget allows on top of its own steps.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install exact dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Sale Process tests
+        env:
+          # Six end-to-end pipeline tests take minutes to over an hour each;
+          # they run locally. See storylines/scripts/run-active-tests.js.
+          STORYLINES_SKIP_SLOW_TESTS: '1'
+        run: npm run storylines:test
