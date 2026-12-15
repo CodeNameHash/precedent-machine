@@ -4,6 +4,9 @@
 // - re-fetch with unchanged sha256 => no new filing_versions row
 // - filing_versions are immutable; normalization runs once per version
 // - failures land in ingest_log with a reason; no silent drops
+// - a version stranded without its Background paragraphs (a failure after the
+//   filing_versions insert) is repaired on the next re-fetch instead of being
+//   reported 'unchanged' with nothing for the extractor to read
 
 const crypto = require('node:crypto');
 const { getSubmissions, listFilings, fetchText, primaryDocumentUrl } = require('./edgar');
@@ -38,6 +41,47 @@ async function findFiling({ cik, formType, accessionNumber }) {
   return hits[0];
 }
 
+/** Classify the Background paragraphs of one version and insert them. Returns counts by classification. */
+async function writeBackgroundParagraphs(client, versionId, text, sectionMap) {
+  const paragraphs = splitSectionParagraphs(text, sectionMap.background);
+  const classified = await classifyParagraphs(paragraphs);
+  const rows = classified.map((c, i) => ({
+    filing_version_id: versionId,
+    section_name: 'background',
+    para_index: i,
+    char_start: c.char_start,
+    char_end: c.char_end,
+    classification: c.classification,
+    classifier_version: c.classifier_version,
+  }));
+  for (let i = 0; i < rows.length; i += 500) {
+    const { error: pErr } = await client.from('section_paragraphs').insert(rows.slice(i, i + 500));
+    if (pErr) throw new Error(`section_paragraphs insert failed: ${pErr.message}`);
+  }
+  const counts = {};
+  for (const c of classified) counts[c.classification] = (counts[c.classification] || 0) + 1;
+  return counts;
+}
+
+/**
+ * An existing version whose Background was located but which has no
+ * section_paragraphs rows was stranded by a failure after its insert. Write
+ * the paragraphs from the stored section_map (offsets are frozen per version)
+ * and return their counts; return null when nothing needed repair.
+ */
+async function repairMissingParagraphs(client, existing, getText) {
+  const sectionMap = existing.section_map || {};
+  if (!Array.isArray(sectionMap.background)) return null;
+  const { count, error } = await client
+    .from('section_paragraphs')
+    .select('id', { count: 'exact', head: true })
+    .eq('filing_version_id', existing.id)
+    .eq('section_name', 'background');
+  if (error) throw new Error(`section_paragraphs count failed: ${error.message}`);
+  if (count > 0) return null;
+  return writeBackgroundParagraphs(client, existing.id, getText(), sectionMap);
+}
+
 /**
  * Ingest one filing end to end.
  * @param {object} p
@@ -47,7 +91,7 @@ async function findFiling({ cik, formType, accessionNumber }) {
  * @param {string} [p.accessionNumber] pin an exact filing
  * @param {string} [p.dealId] resolved PM deal_id (never minted here)
  * @param {string} [p.filingScope] 'target'|'acquirer'|'opposition'|'supplemental'
- * @returns {Promise<{status:('ingested'|'unchanged'), filing_id: string, filing_version_id: string, section_map: object, char_count: number, paragraph_counts: (object|null)}>}
+ * @returns {Promise<{status:('ingested'|'unchanged'|'healed'), filing_id: string, filing_version_id: string, section_map: object, char_count: number, paragraph_counts: (object|null)}>}
  */
 async function ingestFiling(p) {
   const { client, cik, formType, dealId = null, filingScope = null } = p;
@@ -66,18 +110,22 @@ async function ingestFiling(p) {
       .maybeSingle();
     if (exErr) throw new Error(`filing_versions lookup failed: ${exErr.message}`);
     if (existing) {
+      const healed = await repairMissingParagraphs(client, existing, () => normalizeHtml(html).text);
       await logIngest(client, {
         cik, form_type: meta.formType, accession_number: meta.accessionNumber,
-        stage: 'fetch', status: 'unchanged', reason: 'content hash already ingested',
+        stage: 'fetch', status: healed ? 'healed' : 'unchanged',
+        reason: healed
+          ? 'content hash already ingested; Background paragraphs were missing and have been written'
+          : 'content hash already ingested',
         filing_version_id: existing.id,
       });
       return {
-        status: 'unchanged',
+        status: healed ? 'healed' : 'unchanged',
         filing_id: existing.filing_id,
         filing_version_id: existing.id,
         section_map: existing.section_map,
         char_count: existing.char_count,
-        paragraph_counts: null,
+        paragraph_counts: healed,
       };
     }
 
@@ -124,27 +172,9 @@ async function ingestFiling(p) {
     if (vErr) throw new Error(`filing_versions insert failed: ${vErr.message}`);
 
     // Classify Background paragraphs (spec scopes the classifier to Background).
-    const paragraphCounts = {};
-    if (Array.isArray(section_map.background)) {
-      const paragraphs = splitSectionParagraphs(text, section_map.background);
-      const classified = await classifyParagraphs(paragraphs);
-      const rows = classified.map((c, i) => ({
-        filing_version_id: version.id,
-        section_name: 'background',
-        para_index: i,
-        char_start: c.char_start,
-        char_end: c.char_end,
-        classification: c.classification,
-        classifier_version: c.classifier_version,
-      }));
-      for (let i = 0; i < rows.length; i += 500) {
-        const { error: pErr } = await client.from('section_paragraphs').insert(rows.slice(i, i + 500));
-        if (pErr) throw new Error(`section_paragraphs insert failed: ${pErr.message}`);
-      }
-      for (const c of classified) {
-        paragraphCounts[c.classification] = (paragraphCounts[c.classification] || 0) + 1;
-      }
-    }
+    const paragraphCounts = Array.isArray(section_map.background)
+      ? await writeBackgroundParagraphs(client, version.id, text, section_map)
+      : {};
 
     const status = Array.isArray(section_map.background) ? 'ok' : 'ok_no_background';
     await logIngest(client, {
@@ -171,4 +201,4 @@ async function ingestFiling(p) {
   }
 }
 
-module.exports = { ingestFiling, findFiling, INGEST_VERSION };
+module.exports = { ingestFiling, findFiling, repairMissingParagraphs, INGEST_VERSION };
