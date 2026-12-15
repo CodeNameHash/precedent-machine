@@ -1,23 +1,26 @@
+import { withLegacyReviewer } from '../../../../storylines/lib/server/legacy-review-route';
+import { sessionReviewer } from '../../../../lib/auth/session-reviewer';
+
 // WP7 storyline feedback capture: partner verdict on a fired storyline.
-// POST { storyline_id, verdict: correct|wrong|partial|boring, feedback_note?, submitted_by? }
+// POST { storyline_id, verdict: correct|wrong|partial|boring, feedback_note? }; the author is the session
 // GET  ?dealId= — feedback rows for a deal's storylines.
 
 import { getLocalClient } from '../../../../storylines/lib/db';
 
 const VERDICTS = ['correct', 'wrong', 'partial', 'boring'];
 
-export default async function handler(req, res) {
+async function handler(req, res, reviewer) {
   const c = getLocalClient();
 
   if (req.method === 'POST') {
-    const { storyline_id, verdict, feedback_note, submitted_by } = req.body || {};
+    const { storyline_id, verdict, feedback_note } = req.body || {};
     if (!storyline_id) return res.status(400).json({ error: 'storyline_id required' });
     if (!VERDICTS.includes(verdict)) {
       return res.status(400).json({ error: `verdict must be one of ${VERDICTS.join(', ')}` });
     }
     const { data, error } = await c
       .from('storyline_feedback')
-      .insert({ storyline_id, verdict, feedback_note: feedback_note || null, submitted_by: submitted_by || null })
+      .insert({ storyline_id, verdict, feedback_note: feedback_note || null, submitted_by: reviewer.reviewer_id })
       .select('id')
       .single();
     if (error) return res.status(500).json({ error: error.message });
@@ -43,3 +46,5 @@ export default async function handler(req, res) {
   res.setHeader('Allow', 'GET, POST');
   return res.status(405).json({ error: 'method not allowed' });
 }
+
+export default withLegacyReviewer(handler, { authenticate: sessionReviewer });
