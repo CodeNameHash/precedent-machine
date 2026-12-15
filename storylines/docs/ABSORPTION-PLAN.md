@@ -37,7 +37,7 @@ two-database rule, scoped styles.
 **Tier.** *Worker* means any model that can hold a written spec (Sonnet,
 Codex/GPT-5.x, Grok Code Fast). *Lead* means the step makes a call that can
 corrupt the product if wrong, and needs Opus-class judgement or Ben.
-**Ben** means it waits on an owner decision (section D).
+**Ben** marks a step that waited on an owner decision (section D, now answered).
 
 ## 0. Before anything here
 
@@ -322,34 +322,44 @@ second copy.** Counts are changed lines from `diff <copy> <original> | grep
   done or has a decision recorded against it, rewrite the "Open" section as
   "Decided" with links to the PRs.
 
-## D. Decisions that wait on Ben
+## D. Decisions (Ben, 2026-12-15)
 
-These change who sees or records what, or touch production. No worker starts
-the dependent step until Ben has answered here (date and wording).
+Answered by Ben on 2026-12-15. A step that depended on one is now unblocked.
 
-- **D1 One identity for review work** (Open 1). Sale Process reviewer pages
-  still ask for HTTP Basic credentials after the host login
-  (`storylines/lib/server/phase1b-review-route.js`). Options: the host
-  session plus the reviewer cookie names the reviewer; or keep two logins.
-  Implementation after the answer is a Lead design, then Worker steps.
-- **D2 Where the merged app is built** (Open 2). Two of three Sale Process
-  compilers need a private reading package that exists only on the owner's
-  machine. Either deploys are uploaded from that machine, or the package
-  moves somewhere a git build can read (a private package registry or a
-  private git dependency). Until then git builds serve company profiles and
-  search inputs computed live.
-- **D3 The databases stay separate** (Open 7). Recorded as not proposed. No
-  step here changes it; a merge would be a production data migration with
-  its own plan.
-- **D4 Date to stop pulling from `deal-storylines`** and archive it (A3, C4).
-- **D5 Retire the older Sale Process views** (C2), after C1 shows what links
-  to them.
-- **D6 Which model policy governs work inside `storylines/`** (F2).
-- **D7 Move Sale Process onto the firm design system** (Open 6). If yes, a
-  Lead step maps `storylines/styles/tokens.css` to the host tokens and
-  updates the token parity test; then one Worker step per stylesheet
-  (`tokens`, `globals`, `chrome`, `deal-page`, `storylines`, `brief`), each
-  with a browser check of two pages that use it.
+- **D1 One identity for review work: yes** (Open 1). The host session plus
+  the reviewer cookie names the reviewer; the second HTTP Basic login in
+  `storylines/lib/server/phase1b-review-route.js` goes. Next: a Lead design
+  (how a host user maps to the named reviewer recorded on review rows, and
+  what happens to existing rows), then Worker steps.
+- **D2 Build from git: yes** (Open 2). Move the private reading package
+  somewhere a git build can read (a private package registry or a private
+  git dependency) so the two compilers run in CI and on Vercel. Next: a
+  Worker step to find every reader of the package and list what it needs,
+  then the move. No credentials in any prompt or commit.
+- **D3 Databases: keep two, share one core deal record** (Open 7). Ben asked
+  whether core deal information should be common. It already has one
+  authority: the agreement database owns `deal_id` (`storylines/lib/pm.js`).
+  What is not common is the copy: Sale Process caches target, acquirer,
+  sector and announce date in `deals_local` (`pm_*` columns), keeps
+  `deal_id_aliases`, and retries misses by cron; the research workspace
+  keeps its own deal records (`lib/research/deal-record.js`,
+  `lib/research/seed-*`). Direction: the agreement database's deal record is
+  the core (identity, parties, dates, value, filings); Sale Process and
+  research read it through one function and stop keeping their own copies.
+  The process databases stay separate. Next: **D3a**, a Lead design listing
+  the core fields, which copy each reader holds today and how each switches
+  over; then one Worker step per reader. No production data changes without
+  Ben's per-act approval.
+- **D4 Archive `deal-storylines`: yes**, once A1 and A2 show nothing is
+  missing. Unblocks A3 and C4.
+- **D5 Retire the older views: yes**, with redirects. Unblocks C2 after C1.
+- **D6 Model policy: host routing governs**; drop the 2026-07-24 cost-control
+  policy from `storylines/CLAUDE.md`. Unblocks F2.
+- **D7 Firm design system: yes.** A Lead step maps
+  `storylines/styles/tokens.css` to the host tokens and updates the token
+  parity test; then one Worker step per stylesheet (`tokens`, `globals`,
+  `chrome`, `deal-page`, `storylines`, `brief`), each with a browser check
+  of two pages that use it.
 
 ## Order
 
