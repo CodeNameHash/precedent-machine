@@ -1,0 +1,28 @@
+# Secret scan configuration for CI (.github/workflows/ci.yml, "Tracked
+# secret scan"). It keeps every default gitleaks rule and exempts only values
+# that are identifiers by construction. Ben approved this allowlist on
+# 2026-12-15. Every finding in the history scanned then (about 7,800, all
+# from the generic-api-key and sourcegraph-access-token rules) was one of:
+#   - a git commit id or a SHA-256 content key: 40 or 64 lowercase hex
+#     characters, written throughout evidence/ and the programme notes;
+#   - a lowercase slug such as a deal, run or fixture name joined by - _ or .;
+#   - an upper-case constant name joined by underscores;
+#   - minified framework code in saved page mockups.
+# A provider token (sk-, ghp_, eyJ, AKIA and the like) matches none of these
+# shapes, so the default rules still catch it.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Hashes, slugs and constant names that the generic rules mistake for keys"
+regexTarget = "secret"
+regexes = [
+  '''^[0-9a-f]{40}$''',
+  '''^[0-9a-f]{64}$''',
+  '''^[a-z][a-z0-9]*(?:[-_.][a-z0-9]+)+$''',
+  '''^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$''',
+]
+paths = [
+  '''^reports/mockups/.*_files/''',
+]
