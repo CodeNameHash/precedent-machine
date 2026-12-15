@@ -1,7 +1,7 @@
 'use strict';
 
 const { RESULT_TYPES, groupResultWording, normal } = require('../storylines/search-wording');
-const { searchHref } = require('./completed-deal-queries');
+const defaultQueries = require('./completed-deal-queries');
 
 function validResultType(type) {
   return RESULT_TYPES.some(item => item.key === type) ? type : '';
@@ -30,20 +30,27 @@ function newSearchFilters(filters = {}) {
   return next;
 }
 
-function localTypeFromHref(href, filters) {
-  let url;
-  try { url = new URL(href, 'http://search.local'); } catch { return null; }
-  if (url.pathname !== '/storylines/explore') return null;
-  const next = Object.fromEntries(url.searchParams);
-  if (searchHref(newSearchFilters(next)) !== searchHref(newSearchFilters(filters))) return null;
-  return validResultType(next.type);
-}
+// Bound to one search page's saved-search store (createDealQueries); the
+// research release passes its own, the default is Sale Process explore.
+function createSearchResults(queries = defaultQueries) {
+  const { searchHref, path } = queries;
+  function localTypeFromHref(href, filters) {
+    let url;
+    try { url = new URL(href, 'http://search.local'); } catch { return null; }
+    if (url.pathname !== path) return null;
+    const next = Object.fromEntries(url.searchParams);
+    if (searchHref(newSearchFilters(next)) !== searchHref(newSearchFilters(filters))) return null;
+    return validResultType(next.type);
+  }
 
-async function changeResultType(router, filters, type) {
-  const options = { shallow: true, scroll: false };
-  // The original history entry must also be shallow so Back does not fetch it again.
-  await router.replace(searchHref(filters), undefined, options);
-  return router.push(searchHref({ ...filters, type: validResultType(type) }), undefined, options);
+  async function changeResultType(router, filters, type) {
+    const options = { shallow: true, scroll: false };
+    // The original history entry must also be shallow so Back does not fetch it again.
+    await router.replace(searchHref(filters), undefined, options);
+    return router.push(searchHref({ ...filters, type: validResultType(type) }), undefined, options);
+  }
+  return { validResultType, selectSearchResults, newSearchFilters, localTypeFromHref, changeResultType };
 }
+const { localTypeFromHref, changeResultType } = createSearchResults();
 
-module.exports = { validResultType, selectSearchResults, newSearchFilters, localTypeFromHref, changeResultType };
+module.exports = { createSearchResults, validResultType, selectSearchResults, newSearchFilters, localTypeFromHref, changeResultType };

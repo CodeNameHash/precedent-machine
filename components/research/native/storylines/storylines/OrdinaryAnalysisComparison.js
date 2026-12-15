@@ -6,7 +6,7 @@ const { decodeOrdinaryAnalysisComparisonAvailability, compareOrdinaryAnalyses,
   loadOrdinaryComparisonEvidence, loadOrdinaryComparisonEvent, decodeOrdinaryAnalysisComparisonLocation,
   observeOrdinaryAnalysisComparisonLocation, pushOrdinaryAnalysisComparisonLocation,
   replaceOrdinaryAnalysisComparisonLocation }
-  = require('../../../../../lib/research/native-storylines/lib/client/ordinary-analysis-comparison');
+  = require('../../../../../storylines/lib/client/ordinary-analysis-comparison');
 
 const h = React.createElement;
 const CONCEPTS = Object.freeze([

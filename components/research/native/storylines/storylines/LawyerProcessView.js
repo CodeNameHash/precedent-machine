@@ -5,11 +5,11 @@ const styles = require('../../../../../storylines/components/storylines/LawyerPr
 const h = React.createElement;
 const {proposalChart}=require('../../../../../storylines/lib/storylines/lawyer-proposal-chart');
 const {priorProposalEvent}=require('../../../../../storylines/lib/storylines/lawyer-proposal-comparison');
-const {bidderMovement}=require('../../../../../lib/research/native-storylines/lib/storylines/process-bid-movement');
+const {bidderMovement}=require('../../../../../storylines/lib/storylines/process-bid-movement');
 const {ProcessBidderMovement}=require('./ProcessBidderMovement');
 const {presentationPartyName}=require('../../../../../storylines/lib/storylines/presentation-party-name');
 const {acquisitionProposalScope}=require('../../../../../storylines/lib/storylines/acquisition-proposal-scope');
-const {companyIdentity}=require('../../../../../lib/research/native-storylines/lib/storylines/company-identity');
+const {companyIdentity}=require('../../../../../storylines/lib/storylines/company-identity');
 
 function displayPartyName(value,dealName) {
   return companyIdentity(value,{dealName})?.name||presentationPartyName(value,dealName);

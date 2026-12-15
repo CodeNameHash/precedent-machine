@@ -50,6 +50,7 @@ const groups = [
       'tests/completed-deal-catalogue.test.js',
       'tests/completed-search-wording.test.js',
       'tests/completed-search-client.test.js',
+      'tests/research-route-options.test.js',
       'tests/search-excerpt.test.js',
       'tests/search-source-quotation.test.js',
       'tests/source-event-order.test.js',

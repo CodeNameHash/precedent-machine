@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import styles from '../../../../../storylines/components/storylines/CompanyProfiles.module.css';
-import identity from '../../../../../lib/research/native-storylines/lib/storylines/company-identity';
+import identity from '../../../../../storylines/lib/storylines/company-identity';
 
 const roleLabel = role => ({ buyer: 'Buyer', target: 'Target', bidder: 'Bidder' }[role]);
 const number = value => Number(value).toLocaleString('en-US', { maximumFractionDigits: 1 });
@@ -9,7 +9,7 @@ const statusLabel = state => ({ directory: 'Deal record available', ready: 'Fili
   in_progress: 'Reading in preparation', unavailable: 'Reading unavailable', terms_only: 'Agreement terms available' }[state]);
 
 function EntityLink({ company }) {
-  const href = identity.companyHref(company);
+  const href = identity.companyHref(company, '/research/companies');
   return href ? <Link href={href} prefetch={false}>{company.name}</Link> : <>{company?.name || 'Not identified'}</>;
 }
 

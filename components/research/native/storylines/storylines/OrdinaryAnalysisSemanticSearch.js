@@ -4,10 +4,10 @@ const React = require('react');
 const { SourceEvidence } = require('../../../../../storylines/components/storylines/SourceEvidence');
 const { loadOrdinaryAnalysisSemanticSearchAvailability,
   loadOrdinarySemanticSearchEvidence, searchOrdinaryAnalysesSemantically, semanticSearchCoverage }
-  = require('../../../../../lib/research/native-storylines/lib/client/ordinary-analysis-semantic-search-client');
+  = require('../../../../../storylines/lib/client/ordinary-analysis-semantic-search-client');
 const { decodeOrdinaryAnalysisSemanticSearchLocation,
   observeOrdinaryAnalysisSemanticSearchLocation, pushOrdinaryAnalysisSemanticSearchLocation }
-  = require('../../../../../lib/research/native-storylines/lib/client/ordinary-analysis-semantic-search-navigation');
+  = require('../../../../../storylines/lib/client/ordinary-analysis-semantic-search-navigation');
 
 const h = React.createElement;
 

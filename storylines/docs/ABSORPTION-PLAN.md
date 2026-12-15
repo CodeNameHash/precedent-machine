@@ -125,15 +125,24 @@ second copy.** Counts are changed lines from `diff <copy> <original> | grep
   the copy's path). If the copy is itself imported by another copy, change
   that import too. **Accept:** none of the six paths exists; `grep -rn` for
   each finds nothing; gates pass.
-- [ ] **B2 Fold `lib/research/native-storylines/lib/storylines/` (6 files
-  left after B1).** Worker. Diffs: `process-bid-movement.js` 8,
+- [x] **B2 Fold `lib/research/native-storylines/lib/storylines/` (6 files
+  left after B1).** Worker. Done 2026-12-15 (one PR with B3). Two diffs were behaviour:
+  research links to `/research/companies` and `/research/storylines/terms`;
+  both are now a `base` option of `companyHref`/`dealCompanyLinks` and
+  `termsHref`. The rest was import paths and the originals' newer copy lines. Diffs: `process-bid-movement.js` 8,
   `deal-terms-presentation.js` 4, `proposal-price-display.js` 4,
   `company-identity.js` 4, `proposal-term-review.js` 3,
   `negotiation-display.js` 2. Most are likely import paths. **Accept:** the
   directory is gone, or each remaining file is a re-export of one line with a
   comment saying why it remains; gates pass.
-- [ ] **B3 Fold `lib/research/native-storylines/lib/client/` (9 files,
-  2 to 10 lines each).** Worker, same rule and acceptance as B2.
+- [x] **B3 Fold `lib/research/native-storylines/lib/client/` (9 files,
+  2 to 10 lines each).** Worker, same rule and acceptance as B2. Done
+  2026-12-15, in the B2 PR. Every diff was a route prefix. Saved searches:
+  `createDealQueries`/`createSearchResults`, configured for research in
+  `lib/research/process-search-queries.js`. Server-returned deal links:
+  `storylines/lib/client/deal-page-path.js` accepts both deal page paths.
+  `reviewed-search-finding` takes `dealsBase`; the demand client accepts
+  `/api/research/storyline`. The `pathname` defaults were unused by research.
 - [ ] **B4 Fold `lib/research/native-storylines/lib/server/`.** Worker.
   Three files differ (`completed-deal-search.js` 59, `ordered-pattern-query.js`
   10, `completed-event-sequence.js` 6). Three exist only here

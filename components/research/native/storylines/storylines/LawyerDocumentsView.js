@@ -3,7 +3,7 @@
 const React = require('react');
 const styles = require('../../../../../storylines/components/storylines/LawyerDocumentsView.module.css');
 const h = React.createElement;
-const {structuredTerms,eventTerms}=require('../../../../../lib/research/native-storylines/lib/storylines/negotiation-display');
+const {structuredTerms,eventTerms}=require('../../../../../storylines/lib/storylines/negotiation-display');
 const {ndaSummaryDisplay}=require('../../../../../storylines/lib/storylines/nda-summary-display');
 const {sourceBoundMergerDraft}=require('../../../../../storylines/lib/storylines/document-draft-identity');
 

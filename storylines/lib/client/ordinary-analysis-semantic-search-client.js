@@ -1,5 +1,7 @@
 'use strict';
 
+const { isDealPagePath } = require('./deal-page-path');
+
 const AVAILABILITY_SCHEMA = 'storylines-ordinary-analysis-semantic-search-availability/1.0.0';
 const QUERY_SCHEMA = 'storylines-ordinary-analysis-semantic-search-query/1.0.0';
 const RESULT_SCHEMA = 'storylines-ordinary-analysis-semantic-search-result/1.0.0';
@@ -110,7 +112,7 @@ function validEventHref(row, locator) {
   catch { return false; }
   const keys = ['job_id', ...(locator.storyline_release_id ? ['storyline_release_id'] : [])].sort();
   return target.origin === 'http://semantic-search.local'
-    && target.pathname === `/storylines/deals/${encodeURIComponent(locator.transaction_id)}`
+    && isDealPagePath(target.pathname, locator.transaction_id)
     && [...target.searchParams.keys()].sort().join('\0') === keys.join('\0')
     && target.searchParams.get('job_id') === locator.ordinary_analysis_job_id
     && target.searchParams.get('storyline_release_id') === locator.storyline_release_id

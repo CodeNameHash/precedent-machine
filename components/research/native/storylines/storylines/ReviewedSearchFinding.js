@@ -1,6 +1,6 @@
 'use strict';
 const React=require('react'),h=React.createElement;
-const {loadReviewedSearchFinding}=require('../../../../../lib/research/native-storylines/lib/client/reviewed-search-finding');
+const {loadReviewedSearchFinding}=require('../../../../../storylines/lib/client/reviewed-search-finding');
 const {NegativeDisclosurePanel}=require('../../../../../storylines/components/storylines/NegativeDisclosurePanel');
 function ReviewedSearchFinding({scope,fetcher,styles={}}){
   const [state,setState]=React.useState({status:'IDLE'}),generation=React.useRef(0);
@@ -8,7 +8,7 @@ function ReviewedSearchFinding({scope,fetcher,styles={}}){
   async function load(){
     if(state.status==='LOADING')return;
     const request=++generation.current;setState({status:'LOADING'});
-    try{const result=await loadReviewedSearchFinding({scope,fetcher});if(generation.current===request)setState({status:'READY',result});}
+    try{const result=await loadReviewedSearchFinding({scope,fetcher,dealsBase:'/research/storylines/deals'});if(generation.current===request)setState({status:'READY',result});}
     catch{if(generation.current===request)setState({status:'ERROR'});}
   }
   return h('section',{className:styles.notice,'aria-label':'Reviewed exclusivity finding'},

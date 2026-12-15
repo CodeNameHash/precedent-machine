@@ -3,11 +3,11 @@
 const React = require('react');
 const h = React.createElement;
 const {orderedConsiderationTerm,proposalDefinedName}=require('../../../../../storylines/lib/storylines/proposal-consideration-order');
-const {structuredTerms}=require('../../../../../lib/research/native-storylines/lib/storylines/negotiation-display');
+const {structuredTerms}=require('../../../../../storylines/lib/storylines/negotiation-display');
 const {informativePoints}=require('../../../../../storylines/lib/storylines/event-card-copy');
 const {presentationPartyName}=require('../../../../../storylines/lib/storylines/presentation-party-name');
 const {considerationBreakdown}=require('../../../../../storylines/lib/storylines/consideration-breakdown');
-const {proposalTotalChange,separateProposalConditions}=require('../../../../../lib/research/native-storylines/lib/storylines/proposal-price-display');
+const {proposalTotalChange,separateProposalConditions}=require('../../../../../storylines/lib/storylines/proposal-price-display');
 const {proposalDealValues}=require('../../../../../storylines/lib/storylines/proposal-deal-value');
 const {priceUnitLabel}=require('../../../../../storylines/lib/storylines/price-unit-label');
 const {ndaSummaryDisplay}=require('../../../../../storylines/lib/storylines/nda-summary-display');

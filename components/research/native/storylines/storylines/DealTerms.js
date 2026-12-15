@@ -5,8 +5,8 @@ import { LibraryLayout } from './CompanyProfiles';
 import SearchSourceQuotation from '../../../../../storylines/components/storylines/SearchSourceQuotation';
 import quotationStyles from '../../../../../storylines/components/storylines/CompletedDealLibrary.module.css';
 import styles from '../../../../../storylines/components/storylines/DealTerms.module.css';
-import presentation from '../../../../../lib/research/native-storylines/lib/storylines/deal-terms-presentation';
-import queries from '../../../../../lib/research/native-storylines/lib/client/completed-deal-queries';
+import presentation from '../../../../../storylines/lib/storylines/deal-terms-presentation';
+import { queries } from '../../../../../lib/research/process-search-queries';
 
 function readableLabel(value) {
   const text = String(value || '').replace(/_/g, ' ');
@@ -119,7 +119,7 @@ export function DealTermsReader({ deal }) {
   const selectedFamily = paged ? deal.family || '' : family;
   const [pending, setPending] = useState(false), [failed, setFailed] = useState(false);
   const pendingUrl = useRef(null);
-  const baseHref = presentation.termsHref(deal.transactionId);
+  const baseHref = presentation.termsHref(deal.transactionId, undefined, '/research/storylines/terms');
   useEffect(() => { setFamily(deal.family || ''); setPending(false); setFailed(false); pendingUrl.current = null; }, [deal]);
   useEffect(() => {
     if (!router.events || !paged) return undefined;
@@ -153,7 +153,7 @@ export function DealTermsReader({ deal }) {
   const first = shown ? (deal.page - 1) * deal.pageSize + 1 : 0;
   const last = shown ? first + shown - 1 : 0;
   const searchHref = queries.searchHref({ mode: 'language', collection: 'agreements', deal: deal.storyline?.key || `terms-${deal.transactionId}` });
-  const links = [{ href: deal.href || presentation.termsHref(deal.transactionId), label: 'Agreement terms', current: true },
+  const links = [{ href: deal.href || presentation.termsHref(deal.transactionId, undefined, '/research/storylines/terms'), label: 'Agreement terms', current: true },
     { href: searchHref, label: 'Search this agreement' },
     ...(deal.storyline?.state === 'ready' ? [{ href: deal.storyline.href, label: 'Timeline' },
       { href: deal.storyline.processHref, label: 'Process' }, { href: deal.storyline.searchHref, label: 'Search this deal' }] : [])];

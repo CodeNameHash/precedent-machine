@@ -1,5 +1,7 @@
 'use strict';
 
+const { isDealPagePath } = require('./deal-page-path');
+
 const SCOPE = /^[a-z0-9][a-z0-9-]{0,79}$/;
 const CURSOR = /^ordinary-analysis-search-cursor:[a-f0-9]{64}$/;
 const OCCURRENCE = /^occurrence:[a-f0-9]{64}$/;
@@ -131,7 +133,7 @@ function validRow(row, lane, selectedScopes, locators, topics = false, responses
     : !exactKeys(row.evidence_scope, ['analysis_run_id'])
       || !/^analysis-run:[a-f0-9]{64}$/.test(row.evidence_scope.analysis_run_id || ''))) return false;
   if (!locator || target.origin !== 'http://search.local'
-    || target.pathname !== `/storylines/deals/${encodeURIComponent(locator.transaction_id)}`
+    || !isDealPagePath(target.pathname, locator.transaction_id)
     || targetKeys.join('\0') !== expectedTargetKeys.join('\0')
     || jobId !== locator.ordinary_analysis_job_id
     || releaseId !== locator.storyline_release_id
