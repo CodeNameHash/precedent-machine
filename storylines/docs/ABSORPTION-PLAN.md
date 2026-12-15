@@ -102,7 +102,9 @@ the difference into the original as an option or a wrapper, never into a
 second copy.** Counts are changed lines from `diff <copy> <original> | grep
 -c '^[<>]'`.
 
-- [ ] **B1 Delete the exact copies.** Worker. Identical files, found by
+- [x] **B1 Delete the exact copies.** Worker. Done 2026-12-15 (PR B1). The
+  research search linked to `/research/storylines/terms`; that link base is now
+  an option of `termsHref`/`searchTerms`/`searchAgreementCollection`. Identical files, found by
   matching blob hashes (`git ls-files -s`):
   - `lib/research/native-search/combined-search-values.js` =
     `storylines/lib/server/combined-search-values.js`
