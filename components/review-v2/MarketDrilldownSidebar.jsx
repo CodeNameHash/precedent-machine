@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { formatNumericMarketSummary } from './marketNumericFormat';
 import { SeeProvisionDisclosure } from '../review/primitives/ProvisionTablePrimitives';
 
-const SIDEBAR_CLASS = 'hidden lg:block w-56 xl:w-[280px] shrink-0 border-l border-border bg-white sticky top-[var(--mtx-head-h,72px)] h-[calc(100vh-var(--mtx-head-h,72px))] overflow-y-auto';
+const SIDEBAR_CLASS = 'hidden lg:block w-56 xl:w-[280px] shrink-0 border-l border-border bg-white sticky top-[var(--mtx-head-h,72px)] h-[calc(100dvh-var(--mtx-head-h,72px))] overflow-y-auto';
 
 function pct(count, denominator) {
   if (!Number.isFinite(count) || !Number.isFinite(denominator) || denominator <= 0) return null;

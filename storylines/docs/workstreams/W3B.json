@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3B",
+  "title": "Sale Process native authoring, revisions and corrections",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3b-sale-process-native",
+  "owner": "unassigned",
+  "goal": "Replace the transitional legacy Sale Process authoring path with a proof-ready native path that preserves the useful current v5 actions, tracks, positions and phrases, while moving evidence, revisions and corrections onto the governed shared foundation.",
+  "user_visible_result": "The internal proof can produce evidence-linked Sale Process timelines, exact disclosure passages, process-party identities, bidder, finalist and bid facts, price path, exclusivity, deal jumps, corrections, legal review, compare and search publication from the canonical proof route `pages/storylines/deals/[dealId].js`, without relying on the old legacy-to-v5 bridge as the main authoring path.",
+  "in_scope": [
+    "Native Sale Process authoring over admitted W3A byte evidence for actions, tracks, positions, recap links, phrases and related publication inputs.",
+    "Migration or bounded carry-forward of useful current v5 logic from actions, tracks, positions, phrases, deal summaries and review helpers where those behaviours already exist and remain in scope for Sale Process.",
+    "Stable occurrence identity, append-only revision behaviour, replay-safe persistence and correction overlays for Sale Process-owned records.",
+    "Legal-review and ambiguity-review flows for Sale Process-owned facts and actions, including direct evidence and stale-evidence handling.",
+    "Sale Process publication inputs for timeline, cited narrative, process-party identities and aliases, bidders, finalists, bids, price path, exclusivity, deal-jump outputs, conflict and relationship disclosures, and module-owned compare or search data.",
+    "Regression protection for existing drafting code where it already consumes Sale Process chronology and evidence. New drafting features and drafting product surfaces are not part of the internal proof."
+  ],
+  "out_of_scope": [
+    "Shared source admission, canonical text, source-map and byte-coordinate ownership already assigned to W3A.",
+    "Shared section and table parsing for proxy, tender and registration documents owned by W6H.",
+    "Core shell, module UI composition or shared evidence viewer composition owned by W5A and W5B.",
+    "Federated cross-module search routing, deal-index composition or entity-history composition owned by W7.",
+    "Deal Terms package import and agreement-term ownership from W4, adviser or projection facts from W6C, interests from W6D, or Overview-only core facts from W6E."
+  ],
+  "files_owned": [
+    "docs/workstreams/W3B.json"
+  ],
+  "files_read_only": [
+    "docs/PLAN.md",
+    "docs/core/FEATURES.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "lib/normalize.js",
+    "lib/classify-paragraphs.js",
+    "lib/locate-sections.js",
+    "lib/server/filing-text.js",
+    "lib/query-exec/kinds/phrasebook.js",
+    "lib/query-exec/kinds/sequence.js",
+    "lib/query-exec/kinds/filter-list.js",
+    "lib/query-exec/kinds/deal-view.js",
+    "components/storylines/deal/ActionList.js",
+    "components/storylines/deal/ActionInspector.js",
+    "pages/storylines/index.js",
+    "pages/deals/[dealId].js",
+    "pages/classic/[dealId].js",
+    "pages/index.js",
+    "pages/api/deal-objects.js",
+    "lib/ui/deal-objects.js",
+    "lib/review/**",
+    "lib/draft/**"
+  ],
+  "pinned_inputs": [
+    "Base branch state at 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb.",
+    "W3A admitted bytes, canonical text and UTF-8 byte evidence contract. W3B consumes this sealed interface and must not create a second position system.",
+    "Current repository behaviours described in docs/core/CODEBASE-GUIDE.md on 2026-09-03, including the useful transitional v5 Sale Process capabilities and the legacy-to-v5 bridge.",
+    "Proof feature scope for ST-001 through ST-007, plus CORE-003 dependencies, in docs/core/FEATURES.json. FUT-003 and FUT-017 are future descendants, not W3B proof scope.",
+    "Current workstream scope in docs/PLAN.md as of 2026-09-03.",
+    "The dependency-derived W3B critical path is 15-22 focused-agent days. It counts local start_after and completion_requires edges once. W3B-0 runs in parallel with the longer W3B-1 to W3B-2 path."
+  ],
+  "interfaces": [
+    "W3B owns the Sale Process native authoring namespace. It may keep a bounded bridge only if the briefed result includes an explicit removal path and the bridge does not become a second long-term authoring model.",
+    "Every Sale Process action, track, position and derived metric must link to evidence admitted through W3A. Character offsets are not an allowed new storage contract.",
+    "Corrections are append-only overlays or revision-bearing changes. Re-ingest and replay must preserve accepted corrections and legal-review decisions.",
+    "Publication outputs for compare and search stay module-owned. W3B may publish Sale Process indexes and data products, but it does not own cross-module query composition or result ranking at the product level. Every derived published manifest must bind `active_w6a_document_release_digest` to the exact active W6A document-release digest and become stale when that digest changes.",
+    "Existing drafting code is a regression boundary only. W3B must not add drafting capability, a drafting product branch or a shared drafting UI surface.",
+    "W3B must avoid taking ownership of shared section parsing. If a new parser seam is needed for specialist source units, it belongs in W6H or W3A, not in a Sale Process-local parser fork."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [
+    "W3A",
+    "W3C",
+    "W6H"
+  ],
+  "decision_requires": [
+    "D-SALE-PROCESS-TAXONOMY"
+  ],
+  "required_outputs": [
+    "A parent coordination brief that assigns the native Sale Process authoring, correction, publication, review and route-proof outputs to the W3B children without owning their implementation files directly.",
+    "A pre-classification W3B-0 package with the versioned taxonomy, exact worked passages and content-addressed approval request. The direct approval remains outside execution ownership.",
+    "Child-coordinated proof that preserves exact disclosure evidence, process-party identities and aliases, bidders, finalists, bids, price path, exclusivity, deal jumps, conflict and relationship disclosures, and module-owned compare or search feeds through the native path.",
+    "Child-coordinated regression evidence showing that the native shift does not silently break existing drafting code, without adding drafting scope to the proof.",
+    "A bounded migration result for useful current v5 logic, with explicit treatment of anything left on the temporary bridge, delivered through the fitting W3B children."
+  ],
+  "acceptance_criteria": [
+    "Re-ingest and replay do not lose accepted corrections or legal-review outcomes for Sale Process-owned records.",
+    "Every displayed or published Sale Process action links to evidence admitted through W3A with the governed byte-evidence model, and every derived published manifest binds `active_w6a_document_release_digest` to the exact active W6A document-release digest.",
+    "The proof corpus can produce timeline, process-party identities and aliases, bidders, finalists, bids, price path, exclusivity, deal-jump and ST-007 conflict or relationship outputs without relying on the legacy bridge as the primary authoring path.",
+    "Module-owned compare and search publication outputs remain available for Sale Process, while federated search composition remains out of scope.",
+    "Existing drafting tests continue to pass, with no new drafting feature treated as an internal-proof requirement.",
+    "The workstream does not take ownership of shared parsing files from W6H or cross-module query composition files from W7."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W3B.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/FEATURES.json",
+    "docs/PLAN.md"
+  ],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact commands run with outcomes, the native authoring path implemented, the preserved versus retired bridge behaviours, the compare or search publications produced and any remaining limit that must wait for W3A, W6H, W5B or W7.",
+  "review_state": "drafted"
+}

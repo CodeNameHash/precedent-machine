@@ -72,7 +72,7 @@ export default function LoginPage() {
     <main className={styles.main}>
       <div className={styles.panel}>
         <h1>Sign in</h1>
-        <p className={styles.intro}>Access the private biotech research workspace.</p>
+        <p className={styles.intro}>{nextPath.startsWith('/research/') ? 'Access the private biotech research workspace.' : 'Access your private Corpus workspace.'}</p>
         {checkingSession ? <p role="status">Checking session…</p> :
           <form onSubmit={handleSubmit}>
             <label htmlFor="username">Username</label>

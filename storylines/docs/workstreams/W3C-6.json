@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3C-6",
+  "title": "Bounded shared loaders",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3c-6-bounded-shared-loaders",
+  "owner": "application security agent",
+  "goal": "Bound the shared internal-proof loaders that can fan out beyond one deal, so phrasebook and library reads keep explicit pagination or small fixed limits, use private cache rules deliberately, and cannot grow into open-ended corpus-side loads by accident.",
+  "user_visible_result": "Shared internal-proof read surfaces keep declared cache and page bounds, and tests prove their shared loader paths stay within explicit small limits instead of reading unbounded private corpus data.",
+  "in_scope": [
+    "Harden `lib/server/library-data.js` as the shared corpus loader seam used by the internal-proof library and phrasebook index surfaces.",
+    "Harden the pages that consume that loader, `pages/storylines/deals/index.js` and `pages/storylines/index.js`, only to the extent needed to preserve explicit bounded-loader and cache contracts.",
+    "Define explicit bounds for shared loader reads. Example: deal index rows are whole-page corpus reads because the page is a corpus index, but the supporting reads for stats and extra columns must stay at named fixed query families or explicit option flags, not ad hoc side loads.",
+    "Define deliberate cache rules for shared loader consumers and private disclosure consumers where the current code already sets them. The brief must require cache semantics to be stated and tested rather than implied.",
+    "Add targeted tests that prove shared loader option flags, fixed query families, pagination or cap rules and cache headers do not regress into open-ended private corpus reads.",
+    "Apply the W3C-1 guard or a production-disabled refusal to the owned server-rendered library and phrasebook pages unless existing product authority supports an explicit W3C-7 public-allowlist classification, then return the exact classifications and proof paths to W3C-7."
+  ],
+  "out_of_scope": [
+    "Route auth adoption for page or API entry points other than the two direct page consumers owned here. That belongs to W3C-4. This child must not treat a bounded loader as proof of public access.",
+    "Per-deal loader isolation for `lib/server/deal-page-data.js`. That belongs to W3C-5.",
+    "Shared auth primitives, role policy, refusal tags or provider setup. Those belong to W3C-1.",
+    "UI redesign of the library or phrasebook pages, module composition, search ranking or changes to query semantics beyond what bounded serving requires.",
+    "Any route or loader not named in this brief."
+  ],
+  "files_owned": [
+    "docs/workstreams/W3C-6.json",
+    "lib/server/library-data.js",
+    "pages/storylines/deals/index.js",
+    "pages/storylines/index.js",
+    "tests/w3c-serving/shared-loader-bounds.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3C.json",
+    "docs/workstreams/W3C-5.json",
+    "docs/workstreams/W3C-1.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "pages/api/storylines/span-context.js",
+    "lib/server/data-layer.js",
+    "lib/query-exec/client.js",
+    "lib/query-exec/coverage.js",
+    "lib/server/internal-route-guards.js",
+    "tests/query-exec/*.test.js",
+    "tests/ui/phrasebook/*.test.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3C.json",
+    "docs/workstreams/W3C-5.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/server/library-data.js",
+    "pages/storylines/deals/index.js",
+    "pages/storylines/index.js",
+    "The current shared loader dated 2026-09-03 exposes `include_stats` and `include_columns` flags and uses a bounded set of named query families, with comments that explain why those reads are corpus-wide and fixed in count.",
+    "The current phrasebook page dated 2026-09-03 calls `loadLibraryPage({ include_stats: false, include_columns: true })` for its embedded deal index, so this child must keep that option contract explicit and bounded.",
+    "The current span-context API dated 2026-09-03 already sets `Cache-Control: private, max-age=300`, which is a concrete example of a private read cache rule that this child may cite as read-only context for cache-bound expectations."
+  ],
+  "interfaces": [
+    "This child owns shared loader bounds, not route auth. It may rely on W3C-4 and W3C-5 as settled input and must not reopen their route or per-deal ownership.",
+    "A shared loader is a loader used by more than one internal-proof surface or capable of a corpus-shaped read. In this child, that means `lib/server/library-data.js` and its direct page consumers only.",
+    "A fixed query family is one named set of reads whose count is explicit in code or options. Example: the stats block's published agg-stat rows and the extra-column loader's five query families.",
+    "A cache rule is the HTTP or in-process rule that controls reuse of a private or shared read result. This child must require the rule to be explicit. Example: `no-store` means do not reuse the response, while `private, max-age=300` means only a private cache may reuse it for five minutes.",
+    "Regression tests in this child stay shared-loader focused. They prove option-flag bounds, fixed fan-out and cache semantics, and they do not re-test route auth, per-deal loader isolation or query ranking correctness.",
+    "A bounded server-rendered page is not automatically public. W3C-7 must classify each page as guarded, production-disabled or explicitly public-allowlisted, with a proof path for the classification."
+    ,"The two page consumers owned here must invoke the W3C-1 guard before loader work, return a production-disabled refusal before loader work, or satisfy the exact W3C-7 public-allowlist contract."
+  ],
+  "start_after": [
+    "W3C-5"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W3C-6 brief that limits ownership to shared internal-proof loader bounds and direct page-consumer cache contracts.",
+    "A bounded shared-loader contract for `lib/server/library-data.js`, `pages/storylines/deals/index.js` and `pages/storylines/index.js`, naming each allowed option flag, fixed query family and cache expectation.",
+    "Namespaced tests that prove pagination or cap rules, fixed fan-out and cache semantics stay explicit and bounded.",
+    "A classification handoff for `pages/storylines/deals/index.js` and `pages/storylines/index.js`, including the guard, production-disable or approved public-allowlist evidence W3C-7 must verify."
+    ,"Route tests for the two owned pages that prove their selected classification before shared-loader work starts."
+  ],
+  "acceptance_criteria": [
+    "The brief owns the shared library loader and its direct page consumers only, with no route-auth or per-deal-loader ownership.",
+    "The brief requires explicit pagination, cap or fixed-fan-out rules for shared loader paths, and explicit cache expectations where those pages or APIs set them.",
+    "The brief keeps route auth in W3C-4 and per-deal serving proof in W3C-5.",
+    "The brief requires targeted tests that catch regression to open-ended shared loads or accidental cache broadening.",
+    "The brief does not treat bounded serving as authorisation and supplies an exact classification and proof path for each owned server-rendered page to W3C-7.",
+    "Each owned server-rendered page is guarded, production-disabled or supported by explicit public-allowlist authority before any shared loader call.",
+    "Validation passes for the new child brief and the updated `W3C-6` roadmap metadata."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W3C-6.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w3c-serving/shared-loader-bounds.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact shared-loader option flags, fixed query families and cache rules covered by the contract, the validation commands run with pass or fail status, and one exact blocker only if repository evidence is insufficient to decide whether a current shared read is an intentional fixed corpus read or an accidental unbounded side load.",
+  "review_state": "drafted"
+}

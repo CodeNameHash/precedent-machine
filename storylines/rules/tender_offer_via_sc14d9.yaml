@@ -1,0 +1,25 @@
+name: tender_offer_via_sc14d9
+version: 1
+description: |
+  SC 14D9 present — two-step tender offer structure.
+severity:
+  base: 0.4
+match:
+  all:
+    - select: filings
+      where: { form_type: SC 14D9 }
+    - select: events
+      as: anchor
+      role: context
+      where:
+        event_type: { any_of: [agreement_signed, announcement, fairness_opinion_delivered] }
+fires_storyline:
+  headline_template: "{target} deal ran as a two-step tender offer (SC 14D9)."
+  cite: [anchor]
+tests:
+  positive:
+    - fixture: sc14d9_structural
+      expected_severity_min: 0.4
+  negative:
+    - fixture: redfin_defm14a
+      note: "one-step merger via DEFM14A"

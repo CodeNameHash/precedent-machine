@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3A",
+  "title": "Source admission and UTF-8 byte evidence",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3a-source-admission-byte-evidence",
+  "owner": "shared foundation agent",
+  "goal": "Add a sealed source-admission and UTF-8 byte-evidence layer so every admitted document has a fetch receipt, canonical bytes, verified byte ranges and a compatibility path from the current character-offset records.",
+  "user_visible_result": "Evidence links open exact admitted document bytes, stale citations enter review instead of drifting silently, and downstream modules can rely on one byte-based evidence contract.",
+  "in_scope": [
+    "Define and implement the fetch receipt, source admission and canonical-text verification chain for SEC and approved official-source inputs.",
+    "Add UTF-8 byte offset support for admitted source passages, evidence links and compatibility reads from current character-offset records.",
+    "Provide a sealed read interface for downstream modules so they consume admitted bytes and verified ranges without inventing a second position system.",
+    "Add fixture-backed proofs for non-ASCII text, malformed HTML, source allowlists and digest verification.",
+    "Add zero-network replay coverage for the recorded fixtures that prove byte mapping and evidence relocation behaviour."
+  ],
+  "out_of_scope": [
+    "Sale Process native authoring, correction persistence or timeline UI changes.",
+    "Deal Terms import logic, package validation or producer-facing contract changes.",
+    "Manual 50-deal document selection, role review or amendment judgement for the proof corpus.",
+    "Section or table extraction logic beyond the sealed interfaces that W6H will consume.",
+    "Any new request-time product composition in deal pages, search, comparison or admin surfaces.",
+    "Any migration that rewrites all downstream consumer schemas in the same branch."
+  ],
+  "files_owned": [
+    "docs/workstreams/W3A.json"
+  ],
+  "files_read_only": [
+    "docs/PLAN.md",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "lib/extract/*",
+    "lib/resolve/*",
+    "lib/query-exec/*",
+    "pages/storylines/**",
+    "components/**"
+  ],
+  "pinned_inputs": [
+    "docs/PLAN.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/OPERATING-RULES.md",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "tests/fixtures/defm14a-old.html",
+    "tests/fixtures/defm14a-modern.html",
+    "tests/fixtures/dfan14a.html",
+    "tests/fixtures/defm14c.html",
+    "tests/fixtures/sc14d9.html",
+    "tests/fixtures/s4.html"
+  ],
+  "interfaces": [
+    "W3A owns the evidence-coordinate contract and the admitted-source read path.",
+    "Downstream branches must consume byte-based evidence through sealed helpers or compatibility readers exposed by W3A.",
+    "W3B may adapt extraction to the sealed contract but must not define new position semantics.",
+    "W6A may classify document roles and amendment links but must not change source admission or byte mapping rules.",
+    "W6H may build section and table extraction on admitted bytes but must not replace the W3A canonical-text chain."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A parent coordination brief that assigns the recorded fetch receipt, admission decision, canonical admitted-byte, compatibility-reader and zero-network proof outputs to the W3A children without owning their implementation files directly.",
+    "Child-coordinated proof coverage for source admission, byte mapping, rejection and stale-evidence handling before broader extraction work adopts the new contracts.",
+    "A short branch handoff note in the return payload that names any sealed helper or migration seam delivered by the W3A children for W3B, W4, W5B, W6A and W6H."
+  ],
+  "acceptance_criteria": [
+    "A downstream caller cannot confuse a character index with a byte offset through the exposed W3A interface.",
+    "Fixtures with emoji, curly quotes, dashes, accented names and malformed HTML resolve to exact half-open byte ranges or enter explicit review.",
+    "Receipt, admitted bytes, canonical text and source-map verification are reproducible from recorded fixtures without live network access.",
+    "Allowlisted source admission accepts approved SEC and named official-source fixtures and rejects non-approved hosts with proof tests.",
+    "Compatibility reads preserve existing evidence behaviour until consumer branches migrate, and a non-exact remap returns a review state instead of silent drift."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W3A.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json"
+  ],
+  "adversarial_review_required": false,
+  "return_contract": "Return a concise handoff note with: changed files, sealed interfaces added or changed, behavioural commands run with pass or fail status, known follow-on migration points for W3B/W4/W5B/W6A/W6H, and any risk that still needs integration-owner review. Do not return prose that asks for product or legal judgement unless the branch proves repository evidence is insufficient.",
+  "review_state": "drafted"
+}

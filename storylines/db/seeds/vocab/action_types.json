@@ -1,0 +1,1191 @@
+{
+  "registry": "action_types",
+  "vocab_version": "v1.4",
+  "built_from": [
+    "docs/spec/research/taxonomy-report.md (v1.0 draft, 76 enumerated keys, 16 families)",
+    "docs/spec/research/taxonomy-v1.1-amendments.md (binding amendments, 2026-07-24)",
+    "docs/spec/research/taxonomy-v1.2-proposal.md P1-P4 (APPROVED; recorded in taxonomy-v1.1-amendments.md \u00a7I) \u2014 definition sentences carrying the v1.2 firmness/scope language",
+    "docs/spec/research/taxonomy-v1.4-proposal.md (APPROVED verbatim by Ben 2026-07-24, all 12 items incl. the round-4 addendum) \u2014 six new types"
+  ],
+  "notes": {
+    "v14_additions": "v1.4 adds 6 types (78 -> 84), all status=active, added_in_version=v1.4: diligence_information_provided (F6, Theme 2 item 1), process_update_given (F3 \u2014 the report frames it F1/F3; seeded F3 per Ben's placement call), consortium_permission_conveyed (F9), financing_support_provided (F14), bid_solicited (F3, addendum item 9), shareholder_engagement_conducted (F16, addendum item 11). No retirements, no redefinitions of signed keys \u2014 purely additive per Principle 7. FTC-clearance routing needed no new type: regulatory_clearance_received already covers it.",
+    "key_count": "78 = 76 enumerated in taxonomy-report.md \u00a72 \u2212 7 dropped/merged per amendments \u00a7A (reengagement_proposed, bid_revised, topping_bid_submitted, merger_agreement_executed, nda_executed, nda_negotiated, advisor_pressure_applied) + 9 added per amendments \u00a7B. Amendments \u00a7G states '\u22124 dropped' while naming six dropped keys and implying a seventh (topping_bid_submitted, collapsed by \u00a7A item 1); \u00a7G's '~80' does not reconcile with its own drop list \u2014 see README for the discrepancy report.",
+    "directionality": "B=bilateral, I=internal, M=market-facing, T=third-party, A=advisor-principal. Where the report gives a compound direction (e.g. B/M) the primary letter is seeded; the report's compound is preserved in evidence_note where it matters.",
+    "family_f5": "F5 (NDA) is empty after the v1.1 merges: nda_executed \u2192 document_executed[agreement_type=nda]; nda_negotiated \u2192 draft_exchanged[agreement_type=nda]. The family id is reserved, not renumbered.",
+    "status": "active = Ben-approved via the 118-item sign-off; proposed = the 9 new \u00a7B types plus the \u00a7G undecided items. pending_owner=true marks \u00a7G open items awaiting Ben's word (the catalyst_event_occurred [CONFIRM] was resolved 2026-07-24, \u00a7H \u2014 now active).",
+    "evidence_counts": "\u2248counts are reconstructed per-type counts from taxonomy-report.md \u00a71 (reversed title templates); they are approximate by construction and transcribed, not invented."
+  },
+  "action_types": [
+    {
+      "key": "approach_made",
+      "family": {
+        "id": "F1",
+        "name": "Process initiation & outreach"
+      },
+      "definition": "One party (or its advisor) contacts the other to open or reopen transaction discussions, without sending a written instrument stating terms; orally indicated economics are captured via terms_indicated=true with attached positions, and a re-contact after a break is approach_made with first_contact=false (absorbing the dropped reengagement_proposed type).",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Approach made",
+      "evidence_note": "\u2248121 outreach_by_bidder plus a subset of \u2248148 outreach_by_target; re-engagement examples: TopBuild ('proposed to re-engage in dialogue'), Forest City Sponsor E.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "meeting_requested",
+      "family": {
+        "id": "F1",
+        "name": "Process initiation & outreach"
+      },
+      "definition": "A party asks the other to meet or speak, where the narrative records the request itself as distinct from any resulting session.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Meeting requested",
+      "evidence_note": "New in the v1.0 draft; no direct legacy count.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "process_letter_issued",
+      "family": {
+        "id": "F1",
+        "name": "Process initiation & outreach"
+      },
+      "definition": "The seller or its advisor issues a process letter to prospective bidders setting out bid procedures or deadlines for a structured process.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Process letter issued",
+      "evidence_note": "1 document plus posture evidence; example deal: SecureWorks.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "market_check_outreach_made",
+      "family": {
+        "id": "F1",
+        "name": "Process initiation & outreach"
+      },
+      "definition": "The target or its advisor contacts multiple potential counterparties to canvass interest (a one-to-many market check), with check_type recording whether the check was soft or hard.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Market-check outreach made",
+      "evidence_note": "One-to-many bilateral; Cooper Tire 'reached out to four potential other bidders', SecureWorks 'contacted 70 potential\u2026counterparties'.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "interest_declined_at_outreach",
+      "family": {
+        "id": "F1",
+        "name": "Process initiation & outreach"
+      },
+      "definition": "A contacted party declines interest at the outreach stage, before any indication of interest or diligence begins.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Interest declined at outreach",
+      "evidence_note": "Example deal: Cooper Tire (Party E).",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "strategic_review_initiated",
+      "family": {
+        "id": "F1",
+        "name": "Process initiation & outreach"
+      },
+      "definition": "The board or company initiates a strategic review or sale process as a deliberate corporate step, before or independent of any specific counterparty contact.",
+      "directionality": "I",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Strategic review initiated",
+      "evidence_note": "New in v1.1 (amendments \u00a7B item 7, from Ben's process_letter comment); report direction I/M, primary I. ACTIVATED by Ben's M1 sign-off (ben-signoff-2026-07-25): evidence has accrued (3 live rows after the Redfin retype). Ben's caveat on the fourth candidate row \u2014 \"redfin is just forming a committee to do the review\" \u2014 was resolved by retyping Redfin 3988bbe1 to the existing special_committee_formed, not by widening this definition: committee FORMATION is not review INITIATION.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "ioi_submitted",
+      "family": {
+        "id": "F2",
+        "name": "IOIs & bids"
+      },
+      "definition": "A bidder submits a written instrument (letter, proposal, or term sheet) stating economics or transaction terms; this single type absorbs bid revisions via revision {initial|revised} (with a supersedes link giving the round number) and topping bids via context {pre_signing|topping}, with solicited {solicited|unsolicited} carried as an attribute (absorbing the dropped bid_revised and topping_bid_submitted types).",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Indication of interest submitted",
+      "evidence_note": "\u2248106 indication_received; revisions from bidHistory rounds; topping example deal: Metsera.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "counterproposal_made",
+      "family": {
+        "id": "F2",
+        "name": "IOIs & bids"
+      },
+      "definition": "The recipient of a proposal responds with its own proposed terms, putting a counter-position on the table rather than merely accepting or rejecting.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Counterproposal made",
+      "evidence_note": "Evidenced via postures such as board_counter_proposal in the v1.0 corpus scan.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "bid_withdrawn",
+      "family": {
+        "id": "F2",
+        "name": "IOIs & bids"
+      },
+      "definition": "A bidder withdraws a previously submitted proposal or indication of interest, ending that bid without necessarily exiting the process.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Bid withdrawn",
+      "evidence_note": "Envestnet Sponsor A 'would not be continuing discussions\u2026due to timeline' \u2014 mistyped process_paused in the legacy corpus.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "proposal_response_given",
+      "family": {
+        "id": "F3",
+        "name": "Responses & price negotiation"
+      },
+      "definition": "A party formally responds to a proposal, with response_valence recording the disposition (accept, reject, counter, decline_to_respond, defer, conditional_accept, or ignored).",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Response given to proposal",
+      "evidence_note": "Covance 'declined to counter or otherwise reply'; SkyWater conditional accept with 25% collar.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "negotiation_session_held",
+      "family": {
+        "id": "F3",
+        "name": "Responses & price negotiation"
+      },
+      "definition": "The parties (or their advisors) hold a negotiation session \u2014 a meeting or call with the counterparty or its advisor present in which deal terms are discussed.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Negotiation session held",
+      "evidence_note": "\u2248211 negotiation_meeting.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "term_position_stated",
+      "family": {
+        "id": "F3",
+        "name": "Responses & price negotiation"
+      },
+      "definition": "A party voices a position on a specific deal term (price, fee, exclusivity, etc.), captured with a term_payload (term_key + value + unit) attached to the action.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Term position stated",
+      "evidence_note": "616 positions across 33 observed term_keys in the 12-deal corpus.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "improvement_demanded",
+      "family": {
+        "id": "F3",
+        "name": "Responses & price negotiation"
+      },
+      "definition": "A party demands improved terms as a condition of engaging or continuing \u2014 a price floor or will-not-engage-below demand.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Improvement demanded",
+      "evidence_note": "price_floor_demand posture markers: 31 in the v1.0 posture scan.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "deadline_imposed",
+      "family": {
+        "id": "F3",
+        "name": "Responses & price negotiation"
+      },
+      "definition": "A party imposes a deadline or expiring-offer ultimatum on the other side's decision or action.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Deadline imposed",
+      "evidence_note": "deadline_ultimatum posture markers: 22 in the v1.0 posture scan.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "terms_agreed_in_principle",
+      "family": {
+        "id": "F3",
+        "name": "Responses & price negotiation"
+      },
+      "definition": "The parties reach agreement in principle on key terms ahead of definitive documentation; when the agreed matter is exclusivity, this action links forward to exclusivity_granted at execution (boundary rule 6 addendum).",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Terms agreed in principle",
+      "evidence_note": "Example deal: SkyWater.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "bid_guidance_given",
+      "family": {
+        "id": "F3",
+        "name": "Responses & price negotiation"
+      },
+      "definition": "The target side signals what price or terms would win support without making a formal counterproposal \u2014 a response-side steer to the bidder (moved from F2 per v1.1 amendment 5).",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Bid guidance given",
+      "evidence_note": "Corpus example: 'board would support $104.50'. Moved F2 \u2192 F3 in v1.1.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "deadline_lapsed",
+      "family": {
+        "id": "F3",
+        "name": "Responses & price negotiation"
+      },
+      "definition": "An imposed deadline passes without the demanded action being taken (e.g. 'the deadline passed without a revised proposal'); pairs with deadline_imposed via an expires link.",
+      "directionality": "B",
+      "status": "proposed",
+      "pending_owner": false,
+      "display_label": "Deadline lapsed",
+      "evidence_note": "New in v1.1 (amendments \u00a7B item 9, from Ben's 'deadline not met'); evidence to accrue.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "exclusivity_requested",
+      "family": {
+        "id": "F4",
+        "name": "Exclusivity"
+      },
+      "definition": "A party asks for exclusive negotiations, whether framed as a request, requirement, or condition of proceeding; coercive framing is carried as posture/conditionality attributes on this same action (boundary rule 7).",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Exclusivity requested",
+      "evidence_note": "\u224821 exclusivity_requested.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "exclusivity_granted",
+      "family": {
+        "id": "F4",
+        "name": "Exclusivity"
+      },
+      "definition": "Exclusivity is granted and takes effect \u2014 the execution moment of an exclusivity arrangement, which this lifecycle key owns (with a cites_agreement link to the executed document rather than a separate document_executed row).",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Exclusivity granted",
+      "evidence_note": "\u22483 exclusivity_granted.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "exclusivity_declined",
+      "family": {
+        "id": "F4",
+        "name": "Exclusivity"
+      },
+      "definition": "A party refuses a request for exclusivity, including decline-by-shortening or countering 'with no exclusivity period' where a prior exclusivity_requested exists in the same responds_to thread.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Exclusivity declined",
+      "evidence_note": "New in v1.0 draft \u2014 previously only reachable via posture/position: Prometheus 'was not willing to enter into an exclusivity agreement, but\u2026would be willing to move rapidly'; Covance counter 'with no exclusivity period'; Envestnet decline-by-shortening.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "exclusivity_extended",
+      "family": {
+        "id": "F4",
+        "name": "Exclusivity"
+      },
+      "definition": "An existing exclusivity period is extended beyond its original term.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Exclusivity extended",
+      "evidence_note": "\u22483 exclusivity_extended.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "exclusivity_terminated",
+      "family": {
+        "id": "F4",
+        "name": "Exclusivity"
+      },
+      "definition": "An exclusivity arrangement ends before or at its term by termination, lapse, or an automatic trigger.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Exclusivity terminated",
+      "evidence_note": "\u22481; Envestnet auto-termination if Bain cut price.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "diligence_access_granted",
+      "family": {
+        "id": "F6",
+        "name": "Diligence"
+      },
+      "definition": "A party grants the other access to non-public information (data room, VDR, or specific materials), with scope {specific_items|limited|full} recording how much was opened \u2014 pre-NDA limited sharing is scope=specific_items or limited, never outreach (boundary rule 4 as revised).",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Diligence access granted",
+      "evidence_note": "Currently mistyped as outreach in the legacy corpus: Covance data room; the Metsera VDR example is the norms file's own outreach example.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "diligence_session_held",
+      "family": {
+        "id": "F6",
+        "name": "Diligence"
+      },
+      "definition": "The parties hold a due diligence session \u2014 a meeting, call, or presentation in which diligence information is reviewed or discussed.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Diligence session held",
+      "evidence_note": "110 legacy events mention diligence.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "diligence_request_issued",
+      "family": {
+        "id": "F6",
+        "name": "Diligence"
+      },
+      "definition": "A party issues a request for diligence information or access to the other side.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Diligence request issued",
+      "evidence_note": "Example deal: Cooper Tire.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "information_withheld",
+      "family": {
+        "id": "F6",
+        "name": "Diligence"
+      },
+      "definition": "A party withholds or conditions requested information, typically as negotiating leverage.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Information withheld",
+      "evidence_note": "information_leverage postures; Covance 'declining to provide such information unless LabCorp submitted an improved proposal'.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "projections_delivered",
+      "family": {
+        "id": "F6",
+        "name": "Diligence"
+      },
+      "definition": "Management projections or forecasts are delivered to a counterparty (counterparty-facing; internal board review of projections is the separate board_reviewed_projections type).",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Projections delivered",
+      "evidence_note": "\u224822 management_projections_delivered.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "reverse_diligence_conducted",
+      "family": {
+        "id": "F6",
+        "name": "Diligence"
+      },
+      "definition": "The target conducts due diligence on the acquirer, typically where stock consideration or acquirer credit matters.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Reverse diligence conducted",
+      "evidence_note": "Example deals: Cooper Tire and SkyWater.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "board_met",
+      "family": {
+        "id": "F7",
+        "name": "Board & committee"
+      },
+      "definition": "The board of directors meets, emitted only when the proxy states that the board met (boundary rule 2 as revised: director presence at a negotiation is not a board meeting), with topic carried as an attribute.",
+      "directionality": "I",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Board met",
+      "evidence_note": "\u2248281 board_meeting.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "special_committee_met",
+      "family": {
+        "id": "F7",
+        "name": "Board & committee"
+      },
+      "definition": "A special committee of the board meets, emitted only when the proxy states that the committee met.",
+      "directionality": "I",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Special committee met",
+      "evidence_note": "\u224838 special_committee_meeting.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "special_committee_formed",
+      "family": {
+        "id": "F7",
+        "name": "Board & committee"
+      },
+      "definition": "The board forms a special committee, typically to address conflicts or run the process.",
+      "directionality": "I",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Special committee formed",
+      "evidence_note": "\u22486 special_committee_formed.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "board_authorized_action",
+      "family": {
+        "id": "F7",
+        "name": "Board & committee"
+      },
+      "definition": "The board or committee authorizes management or an advisor to take a specific action (e.g. to pursue discussions or deliver a counter).",
+      "directionality": "I",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Board authorized action",
+      "evidence_note": "New split in v1.0 draft: 'authorized management to pursue', 'Morgan Stanley was authorized by the Board to counter'.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "board_determination_made",
+      "family": {
+        "id": "F7",
+        "name": "Board & committee"
+      },
+      "definition": "The board or committee makes a formal determination on a proposal or matter, with valence recording the outcome; for superior-proposal matters, topic=superior_proposal with valence in {could_reasonably_lead, superior, not_superior} carries the F13 flow (v1.1 item 13). v1.2 P4: valence=take_no_action covers a board resolving to take no action \u2014 preferred over discussions_paused when the utterance is a board resolution rather than a communication to the counterparty.",
+      "directionality": "I",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Board determination made",
+      "evidence_note": "Corpus example: 'unanimously determined not to accept'.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "board_recommendation_changed",
+      "family": {
+        "id": "F7",
+        "name": "Board & committee"
+      },
+      "definition": "The board changes its recommendation to shareholders on the transaction.",
+      "directionality": "I",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Board recommendation changed",
+      "evidence_note": "Report direction I/M, primary I; example deal: Metsera.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "director_recused",
+      "family": {
+        "id": "F7",
+        "name": "Board & committee"
+      },
+      "definition": "A director recuses from deliberations or the vote due to a conflict of interest.",
+      "directionality": "I",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Director recused",
+      "evidence_note": "0 corpus instances; kept as legally salient (report \u00a72 F7, \u00a76 owner note).",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "board_reviewed_projections",
+      "family": {
+        "id": "F7",
+        "name": "Board & committee"
+      },
+      "definition": "The board or committee reviews, approves, or directs revisions to management projections, with disposition {reviewed|approved|directed_revisions} \u2014 internal, and tracked separately from the counterparty-facing projections_delivered.",
+      "directionality": "I",
+      "status": "proposed",
+      "pending_owner": false,
+      "display_label": "Board reviewed projections",
+      "evidence_note": "New in v1.1 (amendments \u00a7B item 10; Ben: 'track very very closely and separately'); evidence to accrue.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "conflict_discussed_by_board",
+      "family": {
+        "id": "F7",
+        "name": "Board & committee"
+      },
+      "definition": "Conflicts of interest are disclosed to or discussed by the board as a deliberation event, distinct from the underlying interest_disclosed fact and from any recusal.",
+      "directionality": "I",
+      "status": "proposed",
+      "pending_owner": false,
+      "display_label": "Conflict discussed by board",
+      "evidence_note": "New in v1.1 (amendments \u00a7B item 11, from Ben's director_recused comment); evidence to accrue.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "advisor_engaged",
+      "family": {
+        "id": "F8",
+        "name": "Advisors & conflicts"
+      },
+      "definition": "A party engages a financial advisor or legal counsel for the process, with advisor_kind carried as an attribute.",
+      "directionality": "A",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Advisor engaged",
+      "evidence_note": "financial_advisor_engaged \u224832 + legal_counsel_engaged \u224812.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "advisor_conflict_disclosed",
+      "family": {
+        "id": "F8",
+        "name": "Advisors & conflicts"
+      },
+      "definition": "An advisor's actual or potential conflict of interest is disclosed.",
+      "directionality": "A",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Advisor conflict disclosed",
+      "evidence_note": "\u22488 conflict_disclosed.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "advisor_conflict_cleared",
+      "family": {
+        "id": "F8",
+        "name": "Advisors & conflicts"
+      },
+      "definition": "A disclosed advisor conflict is reviewed and cleared by the board or committee.",
+      "directionality": "A",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Advisor conflict cleared",
+      "evidence_note": "\u224812 conflict_cleared.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "advisor_disclosure_letter_delivered",
+      "family": {
+        "id": "F8",
+        "name": "Advisors & conflicts"
+      },
+      "definition": "An advisor delivers a relationships/disclosure letter describing its connections to the parties.",
+      "directionality": "A",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Advisor disclosure letter delivered",
+      "evidence_note": "\u224817 fa_disclosure_letter_delivered.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "advisor_role_changed",
+      "family": {
+        "id": "F8",
+        "name": "Advisors & conflicts"
+      },
+      "definition": "An advisor's role in the process changes (replacement, added mandate, or reassignment).",
+      "directionality": "A",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Advisor role changed",
+      "evidence_note": "\u22481 legal_counsel_role_change.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "fairness_opinion_delivered",
+      "family": {
+        "id": "F8",
+        "name": "Advisors & conflicts"
+      },
+      "definition": "A financial advisor delivers a fairness opinion to the board or committee \u2014 an advisor-to-board act (moved from F7 per v1.1 amendment 6; participants still show the board, so phase and board analytics are unaffected).",
+      "directionality": "A",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Fairness opinion delivered",
+      "evidence_note": "\u224817 fairness_opinion_delivered. Moved F7 \u2192 F8 in v1.1.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "market_check_forgone",
+      "family": {
+        "id": "F9",
+        "name": "Alternatives & go-shop"
+      },
+      "definition": "The board or committee decides not to canvass the market before signing (the decision to forgo a pre-signing market check).",
+      "directionality": "I",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Market check forgone",
+      "evidence_note": "Example deals: SkyWater, Dyax.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "go_shop_solicitation_conducted",
+      "family": {
+        "id": "F9",
+        "name": "Alternatives & go-shop"
+      },
+      "definition": "The target solicits alternative proposals during a post-signing go-shop period.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Go-shop solicitation conducted",
+      "evidence_note": "Report direction B/M, primary B; 0 corpus instances (0/12 deals with go-shop).",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "alternative_transaction_considered",
+      "family": {
+        "id": "F9",
+        "name": "Alternatives & go-shop"
+      },
+      "definition": "The board or company considers an alternative to the proposed transaction, such as an IPO, standalone plan, or different structure.",
+      "directionality": "I",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Alternative transaction considered",
+      "evidence_note": "Metsera IPO alternative; Forest City standalone leverage.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "market_check_considered",
+      "family": {
+        "id": "F9",
+        "name": "Alternatives & go-shop"
+      },
+      "definition": "The board or committee weighs whether to canvass the market, with outcome {conducted|forgone|deferred}; the check itself, when run, is market_check_outreach_made dated at the outreach.",
+      "directionality": "I",
+      "status": "proposed",
+      "pending_owner": false,
+      "display_label": "Market check considered",
+      "evidence_note": "New in v1.1 (amendments \u00a7B item 12, from Ben's go_shop comment); evidence to accrue.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "discussions_paused",
+      "family": {
+        "id": "F10",
+        "name": "Interruption, termination & resumption"
+      },
+      "definition": "Discussions are deferred or fade without definitive we're-done language \u2014 deferral qualifiers ('at that time') are firmness=qualified, soft fade-out language ('petered out') is firmness=soft (v1.2 P1/BR-3); firmness is REQUIRED, reengagement_timeline is captured where stated, and cause is required whenever the narrative states one. Hindsight endedness (a pause never resumed) is a phase-layer derived fact, never a relabel of the utterance.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Discussions paused",
+      "evidence_note": "Subset of \u224822 process_paused; corpus example 'did not intend to submit a revised proposal at that time'.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "discussions_terminated",
+      "family": {
+        "id": "F10",
+        "name": "Interruption, termination & resumption"
+      },
+      "definition": "Discussions are explicitly ended with DEFINITIVE we're-done language (firmness=definitive, REQUIRED \u2014 BR-3 as strengthened in v1.2 P1) rather than deferral or soft fade; cause is required whenever the narrative states one. Qualified or soft end-language routes to discussions_paused by firmness; hindsight endedness lives in the phase layer.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Discussions terminated",
+      "evidence_note": "Conflated into process_paused in the legacy corpus: Covance 'the parties terminated negotiations due to an inability to agree on price'; TopBuild 'was terminating further discussions'.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "party_withdrew_from_process",
+      "family": {
+        "id": "F10",
+        "name": "Interruption, termination & resumption"
+      },
+      "definition": "One party exits a formal multi-party process while the process itself continues \u2014 requires deal_facts.formal_process=true (auction/process letter/bid rounds in evidence; BR-3b, v1.2 P1): without a formal process the same utterance is discussions_terminated or discussions_paused by firmness. Cause is required whenever the narrative states one, firmness is REQUIRED, and process_scope records which process was exited where parallel tracks run (v1.2 P3).",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Party withdrew from process",
+      "evidence_note": "Envestnet; SecureWorks Parties B/C/D.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "discussions_resumed",
+      "family": {
+        "id": "F10",
+        "name": "Interruption, termination & resumption"
+      },
+      "definition": "Previously paused, terminated, or withdrawn discussions restart, emitted when the counterparty engages with a re-approach (the re-approach itself is approach_made with first_contact=false).",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Discussions resumed",
+      "evidence_note": "\u22482 vs 22 pauses \u2014 systematically under-extracted today; examples: Covance 2013\u21922014, TopBuild, Forest City.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "media_report_published",
+      "family": {
+        "id": "F11",
+        "name": "Leaks & public"
+      },
+      "definition": "The press or another third party publishes a report about the process without a deal party's authorization \u2014 a leak or rumor report, which anchors unaffected-price statistics; report_kind {deal_rumor|process_detail|other} records what kind of report (v1.2 P2).",
+      "directionality": "T",
+      "status": "active",
+      "display_label": "Media report published",
+      "evidence_note": "Report direction T/M, primary T; currently mistyped announcement: Bloomberg/Forest City, Bloomberg/Envestnet, Reuters/SecureWorks. \u00a7G open item: undecided in export; needed for unaffected_price + leak_response; recommend approve.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "public_statement_issued",
+      "family": {
+        "id": "F11",
+        "name": "Leaks & public"
+      },
+      "definition": "A deal party issues a public statement about the process outside a formal transaction announcement, with multi-valued statement_subject recording what the release covers (v1.2 P2); where a subject is itself a process-relevant corporate event (financing, board election, clinical results, earnings), catalyst_event_occurred is ALSO emitted with the matching catalyst_kind.",
+      "directionality": "M",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Public statement issued",
+      "evidence_note": "Novo 'does not intend to make an increased offer'.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "unaffected_price_established",
+      "family": {
+        "id": "F11",
+        "name": "Leaks & public"
+      },
+      "definition": "The unaffected (pre-leak/pre-announcement) trading price reference point is established, deferring to the proxy's own stated unaffected date where one is given (boundary rule 5 addendum).",
+      "directionality": "M",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Unaffected price established",
+      "evidence_note": "New in v1.0 draft; derivable.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "catalyst_event_occurred",
+      "family": {
+        "id": "F11",
+        "name": "Leaks & public"
+      },
+      "definition": "A corporate or market catalyst (clinical data, earnings, guidance change, CEO transition, financing, board election, nomination window) occurs and the proxy itself ties it to the process \u2014 deliberately narrow: emitted only when the proxy narrates the event as process-relevant, with catalyst_kind as an attribute; co-emitted alongside public_statement_issued where the statement's subject is the catalyst itself (v1.2 P2).",
+      "directionality": "M",
+      "status": "active",
+      "display_label": "Catalyst event occurred",
+      "evidence_note": "New in v1.1 (amendments \u00a7B item 8); report direction M/T, primary M; [CONFIRM] pending on the deliberately-narrow scope.",
+      "added_in_version": "v1.1",
+      "owner_note": "narrow scope confirmed 2026-07-24: only proxy-linked catalysts",
+      "pending_owner": false
+    },
+    {
+      "key": "draft_exchanged",
+      "family": {
+        "id": "F12",
+        "name": "Documentation, execution & announcement"
+      },
+      "definition": "A draft, markup, or comments on a transaction document pass between the parties, with document_stage and agreement_type attributes; NDA drafting is draft_exchanged with agreement_type=nda (absorbing the dropped nda_negotiated type).",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Draft exchanged",
+      "evidence_note": "\u2248126 draft_shared + 35 markup + 4 comments_shared.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "document_executed",
+      "family": {
+        "id": "F12",
+        "name": "Documentation, execution & announcement"
+      },
+      "definition": "A transaction document is executed, with agreement_type identifying which (merger_agreement, nda, exclusivity, etc.) \u2014 this single type absorbs the dropped merger_agreement_executed and nda_executed keys, phase transitions key on agreement_type=merger_agreement, and per boundary rule 6 the exclusivity lifecycle keys still win for exclusivity documents (with a cites_agreement link).",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Document executed",
+      "evidence_note": "\u224846 document_agreed (agreements: nda 29, disclosure_letter 12, voting_support 6, exclusivity 5, financing_commitment 2, cvr 1, process_letter 1) + \u224813 agreement_signed absorbed via agreement_type=merger_agreement.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "transaction_announced",
+      "family": {
+        "id": "F12",
+        "name": "Documentation, execution & announcement"
+      },
+      "definition": "A deal party publicly announces the transaction (its own release or filing), as distinct from an unauthorized press report. Kept FIRST-CLASS in v1.2 (\u00a7I \u2014 Ben's subtype question resolved per the proposal recommendation): a load-bearing phase boundary (signed \u2192 announced) and denominator anchor; the UI groups it with public_statement_issued under one 'Public statements & announcements' family.",
+      "directionality": "M",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Transaction announced",
+      "evidence_note": "\u224827 announcement \u2014 noisy in the legacy corpus, includes leaks needing re-triage.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "merger_agreement_amended",
+      "family": {
+        "id": "F13",
+        "name": "Post-signing"
+      },
+      "definition": "The executed merger agreement is amended after signing.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Merger agreement amended",
+      "evidence_note": "Metsera termination fee $190M\u2192$242M.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "superior_proposal_determined",
+      "family": {
+        "id": "F13",
+        "name": "Post-signing"
+      },
+      "definition": "The board determines that a competing proposal is (or could reasonably lead to) a superior proposal under the merger agreement.",
+      "directionality": "I",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Superior proposal determined",
+      "evidence_note": "Metsera 4-business-day notice sequence.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "superior_proposal_notice_given",
+      "family": {
+        "id": "F13",
+        "name": "Post-signing"
+      },
+      "definition": "The target gives the incumbent bidder contractual notice of a superior proposal, opening the match window in the post-signing flow (topping approach \u2192 board review \u2192 determination \u2192 notice \u2192 match window \u2192 amended/terminated).",
+      "directionality": "B",
+      "status": "proposed",
+      "pending_owner": false,
+      "display_label": "Superior-proposal notice given",
+      "evidence_note": "New in v1.1 (amendments \u00a7B item 13, from Ben's superior_proposal comment); evidence to accrue.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "match_right_exercised",
+      "family": {
+        "id": "F13",
+        "name": "Post-signing"
+      },
+      "definition": "The incumbent bidder exercises its matching right by responding within the match window to a superior-proposal notice.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Match right exercised",
+      "evidence_note": "New in v1.0 draft; matching_rights positions: 6.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "merger_agreement_terminated",
+      "family": {
+        "id": "F13",
+        "name": "Post-signing"
+      },
+      "definition": "The executed merger agreement is terminated after signing.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Merger agreement terminated",
+      "evidence_note": "New in v1.0 draft; 0 corpus instances.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "retrade_attempted",
+      "family": {
+        "id": "F13",
+        "name": "Post-signing"
+      },
+      "definition": "A party attempts to reprice or reopen terms after they were agreed (a retrade).",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Retrade attempted",
+      "evidence_note": "retrade_attempt postures: 3; example deal: Redfin (Rocket).",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "financing_commitment_delivered",
+      "family": {
+        "id": "F14",
+        "name": "Financing"
+      },
+      "definition": "A bidder delivers financing commitments (debt commitment letters, equity commitments) supporting its proposal.",
+      "directionality": "T",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Financing commitment delivered",
+      "evidence_note": "4 documents; SecureWorks Party A debt commitment letter.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "financing_arrangement_failed",
+      "family": {
+        "id": "F14",
+        "name": "Financing"
+      },
+      "definition": "A party's financing arrangements fall through or prove unavailable.",
+      "directionality": "T",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Financing arrangement failed",
+      "evidence_note": "Envestnet 'did not have the financing necessary'.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "financing_introduction_facilitated",
+      "family": {
+        "id": "F14",
+        "name": "Financing"
+      },
+      "definition": "A party or advisor introduces a bidder to potential financing sources.",
+      "directionality": "T",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Financing introduction facilitated",
+      "evidence_note": "Example deal: SecureWorks.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "litigation_filed",
+      "family": {
+        "id": "F15",
+        "name": "Regulatory & litigation"
+      },
+      "definition": "Litigation relating to the process or transaction is filed.",
+      "directionality": "T",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Litigation filed",
+      "evidence_note": "\u22484 litigation_filed.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "litigation_threatened",
+      "family": {
+        "id": "F15",
+        "name": "Regulatory & litigation"
+      },
+      "definition": "A party threatens legal action in connection with the process.",
+      "directionality": "T",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Litigation threatened",
+      "evidence_note": "litigation_threat postures: 2.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "regulatory_filing_made",
+      "family": {
+        "id": "F15",
+        "name": "Regulatory & litigation"
+      },
+      "definition": "A party makes a regulatory filing connected to the transaction (e.g. HSR or other antitrust/regulatory submission).",
+      "directionality": "T",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Regulatory filing made",
+      "evidence_note": "New as an action in v1.0 draft; legacy rules key off filing existence.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "regulatory_clearance_received",
+      "family": {
+        "id": "F15",
+        "name": "Regulatory & litigation"
+      },
+      "definition": "A regulator clears the transaction or a required waiting period expires.",
+      "directionality": "T",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Regulatory clearance received",
+      "evidence_note": "New in v1.0 draft; 0 corpus instances.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "regulatory_request_issued",
+      "family": {
+        "id": "F15",
+        "name": "Regulatory & litigation"
+      },
+      "definition": "A regulator issues a second request, RFI, or other information demand concerning the transaction.",
+      "directionality": "T",
+      "status": "proposed",
+      "pending_owner": false,
+      "display_label": "Regulatory request issued",
+      "evidence_note": "New in v1.1 (amendments \u00a7B item 14, from Ben's regulatory comment); evidence to accrue.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "regulatory_resolution_agreed",
+      "family": {
+        "id": "F15",
+        "name": "Regulatory & litigation"
+      },
+      "definition": "The parties and a regulator agree a resolution such as a consent decree or remedy agreement.",
+      "directionality": "T",
+      "status": "proposed",
+      "pending_owner": false,
+      "display_label": "Regulatory resolution agreed",
+      "evidence_note": "New in v1.1 (amendments \u00a7B item 14); report direction T/B, primary T; evidence to accrue.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "activist_position_disclosed",
+      "family": {
+        "id": "F16",
+        "name": "Shareholders, activists & interests"
+      },
+      "definition": "An activist investor's position in the target is disclosed.",
+      "directionality": "M",
+      "status": "active",
+      "display_label": "Activist position disclosed",
+      "evidence_note": "\u22485 activist_position_disclosed. \u00a7G open item: F16 undecided; recommend approve as drafted.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "proxy_contest_threatened",
+      "family": {
+        "id": "F16",
+        "name": "Shareholders, activists & interests"
+      },
+      "definition": "A shareholder threatens a proxy contest or other action to replace or bypass the board.",
+      "directionality": "T",
+      "status": "active",
+      "display_label": "Proxy contest threatened",
+      "evidence_note": "Evidenced via bypass_board_threat posture (Forest City: Starboard/Scopia). \u00a7G open item: F16 undecided; recommend approve as drafted.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "shareholder_consent_delivered",
+      "family": {
+        "id": "F16",
+        "name": "Shareholders, activists & interests"
+      },
+      "definition": "A controlling or major shareholder delivers a written consent or vote adopting the transaction.",
+      "directionality": "T",
+      "status": "active",
+      "display_label": "Shareholder consent delivered",
+      "evidence_note": "SecureWorks/Dell written consent. \u00a7G open item: F16 undecided; recommend approve as drafted.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "interest_disclosed",
+      "family": {
+        "id": "F16",
+        "name": "Shareholders, activists & interests"
+      },
+      "definition": "A standing interest of a director, officer, or related party is disclosed (ownership, family relationship, side agreement, contingent payout, related-party agreement, or 280G benefits), with kind carried as an attribute \u2014 consolidating seven thin legacy types.",
+      "directionality": "I",
+      "status": "active",
+      "display_label": "Interest disclosed",
+      "evidence_note": "Consolidates 7 thin legacy types (director_ownership \u22482, family_member \u22481, contingent_payout \u22482, related_party \u22483, etc.). \u00a7G open item: F16 undecided; recommend approve as drafted.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "interest_cleared_or_recused",
+      "family": {
+        "id": "F16",
+        "name": "Shareholders, activists & interests"
+      },
+      "definition": "A disclosed interest is cleared by the board, or the interested person recuses, closing the disclosed-to-cleared lifecycle.",
+      "directionality": "I",
+      "status": "active",
+      "display_label": "Interest cleared or recused",
+      "evidence_note": "\u224812 conflict_cleared. \u00a7G open item: F16 undecided; recommend approve as drafted.",
+      "added_in_version": "v1.1"
+    },
+    {
+      "key": "diligence_information_provided",
+      "family": {
+        "id": "F6",
+        "name": "Diligence"
+      },
+      "definition": "A party affirmatively provides specific information, materials or data to a counterparty in response to (or in anticipation of) diligence \u2014 distinct from OPENING access to a data room or diligence process, which stays diligence_access_granted[scope]. Where the narrative records both an access grant and a discrete delivery of materials, both are emitted and linked.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Diligence information provided",
+      "evidence_note": "Ben round-3 comment 45a37009 is the type specimen ('I wouldn't say this is ACCESS this is providing diligence INFO'); Metsera clinical-data shares. Requested-vs-given is then a thread walk: diligence_request_issued -> responds_to -> this action.",
+      "added_in_version": "v1.4"
+    },
+    {
+      "key": "process_update_given",
+      "family": {
+        "id": "F3",
+        "name": "Responses & price negotiation"
+      },
+      "definition": "A party conveys the status of the process itself to a counterparty \u2014 drafting or workstream status, receipt of a competing or topping offer, timetable or next-step information, or a contractual process notice \u2014 without stating or responding to transaction terms. Where the same utterance also responds to a proposal or sets a deadline, the other action is co-emitted and linked concurrent_with.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Process update given",
+      "evidence_note": "Round-4 context pass: 10 of the 55 open rows are target-side process-status or competing-offer-receipt conveyances (Covance, Redfin, Prometheus, Metsera notifying Pfizer of the Novo topping proposal, Envestnet D&A, SkyWater drafting status). Family is F1/F3 in the report's framing; seeded in F3 because the conveyance is a negotiation-thread move, not an outreach.",
+      "added_in_version": "v1.4"
+    },
+    {
+      "key": "consortium_permission_conveyed",
+      "family": {
+        "id": "F9",
+        "name": "Alternatives & go-shop"
+      },
+      "definition": "The seller or its advisor conveys to a bidder whether it may team, club, share information with, or take equity financing from a named third party \u2014 granted, denied, or proposed on stated conditions. The outcome rides permission_outcome; a later reversal is a second action, not an edit.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Consortium permission conveyed",
+      "evidence_note": "Round-4 context pass: 5 Forest City club-deal rows (permission denied at Round 1, granted at Round 2, denied for info-sharing with a prospective partner, reversed the following day, granted where the partner's role is equity financing). Previously carried only as free-text notes.",
+      "added_in_version": "v1.4"
+    },
+    {
+      "key": "financing_support_provided",
+      "family": {
+        "id": "F14",
+        "name": "Financing"
+      },
+      "definition": "A party provides active, sustained support to a counterparty's financing effort \u2014 working sessions with lenders, diligence support to financing sources, or a campaign to assemble a package \u2014 beyond the one-off introduction captured by financing_introduction_facilitated and short of a delivered commitment (financing_commitment_delivered).",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Financing support provided",
+      "evidence_note": "Round-4 context pass: the SecureWorks Sep 30 - Oct 18 support campaign, distinct from the Aug 22 introductions row already typed financing_introduction_facilitated.",
+      "added_in_version": "v1.4"
+    },
+    {
+      "key": "bid_solicited",
+      "family": {
+        "id": "F3",
+        "name": "Responses & price negotiation"
+      },
+      "definition": "A party affirmatively urges a counterparty to submit an offer or a revised offer ('encouraged X to submit a proposal quickly') without guiding its terms and without itself being a fresh outreach \u2014 neither bid_guidance_given (which steers price or structure) nor approach_made (which opens contact).",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Bid solicited",
+      "evidence_note": "Round-4 addendum item 9: Prometheus Parties W/X urged to submit offers quickly; the residue showed no existing type covered solicitation-without-guidance.",
+      "added_in_version": "v1.4"
+    },
+    {
+      "key": "shareholder_engagement_conducted",
+      "family": {
+        "id": "F16",
+        "name": "Shareholders, activists & interests"
+      },
+      "definition": "The target (or its advisor) initiates engagement with holders or activists to solicit their views on the process, a proposal, or strategic alternatives. Target-initiated and inbound-facing, unlike the disclosure-shaped F16 types which record what a holder filed or declared.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Shareholder engagement conducted",
+      "evidence_note": "Round-4 addendum item 11: Forest City Starboard/Scopia feedback-solicitation rows; F16 was disclosure-shaped only, so these had no home.",
+      "added_in_version": "v1.4"
+    }
+  ]
+}

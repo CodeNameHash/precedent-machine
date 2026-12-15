@@ -14,7 +14,7 @@ let marketRowsMod;
 
 test.before(async () => {
   conditionsMod = await import(path.join('..', 'components', 'review', 'table-configs', 'conditions.config.js'));
-  marketRowsMod = await import(path.join('..', 'lib', 'market-metrics', 'section-rows.js'));
+  marketRowsMod = await import(path.join('..', 'components', 'review', 'table-configs', 'market-section-rows.js'));
 });
 
 function qxoCard(overrides = {}) {

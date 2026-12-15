@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5B-6",
+  "title": "Combined live-module proof",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5b-6-combined-live-module-proof",
+  "owner": "live integration proof agent",
+  "goal": "Build the final integration proof seam that verifies the five-deal live shell after final route composition, proving Overview, Documents, Deal Terms, Sale Process, Closing Status, Opinions and Projections, Management and Interests, exact evidence, owner-routed corrections, readiness, conflicts and permission gating together without taking ownership of the underlying implementations.",
+  "user_visible_result": "The team can run one proof-oriented integration pack over the live shell and confirm that five representative deals show the correct composed facts, exact evidence links, owner correction routes, hidden unavailable modules, visible conflicts and fail-closed permission states together.",
+  "in_scope": [
+    "Assemble a five-deal integration fixture pack that exercises the completed W5B route and module composition across representative proof scenarios.",
+    "Define the combined acceptance matrix for populated Overview including its document summary, the full Documents module, exact evidence success, exact evidence refusal, correction route success, correction refusal, hidden unavailable module, visible conflict, authorised action and denied action outcomes.",
+    "Add route-level and page-level proof tests that verify the live shell uses released module outputs only and does not regress to W5A fixture-only behaviour.",
+    "Record the exact five-deal coverage expectation for merger, tender or registration variation, conflict variation, unavailable-module variation and permission variation.",
+    "Keep the combined proof read-only and integration-focused. If one child seam fails, W5B-6 reports the failing contract rather than patching the child scope."
+  ],
+  "out_of_scope": [
+    "Implementing Overview composition, evidence-open, correction routing, readiness gating or permission logic directly, which remain in W5B-1 through W5B-5.",
+    "Changing owner module outputs, releases, extraction or review logic.",
+    "Search, comparison or any cross-deal ranking work owned by W7.",
+    "Public-scale monitoring, SEC discovery or post-proof release work."
+  ],
+  "files_owned": [
+    "tests/ui/deal-live-integration.test.js",
+    "tests/w5b-6-live-proof/combined-live-proof.test.js",
+    "tests/w5b-6-live-proof/permission-and-conflict.test.js",
+    "tests/fixtures/w5b/combined-live-proof/**",
+    "scripts/verify-w5b-live-proof.js",
+    "docs/workstreams/W5B-6.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W5B.json",
+    "docs/workstreams/W5B-1.json",
+    "docs/workstreams/W5B-2.json",
+    "docs/workstreams/W5B-3.json",
+    "docs/workstreams/W5B-4.json",
+    "docs/workstreams/W5B-5.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "pages/deals/[dealId].js",
+    "lib/server/deal-page-data.js"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W5B-6 entry dated 2026-09-03: prove the five-deal shell, evidence, corrections, conflicts, availability and permissions together.",
+    "W5B parent brief dated 2026-09-03: the integration layer must expose only released authorised module data and preserve typed unavailable and conflict states.",
+    "FEATURES CORE-002 and CORE-003 dated 2026-09-03 together define the combined live gate: approved Overview fields render correctly, unavailable modules do not appear, sampled facts link exactly and accepted corrections survive replay.",
+    "W5B-6 begins only after W5B-13 completes the live route. It validates the complete route and module contracts together and must not take ownership of their implementation files.",
+    "The five-deal proof is an internal gate, not a public or full-50 automation gate."
+  ],
+  "interfaces": [
+    "W5B-6 is an integration proof pack. A proof pack is a test and fixture layer that verifies several already-built seams together.",
+    "The five-deal set must be representative, not random. Example: one deal may cover a visible conflict, another an unavailable module, another denied evidence access.",
+    "A failing combined proof must point back to the child seam that broke. W5B-6 must not repair the child by editing that child's owned files.",
+    "Combined proof still uses released module outputs only. It must not inject module-private values just to make the shell pass.",
+    "Permission-denied, hidden-by-readiness and conflict-visible are different outcomes and must each be asserted separately in the combined pack."
+  ],
+  "start_after": [
+    "W5B-7",
+    "W5B-13"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A five-deal combined proof matrix for the live shell across composition, evidence, corrections, availability, conflicts and permissions.",
+    "Read-only integration tests and fixtures that verify the combined live shell gate without editing child implementation seams.",
+    "One verification script that runs the W5B combined proof pack consistently."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W5B-6 starts after W5B-13 and owns proof fixtures and verification only.",
+    "The combined proof covers at least one Overview document and amendment summary, one full Documents module path, one authorised action, one denied action, one hidden unavailable module, one visible conflict, one exact evidence success and one exact evidence refusal.",
+    "The brief keeps child implementation logic and owner module outputs out of scope.",
+    "The owned files do not overlap W5B-1 through W5B-5 ownership."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W5B-6.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/ui/deal-live-integration.test.js tests/w5b-6-live-proof/combined-live-proof.test.js tests/w5b-6-live-proof/permission-and-conflict.test.js",
+    "node scripts/verify-w5b-live-proof.js",
+    "node scripts/validate-programme-registers.js",
+    "CI=true pnpm test",
+    "pnpm typecheck",
+    "pnpm build"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact five-deal proof matrix covered, the combined scenarios exercised, and any remaining blocker only if one child seam cannot be verified through released inputs without violating file ownership boundaries.",
+  "review_state": "drafted"
+}

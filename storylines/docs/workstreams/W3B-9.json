@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3B-9",
+  "title": "Precedent situations and derived process workings",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3b-9-precedent-situations-workings",
+  "owner": "sale process precedent agent",
+  "goal": "Publish comparable Sale Process situations, exact disclosure variants and derived process counts with explicit workings so W7 can retrieve legal precedent across different phrasing without replacing source language with a generic summary.",
+  "user_visible_result": "A proof user can find similar situations across the 50 deals, compare the actual disclosure language and inspect how bid price progression, bid counts, bidder counts, board-meeting counts, attendance counts, conflict counts and exclusivity states were derived.",
+  "in_scope": [
+    "Publish precedent-situation inputs from released disclosure units, concept occurrences, process parties and structured facts.",
+    "Publish exact disclosure-comparison inputs that retain surrounding sequence and evidence.",
+    "Publish derived counts and measures with their included and excluded occurrences, typed states and exact source units.",
+    "Cover bid price progression, bid counts, bidder counts, finalist counts and finalist-selection workings, board and committee meeting counts, disclosed participants or attendees, attendance counts, conflicts, exclusivity, no-shop, go-shop, match-right and other approved process measures.",
+    "Expose module-owned retrieval inputs for later W7 query and comparison routing."
+  ],
+  "out_of_scope": [
+    "General natural-language query parsing, result ranking or cross-module UI.",
+    "Chronology-to-disclosure generation or AI-written narrative summary.",
+    "New legal definitions for bidder, bid, conflict, meeting or participant state."
+  ],
+  "files_owned": [
+    "lib/publish/process-situations.js",
+    "lib/publish/process-workings.js",
+    "lib/resolve/meeting-participants.js",
+    "tests/w3b-9-process-situations.test.js",
+    "tests/w3b-9-process-workings.test.js",
+    "tests/fixtures/w3b-9/**",
+    "docs/workstreams/W3B-9.json"
+  ],
+  "files_read_only": [
+    "docs/contracts/sale-process-taxonomy.v1.json",
+    "docs/reports/sale-process-taxonomy-candidate.json",
+    "docs/reports/sale-process-taxonomy-approval.json",
+    "docs/workstreams/W3B.json",
+    "docs/workstreams/W3B-3.json",
+    "docs/workstreams/W3B-7.json",
+    "docs/workstreams/W3B-8.json",
+    "docs/workstreams/W7.json",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md",
+    "lib/query-exec/**",
+    "components/storylines/phrasebook/**"
+  ],
+  "pinned_inputs": [
+    "The released W3B-8 disclosure sequence and governed concept occurrences preserve the filed words and source order.",
+    "The released W3B-7 process-party output preserves deal-local aliases and typed bidder states.",
+    "Ben's 2026-09-03 requirement that derived numbers show their workings and precedent retrieval return actual language, not a loose gist."
+  ],
+  "interfaces": [
+    "A process situation groups evidence-linked occurrences under an approved concept and comparison rule. It never stores a free-form conclusion as its authority.",
+    "A process situation may group direct witnesses and retellings under one approved concept, but it preserves which result came from direct predicate-witness text and which came from a later retelling.",
+    "A derived working lists included, excluded, ambiguous and unavailable occurrences before giving a count or measure.",
+    "A derived working reports residual, ambiguous and unavailable source units separately from included and excluded units.",
+    "Published situations and workings preserve the upstream provenance-route constant, source-unit identity, verbatim quote and byte evidence for each surfaced passage.",
+    "A document or provision subject does not become a participant or party unless the text expressly discloses that role.",
+    "An exact disclosure comparison preserves wording, order, source identity and surrounding context for each deal.",
+    "Bid price progression is value-sensitive, but bidder identity and bid count stay value-independent. One bidder changing price is not two bidders.",
+    "Board-meeting, participant and attendee counts derive only from disclosed meeting-linked occurrences. Role or title alone does not imply attendance.",
+    "Exclusivity workings preserve no-shop, go-shop, match-right and related exclusivity states separately when the disclosure supports them.",
+    "W7 consumes these module-owned outputs and owns query routing and ranking."
+  ],
+  "start_after": ["W3B-3", "W3B-7", "W3B-8"],
+  "completion_requires": [],
+  "decision_requires": [
+    "D-SALE-PROCESS-TAXONOMY"
+  ],
+  "required_outputs": [
+    "Published precedent-situation and exact disclosure-comparison inputs.",
+    "The task creates `lib/publish/process-situations.js`, `lib/publish/process-workings.js`, `lib/resolve/meeting-participants.js`, `tests/w3b-9-process-situations.test.js`, `tests/w3b-9-process-workings.test.js` and fixtures under `tests/fixtures/w3b-9/**` because these Sale Process proof assets do not yet exist in the repository.",
+    "Published bid price progression, bid-count, bidder-count, finalist-count, finalist-selection, meeting-count, participant-count, attendance-count, conflict and exclusivity workings with exact evidence lineage.",
+    "Typed refusals for measures that cannot be derived safely.",
+    "Hostile publication tests that fail if surfaced situations or workings drop provenance-route constants, source-unit identity, verbatim quote or byte evidence."
+  ],
+  "acceptance_criteria": [
+    "A retrieved situation keeps the exact wording and source-order context for every result.",
+    "Every count or measure exposes included and excluded occurrences and handles ambiguous or missing evidence explicitly.",
+    "Situation retrieval preserves direct-witness and retelling provenance for every surfaced passage.",
+    "Situation retrieval and derived workings preserve the exact provenance-route constant, source-unit identity, verbatim quote and byte evidence for every surfaced passage.",
+    "Derived counts and finalist-selection workings expose included, excluded, ambiguous, residual and unavailable cases separately.",
+    "Board meeting and attendance results do not infer participation from role or title.",
+    "Bidder identity remains value-independent, and bid-count workings do not duplicate one bidder because the offered price changed.",
+    "Exclusivity workings keep no-shop, go-shop and match-right states distinct where the disclosure supports that split.",
+    "Fixtures include a separately visible retelling, a document subject that stays party-neutral, and a count with residual or ambiguous workings.",
+    "The output is consumable by W7 without W7 reading raw disclosure text or private Sale Process state, and later future drafting work may consume the released situations and comparisons without expanding proof scope to draft generation."
+  ],
+  "acceptance_commands": [
+    "node --test tests/w3b-9-process-situations.test.js tests/w3b-9-process-workings.test.js",
+    "node scripts/validate-programme-registers.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch and head commit, the situation and workings outputs, the explicit included and excluded cases for each derived measure, every acceptance command with its result, and one exact blocker only where the approved legal taxonomy lacks a required rule.",
+  "review_state": "drafted"
+}

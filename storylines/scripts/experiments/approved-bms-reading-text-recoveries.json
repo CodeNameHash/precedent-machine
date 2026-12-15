@@ -1,0 +1,582 @@
+[
+  {
+    "request": "combined-reading-generation-request:f996b391148aa06a1e6f78faff10c3ed720174ff94c1bd5aa7e3032c18538dab",
+    "parent": "146918652be6ca44896b541d0888068601db242702a523dae7f228da7647a754",
+    "successor": "ab7843e5e31b9a136126b97ce66c6782277767ea446cd5d7ecc8a326688662fe",
+    "validation_error": "COMBINED_READING_GENERATION_SUMMARY_LIMIT",
+    "before_words": {
+      "card_words": 435,
+      "title_words": 78,
+      "summary_words": 313,
+      "detail_words": 917
+    },
+    "after_words": {
+      "card_words": 389,
+      "title_words": 65,
+      "summary_words": 280,
+      "detail_words": 871
+    },
+    "changes": [
+      {
+        "event_id": "occurrence:8a14de41173d30d2a24715cf9ceacfd4ced5b82c4bb4a9ac2595a398f471099c",
+        "section": "title",
+        "before": "Party B pivots from partnership to acquisition talks",
+        "after": "Party B pivots to acquisition talks"
+      },
+      {
+        "event_id": "occurrence:2645df43d50175add16d261c18bbe2da8f5d2a070bc17fe8c3674efecc266817",
+        "section": "title",
+        "before": "RayzeBio sends Party B a draft mutual NDA",
+        "after": "RayzeBio sends Party B draft NDA"
+      },
+      {
+        "event_id": "occurrence:0831fba813bd4f08bd17fc9cee6a04d947e71c29aee0e44a68072097598f5bed",
+        "section": "title",
+        "before": "Party B requests further non-public information",
+        "after": "Party B seeks non-public information"
+      },
+      {
+        "event_id": "occurrence:c038819841a25e92b7f5358d55dc0b870b124b4b08bf2140037f93880ea3ab90",
+        "section": "title",
+        "before": "Bristol-Myers Squibb and RayzeBio sign mutual NDA",
+        "after": "Bristol-Myers Squibb and RayzeBio sign NDA"
+      },
+      {
+        "event_id": "occurrence:8656476a300ab62635081a817b94df1b2cd4ee43cb226d663e45556c21795580",
+        "section": "title",
+        "before": "Party A seeks entry to acquisition discussions",
+        "after": "Party A seeks acquisition discussions"
+      },
+      {
+        "event_id": "occurrence:fb0ae83b507ea967a0838474a0bf8cd08fcd8cbacfe0b056918917d2c32b195c",
+        "section": "title",
+        "before": "Party C doubts it can provide an acquisition proposal",
+        "after": "Party C unlikely to bid"
+      },
+      {
+        "event_id": "occurrence:2954239dc484142767df78478720bf1c6c1e895e96d884941667274a00f10588",
+        "section": "title",
+        "before": "Dr. Song conveys Board message to Bristol-Myers Squibb",
+        "after": "Song conveys Board message to Bristol-Myers Squibb"
+      },
+      {
+        "event_id": "occurrence:dbeb60d1202d684a0084c6162cec2b9f0f3455975db193dddb2c342e6182708b",
+        "section": "summary",
+        "summary_index": 0,
+        "before": "Party B offered $36.00 per Share in cash to acquire 100% of RayzeBio’s capital stock.",
+        "after": "$36.00 cash per Share for all RayzeBio capital stock."
+      },
+      {
+        "event_id": "occurrence:dbeb60d1202d684a0084c6162cec2b9f0f3455975db193dddb2c342e6182708b",
+        "section": "summary",
+        "summary_index": 1,
+        "before": "The proposal was subject to customary confirmatory due diligence, which Party B was ready to start immediately.",
+        "after": "Subject to customary confirmatory diligence, ready to start immediately."
+      },
+      {
+        "event_id": "occurrence:dbeb60d1202d684a0084c6162cec2b9f0f3455975db193dddb2c342e6182708b",
+        "section": "summary",
+        "summary_index": 2,
+        "before": "Party B was willing to complete diligence and execute a definitive acquisition agreement within four to six weeks.",
+        "after": "Willing to complete diligence and sign a definitive agreement within four to six weeks."
+      },
+      {
+        "event_id": "occurrence:ea759677b2b5bb682d7ce55811ff01b1e505582bbbd8a1c18f0d2626530b51bc",
+        "section": "summary",
+        "summary_index": 0,
+        "before": "Bristol-Myers Squibb offered $40.00 per Share in cash for 100% of RayzeBio’s capital stock.",
+        "after": "$40.00 cash per Share for all RayzeBio capital stock."
+      },
+      {
+        "event_id": "occurrence:ea759677b2b5bb682d7ce55811ff01b1e505582bbbd8a1c18f0d2626530b51bc",
+        "section": "summary",
+        "summary_index": 1,
+        "before": "The proposal was subject to satisfactory completion of due diligence, which Bristol-Myers Squibb was prepared to start immediately.",
+        "after": "Subject to satisfactory completion of diligence, ready to start immediately."
+      },
+      {
+        "event_id": "occurrence:ea759677b2b5bb682d7ce55811ff01b1e505582bbbd8a1c18f0d2626530b51bc",
+        "section": "summary",
+        "summary_index": 2,
+        "before": "Bristol-Myers Squibb committed to complete diligence and execute a definitive acquisition agreement before year-end.",
+        "after": "Committed to complete diligence and sign a definitive acquisition agreement before year-end."
+      }
+    ]
+  },
+  {
+    "request": "combined-reading-generation-request:11365943bdb925e80c97f29848beeba60a4a6415f7d688684d334c4ef9b6fc33",
+    "parent": "71eb92eab514ff657af8562f177c3d96c34381ee48541d8cd470e5c24775a3c4",
+    "successor": "5e13f07306807d508955d89b2244460d19b9322965f6b15cded64ea11c9f8815",
+    "validation_error": "COMBINED_READING_GENERATION_ACCOUNT_WORD_BUDGET_EXCEEDED",
+    "before_words": {
+      "card_words": 438,
+      "title_words": 66,
+      "summary_words": 311,
+      "detail_words": 730
+    },
+    "after_words": {
+      "card_words": 432,
+      "title_words": 60,
+      "summary_words": 311,
+      "detail_words": 724
+    },
+    "changes": [
+      {
+        "event_id": "occurrence:d01f912073e6e438f146f342e111c8621df16d0046ff964c6f63d5dcf9542182",
+        "section": "title",
+        "before": "Bristol-Myers Squibb submits non-binding indication for RayzeBio",
+        "after": "Bristol-Myers Squibb submits non-binding indication"
+      },
+      {
+        "event_id": "occurrence:8e7f7f4d69fd42a4c3be7bf3321afee60853992926f28e73254235bf7fccc7be",
+        "section": "title",
+        "before": "Party A submits non-binding indication for RayzeBio",
+        "after": "Party A submits non-binding indication"
+      },
+      {
+        "event_id": "occurrence:f506bb5f9229e55a632ae8949b9a7e63bd22d3db81a2ccd9830d043304eeb02d",
+        "section": "title",
+        "before": "Party B submits non-binding indication for RayzeBio",
+        "after": "Party B submits non-binding indication"
+      }
+    ]
+  },
+  {
+    "request": "combined-reading-generation-request:4e5ef1f8e7a180258d94ebab2dbb3dda7c904694bd19945e1b665f55dc1487ff",
+    "parent": "78cfc71cf940fbb7914dbac486a1ee68ea82454a7af3f4bb99f6ec8474acb34b",
+    "successor": "c4ddc91443fb15235ae2584c4268f218f589ef09a495d2b424fb312b6fc8df01",
+    "validation_error": "COMBINED_READING_GENERATION_SUMMARY_LIMIT",
+    "before_words": {
+      "card_words": 351,
+      "title_words": 68,
+      "summary_words": 257,
+      "detail_words": 738
+    },
+    "after_words": {
+      "card_words": 336,
+      "title_words": 66,
+      "summary_words": 244,
+      "detail_words": 723
+    },
+    "changes": [
+      {
+        "event_id": "occurrence:faee696d9d738feb7cca67b45c4b06e75577e2e7b0c88416b30e1f501b4ed8cf",
+        "section": "title",
+        "before": "Covington serves as Bristol-Myers Squibb's outside legal adviser",
+        "after": "Covington is Bristol-Myers Squibb's legal adviser"
+      },
+      {
+        "event_id": "occurrence:55e6fe2e2f4027a890c294e9f0e0930314240badadd518785e21e97bc79dfd14",
+        "section": "summary",
+        "summary_index": 0,
+        "before": "The offer was $62.50 per Share in cash for all outstanding RayzeBio capital stock, a reported 104% premium.",
+        "after": "$62.50 cash per Share for all RayzeBio capital stock; reported 104% premium."
+      },
+      {
+        "event_id": "occurrence:55e6fe2e2f4027a890c294e9f0e0930314240badadd518785e21e97bc79dfd14",
+        "section": "summary",
+        "summary_index": 1,
+        "before": "The offer would expire at 9:00 am Eastern Time on December 25 unless the parties had signed a merger agreement.",
+        "after": "Expires 9:00 am Eastern Time, December 25, unless a merger agreement is signed."
+      }
+    ]
+  },
+  {
+    "request": "combined-reading-generation-request:4109f0382ccebad49f1087b5074cbdf0f17734a366540f41a63caa95f473ec20",
+    "parent": "9f9ed615728b1d705260de8d03d3aa3707576a32154c12624dcb0861a24352f4",
+    "successor": "00fc533b9552181ed573db508a283a956a31c265f810d8e9220ac2afe9d02012",
+    "validation_error": "COMBINED_READING_GENERATION_ACCOUNT_WORD_BUDGET_EXCEEDED",
+    "before_words": {
+      "card_words": 284,
+      "title_words": 39,
+      "summary_words": 149,
+      "detail_words": 795
+    },
+    "after_words": {
+      "card_words": 280,
+      "title_words": 35,
+      "summary_words": 149,
+      "detail_words": 791
+    },
+    "changes": [
+      {
+        "event_id": "occurrence:2d53e4762fb2467cd1d0b0a1288b6252498fc450edf2c6373a01cc27ebb6c25a",
+        "section": "title",
+        "before": "Parties conduct diligence calls",
+        "after": "Diligence calls"
+      },
+      {
+        "event_id": "occurrence:9d212ce4935877d03f6d6475b9461277502d2efca7c76cf380e171e0738dd944",
+        "section": "title",
+        "before": "Parties propose leadership, subject to approval",
+        "after": "Proposed leadership requires Board approval"
+      },
+      {
+        "event_id": "occurrence:2bc24bb2539d61fd160157c73c1028ad3348ca2a3f7bbbd4b2678eb956729735",
+        "section": "title",
+        "before": "Parties negotiate proposed transaction documents",
+        "after": "Parties negotiate transaction documents"
+      }
+    ]
+  },
+  {
+    "request": "combined-reading-generation-request:d7251b314e30d9b8b2594f35e3aca648e765993471079a531f2b094ea752c0dc",
+    "parent": "a156605409ef49b120e90fbf4072edcb19dbb6a29d82a6fbf1cd5dce1765f706",
+    "successor": "61f6b5bf3956276a4c2e53439e349b47c595d7a050ab15aa4da858ea90bf96df",
+    "validation_error": "COMBINED_READING_GENERATION_ACCOUNT_WORD_BUDGET_EXCEEDED",
+    "before_words": {
+      "card_words": 28,
+      "title_words": 11,
+      "summary_words": 17,
+      "detail_words": 64
+    },
+    "after_words": {
+      "card_words": 26,
+      "title_words": 11,
+      "summary_words": 15,
+      "detail_words": 62
+    },
+    "changes": [
+      {
+        "event_id": "occurrence:845f1ea57bce8ae89d00d2a6ad95924a8e755101cb82cb1802518acff8559386",
+        "section": "summary",
+        "summary_index": 0,
+        "before": "The announcement was issued during the evening.",
+        "after": "The announcement came that evening."
+      }
+    ]
+  },
+  {
+    "request": "combined-reading-generation-request:1be2ce0f4498ce6bfd336977f1916dab1660ed4b462b718cf8ab65ef7403e771",
+    "parent": "11982a4464866d359a275a8b58546208d8df448153f119f67c7c558532a122e1",
+    "successor": "5d49ad7cca5ac9fe7e44e1d47d1de8f99108be842cad3be0caadcb0dd9f2deb1",
+    "changes": [
+      {
+        "event_id": "occurrence:71dfb2b3905829adfbd1b6b19943a57166c52da6411877f8ae400b3d9facf4fd",
+        "section": "title",
+        "before": "Management holds strategic meetings",
+        "after": "Strategic discussions"
+      },
+      {
+        "event_id": "occurrence:1cadf5a156caa28eac8d7fefdfb36c05f96df283d6a1739c1b142dd5976d6021",
+        "section": "title",
+        "before": "Mirati enters confidentiality agreements",
+        "after": "Confidentiality agreements signed"
+      },
+      {
+        "event_id": "occurrence:3f0971be3ca9744ece11b2ffdaea92ddc19f210e4b25c80b977c7a03c954ca97",
+        "section": "title",
+        "before": "BMS makes revised non-binding proposal",
+        "after": "BMS revises non-binding proposal"
+      }
+    ],
+    "validation_error": "COMBINED_READING_GENERATION_ACCOUNT_WORD_BUDGET_EXCEEDED",
+    "before_words": {
+      "card_words": 170,
+      "title_words": 42,
+      "summary_words": 87,
+      "detail_words": 522
+    },
+    "after_words": {
+      "card_words": 166,
+      "title_words": 38,
+      "summary_words": 87,
+      "detail_words": 518
+    }
+  },
+  {
+    "request": "combined-reading-generation-request:17d2fea1633f8ebf6a5c7dee72e7546f43123f5be7c19ec921fb7bfc31f34aae",
+    "parent": "5ceaa69d544c994884eb8649f50e99a03c84856c0836899e4f2c3efd11f50ebb",
+    "successor": "2d9332717f8674436e5f565064fbc923a7dce6ea627e96bc9647bc180f2a2659",
+    "changes": [
+      {
+        "event_id": "occurrence:223d018f29fc5c797cd5ab0fe8b73e70de57fda8f3f621135ee765a9f312c8cf",
+        "section": "title",
+        "before": "Party A unable to propose",
+        "after": "Party A cannot propose"
+      },
+      {
+        "event_id": "occurrence:f98e58bccd3a3494aa2bce0c4e3c5fb5aae80f375cdc6a550648399d7200548c",
+        "section": "title",
+        "before": "Party B confidentiality agreement signed",
+        "after": "Confidentiality agreement signed"
+      },
+      {
+        "event_id": "occurrence:a18fa3c1b0be24e84ba5242bddc217703d133ab4a053cf73bad0bffaed8a98af",
+        "section": "title",
+        "before": "Party B seeks programme meeting",
+        "after": "Party B seeks meeting"
+      }
+    ],
+    "validation_error": "COMBINED_READING_GENERATION_ACCOUNT_WORD_BUDGET_EXCEEDED",
+    "before_words": {
+      "card_words": 188,
+      "title_words": 48,
+      "summary_words": 106,
+      "detail_words": 527
+    },
+    "after_words": {
+      "card_words": 184,
+      "title_words": 44,
+      "summary_words": 106,
+      "detail_words": 523
+    }
+  },
+  {
+    "request": "combined-reading-generation-request:2234e680548cd6beb271ab9c58a642344b960eeea1fc7a15813f86a73dfd242c",
+    "parent": "53574723763b6a92501ba8fa1532b42784bba41f75ef55912d1bf4f468c80230",
+    "successor": "0efbbb88efbe8fda4f70a1df42e29808337687131878b293e63ec41a2b86abd2",
+    "changes": [
+      {
+        "event_id": "occurrence:b97417608462f5ef88f892ac132d46c98ff5eb442f4049d1f077459b8d7ed1e3",
+        "section": "title",
+        "before": "Standstill provision added",
+        "after": "Standstill added"
+      }
+    ],
+    "validation_error": "COMBINED_READING_GENERATION_ACCOUNT_WORD_BUDGET_EXCEEDED",
+    "before_words": {
+      "card_words": 135,
+      "title_words": 35,
+      "summary_words": 68,
+      "detail_words": 457
+    },
+    "after_words": {
+      "card_words": 134,
+      "title_words": 34,
+      "summary_words": 68,
+      "detail_words": 456
+    }
+  },
+  {
+    "request": "combined-reading-generation-request:f2193c6491f2ec0648db51425e3c1c35f85646991d4829d788070471f32a6c6b",
+    "parent": "00771108d514852ca3df51cceeb6dbed17dca6107649a0d2aa42ddaafc6c81df",
+    "successor": "b8147649e33ae906e717d4264c999107682eadbd374522cd7a447bb2e32bf136",
+    "changes": [
+      {
+        "event_id": "occurrence:93a08c089b9a4a0bf80a1c9bddf8bbc363b1e0024c6d31f1fdcace41ef74e0bf",
+        "section": "title",
+        "before": "Board forms New Transaction Committee",
+        "after": "New Transaction Committee formed"
+      },
+      {
+        "event_id": "occurrence:f67809e28e8cd43b53a0e568fe13a9d50422c019d1a777cba10f53b2481fbc3c",
+        "section": "title",
+        "before": "Centerview alerts Party B CFO",
+        "after": "Centerview contacts Party B"
+      },
+      {
+        "event_id": "occurrence:d271f9b14df57bd600699b1816dee58aad05b3901dc6c86a9007410893f70885",
+        "section": "title",
+        "before": "Mirati sets response timing",
+        "after": "Mirati response timing"
+      },
+      {
+        "event_id": "occurrence:c04525a915926df2214c9fa0971725b152e822ea59a48623632b782c377a4351",
+        "section": "title",
+        "before": "Board resumes full review",
+        "after": "Full Board review"
+      },
+      {
+        "event_id": "occurrence:423ed1a5f191c24ce84e2f229bad1275b5e47d69ef35b3792a3e561c470658eb",
+        "section": "title",
+        "before": "Davis leaves other company board",
+        "after": "Davis leaves other board"
+      }
+    ],
+    "validation_error": "COMBINED_READING_GENERATION_ACCOUNT_WORD_BUDGET_EXCEEDED",
+    "before_words": {
+      "card_words": 174,
+      "title_words": 32,
+      "summary_words": 82,
+      "detail_words": 526
+    },
+    "after_words": {
+      "card_words": 169,
+      "title_words": 27,
+      "summary_words": 82,
+      "detail_words": 521
+    }
+  },
+  {
+    "request": "combined-reading-generation-request:93e117f0ef4e124a145c7fcfccf369dbeec2690829ba88844257e54c4fd77a5a",
+    "parent": "885c95669332afc38a68734cee7de29eadb186e64f1aa568122ada2c2e4d0df2",
+    "successor": "3034b06f1362bb7564ec47a9ebb45e91dc85caea02b8d25dc70672629df39b10",
+    "changes": [
+      {
+        "event_id": "occurrence:3e4e797dc8e9c3b91a419764d4140d482ae51389d60638b548b5cf64260b7fcb",
+        "section": "title",
+        "before": "Caforio says BMS increase unlikely",
+        "after": "BMS increase considered unlikely"
+      },
+      {
+        "event_id": "occurrence:5f99a778733af1a24979f64e97ed2d78023e2c59a2432edb665e2039b3354bcc",
+        "section": "title",
+        "before": "BMS states expected consideration ceiling",
+        "after": "BMS expected consideration ceiling"
+      },
+      {
+        "event_id": "occurrence:285ffcbbc897b0ec9233a5cbf971def7542595e95efc8de17bf9df7a83748519",
+        "section": "title",
+        "before": "Kirkland’s BMS role identified",
+        "after": "Kirkland’s BMS role"
+      }
+    ],
+    "validation_error": "COMBINED_READING_GENERATION_ACCOUNT_WORD_BUDGET_EXCEEDED",
+    "before_words": {
+      "card_words": 145,
+      "title_words": 42,
+      "summary_words": 72,
+      "detail_words": 513
+    },
+    "after_words": {
+      "card_words": 142,
+      "title_words": 39,
+      "summary_words": 72,
+      "detail_words": 510
+    }
+  },
+  {
+    "request": "combined-reading-generation-request:e4441aa373550721b74cf16a5277fceac569af0ebf6f48ae2305a473d02ccd09",
+    "parent": "178b17b048ff6266da4c5d126a63de74cef3cc9cea0334a4743b3b8092334419",
+    "successor": "7cff36fd191a9c0e03b88ffb54845c0774ba774805abf0cfcd9922ef8e83cfad",
+    "changes": [
+      {
+        "event_id": "occurrence:98ddd6a472ec3b97a5ce98c7d17926ff60d1ddc98775270f447c075d679b346c",
+        "section": "title",
+        "before": "Board conditions BMS engagement",
+        "after": "Conditional BMS engagement"
+      },
+      {
+        "event_id": "occurrence:a8f2759dd7ac5bb6a3c4afa6e9feb87acc3f64815a06e8f6854fc8c6d1588f7f",
+        "section": "title",
+        "before": "Mirati makes conditional counterproposal",
+        "after": "Mirati’s conditional counterproposal"
+      },
+      {
+        "event_id": "occurrence:8a7b5ebe731a528c3f24d641bd942728fc3aa16482726710b9d6fc46cdbbf284",
+        "section": "title",
+        "before": "Board receives counterproposal update",
+        "after": "Board counterproposal update"
+      },
+      {
+        "event_id": "occurrence:96791774a9ac8bfecc98177e289313516bfc56ee49f847ebcfb4d71e4c1830d0",
+        "section": "title",
+        "before": "Mirati communicates counterproposal terms",
+        "after": "Mirati communicates counterproposal"
+      },
+      {
+        "event_id": "occurrence:dcae4941fdc66b13d6211418cfd5b15d8393cd38dba195e07deed8e8e7f297af",
+        "section": "title",
+        "before": "BMS communicates revised offer",
+        "after": "BMS revised offer"
+      },
+      {
+        "event_id": "occurrence:8a7b5ebe731a528c3f24d641bd942728fc3aa16482726710b9d6fc46cdbbf284",
+        "section": "summary",
+        "summary_index": 0,
+        "before": "Hasnain and Baum updated the Board on their earlier September 6 Counterproposal conversation with Caforio.",
+        "after": "Hasnain and Baum reported their September 6 Counterproposal conversation with Caforio to directors."
+      },
+      {
+        "event_id": "occurrence:98ddd6a472ec3b97a5ce98c7d17926ff60d1ddc98775270f447c075d679b346c",
+        "section": "summary",
+        "summary_index": 0,
+        "before": "After reviewing projections, sensitivities and Centerview’s comparisons, the Board instructed management to offer engagement only if BMS improved to $82 per share.",
+        "after": "After reviewing projections, sensitivities and Centerview’s comparisons, the Board instructed management to offer engagement if BMS improved to $82 per share."
+      },
+      {
+        "event_id": "occurrence:a8f2759dd7ac5bb6a3c4afa6e9feb87acc3f64815a06e8f6854fc8c6d1588f7f",
+        "section": "summary",
+        "summary_index": 0,
+        "before": "Mirati required $82 per share to engage.",
+        "after": "Mirati would engage at $82 per share."
+      },
+      {
+        "event_id": "occurrence:98ddd6a472ec3b97a5ce98c7d17926ff60d1ddc98775270f447c075d679b346c",
+        "section": "detail",
+        "detail_section": "decisions",
+        "detail_index": 0,
+        "before": "The Board instructed Mirati management to tell BMS that Mirati would engage only if BMS improved its offer to $82.00 per share.",
+        "after": "The Board instructed Mirati management to tell BMS that Mirati would be willing to engage if BMS improved its offer to $82.00 per share."
+      }
+    ],
+    "validation_error": "COMBINED_READING_GENERATION_ACCOUNT_WORD_BUDGET_EXCEEDED",
+    "before_words": {
+      "card_words": 263,
+      "title_words": 32,
+      "summary_words": 141,
+      "detail_words": 662
+    },
+    "after_words": {
+      "card_words": 255,
+      "title_words": 27,
+      "summary_words": 138,
+      "detail_words": 656
+    }
+  },
+  {
+    "request": "combined-reading-generation-request:bb4a29c4c4e70eedbe6f6ff54b55a1356197937d5c02ea2aeb67bd0c7ebc1bcb",
+    "parent": "52b21d482ff48143a0b3a573f6366527d2c7305d5de4ecbd7d51153f7ee94672",
+    "successor": "c04723598f951ee4fac1f106b90876114adbbd9482d995c51381e01a40a5dafe",
+    "changes": [
+      {
+        "event_id": "occurrence:f75dedbfec3cc40c849a5a21447cb2986bc39f83246ca9f1482906b868af6d79",
+        "section": "title",
+        "before": "Mirati communicates October 4 Counterproposal",
+        "after": "Mirati's October 4 Counterproposal"
+      },
+      {
+        "event_id": "occurrence:fb02d56d64b01a64cbc2a90814a2d7a12b04abcc6df8ebecc422a4f3b547befa",
+        "section": "title",
+        "before": "BMS makes October 6 Proposal",
+        "after": "BMS's October 6 Proposal"
+      }
+    ],
+    "validation_error": "COMBINED_READING_GENERATION_ACCOUNT_WORD_BUDGET_EXCEEDED",
+    "before_words": {
+      "card_words": 122,
+      "title_words": 50,
+      "summary_words": 65,
+      "detail_words": 442
+    },
+    "after_words": {
+      "card_words": 120,
+      "title_words": 48,
+      "summary_words": 65,
+      "detail_words": 440
+    }
+  },
+  {
+    "request": "combined-reading-generation-request:d7b641fc7c099633ea148d0f0462fd189a0c74236065588bafb3ea6255c27eb1",
+    "parent": "acf21ebf4da3fa5d57c405c2d31ed6a8e3f9f364adfd4b342df59a5aed849901",
+    "successor": "b056072ab6ac3b671256aa80d815f24138e1e4fa6e49e62ed48ae77c0d419171",
+    "changes": [
+      {
+        "event_id": "occurrence:9623e775c68e4447dbc78f9e114f589744e5ee2e688252e509befc8c1fa3bfb3",
+        "section": "title",
+        "before": "Mirati and BMS announce execution",
+        "after": "Merger execution announced"
+      },
+      {
+        "event_id": "occurrence:52af2b772146859fa8275a39273baf7b6ef33ef75166a2f186db3348850800b9",
+        "section": "title",
+        "before": "Board approves agreement and merger",
+        "after": "Board approves merger"
+      }
+    ],
+    "validation_error": "COMBINED_READING_GENERATION_ACCOUNT_WORD_BUDGET_EXCEEDED",
+    "before_words": {
+      "card_words": 161,
+      "title_words": 28,
+      "summary_words": 82,
+      "detail_words": 351
+    },
+    "after_words": {
+      "card_words": 157,
+      "title_words": 24,
+      "summary_words": 82,
+      "detail_words": 347
+    }
+  }
+]

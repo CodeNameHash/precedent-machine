@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "audit_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+  "source_complete": true,
+  "route_sources": [
+    "pages/admin/programme.js",
+    "pages/admin/prototype/deal-workflows.js",
+    "pages/api/admin/programme-brief.js",
+    "pages/api/admin/programme-features.js",
+    "pages/api/admin/programme-proposal.js",
+    "pages/api/corrections.js",
+    "pages/api/cron/retry-pm-misses.js",
+    "pages/api/deal-objects.js",
+    "pages/api/draft-background-export.js",
+    "pages/api/draft-background.js",
+    "pages/api/event-history.js",
+    "pages/api/review-chronology.js",
+    "pages/api/review-docx.js",
+    "pages/api/storyline-feedback.js",
+    "pages/api/storylines/span-context.js",
+    "pages/api/trust/report.js",
+    "pages/canon.js",
+    "pages/classic/[dealId].js",
+    "pages/deals/[dealId].js",
+    "pages/deals/[dealId]/background.js",
+    "pages/draft-background.js",
+    "pages/index.js",
+    "pages/query.js",
+    "pages/review-chronology.js",
+    "pages/storylines/deals/[dealId].js",
+    "pages/storylines/deals/index.js",
+    "pages/storylines/index.js",
+    "pages/storylines/trust.js"
+  ],
+  "seams": [
+    {
+      "axis": "routes",
+      "status": "complete",
+      "evidence_paths": [
+        "docs/reports/w0a-route-inventory.json"
+      ],
+      "disposition": "mapped",
+      "covered_route_sources": [
+        "pages/admin/programme.js",
+        "pages/admin/prototype/deal-workflows.js",
+        "pages/api/admin/programme-brief.js",
+        "pages/api/admin/programme-features.js",
+        "pages/api/admin/programme-proposal.js",
+        "pages/api/corrections.js",
+        "pages/api/cron/retry-pm-misses.js",
+        "pages/api/deal-objects.js",
+        "pages/api/draft-background-export.js",
+        "pages/api/draft-background.js",
+        "pages/api/event-history.js",
+        "pages/api/review-chronology.js",
+        "pages/api/review-docx.js",
+        "pages/api/storyline-feedback.js",
+        "pages/api/storylines/span-context.js",
+        "pages/api/trust/report.js",
+        "pages/canon.js",
+        "pages/classic/[dealId].js",
+        "pages/deals/[dealId].js",
+        "pages/deals/[dealId]/background.js",
+        "pages/draft-background.js",
+        "pages/index.js",
+        "pages/query.js",
+        "pages/review-chronology.js",
+        "pages/storylines/deals/[dealId].js",
+        "pages/storylines/deals/index.js",
+        "pages/storylines/index.js",
+        "pages/storylines/trust.js"
+      ]
+    },
+    {
+      "axis": "model_and_network",
+      "status": "complete",
+      "evidence_paths": [
+        "docs/reports/w0a-command-logs/rg-surfaces.log",
+        "docs/reports/w0a-command-logs/ci-true-pnpm-test.log"
+      ],
+      "disposition": "mapped",
+      "finding_id": "F-ZERO-NETWORK-CI"
+    },
+    {
+      "axis": "precedent_machine_coupling",
+      "status": "complete",
+      "evidence_paths": [
+        "docs/reports/w0a-command-logs/rg-surfaces.log"
+      ],
+      "disposition": "closed",
+      "statement": "No producer runtime, database, CI or credential contract is asserted."
+    },
+    {
+      "axis": "raw_and_direct_database",
+      "status": "complete",
+      "evidence_paths": [
+        "docs/reports/w0a-route-inventory.json",
+        "docs/reports/w0a-command-logs/rg-surfaces.log"
+      ],
+      "disposition": "mapped",
+      "finding_id": "F-PRIVATE-ROUTE-GUARDS"
+    },
+    {
+      "axis": "dependency_state",
+      "status": "complete",
+      "evidence_paths": [
+        "docs/reports/w0a-command-logs/pnpm-audit-prod.log",
+        "docs/reports/w0a-command-logs/pnpm-why.log",
+        "docs/reports/w0a-command-logs/package-state.log"
+      ],
+      "disposition": "mapped",
+      "finding_id": "F-DEPENDENCY-ADVISORIES"
+    },
+    {
+      "axis": "corpus_wide_serving",
+      "status": "complete",
+      "evidence_paths": [
+        "docs/core/CODEBASE-GUIDE.md",
+        "docs/reports/w0a-route-inventory.json"
+      ],
+      "disposition": "mapped",
+      "finding_id": "F-CORPUS-WIDE-SERVING"
+    },
+    {
+      "axis": "git_and_trash_recovery",
+      "status": "complete",
+      "evidence_paths": [
+        "docs/reports/w0a-git-recovery-manifest.json",
+        "docs/reports/w0a-command-logs/git-recovery-refs.log"
+      ],
+      "disposition": "mapped",
+      "finding_id": "F-RECOVERY-DURABILITY"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-LEGACY-PRIVATE-PAGES",
+      "severity": "high",
+      "state": "mapped",
+      "owner": "W3C",
+      "blocking_gate": "M1",
+      "bounded_effect": "Five legacy private pages remain unguarded or unretired.",
+      "evidence_paths": [
+        "docs/reports/w0a-route-inventory.json"
+      ]
+    },
+    {
+      "id": "F-UNAUTHENTICATED-MUTATIONS",
+      "severity": "critical",
+      "state": "mapped",
+      "owner": "W3C",
+      "blocking_gate": "M1",
+      "bounded_effect": "Corrections and storyline feedback accept unauthenticated writes.",
+      "evidence_paths": [
+        "docs/reports/w0a-route-inventory.json"
+      ]
+    },
+    {
+      "id": "F-CRON-FAIL-OPEN",
+      "severity": "critical",
+      "state": "mapped",
+      "owner": "W3C",
+      "blocking_gate": "M1",
+      "bounded_effect": "PM retry cron accepts a missing secret and has no allowed-method gate.",
+      "evidence_paths": [
+        "docs/reports/w0a-route-inventory.json"
+      ]
+    },
+    {
+      "id": "F-PRIVATE-ROUTE-GUARDS",
+      "severity": "high",
+      "state": "mapped",
+      "owner": "W3C",
+      "blocking_gate": "M1",
+      "bounded_effect": "Private reads, preview admin, drafting, review and service-role surfaces lack proved user guards.",
+      "evidence_paths": [
+        "docs/reports/w0a-route-inventory.json"
+      ]
+    },
+    {
+      "id": "F-CORPUS-WIDE-SERVING",
+      "severity": "high",
+      "state": "mapped",
+      "owner": "W3C-6",
+      "blocking_gate": "M1",
+      "bounded_effect": "Shared library and phrasebook loaders can read corpus-wide data in one request.",
+      "evidence_paths": [
+        "docs/core/CODEBASE-GUIDE.md",
+        "docs/reports/w0a-route-inventory.json"
+      ]
+    },
+    {
+      "id": "F-DEPENDENCY-ADVISORIES",
+      "severity": "high",
+      "state": "mapped",
+      "owner": "W3D",
+      "blocking_gate": "M1",
+      "bounded_effect": "Installed production dependency advisories require applicability review or remediation.",
+      "evidence_paths": [
+        "docs/reports/w0a-command-logs/pnpm-audit-prod.log",
+        "docs/reports/w0a-command-logs/pnpm-why.log",
+        "docs/reports/w0a-command-logs/package-state.log"
+      ]
+    },
+    {
+      "id": "F-ZERO-NETWORK-CI",
+      "severity": "medium",
+      "state": "mapped",
+      "owner": "W3C",
+      "blocking_gate": "M1",
+      "bounded_effect": "CI=true was observed, but the test harness does not deny outbound network.",
+      "evidence_paths": [
+        "docs/reports/w0a-command-logs/ci-true-pnpm-test.log",
+        "docs/reports/w0a-command-logs/rg-surfaces.log"
+      ]
+    },
+    {
+      "id": "F-RECOVERY-DURABILITY",
+      "severity": "medium",
+      "state": "mapped",
+      "owner": "W0A",
+      "blocking_gate": "M1",
+      "bounded_effect": "Recovered objects exist only in local archive refs until an approved durable destination is selected.",
+      "evidence_paths": [
+        "docs/reports/w0a-git-recovery-manifest.json",
+        "docs/reports/w0a-command-logs/git-recovery-refs.log"
+      ]
+    },
+    {
+      "id": "F-ROUTE-CLASSIFICATION-CLOSED",
+      "severity": "medium",
+      "state": "closed",
+      "owner": "W0A",
+      "blocking_gate": "M1",
+      "bounded_effect": "Route is inventoried with no further W0A finding.",
+      "evidence_paths": [
+        "docs/reports/w0a-route-inventory.json"
+      ]
+    }
+  ]
+}

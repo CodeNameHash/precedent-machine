@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "policy_id", "policy_version", "status", "authority", "can_be_satisfied_by_machine", "proposed_on", "decided_on", "approved_by", "cases"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "proof_quality_policy"},
+    "policy_id": {"const": "proof-quality-policy-v1"},
+    "policy_version": {"const": "1.0.0"},
+    "status": {"enum": ["open", "approved", "rejected"]},
+    "authority": {"const": "Ben Goodchild"},
+    "can_be_satisfied_by_machine": {"const": false},
+    "proposed_on": {"type": "string", "format": "date"},
+    "decided_on": {"type": ["string", "null"], "format": "date"},
+    "approved_by": {"type": ["string", "null"]},
+    "cases": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "object", "additionalProperties": false, "required": ["case_id", "rule"], "properties": {"case_id": {"enum": ["factual-accuracy", "required-field-completeness", "review-queue", "query-quality"]}, "rule": {"type": "string", "minLength": 20}}}}
+  },
+  "allOf": [{"if": {"properties": {"status": {"const": "open"}}}, "then": {"properties": {"decided_on": {"const": null}, "approved_by": {"const": null}}}, "else": {"properties": {"decided_on": {"type": "string", "format": "date"}, "approved_by": {"const": "ben-goodchild"}}}}]
+}

@@ -1,0 +1,26 @@
+name: majority_consent_via_defm14c
+version: 1
+description: |
+  Deal approved by majority written consent — DEFM14C information statement,
+  no shareholder vote (SecureWorks pattern).
+severity:
+  base: 0.4
+match:
+  all:
+    - select: filings
+      where: { form_type: DEFM14C }
+    - select: events
+      as: anchor
+      role: context
+      where:
+        event_type: { any_of: [agreement_signed, announcement, fairness_opinion_delivered] }
+fires_storyline:
+  headline_template: "{target} was approved by majority consent — information statement, no shareholder vote."
+  cite: [anchor]
+tests:
+  positive:
+    - fixture: secureworks_defm14c
+      expected_severity_min: 0.4
+  negative:
+    - fixture: redfin_defm14a
+      note: "full proxy solicitation, not an information statement"

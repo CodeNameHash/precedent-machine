@@ -1,0 +1,170 @@
+.dealSubview {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dealSubviewHeader {
+  border-bottom: 1px solid #d7d7d0;
+  padding-bottom: 18px;
+}
+
+.dealSubview label {
+  display: grid;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.dealSubview :is(input, select) {
+  max-width: 100%;
+  width: 100%;
+}
+
+.dealSubviewHeader h1,
+.dealSubviewRow h2,
+.dealSubviewSection h2 {
+  margin: 0 0 8px;
+}
+
+.dealSubviewHeader p,
+.dealSubviewRow p,
+.dealSubviewSection p {
+  max-width: 72ch;
+}
+
+.dealSubviewEyebrow,
+.dealSubviewDate {
+  color: #60605a;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dealSubviewSection {
+  display: grid;
+  gap: 12px;
+}
+
+.dealSubviewTabs {
+  border-bottom: 1px solid #9b9b92;
+  display: flex;
+  overflow-x: auto;
+}
+
+.dealSubviewTabs button {
+  background: #f3f3ef;
+  border: 1px solid #b8b8af;
+  border-bottom: 0;
+  cursor: pointer;
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 14px;
+}
+
+.dealSubviewTabs button + button {
+  border-left: 0;
+}
+
+.dealSubviewTabs button[aria-selected="true"] {
+  background: #202020;
+  color: #fff;
+}
+
+.dealSubviewSection[hidden] {
+  display: none;
+}
+
+.dealSubviewLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+.dealSubviewLinks a {
+  min-height: 24px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dealSubviewRow {
+  border-top: 1px solid #e4e4dd;
+  padding-top: 16px;
+}
+
+.dealSubviewRowHeader {
+  align-items: baseline;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.meetingAttendees {
+  display: flex;
+  flex: 1 1 280px;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.meetingAttendees li {
+  background: #f3f3ef;
+  border: 1px solid #d7d7d0;
+  border-radius: 999px;
+  max-width: 100%;
+  padding: 4px 9px;
+}
+
+.meetingAttendees a {
+  min-height: 24px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .meetingAttendees {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+}
+
+.dealSubviewValue {
+  font-size: 18px;
+  max-width: 100%;
+}
+
+.dealSubviewDetails {
+  margin-top: 10px;
+}
+
+.dealSubviewDetails summary {
+  cursor: pointer;
+  min-height: 24px;
+}
+
+.dealSubview :is(a, summary):focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 3px;
+}
+
+.dealSubviewRow a {
+  display: inline-block;
+  min-height: 24px;
+  margin-top: 8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dealSubviewIssue,
+.dealSubviewStatus {
+  color: #6d3b2b;
+  font-weight: 650;
+}

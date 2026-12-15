@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W12-2",
+  "title": "Exact 250 Deal Terms package binding",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w12-2-exact-250-package-binding",
+  "owner": "scale package verification agent",
+  "goal": "Verify the external Deal Terms package for the exact frozen 250-deal sample, bind its receipt and manifest by digest, and fail closed unless package membership matches the frozen sample exactly.",
+  "user_visible_result": "The programme gets one machine-readable proof that the external Deal Terms package covers the exact W12 frozen sample, so the all-module run cannot proceed on the wrong package or on the shared 50.",
+  "in_scope": [
+    "Read the frozen sample and package request from W12-1.",
+    "Write `docs/reports/w12-deal-terms-package-binding.json` to bind the exact external receipt and delivered package manifest for the frozen 250-deal set.",
+    "Create the package verifier helper and focused tests for exact membership, stale digest and missing-consumer-proof failure.",
+    "Record placeholder dependency `DA-R250` and the rule that no adopted Precedent Machine milestone exists yet."
+  ],
+  "out_of_scope": [
+    "Changing the frozen sample or package request from W12-1.",
+    "Running the all-module execution, which belongs to W12-3.",
+    "Producing bounded-serving, adversarial closeout or forecast outputs, which belong to W12-4.",
+    "Treating `DA-RP` as sufficient for exact 250-deal package coverage."
+  ],
+  "files_owned": [
+    "docs/workstreams/W12-2.json",
+    "docs/reports/w12-deal-terms-package-binding.json",
+    "lib/scale-run/package-verifier.js",
+    "tests/w12-scale-run/w12-2-package-binding.test.js",
+    "tests/fixtures/scale-run/w12-2/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W12.json",
+    "docs/workstreams/W12-1.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "db/crosswalk/public-scale-250.json",
+    "docs/reports/w12-frozen-sample.json",
+    "docs/reports/w12-deal-terms-package-request.json",
+    "docs/reports/deal-terms-public-expansion-candidate.json",
+    "docs/reports/deal-terms-public-expansion-approval.json",
+    "docs/reports/external-delivery-receipts/deal-terms-public-expansion-commitment.json",
+    "docs/reports/external-delivery-receipts/DA-RP/**",
+    "docs/reports/external-delivery-receipts/DA-R250/**",
+    "scripts/publish/verify-releases.js",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "W12-2 verifies the exact external package for the frozen W12 sample. It cannot widen, shrink or substitute that sample.",
+    "`DA-R250` is the only acceptable placeholder package class for exact W12 coverage. It remains a Deal Storylines placeholder only until Ben approves public Deal Terms expansion and a later producer branch is adopted.",
+    "`DA-RP` is only the shared 50 and is insufficient for the exact W12 250-deal package boundary."
+  ],
+  "interfaces": [
+    "A package binding is one machine-readable link from a frozen sample to one exact external receipt and one exact delivered package manifest.",
+    "Package readiness means the external package member set equals the frozen sample exactly, and the consumer verification for that package passes.",
+    "The package verifier also requires a matching post-approval producer commitment and proves that receipt.request_binding equals the exact W12 request path and current SHA-256 digest. A direct expansion approval cannot substitute for a producer commitment or package receipt.",
+    "A broad corpus or shared-50 package is not a substitute for exact sample coverage."
+  ],
+  "start_after": [
+    "W12-1"
+  ],
+  "completion_requires": [
+    "DA-R250"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A machine-readable exact package-binding artefact for the frozen 250-deal sample.",
+    "A package-verifier helper and focused tests that reject member drift, stale receipt digests and missing consumer verification.",
+    "An explicit machine-readable statement that `DA-RP` is insufficient for W12 exact package coverage."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed report, helper, test and fixture paths because they do not yet exist in the repository.",
+    "The binding fails closed unless the external package member set equals the frozen 250-member sample exactly.",
+    "The external receipt request_binding must equal the exact W12 package-request path and current digest.",
+    "The binding rejects a shared-50 `DA-RP` receipt as insufficient for W12.",
+    "The binding records that `DA-R250` remains blocked until a matching post-approval producer commitment and exact receipt exist.",
+    "The focused tests reject stale receipt digests, stale package-manifest digests, duplicate members, missing members, extra members and missing consumer verification."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W12-2.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w12-scale-run/w12-2-package-binding.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the package-binding artefact created, the validation command run and one exact blocker only if repository evidence is insufficient to verify exact 250-member package coverage without changing the frozen sample.",
+  "review_state": "drafted"
+}

@@ -1,0 +1,1188 @@
+{
+ "deal": "redfin-corporation",
+ "deal_id": "b57d0d65-d9d6-4e77-8e2e-08da4eb58f81",
+ "target": "Redfin Corporation",
+ "generated_by": "scripts/enrich/build-plans.js",
+ "extractor_version": "mapping-v1.4.0-enrich",
+ "new_actors": [],
+ "updates": [
+  {
+   "id": "47b0b4a1",
+   "attrs_set": {
+    "on_behalf_of": "board"
+   },
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "d8f6fcbb",
+   "attrs_set": {
+    "context": "pre_signing",
+    "revision": "initial"
+   },
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "627695ed",
+   "attrs_set": {
+    "context": "pre_signing",
+    "revision": "initial",
+    "proposal_nature": "non_binding"
+   },
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "31b2a17c",
+   "attrs_set": {
+    "context": "pre_signing",
+    "revision": "initial"
+   },
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "b672335e",
+   "attrs_set": {
+    "context": "pre_signing",
+    "revision": "revised",
+    "proposal_nature": "non_binding"
+   },
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "c6988127",
+   "attrs_set": {
+    "terms_indicated": "true",
+    "substance": "specific"
+   },
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "87eb6af1",
+   "attrs_set": {
+    "statement_subject": "commercial_partnership"
+   },
+   "publicity": "public",
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "cdf83e49",
+   "attrs_set": {
+    "terms_indicated": "true",
+    "substance": "specific"
+   },
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "0171b676",
+   "attrs_set": {
+    "context": "pre_signing",
+    "revision": "revised",
+    "proposal_nature": "non_binding"
+   },
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "4ccfd0a7",
+   "attrs_set": {},
+   "document_stage": "initial_draft",
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "09891b1e",
+   "attrs_set": {},
+   "document_stage": "revised_draft",
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "3b6c64e8",
+   "attrs_set": {},
+   "document_stage": "initial_draft",
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "cf5f4e81",
+   "attrs_set": {},
+   "document_stage": "revised_draft",
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "3ef68e74",
+   "attrs_set": {},
+   "document_stage": "revised_draft",
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "30067153",
+   "attrs_set": {
+    "statement_subject": "earnings"
+   },
+   "publicity": "public",
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "28b7c8c6",
+   "attrs_set": {
+    "terms_indicated": "true",
+    "substance": "specific"
+   },
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "1c214a02",
+   "attrs_set": {},
+   "document_stage": "revised_draft",
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "8ec8e03a",
+   "attrs_set": {},
+   "document_stage": "initial_draft",
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "3b8babcb",
+   "attrs_set": {},
+   "document_stage": "revised_draft",
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "3351dff6",
+   "attrs_set": {},
+   "document_stage": "revised_draft",
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "3ccf4bfe",
+   "attrs_set": {},
+   "publicity": "public",
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "2b821977",
+   "attrs_set": {
+    "firmness": "definitive"
+   },
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  },
+  {
+   "id": "2e1237eb",
+   "attrs_set": {},
+   "document_stage": "revised_draft",
+   "why": "span-rule attribute population (scripts/enrich/build-plans.js)"
+  }
+ ],
+ "participant_updates": [
+  {
+   "prow": "4fcbe980-051e-54ce-a6a7-82dfc3a4d15d",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "34dd1ee7-f030-5662-842c-552fbe20757a",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "13b9e85c-fad5-5848-a8f8-bf0382c19c09",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "86b854ce-0963-55dd-8f82-9af2443eae6c",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "113a96eb-b16d-5011-8773-a3dfa2153939",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "bfd9e9af-e691-5eee-9c01-08b00bfa4c20",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "ebe27920-907b-5321-b712-f297a5d6794f",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "034af441-31d1-52ba-b1dd-e835adf78bd5",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "9175d9a4-b5e6-56f0-8838-7dea8e4ddc59",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "71719a7d-046b-5d1e-9b36-76b128145318",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "9fbad90b-02c7-5f56-a9f9-2935f08cf653",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "1fb68df8-c96e-5877-ab79-7273b7762f0c",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "af7020de-545d-5a52-8c27-3b9fbb5e2455",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "96d69281-b640-5c1f-aa16-f1627cc0f2c9",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "c756803c-e141-5c44-8c08-f013b6e4d6de",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "d6522cad-55e5-5c60-9e16-eab32aa2b7c1",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "4d5e5baf-7422-537a-a6f7-f6257743d34c",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "e2bce64a-fe77-5726-989b-62616f67cbec",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "a50cc31e-9a33-54b5-a82e-91a4f5523003",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "25b36e2b-d90c-5ec3-b69f-2f15a417810f",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "60fd55d6-255a-5733-8ba4-15402614913c",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "b0607e64-02c4-5e5a-90ce-84aaf92c2775",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "af7063a8-bfd5-5179-b1fc-e2e71401fba5",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "e24f8d62-e0b1-5e83-bbc7-fce0e1aa6b5e",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "1d537bda-132f-5e36-ba73-1e2110023e7c",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "7096d689-7429-5ca9-9da0-d698f6ae017e",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "3c96daf8-0037-5f70-9fc3-3371c11c12d3",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "c8803632-a9c1-519c-bb43-10360831bade",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "2e60b075-423b-5aef-9c74-34a4a49cb063",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "f8ecd451-961f-5b34-ba16-7a732d4d4c4e",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "46b685a6-5f7b-54cd-8b96-134e0bbae9a3",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "325d3bfb-c16a-5842-ac6a-613895c2a895",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "dac23fbd-dadf-5d94-ba45-b7db6b7e993d",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "ec9e98bf-874e-546a-935d-cdab7174bea1",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "33bed4fc-5f3e-5bf9-aee8-6732235b89a2",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "b201eb90-4cb6-594a-94ef-0619168c89a6",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "7c14544a-54a4-55de-9418-7ad71c56061a",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "0f011297-804b-5b1c-8f36-7c6352f1a9a5",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "c1b3b128-8713-53b2-850a-70554b709224",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "83af17bc-0b21-5f27-af18-41b418432025",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "19cac30c-a6b7-54e9-88bf-8b24a8628eca",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "14ec0c4e-11d6-5f91-8960-e124e190a4f1",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "1c104154-f9b7-50a8-a6b4-3d23d8c2d760",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "bdb77e36-25db-5d5f-9bf6-4abb13a94d67",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "9c0e3204-7c99-5747-a55d-74cedd8375e4",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "cee5d08d-c870-5408-8126-624f20ec527e",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "4ce462b1-9820-5688-86d9-7f40ebbee230",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "ad65aa15-152f-5c8d-8712-451ffd6084d3",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "08f15b54-ef4b-51b3-bc53-79b59ba66a13",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "a9a83abc-13eb-5c7d-8d6e-7878dc5bf282",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "072cf71b-f6b6-5d8f-9561-ae500e610630",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "eac5bf6f-942b-5531-8067-879a02a18d3c",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "ec0deba8-1e19-5f26-93cd-2e0a0b3ee107",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "71a687cd-6019-5382-9310-eeb19594dda0",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "b9c82325-48da-5bf0-bb34-186a6770b889",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "517c1caa-1dfa-5671-aea4-51cc20a11a33",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "655e0207-f061-5bfb-a779-fa687dbb4538",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "06e97f32-0e28-5eaa-8dea-ad3289ee6c91",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "3199d13c-e3db-5c7d-bbf8-f1db1df8c109",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "1fe11858-371b-5f53-a338-320ef9e745a0",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "4e2fbb1b-776d-5cd4-be4a-459f46c565dd",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "50575d2f-7705-5698-ab73-570e5253bda7",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "567d389a-f867-5701-8386-da7a791cb8a3",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "220867ff-7e93-5a80-8ac8-0bf9608ce77e",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "4f684f78-1a1f-5e8f-9131-102f6be5e0f3",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "99b1a1c5-5871-58b1-8e30-8b1b67c21a03",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "c59072a9-2e01-5b10-ac44-1b7ccb0540b6",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "9e84d3dc-942d-59ec-a39c-a492b4929db9",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "e064ed78-9004-52ae-8891-cc310859e5e9",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "62b7671e-a605-5730-8994-b000476521d9",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "498813f8-5b54-5503-a484-30bc9d5434f2",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "076a1a29-bf48-5596-8754-f5612d0d4af9",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "051648a5-0eae-55f6-a407-5f4ec975bb6e",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "f25d3299-2dd8-51da-90f0-f284af9ebbdc",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "82c50fa8-0b48-54ba-ae43-d815accb6219",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "e71a2213-8b6a-553b-8af1-bc23a1a0d69b",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "8f2c0da1-f4fb-521d-985c-e67840c78929",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "20aa9382-a675-51a7-a24c-69af9c91a374",
+   "side": "bidder",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "eaad5426-8bc6-5c4b-a874-12be5ccdf68b",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "cf89851c-0509-5eeb-ba5c-867e44b5e005",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "1a3fb1c8-eb42-5a00-9ac0-207e42c29cc0",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "f9059d81-8908-5430-a30b-82ed20ce32d4",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "5bea86c7-471f-537d-862b-b32c7ea8c03b",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "55ea9c16-a599-5c62-8dc9-859ac53c0011",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "54488d60-c0e1-5b2b-b1f5-6357224b8a30",
+   "side": "bidder",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "ec4aefd6-c52f-5d9e-af42-8e3c1d67392e",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "26284c13-f2a4-5acb-8c03-bdf424b84c9f",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "e189968a-21ff-55b3-a104-7999d8c3bbb6",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "8ccb8ca0-aad8-56fb-a8b7-0be68f7341e9",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "e6ad9e84-c41d-557d-b914-832211b37ff7",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "b5fe143f-1b02-57a9-8e29-99fd71fd0b22",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "af4f6593-4959-5040-9cb8-8aaec2a97248",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "e5a57aae-5937-5118-8dc4-3376480ed44b",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "f5d973c4-18a4-5879-b35a-f7b1c5728f40",
+   "side": "bidder",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "9ed11469-d107-5d28-965d-c83bfed4f30c",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "d8093ff5-4d28-5c39-8998-00678321c544",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "7c819f87-662e-5082-9b0d-38126bc8a613",
+   "side": "bidder",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "cd1d17e7-a70b-5ac1-8063-e261724eff0f",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "cd78e886-a7b1-5a0b-bc0b-d9224ce11bde",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "6e5a78a6-f644-518b-b55a-822f87b08922",
+   "side": "bidder",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "4efc456c-548a-589b-88e3-817f0304ecb5",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "a8bba26e-9253-5039-ad1e-63614f9c8730",
+   "side": "bidder",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "c678704a-4be0-5ad5-81f8-f4c42e6050ac",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "2c692c3e-2752-5619-a856-3c3965290507",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "805c4670-f48e-541a-9d84-d06ebff8f7da",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "d7874827-1eb4-5ee9-b3ef-6917cdb45213",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "2ef540c0-1054-5fd0-8984-dc70a91b553f",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "9e84a217-32b7-5d5a-9d35-8286c3714539",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "ccaa1b64-93ab-532c-a6e0-22ed9d29d8b3",
+   "side": "bidder",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "26909361-1947-5a57-9108-23de11067ff6",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "664f7911-238e-579b-a99e-8bf5405fcd0f",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "cc0a4956-1de7-5cf8-80d1-a9513e212aad",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "3d829e80-80a3-598e-bbc3-dc72be3bf5de",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "d541d166-bd25-5dc2-8a9f-a0d0add8db85",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "b05a8503-8669-52c3-8742-27779e25fc58",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "16bc90fa-9667-5fda-8ace-adbdf3dd6a48",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "891761f2-c78f-509c-a0a3-58d493e0974c",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "4f1e616c-e57a-50bd-9c53-920979e232c7",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "f96fe7c4-cc1b-51ae-ae39-3f8f00242125",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "e9988e19-d009-53e7-a31a-a447e295788c",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "19dfbc31-bbf9-55b3-8b7c-50df027fdfcb",
+   "side": "bidder",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "aa16c0d4-20ec-507c-8bd3-ec6f2447cf14",
+   "side": "bidder",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "fa4fb94c-ced3-5a27-83c1-277f121ed918",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "1f235faf-3b01-5005-a339-cd1f02ecde22",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "1530224f-adea-5cee-97f5-2cbef986791e",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "dd26cab1-6211-5197-9de3-1d1cb912ff1f",
+   "side": "bidder",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "7d2e0c2a-07b5-5ae1-82c6-75dca2259ccd",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "3da19172-314c-5366-a7d7-61e409c36be3",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "7ef81321-cd6c-57d7-8b22-9da8836280a0",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "260b3109-7293-5036-990e-eac0bf5da0da",
+   "side": "bidder",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "44ace541-38e5-56ad-8b2d-e2a8399c0cc1",
+   "side": "bidder",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "aeeb8b7a-de33-5858-890c-48b049345519",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "65ba16bc-7aea-5b1f-aa2b-7308f4590fc5",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "cc9097ac-b06e-5f82-b54b-c47532fe4f12",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "ccd943e1-65e7-5a99-9e83-8b57e15e2676",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "c23d5caa-43f6-5529-b861-4f861d352216",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "f62ebd20-be26-52cc-9fb5-371393c783ce",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "b7cadab0-069d-55d4-90a7-718b1360e42e",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "bef0d1d0-71c7-5b35-bb45-cd8873dc31f9",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "4cb524f0-ed51-5bc9-80bc-736a4df914f2",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "dac8fed0-fe59-58d7-826f-fbbda4df24ab",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "ca2e1a0f-3756-581a-ab92-032a99031c1c",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "d2bca6e8-d428-5303-9ecf-a6ce06533541",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "c6505100-147c-5216-bbc0-561c762fa35c",
+   "side": "bidder",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "26cf3808-d2eb-5e71-9987-c17075e6aaec",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "e88c978a-04ed-5d3d-a0ec-d1a5b00e8aec",
+   "side": "bidder",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "bb652264-1e6a-549a-a41e-fb2e2577b650",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "ea4a3e4a-635a-53d9-b484-9d410c4b6383",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "b60c498f-0e6a-5845-a562-2ec00229fbe5",
+   "side": "bidder",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "b12b2f32-8fdd-5ea5-a166-a9c0577705fa",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "55457a53-4cf1-5e5b-8eae-621887722c98",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "7e393584-1651-5240-980d-c308fff27d93",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "54bac0f2-c9e2-53d8-b091-97ec05e0af25",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "4c43473a-b495-59f6-a9f0-22d49c5b3230",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "cefa24cc-011c-5535-a020-5847ed558d99",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "a07db4f8-5a75-58f1-bf2a-9cda1451ff4a",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "4eb64f61-f711-5bb2-ad77-6b9377fa8b84",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "9650c600-aef5-5ead-a1dd-c69d9765d0e5",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "573f55d5-21af-59f4-ae65-1bc34e9b162d",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "aded0536-3e55-597d-9191-02b0be131276",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "d32cdc97-5ccc-5516-9078-4297be2c9b78",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "6de32595-ccc9-577f-955a-e45c5147edae",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "0b52d24e-bf60-5b9e-8005-a88b5dcb0546",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "7960e7f8-59b3-51c2-9635-603aac19c9ed",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "45697d91-1a99-5d4c-9737-6af74b0bc94d",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "71237b2d-aa45-522e-82cf-7d9a3d1c21ab",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "435cd684-218e-54f9-9729-f1e9fd236706",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "84f27294-6cd2-5a85-bf4d-fb281ab8d5d9",
+   "side": "bidder",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "10686fb4-98cc-5022-a273-c2c54360d761",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "f8080f34-8267-5802-aceb-7957d5e871f1",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "88d52bc1-4260-5011-8412-31ec1f77f87e",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "4bfec6d3-a709-57ca-8734-95087842ee28",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "2ba31814-94d9-57c3-8129-bb592a2cb2ba",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "c7201b01-d7ae-5591-ab6a-a975d9953d4f",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "d02320bb-2e7a-562d-a98c-3c28c8bddeeb",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "a644f482-cf4e-5dd2-b0f7-d31bed067186",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "5b0b2904-acfb-5f40-bf81-e2546fd4b39f",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "d945b530-5f8c-5f36-b31c-fb8a31ca67d6",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "b28bc427-e8ae-5628-acc9-0cef60c6a2e8",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "5e37afc9-f868-52b1-819a-ae79e71a9e6e",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "0fe10588-90cd-5b76-82d2-92f034c7dca1",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "457e92a8-e078-537c-b8cf-2bc49d3f4836",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "f9e3437e-54c3-57c8-8f81-22f94229e4aa",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "18dd8af0-82e7-5a21-8ea5-d7fccc2e10ee",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "81f8d22c-8fa6-550d-8ba5-ebadb5d840af",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "8e074c4e-ac2e-5233-b58e-03a62277d08b",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "3ba186e5-eae9-5754-85bb-96de8c856326",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "cbf2b0f6-5999-51c1-8135-899942ce17da",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "b790b314-41ca-539e-88b7-fb40d03f0b86",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "8d59b967-ed5e-5d19-b8a2-a120c036ff98",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "032ad6bd-08b7-520f-b177-22c9341d971a",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "c2ceafde-eff4-5cac-8ef9-3c90a6bde750",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "42f27861-22bb-54b4-a135-f0742d771045",
+   "side": "target",
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "8dc9073c-78c7-583c-b89b-6d7517f9965c",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "bf065792-c469-56db-ad3f-7ab5ba3baacb",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "523552bf-f3bc-5839-b5e1-7cedf0b822a5",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  },
+  {
+   "prow": "d9737707-c322-5f16-815b-07762c002656",
+   "cohort_note": null,
+   "why": "II.4 track membership: side from the deal-scoped party reading; cohort_note cleared where it merely restated the side"
+  }
+ ],
+ "participant_inserts": [],
+ "new_actions": [
+  {
+   "key": "redfin.strategic-review",
+   "action_type": "strategic_review_initiated",
+   "fv": "a23c3bf2-5039-4866-a0c4-c2ba8ef7b1c9",
+   "cs": 45343,
+   "ce": 45574,
+   "ordinal": 0,
+   "occurred_on": "2024-12-12",
+   "date_kind": "stated",
+   "verbatim_span": "To assist the Redfin Board in exploring potential strategic alternatives, on December 12, 2024, the Redfin Board established the Strategic Matters Committee, consisting entirely of independent and disinterested directors of Redfin.",
+   "context": [
+    44743,
+    46174
+   ],
+   "attrs": {},
+   "confidence": 0.9,
+   "participants": [
+    {
+     "party_name": "Redfin Board",
+     "role": "actor",
+     "side": "target"
+    }
+   ],
+   "why": "\"To assist the Redfin Board in exploring potential strategic alternatives, on December 12, 2024, the Redfin Board established the Strategic Matters Committee…\" — the F1 deliberate corporate step opening the process."
+  }
+ ]
+}

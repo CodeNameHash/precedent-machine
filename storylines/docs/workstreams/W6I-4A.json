@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6I-4A",
+  "title": "Approved official-source monitoring",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6i-4a-official-source-monitoring",
+  "owner": "official source monitoring agent",
+  "goal": "Monitor W3A-approved issuer, target, bidder and regulator sources for transaction updates that SEC polling cannot supply, with governed receipts and no source bypass.",
+  "user_visible_result": "The live product can detect closing, termination, regulator and party updates from approved official sources and can show when a source check failed or became stale.",
+  "in_scope": [
+    "Poll only source classes and exact domains approved by W3A.",
+    "Monitor official party sources and official regulator sources for closing, termination, approval, challenge and status updates.",
+    "Record governed-source receipts with source identity, request time, response identity, observation watermark, outcome and next check.",
+    "Route new admitted documents through W3A and bind them to W6F and W6G state before coverage evaluation."
+  ],
+  "out_of_scope": [
+    "General web search, unapproved domains or inferred source authority.",
+    "SEC polling, which belongs to W6I-4.",
+    "Final legal event classification or alert delivery."
+  ],
+  "files_owned": [
+    "lib/document-ops/official-party-monitor.js",
+    "lib/document-ops/official-regulator-monitor.js",
+    "lib/document-ops/governed-source-polling.js",
+    "tests/w6i-4a-official-monitoring/*.test.js",
+    "tests/fixtures/w6i/official-monitoring/**",
+    "docs/workstreams/W6I-4A.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6I.json",
+    "docs/workstreams/W6I-1A.json",
+    "docs/workstreams/W6I-4.json",
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W6G.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/TECHNICAL-SPEC.md"
+  ],
+  "pinned_inputs": [
+    "W3A is the source-admission and allowlist authority. This child cannot add a source class or domain.",
+    "Official-source monitoring starts after internal proof and complements, but does not replace, SEC polling."
+  ],
+  "interfaces": [
+    "Every poll binds an approved source identifier and W3A policy version.",
+    "A fetch or parser error is a typed failed observation with retry state. It is not no_change.",
+    "A new document enters the same admission, binding and history seams as SEC documents."
+  ],
+  "start_after": [
+    "W6I-1A"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "Official party and regulator monitors restricted to W3A-approved sources.",
+    "Governed polling receipts and retry states.",
+    "Hostile fixtures for unapproved sources, stale receipts, parser errors and changed official updates.",
+    "This task creates every absent owned monitor, fixture and test path listed in files_owned."
+  ],
+  "acceptance_criteria": [
+    "An unapproved domain or source class fails closed before a network request.",
+    "Every scheduled source has a success, no_change or failed receipt for each observation window. Silence cannot mean no change.",
+    "A failed receipt schedules retry and blocks a gap-free monitoring claim.",
+    "Tests cover issuer, target or bidder status and regulator approval or challenge updates."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6I-4A.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "CI=true node --test tests/w6i-4a-official-monitoring/*.test.js",
+    "git diff --check 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb...HEAD"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch, head SHA, approved sources tested, receipt outcomes, commands and outcomes, and any legal classification question about an observed update.",
+  "review_state": "drafted"
+}

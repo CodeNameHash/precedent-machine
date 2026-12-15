@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6H",
+  "title": "Section and table extraction foundation",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6h-section-table-foundation",
+  "owner": "source-unit parser agent",
+  "goal": "Build one proof-stage shared parser for admitted deal documents that can locate named sections and extract tables with byte-exact evidence, so specialist modules can consume the same source units instead of forking their own parsers.",
+  "user_visible_result": "The product can trace module answers back to stable document sections and table cells across old and modern proxy, tender and registration-statement HTML, with typed empty and ambiguity states instead of invented matches.",
+  "in_scope": [
+    "Section location over W3A-admitted document bytes and canonical text for the proof-stage curated W6A document set.",
+    "Named section support for Background, board reasons, opinions, projections, interests, golden parachutes and employment disclosure, plus the section envelope that specialist modules consume.",
+    "Table extraction that preserves row identity, cell identity, unit, header context and exact evidence coordinates back to admitted document versions.",
+    "Shared typed result states for present, absent, not applicable, ambiguous and failed section or table outcomes.",
+    "Fixtures for old and modern SEC HTML in the proof-stage document classes: proxy, tender-offer and registration-statement materials.",
+    "A shared seam for recorded-provider outputs and three-way resolution inputs, without implementing specialist concept resolution itself."
+  ],
+  "out_of_scope": [
+    "Automated SEC discovery, filing binding, amendment graphs, completeness monitoring or live updates from W6F, W6G or W6I.",
+    "Specialist fact extraction for Sale Process, Opinions and Projections, Management and Interests, Closing or core Overview facts.",
+    "Any module-owned classifier that interprets a located section into final deal facts.",
+    "Corrections, legal-review write paths, public UI work or production route changes outside the shared parsing foundation.",
+    "Independent source admission, receipt capture or byte-offset contracts already owned by W3A."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6H.json"
+  ],
+  "files_read_only": [
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/PLAN.md",
+    "docs/core/FEATURES.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "lib/locate-sections.js",
+    "lib/classify-paragraphs.js",
+    "lib/server/filing-text.js",
+    "lib/normalize.js",
+    "lib/extract/extractor.js",
+    "lib/extract/parse.js",
+    "lib/review/parse.js",
+    "lib/server/deal-page-data.js",
+    "lib/query-exec/kinds/deal-view.js",
+    "pages/storylines/deals/[dealId].js",
+    "pages/query.js",
+    "scripts/publish/run-publish.js"
+  ],
+  "pinned_inputs": [
+    "Base branch state at 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb.",
+    "W3A admitted bytes, canonical text and verified source-map contract. W6H consumes this interface and does not redefine it.",
+    "W6A curated 50-deal document manifest. W6H works only on the manually selected proof-stage document set.",
+    "Current technical and plan scope in docs/core/TECHNICAL-SPEC.md and docs/PLAN.md as of 2026-09-03."
+  ],
+  "interfaces": [
+    "Inputs are admitted immutable document versions from W3A, not raw fetched HTML and not module-local text copies.",
+    "Every located section must return a typed envelope with document identity, section key, match method, exact byte coordinates, canonical-text span and result state.",
+    "Every extracted table cell must return its row label, column label when present, parsed unit when present, raw text and exact evidence coordinates to the admitted document version.",
+    "Zero matching sections is a typed result, not a parser crash and not a nearest-section guess.",
+    "Ambiguity stays explicit. If two candidate sections or tables plausibly match, the shared layer returns both candidates or an ambiguity state for review, and does not silently choose one.",
+    "Specialist branches consume the shared section and table envelopes. They must not fork a second parser for the same document classes.",
+    "This parent must leave exact integration seams for the canonical deal route, query surface and publish run. That means the envelopes must be consumable by `pages/storylines/deals/[dealId].js`, `pages/query.js` and `scripts/publish/run-publish.js` without parser-specific fallback logic. Every derived published W6H source-unit manifest binds `active_w6a_document_release_digest` to the exact active W6A document-release digest and is stale until successor replay verifies a matching digest."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [
+    "W3A",
+    "W6A"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A parent coordination brief that assigns the shared source-unit result-envelope, section, table, adoption and proof outputs to the W6H children without owning their implementation files directly.",
+    "Child-coordinated positive, absent, not-applicable, ambiguous and failed fixtures for every actual source format admitted by the final W6A manifest.",
+    "A reusable interface description in code and tests that specialist workstreams can consume without inventing new parser behaviour."
+  ],
+  "acceptance_criteria": [
+    "Old and modern proxy, tender and registration-statement HTML fixtures locate the approved named sections using byte-exact evidence from admitted document versions.",
+    "A missing section returns a typed empty result, never an invented nearest match and never an untyped failure.",
+    "A located table preserves row label, cell text, unit and exact evidence coordinates for sampled numeric and text cells.",
+    "The shared layer distinguishes section ambiguity from true absence and from parser failure.",
+    "W6H-4 maps every admitted W6A source exactly once to an actual MIME and format class, a matching fixture and a supported parser result. Missing, stale, duplicate, ambiguous, failed or unsupported coverage blocks the parent.",
+    "No automated SEC search, specialist fact resolution or module-specific final fact schema is introduced in this workstream. A stale W6A digest blocks publication of a derived W6H manifest until verified successor replay."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6H.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/FEATURES.json"
+  ],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact commands run with outcomes, the fixture document classes covered, the section keys and table shapes supported, and any remaining limit that a specialist module must handle above this shared layer.",
+  "review_state": "drafted"
+}

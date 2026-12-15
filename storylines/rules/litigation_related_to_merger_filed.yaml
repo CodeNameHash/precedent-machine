@@ -1,0 +1,21 @@
+name: litigation_related_to_merger_filed
+version: 1
+description: |
+  Merger-related litigation appears in the deal record pre-close.
+severity:
+  base: 0.5
+match:
+  all:
+    - select: events
+      as: litigation
+      where: { event_type: litigation_filed }
+fires_storyline:
+  headline_template: "Litigation was filed over the {target} merger."
+  cite: [litigation]
+tests:
+  positive:
+    - fixture: litigation_structural
+      expected_severity_min: 0.5
+  negative:
+    - fixture: kraft_quiet
+      note: "no litigation events in Kraft"

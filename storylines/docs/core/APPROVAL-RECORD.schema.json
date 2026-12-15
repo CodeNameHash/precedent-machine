@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deal-storylines.local/schemas/approval-record-v1.json",
+  "title": "Candidate-bound Ben approval record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "can_be_satisfied_by_machine", "stage", "candidate_id", "candidate_manifest_digest", "recorded_at", "authority_ref", "reviewer_id", "review_status", "dispositions", "overall_disposition"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "ben_approval"},
+    "can_be_satisfied_by_machine": {"const": false},
+    "stage": {"enum": ["W1_SCOPE", "W8_FIVE_DEAL", "W10_FIXED_50_RELEASE", "W6I_EXPECTED_DOCUMENT_RULES", "DEAL_TERMS_PUBLIC_EXPANSION", "W11Q_PUBLIC_QUALITY", "SALE_PROCESS_TAXONOMY", "PROOF_CORPUS_50"]},
+    "candidate_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "candidate_manifest_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "recorded_at": {"type": "string", "format": "date-time"},
+    "authority_ref": {"type": "string", "pattern": "^docs/core/DECISIONS\\.md#[a-z0-9-]+$"},
+    "reviewer_id": {"const": "ben-goodchild"},
+    "review_status": {"enum": ["pending", "complete"]},
+    "dispositions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["approval_case_id", "required", "disposition", "decided_at", "note"],
+        "properties": {
+          "approval_case_id": {"type": "string", "minLength": 1},
+          "required": {"type": "boolean"},
+          "disposition": {"enum": ["ben_approved", "ben_rejected", "ben_needs_revision", "ben_pending"]},
+          "decided_at": {"type": ["string", "null"], "format": "date-time"},
+          "note": {"type": ["string", "null"]}
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"disposition": {"const": "ben_pending"}}, "required": ["disposition"]},
+            "then": {"properties": {"decided_at": {"const": null}}},
+            "else": {"properties": {"decided_at": {"type": "string", "format": "date-time"}}}
+          }
+        ]
+      }
+    },
+    "overall_disposition": {"enum": ["ben_approved", "ben_rejected", "ben_needs_revision", "ben_pending"]}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"review_status": {"const": "pending"}}, "required": ["review_status"]},
+      "then": {"properties": {"overall_disposition": {"const": "ben_pending"}}},
+      "else": {"properties": {"overall_disposition": {"enum": ["ben_approved", "ben_rejected", "ben_needs_revision"]}}}
+    }
+  ]
+}

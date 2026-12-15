@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deal-storylines.local/schemas/w10-smoke-results-v1.json",
+  "title": "W10 deterministic and live smoke results",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "candidate_id", "frozen_build", "executed_at", "code_commit", "deal_ids", "cases", "result"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "w10_smoke_results"},
+    "candidate_id": {"$ref": "#/$defs/digest"},
+    "frozen_build": {"allOf": [{"$ref": "#/$defs/reference"}, {"properties": {"path": {"const": "docs/reports/internal-proof-release-candidate.json"}}}]},
+    "executed_at": {"type": "string", "format": "date-time"},
+    "code_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "deal_ids": {"$ref": "#/$defs/exact50"},
+    "cases": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "allOf": [
+        {"contains": {"properties": {"smoke_case_id": {"const": "search"}}, "required": ["smoke_case_id"]}, "minContains": 1, "maxContains": 1},
+        {"contains": {"properties": {"smoke_case_id": {"const": "comparison"}}, "required": ["smoke_case_id"]}, "minContains": 1, "maxContains": 1},
+        {"contains": {"properties": {"smoke_case_id": {"const": "deal-review"}}, "required": ["smoke_case_id"]}, "minContains": 1, "maxContains": 1},
+        {"contains": {"properties": {"smoke_case_id": {"const": "evidence"}}, "required": ["smoke_case_id"]}, "minContains": 1, "maxContains": 1},
+        {"contains": {"properties": {"smoke_case_id": {"const": "corrections"}}, "required": ["smoke_case_id"]}, "minContains": 1, "maxContains": 1},
+        {"contains": {"properties": {"smoke_case_id": {"const": "status"}}, "required": ["smoke_case_id"]}, "minContains": 1, "maxContains": 1},
+        {"contains": {"properties": {"smoke_case_id": {"const": "admin"}}, "required": ["smoke_case_id"]}, "minContains": 1, "maxContains": 1}
+      ],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["smoke_case_id", "status", "covered_deal_ids", "deterministic_evidence", "live_evidence"],
+        "properties": {
+          "smoke_case_id": {"enum": ["search", "comparison", "deal-review", "evidence", "corrections", "status", "admin"]},
+          "status": {"const": "pass"},
+          "covered_deal_ids": {"$ref": "#/$defs/exact50"},
+          "deterministic_evidence": {"$ref": "#/$defs/reference"},
+          "live_evidence": {"$ref": "#/$defs/reference"}
+        }
+      }
+    },
+    "result": {"const": "pass"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "path": {"type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"},
+    "reference": {"type": "object", "additionalProperties": false, "required": ["path", "digest"], "properties": {"path": {"$ref": "#/$defs/path"}, "digest": {"$ref": "#/$defs/digest"}}},
+    "exact50": {"type": "array", "minItems": 50, "maxItems": 50, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+  }
+}

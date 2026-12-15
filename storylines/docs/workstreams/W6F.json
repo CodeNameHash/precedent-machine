@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6F",
+  "title": "Automated SEC discovery and transaction binding",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6f-automated-sec-discovery",
+  "owner": "document intake automation agent",
+  "goal": "Build the post-proof automated intake layer that discovers the governed U.S. public M&A filing paths, preserves accession-specific versions and admitted bytes through W3A, binds filings to transaction candidates, classifies document-role candidates, and proves exact replay against the reviewed 50 without replacing legal admission or review.",
+  "user_visible_result": "After the internal proof, the product can discover likely SEC filings and exhibits for public-company M&A deals, recover exact older accessions when a reviewed filing is no longer in the recent SEC feed, attach discovered items to transaction candidates with explicit binding state and source identity, and prepare them for later review and completeness workflows without manual EDGAR searching.",
+  "in_scope": [
+    "Automate SEC submission-feed, filing-index, archive-path and exhibit discovery for the approved post-proof transaction paths, using admitted source fetching and receipt capture from W3A.",
+    "Recover exact accession-targeted filings when a known accession sits outside the SEC recent-submissions window, using governed SEC archive or index paths rather than treating the filing as missing.",
+    "Create candidate transaction binding from discovered SEC filings and exhibits using governed source identity fields, including issuer CIK, target CIK, registrant, accession-linked prior bindings, transaction aliases and approved path-specific binding heuristics.",
+    "Record terminal discovery states for discovered, duplicate, rejected, unsupported and binding-ambiguous outcomes, with fetch receipts and source identity on each result.",
+    "Preserve discovered filing identity and discovered document identity separately from later legal role review. Example: a discovered DEFM14A filing can be bound to a deal candidate before a reviewer confirms which attached exhibit is the merger agreement.",
+    "Add replayable fixture coverage across at least five distinct transaction paths, including target-filed proxy, tender-offer, registration-statement and later status-update patterns."
+  ],
+  "out_of_scope": [
+    "Manual legal selection or legal review of the correct proof documents, which remains owned by W6A for the internal proof and by later review workflows for public-scale intake.",
+    "Automated amendment classification, supersession graph logic, duplicate-byte legal relationship rules or completeness monitoring, which remain in W6G and W6I.",
+    "Module-level fact extraction, source-unit parsing, search ranking or UI composition.",
+    "Replacement of the reviewed proof manifest before the automated system reproduces it under later validation gates."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6F.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/PRODUCT.md",
+    "lib/edgar.js",
+    "lib/ingest.js",
+    "scripts/edgar-fetch.js",
+    "scripts/edgar-watch.js",
+    "scripts/ingest-seed-corpus.js"
+  ],
+  "pinned_inputs": [
+    "DECISIONS dated 2026-09-03: the fixed 50-deal internal proof uses a manually reviewed filing manifest, and automated filing discovery comes after the internal proof.",
+    "TECHNICAL-SPEC dated 2026-09-03: after the internal proof, W6F automates discovery and transaction binding, but the automated system must reproduce the reviewed proof manifests before it can replace manual selection.",
+    "FEATURES CORE-008 dated 2026-09-03: each discovered document keeps its SEC identity, admitted bytes, transaction binding and version relationship.",
+    "W3A is the only source-admission and byte-evidence contract. W6F consumes W3A and must not redefine fetch receipt, admission or byte mapping semantics.",
+    "W6A is the proof-era reference for exact document identity and reviewed binding outcomes. W6F may use those reviewed manifests later as validation fixtures, not as a live replacement during proof."
+  ],
+  "interfaces": [
+    "W6F owns automated discovery and candidate transaction binding only. It does not own final legal admission, final document-role judgement or review resolution.",
+    "Every discovered item must preserve SEC filing identity and, when applicable, SEC document identity. Example: issuer CIK plus accession identifies the filing, while accession-bound SEC document name plus SEC sequence identifies one exhibit or primary document within that filing.",
+    "Binding is a candidate state, not a silent fact. If a discovered filing could belong to more than one transaction candidate, W6F must record a binding-ambiguous state for later review rather than choosing silently.",
+    "W6F must use W3A's admitted-source path for receipts, bytes and canonical text. It must not fetch raw text through a separate ungoverned intake path.",
+    "Later workstreams consume W6F discovery records as machine candidates. W6G adds amendment and supersession relationships. W6I adds expected-document coverage, review queue flow and live monitoring."
+  ],
+  "start_after": [
+    "W10"
+  ],
+  "completion_requires": [
+    "W3A"
+  ],
+  "decision_requires": [
+    "D-PUBLIC-INCLUSION"
+  ],
+  "required_outputs": [
+    "A checked W6F brief that defines post-proof SEC discovery scope, candidate transaction binding, terminal states and the separation from legal admission and review.",
+    "A replayable discovery and candidate-binding contract for SEC filings and exhibits across the approved transaction paths, including exact older-accession recovery outside the recent submissions window.",
+    "A proof-safe replacement rule that keeps manual reviewed manifests authoritative until W6F-6 reproduces their exact transaction, source, binding and role coverage with zero blocking mismatch or refusal.",
+    "A six-child graph: W6F-1 discovery, W6F-2 candidates, W6F-3 binding, W6F-4 filing members, W6F-5 document-role candidates and W6F-6 exact-50 replay closure."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6F is a post-proof task that starts after W10 and does not replace manual review during the internal proof.",
+    "The brief keeps automatic discovery separate from legal admission, legal review and final document-role judgement.",
+    "The brief requires terminal discovery and candidate-binding states, including ambiguous and rejected outcomes, with fetch receipts and source identity.",
+    "The brief requires W3A-owned source admission and byte evidence, not a parallel intake path.",
+    "The brief covers target, issuer, bidder and reporting-person filing paths and leaves amendment classification, supersession and completeness monitoring to W6G and W6I.",
+    "The brief requires Schedule TO, 13E-3, F-4, 425, 424B3, EFFECT, 8-K and 6-K coverage or an explicit typed unsupported result. None can be silently filtered.",
+    "Two accessions with the same bytes remain two filing identities. A global content hash cannot collapse their discovery, binding or history records.",
+    "The brief requires one fixture where a known accession is recovered outside the SEC recent-submissions window and one fixture each for issuer-filed registration and target recommendation paths."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6F.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the transaction paths covered by discovery fixtures, and one exact blocker only if repository evidence is insufficient to define a binding heuristic or a candidate-state boundary.",
+  "review_state": "drafted"
+}

@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "Canonical W6A pilot receipt. receipt_id binds the canonical JSON object payload with receipt_id removed, not the exact stored file bytes.",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "receipt_id",
+    "created_at",
+    "fixed_50_ledger",
+    "manifest",
+    "pilot_transaction_ids",
+    "path_class_coverage",
+    "focused_minutes_per_day",
+    "per_deal",
+    "derived_metrics",
+    "derived_estimates"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "const": "w6a_manifest_pilot" },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "SHA-256 of the canonical pretty-printed JSON payload with the receipt_id field removed."
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "fixed_50_ledger": { "$ref": "#/$defs/artifactRef" },
+    "manifest": { "$ref": "#/$defs/artifactRef" },
+    "pilot_transaction_ids": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "path_class_coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "standard_merger",
+        "tender_offer",
+        "stock_consideration",
+        "cvr",
+        "older_filing_or_amendment_path"
+      ],
+      "properties": {
+        "standard_merger": { "type": "string", "minLength": 1 },
+        "tender_offer": { "type": "string", "minLength": 1 },
+        "stock_consideration": { "type": "string", "minLength": 1 },
+        "cvr": { "type": "string", "minLength": 1 },
+        "older_filing_or_amendment_path": { "type": "string", "minLength": 1 }
+      }
+    },
+    "focused_minutes_per_day": { "type": "integer", "minimum": 1 },
+    "per_deal": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/perDealRow" }
+    },
+    "derived_metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operator_median_minutes",
+        "operator_max_minutes",
+        "reviewer_median_minutes",
+        "reviewer_max_minutes",
+        "operator_active_minutes_total",
+        "reviewer_active_minutes_total",
+        "combined_active_minutes_total"
+      ],
+      "properties": {
+        "operator_median_minutes": { "type": "integer", "minimum": 0 },
+        "operator_max_minutes": { "type": "integer", "minimum": 0 },
+        "reviewer_median_minutes": { "type": "integer", "minimum": 0 },
+        "reviewer_max_minutes": { "type": "integer", "minimum": 0 },
+        "operator_active_minutes_total": { "type": "integer", "minimum": 0 },
+        "reviewer_active_minutes_total": { "type": "integer", "minimum": 0 },
+        "combined_active_minutes_total": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "derived_estimates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "w6a_3p_min_days",
+        "w6a_3p_max_days",
+        "w6a_3_min_days",
+        "w6a_3_max_days",
+        "w6a_4_min_days",
+        "w6a_4_max_days",
+        "w6a_parent_min_days",
+        "w6a_parent_max_days"
+      ],
+      "properties": {
+        "w6a_3p_min_days": { "type": "integer", "minimum": 1 },
+        "w6a_3p_max_days": { "type": "integer", "minimum": 1 },
+        "w6a_3_min_days": { "type": "integer", "minimum": 1 },
+        "w6a_3_max_days": { "type": "integer", "minimum": 1 },
+        "w6a_4_min_days": { "type": "integer", "minimum": 1 },
+        "w6a_4_max_days": { "type": "integer", "minimum": 1 },
+        "w6a_parent_min_days": { "type": "integer", "minimum": 1 },
+        "w6a_parent_max_days": { "type": "integer", "minimum": 1 }
+      }
+    }
+  },
+  "$defs": {
+    "artifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "digest"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+      }
+    },
+    "perDealRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transaction_id",
+        "candidate_document_count",
+        "manifest_row_count",
+        "selected_document_count",
+        "operator_id",
+        "operator_active_minutes",
+        "reviewer_id",
+        "reviewer_active_minutes",
+        "opened_and_checked_document_count",
+        "opened_and_checked_evidence",
+        "second_review",
+        "expected_role_coverage",
+        "exception_classes"
+      ],
+      "properties": {
+        "transaction_id": { "type": "string", "minLength": 1 },
+        "candidate_document_count": { "type": "integer", "minimum": 1 },
+        "manifest_row_count": { "type": "integer", "minimum": 1 },
+        "selected_document_count": { "type": "integer", "minimum": 1 },
+        "operator_id": { "type": "string", "minLength": 1 },
+        "operator_active_minutes": { "type": "integer", "minimum": 0 },
+        "reviewer_id": { "type": "string", "minLength": 1 },
+        "reviewer_active_minutes": { "type": "integer", "minimum": 0 },
+        "opened_and_checked_document_count": { "type": "integer", "minimum": 1 },
+        "opened_and_checked_evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/openedCheckedEvidence" }
+        },
+        "second_review": { "$ref": "#/$defs/secondReview" },
+        "expected_role_coverage": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/expectedRoleCoverage" }
+        },
+        "exception_classes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "openedCheckedEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manifest_row_id", "checked_at", "checked_by"],
+      "properties": {
+        "manifest_row_id": { "type": "string", "minLength": 1 },
+        "checked_at": { "type": "string", "format": "date-time" },
+        "checked_by": { "type": "string", "minLength": 1 }
+      }
+    },
+    "secondReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reviewed_at", "reviewed_by", "status"],
+      "properties": {
+        "reviewed_at": { "type": "string", "format": "date-time" },
+        "reviewed_by": { "type": "string", "minLength": 1 },
+        "status": {
+          "type": "string",
+          "enum": ["complete", "complete_with_gaps"]
+        }
+      }
+    },
+    "expectedRoleCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expected_role_id", "coverage_type"],
+      "properties": {
+        "expected_role_id": { "type": "string", "minLength": 1 },
+        "coverage_type": {
+          "type": "string",
+          "enum": ["selected_source", "reviewed_gap"]
+        },
+        "manifest_row_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "coverage_type": { "const": "selected_source" }
+            }
+          },
+          "then": {
+            "required": ["manifest_row_ids"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "coverage_type": { "const": "reviewed_gap" }
+            }
+          },
+          "then": {
+            "required": ["manifest_row_ids"]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6G",
+  "title": "Automated amendments and supersession graph",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6g-amendments-supersession-graph",
+  "owner": "document-history agent",
+  "goal": "Build the post-proof document-history layer that classifies discovered filings and documents into filing amendments, instrument amendments, supplements, duplicate-byte repeats and temporal-effect relationships, and publishes an explicit supersession graph without replacing legal review or completeness decisions.",
+  "user_visible_result": "After the internal proof, the product can show how discovered SEC filings and attached documents relate to earlier versions, whether a later item amends a filing or an instrument, whether a filing is only a supplement, whether two discovered items have identical admitted bytes, and which document version is effective at a given time.",
+  "in_scope": [
+    "Consume W6F discovery and candidate-binding outputs and classify document-history relationships for discovered SEC filings and documents.",
+    "Distinguish filing amendment from instrument amendment. Example: a later DEFM14A may amend an earlier proxy filing, while an exhibit named Amendment No. 1 to the merger agreement amends the legal instrument inside one or more filings.",
+    "Distinguish supplement from full replacement. Example: a proxy supplement may add or update disclosure without replacing the entire earlier filed document as the operative disclosure text.",
+    "Detect duplicate-byte repeats where separate discovered records carry identical admitted bytes, while preserving their separate filing or document identities.",
+    "Publish temporal-effect relationships so later consumers can ask which filing or instrument version was effective at a given time, without flattening legally distinct relationships into one version chain.",
+    "Add replayable fixtures that cover at least filing amendments, instrument amendments, supplements, duplicate-byte repeats and a temporal-effect case where later effectiveness differs from filing order."
+  ],
+  "out_of_scope": [
+    "Initial SEC discovery and candidate transaction binding, which remain in W6F.",
+    "Final legal review of role or relationship classification, review-queue workflow and expected-document completeness logic, which remain for W6I and later review operations.",
+    "Module-level fact extraction, UI composition, query ranking or direct product search behaviour.",
+    "Replacement of the reviewed proof manifest during the internal proof."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6G.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/resolve/agreements.js",
+    "lib/resolve/links.js",
+    "scripts/relink-superseded-orphans.js"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W6G entry dated 2026-09-03: filing amendments, instrument amendments, supplements, duplicate bytes and temporal-effect fixtures.",
+    "FEATURES CORE-008 dated 2026-09-03: the public-scale test set must find and bind the approved document set while filing amendments and instrument amendments remain distinct.",
+    "TECHNICAL-SPEC dated 2026-09-03: the automated system after the internal proof must distinguish an amendment to an SEC filing from an amendment to a merger agreement or other legal instrument, and a proxy or tender supplement from a replacement of the complete earlier filing.",
+    "W6A is the proof-era legal reference for reviewed relationship labels. W6G may use those labels later as validation fixtures, but it must not claim that machine classification is the final legal review."
+  ],
+  "interfaces": [
+    "W6G consumes discovered filing and document records from W6F. It does not discover new filings and it does not change W3A admission semantics.",
+    "Every relationship must preserve the two endpoints, the relationship type, the basis for the classification and the effective-time rule when one exists.",
+    "A filing amendment and an instrument amendment are different relationship types even when both appear in the same SEC submission.",
+    "A duplicate-byte relationship preserves both discovered identities. It states that the admitted bytes match exactly, not that one record may be discarded.",
+    "Temporal effect is a separate relation from filing order. A later filed supplement can change operative disclosure for one topic without making every earlier filing inactive."
+  ],
+  "start_after": [
+    "W6F"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W6G brief that defines automated relationship types, supersession-graph boundaries and the separation from legal review and completeness work.",
+    "A post-proof relationship contract for filing amendments, instrument amendments, supplements, duplicate-byte repeats and temporal-effect links.",
+    "A replayable fixture plan that proves the graph can preserve legally distinct relationship types without collapsing them into one generic version chain.",
+    "A seven-child graph ending with W6G-5A disclosure-effect analysis and W6G-6 exact-50 replay closure."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6G is a post-proof task and starts after W6F.",
+    "The brief distinguishes filing amendments, instrument amendments, supplements, duplicate-byte repeats and temporal-effect relationships as separate machine outputs.",
+    "The brief keeps discovery in W6F and legal review and completeness in W6I or later operations.",
+    "The brief requires replayable behavioural fixtures for each named relationship type and for changed disclosure or fact effects.",
+    "The family cannot complete while an exact-50 relationship or disclosure-effect result is missing, ambiguous, unsupported, failed or cycle-quarantined.",
+    "The brief marks adversarial review as required because the workstream seals document-history and supersession semantics."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6G.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the relationship types and fixture classes covered, and one exact blocker only if repository evidence is insufficient to distinguish two document-history relationship types mechanically.",
+  "review_state": "drafted"
+}

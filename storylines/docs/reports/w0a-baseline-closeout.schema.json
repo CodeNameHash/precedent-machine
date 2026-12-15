@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "audit_commit",
+    "attestation_rule",
+    "evidence",
+    "command_records",
+    "pm_boundary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "audit_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "attestation_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_head",
+        "clean_worktree",
+        "allowed_diff_paths",
+        "self_referential_commit_sha"
+      ],
+      "properties": {
+        "candidate_head": {
+          "const": "derive current HEAD at verifier run time"
+        },
+        "clean_worktree": {
+          "const": true
+        },
+        "allowed_diff_paths": {
+          "type": "array",
+          "minItems": 13,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "self_referential_commit_sha": {
+          "const": "forbidden"
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "command_records": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "command",
+          "audited_commit",
+          "executed_head",
+          "executed_ref",
+          "executed_at_utc",
+          "exit_code",
+          "environment_policy",
+          "output_path",
+          "output_sha256"
+        ],
+        "properties": {
+          "command": {
+            "type": "string",
+            "minLength": 1
+          },
+          "audited_commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "executed_head": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "executed_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "executed_at_utc": {
+            "type": "string",
+            "minLength": 1
+          },
+          "exit_code": {
+            "type": "integer"
+          },
+          "environment_policy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "output_path": {
+            "type": "string",
+            "pattern": "^docs/reports/w0a-command-logs/.+\\.log$"
+          },
+          "output_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "pm_boundary": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

@@ -1,0 +1,36 @@
+INPHI LOCAL GROUPING: CALLER LIMITS
+27 October 2026
+
+Saved six-correction draft: .extract-runs/inphi-six-corrections-derived-draft-20261027-v1.
+Receipt SHA256: 5f23bdd6bbdf1af31e15eef228891c7db1efa408539a44b1800c7550dc73cd57.
+Six exact changes, 331 other records unchanged, four structural holds unchanged. All 3,776 original source-store files are unchanged. No acceptance or model calls.
+
+Saved opinion grouping on this new account: .extract-runs/inphi-six-opinion-partial-grouped-draft-20261027-v1.
+grouped-draft.json SHA256: 384e3c0c010da74418b211cfb8701917337d8681a318622d9bd4a5e6ddf67ccc.
+One meeting with three retained records, 334 records pending. This grouping is not a complete reading and does not merge the two opinion records into one record.
+
+Local caller failures, not source or legal failures:
+1. The first packet preparation used a process without a live terminal. It saved the checked packet, then exited while waiting for an input line. No assembly occurred in that process. A promise alone does not keep Node running after input closes.
+2. Live-terminal re-entry completed opinion assembly. The next preparation stopped before packet construction because eight source-preparation rows contain record_ref only. The caller incorrectly expected value/checks in every row. The original source and saved opinion grouping were not changed.
+
+Checked continuation requirements:
+- Use a live terminal. Require process.stdin.isTTY and a successful START input handshake before expensive reconstruction.
+- Keep one input reader alive through independent review and assembly. Each review wait has a 15-minute limit and fails if input closes.
+- Before reconstruction, run /tmp/preflight-inphi-follow-on-packets.cjs. It checks both the 13-record Board packet and the two-record later-call packet. Full selected values, checks and evidence must match the pinned original and six-correction accounts. Reference-only preparation rows are not treated as full source values.
+- The prior-offer context requires full record, checks, typed reference and canonical evidence checks. Source indices and hashes must be valid before packet construction.
+- Re-entry must rederive the saved opinion grouping exactly and compare its bytes and receipt. Never overwrite or recreate it.
+- The current caller is /tmp/prepare-inphi-six-opinion-packet.cjs. It prepares each new packet, waits for a new binding-specific independent source-review hash, then assembles through the existing pending-record policy. It must not reuse an old account's grouping or source-review binding.
+- At this note's creation, the revised caller had passed syntax and cheap preflight checks but had not been restarted. The 13-record and two-record packets were not yet assembled. Check parent task status before running anything.
+
+These temporary scripts are local callers, not production interfaces. No library, frozen runtime or original source file was changed to bypass a failed check. No model calls, reading generation, acceptance or publication are authorised by this note.
+FUTURE CALLER EFFICIENCY, REVIEWED, NOT APPLIED TO THE ACTIVE RUN
+The current caller invokes applyDraftCorrectionSelections and later invokes
+createDraftCorrectionContext with the same input, which repeats application.
+For a future continuation, createDraftCorrectionContext(exactInput) once, then
+call verifiedDraftCorrectionApplication(savedPinned.fact_account, context).
+The existing module-private context retains the fully checked result. The
+retrieval checks the saved account seal and exact checked account ID. Deep-compare
+the returned whole result with the SHA-pinned saved derived draft, and retain
+before/after file checks. Do not persist or forge the context or skip initial
+application. Root and Raman reviewed this existing API path. No library change
+or active-session edit is required. Actual speed improvement is not measured.

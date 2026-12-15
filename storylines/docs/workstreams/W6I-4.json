@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6I-4",
+  "title": "Incremental SEC polling",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6i-4-incremental-sec-polling",
+  "owner": "polling agent",
+  "goal": "Build the post-proof incremental SEC polling layer that records polling receipts, discovers newly observed filings through approved W6F and W3A paths, records expected-still-absent observations needed for later coverage and pending-status evaluation, and appends new immutable source versions without altering reviewed proof selections or bypassing the governed discovery pipeline.",
+  "user_visible_result": "The system can watch covered SEC sources over time, record each polling attempt, mark when an expected filing still has not appeared at a given observation point, and add newly observed filings as immutable discovered versions, while making it clear which polls changed nothing, which found new filings and which ended in a terminal error or unsupported state.",
+  "in_scope": [
+    "Consume existing EDGAR discovery and fetch paths from W6F and W3A to run incremental polling over approved CIK or deal watchlists.",
+    "Record one polling receipt per observed polling cycle with source identity, observation time, query scope, result summary and terminal polling state.",
+    "Append newly observed filings and documents as new immutable discovered versions rather than mutating older discovery records in place.",
+    "Preserve typed polling outcomes for no change, new filing discovered, duplicate already known, unsupported form, source error, admission failure and expected-still-absent observation.",
+    "Keep polling state separate from coverage and invalidation state. Polling may observe new filings first and only later trigger coverage or invalidation work, but it must preserve the observation watermark needed for later expected-document gap evaluation.",
+    "Add fixtures and tests for at least one no-change poll, one new filing discovery, one duplicate filing observation, one expected-still-absent observation and one source error case."
+  ],
+  "out_of_scope": [
+    "Coverage rule evaluation, which remains in W6I-1A.",
+    "Review queue routing, which remains in W6I-2.",
+    "Affected-module invalidation, which remains in W6I-3.",
+    "Replay and rollback, which remain in W6I-5.",
+    "Any alteration of the manual 50-deal proof manifest or any direct bypass of W6F or W3A discovery and admission paths."
+  ],
+  "files_owned": [
+    "scripts/edgar-watch.js",
+    "lib/document-ops/polling-receipts.js",
+    "lib/document-ops/polling-state.js",
+    "lib/document-ops/sec-poll-cursor.js",
+    "lib/document-ops/sec-backfill.js",
+    "lib/document-ops/poll-lease.js",
+    "tests/w6i-4-polling/*.test.js",
+    "tests/fixtures/w6i/polling/**",
+    "docs/workstreams/W6I-4.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6I.json",
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W6G.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/FEATURES.json",
+    "lib/edgar.js",
+    "lib/ingest.js",
+    "scripts/edgar-fetch.js"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W6I-4 entry dated 2026-09-03: record polling receipts and add new immutable source versions.",
+    "W6I parent brief dated 2026-09-03: poll the approved SEC discovery inputs incrementally after the internal proof, recording fetch receipts, new immutable versions and terminal polling states.",
+    "TECHNICAL-SPEC dated 2026-09-03: every external source has a fetch receipt, immutable admitted bytes and an admission result, and W3A owns that common receipt and admission layer.",
+    "scripts/edgar-watch.js is the current watcher seam, but its current form list is not programme authority. W6I-4 must consume the W6F-1 governed form registry and must fail on an unclassified form.",
+    "The manual 50-deal proof manifest remains read-only and must not be edited by polling."
+  ],
+  "interfaces": [
+    "A polling receipt records one polling attempt and its outcome. It is separate from a discovery record, which represents one discovered filing or document.",
+    "W6I-4 must use W6F and W3A paths for discovery and admission. It must not fetch and stash raw SEC content through a side channel.",
+    "Newly observed filings append immutable versions. They do not overwrite earlier observations of the same filing or document state.",
+    "No change is a real typed outcome. A successful poll that finds nothing new still records observation time and source scope.",
+    "Expected-still-absent is a real typed observation. It means the watch completed and an expected filing had still not appeared at that observation watermark.",
+    "Polling does not decide coverage or invalidation directly. It only feeds later W6I steps with new observed document state and the observation watermark for later gap reasoning."
+  ],
+  "start_after": [
+    "W6G"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "An incremental SEC polling contract that records polling receipts and typed polling outcomes.",
+    "Polling logic that reuses approved W6F and W3A discovery and admission paths and appends new immutable discovered versions.",
+    "Fixtures that prove no-change, new-filing, duplicate, expected-still-absent and source-error polling cases.",
+    "This task creates every absent cursor, backfill, lease, fixture and test path listed in files_owned."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6I-4 is post-proof polling work that reuses W6F and W3A seams and does not alter the manual proof manifest.",
+    "The brief preserves polling receipts, observation time, typed polling outcomes, expected-still-absent observations and immutable discovered versions. Each receipt binds watch scope, start and end watermark, overlap window, SEC response identity, historical shards and forms examined, outcome and next cursor.",
+    "Polling uses a lease, overlap window and durable cursor. A missed run, SEC error, cursor gap, submissions-shard rollover or newly observed filer triggers typed retry or backfill and cannot advance the successful watermark.",
+    "Overlap can observe the same accession twice but admission remains idempotent by accession-bound identity. Identical bytes in different accessions remain separate versions.",
+    "The brief forbids side-channel raw SEC fetching and forbids mixing polling state with coverage or invalidation decisions.",
+    "The brief covers at least no-change, new-filing, duplicate, expected-still-absent and source-error polling outcomes, so later replay can distinguish present evidence from reviewed silence.",
+    "The owned files do not overlap W6I-1 through W6I-3 or W6I-5 through W6I-7 ownership."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6I-4.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w6i-4-polling/*.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact polling outcomes and watchlist classes covered, and one exact blocker only if repository evidence is insufficient to reuse the approved discovery or admission seams for one incremental polling path.",
+  "review_state": "drafted"
+}

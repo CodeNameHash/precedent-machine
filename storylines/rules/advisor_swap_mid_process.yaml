@@ -1,0 +1,39 @@
+name: advisor_swap_mid_process
+version: 1
+description: |
+  Target's financial advisor changes mid-process: a different advisor is
+  engaged 30+ days after the prior advisor's engagement, the prior advisor
+  goes silent in between, and the new engagement is not phrased as
+  "in addition to" (v3-fix refinement).
+severity:
+  base: 0.7
+match:
+  all:
+    - sequence:
+        first:
+          select: events
+          as: prior_advisor
+          where: { event_type: financial_advisor_engaged }
+          actor_role_any_of: [target_financial_advisor]
+        then:
+          select: events
+          as: new_advisor
+          where:
+            event_type: financial_advisor_engaged
+            verbatim_span: { not_matches_any: ['in addition to'] }
+          actor_role_any_of: [target_financial_advisor]
+        different_actors: true
+        actor_roles_any_of: [target_financial_advisor]
+        min_days_between: 30
+        actor_silent_between: true
+fires_storyline:
+  headline_template: "{target} swapped financial advisors mid-process ({date:prior_advisor} to {date:new_advisor})."
+  cite: [prior_advisor, new_advisor]
+  roles: { prior_advisor: context, new_advisor: trigger }
+tests:
+  positive:
+    - fixture: advisor_swap_structural
+      expected_severity_min: 0.7
+  negative:
+    - fixture: redfin_conflict_disclosed_uncleared
+      note: "single financial advisor throughout - no swap possible"

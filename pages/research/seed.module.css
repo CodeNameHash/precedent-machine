@@ -12,7 +12,7 @@
 .secondary:disabled { opacity: .45; }
 .back, .count, .feedback, .pagination, .details { font-size: .9rem; }
 .count, .feedback { margin: 15px 0; color: #33475e; }
-.result { border-top: 1px solid #dce3e1; padding: 16px 0; overflow-wrap: anywhere; }
+.result { border-top: 1px solid var(--pw-rule); padding: 16px 0; overflow-wrap: anywhere; }
 .recordHeader { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .recordHeader h3 { margin: 0; font: 600 1.25rem/1.25 'Source Serif 4', Georgia, serif; }
 .status, .conflict { font-size: .82rem; font-weight: 600; color: #44576b; }
@@ -22,7 +22,7 @@
 .value { margin-top: 3px; }
 .details { margin-top: 10px; color: #33475e; }
 .details summary { width: fit-content; cursor: pointer; color: #0b4774; }
-.details ul { margin: 8px 0 0 12px; padding-left: 12px; border-left: 2px solid #dce3e1; }
+.details ul { margin: 8px 0 0 12px; padding-left: 12px; border-left: 2px solid var(--pw-rule); }
 .details li + li { margin-top: 10px; }
 .sourceValue { margin-top: 2px; }
 .pagination { display: flex; gap: 16px; justify-content: space-between; align-items: center; margin: 16px 0; }
@@ -33,7 +33,7 @@
 }
 .tableWrap { overflow-x: auto; }
 .table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
-.table th, .table td { padding: 10px 12px; border-bottom: 1px solid #dce3e1; }
+.table th, .table td { padding: 10px 12px; border-bottom: 1px solid var(--pw-rule); }
 .table thead { background: #f1f4f8; }
 .table thead th { font-size: .8rem; font-weight: 600; }
 .table td { font-size: .9rem; }
@@ -45,7 +45,7 @@
 .evidenceKind { display: block; font-weight: 600; }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
-.views { display: flex; gap: 22px; margin: -4px 0 20px; border-bottom: 1px solid #dce3e1; }
+.views { display: flex; gap: 22px; margin: -4px 0 20px; border-bottom: 1px solid var(--pw-rule); }
 .views a { padding: 7px 0; color: #33475e; }
-.views a[aria-current] { color: #03203d; font-weight: 700; border-bottom: 2px solid #03203d; }
+.views a[aria-current] { color: #03203d; font-weight: 700; border-bottom: 2px solid var(--pw-navy); }
 .dealLink { display: inline-block; margin: 0 0 7px; font-size: .9rem; color: #0b4774; text-decoration: underline; text-underline-offset: 3px; }

@@ -32,42 +32,17 @@ const assert = require('node:assert/strict');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 
-// -- ESM/JSX loader -- copied verbatim from tests/canonical-v2-review-
-// preview-lane.test.js / tests/canonical-v2-review-preview-end-to-end.
-// test.js ("the loadEsmModule helper already used by all four existing
-// dark-bridge suites"). Reused exactly rather than inventing a second one.
-function loadEsmModule(relativePath) {
-  const swc = require('next/dist/build/swc');
-  const transform = ({ source, filename }) => {
-    try {
-      const result = swc.transformSync(source, {
-        filename,
-        jsc: {
-          parser: { syntax: 'ecmascript', jsx: true, dynamicImport: true },
-          transform: { react: { runtime: 'automatic' } },
-        },
-        module: { type: 'commonjs' },
-      });
-      return { code: result.code };
-    } catch (error) {
-      return { code: '', error };
-    }
-  };
-  const jiti = require('jiti')(__filename, {
-    interopDefault: true,
-    extensions: ['.js', '.jsx', '.json'],
-    transform,
-    cache: false,
-  });
-  return jiti(relativePath);
-}
+// ES-module and JSX project files load through the shared test loader.
+const { registerJsxLoader } = require('./helpers/jsx-loader');
 
-const { default: ProvisionTable } = loadEsmModule('../components/review/ProvisionTable.jsx');
-const { UnifiedCompareSection } = loadEsmModule('../components/review-v2/CompareColumn.jsx');
-const { conditionsConfig } = loadEsmModule('../components/review/table-configs/conditions.config.js');
-const { materialContractsConfig } = loadEsmModule('../components/review/table-configs/material-contracts.config.js');
-const { maeDefinitionsConfig } = loadEsmModule('../components/review/table-configs/mae-definitions.config.js');
-const { representationsQualifiersConfig } = loadEsmModule('../components/review/table-configs/representations-qualifiers.config.js');
+registerJsxLoader({ projectEsm: true });
+
+const { default: ProvisionTable } = require('../components/review/ProvisionTable.jsx');
+const { UnifiedCompareSection } = require('../components/review-v2/CompareColumn.jsx');
+const { conditionsConfig } = require('../components/review/table-configs/conditions.config.js');
+const { materialContractsConfig } = require('../components/review/table-configs/material-contracts.config.js');
+const { maeDefinitionsConfig } = require('../components/review/table-configs/mae-definitions.config.js');
+const { representationsQualifiersConfig } = require('../components/review/table-configs/representations-qualifiers.config.js');
 
 // -- render + extraction helpers -----------------------------------------
 

@@ -1,0 +1,59 @@
+Generated reading acceptance check, 27 October 2026
+
+Scope: read-only trace of structurally valid but semantically unchecked reading
+claims, including the synthetic split-opinion counterexample. No model calls,
+accepted facts, source edits, publication or deployment.
+
+Result: no automatic promotion to checked or accepted status was found in the
+traced path. This is not proof of source meaning or completed publication
+qualification.
+
+Exact code paths:
+lib/server/combined-reading-generation.js
+  Validation returns structural PASS, source semantics NOT_CHECKED, human
+  NOT_REVIEWED and fact_acceptance false.
+lib/server/combined-generated-reading-adapter.js
+  Rebuilds generated claims without positive claim assessments. Its retained
+  history and result state source_semantics NOT_CHECKED and false acceptance.
+lib/server/combined-event-account.js
+  checked() initialises claim model status NOT_CHECKED and human NOT_REVIEWED.
+  presentationDecision() assigns DRAFT, not MODEL_SUPPORTED, to such claims.
+  Source-fact or membership support does not approve generated claim meaning.
+lib/server/combined-reading-acceptance.js
+  inspectCombinedReadingAcceptance always retains source_comparison NOT_RUN,
+  human NOT_REVIEWED, acceptance NOT_ESTABLISHED and fact_acceptance false.
+  Passing source-linked literal wording checks is not meaning acceptance.
+lib/server/combined-reading-local-preview.js
+  Local receipts retain false acceptance and no new semantic review.
+lib/server/save-shared-reading-preview.js
+  Saving/selecting an immutable preview changes draft visibility, not factual
+  acceptance. Do not call this selected preview an accepted release.
+lib/storylines/read-scope.js
+  Accepted release reads require checked accepted revisions, accepted lawyer
+  facts, source evidence and the applicable review/release bindings.
+lib/storylines/ordinary-narrative-revision.js
+  appendAcceptedNarrativeRevision is a separate explicit operation. A narrative
+  accepted revision must carry HUMAN_REVIEWED status and reviewer fields.
+lib/server/saved-release-narrative.js
+  Reads the separate release narrative path; returns publication false and
+  acceptance_changed false. Generated combined-reading previews are not this
+  accepted narrative format.
+components/storylines/LawyerReadingAccount.js
+components/storylines/LawyerEventDetails.js
+  Render draft claims without a checked/accepted badge. Unchecked status is
+  not prominent on every claim. That presentation limitation is not evidence
+  of factual acceptance or a proven automatic promotion defect.
+
+Tests run:
+node --test tests/combined-reading-acceptance.test.js tests/combined-event-account.test.js
+43 passed, zero failed, zero skipped, about 18 seconds.
+Coverage includes: literal matching without meaning acceptance; negated wording
+that matches the checked phrases; unsupported/held claims; reviewed source facts
+that do not approve generated claims or grouping; exact source and membership
+binding. No additional regression was necessary for the traced status boundary.
+
+Related explicit limitation test:
+tests/combined-split-opinion-reading.test.js permits structurally valid invented
+two-opinion wording with unchanged valid references, while asserting
+source_semantics NOT_CHECKED, fact_acceptance false and unchanged source facts.
+It demonstrates the need for source-meaning review, not successful semantics.

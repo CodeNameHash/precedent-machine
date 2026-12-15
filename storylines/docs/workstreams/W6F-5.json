@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6F-5",
+  "title": "Document-role candidates and review routing",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6f-5-document-role-candidates",
+  "owner": "document classification agent",
+  "goal": "Classify deterministic role candidates for every W6F-4 filing member and route ambiguous, unsupported, conflicting or absent candidates to review without making an unproved legal-role decision.",
+  "user_visible_result": "Each discovered filing member has a supported document-role candidate or an explicit review item. No filing member disappears because its form or title is unfamiliar.",
+  "in_scope": [
+    "Consume every accession-bound W6F-4 member exactly once and emit matched, ambiguous, unsupported, conflicting or no_candidate.",
+    "Preserve the form-registry rule, filing metadata, member identity and evidence that support each role candidate.",
+    "Route every non-matched result to the shared review seam and keep the machine outcome unchanged.",
+    "Cover proxy, tender, going-private, registration, prospectus, solicitation, effectiveness, current-report, agreement and ancillary-agreement roles."
+  ],
+  "out_of_scope": [
+    "Fetching filings, binding transactions or changing W6F-4 member discovery.",
+    "Amendment, supersession or disclosure-effect classification.",
+    "Silently choosing a role when rules conflict or evidence is incomplete."
+  ],
+  "files_owned": [
+    "lib/discovery/document-role-candidates.js",
+    "lib/discovery/document-role-basis.js",
+    "lib/discovery/document-role-refusals.js",
+    "tests/discovery/document-role-candidates.test.js",
+    "tests/discovery/document-role-refusals.test.js",
+    "tests/fixtures/discovery/document-role-candidates/**",
+    "docs/workstreams/W6F-5.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W6F-1.json",
+    "docs/workstreams/W6F-3.json",
+    "docs/workstreams/W6F-4.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/contracts/sec-ma-form-role-registry.json",
+    "lib/discovery/intra-filing-documents.js",
+    "lib/discovery/final-binding.js",
+    "lib/review/**"
+  ],
+  "pinned_inputs": [
+    "W6F-4 enumerates filing members. W6F-5 must account for every member before W6F-6 can compare the pipeline with manual proof truth.",
+    "A document-role candidate is a machine result. It is not a Ben decision or a reviewer disposition."
+  ],
+  "interfaces": [
+    "The stable key is accession plus SEC sequence and document name. The role result binds this key and the deciding registry version.",
+    "Review routing appends a review item. It does not overwrite matched or refusal state."
+  ],
+  "start_after": [
+    "W6F-4"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A deterministic role-candidate engine with evidence-bearing matched and refusal states.",
+    "Review routing for every ambiguous, unsupported, conflicting and no-candidate member.",
+    "Hostile tests for unknown forms, ambiguous roles, missing members and silent filtering.",
+    "This task creates every absent owned role-candidate, refusal, fixture and test path listed in files_owned."
+  ],
+  "acceptance_criteria": [
+    "Every W6F-4 filing member appears exactly once in role output. Extra, duplicate and omitted members fail.",
+    "Matched results name the exact rule and evidence. All other states block automatic acceptance and enter review.",
+    "Schedule TO, 13E-3, F-4, 425, 424B3, EFFECT, 8-K and 6-K members are classified or refused explicitly.",
+    "Tests prove that labels alone, unknown forms and conflicting rules cannot produce a matched legal role."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6F-5.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "CI=true node --test tests/discovery/document-role-candidates.test.js tests/discovery/document-role-refusals.test.js",
+    "git diff --check 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb...HEAD"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch, head SHA, role vocabulary, refusal counts, review-routing counts, commands and outcomes, and any remaining legal role question.",
+  "review_state": "drafted"
+}

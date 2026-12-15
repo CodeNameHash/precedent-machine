@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5B-5",
+  "title": "Permission gating",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5b-5-permission-gating",
+  "owner": "proof-access integration agent",
+  "goal": "Build the integration-side permission seam that applies the released W3C access boundary to live evidence and review actions on the deal page, without redefining authentication, weakening route guards or taking ownership of module fact composition.",
+  "user_visible_result": "A proof user sees live actions only when their existing W3C access allows them, while blocked evidence or review actions return stable denied states instead of exposing hidden routes or failing open.",
+  "in_scope": [
+    "Consume W3C route guards and bounded-serving rules for live deal-page evidence, correction-entry and review-adjacent actions.",
+    "Define integration-side permission states for allowed, denied, hidden and pending-configured actions on live deal surfaces.",
+    "Apply permission-aware rendering to evidence-entry and correction-entry controls without changing the underlying W3C guard logic.",
+    "Ensure live deal-page loaders request only bounded authorised data needed for one deal view and one authorised action surface.",
+    "Add read-only fixtures and tests for at least one authorised user state, one denied user state, one hidden-action state and one missing-config denial state."
+  ],
+  "out_of_scope": [
+    "Authentication provider setup, low-level route-guard design and cron or admin-route hardening, which remain in W3C.",
+    "Overview composition, evidence resolution and correction owner mapping, which remain in W5B-1, W5B-2 and W5B-3.",
+    "Readiness and conflict gating, which remain in W5B-4.",
+    "Any module extraction, release generation or owner review policy."
+  ],
+  "files_owned": [
+    "lib/server/deal-page-permissions.js",
+    "components/product/deal/live-permissions/**",
+    "tests/w5b-5-permissions/page-permissions.test.js",
+    "tests/fixtures/w5b/permissions/**",
+    "docs/workstreams/W5B-5.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W5B.json",
+    "docs/workstreams/W3C.json",
+    "docs/workstreams/W5A-7.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/server/deal-page-data.js",
+    "pages/storylines/deals/[dealId].js",
+    "pages/api/corrections.js",
+    "pages/api/storylines/span-context.js",
+    "pages/review-chronology.js"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W5B-5 entry dated 2026-09-03: apply the W3C access boundary to evidence and review actions.",
+    "W5B parent brief dated 2026-09-03: apply proof permissions for internal-only surfaces, evidence access and review actions using released module state and the bounded-serving rules from W3C.",
+    "W3C brief dated 2026-09-03: every private read, mutation, review and cron route fails closed when authentication or config is absent, and bounded serving limits each request to the authorised deal or review scope.",
+    "W5B-5 is consumer-side gating only. W3C remains the source of truth for auth, route denial and bounded serving.",
+    "Evidence and correction actions may be visible, hidden or denied depending on permission state, but W5B-5 must not expose unauthorised route details in the UI."
+  ],
+  "interfaces": [
+    "Permission gating in W5B-5 means reading W3C's released access result through the accepted W3C helper seam and rendering the live page accordingly. It does not mean re-checking identity with new rules.",
+    "Allowed means the action may render and call the protected route. Denied means the user sees a stable refusal state. Hidden means the action should not appear at all for that surface. Pending-configured means config is absent and the UI must fail closed.",
+    "Bounded serving still applies after permission checks. Example: an authorised user may read one deal page, but the integration layer must not expand that request into an unbounded corpus fetch.",
+    "W5B-5 must not weaken W3C. If the page-level UI thinks an action is allowed but the route denies it, the route result wins and the UI must surface denial cleanly.",
+    "Permission states are separate from readiness and conflict states. A ready fact can still be denied by access policy."
+  ],
+  "start_after": [
+    "W3B",
+    "W3C",
+    "W5A"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A live-page permission contract for evidence, correction-entry and review-adjacent actions that consumes W3C outcomes only.",
+    "The task creates `tests/w5b-5-permissions/page-permissions.test.js` because this page-level permission proof does not yet exist in the repository.",
+    "Permission-aware rendering and bounded loader behaviour for one authorised deal view.",
+    "Fixture-backed denial and hidden-action proof that the integration layer fails closed when auth or config is absent."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W5B-5 consumes W3C access and bounded-serving rules without redefining authentication.",
+    "The brief keeps permission states distinct from readiness and conflict states.",
+    "The brief requires fail-closed behaviour when auth or config is absent.",
+    "The owned files do not overlap W5B-1, W5B-2, W5B-3, W5B-4 or W5B-6 ownership."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W5B-5.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w5b-5-permissions/page-permissions.test.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact action-level permission states implemented, the bounded-serving assumptions kept, and any remaining blocker only if one live deal action still lacks a sealed W3C authorisation result to consume.",
+  "review_state": "drafted"
+}

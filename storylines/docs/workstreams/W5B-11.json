@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5B-11",
+  "title": "Opinions and Projections module surface",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5b-11-opinions-projections-surface",
+  "owner": "opinions module UI agent",
+  "goal": "Build the full internal-proof Opinions and Projections module surface from released W6C outputs, with exact evidence, typed states and review entry, ready for W5B-13 to mount in the canonical deal route.",
+  "user_visible_result": "A proof user can inspect each opinion, analyses used, disclosed fees, assumptions, conflicts and projection versions, see how projections changed, and open the exact supporting disclosure.",
+  "in_scope": [
+    "Build the Opinions and Projections module entry component and submenu for opinion summary, analyses, fees and conflicts, and projection versions.",
+    "Render released adviser, opinion date and conclusion facts, named analyses and ranges, disclosed fees, assumptions, conflicts and typed unavailable states.",
+    "Render the number of projection versions and released changes between versions without inventing a change when the source does not support one.",
+    "Open exact evidence and owner-routed review or correction entry from released W6C handles.",
+    "Keep unusual-versus-form analysis typed as unavailable until a governed adviser-form corpus and comparison output exists."
+  ],
+  "out_of_scope": [
+    "Opinion or projection extraction, adviser-form corpus creation, drafting, rewriting, route-file ownership and final left-navigation mounting.",
+    "Independent valuation calculations or legal conclusions not present in released W6C output."
+  ],
+  "files_owned": [
+    "docs/workstreams/W5B-11.json",
+    "components/product/opinions/OpinionsProjectionsModulePage.jsx",
+    "components/product/opinions/OpinionsProjectionsSubnav.jsx",
+    "components/product/opinions/OpinionSummaryPanel.jsx",
+    "components/product/opinions/AnalysesPanel.jsx",
+    "components/product/opinions/FeesConflictsPanel.jsx",
+    "components/product/opinions/ProjectionVersionsPanel.jsx",
+    "tests/w5b-11-opinions-projections/*.test.js",
+    "tests/fixtures/w5b/opinions-projections/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W5B-8.json",
+    "docs/workstreams/W5B-13.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "lib/server/deal-page-data.js",
+    "pages/storylines/deals/[dealId].js"
+  ],
+  "pinned_inputs": [
+    "FEATURES FA-002 and PRODUCT define the Opinions and Projections destination and its evidence-first internal-proof scope.",
+    "W6C owns extraction, comparison-ready facts, release identity and evidence handles. This child renders only released output.",
+    "Adviser-form comparison and disclosure drafting are future capabilities. Their absence must remain a typed unavailable state, not a guessed answer."
+  ],
+  "interfaces": [
+    "The module consumes released W6C selectors or services. It does not parse proxy text or tables locally.",
+    "Each displayed fact preserves release, state and evidence identity. Projection changes preserve version identity and refuse unsupported comparisons.",
+    "W5B-13 mounts the exported module entry component. This child does not edit the canonical route."
+  ],
+  "start_after": ["W6C", "W5B-8"],
+  "completion_requires": ["W3C"],
+  "decision_requires": [],
+  "required_outputs": [
+    "A full Opinions and Projections module component with opinion, analyses, fees and conflicts, and projection-version destinations.",
+    "Behavioural fixtures and tests for present, unavailable, ambiguous, changed-version and exact-evidence states.",
+    "One exported module entry component for W5B-13."
+  ],
+  "acceptance_criteria": [
+    "The module renders adviser, opinion, named analyses, disclosed fees, conflicts and projection versions exactly as released.",
+    "Every supported fact opens exact evidence and every unsupported or disputed fact remains typed.",
+    "Projection counts and changes come from released versioned output, not UI inference.",
+    "The child does not claim adviser-form comparison or drafting is complete."
+  ],
+  "acceptance_commands": [
+    "node --test tests/w5b-11-opinions-projections/*.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": ["docs/core/CODEBASE-GUIDE.md"],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch and head commit, the module entry component for W5B-13, each destination and typed state implemented, the released W6C seams consumed, every acceptance command with result, and one exact blocker only if a required released fact has no stable consumer interface.",
+  "review_state": "drafted"
+}

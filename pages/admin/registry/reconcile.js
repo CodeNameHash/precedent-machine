@@ -115,7 +115,7 @@ export default function ReconcilePage({ queue }) {
   return (
     <div className="min-h-screen bg-bg">
       <div className="p-6"><AdminNav /></div>
-      <div className="grid min-h-[calc(100vh-96px)] grid-cols-[260px_minmax(0,1fr)_300px]">
+      <div className="grid min-h-[calc(100dvh-96px)] grid-cols-[260px_minmax(0,1fr)_300px]">
         <QueueSidebar entries={entries} selectedId={selectedId} total={queue.total} entryTotal={queue.entry_total} onSelect={selectField} />
         <EntryPane
           entry={entry}

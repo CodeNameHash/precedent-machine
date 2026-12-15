@@ -1,0 +1,19 @@
+Stopped local caller, 27 October 2026
+
+Live TTY29307 exited1 after START, before any packet/output save.
+Error: COMBINED_GROUPING_PACKET_SCOPE_INVALID
+at buildCombinedGroupingPacketRequest, lib/server/combined-event-grouping-packet.js175
+at /tmp/prepare-inphi-sources34-41-packet.cjs26.
+
+The caller supplied two cases. The public packet API requires exactly one.
+Cheap checks had verified 41 records and 114 quotes but missed this case-count
+constraint. Neither new packet nor grouped-output directory existed after failure.
+No provider call, retry, source change or assembly occurred. Latest verified
+grouping remains fa6ece959e7a4c50cc4ced7e89326bd93c37f8b1b5ddeacfe1eb7d67772a93a2,
+45 grouped and 292 pending, with all four structural holds unchanged.
+
+The failed caller bytes are retained separately at
+/tmp/prepare-inphi-sources34-41-packet-failed29307.cjs.
+Root later authorised one corrected local run after independent caller review.
+Correction uses one case and the unchanged ten episode decisions. It does not
+change the public API, source preparation, original saved runs or source facts.

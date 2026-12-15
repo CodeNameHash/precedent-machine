@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W4-5",
+  "title": "Read-only Deal Terms serving seam",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w4-5-read-only-deal-terms-serving-seam",
+  "owner": "Deal Terms serving agent",
+  "goal": "Expose released Deal Terms consumer data through a read-only backend service seam for Terms Summary, provision-level and atomic analysis, and Overview-consumed Deal Terms facts, without owning UI rendering, search, comparison, auth, verification, import, evidence mapping or rollback logic.",
+  "user_visible_result": "Later Overview and full-module integration work can request stable Deal Terms Summary and Provision Analysis views from one backend seam that serves only released consumer data, preserves typed states and provenance handles, and refuses unsupported requests cleanly.",
+  "in_scope": [
+    "Consume only the typed outputs from W4-2, W4-3 and W4-4.",
+    "Build backend service selectors or access helpers for three read-only consumer layers only: Overview-consumed Deal Terms facts, Terms Summary serving and Provision Analysis serving.",
+    "Preserve typed states, release identity, package class and provenance handles in the served shape so later consumers do not need to inspect import or provenance internals.",
+    "Define typed refusals for not-ready, not-released, unsupported-surface and missing-deal requests at the Deal Terms serving boundary.",
+    "Cover one-deal and five-deal wiring fixture classes with behavioural tests that prove the same service seam can serve Overview-consumed facts, Terms Summary payloads and Provision Analysis payloads without taking search or comparison ownership."
+  ],
+  "out_of_scope": [
+    "Package verification, contract gating or digest checks owned by W4-1.",
+    "Package import mapping and raw consumer-shape construction owned by W4-2.",
+    "Evidence and provenance presentation shaping owned by W4-3.",
+    "Readiness classification or rollback selection owned by W4-4.",
+    "Any UI component, page wiring, evidence opening, correction routing, permission gate or bounded-serving rule owned by W5A, W5B or W3C.",
+    "Any search, ranking, comparison, query interpretation or query execution owned by W7."
+  ],
+  "files_owned": [
+    "lib/deal-terms/overview-service.js",
+    "lib/deal-terms/module-service.js",
+    "lib/deal-terms/served-shapes.js",
+    "tests/w4-5-deal-terms-serving/*.test.js",
+    "tests/fixtures/deal-terms-packages/w4-5/**"
+  ],
+  "files_read_only": [
+    "docs/PLAN.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/OPERATING-RULES.md",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W4.json",
+    "docs/workstreams/W4-1.json",
+    "docs/workstreams/W4-2.json",
+    "docs/workstreams/W4-3.json",
+    "docs/workstreams/W4-4.json",
+    "docs/workstreams/W5A.json",
+    "docs/workstreams/W5B.json",
+    "docs/workstreams/W7.json",
+    "lib/deal-terms/import-package.js",
+    "lib/deal-terms/selectors.js",
+    "lib/deal-terms/package-view.js",
+    "lib/deal-terms/evidence-presentation.js",
+    "lib/deal-terms/provenance-selectors.js",
+    "lib/deal-terms/readiness-state.js",
+    "lib/deal-terms/release-store.js",
+    "lib/deal-terms/rollback-selection.js",
+    "lib/server/deal-page-data.js",
+    "lib/query-ir/**",
+    "lib/query-exec/**",
+    "pages/storylines/deals/[dealId].js",
+    "components/**"
+  ],
+  "pinned_inputs": [
+    "Only W4-2 importer outputs, W4-3 provenance-ready views and W4-4 readiness states may enter W4-5.",
+    "Draft 3 is the minimum sealed consumer contract recorded in docs/core/ROADMAP.json and docs/core/TECHNICAL-SPEC.md.",
+    "A-0007 delivered draft 3 at package schema version 1.2.0.",
+    "W5A owns static shell and screen contract only. W5B consumes this serving seam for live integration. W7 consumes Deal Terms released data separately for search and comparison."
+  ],
+  "interfaces": [
+    "W4-5 serves only released Deal Terms consumer data for three read-only surfaces on the canonical proof route: Overview-consumed facts, Terms Summary and Provision Analysis. It must not expose raw package blobs or importer-private shapes.",
+    "The serving seam preserves typed state and provenance handle identity. Example: if a Deal Terms fact is present with one provenance handle and one readiness state, the served shape keeps both fields unchanged for the caller.",
+    "Unsupported surfaces or not-ready releases return typed refusals. They do not return empty success payloads that later UI code could mistake for complete data.",
+    "W4-5 does not own auth, request scoping or cross-module composition. It provides a read-only Deal Terms backend boundary that W5B and later loaders may call."
+  ],
+  "start_after": [
+    "W4-2",
+    "W4-3",
+    "W4-4"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A read-only backend Deal Terms serving seam for Overview-consumed facts, Terms Summary and Provision Analysis payloads consumed by `pages/storylines/deals/[dealId].js`.",
+    "Stable served shapes that preserve fact state, release identity, package class and provenance handle fields for later consumers.",
+    "Typed refusals for not-ready, not-released, unsupported-surface and missing-deal requests, with fixture-backed tests."
+  ],
+  "acceptance_criteria": [
+    "The serving seam consumes only W4-2, W4-3 and W4-4 outputs and owns no verification, import, evidence-presentation, readiness or rollback logic.",
+    "Overview-consumed fact requests, Terms Summary requests and Provision Analysis requests all return stable read-only served shapes that preserve typed states and provenance handles.",
+    "A not-ready, not-released, unsupported-surface or missing-deal request returns a typed refusal rather than an empty success payload or guessed fallback data.",
+    "The owned files do not overlap W4-1 through W4-4 ownership, W5A or W5B UI ownership, W3C auth ownership or W7 search and comparison ownership."
+  ],
+  "acceptance_commands": [
+    "node --test tests/w4-5-deal-terms-serving/*.test.js",
+    "node scripts/validate-programme-registers.js",
+    "pnpm typecheck",
+    "CI=true pnpm test"
+  ],
+  "core_documents_to_update": [
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md"
+  ],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the exact W4-2, W4-3 and W4-4 inputs consumed, the Overview and full-module service shapes exposed, the typed refusal cases covered, the behavioural commands run with outcomes, and any remaining blocker only if the sealed consumer contract leaves one served field undefined for both caller surfaces.",
+  "review_state": "drafted"
+}

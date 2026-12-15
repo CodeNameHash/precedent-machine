@@ -1,0 +1,26 @@
+pages/api/admin/programme-brief.js:6:  assertExactRequestOrigin,
+pages/api/admin/programme-brief.js:15:function isLoopbackAddress(remoteAddress) {
+pages/api/admin/programme-brief.js:21:    if (process.env.NODE_ENV !== 'development') return reject(res, 404, 'not_found');
+pages/api/admin/programme-brief.js:26:    if (!isLoopbackAddress(req.socket?.remoteAddress || '')) return reject(res, 403, 'loopback_only');
+pages/api/admin/programme-brief.js:27:    assertExactRequestOrigin(req, { allowRefererFallback: true, requireTrustedFetchMetadata: true });
+pages/api/admin/programme-proposal.js:7:  assertExactRequestOrigin,
+pages/api/admin/programme-proposal.js:10:  isLoopbackAddress,
+pages/api/admin/programme-proposal.js:23:  if (!isLoopbackAddress(req.socket?.remoteAddress || '')) {
+pages/api/admin/programme-proposal.js:24:    const error = new Error('loopback_only');
+pages/api/admin/programme-proposal.js:32:    assertExactRequestOrigin(req, { allowRefererFallback: true, requireTrustedFetchMetadata: true });
+pages/api/admin/programme-proposal.js:41:    assertExactRequestOrigin(req);
+pages/api/admin/programme-proposal.js:87:    if (process.env.NODE_ENV !== 'development') return reject(res, 404, 'not_found');
+pages/api/admin/programme-features.js:7:const { assertExactRequestOrigin } = briefHelpers;
+pages/api/admin/programme-features.js:13:function isLoopbackAddress(remoteAddress) {
+pages/api/admin/programme-features.js:19:    if (process.env.NODE_ENV !== 'development') return reject(res, 404, 'not_found');
+pages/api/admin/programme-features.js:24:    if (!isLoopbackAddress(req.socket?.remoteAddress || '')) return reject(res, 403, 'loopback_only');
+pages/api/admin/programme-features.js:25:    assertExactRequestOrigin(req, { allowRefererFallback: true, requireTrustedFetchMetadata: true });
+pages/admin/prototype/deal-workflows.js:10:  if (process.env.NODE_ENV !== 'development') return { notFound: true };
+lib/admin/programme-proposal.js:244:function isLoopbackAddress(remoteAddress) {
+lib/admin/programme-proposal.js:257:function assertExactRequestOrigin(req, { allowRefererFallback = false, requireTrustedFetchMetadata = false } = {}) {
+lib/admin/programme-proposal.js:272:    if (requireTrustedFetchMetadata && !hasTrustedSameSiteFetchMetadata(req)) throw new Error('missing_same_origin_fetch_metadata');
+lib/admin/programme-proposal.js:312:  isLoopbackAddress,
+lib/admin/programme-proposal.js:314:  assertExactRequestOrigin,
+lib/admin/programme-briefs.js:59:function assertExactRequestOrigin(req, { allowRefererFallback = false, requireTrustedFetchMetadata = false } = {}) {
+lib/admin/programme-briefs.js:75:    if (requireTrustedFetchMetadata && !hasTrustedSameSiteFetchMetadata(req)) throw new Error('missing_same_origin_fetch_metadata');
+lib/admin/programme-briefs.js:169:  assertExactRequestOrigin,

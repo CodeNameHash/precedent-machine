@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6I-1",
+  "title": "Expected-document rule catalogue and approval candidate",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6i-1-expected-document-rules",
+  "owner": "document coverage policy agent",
+  "goal": "Prepare a versioned expected-document rule catalogue and a content-addressed candidate for Ben's later approval, without executing unapproved coverage rules.",
+  "user_visible_result": "Ben can review one exact catalogue that states which documents are expected for each public M&A path, when a rule applies and when absence becomes a coverage gap.",
+  "in_scope": [
+    "Define rules by transaction path, expected role, filer class, candidate SEC forms or approved official-source class, effective dates and applicability.",
+    "Define waiting periods, staleness thresholds, source authority and rule version for each expected role.",
+    "Represent applicable, not_applicable and requires_legal_decision explicitly. Silence is not approval and cannot satisfy a role.",
+    "Produce a candidate whose identifier binds the exact catalogue bytes and required review cases."
+  ],
+  "out_of_scope": [
+    "Running coverage evaluation or treating the candidate as approved.",
+    "Writing the direct Ben approval record.",
+    "Discovery, review resolution, polling or module invalidation."
+  ],
+  "files_owned": [
+    "docs/contracts/expected-document-rules.schema.json",
+    "docs/contracts/expected-document-rules.json",
+    "docs/reports/w6i-expected-document-rules-candidate.schema.json",
+    "docs/reports/w6i-expected-document-rules-candidate.json",
+    "scripts/generate-w6i-expected-document-rules-candidate.js",
+    "tests/w6i-1-rules-candidate/*.test.js",
+    "tests/fixtures/w6i/rules-candidate/**",
+    "docs/workstreams/W6I-1.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6I.json",
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W6G.json",
+    "docs/workstreams/W6H.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/DECISIONS.md",
+    "docs/reports/w6i-expected-document-rules-approval.json"
+  ],
+  "pinned_inputs": [
+    "Expected-document requirements can contain legal policy. A machine-generated candidate does not approve them.",
+    "The direct approval vocabulary is Ben-only and stays distinct from tests, AI evaluation and review output."
+  ],
+  "interfaces": [
+    "Each rule has a stable rule_id and version. It names applicability, expected role, allowed source classes, waiting period and evidence authority.",
+    "The candidate binds the catalogue path, schema path, bytes and SHA-256 digest. W6I-1A verifies these values against the direct approval record."
+  ],
+  "start_after": [
+    "W6G"
+  ],
+  "completion_requires": [
+    "W6H"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A schema-valid expected-document rule catalogue.",
+    "A content-addressed approval candidate with explicit required review cases.",
+    "Hostile tests for silent applicability, stale candidate identity and unsupported source classes.",
+    "This task creates every absent catalogue, candidate, schema, generator, fixture and test path listed in files_owned."
+  ],
+  "acceptance_criteria": [
+    "Every rule states transaction path, expected role, filer class, source form or class, effective dates, applicability, waiting or staleness rule, source authority and rule version. Where a rule also governs pending-status coverage, it defines stable requirement key, jurisdiction, approval type, requirement basis and the allowed requirement_state values separately from observed_state.",
+    "Silence, test output and AI output cannot approve a rule or satisfy an expected role.",
+    "The candidate digest is recomputed from safe repository paths and exact bytes.",
+    "The direct approval JSON is read-only and owned by no execution task."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6I-1.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "CI=true node --test tests/w6i-1-rules-candidate/*.test.js",
+    "git diff --check 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb...HEAD"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch, head SHA, rule and review-case counts, candidate ID, commands and outcomes. Do not claim Ben approval.",
+  "review_state": "drafted"
+}

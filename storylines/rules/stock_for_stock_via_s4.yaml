@@ -1,0 +1,28 @@
+name: stock_for_stock_via_s4
+version: 1
+description: |
+  The Background lives in the acquirer's S-4 — stock-for-stock structure
+  (SkyWater pattern).
+severity:
+  base: 0.3
+match:
+  all:
+    - select: filings
+      where:
+        form_type: { matches_any: ['^S-4'] }
+        filing_scope: acquirer
+    - select: events
+      as: anchor
+      role: context
+      where:
+        event_type: { any_of: [agreement_signed, announcement, fairness_opinion_delivered] }
+fires_storyline:
+  headline_template: "{target} / {acquirer} is a stock-for-stock deal disclosed through the acquirer's S-4."
+  cite: [anchor]
+tests:
+  positive:
+    - fixture: skywater_s4
+      expected_severity_min: 0.3
+  negative:
+    - fixture: redfin_defm14a
+      note: "target proxy on DEFM14A, not an acquirer S-4"

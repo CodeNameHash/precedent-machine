@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5B-14",
+  "title": "Closing status module surface",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5b-14-closing-status-module-surface",
+  "owner": "closing status interface agent",
+  "goal": "Build the full internal-proof Closing Status component from released W6B outputs so a signed but not closed deal shows its last disclosed stage, observation date, filing path and narrow approved condition states without claiming actual satisfaction from silence.",
+  "user_visible_result": "A proof user can open Closing Status and see what the public record last disclosed, when it was disclosed, which approved closing steps remain pending or are complete, and the exact evidence for each statement.",
+  "in_scope": [
+    "Build one released-data component for last disclosed stage, observation time, staleness and the narrow W6B condition set.",
+    "Render filing effectiveness, stockholder vote or tender completion, HSR and specifically named regulatory approvals only when supplied by W6B.",
+    "Preserve satisfied, pending, not applicable, not examined, ambiguous, failed, stale and source-missing states without converting silence into completion.",
+    "Open exact evidence and pass correction or review actions through released owner metadata.",
+    "Add component tests for closed, terminated, pending and non-standard tender or registration paths."
+  ],
+  "out_of_scope": [
+    "Fresh SEC discovery, monitoring or completeness checks.",
+    "Deriving stages or legal condition meaning in the interface.",
+    "MAE conditions, ordinary-course covenants, general closing-condition summaries or claims that all conditions are satisfied.",
+    "Editing the canonical deal route. W5B-13 owns final route composition."
+  ],
+  "files_owned": [
+    "docs/workstreams/W5B-14.json",
+    "components/product/closing-status/ClosingStatusModulePage.jsx",
+    "components/product/closing-status/**",
+    "tests/w5b-14-closing-status/*.test.js",
+    "tests/fixtures/w5b/closing-status/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6B.json",
+    "docs/workstreams/W5B-2.json",
+    "docs/workstreams/W5B-3.json",
+    "docs/workstreams/W5B-13.json",
+    "docs/core/PRODUCT.md",
+    "lib/evidence/openExactEvidence.js",
+    "lib/corrections/routeCorrection.js",
+    "pages/deals/[dealId].js",
+    "pages/storylines/deals/[dealId].js"
+  ],
+  "pinned_inputs": [
+    "W6B supplies the released last-disclosed stage, observation time, staleness and narrow approved closing-condition states.",
+    "PRODUCT requires a signed-not-closed status view in the internal proof.",
+    "W5B-13 is the sole final route integrator."
+  ],
+  "interfaces": [
+    "The component renders W6B meaning. It does not infer present status from a missing later filing.",
+    "Last disclosed means the latest state supported by admitted evidence at the recorded observation time. It is not a claim about undisclosed actual status.",
+    "Evidence, review and correction routes pass through from owner metadata."
+  ],
+  "start_after": ["W6B", "W5B-8"],
+  "completion_requires": ["W3C"],
+  "decision_requires": [],
+  "required_outputs": [
+    "One tested Closing Status module entry component.",
+    "Released-shape fixtures for closed, terminated, pending and tender or registration paths.",
+    "Behavioural proof for typed states, staleness, exact evidence and owner-routed action metadata."
+  ],
+  "acceptance_criteria": [
+    "The component shows the last disclosed stage and observation time without claiming undisclosed actual status.",
+    "Only W6B-approved condition classes render, and every result keeps its typed state and exact evidence.",
+    "Direct evidence and owner-routed correction or review actions remain available where the release permits them.",
+    "The task does not change route files, W6B derivation rules or public monitoring."
+  ],
+  "acceptance_commands": [
+    "node --test tests/w5b-14-closing-status/*.test.js",
+    "node scripts/validate-programme-registers.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name and head commit SHA; the released W6B fields and states rendered; exact evidence, correction and review actions proved; every validation command with pass or fail status; and one exact blocker only if the released W6B contract cannot represent an approved internal-proof state.",
+  "review_state": "drafted"
+}

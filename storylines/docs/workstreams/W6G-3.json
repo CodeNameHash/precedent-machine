@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6G-3",
+  "title": "Instrument amendment classifier",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6g-3-instrument-amendment-classifier",
+  "owner": "document-history agent",
+  "goal": "Build the third post-proof document-history child by classifying discovered documents as instrument amendments or document restatements under the sealed W6G-1 relationship contract, while keeping those document-level outcomes separate from filing amendments and filing supplements, preserving exact endpoint identities, and returning typed ambiguity or unsupported states when deterministic classification is not safe.",
+  "user_visible_result": "After the internal proof, the system can inspect discovered agreement documents and emit explicit instrument-amendment or document-restatement edges, or return a typed non-match result, without confusing a changed agreement text with a changed SEC filing version.",
+  "in_scope": [
+    "Consume discovered document identities from W6F outputs and emit document-level relationship results under the W6G-1 edge contract.",
+    "Classify one later discovered document relative to one earlier discovered document as instrument amendment, document restatement or neither using deterministic document-level rules and exact basis fields.",
+    "Preserve exact endpoint identities for both the later and earlier document. Example: SEC document name, sequence, accession number and admitted-byte digest where available must stay attached to the emitted relationship result.",
+    "Define typed outcomes for matched, ambiguous, unsupported and no-relationship cases. Example: if one later document could amend two earlier agreement versions with equal basis, the classifier must return an ambiguous document-level outcome rather than choose silently.",
+    "Keep document-level classification separate from filing-level disclosure change classification. Example: a later exhibit called Amendment No. 1 to the merger agreement may produce an instrument-amendment edge even if the surrounding filing is not itself a filing amendment or supplement.",
+    "Add replayable fixture coverage for at least one instrument-amendment case, one document-restatement case, one restated-or-amended-agreement-inside-non-amending-filing case, one neither case, one ambiguous earlier-document case and one unsupported source-shape case."
+  ],
+  "out_of_scope": [
+    "Filing amendment or filing supplement classification, which belongs to W6G-2.",
+    "Duplicate-byte detection, which belongs to W6G-4.",
+    "Temporal-effect graph assembly, supersession publication or operative-version logic, which belongs to W6G-5.",
+    "Discovery receipt capture, SEC fetching, transaction binding, intra-filing document discovery or replay against reviewed manifests, which remain in W6F and its children.",
+    "Manual legal review, reviewed-manifest edits or silent repair of unsupported or ambiguous machine outcomes."
+  ],
+  "files_owned": [
+    "lib/discovery/instrument-amendment-classifier.js",
+    "lib/discovery/document-restatement-classifier.js",
+    "tests/discovery/instrument-amendment-classifier.test.js",
+    "tests/discovery/document-restatement-classifier.test.js",
+    "tests/fixtures/discovery/instrument-relationships/**",
+    "docs/workstreams/W6G-3.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6G.json",
+    "docs/workstreams/W6G-1.json",
+    "docs/workstreams/W6G-2.json",
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W6F-1.json",
+    "docs/workstreams/W6F-3.json",
+    "docs/workstreams/W6F-4.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/discovery/relationship-contract.js",
+    "lib/discovery/relationship-edge-kinds.js",
+    "lib/discovery/intra-filing-documents.js",
+    "lib/resolve/agreements.js",
+    "lib/resolve/links.js"
+  ],
+  "pinned_inputs": [
+    "W6G parent brief dated 2026-09-03: the post-proof history layer must distinguish instrument amendments from filing amendments and supplements, while also preserving document restatements as a separate relation.",
+    "W6G-1 brief dated 2026-09-03: instrument amendment and document restatement are sealed document-level edge kinds with exact endpoint identity and unresolved-state rules.",
+    "W6G-2 brief dated 2026-09-03: filing amendment and filing supplement classification are filing-level outputs only, and must not absorb document-level agreement changes.",
+    "W6F briefs dated 2026-09-03: discovery outputs preserve filing identity and optional document identity before any history classification begins.",
+    "W6A brief dated 2026-09-03: the reviewed proof manifest distinguishes filing amendment, instrument amendment, supplement and restatement as separate reviewed relationship labels for later replay and fixture design.",
+    "TECHNICAL-SPEC dated 2026-09-03: the automated system must distinguish an amendment to a merger agreement or other legal instrument from an amendment to the SEC filing that carries it."
+  ],
+  "interfaces": [
+    "W6G-3 consumes discovered document records and emits only W6G-1 document-level edge kinds or typed non-edge outcomes. It does not emit filing-amendment, filing-supplement or duplicate-bytes edges.",
+    "An instrument amendment result links one later document to one earlier legal instrument that it amends under deterministic document-level rules.",
+    "A document restatement result links one later document to one earlier document version where the later document republishes the full operative text as a restated document.",
+    "A neither result is valid output. It means the later document has no sealed instrument-amendment or document-restatement edge under the available deterministic basis.",
+    "An ambiguous result is valid output. It means more than one earlier document remains materially tied under the fixed rule order, so the classifier must refuse to choose.",
+    "An unsupported result is valid output. It means the later document shape, source fields or upstream state do not satisfy the sealed contract for deterministic document-level classification.",
+    "The classifier must use document identity fields and document-level metadata only. It must not infer document-restatement or instrument-amendment edges from filing-level labels that belong to W6G-2.",
+    "W6G-5 may later consume emitted document-level edges for temporal graph assembly, but W6G-3 must not publish supersession or effective-time logic."
+  ],
+  "start_after": [
+    "W6G-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W6G-3 brief that defines deterministic instrument amendment and document restatement classification under the sealed relationship contract.",
+    "A document-level classifier contract with typed matched, neither, ambiguous and unsupported outcomes.",
+    "Behavioural fixture coverage that proves instrument amendments and document restatements stay distinct from filing amendments and filing supplements."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6G-3 starts after W6G-1 and owns deterministic instrument amendment and document restatement classification only.",
+    "The brief emits only document-level relationship kinds from W6G-1 and forbids ownership overlap with filing amendment, filing supplement, duplicate bytes, graph publication and discovery.",
+    "The brief requires exact endpoint identity and basis fields for both later and earlier document records.",
+    "The brief defines typed matched, neither, ambiguous and unsupported outcomes and forbids silent choice when more than one earlier document remains materially tied.",
+    "The brief requires a fixture where a later exhibit is a restated or amended agreement even though the surrounding SEC filing is not itself a filing amendment or supplement match.",
+    "The brief uses non-overlapping owned files relative to W6G-1, W6G-2, W6G-4 and W6G-5."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6G-3.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/discovery/instrument-amendment-classifier.test.js tests/discovery/document-restatement-classifier.test.js",
+    "node scripts/validate-programme-registers.js",
+    "CI=true pnpm test",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact instrument-relationship tests run with outcomes, the deterministic outcome types implemented, and one exact blocker only if repository evidence is insufficient to keep instrument-amendment and document-restatement classification mechanically separate from filing-level relationships.",
+  "review_state": "drafted"
+}

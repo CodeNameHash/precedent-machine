@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6I",
+  "title": "Automated filing completeness, review and live monitor",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6i-filing-completeness-monitor",
+  "owner": "document operations agent",
+  "goal": "Build the post-proof document-operations layer that applies Ben-approved expected-document rules, replays the governed pending-status requirement catalogue against present evidence and reviewed gaps, routes unresolved coverage and classification cases into versioned review, records authorised append-only resolutions, invalidates affected modules, monitors SEC and approved official sources with gap-free cursors, and proves exact fixed-50 replay before release.",
+  "user_visible_result": "After the internal proof, the product can tell whether a deal's discovered filing set appears complete for the governed document classes, send unresolved document gaps or ambiguities to review, preserve reviewer corrections separately from machine state, refresh affected module outputs when filings change, and keep the document state current through replayable polling rather than manual EDGAR checks.",
+  "in_scope": [
+    "Apply governed expected-document rules to discovered and classified SEC filings and documents so each deal gets a coverage result for each expected document role or class.",
+    "Route unresolved, ambiguous, conflicting or failed document-coverage and document-history results into a review queue with preserved prior state and machine basis.",
+    "Identify which downstream modules are affected when a new filing, a changed relationship, a changed coverage result or a reviewer-corrected overlay appears, and mark those modules for invalidation or replay.",
+    "Poll the approved SEC discovery inputs incrementally after the internal proof, recording fetch receipts, new immutable versions, expected-still-absent observations and terminal polling states.",
+    "Record append-only reviewer resolutions that preserve original machine state, apply governed corrected overlays and stay replayable.",
+    "Replay recorded filing sequences and reviewer resolutions so the system can reproduce the same coverage, review, corrected-state and invalidation outcomes, and verify rollback against earlier document states."
+  ],
+  "out_of_scope": [
+    "Initial discovery and transaction binding, which remain in W6F.",
+    "Amendment and supersession relationship classification, which remains in W6G.",
+    "Module-specific extraction logic, UI composition, search ranking or internal-proof manual review flows.",
+    "Changing governed expected-document rules without a separate reviewed decision or contract change."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6I.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W6G.json",
+    "docs/workstreams/W6H.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/DECISIONS.md",
+    "lib/publish/coverage.js",
+    "lib/publish/replay.js",
+    "lib/review/**",
+    "scripts/edgar-watch.js"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W6I entry dated 2026-09-04: expected-document reconciliation, review queue, reviewer resolution, incremental EDGAR polling and replay across five varied deals.",
+    "FEATURES CORE-009 dated 2026-09-03: each coverage result records the expected role, discovered document or typed gap, observation time and rule version.",
+    "FEATURES CORE-009 pass test dated 2026-09-03: recorded filing sequences add new immutable versions, identify affected modules and reproduce the current document set after replay or rollback.",
+    "TECHNICAL-SPEC dated 2026-09-03: after the internal proof, W6F, W6G and W6I automate discovery, transaction binding, document-role classification, amendment and supersession relationships, expected-document coverage and live updates.",
+    "W6I depends on W6H because section and table consumers may need invalidation when document state changes, even though W6I does not own source-unit parsing."
+  ],
+  "interfaces": [
+    "Expected-document rules are governed inputs. W6I applies them and records rule version on each coverage result. W6I does not invent new required-document rules from silence.",
+    "Review queue flow is separate from machine discovery and classification. A machine gap, ambiguity or conflict becomes a review item with preserved prior machine state, not a silent overwrite.",
+    "Reviewer resolution is separate from the review queue. A reviewer may confirm the machine state, defer action or apply a corrected overlay, but the original machine state remains auditable.",
+    "Affected-module invalidation is separate from polling. A new filing can be discovered first, then classified, then found to affect only some modules. W6I must record that dependency chain explicitly.",
+    "Polling records receipts, observation time, expected-still-absent observations and terminal state. Replay uses the recorded sequence to reproduce coverage, corrected-state and invalidation outcomes without live network dependence.",
+    "Rollback and replay must preserve document history. Removing a later discovered filing or resolution from the active sequence must restore the earlier effective coverage and affected-module state."
+  ],
+  "start_after": [
+    "W6G"
+  ],
+  "completion_requires": [
+    "W6H"
+  ],
+  "decision_requires": [
+    "D-W6I-EXPECTED-DOCUMENT-RULES"
+  ],
+  "required_outputs": [
+    "A checked W6I brief that defines expected-document coverage, review queue flow, reviewer resolution, affected-module invalidation, incremental polling and replay boundaries.",
+    "A post-proof document-operations contract that keeps coverage rules, reviewed gaps, status-requirement observations, review state, corrected overlay state, invalidation state and polling state distinct.",
+    "A replayable fixture plan across at least five varied deals that proves new filing sequences and reviewer resolutions can reproduce current state and rollback safely.",
+    "A ten-child graph ending with W6I-8 exact fixed-50 completion. The five-deal varied pack cannot complete the parent."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6I is a post-proof task and starts after W6G with W6H as a completion dependency.",
+    "The brief keeps rule candidacy, direct approval, rule execution, review queue, reviewer resolution, affected-module invalidation, SEC polling, official-source polling, replay and exact-50 closure as distinct responsibilities.",
+    "No rule runs before D-W6I-EXPECTED-DOCUMENT-RULES binds ben_approved to the exact candidate. The direct approval file is read-only and owned by no execution task.",
+    "W6I cannot complete until W6I-8 proves the exact W6A 50 with no required missing, ambiguous, conflicting, failed or not-examined coverage, no unresolved review, no poll gap and recomputed summaries.",
+    "The brief requires governed rule versions, typed gaps or ambiguities, expected-still-absent observations, later 8-K, 6-K, outcome and approved official-source observations, reviewer overlays and preserved machine history rather than silent overwrites.",
+    "The brief requires replayable behavioural fixtures that prove new filing sequences add immutable versions, reviewer resolutions preserve original machine state, present evidence and reviewed gaps both replay into current state, identify affected modules and reproduce current state after replay or rollback.",
+    "The brief keeps discovery in W6F and amendment or supersession classification in W6G."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6I.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the governed rule and replay fixture classes covered, and one exact blocker only if repository evidence is insufficient to define a coverage-rule boundary or an affected-module invalidation rule.",
+  "review_state": "drafted"
+}

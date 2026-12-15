@@ -1,0 +1,62 @@
+{
+  "_source": "Live Envestnet DEFM14A letter event and the real concurrent_financial_advisory relationship row; the source_event_id link is synthesized for this negative test (no linked rows exist in the corpus yet).",
+  "deal": {
+    "deal_id": "fixture:envestnet",
+    "target": "Envestnet, Inc.",
+    "acquirer": "BCPE Pequod Buyer, Inc.",
+    "announce_date": "2024-07-11"
+  },
+  "events": [
+    {
+      "id": "371ae5c0-814d-462a-bf9b-fd3420b3eb0d",
+      "event_type": "financial_advisor_disclosure_letter_delivered",
+      "date_start": "2024-04-02",
+      "date_end": "2024-04-02",
+      "date_expression": "April 2, 2024",
+      "verbatim_span": "On April 2, 2024, Morgan Stanley delivered its initial relationship disclosure letter to the Board describing its relationships with the Company, Bain and its majority-owned affiliates.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "6399cf68-9502-4b32-8edd-0cce44c28418",
+          "name": "Morgan Stanley",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "ec16aafb-e9e6-4724-b7b1-3c6ecf2a6584",
+          "name": "Board (Envestnet)",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "048096ad-7837-4283-b313-47bf8069424b",
+          "name": "Bain",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    }
+  ],
+  "actor_relationships": [
+    {
+      "id": "dd2431a0-7ef3-48aa-9bfe-708bfebce5ba",
+      "relationship_type": "concurrent_financial_advisory",
+      "disclosed_status": "disclosed_at_time",
+      "cleared_by": "board",
+      "source_event_id": "371ae5c0-814d-462a-bf9b-fd3420b3eb0d",
+      "verbatim_span": "On July 11, 2024, the Board held a meeting with members of Company management and representatives of Paul, Weiss and Morgan Stanley in attendance. The Board reviewed Morgan Stanley’s relationship disclosure letter received on July 10, 2024 regarding Morgan Stanley’s prior relationship with the Company, Bain, and the other Parent Financing Sources and their majority-owned affiliates majority-owned affiliates"
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

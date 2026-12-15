@@ -1,0 +1,41 @@
+{
+  "_source": "Live corpus rows from TopBuild DEFM14A: management_rollover contingent arrangement benefiting equity award holders broadly (not board/C-suite actors).",
+  "deal": {
+    "deal_id": "fixture:topbuild",
+    "target": "TopBuild Corp.",
+    "acquirer": "QXO, Inc.",
+    "announce_date": "2026-04-18"
+  },
+  "events": [
+    {
+      "id": "5a89c56b-960f-4d93-bb39-23afa37e4925",
+      "event_type": "negotiation_meeting",
+      "date_start": null,
+      "verbatim_span": "The February 11 Draft Merger Agreement also included, among other things: (i) the rollover of TopBuild equity awards into corresponding equity awards of QXO and (ii) a requirement that each party use reasonable best efforts to obtain required regulatory approvals, with no reverse termination fee payable by QXO in the event of a failure to obtain such approvals.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "tb-target2",
+          "name": "TopBuild",
+          "role": "target"
+        }
+      ]
+    }
+  ],
+  "contingent_arrangements": [
+    {
+      "id": "d5527f46-b9d9-40e1-97fd-58e36c6d4f07",
+      "arrangement_type": "management_rollover",
+      "beneficiary_actor_id": "0150b0ca-085a-46d1-93f3-10241b0c141c",
+      "beneficiary_name": "TopBuild equity award holders",
+      "disclosed_in_event_id": "5a89c56b-960f-4d93-bb39-23afa37e4925",
+      "verbatim_span": "The February 11 Draft Merger Agreement also included, among other things: (i) the rollover of TopBuild equity awards into corresponding equity awards of QXO and (ii) a requirement that each party use reasonable best efforts to obtain required regulatory approvals, with no reverse termination fee payable by QXO in the event of a failure to obtain such approvals."
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

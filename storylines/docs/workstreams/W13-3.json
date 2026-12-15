@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W13-3",
+  "title": "Corpus expansion reconciliation",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w13-3-corpus-expansion-reconciliation",
+  "owner": "corpus reconciliation agent",
+  "goal": "Reconcile the frozen universe against all generated tranche outputs and the exact DA-RU package receipt, and reduce them to one exact-once parent completion result, so W13 cannot false-pass after partial execution, unresolved repair work or package-membership drift.",
+  "user_visible_result": "The programme gets one deterministic reconciliation layer that proves every included transaction from the frozen plan has exactly one evidence-backed `accepted` result under the same universe, plan and later adopted DA-RU receipt before W13 can close.",
+  "in_scope": [
+    "Write `docs/reports/w13-completion-evidence.json` to bind the frozen universe, plan, DA-RU receipt, package manifest and every generated result digest.",
+    "Enforce exact-once coverage for every included transaction in the frozen plan.",
+    "Block W13 completion when any repair-pending, duplicate, missing or out-of-universe transaction remains.",
+    "Keep final reconciliation separate from planning and tranche execution mechanics."
+  ],
+  "out_of_scope": [
+    "Planning the universe or assigning tranche membership.",
+    "Implementing tranche execution mechanics.",
+    "Final public release judgement, which remains in W14.",
+    "Changing the governed inclusion rule or DA-RU contract."
+  ],
+  "files_owned": [
+    "lib/corpus-expansion/reconcile.js",
+    "docs/reports/w13-completion-evidence.json",
+    "tests/w13-corpus-expansion/w13-3-coverage-reducer.test.js",
+    "tests/fixtures/corpus-expansion/coverage-reducer/**",
+    "docs/workstreams/W13-3.json"
+  ],
+  "files_read_only": [
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/workstreams/W13.json",
+    "docs/workstreams/W13-1.json",
+    "docs/workstreams/W13-2.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/reports/w13-frozen-universe.json",
+    "docs/reports/w13-tranche-plan.json",
+    "docs/reports/w13-tranches/**",
+    "docs/reports/w13-deal-terms-package-request.json",
+    "docs/reports/external-delivery-receipts/DA-RP/**",
+    "docs/reports/external-delivery-receipts/DA-RU/**",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "The frozen universe and exact DA-RU package request from W13-1.",
+    "The restart-safe tranche outputs produced under W13-2 mechanics.",
+    "TECHNICAL-SPEC dated 2026-09-03: typed state, explicit failure recording and reproducible evidence remain required at reconciliation time.",
+    "DA-RP is only the shared 50 and is insufficient for final W13 package proof."
+  ],
+  "interfaces": [
+    "The DA-RU receipt request_binding must equal the exact W13 public-universe request path and current SHA-256 digest.",
+    "Exact-once coverage means each included transaction from the frozen plan appears in one and only one result after reconciliation.",
+    "Only `accepted` is ready for parent completion. `review_rejected`, `rule_excluded`, `typed_failure` and every other review, repair, missing or failure state block completion.",
+    "The reconciliation layer decides whether generated tranche outputs are complete enough for W13. It does not change tranche membership or rerun execution.",
+    "Final package proof means the DA-RU package member set equals the frozen included member set exactly. Missing, extra, duplicate or out-of-universe package members block completion."
+  ],
+  "start_after": [
+    "W13-1"
+  ],
+  "completion_requires": [
+    "DA-RU",
+    "W13-2"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A machine-readable reconciliation index for generated tranche outputs and the exact DA-RU package proof.",
+    "A deterministic parent-completion reducer that requires exact-once evidence-backed acceptance and rejects every missing, review, repair, exclusion-at-runtime or failure state.",
+    "Fixture-backed proof that partial or duplicated tranche execution cannot satisfy W13."
+  ],
+  "acceptance_criteria": [
+    "Every included transaction in the frozen plan appears exactly once with state `accepted` and a validated evidence path and digest under the same universe, plan and DA-RU receipt.",
+    "No transaction outside the frozen universe can appear in a successful reconciliation result.",
+    "Any non-accepted state, duplicate, missing, out-of-universe member, unsafe or stale evidence, any DA-RU receipt mismatch or any package-manifest membership mismatch blocks W13 completion.",
+    "The reconciliation output can bind W13 parent completion to every generated tranche in the frozen plan without hand-counting or narrative judgement."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W13-3.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w13-corpus-expansion/w13-3-coverage-reducer.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact reconciliation invariants enforced and one exact blocker only if repository evidence is insufficient to define exact-once parent completion around generated tranche outputs and pinned DA-RU identity.",
+  "review_state": "drafted"
+}

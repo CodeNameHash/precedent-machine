@@ -1,0 +1,2343 @@
+{
+ "artifact": "adjudication_list_v4",
+ "mapper_version": "mapping-v1.3.0",
+ "crosswalk_version": "v1.2",
+ "vocab_version": "v1.2",
+ "built_from": [
+  "db/crosswalk/adjudication-list-v3.json (175 rows)",
+  "db/crosswalk/adjudication-overrides-r3.json (120 accepted ids locked)",
+  "db/seeds/vocab/action_types.json + attributes.json + boundary_rules.json (v1.2 signed vocabulary)",
+  "Supabase occurrences/events/actions context (±4 same-deal occurrences + decided-action window per open row)"
+ ],
+ "note": "Step-7 round-4 artifact. The 120 rows decided through round 3 are LOCKED (decided_in marks round_1 vs round_3; round-3 decisions = the v3 proposal per Ben's accept-all, attrs from list-v3, comments carried as r3_comment). The 55 remaining rows are re-proposed by full-context reasoning (source=context_reasoning_v4), replacing the round-3 lexicon fallbacks: each proposal was made after reading the quote against its surrounding narrative thread (4 occurrences either side in the same deal) and the deal's already-decided action storyline. Only signed v1.2 types/attrs are proposed, except the three Ben-seen pending-vocab types (process_update_given, consortium_permission_conveyed, financing_support_provided), marked pending_vocab:true. term_keys in proposed_attrs is proposal shorthand for term_payload attachments. note fields carry response content, deadline subjects, management-presentation flags and permission outcomes per Ben's round-3 comment themes; v1.4 vocabulary gaps hit during reasoning are listed in v14_signals.",
+ "row_count": 175,
+ "locked_count": 120,
+ "open_count": 55,
+ "v4_confidence_tally": {
+  "medium": 22,
+  "high": 30,
+  "low": 3
+ },
+ "v4_type_distribution": {
+  "approach_made": 12,
+  "process_update_given": 10,
+  "term_position_stated": 7,
+  "board_authorized_action": 5,
+  "consortium_permission_conveyed": 5,
+  "market_check_outreach_made": 2,
+  "diligence_access_granted": 2,
+  "interest_declined_at_outreach": 2,
+  "board_met": 1,
+  "alternative_transaction_considered": 1,
+  "bid_guidance_given": 1,
+  "regulatory_clearance_received": 1,
+  "discussions_terminated": 1,
+  "financing_introduction_facilitated": 1,
+  "improvement_demanded": 1,
+  "financing_support_provided": 1,
+  "meeting_requested": 1,
+  "diligence_request_issued": 1
+ },
+ "v4_pending_vocab_count": 16,
+ "v4_pending_vocab_items": [
+  {
+   "occurrence_id": "2d3c6586-d33b-4dad-9e37-08fbc451a386",
+   "awaiting": "process_update_given"
+  },
+  {
+   "occurrence_id": "77c9343d-a3e5-499a-b4c6-935f9f9cb44b",
+   "awaiting": "process_update_given"
+  },
+  {
+   "occurrence_id": "159026df-d343-40d8-b612-388dbb636ae3",
+   "awaiting": "process_update_given"
+  },
+  {
+   "occurrence_id": "4b308184-ca36-4b0b-8238-5c9187204861",
+   "awaiting": "process_update_given"
+  },
+  {
+   "occurrence_id": "6c5d235e-4dea-4be3-bd62-21ef917be621",
+   "awaiting": "process_update_given"
+  },
+  {
+   "occurrence_id": "9b9d0e7e-6c82-49b1-9140-c7e09f11d2bb",
+   "awaiting": "process_update_given"
+  },
+  {
+   "occurrence_id": "56fc95c1-27ad-4c0d-a9d3-a47c510245ad",
+   "awaiting": "process_update_given"
+  },
+  {
+   "occurrence_id": "cd14f77c-f7a8-4b67-ad6e-35e4cdf5584f",
+   "awaiting": "process_update_given"
+  },
+  {
+   "occurrence_id": "b0962baa-821e-46e3-9f46-1eb14689d40a",
+   "awaiting": "financing_support_provided"
+  },
+  {
+   "occurrence_id": "b8007b5c-8026-4c5e-bb31-14e86e319c2f",
+   "awaiting": "process_update_given"
+  },
+  {
+   "occurrence_id": "3740b831-14d4-4b1f-ad69-14367a38997c",
+   "awaiting": "process_update_given"
+  },
+  {
+   "occurrence_id": "0389a531-3000-499a-aa1f-dc7e4711f14f",
+   "awaiting": "consortium_permission_conveyed"
+  },
+  {
+   "occurrence_id": "27dc76ec-bb03-4138-9b1f-13379885977a",
+   "awaiting": "consortium_permission_conveyed"
+  },
+  {
+   "occurrence_id": "3f97493c-bf84-4d04-aea8-354509790f20",
+   "awaiting": "consortium_permission_conveyed"
+  },
+  {
+   "occurrence_id": "fa644903-1c26-43b0-9983-2294ec53731e",
+   "awaiting": "consortium_permission_conveyed"
+  },
+  {
+   "occurrence_id": "ffc1564f-a041-44a2-a0d6-d7cb61aa8a73",
+   "awaiting": "consortium_permission_conveyed"
+  }
+ ],
+ "v14_signals": [
+  "diligence INFO provided vs ACCESS granted (Ben 45a37009): affirmative provision of specific data (Metsera clinical-data shares) needs a diligence_information_provided type or an info-vs-access facet on diligence_access_granted; also track given-vs-asked-for (Ben bd54275b).",
+  "process_update_given (item 6) confirmed load-bearing: 10 of 55 open rows are target-side conveyances of process status or competing-offer receipt (Covance, Redfin, Prometheus, Metsera, Envestnet D&A).",
+  "consortium_permission_conveyed (item 7) confirmed: 5 Forest City rows are club-deal permission denied/granted/structured; a permission_outcome attribute {granted|denied|proposed} would remove the note-field workaround.",
+  "financing_support_provided (item 8) confirmed: SecureWorks Sep 30-Oct 18 support campaign is beyond financing_introduction_facilitated.",
+  "bid solicitation without guidance: target urging a party to 'submit an offer quickly' (Prometheus Parties W/X) has no type — bid_guidance_given implies terms guidance; consider bid_solicited or a solicitation facet on approach_made.",
+  "response-to-approach: a reply probing an approach before any proposal exists (Covance 'was there something specific') has no type; proposal_response_given presupposes a proposal.",
+  "passive non-engagement (Ben f01e3e9c): narrated silent non-bids (Dyax Party A never expressed interest) need a home distinct from interest_declined_at_outreach.",
+  "shareholder/activist engagement: target-initiated feedback solicitation from activists (Forest City Starboard/Scopia) fits no type; F16 types are all disclosure-shaped.",
+  "term_key gap: failed-deal economic interest / alternative-structure stake (Metsera Party 1 50% clause) has no term_payload key.",
+  "reverse-diligence scope: diligence_request_issued cannot mark reverse direction (Forest City Strategic A request) except in free text.",
+  "response-content capture (Ben a2f9bb7d/d6ad3501): note fields used throughout for what the counterparty replied; a structured response_content attr would formalize it.",
+  "deadline_subject (Ben 3c00b41c): deadline rows need a deadline-for-WHAT field; carried in notes here.",
+  "management presentations (Ben bc03fa22): meeting rows should mark management-presentation character; flagged in notes on Metsera/Redfin rows.",
+  "declined-but-access (Ben ba4bcbf4): 'not enough value but diligence access granted' combination type still outstanding (not among these 55 but confirmed adjacent)."
+ ],
+ "rows": [
+  {
+   "occurrence_id": "a2f9bb7d-a4b8-4a21-8af9-e46d15266c70",
+   "deal": "13894e33-b5b6-4412-96bb-940b841d5130",
+   "date": "2025-12-11",
+   "old_event_type": "outreach_by_target",
+   "quote": "The SkyWater Board directed representatives of Goldman Sachs, after it completed further review of the IonQ proposal, to inform IonQ’s advisors that SkyWater was prepared to continue discussions, but that IonQ would need to provide an improved proposal with respect to both price and consideration mix after conducting due diligence.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "response_valence": "counter",
+    "on_behalf_of": "board"
+   },
+   "decided_in": "round_3",
+   "r3_comment": "Do we capture the content of the response as well? We should..!"
+  },
+  {
+   "occurrence_id": "f2406cf1-a4b6-4660-a97f-9a2348f4d275",
+   "deal": "13894e33-b5b6-4412-96bb-940b841d5130",
+   "date": "2025-12-23",
+   "old_event_type": "outreach_by_target",
+   "quote": "On December 23, 2025, a virtual data room containing SkyWater information was made available to IonQ and its advisors for due diligence review purposes.",
+   "locked": true,
+   "decided_action_type": "diligence_access_granted",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "a701b61e-e931-4e21-9203-88501e5c838b",
+   "deal": "13894e33-b5b6-4412-96bb-940b841d5130",
+   "date": "2026-01-12",
+   "old_event_type": "outreach_by_target",
+   "quote": "Later on January 12, 2026, Mr. Baxter, on behalf of the SkyWater Board, delivered a written counterproposal to Mr. de Masi, as representative of IonQ and the IonQ Board. Under SkyWater’s counterproposal, SkyWater stockholders would receive $34.00 in total per share of SkyWater common stock, consisting of $22.10 per share in cash (65% of the total) and $11.90 per share in IonQ common stock (35% of the total). The counterproposal increased the symmetrical collar from 12% to 25%, with the collar to be based on a 20-day VWAP. Mr. Baxter also stated that SkyWater would require reciprocal due diligence for SkyWater and its advisors to evaluate IonQ’s financial condition, operational capabilities and strategic plans.",
+   "locked": true,
+   "decided_action_type": "counterproposal_made",
+   "decided_attrs": {},
+   "decided_in": "round_3",
+   "r3_comment": "Do we capture terms of the counterproposal?"
+  },
+  {
+   "occurrence_id": "2d3c6586-d33b-4dad-9e37-08fbc451a386",
+   "deal": "13894e33-b5b6-4412-96bb-940b841d5130",
+   "date": "2026-01-13",
+   "old_event_type": "outreach_by_target",
+   "quote": "Mr. Baxter responded that SkyWater’s legal team was reviewing the draft agreements and working on revised drafts that would be in a position to send later in the week if the parties were able to reach an agreement on financial terms.",
+   "proposed_action_type": "process_update_given",
+   "proposed_attrs": {},
+   "confidence": "medium",
+   "rationale": "Responds to IonQ's same-day (Jan 13) request for revised drafts one row later/earlier in the thread: Baxter conveys drafting status ('revised drafts later in the week if financial terms agreed'), a status conveyance, not a new approach.",
+   "source": "context_reasoning_v4",
+   "pending_vocab": true,
+   "note": "Response content: drafts ready later in week, conditioned on financial-terms agreement."
+  },
+  {
+   "occurrence_id": "10cbdad5-9cf6-49aa-a5fe-304e83994d72",
+   "deal": "13894e33-b5b6-4412-96bb-940b841d5130",
+   "date": "2026-01-19",
+   "old_event_type": "outreach_by_target",
+   "quote": "On January 19, 2026, Mr. Baxter delivered a written counterproposal to Mr. de Masi. SkyWater agreed to IonQ’s “best and final” offer price and consideration mix, contingent on IonQ’s acceptance of a 25% symmetrical collar based on a 20-day VWAP, a reduced termination fee payable by SkyWater of 2.5% of SkyWater’s fully diluted equity value, and a reverse termination fee payable by IonQ of 6.75% of SkyWater’s fully diluted equity value, as well as completion of SkyWater’s reverse due diligence on IonQ’s business.",
+   "locked": true,
+   "decided_action_type": "counterproposal_made",
+   "decided_attrs": {},
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "d598212d-2636-4dfa-b35c-d2220dad4431",
+   "deal": "13894e33-b5b6-4412-96bb-940b841d5130",
+   "date": "2026-01-19",
+   "old_event_type": "outreach_by_target",
+   "quote": "On January 19, 2026, representatives of Goldman Sachs provided Cantor Fitzgerald with SkyWater’s due diligence request list for reverse due diligence on IonQ, as well as a request for a due diligence call to be held with IonQ representatives.",
+   "locked": true,
+   "decided_action_type": "diligence_request_issued",
+   "decided_attrs": {},
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "616d58e0-a43a-47dc-abaf-4799ea2d4f72",
+   "deal": "13894e33-b5b6-4412-96bb-940b841d5130",
+   "date": "2026-01-26",
+   "old_event_type": "announcement",
+   "quote": "On the morning of January 26, 2026, IonQ and SkyWater issued a press release announcing the execution of the Merger Agreement.",
+   "locked": true,
+   "decided_action_type": "transaction_announced",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "76a7f217-4b46-49a6-a029-820658830da4",
+   "deal": "1f80bec7-294b-4590-b861-2c156e75aadc",
+   "date": "2022-04-21",
+   "old_event_type": "process_paused",
+   "quote": "Thereafter, Bain and its advisors conducted due diligence on the Company, including through a number of discussions with representatives of the Company and its advisors in various functions and the parties explored such a transaction until late April 2022, but no transaction ultimately resulted.",
+   "locked": true,
+   "decided_action_type": "discussions_terminated",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "4c5acadf-e804-4c16-bfe1-9e0ea95d8577",
+   "deal": "1f80bec7-294b-4590-b861-2c156e75aadc",
+   "date": "2023-01-01",
+   "old_event_type": "outreach_by_target",
+   "quote": "In January 2023, in connection with ongoing strategic review, a financial advisory firm representing the Company contacted representatives of Bain to gauge potential interest in a strategic transaction involving the sale of the Company.",
+   "locked": true,
+   "decided_action_type": "approach_made",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "15095d7c-3bda-49fe-9faa-94c79d673663",
+   "deal": "1f80bec7-294b-4590-b861-2c156e75aadc",
+   "date": "2023-01-21",
+   "old_event_type": "process_paused",
+   "quote": "In late-January 2023, Potential Bain Partner 1 notified the Company that it was unable to be party to a proposal to acquire the Company at a price per share that would have represented a premium to the Company’s then-current trading price.",
+   "locked": true,
+   "decided_action_type": "party_withdrew_from_process",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "dd0a7f80-afe6-4494-8756-7942cef7093b",
+   "deal": "1f80bec7-294b-4590-b861-2c156e75aadc",
+   "date": "2023-12-14",
+   "old_event_type": "announcement",
+   "quote": "On December 14, 2023, Bloomberg reported that the Company was exploring the sale of its D&A Business and had hired an advisor to help solicit interest from potential buyers.",
+   "locked": true,
+   "decided_action_type": "media_report_published",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "38250a90-3777-46bc-a6fe-39d292d1cb63",
+   "deal": "1f80bec7-294b-4590-b861-2c156e75aadc",
+   "date": "2024-01-08",
+   "old_event_type": "announcement",
+   "quote": "On January 8, 2024, the Company reported that Mr. Crager would step down as the Company’s Chief Executive Officer, effective March 31, 2024, and that Jim Fox, Chairman of the Board, would serve as the Company’s Interim Chief Executive Officer commencing on April 1, 2024.",
+   "locked": true,
+   "decided_action_type": "public_statement_issued",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "e4344768-63bc-4f1a-9d7e-4cc5e7c62972",
+   "deal": "1f80bec7-294b-4590-b861-2c156e75aadc",
+   "date": "2024-03-29",
+   "old_event_type": "outreach_by_target",
+   "quote": "Mr. Fox would communicate to representatives of Bain that the Board was considering the March Bain Proposal (which he did on March 29, 2024)",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "response_valence": "defer"
+   },
+   "decided_in": "round_3",
+   "r3_comment": "But we should note the response is just a wait and see"
+  },
+  {
+   "occurrence_id": "7882b1a8-c721-4c34-97cb-67818ebee31f",
+   "deal": "1f80bec7-294b-4590-b861-2c156e75aadc",
+   "date": "2024-04-17",
+   "old_event_type": "outreach_by_target",
+   "quote": "Following the meeting on April 17, 2024, representatives of Morgan Stanley contacted representatives of Bain to inform Bain of the Board’s response.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "on_behalf_of": "board"
+   },
+   "decided_in": "round_3",
+   "r3_comment": "But as I tracked elsewhere, we need to pickup what the content of that was from earlier/other paras"
+  },
+  {
+   "occurrence_id": "206464bf-7b5d-4604-b047-84890646bfcb",
+   "deal": "1f80bec7-294b-4590-b861-2c156e75aadc",
+   "date": "2024-04-20",
+   "old_event_type": "outreach_by_target",
+   "quote": "On April 20, 2024, the Company provided representatives of Bain access to a virtual data room containing non-public information regarding the Company (the “Virtual Data Room”).",
+   "locked": true,
+   "decided_action_type": "diligence_access_granted",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "879f757f-aff2-45a9-b8aa-8e1a5fdbc5eb",
+   "deal": "1f80bec7-294b-4590-b861-2c156e75aadc",
+   "date": "2024-04-29",
+   "old_event_type": "outreach_by_target",
+   "quote": "As part of ongoing discussions, representatives of Morgan Stanley subsequently notified each of Bain, Strategic Party A and Financial Sponsor A that they should submit a revised proposal by May 20, 2024.",
+   "locked": true,
+   "decided_action_type": "deadline_imposed",
+   "decided_attrs": {
+    "deadline_date": "May 20, 2024"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "1d059b1c-bb4a-4bff-901a-7e9ff4f67532",
+   "deal": "1f80bec7-294b-4590-b861-2c156e75aadc",
+   "date": "2024-05-01",
+   "old_event_type": "outreach_by_target",
+   "quote": "In connection with the D&A Business sale process, during the period from mid-February to early May 2024, the D&A Business Financial Advisor conducted broad outreach to potential strategic and financial counterparties (including to an affiliate of Bain) to gauge their potential interest in acquiring the D&A Business.",
+   "locked": true,
+   "decided_action_type": "market_check_outreach_made",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "ea458650-af73-404f-9f57-3b793f76bebe",
+   "deal": "1f80bec7-294b-4590-b861-2c156e75aadc",
+   "date": "2024-05-23",
+   "old_event_type": "outreach_by_target",
+   "quote": "The Board directed Morgan Stanley to communicate with each Bidder and instruct each Bidder that final bids would be due by June 19, 2024, with the aim of having complete diligence and fully committed financing by that date (which Morgan Stanley did thereafter).",
+   "locked": true,
+   "decided_action_type": "deadline_imposed",
+   "decided_attrs": {
+    "deadline_date": "June 19, 2024"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "b5da2f93-ec04-43a7-8591-a78a6bd2179e",
+   "deal": "1f80bec7-294b-4590-b861-2c156e75aadc",
+   "date": "2024-06-12",
+   "old_event_type": "process_paused",
+   "quote": "On June 12, 2024, Financial Sponsor A submitted a letter to Mr. Fox (the “June 12 Letter”) that stated that, following internal discussions, Financial Sponsor A had decided it would not be continuing discussions with the Company with respect to a potential strategic transaction due to its inability to submit a final proposal on the timeline requested.",
+   "locked": true,
+   "decided_action_type": "party_withdrew_from_process",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "be27a1d3-8902-4585-b763-8b186a46e58c",
+   "deal": "1f80bec7-294b-4590-b861-2c156e75aadc",
+   "date": "2024-06-13",
+   "old_event_type": "outreach_by_target",
+   "quote": "On June 13, 2024, representatives of Morgan Stanley contacted Financial Sponsor A to discuss additional detail on what information Financial Sponsor A felt had not been provided.",
+   "proposed_action_type": "approach_made",
+   "proposed_attrs": {
+    "first_contact": "false"
+   },
+   "confidence": "medium",
+   "rationale": "Morgan Stanley re-contacts Financial Sponsor A one day after Sponsor A's June 12 withdrawal letter (party_withdrew_from_process two rows earlier), probing its complaint about unprovided information — a re-contact after a break, BR-10.",
+   "source": "context_reasoning_v4",
+   "note": "Subject is diligence-INFO adequacy (what Sponsor A felt had not been provided) — Ben's access-vs-info distinction."
+  },
+  {
+   "occurrence_id": "77c9343d-a3e5-499a-b4c6-935f9f9cb44b",
+   "deal": "1f80bec7-294b-4590-b861-2c156e75aadc",
+   "date": "2024-06-16",
+   "old_event_type": "outreach_by_target",
+   "quote": "On June 16, 2024 and June 17, 2024, with the authorization of the Board, representatives of the Company provided each of the active Bidders with a verbal update on the Company’s ongoing process to sell the D&A Business (the “D&A Business Process Update”).",
+   "proposed_action_type": "process_update_given",
+   "proposed_attrs": {
+    "process_scope": "main_deal"
+   },
+   "confidence": "high",
+   "rationale": "Board-authorized verbal update to the main-deal Bidders on the status of the parallel D&A divestiture process — precisely the target-side process-status conveyance the pending item-6 type covers.",
+   "source": "context_reasoning_v4",
+   "pending_vocab": true,
+   "note": "Update SUBJECT is the divestiture process; the conveyance itself sits in the main-deal track (process_scope=main_deal, subject noted here)."
+  },
+  {
+   "occurrence_id": "57172b7d-96eb-42da-abb8-d60a56aeca76",
+   "deal": "1f80bec7-294b-4590-b861-2c156e75aadc",
+   "date": "2024-06-17",
+   "old_event_type": "process_paused",
+   "quote": "Financial Sponsor A responded four days later, on June 17, 2024, and re-affirmed that it did not wish to continue in the process, as outlined in the June 12 Letter.",
+   "locked": true,
+   "decided_action_type": "party_withdrew_from_process",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "88681d3a-ab1a-4de8-a8d6-79df0cfa559a",
+   "deal": "1f80bec7-294b-4590-b861-2c156e75aadc",
+   "date": "2024-06-21",
+   "old_event_type": "outreach_by_target",
+   "quote": "Also on June 21, 2024, Mr. Fox contacted a senior representative of Financial Sponsor A who stated that Financial Sponsor A was not in a position to make a revised offer for the Company.",
+   "proposed_action_type": "approach_made",
+   "proposed_attrs": {
+    "first_contact": "false"
+   },
+   "confidence": "medium",
+   "rationale": "Mr. Fox re-contacts Financial Sponsor A after its June 12/17 withdrawal (process_paused rows precede); the contact is the action, Sponsor A's reply is the content.",
+   "source": "context_reasoning_v4",
+   "note": "Response content: Sponsor A 'not in a position to make a revised offer' — a passive stay-out, per Ben's affirmative-exit vs no-bid tracking."
+  },
+  {
+   "occurrence_id": "5214f61e-482f-43de-b299-c3ec9e40d96f",
+   "deal": "448e524f-19b0-4b5c-837b-7d5cabbc0fb0",
+   "date": "2015-09-21",
+   "old_event_type": "outreach_by_target",
+   "quote": "On September 21, 2015, Mr. Christensen contacted Mr. Enyedy of Shire to inform him that Dyax was not interested in discussing the potential transaction reflected in the $33.50 proposal.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "response_valence": "reject"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "c38714fd-5ea2-48ea-a34b-d46fe70a7be7",
+   "deal": "448e524f-19b0-4b5c-837b-7d5cabbc0fb0",
+   "date": "2015-09-23",
+   "old_event_type": "outreach_by_target",
+   "quote": "Following this meeting, Mr. Christensen communicated to Mr. Enyedy his acceptance of the invitation to meet but reiterated Dyax’s views that the $33.50 proposal was insufficient to warrant discussions regarding a potential transaction between Dyax and Shire.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "response_valence": "reject"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "81ef7c69-1637-4bc1-828d-78463c0483bf",
+   "deal": "448e524f-19b0-4b5c-837b-7d5cabbc0fb0",
+   "date": "2015-10-16",
+   "old_event_type": "outreach_by_target",
+   "quote": "On the same day following Dyax’s board meeting, Mr. Christensen called Dr. Ornskov to communicate Dyax’s counter-proposal, as instructed by the board of directors.",
+   "locked": true,
+   "decided_action_type": "counterproposal_made",
+   "decided_attrs": {},
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "9902a667-852e-4c52-9337-014a7f944075",
+   "deal": "448e524f-19b0-4b5c-837b-7d5cabbc0fb0",
+   "date": "2015-10-16",
+   "old_event_type": "outreach_by_target",
+   "quote": "Mr. Christensen also briefed the board of directors on the telephone conversation he had with a representative of Party A the previous week, and the directors noted that even though there was sufficient opportunity for the representative of Party A to express interest in discussing a potential strategic transaction, the representative of Party A did not do so, which was an indication that Party A was most likely not interested in pursuing a strategic transaction with Dyax.",
+   "proposed_action_type": "board_met",
+   "proposed_attrs": {},
+   "confidence": "low",
+   "rationale": "The utterance is Christensen briefing the Dyax board inside the Oct 16 meeting cluster; the underlying fact (Party A never expressed interest on the prior week's call) is a narrated passive non-engagement with no signed action type.",
+   "source": "context_reasoning_v4",
+   "note": "v1.4 gap: passive non-engagement / no-bid narration (Ben f01e3e9c) — Party A did not affirmatively decline, it simply never engaged."
+  },
+  {
+   "occurrence_id": "7cda14af-a48e-4aba-acf6-0f7f821044cf",
+   "deal": "448e524f-19b0-4b5c-837b-7d5cabbc0fb0",
+   "date": "2015-10-22",
+   "old_event_type": "outreach_by_target",
+   "quote": "On the same day following Dyax’s board meeting, Mr. Christensen called Dr. Ornskov of Shire to convey the decision of Dyax’s board of directors to proceed with discussions with Shire, and representatives of Sullivan & Cromwell sent an initial draft of the merger agreement to representatives of Ropes & Gray.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "response_valence": "accept",
+    "on_behalf_of": "board"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "a996d81e-9e58-42a9-b71f-548a96b19be6",
+   "deal": "448e524f-19b0-4b5c-837b-7d5cabbc0fb0",
+   "date": "2015-11-02",
+   "old_event_type": "announcement",
+   "quote": "On November 2, 2015, prior to the opening of trading on NASDAQ, Mr. Christensen and Dr. Ornskov exchanged e-mails confirming their agreement to the terms of the merger agreement and CVR agreement, and Shire, SPI, Merger Sub and Dyax executed the merger agreement. Dyax and Shire subsequently issued a joint press release announcing the execution of the merger agreement.",
+   "locked": true,
+   "decided_action_type": "transaction_announced",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "88ec8b5c-68ae-40b7-a0d0-99874bf48323",
+   "deal": "4f015417-0845-406a-b6ea-e606faf37e46",
+   "date": "2010-07-01",
+   "old_event_type": "outreach_by_target",
+   "quote": "In that context, in the second half of 2010 and beginning of 2011, the Covance board and senior management, with the assistance of Covance’s financial and legal advisors, considered a number of potential acquisition transactions in the clinical research sector, as well as organic actions, that could help Covance increase its scale, technical scope and geographic footprint. After considering the various strategic benefits, risks and opportunities associated with a number of potential alternatives, including potential acquisition candidates and merger candidates, the Covance board concluded that, from the perspective of Covance’s stockholders, a transaction with a company we refer to in this proxy statement/prospectus as “Company A” was the most compelling and authorized management to pursue a combination with Company A.",
+   "proposed_action_type": "alternative_transaction_considered",
+   "proposed_attrs": {},
+   "confidence": "high",
+   "rationale": "Covance board and management 'considered a number of potential acquisition transactions ... as well as organic actions' in 2010-11 — internal consideration of alternatives, not any counterparty contact.",
+   "source": "context_reasoning_v4"
+  },
+  {
+   "occurrence_id": "fea62a29-b4e5-4537-8703-02679aa73283",
+   "deal": "4f015417-0845-406a-b6ea-e606faf37e46",
+   "date": "2012-12-17",
+   "old_event_type": "outreach_by_target",
+   "quote": "The Covance board then instructed Mr. Herring to contact Mr. King and convey the response of the Covance board. Mr. Herring then contacted Mr. King and did so.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "on_behalf_of": "board"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "05f8fb5c-e462-49f3-82f4-52979462c8f3",
+   "deal": "4f015417-0845-406a-b6ea-e606faf37e46",
+   "date": "2013-02-12",
+   "old_event_type": "outreach_by_target",
+   "quote": "After discussion, the Covance board concluded that the LabCorp proposal undervalued Covance and that LabCorp would need to move substantially higher on price in order for Covance to engage in discussions. The Covance board instructed Mr. Herring to contact Mr. King to let him know of the Covance board’s conclusion. Mr. Herring then contacted Mr. King to apprise him of the Covance board’s response to the LabCorp proposal.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "response_valence": "counter",
+    "on_behalf_of": "board"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "2a3b37d0-9737-4a31-b143-51c3acf942b5",
+   "deal": "4f015417-0845-406a-b6ea-e606faf37e46",
+   "date": "2013-02-12",
+   "old_event_type": "outreach_by_target",
+   "quote": "The Covance board instructed Mr. Herring to contact Mr. King to let him know of the Covance board’s conclusion. Mr. Herring then contacted Mr. King to apprise him of the Covance board’s response to the LabCorp proposal.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "on_behalf_of": "board"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "7045dc08-8c16-4a62-b885-61cf5a330215",
+   "deal": "4f015417-0845-406a-b6ea-e606faf37e46",
+   "date": "2013-03-04",
+   "old_event_type": "outreach_by_target",
+   "quote": "On March 4, 2013, Mr. Herring responded to Mr. King declining to provide such information unless LabCorp submitted an improved proposal.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "response_valence": "counter"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "3651b84e-655d-42f4-9d2d-7e0306fdeb24",
+   "deal": "4f015417-0845-406a-b6ea-e606faf37e46",
+   "date": "2013-03-18",
+   "old_event_type": "process_paused",
+   "quote": "On March 18, 2013, Mr. Herring provided Mr. King with limited additional nonpublic information. Shortly thereafter the parties terminated negotiations due to an inability to agree on price.",
+   "locked": true,
+   "decided_action_type": "discussions_terminated",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "9c366a17-b175-4413-b1f1-8ccbfd0faff9",
+   "deal": "4f015417-0845-406a-b6ea-e606faf37e46",
+   "date": "2013-03-18",
+   "old_event_type": "process_paused",
+   "quote": "Shortly thereafter the parties terminated negotiations due to an inability to agree on price.",
+   "locked": true,
+   "decided_action_type": "discussions_terminated",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "bd54275b-bf6c-4d45-8c0c-2dfe07f7c1da",
+   "deal": "4f015417-0845-406a-b6ea-e606faf37e46",
+   "date": "2013-03-18",
+   "old_event_type": "outreach_by_target",
+   "quote": "On March 18, 2013, Mr. Herring provided Mr. King with limited additional nonpublic information.",
+   "locked": true,
+   "decided_action_type": "diligence_access_granted",
+   "decided_attrs": {
+    "scope": "limited"
+   },
+   "decided_in": "round_3",
+   "r3_comment": "Need to be clear about how much diligence access given. Would also want to track what was given vs what was asked for"
+  },
+  {
+   "occurrence_id": "159026df-d343-40d8-b612-388dbb636ae3",
+   "deal": "4f015417-0845-406a-b6ea-e606faf37e46",
+   "date": "2014-10-02",
+   "old_event_type": "outreach_by_target",
+   "quote": "On October 2, 2014, Mr. Herring contacted the chief executive officer of Company A and informed him that Covance was considering potential alternative transactions, and that those alternatives would likely make a transaction with Company A not feasible for the foreseeable future, if at all. Mr. Herring asked the chief executive officer of Company A to let him know if Company A was still interested in a potential transaction and that, if so, it should provide Covance with an indicative value proposal. Mr. Herring said that time was of the essence since Covance was considering different alternatives, and requested that Company A respond early in the following week.",
+   "proposed_action_type": "process_update_given",
+   "proposed_attrs": {
+    "posture": [
+     "competing_alternative_leverage",
+     "urgency_pressure"
+    ]
+   },
+   "confidence": "medium",
+   "rationale": "Herring tells Company A's CEO that Covance is considering alternative transactions that would likely foreclose a Company A deal and that time is of the essence — a process-status conveyance used as leverage, days before the Oct 9 LabCorp approach.",
+   "source": "context_reasoning_v4",
+   "pending_vocab": true,
+   "note": "Also invites Company A to submit an indicative value proposal if still interested."
+  },
+  {
+   "occurrence_id": "c3a14c04-ccbb-4313-96a4-61e15f853acd",
+   "deal": "4f015417-0845-406a-b6ea-e606faf37e46",
+   "date": "2014-10-10",
+   "old_event_type": "outreach_by_target",
+   "quote": "Mr. Herring responded to Mr. King on October 10, 2014, asking if there was something specific Mr. King wished to discuss.",
+   "proposed_action_type": "approach_made",
+   "proposed_attrs": {
+    "first_contact": "false",
+    "terms_indicated": "false"
+   },
+   "confidence": "low",
+   "rationale": "Board-authorized reply probing LabCorp's Oct 9 meeting suggestion ('asking if there was something specific'); a contact continuing the opening exchange, but the vocabulary has no reply-to-approach type.",
+   "source": "context_reasoning_v4",
+   "note": "v1.4 gap: response-to-approach without any proposal on the table (proposal_response_given presupposes a proposal)."
+  },
+  {
+   "occurrence_id": "4b308184-ca36-4b0b-8238-5c9187204861",
+   "deal": "4f015417-0845-406a-b6ea-e606faf37e46",
+   "date": "2014-10-14",
+   "old_event_type": "outreach_by_target",
+   "quote": "On October 14, 2014, a representative of Goldman Sachs spoke with Mr. King. The representative informed Mr. King that Covance was considering different strategic alternatives and that, if LabCorp were interested in a strategic combination with Covance, it should act promptly or the opportunity would likely be foreclosed.",
+   "proposed_action_type": "process_update_given",
+   "proposed_attrs": {
+    "posture": [
+     "urgency_pressure",
+     "competing_alternative_leverage"
+    ]
+   },
+   "confidence": "medium",
+   "rationale": "Goldman tells Mr. King Covance is weighing strategic alternatives and LabCorp must 'act promptly or the opportunity would likely be foreclosed' — a process-status steer sitting between Company A/B's Oct 13 responses and the Oct 14 NDA/projections decision.",
+   "source": "context_reasoning_v4",
+   "pending_vocab": true,
+   "note": "Act-promptly ultimatum has no stated date, so posture (urgency) rather than deadline_imposed."
+  },
+  {
+   "occurrence_id": "109e8cf7-75ec-4853-a78d-00002938fb42",
+   "deal": "4f015417-0845-406a-b6ea-e606faf37e46",
+   "date": "2014-10-24",
+   "old_event_type": "outreach_by_target",
+   "quote": "On October 24, 2014, Covance provided LabCorp with access to its data room and on October 28, 2014, LabCorp provided Covance with access to its data room.",
+   "locked": true,
+   "decided_action_type": "diligence_access_granted",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "e15f0eef-6cae-487e-89d5-57bdd7ed866c",
+   "deal": "4f015417-0845-406a-b6ea-e606faf37e46",
+   "date": "2014-11-01",
+   "old_event_type": "process_paused",
+   "quote": "In light of the fact that key open issues remained in the merger agreement discussions with LabCorp and that Mr. Herring would likely be required to negotiate those directly with Mr. King, Mr. Herring informed Mr. King on November 1, 2014 that he was suspending any discussions with LabCorp over any employment terms until negotiations on the key open points in the merger agreement were complete.",
+   "locked": true,
+   "decided_action_type": "discussions_paused",
+   "decided_attrs": {
+    "firmness": "qualified",
+    "reengagement_timeline": "until negotiations on the key open points in the merger agreement were complete"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "d16e97fb-8dad-4c60-889c-365608b03c85",
+   "deal": "4f015417-0845-406a-b6ea-e606faf37e46",
+   "date": "2014-11-02",
+   "old_event_type": "outreach_by_target",
+   "quote": "In the morning of November 2, 2014, Mr. Herring sent to Mr. King a letter outlining a proposal to finalize the open terms in the merger agreement. The letter proposed (1) establishing the exchange ratio of 0.2686 LabCorp shares for each Covance share, (2) a regulatory break-up fee payable by LabCorp under certain circumstances of 5% of the equity value of the transaction,",
+   "locked": true,
+   "decided_action_type": "counterproposal_made",
+   "decided_attrs": {},
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "fb74c92b-59dd-473e-a109-a89d248ebd3c",
+   "deal": "4f015417-0845-406a-b6ea-e606faf37e46",
+   "date": "2014-11-02",
+   "old_event_type": "outreach_by_target",
+   "quote": "(3) a break-up fee payable by Covance in order to terminate the agreement to take a superior proposal of 3% of equity value, (4) LabCorp match rights of five business days, with two business days for subsequent matches and (5) an expense reimbursement to LabCorp of 50% of LabCorp’s expenses (up to $40 million) if the merger agreement was terminated due to Covance stockholders not approving the transaction or due to a Covance breach of the agreement.",
+   "proposed_action_type": "term_position_stated",
+   "proposed_attrs": {
+    "term_keys": [
+     "termination_fee",
+     "matching_rights",
+     "expense_reimbursement"
+    ]
+   },
+   "confidence": "medium",
+   "rationale": "Clauses (3)-(5) of Herring's Nov 2 letter proposing final open merger-agreement terms (the letter row is the decided approach/proposal earlier the same day); each clause is a stated term position, not a separate outreach.",
+   "source": "context_reasoning_v4",
+   "note": "Fragment row: break-fee 3%, 5-business-day match rights, 50%/$40M expense reimbursement."
+  },
+  {
+   "occurrence_id": "f7e0b723-f253-42f3-bb18-4680c38d2fd8",
+   "deal": "4f015417-0845-406a-b6ea-e606faf37e46",
+   "date": "2014-11-03",
+   "old_event_type": "announcement",
+   "quote": "Later on November 2, 2014, Covance and LabCorp executed the merger agreement, and the parties issued a joint press release on the morning of November 3, 2014 announcing the execution of the merger agreement.",
+   "locked": true,
+   "decided_action_type": "transaction_announced",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "9e77b849-6586-4381-b020-21f32be9b5b4",
+   "deal": "4f015417-0845-406a-b6ea-e606faf37e46",
+   "date": null,
+   "old_event_type": "process_paused",
+   "quote": "Mr. Herring informed the Covance board that he had conveyed similar thoughts to the chief executive officer of Company A during the meeting, and that the chief executive officer of Company A had said he would consider the matter further. As a result, the Covance board told Mr. Herring that there was no need for him to respond to Company A any further at this time.",
+   "locked": true,
+   "decided_action_type": "discussions_paused",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "3322dee4-f385-41ef-89fc-1c15f9c214a1",
+   "deal": "7dc3a05f-b170-4d59-a255-b7103cca16e1",
+   "date": "2025-08-08",
+   "old_event_type": "outreach_by_target",
+   "quote": "Mr. Buck subsequently informed Mr. Essaid of the TopBuild board’s determination on August 8, 2025.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "on_behalf_of": "board"
+   },
+   "decided_in": "round_3",
+   "r3_comment": "Possibly but we can't see here what was said on Aug 8 board"
+  },
+  {
+   "occurrence_id": "d85d1ed8-bbdf-4ad5-a586-fd70b64d1f06",
+   "deal": "7dc3a05f-b170-4d59-a255-b7103cca16e1",
+   "date": "2026-02-19",
+   "old_event_type": "process_paused",
+   "quote": "On February 19, 2026, Mr. Buck spoke to Mr. Essaid and informed him that he had briefed the TopBuild board and that, while the February 11 Meeting was productive, TopBuild was not prepared to proceed at that time.",
+   "locked": true,
+   "decided_action_type": "discussions_paused",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "ff2b7b2b-e828-4363-8ff6-37ce34134a4e",
+   "deal": "7dc3a05f-b170-4d59-a255-b7103cca16e1",
+   "date": "2026-03-01",
+   "old_event_type": "outreach_by_target",
+   "quote": "Representatives of TopBuild’s financial advisors also indicated that they had held, at the direction of the TopBuild board, confidential high-level conversations in late February and March 2026 with certain parties viewed as the most likely potential counterparties without mentioning TopBuild by name.",
+   "proposed_action_type": "market_check_outreach_made",
+   "proposed_attrs": {
+    "check_type": "soft"
+   },
+   "confidence": "high",
+   "rationale": "Board-directed 'confidential high-level conversations' with the most likely counterparties 'without mentioning TopBuild by name', run while QXO's Feb 27 proposal was pending — a textbook anonymous soft market check.",
+   "source": "context_reasoning_v4"
+  },
+  {
+   "occurrence_id": "0f1aaa5d-026d-4611-9d68-762f368a5d0d",
+   "deal": "7dc3a05f-b170-4d59-a255-b7103cca16e1",
+   "date": "2026-03-02",
+   "old_event_type": "outreach_by_target",
+   "quote": "On March 2, 2026, Mr. Essaid was contacted, on behalf and at the direction of TopBuild, by representatives from Goldman Sachs and RBCCM to discuss QXO submitting a revised proposal.",
+   "proposed_action_type": "bid_guidance_given",
+   "proposed_attrs": {},
+   "confidence": "medium",
+   "rationale": "Follows the Mar 1 call where Buck flagged the Feb 27 Proposal's VWAP shortfall; TopBuild's bankers contact QXO 'to discuss QXO submitting a revised proposal' — a steer to rebid (QXO submits the March 3 Proposal next row), guidance rather than a formal counter (Ben 27cbc758).",
+   "source": "context_reasoning_v4",
+   "note": "Guidance content: revised proposal invited after headline-price-below-$505 feedback."
+  },
+  {
+   "occurrence_id": "fbb3cd2f-a819-435d-b65c-9ba916ae0b6d",
+   "deal": "7dc3a05f-b170-4d59-a255-b7103cca16e1",
+   "date": "2026-03-27",
+   "old_event_type": "process_paused",
+   "quote": "Subsequent to the completion of the in-person management meetings, on March 27, 2026, Messrs. Jacobs and Essaid called Mr. Buck to inform him that QXO had determined not to proceed with a transaction at that time given volatility in the trading prices for QXO shares and the capital markets and that discussions would need to be paused (the “March 27 QXO Communication”).",
+   "locked": true,
+   "decided_action_type": "discussions_paused",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "76bff8b7-9c11-4f75-9509-67459a77816a",
+   "deal": "7dc3a05f-b170-4d59-a255-b7103cca16e1",
+   "date": "2026-03-28",
+   "old_event_type": "outreach_by_target",
+   "quote": "Following discussion, the TopBuild board instructed management, working with Jones Day, to inform QXO that TopBuild was terminating further discussions of a potential strategic transaction with QXO, which message was relayed later that day by a representative of Jones Day.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "response_valence": "reject",
+    "on_behalf_of": "board"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "cf9ee3df-cac0-4fd0-802c-859dfe4d1d95",
+   "deal": "7dc3a05f-b170-4d59-a255-b7103cca16e1",
+   "date": "2026-04-19",
+   "old_event_type": "announcement",
+   "quote": "On April 19, 2026, TopBuild and QXO issued a joint press release announcing the proposed mergers.",
+   "locked": true,
+   "decided_action_type": "transaction_announced",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "dde9cf08-8969-499a-a107-24e76b7d6de9",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-01-23",
+   "old_event_type": "outreach_by_target",
+   "quote": "Following the Board meeting, representatives of Metsera held various discussions with representatives of Party 1 during which the representatives of Metsera conveyed the message directed by the Board.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "on_behalf_of": "board"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "ac6feed7-30ce-4f66-915f-2feaae1cc743",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-01-24",
+   "old_event_type": "outreach_by_target",
+   "quote": "Also on January 24, 2025, Pfizer was granted access to Metsera’s virtual data room.",
+   "locked": true,
+   "decided_action_type": "diligence_access_granted",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "bc03fa22-6259-42c3-8aa8-58ff3d04404d",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-04-24",
+   "old_event_type": "outreach_by_target",
+   "quote": "On April 24, 2025, members of Metsera management provided a management presentation regarding Metsera’s product candidates to representatives from Party 3.",
+   "locked": true,
+   "decided_action_type": "diligence_session_held",
+   "decided_attrs": {},
+   "decided_in": "round_3",
+   "r3_comment": "I'd track if it is a management presentation that is being given or some other meeting - management presentations are common and often important parts of processes"
+  },
+  {
+   "occurrence_id": "c90b1ebf-3794-4e5a-bae9-a6158bc04ae9",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-05-16",
+   "old_event_type": "outreach_by_target",
+   "quote": "On May 16, 2025, Party 3 was granted access to Metsera’s virtual data room and the parties engaged in conversations through August 17, 2025.",
+   "locked": true,
+   "decided_action_type": "diligence_access_granted",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "0fad8913-e39c-4f91-a271-f66896fbdbb7",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-09-09",
+   "old_event_type": "outreach_by_target",
+   "quote": "Also on September 9, 2025, representatives of Metsera had a phone conversation with representatives of Pfizer in which the representatives of Metsera made a counterproposal that Pfizer acquire Metsera for (i) $50.00 in cash plus (ii) one non-tradeable CVR representing the right to receive an amount of cash with a risk-adjusted net present value of between $15.00 to $20.00.",
+   "locked": true,
+   "decided_action_type": "counterproposal_made",
+   "decided_attrs": {},
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "8622d734-0ffb-4d04-8377-c01f2b5f5e2a",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-09-09",
+   "old_event_type": "outreach_by_target",
+   "quote": "On September 9, 2025, representatives of Metsera shared new, non-public, clinical data with representatives of Pfizer and Party 1.",
+   "proposed_action_type": "diligence_access_granted",
+   "proposed_attrs": {
+    "scope": "specific_items"
+   },
+   "confidence": "high",
+   "rationale": "Metsera affirmatively shares new non-public clinical data with both live bidders the day after Party 1 requested exclusive access to that data — affirmative provision of specific diligence information (R5), scope=specific_items.",
+   "source": "context_reasoning_v4",
+   "note": "Per Ben 45a37009 this is providing diligence INFO, not access — v1.4 candidate diligence_information_provided; note the equal-treatment point (both bidders got it, no exclusivity)."
+  },
+  {
+   "occurrence_id": "439672e3-e04f-41c9-a409-c1ef5766781f",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-09-10",
+   "old_event_type": "outreach_by_target",
+   "quote": "Also on September 10, 2025, representatives of Metsera’s financial advisors had discussions with each of Party 3, Party 4, Party 6 and Party 7 regarding their interest in exploring a potential strategic transaction with Metsera.",
+   "proposed_action_type": "market_check_outreach_made",
+   "proposed_attrs": {
+    "check_type": "soft"
+   },
+   "confidence": "high",
+   "rationale": "One-to-many canvass: Metsera's advisors simultaneously sound out Parties 3, 4, 6 and 7 on interest while the Pfizer/Party 1 bidding war runs — a board-driven alternative-bidder check, not a single approach.",
+   "source": "context_reasoning_v4"
+  },
+  {
+   "occurrence_id": "c1d39f4c-e958-443f-ba71-78e740592c15",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-09-10",
+   "old_event_type": "process_paused",
+   "quote": "Later on September 10, 2025, representatives of Party 6 informed representatives of Metsera’s financial advisors that Party 6 was declining to participate in further discussions regarding a strategic transaction with Metsera.",
+   "locked": true,
+   "decided_action_type": "discussions_terminated",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "284cea98-1398-4cdf-818e-6ce017a736da",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-09-11",
+   "old_event_type": "process_paused",
+   "quote": "Also on September 11, 2025, representatives of Party 7 informed representatives of Metsera’s financial advisors that Party 7 was declining to participate in further discussions regarding a strategic transaction with Metsera.",
+   "locked": true,
+   "decided_action_type": "discussions_terminated",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "2d8f716e-be1a-4bb6-939a-9a698ea69125",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-09-11",
+   "old_event_type": "process_paused",
+   "quote": "On September 11, 2025, representatives of Metsera had discussions with Party 5 regarding Party 5’s interest in exploring a potential strategic transaction with Metsera. Also on September 11, 2025, representatives of Party 7 informed representatives of Metsera’s financial advisors that Party 7 was declining to participate in further discussions regarding a strategic transaction with Metsera. Shortly thereafter, Party 5 declined to participate further regarding a strategic transaction with Metsera.",
+   "locked": true,
+   "decided_action_type": "discussions_terminated",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "e1c3bdb9-472e-4b21-b5df-27e663f34a57",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-09-11",
+   "old_event_type": "outreach_by_target",
+   "quote": "On September 11, 2025, representatives of Metsera had discussions with Party 5 regarding Party 5’s interest in exploring a potential strategic transaction with Metsera.",
+   "proposed_action_type": "approach_made",
+   "proposed_attrs": {
+    "first_contact": "true",
+    "terms_indicated": "false"
+   },
+   "confidence": "medium",
+   "rationale": "Single-party (Party 5) leg of the same Sep 10-11 canvass whose four-party wave precedes it; a first contact with one counterparty rather than the one-to-many umbrella.",
+   "source": "context_reasoning_v4"
+  },
+  {
+   "occurrence_id": "f659033c-3de6-42fa-90a8-56bf993696d0",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-09-11",
+   "old_event_type": "outreach_by_target",
+   "quote": "Additionally on September 11, 2025, Party 3 was granted access to Metsera’s virtual data room.",
+   "locked": true,
+   "decided_action_type": "diligence_access_granted",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "2052e412-a335-4afa-bb61-a666465b6790",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-09-12",
+   "old_event_type": "outreach_by_target",
+   "quote": "On September 12, 2025, members of Metsera management met with members of Party 3 management to discuss a potential transaction, and Party 3 was granted access to Metsera’s virtual data room.",
+   "locked": true,
+   "decided_action_type": "diligence_access_granted",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "ec8eaa48-a940-4315-8ae4-7f0048f6a1da",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-09-13",
+   "old_event_type": "outreach_by_target",
+   "quote": "(iv) to proceed with management meetings with Party 3 and Party 4.",
+   "proposed_action_type": "board_authorized_action",
+   "proposed_attrs": {},
+   "confidence": "high",
+   "rationale": "Fragment (iv) of the Sep 13 Board determinations ('the Board determined ... to proceed with management meetings with Party 3 and Party 4') — an internal authorization; the meetings themselves are later rows.",
+   "source": "context_reasoning_v4",
+   "note": "Management presentations flagged per Ben bc03fa22: these are management meetings, common and important process steps."
+  },
+  {
+   "occurrence_id": "06c0c550-f6e4-4ae0-abea-23117799d821",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-09-14",
+   "old_event_type": "outreach_by_target",
+   "quote": "On September 14, 2025, representatives of Metsera made a written counterproposal to representatives of Pfizer that Pfizer acquire Metsera for up to $82.50 per share, consisting of (i) $47.50 in cash plus (ii) one non-tradeable CVR representing the right to receive up to $35.00 in cash.",
+   "locked": true,
+   "decided_action_type": "counterproposal_made",
+   "decided_attrs": {},
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "8ed851da-c1c3-4194-b4a9-2935471a5cbd",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-09-18",
+   "old_event_type": "process_paused",
+   "quote": "Also on September 18, 2025, representatives of Party 4 communicated to representatives of Metsera that Party 4 was declining to participate in further discussions regarding a potential transaction with Metsera.",
+   "locked": true,
+   "decided_action_type": "discussions_terminated",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "9456029c-5d4d-4309-a5b6-712fb2e37fca",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-09-19",
+   "old_event_type": "process_paused",
+   "quote": "On September 19, 2025, representatives of Party 3 communicated to representatives of Metsera’s financial advisors that Party 3 was unable to execute a potential transaction with Metsera within the September timeframe that Metsera was considering.",
+   "locked": true,
+   "decided_action_type": "discussions_terminated",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "43878908-9ee5-4724-a2aa-7828808347cf",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-09-20",
+   "old_event_type": "outreach_by_target",
+   "quote": "(v) Party 1 would fund Metsera during the signing to closing period on customary terms; (vi) a regulatory reverse termination fee would not be payable in any circumstance; (vii) Party 1 would provide market-standard commitment as to the efforts to be expended to cause the payments under the CVR to become payable and",
+   "proposed_action_type": "term_position_stated",
+   "proposed_attrs": {
+    "term_keys": [
+     "interim_operating_covenants",
+     "reverse_termination_fee",
+     "cvr"
+    ]
+   },
+   "confidence": "high",
+   "rationale": "Clauses (v)-(vii) of the September 20 Party 1 term sheet that Paul, Weiss sent at Board direction (the term-sheet row sits two rows earlier); each clause is a stated position on a term, attached to that proposal.",
+   "source": "context_reasoning_v4",
+   "note": "Fragment: interim funding on customary terms; no regulatory RTF in any circumstance; market-standard CVR efforts commitment."
+  },
+  {
+   "occurrence_id": "43c14162-2178-439c-8d2e-1f2c7782d82f",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-09-20",
+   "old_event_type": "outreach_by_target",
+   "quote": "(iv) if the proposed transaction were not consummated, Party 1 would hold an economic interest in Metsera equivalent to 50% of the share capital of Metsera immediately following the signing of the definitive agreements,",
+   "proposed_action_type": "term_position_stated",
+   "proposed_attrs": {
+    "term_keys": [
+     "governance_social_terms"
+    ]
+   },
+   "confidence": "medium",
+   "rationale": "Clause (iv) of the September 20 Party 1 term sheet (sent by Paul, Weiss two rows earlier): if the deal failed, Party 1 would hold a 50% economic interest — a structural term of that proposal.",
+   "source": "context_reasoning_v4",
+   "note": "v1.4 gap: no term_key for a failed-deal economic-interest / alternative-structure stake; governance_social_terms is the least-bad fit."
+  },
+  {
+   "occurrence_id": "49348d34-5eda-4372-8ee4-eed6dce7cfef",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-09-20",
+   "old_event_type": "outreach_by_target",
+   "quote": "Later on September 20, 2025, representatives of Paul, Weiss sent to representatives of Party 1’s legal counsel the detailed term sheet as directed by the Board that specified that, among other things: (i) immediately following the signing of definitive agreements, Party 1 would pay Metsera $50.00 in cash per share of Metsera common stock and certain other amounts,",
+   "locked": true,
+   "decided_action_type": "counterproposal_made",
+   "decided_attrs": {},
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "638310c6-d27f-420c-a72b-479500aadb9f",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-09-20",
+   "old_event_type": "outreach_by_target",
+   "quote": "(iii) at the closing of the transaction, following receipt of regulatory clearance and Metsera stockholder approval, Party 1 would issue, in respect of each share of Metsera common stock, one non-tradeable CVR representing the right to receive up to $37.00 in cash upon the achievement of certain clinical development and commercial milestones,",
+   "proposed_action_type": "term_position_stated",
+   "proposed_attrs": {
+    "term_keys": [
+     "cvr"
+    ]
+   },
+   "confidence": "high",
+   "rationale": "Clause (iii) of the September 20 Party 1 term sheet: one non-tradeable CVR of up to $37.00 on clinical/commercial milestones — a CVR term position within that proposal.",
+   "source": "context_reasoning_v4",
+   "note": "Fragment of the Board-directed term sheet; CVR value $37.00 per share."
+  },
+  {
+   "occurrence_id": "e5920deb-3ddc-4c35-9be2-dc9cf5dc2fb2",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-09-20",
+   "old_event_type": "outreach_by_target",
+   "quote": "(ii) promptly following the signing of definitive agreements, without the need to obtain regulatory clearance, Metsera would pay a dividend of $50.00 in cash per share of Metsera common stock,",
+   "proposed_action_type": "term_position_stated",
+   "proposed_attrs": {
+    "term_keys": [
+     "dividend_policy"
+    ]
+   },
+   "confidence": "high",
+   "rationale": "Clause (ii) of the September 20 Party 1 term sheet: a $50.00 per-share cash dividend promptly after signing, without regulatory clearance — a dividend term position within that proposal.",
+   "source": "context_reasoning_v4"
+  },
+  {
+   "occurrence_id": "ea17bff2-2f38-4034-bea7-0dabc4059441",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-09-20",
+   "old_event_type": "outreach_by_target",
+   "quote": "(viii) Metsera would pay a termination fee of 3.25% of the aggregate amount payable to Metsera in respect of the $50.00 per share described in clause (i) above in customary situations, including if Metsera changes its recommendation to be adverse to a transaction with Party 1",
+   "proposed_action_type": "term_position_stated",
+   "proposed_attrs": {
+    "term_keys": [
+     "termination_fee"
+    ]
+   },
+   "confidence": "high",
+   "rationale": "Clause (viii) of the September 20 Party 1 term sheet: a 3.25% termination fee tied to the $50.00 signing payment — a termination-fee position within that proposal.",
+   "source": "context_reasoning_v4"
+  },
+  {
+   "occurrence_id": "d6ad3501-249d-49b7-a8db-1ceb1adf35d5",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-09-21",
+   "old_event_type": "outreach_by_target",
+   "quote": "Later in the evening of September 21, 2025, representatives of Metsera contacted representatives of Pfizer and encouraged Pfizer to improve its proposal in light of the competitive dynamics of the proposals being considered by Metsera.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "response_valence": "counter"
+   },
+   "decided_in": "round_3",
+   "r3_comment": "Again, capture the content of the reply too"
+  },
+  {
+   "occurrence_id": "b3b452e3-d1c5-4d06-b8be-efd16af22cb8",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-09-22",
+   "old_event_type": "announcement",
+   "quote": "On September 22, 2025, prior to the opening of trading on Nasdaq and the New York Stock Exchange, Metsera and Pfizer issued a joint press release announcing the transaction.",
+   "locked": true,
+   "decided_action_type": "transaction_announced",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "6c5d235e-4dea-4be3-bd62-21ef917be621",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-10-25",
+   "old_event_type": "outreach_by_target",
+   "quote": "Later on October 25, 2025, representatives of Metsera (i) notified Pfizer of the receipt of the October 25 Novo Nordisk Proposal and (ii) negotiated a waiver to participate in discussions and negotiations with Novo Nordisk in respect of the October 25 Novo Nordisk Proposal, which was executed that evening.",
+   "proposed_action_type": "process_update_given",
+   "proposed_attrs": {},
+   "confidence": "high",
+   "rationale": "Metsera notifies incumbent Pfizer of receipt of the October 25 Novo Nordisk topping proposal — the competing-offer-receipt conveyance the pending item-6 type exists for; the waiver executed that evening is the separate document_executed row.",
+   "source": "context_reasoning_v4",
+   "pending_vocab": true,
+   "note": "Contractual notice under the Original Merger Agreement; the Oct 30 superior-proposal notice is a later, distinct row."
+  },
+  {
+   "occurrence_id": "47ca9caf-1018-453b-820e-5d41cae8623f",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-10-30",
+   "old_event_type": "outreach_by_target",
+   "quote": "Later on October 30, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. At the meeting, members of Metsera management and the Board and representatives of Paul, Weiss described the October 30 Novo Nordisk Proposal. Members of Metsera management and the Board provided further updates on discussions with Novo Nordisk and Pfizer. Following discussion, the Board determined to provide Pfizer and Novo Nordisk with an update on preliminary interim data from the ongoing 12-week study of MET-233i + MET-097i administered weekly (the “Data Update”) in the coming days, which representatives of Metsera then did.",
+   "proposed_action_type": "board_authorized_action",
+   "proposed_attrs": {},
+   "confidence": "medium",
+   "rationale": "The utterance is the Oct 30 Board meeting resolving to provide Pfizer and Novo Nordisk the Data Update; the actual delivery ('which representatives of Metsera then did') is the adjacent occurrence, so this row is the internal authorization.",
+   "source": "context_reasoning_v4",
+   "note": "The delivery leg is the diligence-info provision (scope=specific_items) — keep decision vs delivery distinct."
+  },
+  {
+   "occurrence_id": "d0938738-6044-415f-8ed6-866ab5cc16ac",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-10-30",
+   "old_event_type": "outreach_by_target",
+   "quote": "Following the meeting, representatives of Metsera provided notice to Pfizer of the determination that the October 30 Novo Nordisk Proposal constituted a Superior Company Proposal, which commenced a four business day notice period under the Original Merger Agreement.",
+   "locked": true,
+   "decided_action_type": "superior_proposal_notice_given",
+   "decided_attrs": {
+    "context": "topping"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "82c8dbec-0184-4c79-9722-3f2403e580fa",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-10-31",
+   "old_event_type": "announcement",
+   "quote": "On October 31, 2025, the U.S. Federal Trade Commission (which we refer to as “FTC”) granted early termination (which we refer to as “Early Termination”) of the waiting period under the Hart-Scott-Rodino Antitrust Improvements Act of 1976 (which we refer to as “HSR Act”) with respect to Pfizer’s pending acquisition of Metsera.",
+   "proposed_action_type": "regulatory_clearance_received",
+   "proposed_attrs": {
+    "publicity": "public"
+   },
+   "confidence": "high",
+   "rationale": "FTC grant of early termination of the HSR waiting period is a regulator clearing the transaction / waiting period expiring — the type's exact definition; v3's transaction_announced misread the old 'announcement' label.",
+   "source": "context_reasoning_v4"
+  },
+  {
+   "occurrence_id": "df488b69-b3e8-45c3-b74b-fd4b76e8752f",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-11-03",
+   "old_event_type": "outreach_by_target",
+   "quote": "Still later on November 3, 2025, representatives of Metsera provided the feedback directed by the Board to Pfizer.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "on_behalf_of": "board"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "470fd3ea-3e71-4889-a739-7d4769ec71c1",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-11-04",
+   "old_event_type": "outreach_by_target",
+   "quote": "Following the meeting, representatives of Metsera provided notice to Pfizer of the determination that the November 4 Novo Nordisk Proposal constituted a Super Company Proposal, which commenced a two business day notice period under the Original Merger Agreement.",
+   "locked": true,
+   "decided_action_type": "superior_proposal_notice_given",
+   "decided_attrs": {
+    "context": "topping"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "98868eaa-f74e-4e02-b90a-f6595a3b2fd2",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-11-06",
+   "old_event_type": "outreach_by_target",
+   "quote": "Following the meeting, representatives of Metsera provided notice to Pfizer of the determination that the November 6 Novo Nordisk Proposal constituted a Superior Company Proposal, which commenced a two business day notice period under the Original Merger Agreement.",
+   "locked": true,
+   "decided_action_type": "superior_proposal_notice_given",
+   "decided_attrs": {
+    "context": "topping"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "cb302fe2-e44a-4310-b49e-20932c466ad9",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-11-07",
+   "old_event_type": "outreach_by_target",
+   "quote": "The Board also determined that representatives of Metsera should contact representatives of Pfizer to understand whether it would be possible to obtain any improvement in the upfront cash value of the November 7 Pfizer Proposal, which the representatives of Metsera did shortly after the end of the Board meeting.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "response_valence": "counter"
+   },
+   "decided_in": "round_3",
+   "r3_comment": "This is a bit different as we have the very last bit of language which says it happened."
+  },
+  {
+   "occurrence_id": "a85d7aa5-d6d0-41bf-89ec-3da079195b67",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": "2025-11-08",
+   "old_event_type": "announcement",
+   "quote": "On November 8, Novo Nordisk issued a press release stating, among other things, that it does not intend to make an increased offer to acquire Metsera.",
+   "locked": true,
+   "decided_action_type": "public_statement_issued",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "62acd9cb-bc09-451f-bada-1e39ff7fe570",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": null,
+   "old_event_type": "outreach_by_target",
+   "quote": "Following the meeting, representatives of Metsera conveyed to representatives of Pfizer that the August 11 Pfizer Proposal was insufficient.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "response_valence": "reject"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "b6ef1e04-7fc7-482c-abdd-9635ac10588e",
+   "deal": "885edae5-49e8-464a-9f33-edd229119d7c",
+   "date": null,
+   "old_event_type": "outreach_by_target",
+   "quote": "Following the meeting, representatives of Metsera informed representatives of Party 1 that the Party 1 proposal made in the August 15 Party 1 Call was insufficient.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "response_valence": "reject"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "9b9d0e7e-6c82-49b1-9140-c7e09f11d2bb",
+   "deal": "b57d0d65-d9d6-4e77-8e2e-08da4eb58f81",
+   "date": "2024-12-16",
+   "old_event_type": "outreach_by_target",
+   "quote": "On December 16, 2024, Mr. Kelman spoke with Mr. Krishna by phone. During this call, Mr. Kelman informed Mr. Krishna that multiple parties had expressed interest in acquiring Redfin and that Redfin planned to begin sharing the same business information with potential acquirers in January 2025, followed by management meetings. Mr. Krishna expressed interest in pursuing a potential transaction.",
+   "proposed_action_type": "process_update_given",
+   "proposed_attrs": {
+    "posture": [
+     "competing_alternative_leverage"
+    ]
+   },
+   "confidence": "medium",
+   "rationale": "Kelman tells Rocket's CEO that multiple parties are interested and lays out the January equal-information-then-management-meetings plan — conveying process structure to one known bidder, not canvassing new ones (v3's market_check misfit).",
+   "source": "context_reasoning_v4",
+   "pending_vocab": true,
+   "note": "Response content: Krishna expressed interest in pursuing a transaction. Management meetings flagged."
+  },
+  {
+   "occurrence_id": "56fc95c1-27ad-4c0d-a9d3-a47c510245ad",
+   "deal": "b57d0d65-d9d6-4e77-8e2e-08da4eb58f81",
+   "date": "2024-12-17",
+   "old_event_type": "outreach_by_target",
+   "quote": "On December 17, 2024, Mr. Kelman met with a representative of Party B to discuss the possibility of a strategic transaction. During the meeting, Mr. Kelman informed the representative of Party B that in January 2025, a financial advisor would begin sharing the same business information regarding Redfin with potential acquirers and facilitate subsequent meetings. The representative of Party B reiterated Party B’s interest in a potential transaction with Redfin.",
+   "proposed_action_type": "process_update_given",
+   "proposed_attrs": {
+    "posture": [
+     "competing_alternative_leverage"
+    ]
+   },
+   "confidence": "medium",
+   "rationale": "Same-structure conveyance to Party B one day after the Rocket call: January information-sharing and meetings plan described to an already-interested party.",
+   "source": "context_reasoning_v4",
+   "pending_vocab": true,
+   "note": "Response content: Party B reiterated its interest. Management meetings flagged."
+  },
+  {
+   "occurrence_id": "cd14f77c-f7a8-4b67-ad6e-35e4cdf5584f",
+   "deal": "b57d0d65-d9d6-4e77-8e2e-08da4eb58f81",
+   "date": "2024-12-21",
+   "old_event_type": "outreach_by_target",
+   "quote": "On December 21, 2024, representatives of Goldman Sachs, at the direction of the Redfin Board, reached out to representatives of Party B to discuss the due diligence process, access to Redfin management and the timing of submission of an indication of interest.",
+   "proposed_action_type": "process_update_given",
+   "proposed_attrs": {},
+   "confidence": "medium",
+   "rationale": "Board-directed Goldman call to Party B covering the diligence process, management access, and IOI submission timing — process-mechanics conveyance to a bidder already in the December thread (Party B sends diligence questions two days later).",
+   "source": "context_reasoning_v4",
+   "pending_vocab": true,
+   "note": "Covers diligence-process logistics and IOI timing; not itself an access grant or request."
+  },
+  {
+   "occurrence_id": "2b05a2f5-c435-43bd-9faf-8c105449f796",
+   "deal": "b57d0d65-d9d6-4e77-8e2e-08da4eb58f81",
+   "date": "2025-01-02",
+   "old_event_type": "outreach_by_target",
+   "quote": "On January 2, 2025, representatives of Goldman Sachs delivered data packages containing the preliminary due diligence information to Rocket and Party B.",
+   "locked": true,
+   "decided_action_type": "diligence_access_granted",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "3c00b41c-9ae3-4371-b81d-e026fe077de1",
+   "deal": "b57d0d65-d9d6-4e77-8e2e-08da4eb58f81",
+   "date": "2025-01-08",
+   "old_event_type": "outreach_by_target",
+   "quote": "during which meeting representatives of Redfin requested that Party B provide a proposal for an acquisition of Redfin by January 16, 2025.",
+   "locked": true,
+   "decided_action_type": "deadline_imposed",
+   "decided_attrs": {
+    "deadline_date": "January 16, 2025"
+   },
+   "decided_in": "round_3",
+   "r3_comment": "Need to track also a deadline for WHAT"
+  },
+  {
+   "occurrence_id": "ccf75e4b-56c3-408a-b57a-568a67fbdfd1",
+   "deal": "b57d0d65-d9d6-4e77-8e2e-08da4eb58f81",
+   "date": "2025-01-08",
+   "old_event_type": "outreach_by_target",
+   "quote": "During this meeting, representatives of Redfin requested that, to the extent Rocket intended to pursue an acquisition of Redfin, that Rocket provide a proposal for an acquisition of Redfin by January 16, 2025 (and representatives of Goldman Sachs reiterated this request to representatives of Rocket later that same day).",
+   "locked": true,
+   "decided_action_type": "deadline_imposed",
+   "decided_attrs": {
+    "deadline_date": "January 16, 2025"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "9b09d198-ae37-4608-8ab7-a639e136a013",
+   "deal": "b57d0d65-d9d6-4e77-8e2e-08da4eb58f81",
+   "date": "2025-01-09",
+   "old_event_type": "outreach_by_target",
+   "quote": "On January 9, 2025, Mr. Kelman met with a senior executive of Party B to discuss the possibility of a strategic transaction. During the meeting, the senior executive of Party B informed Mr. Kelman that Party B was not interested in acquiring Redfin.",
+   "proposed_action_type": "discussions_terminated",
+   "proposed_attrs": {
+    "firmness": "definitive"
+   },
+   "confidence": "medium",
+   "rationale": "At the Jan 9 meeting Party B affirmatively states it 'was not interested in acquiring Redfin', ending the track it had pursued through diligence questions and the Jan 8 request for a bid — an affirmative exit (Ben f01e3e9c), definitive language, no formal process so BR-3b routes away from party_withdrew.",
+   "source": "context_reasoning_v4",
+   "note": "Response content: affirmative not-interested statement, one day after Redfin requested a Jan 16 proposal."
+  },
+  {
+   "occurrence_id": "4a25883b-3a81-4666-91a7-f7b6c532853e",
+   "deal": "b57d0d65-d9d6-4e77-8e2e-08da4eb58f81",
+   "date": "2025-01-17",
+   "old_event_type": "outreach_by_target",
+   "quote": "The Strategic Matters Committee also directed the representatives of Goldman Sachs to convey that the proposal did not meet Redfin’s expectations. Following this meeting, on January 17, 2025, a representative of Goldman Sachs spoke with a representative of Morgan Stanley and conveyed this feedback.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "response_valence": "reject",
+    "on_behalf_of": "committee"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "2fc52d14-c613-4192-ae1c-514dfe148946",
+   "deal": "b57d0d65-d9d6-4e77-8e2e-08da4eb58f81",
+   "date": "2025-01-22",
+   "old_event_type": "outreach_by_target",
+   "quote": "The Redfin Board then discussed whether to contact other parties that might be interested in acquiring Redfin, and after discussion, directed representatives of Goldman Sachs to contact representatives of Party C to discuss a potential transaction involving Redfin.",
+   "proposed_action_type": "board_authorized_action",
+   "proposed_attrs": {},
+   "confidence": "high",
+   "rationale": "The utterance is the Redfin Board's internal deliberation and direction to Goldman to contact Party C; the same meeting's decision to cap outreach (leak risk) sits in the adjacent board_met row, and the actual Party C contact is a later row.",
+   "source": "context_reasoning_v4"
+  },
+  {
+   "occurrence_id": "e2b1bfff-13b8-47de-8d1c-43bb9a160f87",
+   "deal": "b57d0d65-d9d6-4e77-8e2e-08da4eb58f81",
+   "date": "2025-01-22",
+   "old_event_type": "outreach_by_target",
+   "quote": "Rocket that the January 16 Proposal did not reflect a sufficient stockholder value relative to the Board’s evaluation of Redfin’s standalone prospects, but that the Redfin Board may consider a higher offer if one were presented.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "response_valence": "counter"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "11c69a52-6ff2-4dc3-b110-b23207ead755",
+   "deal": "b57d0d65-d9d6-4e77-8e2e-08da4eb58f81",
+   "date": "2025-02-02",
+   "old_event_type": "outreach_by_target",
+   "quote": "Later on the same day, with the authorization of the Strategic Matters Committee, a representative of Goldman Sachs communicated to a representative of Rocket Redfin’s response to the January 31 Proposal, proposing a valuation range of $13.50 to $14.00 per share of Redfin common stock, which implied an exchange ratio of approximately 1.1 (the “February 2 Counterproposal”).",
+   "locked": true,
+   "decided_action_type": "counterproposal_made",
+   "decided_attrs": {},
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "0c3eb43d-4dbb-436a-b6b1-edbe4f2e4f80",
+   "deal": "b57d0d65-d9d6-4e77-8e2e-08da4eb58f81",
+   "date": "2025-02-11",
+   "old_event_type": "announcement",
+   "quote": "On February 11, 2025, Redfin announced a commercial partnership with Zillow, Inc., designating Zillow as the exclusive provider of multifamily rental listings on Redfin and its affiliated platforms.",
+   "locked": true,
+   "decided_action_type": "public_statement_issued",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "99679420-7ba5-422b-8b4a-a0eeb4f8d98f",
+   "deal": "b57d0d65-d9d6-4e77-8e2e-08da4eb58f81",
+   "date": "2025-02-12",
+   "old_event_type": "process_paused",
+   "quote": "On the same day, a representative of Morgan Stanley contacted a representative of Goldman Sachs and indicated that Rocket would need to assess the commercial partnership with Zillow and accordingly would not be able to propose a revised valuation until after February 12, 2025.",
+   "locked": true,
+   "decided_action_type": "discussions_paused",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "7062a901-7b27-43ba-8612-8fddda716729",
+   "deal": "b57d0d65-d9d6-4e77-8e2e-08da4eb58f81",
+   "date": "2025-02-27",
+   "old_event_type": "announcement",
+   "quote": "On February 27, 2025, Redfin and Rocket each announced its financial results for the fourth quarter of 2024 and the full year.",
+   "locked": true,
+   "decided_action_type": "public_statement_issued",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "23f3763a-4d33-406f-98bf-68ed1d0dfb7a",
+   "deal": "b57d0d65-d9d6-4e77-8e2e-08da4eb58f81",
+   "date": "2025-03-06",
+   "old_event_type": "outreach_by_target",
+   "quote": "Also on March 6, 2025, at the direction of Redfin, a representative of Goldman Sachs contacted a representative of Party C to ascertain its interest in further discussions regarding an acquisition of Redfin.",
+   "proposed_action_type": "approach_made",
+   "proposed_attrs": {
+    "first_contact": "false",
+    "terms_indicated": "false"
+   },
+   "confidence": "high",
+   "rationale": "Board-directed Goldman re-contact of Party C 'to ascertain its interest in further discussions' — Party C was first contacted after the Jan 22 board directive, so this is a re-contact while the Rocket merger-agreement negotiation runs in parallel.",
+   "source": "context_reasoning_v4"
+  },
+  {
+   "occurrence_id": "2271e46d-a46d-45df-8d60-198e897cae40",
+   "deal": "b57d0d65-d9d6-4e77-8e2e-08da4eb58f81",
+   "date": "2025-03-10",
+   "old_event_type": "announcement",
+   "quote": "On March 10, 2025, before the opening of trading on Nasdaq, Redfin and Rocket issued a press release announcing their entry into the Merger Agreement on March 9, 2025.",
+   "locked": true,
+   "decided_action_type": "transaction_announced",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "b012b676-bb46-406c-9cc5-c8e229a506f4",
+   "deal": "bf31d586-c0bc-4ed2-8d46-e69451a05756",
+   "date": "2023-06-23",
+   "old_event_type": "process_paused",
+   "quote": "The Board decided to suspend further exploration of a Strategic Transaction and focus on the completion of the Business Re-Solutioning Program.",
+   "locked": true,
+   "decided_action_type": "board_determination_made",
+   "decided_attrs": {
+    "valence": "take_no_action"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "687ed975-5173-4501-8e22-5ec208220104",
+   "deal": "bf31d586-c0bc-4ed2-8d46-e69451a05756",
+   "date": "2024-07-12",
+   "old_event_type": "outreach_by_target",
+   "quote": "Following the authorization granted by the Board during the July 10 Meeting (as resumed on July 12, 2024), Morgan Stanley and Piper Sandler contacted 70 potential financial and strategic counterparties for a Strategic Transaction, including (i) collectively, Thoma Bravo/Sophos, (ii) Party A, (iii) a financial sponsor we refer to as “Party B,” (iv) a financial sponsor that we refer to as “Party C” and (v) a portfolio company of a financial sponsor we refer to as “Party D.”",
+   "locked": true,
+   "decided_action_type": "market_check_outreach_made",
+   "decided_attrs": {
+    "check_type": "soft"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "4ddb07c8-e307-4a6d-ab1d-086e3e3b7391",
+   "deal": "bf31d586-c0bc-4ed2-8d46-e69451a05756",
+   "date": "2024-08-11",
+   "old_event_type": "outreach_by_target",
+   "quote": "On August 11, 2024, at the direction of the Board, Morgan Stanley and Piper Sandler distributed to 21 potential counterparties a process letter requesting each counterparty to provide an initial indication of interest (including views on valuation and expected financing arrangements) by August 20, 2024.",
+   "locked": true,
+   "decided_action_type": "process_letter_issued",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "0c11a200-28fd-454c-ae45-12fbee3b9d11",
+   "deal": "bf31d586-c0bc-4ed2-8d46-e69451a05756",
+   "date": "2024-08-22",
+   "old_event_type": "outreach_by_target",
+   "quote": "On August 22, 2024, in consultation with the Company, representatives of Morgan Stanley and Piper Sandler provided Party A with contact information for, and facilitated introductions and discussions with, equity financing sources, direct lenders and potential counterparties who had dropped out of the strategic alternative process (such equity financing sources, direct lenders and potential counterparties, the “Additional Financing Sources”) to provide Party A with possible alternative sources of financing that would treat all stockholders equally and provide all of the Company’s stockholders with the same consideration in exchange for their shares of the Company in connection with the Strategic Transaction.",
+   "proposed_action_type": "financing_introduction_facilitated",
+   "proposed_attrs": {},
+   "confidence": "high",
+   "rationale": "Morgan Stanley and Piper Sandler 'provided Party A with contact information for, and facilitated introductions ... with' equity sources and direct lenders — the signed financing-introduction type verbatim, responding to the Initial Party A IOI's $100M financing gap.",
+   "source": "context_reasoning_v4",
+   "note": "Sits at the introduction end of the spectrum; the Sep 30 support campaign is the broader pending financing_support_provided."
+  },
+  {
+   "occurrence_id": "bb79b812-42f5-4b48-a5da-c15691387f42",
+   "deal": "bf31d586-c0bc-4ed2-8d46-e69451a05756",
+   "date": "2024-08-22",
+   "old_event_type": "outreach_by_target",
+   "quote": "Consistent with the direction provided by the Board, representatives of Morgan Stanley subsequently noted to Party D that Dell was not willing to pursue a Strategic Transaction that would not treat all of the Company’s stockholders equally and provide all of the Company’s stockholders with the same consideration in exchange for their shares of the Company.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "response_valence": "reject",
+    "on_behalf_of": "board"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "c1967395-e6dc-4cf6-a906-e4c954faed40",
+   "deal": "bf31d586-c0bc-4ed2-8d46-e69451a05756",
+   "date": "2024-08-22",
+   "old_event_type": "outreach_by_target",
+   "quote": "In addition, in response to the Initial Party A IOI and on several occasions throughout the strategic alternative process, representatives of Morgan Stanley indicated to Party A that, if Party A did not quickly close its financing gap, the Company could view Party A’s indications of interest as uncompetitive or unactionable and decide to pursue other strategic options or alternatives.",
+   "proposed_action_type": "improvement_demanded",
+   "proposed_attrs": {
+    "conditioned_on": [
+     "financing"
+    ],
+    "posture": [
+     "urgency_pressure",
+     "competing_alternative_leverage"
+    ]
+   },
+   "confidence": "medium",
+   "rationale": "In response to the Initial Party A IOI, Morgan Stanley warns that unless Party A quickly closes its financing gap its IOIs will be treated as 'uncompetitive or unactionable' and other options pursued — a demand for improved (financing) terms as the condition of staying in play.",
+   "source": "context_reasoning_v4",
+   "note": "Demanded improvement is financing certainty, not price."
+  },
+  {
+   "occurrence_id": "09f5ee69-9aee-4b47-b401-cc700f1f002c",
+   "deal": "bf31d586-c0bc-4ed2-8d46-e69451a05756",
+   "date": "2024-08-29",
+   "old_event_type": "announcement",
+   "quote": "On August 29, 2024, a news article was published by Reuters, based on unnamed sources, reporting market speculation that the Company was exploring a possible sale. The closing price of the Company’s shares rose from $7.25 per share on August 28, 2024 (the last trading day prior to when the report of a potential strategic transaction was published) to $8.73 per share on August 29, 2024. The Company and Dell both declined to comment on the news article.",
+   "locked": true,
+   "decided_action_type": "media_report_published",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "43328652-ed68-47a1-bf0b-8db6f9bceca2",
+   "deal": "bf31d586-c0bc-4ed2-8d46-e69451a05756",
+   "date": "2024-09-10",
+   "old_event_type": "outreach_by_target",
+   "quote": "Between September 10, 2024 and September 25, 2024, representatives of the Company provided Thoma Bravo/Sophos, Party A, Party B, Party C and Party D access to confidential information about the Company, including additional access to the Company’s management team from time to time, in order to allow the counterparties to conduct customary due diligence in advance of the process letter deadline on September 25, 2024.",
+   "locked": true,
+   "decided_action_type": "process_letter_issued",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "e49df358-d6d8-4cdf-8cc6-4088a05daa1f",
+   "deal": "bf31d586-c0bc-4ed2-8d46-e69451a05756",
+   "date": "2024-09-10",
+   "old_event_type": "outreach_by_target",
+   "quote": "On September 10, 2024, representatives of the Company granted representatives of each of Thoma Bravo/Sophos, Party A, Party B and Party C and their respective counsel, advisors and representatives (including,",
+   "proposed_action_type": "diligence_access_granted",
+   "proposed_attrs": {
+    "scope": "full"
+   },
+   "confidence": "high",
+   "rationale": "On September 10 the Company 'granted representatives of each of Thoma Bravo/Sophos, Party A, Party B and Party C' access — the sibling span shows confidential-information and management access opened for all second-round bidders ahead of the Sep 25 process-letter deadline.",
+   "source": "context_reasoning_v4"
+  },
+  {
+   "occurrence_id": "fb448786-1eeb-414a-82d3-baa697c52271",
+   "deal": "bf31d586-c0bc-4ed2-8d46-e69451a05756",
+   "date": "2024-09-10",
+   "old_event_type": "outreach_by_target",
+   "quote": "On September 10 and 11, 2024, at the direction of the Board, representatives of Morgan Stanley and Piper Sandler distributed a second-round process letter to Thoma Bravo/Sophos, Party A, Party B and Party C, which requested updated indications of interest by September 25, 2024 and a markup of the draft merger agreement that such counterparties would be prepared to execute.",
+   "locked": true,
+   "decided_action_type": "process_letter_issued",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "01d5efe0-4398-4fe0-8b0f-4237b88d9bb0",
+   "deal": "bf31d586-c0bc-4ed2-8d46-e69451a05756",
+   "date": "2024-09-25",
+   "old_event_type": "process_paused",
+   "quote": "On September 25, 2024, the date on which updated indications of interests were requested pursuant to the second round process letter, each of Party B, Party C and Party D indicated to representatives of Morgan Stanley and Piper Sandler that, after further diligence and consideration, it was no longer interested in pursuing a Strategic Transaction.",
+   "locked": true,
+   "decided_action_type": "party_withdrew_from_process",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "b0962baa-821e-46e3-9f46-1eb14689d40a",
+   "deal": "bf31d586-c0bc-4ed2-8d46-e69451a05756",
+   "date": "2024-09-30",
+   "old_event_type": "outreach_by_target",
+   "quote": "Also, from September 30, 2024 until October 18, 2024, consistent with the Board’s direction, representatives of the Company, Morgan Stanley, Piper Sandler and Dell supported Party A in its efforts to secure the financing required in connection with the Party A Updated IOI, including by representatives of the Company, Morgan Stanley, Piper Sandler and Dell (i) engaging with Party A’s equityholders regarding additional equity investment in Party A to facilitate a Strategic Transaction,",
+   "proposed_action_type": "financing_support_provided",
+   "proposed_attrs": {},
+   "confidence": "high",
+   "rationale": "Company, its bankers and Dell 'supported Party A in its efforts to secure the financing', including engaging Party A's own equityholders for additional equity — active support well beyond introductions, the exact item-8 pending type.",
+   "source": "context_reasoning_v4",
+   "pending_vocab": true,
+   "note": "Sep 30 - Oct 18 campaign; distinct from the Aug 22 introductions row (financing_introduction_facilitated)."
+  },
+  {
+   "occurrence_id": "e9f71be3-d2cc-4a1b-8775-1b1fa193450d",
+   "deal": "bf31d586-c0bc-4ed2-8d46-e69451a05756",
+   "date": "2024-09-30",
+   "old_event_type": "outreach_by_target",
+   "quote": "From September 30, 2024 to October 20, 2024, representatives of the Company provided additional opportunities to conduct due diligence to Thoma Bravo/Sophos, including various due diligence calls with key members of the Company’s senior management team and relevant advisors of the Company and providing access to additional due diligence materials requested by Thoma Bravo/Sophos and its representatives.",
+   "locked": true,
+   "decided_action_type": "diligence_access_granted",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "ee5b68ad-20ff-4ea6-bc0c-67c85d07c66d",
+   "deal": "bf31d586-c0bc-4ed2-8d46-e69451a05756",
+   "date": "2024-10-21",
+   "old_event_type": "announcement",
+   "quote": "Early in the morning on October 21, 2024 and prior to the opening of the market, the Company and Sophos issued a joint press release publicly announcing the transaction.",
+   "locked": true,
+   "decided_action_type": "transaction_announced",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "f9bb7b2e-adcd-462d-9ed8-e4e4fa5c20a4",
+   "deal": "c7c16365-c9cf-4bfb-93a6-1575084d717c",
+   "date": "2015-02-10",
+   "old_event_type": "outreach_by_target",
+   "quote": "On February 10, 2015, at the direction of the Kraft board, representatives of Centerview called representatives of Lazard to inform them that Heinz’s preliminary, non-binding merger proposal was insufficient as a basis for Kraft to proceed with the exploration of the proposed transaction.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "response_valence": "reject",
+    "on_behalf_of": "board"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "957b561c-ff8d-4dd9-b962-6f41630b5cc6",
+   "deal": "c7c16365-c9cf-4bfb-93a6-1575084d717c",
+   "date": "2015-02-16",
+   "old_event_type": "outreach_by_target",
+   "quote": "During the weeks of February 9 and February 16, 2015, pursuant to the discussion at the February 9, 2015 meeting of the Kraft board, representatives of Centerview and Kraft senior management further reviewed the 2015 Financial Plan, potential sensitivities to it and the financial impact of various scenarios, consideration around industry consolidation, preliminary analyses of a potential transaction with Heinz and perspectives on potential strategic alternatives. During this time, Mr. Cahill also reached out by phone to the CEOs of Company A and Company B to set up meetings. The meeting with Company A was set for March 4, 2015; the CEO for Company B informed Mr. Cahill that he was unable to meet with Mr. Cahill in March and suggested an April meeting date instead.",
+   "proposed_action_type": "meeting_requested",
+   "proposed_attrs": {},
+   "confidence": "medium",
+   "rationale": "Within the compound span, the counterparty-facing act is Cahill phoning the CEOs of Company A and Company B 'to set up meetings' per the Feb 9 board discussion — a recorded meeting request; the internal plan-review portion belongs to other rows.",
+   "source": "context_reasoning_v4",
+   "note": "Alternative-party soundings run in parallel with the Heinz negotiation."
+  },
+  {
+   "occurrence_id": "6d0729c1-d9b9-48e7-b087-477d2ddee428",
+   "deal": "c7c16365-c9cf-4bfb-93a6-1575084d717c",
+   "date": "2015-03-02",
+   "old_event_type": "outreach_by_target",
+   "quote": "After discussion, the Kraft board authorized Mr. Cahill and the representatives of Centerview to communicate to 3G Capital that, although the Kraft board was strategically interested in a potential transaction, 3G Capital’s revised indication was not an adequate basis to proceed and directed them to continue their negotiations with Heinz, 3G Capital and their advisors.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "response_valence": "reject",
+    "on_behalf_of": "board"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "baa28c7e-010c-4680-a452-a4a58320f362",
+   "deal": "c7c16365-c9cf-4bfb-93a6-1575084d717c",
+   "date": "2015-03-04",
+   "old_event_type": "outreach_by_target",
+   "quote": "On March 4, 2015, as discussed at the February 9, 2015 meeting of the Kraft board, Mr. Cahill met with the CEO of Company A to discuss the food and beverages industry generally and ways in which the two companies could work together to create value for their respective shareholders. There were no discussions regarding any specific transaction and no specific proposals were made.",
+   "proposed_action_type": "approach_made",
+   "proposed_attrs": {
+    "first_contact": "false",
+    "terms_indicated": "false"
+   },
+   "confidence": "medium",
+   "rationale": "The meeting Cahill requested in mid-February takes place: an exploratory session with Company A's CEO where the proxy stresses 'no discussions regarding any specific transaction and no specific proposals' — opening contact, not a negotiation session.",
+   "source": "context_reasoning_v4",
+   "note": "Proxy's explicit no-terms language is why this is not negotiation_session_held."
+  },
+  {
+   "occurrence_id": "f5ca41da-785e-4a83-a64c-6ab7d3ff9f73",
+   "deal": "c7c16365-c9cf-4bfb-93a6-1575084d717c",
+   "date": "2015-03-25",
+   "old_event_type": "announcement",
+   "quote": "On March 25, 2015, before the opening of trading on NASDAQ, Kraft and Heinz issued a joint press release announcing the execution of the merger agreement.",
+   "locked": true,
+   "decided_action_type": "transaction_announced",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "ba4bcbf4-4499-4153-864b-fe2cc7cac66a",
+   "deal": "cf32899a-37c6-4147-8350-4a2e132a30db",
+   "date": "2020-11-14",
+   "old_event_type": "outreach_by_target",
+   "quote": "On November 14, 2020, Mr. Hughes called Mr. Kramer to inform him that while Cooper Tire appreciated the revised proposal from Goodyear, the Cooper Tire Board had concluded that Goodyear’s proposal was still not sufficient. However, subject to entering into a customary confidentiality agreement, Cooper Tire would be willing to share limited information and engage in discussions with Goodyear to enable Goodyear to determine if it could improve its proposed offer.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "response_valence": "reject"
+   },
+   "decided_in": "round_3",
+   "r3_comment": "Need a code for saying not enough value but giving diligence access - it's a common occurrence"
+  },
+  {
+   "occurrence_id": "07cb6092-b857-4e63-8e40-bcefe52f7134",
+   "deal": "cf32899a-37c6-4147-8350-4a2e132a30db",
+   "date": "2020-11-27",
+   "old_event_type": "outreach_by_target",
+   "quote": "On November 27, 2020, Mr. Zamansky delivered to Mr. Phillips via email materials responsive to Goodyear’s limited information requests of November 20, 2020.",
+   "locked": true,
+   "decided_action_type": "diligence_access_granted",
+   "decided_attrs": {
+    "scope": "limited"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "aab7997d-15d7-4b18-8635-16f76261ed6a",
+   "deal": "cf32899a-37c6-4147-8350-4a2e132a30db",
+   "date": "2020-12-03",
+   "old_event_type": "outreach_by_target",
+   "quote": "On December 3, 2020, Mr. Zamansky delivered via email to Mr. Phillips additional materials responsive to Goodyear’s limited information requests.",
+   "locked": true,
+   "decided_action_type": "diligence_access_granted",
+   "decided_attrs": {
+    "scope": "limited"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "45a37009-ce8b-4e67-9c7d-b344639be4c0",
+   "deal": "cf32899a-37c6-4147-8350-4a2e132a30db",
+   "date": "2020-12-06",
+   "old_event_type": "outreach_by_target",
+   "quote": "Mr. Zamansky provided the requested follow-up information to Mr. Phillips via email on December 6, 2020.",
+   "locked": true,
+   "decided_action_type": "diligence_access_granted",
+   "decided_attrs": {
+    "scope": "specific_items"
+   },
+   "decided_in": "round_3",
+   "r3_comment": "I wouldn't say this is ACCESS this is providing diligence INFO"
+  },
+  {
+   "occurrence_id": "144b86af-1789-4bf5-a3c7-a59780276b0e",
+   "deal": "cf32899a-37c6-4147-8350-4a2e132a30db",
+   "date": "2021-01-23",
+   "old_event_type": "outreach_by_target",
+   "quote": "On January 23, 2021, representatives of Cooper Tire reached out to a potential alternative bidder, which we refer to as Party A, regarding Party A’s interest in a potential business combination with Cooper Tire. Party A indicated that it was not in a position at that time to engage in an acquisition of Cooper Tire.",
+   "proposed_action_type": "interest_declined_at_outreach",
+   "proposed_attrs": {},
+   "confidence": "medium",
+   "rationale": "Alternative-bidder check while Goodyear negotiations progressed: Party A 'indicated that it was not in a position at that time to engage' — a decline at the outreach stage, before any IOI or diligence, in the same utterance as the contact.",
+   "source": "context_reasoning_v4",
+   "note": "Decline is time-qualified ('at that time'), softer than Party E's later flat refusal."
+  },
+  {
+   "occurrence_id": "12d16a4a-1846-40e9-9234-faee03d2a710",
+   "deal": "cf32899a-37c6-4147-8350-4a2e132a30db",
+   "date": "2021-02-05",
+   "old_event_type": "outreach_by_target",
+   "quote": "Between February 5, 2021 and February 9, 2021, representatives of Goldman Sachs reached out to four potential other bidders as directed by the Cooper Tire Board.",
+   "locked": true,
+   "decided_action_type": "market_check_outreach_made",
+   "decided_attrs": {
+    "check_type": "soft"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "6c3bb5dc-a494-4304-9aa0-91cea987ec9d",
+   "deal": "cf32899a-37c6-4147-8350-4a2e132a30db",
+   "date": "2021-02-05",
+   "old_event_type": "outreach_by_target",
+   "quote": "Representatives of Goldman Sachs reached out to Party D on February 5, 2021, and Goldman Sachs (on behalf of Cooper Tire) and Party D entered into a confidentiality agreement to disclose Cooper Tire’s identity on February 8, 2021.",
+   "proposed_action_type": "approach_made",
+   "proposed_attrs": {
+    "first_contact": "true",
+    "terms_indicated": "false"
+   },
+   "confidence": "high",
+   "rationale": "Party D leg of the Feb 5-9 board-directed four-party market check (umbrella row already decided market_check_outreach_made); the identity-disclosure NDA of Feb 8 is captured separately as document_executed.",
+   "source": "context_reasoning_v4"
+  },
+  {
+   "occurrence_id": "b4481780-96a0-4d3e-a3a4-7eb8856f35e5",
+   "deal": "cf32899a-37c6-4147-8350-4a2e132a30db",
+   "date": "2021-02-05",
+   "old_event_type": "outreach_by_target",
+   "quote": "Representatives of Goldman Sachs reached out to Party B on February 5, 2021, and Goldman Sachs (on behalf of Cooper Tire) and Party B entered into a confidentiality agreement to disclose Cooper Tire’s identity on that same day.",
+   "proposed_action_type": "approach_made",
+   "proposed_attrs": {
+    "first_contact": "true",
+    "terms_indicated": "false"
+   },
+   "confidence": "high",
+   "rationale": "Party B leg of the Feb 5-9 four-party market check; same-day identity-disclosure NDA is the separate document_executed row.",
+   "source": "context_reasoning_v4"
+  },
+  {
+   "occurrence_id": "c57de5d6-f869-47c1-ba4e-724326de6000",
+   "deal": "cf32899a-37c6-4147-8350-4a2e132a30db",
+   "date": "2021-02-05",
+   "old_event_type": "outreach_by_target",
+   "quote": "Representatives of Goldman Sachs reached out to Party C on February 5, 2021, and Goldman Sachs (on behalf of Cooper Tire) and Party C entered into a confidentiality agreement to disclose Cooper Tire’s identity on that same day.",
+   "proposed_action_type": "approach_made",
+   "proposed_attrs": {
+    "first_contact": "true",
+    "terms_indicated": "false"
+   },
+   "confidence": "high",
+   "rationale": "Party C leg of the Feb 5-9 four-party market check; same-day identity-disclosure NDA is the separate document_executed row.",
+   "source": "context_reasoning_v4"
+  },
+  {
+   "occurrence_id": "d3d8223f-ea3f-4195-b81e-56eb776fe993",
+   "deal": "cf32899a-37c6-4147-8350-4a2e132a30db",
+   "date": "2021-02-09",
+   "old_event_type": "outreach_by_target",
+   "quote": "Representatives of Goldman Sachs reached out to Party E on February 9, 2021, and on February 15, 2021, Party E communicated to Goldman Sachs that it was not interested in submitting a bid at that time.",
+   "proposed_action_type": "interest_declined_at_outreach",
+   "proposed_attrs": {},
+   "confidence": "high",
+   "rationale": "Party E, contacted Feb 9 in the market check, 'communicated ... that it was not interested in submitting a bid' — the taxonomy's own cited example (Cooper Tire Party E) for decline at the outreach stage.",
+   "source": "context_reasoning_v4"
+  },
+  {
+   "occurrence_id": "0ac46357-55cf-4fb1-84bb-1bfb7f7bd2e2",
+   "deal": "cf32899a-37c6-4147-8350-4a2e132a30db",
+   "date": "2021-02-22",
+   "old_event_type": "announcement",
+   "quote": "In the early morning hours of February 22, 2021, the parties executed and delivered the merger agreement and the parties issued a joint press release announcing the transaction.",
+   "locked": true,
+   "decided_action_type": "transaction_announced",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "9a90d65f-531c-4114-b17c-427c5f277f05",
+   "deal": "eee4f270-4f7b-48b8-a66d-4d1a0ddc82d7",
+   "date": "2022-10-01",
+   "old_event_type": "outreach_by_target",
+   "quote": "From October 2022 to early December 2022, Prometheus management, with the assistance of representatives of Goldman Sachs, identified potential parties for a partnership with respect to PRA023, including to co-develop and co-commercialize PRA023 worldwide, and, at the direction of Prometheus management, representatives of Goldman Sachs conducted outreach to seventeen parties, comprised of large and mid-cap pharmaceutical companies, including Merck, Party V, Party W, Party X, Party Y and Party Z, to discuss such opportunities.",
+   "locked": true,
+   "decided_action_type": "market_check_outreach_made",
+   "decided_attrs": {
+    "check_type": "soft"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "a2b5d8e8-8696-4420-9425-aeb4b94f19bb",
+   "deal": "eee4f270-4f7b-48b8-a66d-4d1a0ddc82d7",
+   "date": "2022-12-07",
+   "old_event_type": "announcement",
+   "quote": "On December 7, 2022, Prometheus publicly announced (i) positive top line results for PRA023 in both its ARTEMIS-UC Phase 2 study and its APOLLO-CD Phase 2a study and its intention to advance PRA023 into",
+   "locked": true,
+   "decided_action_type": "public_statement_issued",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "c2326821-23f8-4423-bdbf-95e587f4a04b",
+   "deal": "eee4f270-4f7b-48b8-a66d-4d1a0ddc82d7",
+   "date": "2022-12-07",
+   "old_event_type": "announcement",
+   "quote": "Phase 3 for ulcerative colitis and Crohn’s disease indications and (ii) a proposed $250 million public offering of common stock, with Goldman Sachs, among others, acting as joint bookrunning manager for the offering.",
+   "locked": true,
+   "decided_action_type": "public_statement_issued",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "ec0e77a8-b3a0-49f4-9b04-ed1de0bb0011",
+   "deal": "eee4f270-4f7b-48b8-a66d-4d1a0ddc82d7",
+   "date": "2022-12-08",
+   "old_event_type": "announcement",
+   "quote": "On December 8, 2022, after approval of the pricing committee of the Board, Prometheus announced the pricing of an upsized common stock offering for gross proceeds, after exercise in full of the underwriters’ over-allotment option, of $550 million at a price of $110.00 per share.",
+   "locked": true,
+   "decided_action_type": "public_statement_issued",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "d6a568a9-2bd9-4ed0-97a8-da291e4d5284",
+   "deal": "eee4f270-4f7b-48b8-a66d-4d1a0ddc82d7",
+   "date": "2022-12-10",
+   "old_event_type": "process_paused",
+   "quote": "Following the announcement of positive trial results and the successful common stock offering, Prometheus management, in consultation with the Board and separately with representatives of Goldman Sachs and Centerview, determined to pause any near-term partnership discussions, and between December 10, 2022 and December 11, 2022, Mr. McKenna contacted each of the previously interested parties to inform them that Prometheus was no longer moving forward with a formal process for potential partnership opportunities and would be shutting down access to the virtual data room.",
+   "locked": true,
+   "decided_action_type": "discussions_paused",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "e7429822-2d36-4648-ad12-4f558d69eed4",
+   "deal": "eee4f270-4f7b-48b8-a66d-4d1a0ddc82d7",
+   "date": "2023-03-06",
+   "old_event_type": "process_paused",
+   "quote": "On March 6, 2023, representatives of Goldman Sachs spoke to a representative of Party V who advised that Party V was stopping further evaluation of a potential strategic transaction with Prometheus.",
+   "locked": true,
+   "decided_action_type": "discussions_terminated",
+   "decided_attrs": {
+    "firmness": "definitive"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "2520fd3a-740e-4f1b-b080-f86220df8243",
+   "deal": "eee4f270-4f7b-48b8-a66d-4d1a0ddc82d7",
+   "date": "2023-03-07",
+   "old_event_type": "process_paused",
+   "quote": "On March 7, 2023, Mr. McKenna met with a representative of Party Z, who indicated that Party Z was unlikely to move forward with a potential acquisition of Prometheus.",
+   "locked": true,
+   "decided_action_type": "discussions_paused",
+   "decided_attrs": {
+    "firmness": "soft"
+   },
+   "decided_in": "round_3",
+   "r3_comment": "A soft one…."
+  },
+  {
+   "occurrence_id": "b8007b5c-8026-4c5e-bb31-14e86e319c2f",
+   "deal": "eee4f270-4f7b-48b8-a66d-4d1a0ddc82d7",
+   "date": "2023-03-31",
+   "old_event_type": "outreach_by_target",
+   "quote": "Also on March 31, 2023, Mr. McKenna, at the direction of the Board, spoke to representatives of Party W, Party X, and Party Y to inform them that an offer to acquire Prometheus had been received.",
+   "proposed_action_type": "process_update_given",
+   "proposed_attrs": {
+    "posture": [
+     "competing_alternative_leverage"
+    ]
+   },
+   "confidence": "high",
+   "rationale": "Hours after Merck's March 31 Offer arrives (ioi_submitted the same day), McKenna, at Board direction, tells Parties W, X and Y 'that an offer to acquire Prometheus had been received' — the competing-offer-receipt conveyance of the pending item-6 type.",
+   "source": "context_reasoning_v4",
+   "pending_vocab": true
+  },
+  {
+   "occurrence_id": "8eddf1c0-e5dd-4903-9e5c-404cff8a02f8",
+   "deal": "eee4f270-4f7b-48b8-a66d-4d1a0ddc82d7",
+   "date": "2023-04-02",
+   "old_event_type": "outreach_by_target",
+   "quote": "Later in the day on April 2, 2023, at the direction of the Board, Mr. McKenna spoke with representatives of Party X to encourage Party X to submit an offer quickly if it was interested in pursuing a potential transaction with Prometheus.",
+   "proposed_action_type": "approach_made",
+   "proposed_attrs": {
+    "first_contact": "false",
+    "posture": [
+     "urgency_pressure"
+    ]
+   },
+   "confidence": "medium",
+   "rationale": "Day after the Board directed continued engagement with all four parties, McKenna urges Party X 'to submit an offer quickly if it was interested' — a bid-solicitation re-contact with urgency, no terms stated.",
+   "source": "context_reasoning_v4",
+   "note": "v1.4 gap: no bid_solicited type for target-side urging of a bid without price guidance."
+  },
+  {
+   "occurrence_id": "e8024ab5-1391-4a25-96e5-fddc151e8ae2",
+   "deal": "eee4f270-4f7b-48b8-a66d-4d1a0ddc82d7",
+   "date": "2023-04-02",
+   "old_event_type": "outreach_by_target",
+   "quote": "Following the meeting, Mr. McKenna reached out to Mr. Patel to inform him that Prometheus was willing to provide Merck access to additional diligence materials, but that Merck would need to significantly increase its offer price before Prometheus would be willing to enter into a potential strategic transaction.",
+   "locked": true,
+   "decided_action_type": "diligence_access_granted",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "6026c5fe-4cc3-44e9-8ed7-b0c5a04746f5",
+   "deal": "eee4f270-4f7b-48b8-a66d-4d1a0ddc82d7",
+   "date": "2023-04-03",
+   "old_event_type": "outreach_by_target",
+   "quote": "Also on April 3, 2023, at the direction of the Board, Mr. McKenna spoke with representatives of Party W to encourage Party W to submit an offer quickly if it was interested in pursuing a potential transaction with Prometheus.",
+   "proposed_action_type": "approach_made",
+   "proposed_attrs": {
+    "first_contact": "false",
+    "posture": [
+     "urgency_pressure"
+    ]
+   },
+   "confidence": "medium",
+   "rationale": "Party W twin of the April 2 Party X call: board-directed urging to submit an offer quickly — same bid-solicitation pattern, one day later.",
+   "source": "context_reasoning_v4",
+   "note": "v1.4 gap: bid_solicited (see April 2 Party X row)."
+  },
+  {
+   "occurrence_id": "3740b831-14d4-4b1f-ad69-14367a38997c",
+   "deal": "eee4f270-4f7b-48b8-a66d-4d1a0ddc82d7",
+   "date": "2023-04-13",
+   "old_event_type": "outreach_by_target",
+   "quote": "Also on April 13, 2023, at the direction of Prometheus management, representatives of Centerview contacted representatives of Merck and Party X to inform them that Prometheus had received another proposal to acquire Prometheus at a significantly higher value than the March 31 Offer.",
+   "proposed_action_type": "process_update_given",
+   "proposed_attrs": {
+    "posture": [
+     "competing_alternative_leverage"
+    ]
+   },
+   "confidence": "high",
+   "rationale": "One day after Party W's $167.50 April 12 Offer, Centerview tells Merck and Party X that a significantly higher proposal has been received — competing-offer-receipt conveyance used to force the pace (Merck responds with its exclusivity demand later that day).",
+   "source": "context_reasoning_v4",
+   "pending_vocab": true
+  },
+  {
+   "occurrence_id": "e6fbdc9a-8017-46a5-8580-b3dbfb0b2282",
+   "deal": "eee4f270-4f7b-48b8-a66d-4d1a0ddc82d7",
+   "date": "2023-04-16",
+   "old_event_type": "announcement",
+   "quote": "On April 16, 2023, Merck and Prometheus issued a joint press release announcing the entry into the Merger Agreement.",
+   "locked": true,
+   "decided_action_type": "transaction_announced",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "02f177bb-bb1b-43c9-b4eb-15ec6ae51baf",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2017-09-11",
+   "old_event_type": "outreach_by_target",
+   "quote": "Also on September 11, 2017, as directed by our Board, representatives of Lazard and Goldman Sachs initiated outreach to strategic and financial parties to solicit their participation in the strategic process.",
+   "locked": true,
+   "decided_action_type": "market_check_outreach_made",
+   "decided_attrs": {
+    "check_type": "hard"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "9cd89673-d672-4476-b195-1a6dec07e8cc",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2017-09-11",
+   "old_event_type": "announcement",
+   "quote": "On September 11, 2017, we issued a press release announcing that our Board had commenced the strategic process.",
+   "locked": true,
+   "decided_action_type": "public_statement_issued",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "0389a531-3000-499a-aa1f-dc7e4711f14f",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2017-09-15",
+   "old_event_type": "outreach_by_target",
+   "quote": "After discussion and deliberation over each request, including further discussion among the members of the informal steering group, our non-executive chairman and members of our senior management directed representatives of Lazard and Goldman Sachs each time to inform Brookfield and Sponsor A that we were not willing to permit the bidding partnership at that stage of the strategic process, which message was conveyed to each of Brookfield and Sponsor A each time.",
+   "proposed_action_type": "consortium_permission_conveyed",
+   "proposed_attrs": {},
+   "confidence": "high",
+   "rationale": "Repeated Sep 15 - Oct 12 responses to Brookfield's and Sponsor A's partnering requests (the request row precedes): the Company conveys it 'was not willing to permit the bidding partnership at that stage' — club-deal permission DENIED, the pending item-7 type.",
+   "source": "context_reasoning_v4",
+   "pending_vocab": true,
+   "note": "Permission outcome: denied (at Round 1 stage)."
+  },
+  {
+   "occurrence_id": "5703958e-19d5-46ad-84cd-ac0c27895f0d",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2017-10-06",
+   "old_event_type": "outreach_by_target",
+   "quote": "On October 6, 2017, as directed by our Board, representatives of Lazard and Goldman Sachs distributed a process letter (the “Round 1 process letter”) to the parties that had executed confidentiality agreements in connection with the strategic process. The Round 1 process letter requested the submission of preliminary, non-binding indications of interest (“Round 1 indications”) by October 25, 2017.",
+   "locked": true,
+   "decided_action_type": "process_letter_issued",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "27dc76ec-bb03-4138-9b1f-13379885977a",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2017-11-06",
+   "old_event_type": "outreach_by_target",
+   "quote": "On November 6, 2017, as directed by our Board, representatives of Lazard and Goldman Sachs invited Brookfield, Sponsor A, Sponsor B, Sponsor C, Sponsor D and Strategic A to continue participating in the strategic process. Also as directed by our Board, representatives of Lazard and Goldman Sachs also conveyed to representatives of Brookfield and Sponsor A that our Board would permit Brookfield and Sponsor A to partner in connection with the strategic process and communicated with Strategic A and Sponsor B about the possibility of partnering with each other.",
+   "proposed_action_type": "consortium_permission_conveyed",
+   "proposed_attrs": {},
+   "confidence": "high",
+   "rationale": "At Round 2 invitation the Board reverses course: advisors convey that Brookfield and Sponsor A may now partner, and broker a possible Strategic A / Sponsor B pairing — permission GRANTED, the pending item-7 type.",
+   "source": "context_reasoning_v4",
+   "pending_vocab": true,
+   "note": "Permission outcome: granted; also carries the Round 2 continue-in-process invitation."
+  },
+  {
+   "occurrence_id": "53685252-b018-47a1-8e5b-4433787717e2",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2017-11-30",
+   "old_event_type": "announcement",
+   "quote": "On November 30, 2017, we announced that because the strategic process was ongoing, our Board had extended the Nomination Window to 5:00 p.m., Eastern Time, on the date that was the earlier of two weeks following the announcement of the conclusion of the strategic process, or February 28, 2018, but in no event earlier than 5:00 p.m., Eastern Time, on January 2, 2018 (such time and date being the Nomination Window deadline prior to the extension).",
+   "locked": true,
+   "decided_action_type": "public_statement_issued",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "f01e3e9c-5009-48c0-9740-88aa990d7cc1",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2017-12-20",
+   "old_event_type": "process_paused",
+   "quote": "On December 20, 2017, Sponsor C withdrew from the strategic process citing challenges around identifying operational and development upside in our portfolio and encumbrances on our portfolio. Sponsor C did not submit a Round 2 indication.",
+   "locked": true,
+   "decided_action_type": "party_withdrew_from_process",
+   "decided_attrs": {
+    "firmness": "definitive"
+   },
+   "decided_in": "round_3",
+   "r3_comment": "I'd track if they affirmatively say they're out or, like here, just don't bid"
+  },
+  {
+   "occurrence_id": "126204ff-959d-425d-8ba1-83d9ec2d61f6",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2017-12-21",
+   "old_event_type": "outreach_by_target",
+   "quote": "Representatives of Lazard and Goldman Sachs conveyed these messages to the participants later that day.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {},
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "45e5de03-acbe-48c7-8b40-7fa027a70fdb",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2017-12-21",
+   "old_event_type": "outreach_by_target",
+   "quote": "After discussion and deliberation, the initial transaction committee directed representatives of Lazard and Goldman Sachs to request that each of Brookfield and Sponsor A improve the financial terms of their Round 2 indications.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "response_valence": "counter",
+    "on_behalf_of": "committee"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "62f1c3a7-e999-485b-b7ee-629b00d32d70",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2017-12-21",
+   "old_event_type": "outreach_by_target",
+   "quote": "The initial transaction committee further directed representatives of Lazard and Goldman Sachs to present Sponsor A with the possibility of partnering with either Sponsor B or Sponsor E, on the basis that Sponsor A may have been underwriting our Development segment on less attractive terms than Brookfield, and that partnering with either Sponsor B or Sponsor E could facilitate Sponsor A’s ability to improve its proposed acquisition price.",
+   "proposed_action_type": "board_authorized_action",
+   "proposed_attrs": {},
+   "confidence": "medium",
+   "rationale": "The utterance is the transaction committee directing advisors to present Sponsor A with a Sponsor B / Sponsor E pairing to improve its price; the conveyance to participants is the separate 'conveyed these messages later that day' row.",
+   "source": "context_reasoning_v4",
+   "note": "Downstream conveyance = consortium_permission_conveyed (proactive pairing suggestion)."
+  },
+  {
+   "occurrence_id": "1b7a3b2f-3f52-4c9a-90dd-0c9f9d5cadf6",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2018-01-07",
+   "old_event_type": "outreach_by_target",
+   "quote": "Later on January 7, 2018, as directed by our Board, representatives of Lazard and Goldman Sachs contacted representatives of Strategic A to request reverse diligence information from Strategic A to facilitate our Board’s review of the merits of Strategic A’s Round 2 indication. Representatives of Strategic A declined this request.",
+   "proposed_action_type": "diligence_request_issued",
+   "proposed_attrs": {},
+   "confidence": "high",
+   "rationale": "Board-directed request to Strategic A for reverse diligence information to evaluate its Round 2 stock-component indication — a diligence request by the target on the acquirer, and Strategic A declined it.",
+   "source": "context_reasoning_v4",
+   "note": "Response content: Strategic A DECLINED the reverse-diligence request; reverse-scope should be capturable on this type (v1.4 signal)."
+  },
+  {
+   "occurrence_id": "3f97493c-bf84-4d04-aea8-354509790f20",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2018-01-20",
+   "old_event_type": "outreach_by_target",
+   "quote": "Later on January 20, 2018, as directed by the initial transaction committee, a representative of Lazard conveyed to a representative of Brookfield that the Company would not accept Brookfield’s request to share certain information about our assets with Sponsor A.",
+   "proposed_action_type": "consortium_permission_conveyed",
+   "proposed_attrs": {},
+   "confidence": "high",
+   "rationale": "Lazard conveys the committee's Jan 20 decision (special_committee_met row precedes) refusing Brookfield permission to share Company asset information with Sponsor A — partnering/information-sharing permission DENIED, the pending item-7 type.",
+   "source": "context_reasoning_v4",
+   "pending_vocab": true,
+   "note": "Permission outcome: denied (info-sharing with prospective partner)."
+  },
+  {
+   "occurrence_id": "fa644903-1c26-43b0-9983-2294ec53731e",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2018-01-21",
+   "old_event_type": "outreach_by_target",
+   "quote": "In response to additional feedback from Brookfield conveyed by the representative of Lazard to the initial transaction committee, on January 21, 2018, and after further discussion and deliberation, the initial transaction committee approved Brookfield’s request to share certain information about our assets with Sponsor A, and directed representatives of Lazard to convey this approval to Brookfield, which the representatives of Lazard did later that day.",
+   "proposed_action_type": "consortium_permission_conveyed",
+   "proposed_attrs": {},
+   "confidence": "high",
+   "rationale": "After further Brookfield feedback the committee reverses its Jan 20 denial and Lazard conveys approval to share asset information with Sponsor A the same day — permission GRANTED, the pending item-7 type.",
+   "source": "context_reasoning_v4",
+   "pending_vocab": true,
+   "note": "Permission outcome: granted (reversal of prior day's denial)."
+  },
+  {
+   "occurrence_id": "06ad32d9-66e4-4a3e-95fe-daa0f7dbbea9",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2018-01-31",
+   "old_event_type": "announcement",
+   "quote": "On January 31, 2018, Bloomberg News reported that Brookfield was in negotiations to acquire the Company at a price that was not meaningfully higher than the then-current trading price of our common stock.",
+   "locked": true,
+   "decided_action_type": "media_report_published",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "ffc1564f-a041-44a2-a0d6-d7cb61aa8a73",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2018-02-04",
+   "old_event_type": "outreach_by_target",
+   "quote": "the initial transaction committee approved Brookfield’s request to work with Sponsor C and directed representatives of Lazard and Goldman Sachs to inform Brookfield of the decision, which they conveyed to Brookfield on February 4, 2018.",
+   "proposed_action_type": "consortium_permission_conveyed",
+   "proposed_attrs": {},
+   "confidence": "high",
+   "rationale": "Committee approval of Brookfield's Feb 2 request (the request row precedes) to work with Sponsor C as an equity financing source, conveyed to Brookfield Feb 4 — financing-partner permission GRANTED, the pending item-7 type.",
+   "source": "context_reasoning_v4",
+   "pending_vocab": true,
+   "note": "Permission outcome: granted; partner role is equity financing source."
+  },
+  {
+   "occurrence_id": "10b84441-895d-463e-8839-70b36974da69",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2018-03-08",
+   "old_event_type": "outreach_by_target",
+   "quote": "Prior to the March 10, 2018 meeting of our Board, as directed by the initial transaction committee, representatives of Lazard and Goldman Sachs solicited from each of Starboard and Scopia its feedback with respect to the strategic process and our corporate governance.",
+   "proposed_action_type": "approach_made",
+   "proposed_attrs": {
+    "terms_indicated": "false"
+   },
+   "confidence": "low",
+   "rationale": "Board-side advisors soliciting process and governance feedback from activist stockholders Starboard and Scopia fits no signed type — they are shareholders, not transaction counterparties, so approach_made is only a placeholder.",
+   "source": "context_reasoning_v4",
+   "note": "v1.4 gap: shareholder/activist engagement conducted (target-initiated feedback solicitation); pairs with the same-day activist_position_disclosed proxy-contest row."
+  },
+  {
+   "occurrence_id": "c2aeb844-e17b-485b-8791-48f739400166",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2018-03-08",
+   "old_event_type": "outreach_by_target",
+   "quote": "directed representatives of Lazard and Goldman Sachs to inform Brookfield of this decision in the event Brookfield wished to revise the March 7 proposal in advance of a meeting of our Board that was to be held on March 10, 2018, which representatives of Lazard and Goldman Sachs conveyed to representatives of Brookfield later that day.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "on_behalf_of": "board"
+   },
+   "decided_in": "round_3",
+   "r3_comment": "Deadline also being set"
+  },
+  {
+   "occurrence_id": "fa5b88f9-672e-4c0b-938f-dc8fbe2ce827",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2018-03-08",
+   "old_event_type": "outreach_by_target",
+   "quote": "After discussion and deliberation, the initial transaction committee directed representatives of Lazard and Goldman Sachs to request that each of Starboard and Scopia execute a confidentiality agreement.",
+   "proposed_action_type": "board_authorized_action",
+   "proposed_attrs": {},
+   "confidence": "medium",
+   "rationale": "The utterance is the transaction committee directing advisors to request NDAs from Starboard and Scopia; the NDAs executed Mar 8-9 are the separate document_executed rows.",
+   "source": "context_reasoning_v4",
+   "note": "Internal directive leg of the activist-engagement thread (see companion Mar 8 solicitation row)."
+  },
+  {
+   "occurrence_id": "27cbc758-a9b8-4394-aacd-1dc4b5cc332e",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2018-03-10",
+   "old_event_type": "outreach_by_target",
+   "quote": "Our Board then authorized representatives of Lazard and Goldman Sachs to inform Brookfield that our Board would be supportive of a fully financed transaction to acquire us for $25.50 per share in cash and that was not subject to the March 7 Conditions. Representatives of Lazard and Goldman Sachs conveyed this counter-proposal later that day to representatives of Brookfield.",
+   "locked": true,
+   "decided_action_type": "counterproposal_made",
+   "decided_attrs": {},
+   "decided_in": "round_3",
+   "r3_comment": "It's not quite a counter proposal - its more pronged guidance?"
+  },
+  {
+   "occurrence_id": "d79bec73-fa83-4420-a838-2807d3f2dbed",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2018-03-21",
+   "old_event_type": "announcement",
+   "quote": "On March 21, 2018, we announced that our Board had extended the Nomination Window from 5:00 p.m., Eastern Time, on March 21, 2018 to 5:00 p.m., Eastern Time, on March 28, 2018.",
+   "locked": true,
+   "decided_action_type": "public_statement_issued",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "64e1ecd5-67b7-4add-966f-2e4b3726294d",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2018-03-22",
+   "old_event_type": "announcement",
+   "quote": "Later on March 22, 2018, we announced that our Board had concluded the strategic process and that, after extensive evaluation and deliberation, including review and analysis of multiple indications of interest, our Board determined that stockholder value would be better enhanced on a standalone basis than by pursuing a transaction on the terms and pricings of the indications of interest received.",
+   "locked": true,
+   "decided_action_type": "public_statement_issued",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "78f23263-ad44-4d5e-a165-703a71990984",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2018-04-16",
+   "old_event_type": "announcement",
+   "quote": "On April 16, 2018, each of Ms. Felman, Mr. Lande, Mr. Metz, Mr. Molinelli, Ms. Ogilvie, Mr. Ordan, Mr. Roberts and Mr. Schriesheim were elected to our Board, and each of our directors at that time, other than Mr. LaRue, Mr. Bacon, Ms. Behar and Mr. James Ratner, resigned from our Board and each committee of our Board on which he or she served. We also issued a press release announcing this reconstitution of our Board.",
+   "locked": true,
+   "decided_action_type": "public_statement_issued",
+   "decided_in": "round_1"
+  },
+  {
+   "occurrence_id": "976b2c11-405d-4f49-9371-6f0c3654744a",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2018-04-16",
+   "old_event_type": "outreach_by_target",
+   "quote": "Upon instruction from our Board, Lazard informed Brookfield that our Board would review the April 16 proposal in connection with its review of both our standalone business plan and the events that comprised the strategic process and revert in due course.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "response_valence": "defer",
+    "on_behalf_of": "board"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "25018d7e-2c6c-41af-9e4c-e90ffbcc0bd9",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2018-06-01",
+   "old_event_type": "outreach_by_target",
+   "quote": "our Board directed representatives of Lazard and Goldman Sachs to convey to representatives of Brookfield that the pricing contemplated by the April 16 proposal was not at a level at which our Board would be willing to transact, and that Brookfield should submit its “best and final” offer, which message was conveyed to representatives of Brookfield later that day.",
+   "locked": true,
+   "decided_action_type": "proposal_response_given",
+   "decided_attrs": {
+    "response_valence": "counter",
+    "on_behalf_of": "board"
+   },
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "28c5b1a4-3614-4ae4-a471-a48b6a6aaafa",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2018-07-01",
+   "old_event_type": "outreach_by_target",
+   "quote": "During July 2018, in order to facilitate a transaction on the terms and pricing of the June 15 proposal, representatives of Brookfield were provided with updated information about the Company to permit them and the Brookfield Parties’ debt financing sources to perform confirmatory financial, accounting, tax, legal and organizational diligence.",
+   "locked": true,
+   "decided_action_type": "diligence_access_granted",
+   "decided_attrs": {},
+   "decided_in": "round_3"
+  },
+  {
+   "occurrence_id": "e0b357b1-4337-4da7-96ef-be5b1577ef92",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2018-07-02",
+   "old_event_type": "outreach_by_target",
+   "quote": "On July 2, 2018, as directed by our Board, representatives of Lazard and Goldman Sachs conveyed the employee matters proposal to representatives of Brookfield.",
+   "proposed_action_type": "term_position_stated",
+   "proposed_attrs": {
+    "term_keys": [
+     "management_retention",
+     "treatment_of_awards"
+    ]
+   },
+   "confidence": "high",
+   "rationale": "Board-directed conveyance to Brookfield of the 'employee matters proposal' — the equity/LTIP treatment and compensation, retention and severance package defined in the June 26 board row — a stated package position on employee terms in the re-opened negotiation.",
+   "source": "context_reasoning_v4"
+  },
+  {
+   "occurrence_id": "9a55541e-18f2-44da-9eda-74dc47865519",
+   "deal": "f9c61065-a935-42a3-bc90-2f5a76670191",
+   "date": "2018-07-31",
+   "old_event_type": "announcement",
+   "quote": "On July 31, 2018, prior to the opening of trading on the NYSE, the execution of the merger agreement was announced in a press release jointly issued by the Company and Brookfield.",
+   "locked": true,
+   "decided_action_type": "transaction_announced",
+   "decided_in": "round_1"
+  }
+ ]
+}

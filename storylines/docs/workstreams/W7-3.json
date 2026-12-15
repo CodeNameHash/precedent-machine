@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W7-3",
+  "title": "Execution and deterministic ranking",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w7-3-execution-deterministic-ranking",
+  "owner": "query execution agent",
+  "goal": "Build the third W7 child by executing validated typed queries against released module indexes, preserving cross-module result envelopes, typed coverage and deterministic tie-break behaviour, without owning comparison-specific flows, history-specific flows or UI surfaces.",
+  "user_visible_result": "The proof query engine can execute validated typed queries over released indexes and return stable result ordering, coverage disclosures and exact evidence-preserving envelopes for the same inputs every time.",
+  "in_scope": [
+    "Implement the shared query execution entry point for validated typed queries and released module indexes.",
+    "Define and enforce the shared typed result envelope, typed number rules, citation rules, coverage accounting, release stamping and deterministic tie-break behaviour used across executors.",
+    "Implement the shared selector, release, REST client and banner helpers that all proof query executors consume.",
+    "Preserve module ownership, release identity, fact state and evidence identity on all returned rows.",
+    "Add tests for deterministic ordering, coverage disclosure, typed-number enforcement, release drift handling and selector completeness."
+  ],
+  "out_of_scope": [
+    "Changing the W7-1 query contract or the W7-2 compiler.",
+    "Comparison-specific execution kinds, which belong to W7-4.",
+    "Company and adviser history execution, which belongs to W7-5.",
+    "Phrasebook route wiring, page surfaces and UI search integration, which belong to W7-6.",
+    "Any rewrite of producing-module legal meaning or use of unreleased module data."
+  ],
+  "files_owned": [
+    "lib/query-exec/index.js",
+    "lib/query-exec/client.js",
+    "lib/query-exec/rest.js",
+    "lib/query-exec/asof.js",
+    "lib/query-exec/select.js",
+    "lib/query-exec/concepts.js",
+    "lib/query-exec/banner.js",
+    "lib/query-exec/coverage.js",
+    "lib/query-exec/typed.js",
+    "tests/query-exec/asof.test.js",
+    "tests/query-exec/asof-drift.test.js",
+    "tests/query-exec/banner.test.js",
+    "tests/query-exec/candidate-completeness.test.js",
+    "tests/query-exec/coverage-contract.test.js",
+    "tests/query-exec/fake-client.js",
+    "tests/query-exec/fixtures.js",
+    "tests/query-exec/typed-numbers.test.js",
+    "docs/workstreams/W7-3.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W7-1.json",
+    "docs/workstreams/W7-2.json",
+    "docs/workstreams/W7.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/query-ir/schema.json",
+    "lib/query-ir/validate.js",
+    "lib/query-exec/kinds/aggregate.js",
+    "lib/query-exec/kinds/deal-view.js",
+    "lib/query-exec/kinds/filter-list.js",
+    "lib/query-exec/kinds/phrasebook.js",
+    "lib/query-exec/kinds/sequence.js",
+    "lib/query-exec/kinds/text-search.js"
+  ],
+  "pinned_inputs": [
+    "W7 parent brief dated 2026-09-03: core routing must preserve module legal meaning and evidence.",
+    "TECHNICAL-SPEC dated 2026-09-03: each result contains module, concept, occurrence, revision, fact state, evidence, release and comparability basis, and the core router does not reinterpret a module's legal meaning.",
+    "The proof query layer must return deterministic tie-breaks for the same released inputs and query input.",
+    "W7-3 owns the shared execution substrate. Specific comparison flows and entity history flows are separate children."
+  ],
+  "interfaces": [
+    "The execution entry point receives validator-gated typed queries only.",
+    "Coverage is data, not silence. Open-world, guard-failed, date-fuzzy, candidate-capped and no-match conditions must be typed and disclosed.",
+    "Deterministic ranking means the same query over the same pinned release returns the same row order and the same tie-break explanation.",
+    "Typed numbers, citations and release stamps are shared infrastructure. Executors consume them and must not fork local envelope rules.",
+    "W7-3 owns shared execution infrastructure only. It does not own comparison semantics, entity-history semantics or route UI."
+  ],
+  "start_after": [
+    "W7-2"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W7-3 brief that defines shared execution and deterministic ranking infrastructure for proof queries.",
+    "Shared executor infrastructure for release-aware selection, typed envelopes, coverage disclosure and deterministic ordering.",
+    "Tests that prove stable ordering, typed coverage and typed numeric envelopes over released proof data."
+  ],
+  "acceptance_criteria": [
+    "The brief preserves module ownership, release identity, fact state and evidence identity on returned rows.",
+    "The brief defines shared deterministic ranking and typed coverage disclosure.",
+    "The brief uses exact non-overlapping owned files relative to W7-1, W7-2 and W7-4 through W7-6.",
+    "The brief excludes comparison-specific execution, entity-history execution and UI wiring.",
+    "The brief does not permit reinterpretation of module legal meaning."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W7-3.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/query-exec/asof.test.js tests/query-exec/asof-drift.test.js tests/query-exec/banner.test.js tests/query-exec/candidate-completeness.test.js tests/query-exec/coverage-contract.test.js tests/query-exec/typed-numbers.test.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact shared executor helpers and ranking rules implemented, the tests run with outcomes and one exact blocker only if repository evidence is insufficient to define one deterministic ordering rule without invading module-owned meaning.",
+  "review_state": "drafted"
+}

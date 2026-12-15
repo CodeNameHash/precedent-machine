@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "audit_commit",
+    "derived_by",
+    "routes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "audit_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "derived_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "routes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "route",
+          "source",
+          "surface_kind",
+          "rendering",
+          "auth_policy",
+          "allowed_methods",
+          "cors_policy",
+          "request_size_limit",
+          "rate_limit_policy",
+          "cache_policy",
+          "data_sensitivity",
+          "bounded_serving",
+          "service_role_access",
+          "production_disable",
+          "loopback_or_same_origin_gate",
+          "classification",
+          "disposition"
+        ],
+        "properties": {
+          "route": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^pages/.+\\.js$"
+          },
+          "surface_kind": {
+            "enum": [
+              "api",
+              "page"
+            ]
+          },
+          "rendering": {
+            "enum": [
+              "server handler",
+              "server-rendered",
+              "client-rendered"
+            ]
+          },
+          "auth_policy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "allowed_methods": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cors_policy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "request_size_limit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rate_limit_policy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cache_policy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "data_sensitivity": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bounded_serving": {
+            "type": "string",
+            "minLength": 1
+          },
+          "service_role_access": {
+            "type": "string",
+            "minLength": 1
+          },
+          "production_disable": {
+            "type": "string",
+            "minLength": 1
+          },
+          "loopback_or_same_origin_gate": {
+            "type": "string",
+            "minLength": 1
+          },
+          "classification": {
+            "type": "string",
+            "minLength": 1
+          },
+          "disposition": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "state",
+              "owner",
+              "gate"
+            ],
+            "properties": {
+              "state": {
+                "enum": [
+                  "closed",
+                  "mapped"
+                ]
+              },
+              "finding_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "owner": {
+                "type": "string",
+                "minLength": 1
+              },
+              "gate": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

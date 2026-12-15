@@ -57,7 +57,7 @@ export default function LibraryPage() {
         </section>
       </main>
       <style jsx>{`
-        .lib { min-height: 100vh; background: var(--paper); color: var(--ink); padding: 30px; }
+        .lib { min-height: 100dvh; background: var(--paper); color: var(--ink); padding: 30px; }
         header { max-width: 920px; margin: 0 auto 22px; display: flex; align-items: baseline; justify-content: space-between; }
         .brand { color: var(--ink); text-decoration: none; font-size: 22px; font-weight: 650; display: inline-flex; align-items: center; gap: 9px; }
         .brand span { width: 9px; height: 9px; border-radius: 2px; background: var(--accent); display: inline-block; }

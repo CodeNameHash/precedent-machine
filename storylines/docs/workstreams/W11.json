@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W11",
+  "title": "Public accounts, operations and basic alerts",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w11-public-accounts-ops-basic-alerts",
+  "owner": "public operations lead",
+  "goal": "Govern the first public-scale operating layer after the internal proof as a non-executable parent that splits public accounts, subscriptions, delivery controls, released intake consumers, hostile proof and operational freeze into small executable child tasks.",
+  "user_visible_result": "The programme has one truthful W11 parent that allocates public account, alert and operations work exactly once across six child tasks and makes clear that final public cutover and the pre-W12 technical gate remain outside W11.",
+  "in_scope": [
+    "Define six executable W11 child tasks with exact file ownership, interfaces and acceptance commands.",
+    "Keep the W11 parent non-executable and move implementation, test and report ownership to W11-1 through W11-6.",
+    "Record the child path from public account boundary through hostile proof and W11 package freeze.",
+    "Make W11 consume released W6F, W6G and W6I outputs, W7 saved-query subject projection and W3C and W3D controls where needed.",
+    "Keep the standalone W11Q technical candidate and closeout gate separate as downstream work before W12 starts."
+  ],
+  "out_of_scope": [
+    "Implementing public account, alert or operations code directly from the parent brief.",
+    "Reopening internal-proof product scope, proof extraction, proof evidence semantics or proof search semantics.",
+    "Final public cutover, release switch or public-launch sign-off, which remain in W14.",
+    "Scale measurement over the public corpus, which remains in W12.",
+    "2010-present corpus expansion, which remains in W13."
+  ],
+  "files_owned": [
+    "docs/workstreams/W11.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W11-1.json",
+    "docs/workstreams/W11-2.json",
+    "docs/workstreams/W11-3.json",
+    "docs/workstreams/W11-4.json",
+    "docs/workstreams/W11-5.json",
+    "docs/workstreams/W11-6.json",
+    "docs/workstreams/W11Q.json",
+    "docs/workstreams/W7-8.json",
+    "docs/workstreams/W3C.json",
+    "docs/workstreams/W3D.json",
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W6G.json",
+    "docs/workstreams/W6I.json",
+    "docs/PLAN.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "PLAN dated 2026-09-04: W11 starts after W10, W11Q prepares the exact pre-W12 technical candidate and closeout before W12 starts and final public cutover remains in W14.",
+    "PRODUCT dated 2026-09-03: public launch expands coverage and operating capacity. It does not introduce missing core product features.",
+    "FEATURES dated 2026-09-03: saved queries can project a narrow alert subject without coupling proof UI state to public delivery.",
+    "W6F, W6G and W6I own automated discovery, amendment handling and live filing completeness. W11 consumes those released outputs and does not recreate them.",
+    "W3C and W3D own the shared auth and dependency-security baselines that W11 must consume where public routes and operations depend on them.",
+    "W8, W9, W10 and W11 evidence later calibrate the exact W11Q technical candidate and closeout before W12 starts, but that gate is owned by standalone workstream W11Q rather than by a W11 child."
+  ],
+  "interfaces": [
+    "This parent is non-executable. It governs child ownership and dependency truth only.",
+    "W11-1 owns public accounts, sessions and row-level access boundary. W11-2 owns subscriptions and saved-query subjects. W11-3 owns delivery ledger, retry policy and idempotency. W11-4 owns released intake consumers, monitoring and rollback. W11-5 owns hostile security and operations proof. W11-6 owns the frozen W11 operational package.",
+    "A saved-query subject projection is the narrow record that W11 reads from W7-8. Example: query id, owner identity, compiled query digest, release pin, trigger mode and active state.",
+    "A released intake consumer reads only released W6F, W6G and W6I outputs. It does not infer new filing identity, amendment graph or proof facts.",
+    "A W11 freeze is an operational package freeze for W11 only. It is not the public cutover and it is not a release approval.",
+    "W11Q owns the exact public-quality technical candidate and closeout. No separate Ben approval file or decision exists for that gate."
+  ],
+  "start_after": [
+    "W10"
+  ],
+  "completion_requires": [
+    "W6I",
+    "W7",
+    "W3C",
+    "W3D"
+  ],
+  "decision_requires": [
+    "D-PUBLIC-PRODUCT-POLICY"
+  ],
+  "required_outputs": [
+    "A child-coordinated W11 package with exact ownership for public account boundary, subscription state, delivery controls, released intake consumers, hostile proof and W11 freeze records.",
+    "A parent brief that states the six-child sequential critical path and keeps final public cutover in W14.",
+    "A dependency map that adds the W7 saved-query subject projection and W3C and W3D control baselines where W11 consumes them."
+  ],
+  "acceptance_criteria": [
+    "The parent brief is non-executable and owns only `docs/workstreams/W11.json`.",
+    "Implementation, test and report files are allocated exactly once across W11-1 through W11-6, with no parent overlap.",
+    "The parent brief keeps a conservative sequential child critical path of 9-15 focused agent days.",
+    "The child split covers W11-1 accounts and row-level security, W11-2 subscriptions and saved-query subjects, W11-3 delivery ledger and idempotency, W11-4 released intake consumers and rollback, W11-5 hostile proof and W11-6 W11 package freeze.",
+    "The parent states that W11 consumes released W6F, W6G and W6I outputs plus W7 saved-query subject projection and W3C and W3D control baselines where used.",
+    "The parent states that W11-6 freezes the W11 operational package only, and final public cutover remains in W14.",
+    "The parent states that the W11Q technical candidate and closeout are separate downstream work before W12 starts.",
+    "The parent acceptance commands are limited to parent schema validation, the programme validator and type check."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W11.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name, head commit SHA, the six-child ownership map, the W11 critical path, each acceptance command with pass or fail status and one exact blocker only if repository evidence is insufficient to define a bounded public operations split without changing product scope.",
+  "review_state": "drafted"
+}

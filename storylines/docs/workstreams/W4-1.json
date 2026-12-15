@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W4-1",
+  "title": "Package verifier and contract gate",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w4-1-package-verifier-contract-gate",
+  "owner": "Deal Terms verifier agent",
+  "goal": "Build the offline Deal Terms package verifier that accepts only the accepted Git-channel package contract and released artefacts, rejects unsupported or incomplete packages before import, and never depends on Precedent Machine internals.",
+  "user_visible_result": "A released Deal Terms package is either verified as an allowed consumer input or refused with an exact typed failure reason, so unsupported, corrupt, stale or incomplete packages, including provisional wiring adapters, never appear ready in the shared product.",
+  "in_scope": [
+    "Consume only the accepted Git-channel package contract from numbered A messages and released content-addressed package artefacts.",
+    "Verify package schema version, package digest, release lineage, canonical deal identity, transaction cardinality, admitted document identity, semantic fact states, source units and limitations offline.",
+    "Refuse unsupported schema versions, missing required contract fields, broken release lineage, digest mismatch, corpus mismatch, missing selected transaction, missing required source unit and malformed fact-state payloads.",
+    "Provide typed verifier outputs that later W4 child tasks can consume without reading Precedent Machine internals.",
+    "Use DA-R1 as the first real one-deal wiring package fixture class and keep it distinct from later internal-display package classes."
+  ],
+  "out_of_scope": [
+    "Any dependency on Precedent Machine runtime internals, unpublished fields, database rows, CI, credentials or exporter code.",
+    "Any importer-side serving, UI wiring, release activation or rollback selection beyond validating release-lineage structure.",
+    "Any retrieval or verification of admitted agreement bytes through W3A helpers beyond checking the package fields that point to those artefacts.",
+    "Any producer-side schema design or any attempt to treat a wiring package as user-facing release evidence."
+  ],
+  "files_owned": [
+    "docs/workstreams/W4-1.json",
+    "lib/deal-terms/verify-package.js",
+    "lib/deal-terms/contract-gate.js",
+    "tests/w4-1-deal-terms-verifier/*.test.js",
+    "tests/fixtures/deal-terms-packages/w4-1/**"
+  ],
+  "files_read_only": [
+    "docs/PLAN.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/OPERATING-RULES.md",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W4.json",
+    "docs/workstreams/W4-0.json",
+    "lib/server/filing-text.js",
+    "lib/edgar.js",
+    "lib/ingest.js",
+    "lib/query-ir/**",
+    "lib/query-exec/**",
+    "pages/storylines/deals/[dealId].js",
+    "components/**"
+  ],
+  "pinned_inputs": [
+    "Accepted Git-channel package contract only. Draft 3 is the minimum sealed consumer contract recorded in docs/core/ROADMAP.json and docs/core/TECHNICAL-SPEC.md.",
+    "A-0007 delivered draft 3 at package schema version 1.2.0 with semantic fact states, complete source units, limitations, release lineage and transaction cardinality.",
+    "DA-R1 is the first real one-deal wiring package after the producer issue-only run. It is review-only and not user-displayable release evidence.",
+    "The verifier must treat every non-Git-channel or undocumented Precedent Machine field as non-existent."
+  ],
+  "interfaces": [
+    "W4-1 may depend only on the accepted Git-channel contract and released artefacts. It must not inspect Precedent Machine internals to rescue an invalid package.",
+    "The verifier returns typed pass or typed refusal results. Refusal must name the failed contract rule, not a generic parse error only.",
+    "A supported package must include schema version, digest, canonical deal identity, source aliases, admitted document identity, semantic fact states, complete source units, limitations and explicit release lineage.",
+    "DA-R1 is a wiring fixture class only. Verification success for DA-R1 does not make the package user-facing or gate-grade.",
+    "The accepted package contract must be sufficient for the canonical proof route and later W4 consumer seams. This child does not own route rendering, but it must verify every field those consumers require."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [
+    "W4-0",
+    "DA-R1"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "An offline contract gate that validates released Deal Terms packages against the accepted Git-channel consumer contract used by the canonical proof route at `pages/storylines/deals/[dealId].js`.",
+    "Typed refusal results for unsupported schema, digest mismatch, broken lineage, corpus mismatch, missing selected transaction, missing required source unit, invalid semantic fact state and missing limitation cases.",
+    "Verifier fixtures for synthetic draft history and the first real one-deal wiring package class.",
+    "A typed provisional-adapter rule for DA-R1 class inputs that preserves current owner, sunset trigger, sunset date, migration path and required removal test, and never promotes the wiring path to proof or public release evidence.",
+    "A child-level closure rule that refuses to complete until W4-0 is complete and DA-R1 has been verified."
+  ],
+  "acceptance_criteria": [
+    "The verifier uses only the accepted Git-channel contract and released artefacts, and never reads Precedent Machine internals.",
+    "A package with an unsupported schema version, bad digest, broken release lineage, wrong transaction count, missing selected transaction, invalid semantic fact state or missing required source unit is refused offline with a typed failure reason.",
+    "A verified DA-R1 package is recognised as a valid provisional wiring package class, names owner, sunset trigger, sunset date and migration path, and is not promoted to proof evidence, public release evidence or user-facing readiness evidence.",
+    "W4-1 may start after W2R, but it cannot close until W4-0 is complete and DA-R1 has been verified.",
+    "Verifier outputs preserve canonical deal identity, admitted document identity and contract version so later importer tasks can rely on them without reinterpreting the package."
+  ],
+  "acceptance_commands": [
+    "node --test tests/w4-1-deal-terms-verifier/*.test.js",
+    "node scripts/validate-programme-registers.js",
+    "pnpm typecheck",
+    "CI=true pnpm test"
+  ],
+  "core_documents_to_update": [
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md"
+  ],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the accepted contract version enforced, the exact refusal cases covered, the behavioural commands run with outcomes, the fixture classes used, and any remaining blocker only if the accepted Git-channel contract is still insufficient to decide one verifier rule.",
+  "review_state": "drafted"
+}

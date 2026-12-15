@@ -32,5 +32,6 @@ export default function CompletedDealLibrary({ catalogue }) {
     {catalogue.unavailableCount > 0 && <p className={styles.notice}>
       {catalogue.unavailableCount} saved {catalogue.unavailableCount === 1 ? 'reading could' : 'readings could'} not be verified and are excluded from search.
     </p>}
+    <p className={styles.foot}><Link href="/storylines/deals?saved=1" prefetch={false}>Earlier saved analyses</Link></p>
   </div></LibraryLayout>;
 }

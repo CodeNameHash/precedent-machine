@@ -1,0 +1,11 @@
+{
+  "command": "rg -n 'NODE_ENV !== '\\''development'\\''|loopback_only|assertExactRequestOrigin|isLoopbackAddress|requireTrustedFetchMetadata' pages/admin pages/api/admin lib/admin",
+  "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+  "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+  "executed_ref": "DETACHED",
+  "executed_at_utc": "2026-09-04T19:17:35.528Z",
+  "exit_code": 0,
+  "environment_policy": "captured without secrets",
+  "output_path": "docs/reports/w0a-command-logs/rg-admin-gates.log",
+  "output_sha256": "1bd4286291be06575e6074d382942c4bb3554b6f0701d8a6c03851fded1c52dc"
+}

@@ -1,0 +1,40 @@
+INPHI OPINION PROFILE CHECK
+27 October 2026. Read-only generic value checks, no source-audit rebinding.
+
+Original audit file:
+.extract-runs/inphi-ordinary214-audit27-20261020-v2/registry/intake/7d2f750640528fa469ea536d709002bf53dfa84f1fe5050c8990f5bce0f003f0/source/analysis/candidate-source-audit.json
+SHA256: 25f6fee10b6d7d0446c3e9de61bcda9ef2b271c72c0da1a551eb57e90d615055
+Audit ID: candidate-source-audit:9673e2dafd5d02bd35ca156391fca18e81537c31f0207e784df184220a077b80
+Snapshot ID: analysis-snapshot:c5580ffdd48b151df97ecf5bb45184f55bbe609daa29366401b9039c66636365
+The audit content ID was recomputed and matched. The file hash was checked again after inspection and was unchanged.
+
+Prospective code checked:
+lib/storylines/phase2-oral-confirmation-profile.js SHA256 f1e0f3076d553ea93d857ceeb66adb87f5a58d915cb048e07e5369abf0df07a7
+lib/storylines/process-profile-runtime.js SHA256 b9dbaf7a70aa32561290ae6f9a3f4f6a42ca2823cc61003e08aa8a90d644ff21
+
+Proposal 1:
+candidate-source-audit-proposal:9a04d885a253c09331af9e514e3c08f1ad87252e3fa681faed0d450480b13fa6
+Candidate: candidate:e56d0355a718e8a1cf83cf862ea864193957a0b868fe25dd0b39b852a393e0aa
+SHA256 of JSON.stringify(saved proposed_value): 364478b107f239bf52f705edebc85a1841f8cad6f0a97c9d2752b41130e6d951
+
+Proposal 2:
+candidate-source-audit-proposal:956ca696b6fe20e5efe7b8ecfc493712d5baf6a69eccefa040dc4128b1184de7
+Candidate: candidate:73da7f347cbf3aef95842dce0138df5a104f10f57970d3e12063591b2f05b8cc
+SHA256 of JSON.stringify(saved proposed_value): 42f29d73bbdf93833dccf21bf0f0eb39b8fc1652d6badd9001c5aa4d3c7fe4ce
+
+Checks for each unchanged proposed value:
+- Original frozen 2.14 generic schema validation: PASS.
+- Original frozen 2.14 completeness: false.
+- Current 2.14 generic schema validation: PASS; completeness: false.
+- Explicit prospective 2.15 generic schema validation: PASS; completeness: true.
+- Deep equality before and after all checks: PASS.
+- opinion_form remains ORAL_CONFIRMED_IN_WRITING.
+- opinion_date remains October 28, 2020. written_opinion_date remains null.
+- Saved validation_errors remains [SOURCE_AUDIT_PROPOSAL_VALUE_INVALID].
+
+The same saved value was used under both profiles. The two proposals are not identical to each other: relative_time, subject, qualification order and advice_reference differ. This check does not merge them or choose between them.
+
+The completeness difference is the explicit 2.15 rule permitting an unknown written-confirmation date for an oral opinion subsequently confirmed in writing. The original 2.14 rule still requires that date. No date was inserted, copied or inferred. Other profile concepts and other opinion forms retain 2.14 completeness behaviour.
+
+Limits:
+These are generic schema and completeness checks only. They do not verify source support, citation coverage, legal meaning, grouping, correction eligibility or acceptance. No source audit was rebound or rerun. No snapshot, proposal, frozen file or original audit was changed. No correction was prepared or applied. No model call was made. Existing saved audit errors and holds remain in force.

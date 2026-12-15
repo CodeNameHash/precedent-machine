@@ -1,0 +1,31 @@
+{
+  "_source": "Structural fixture: SC 14D9 two-step tender offer. No seed-corpus deal used a tender-offer structure; the form type is the entire predicate (WP4-rules.md rule 23).",
+  "deal": {
+    "deal_id": "fixture:tender",
+    "target": "Target Co.",
+    "acquirer": "Acquirer Co.",
+    "announce_date": "2024-06-01"
+  },
+  "events": [
+    {
+      "id": "tender-e1",
+      "event_type": "announcement",
+      "date_start": "2024-06-02",
+      "verbatim_span": "On June 2, 2024, the parties announced a two-step tender offer for all outstanding shares of Target Co.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "tender-target",
+          "name": "Target Co.",
+          "role": "target"
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "SC 14D9",
+      "filing_scope": "target"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "note": "Gate-8 sample: real extracted events rendered as an attorney chronology (public EDGAR data). Last two lines are SYNTHETIC test lines (privilege / retention), not filing content.",
+  "deal_id": "448e524f-19b0-4b5c-837b-7d5cabbc0fb0",
+  "dealFacts": {
+    "target": "Dyax Corp.",
+    "bidder": "Shire plc",
+    "structure": "one-step merger",
+    "announceDate": "2015-11-02",
+    "industry": "Biopharma"
+  },
+  "events_used": 30,
+  "events_excluded": [
+    "financial_advisor_conflict_cleared",
+    "financial_advisor_conflict_cleared"
+  ],
+  "synthetic_lines": 2
+}

@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6E-1",
+  "title": "Core fact and ownership contract",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6e-1-core-fact-ownership-contract",
+  "owner": "overview fact contracts agent",
+  "goal": "Seal the Overview-owned core fact contract and the ownership boundary against W4, W3B, W6B, W6C and W6D, so later W6E branches can extract and publish only the facts that Overview truly owns while preserving typed state, owner identity and exact evidence.",
+  "user_visible_result": "Overview core facts have one shared typed contract with explicit owner, evidence and state fields, so the product can show transaction, governance, party and board-reason facts without duplicating other modules or hiding who owns the meaning.",
+  "in_scope": [
+    "Define the shared fact contract for W6E-owned Overview facts, including owner module, fact key, typed state, evidence envelope and any consumed-from-other-module marker needed for shared display.",
+    "Define the owned-versus-consumed boundary for transaction basics, structure, governance, parties, people, counsel and board reasons against W4, W3B, W6B, W6C and W6D, including rollover as a released W6D fact that W6E may consume but never reclassify.",
+    "Define the minimum evidence and identity fields that every W6E fact must carry, including admitted document version, exact byte evidence, source identity and any role or ordinal data needed to distinguish repeated facts.",
+    "Define the rule that W6E may display a deeper module's released fact in Overview only by consumption, never by creating a second local meaning or correction path.",
+    "Add targeted contract tests that reject facts with no owner, no typed state, no exact evidence or an ownership boundary that duplicates another module."
+  ],
+  "out_of_scope": [
+    "Structure and key-date extraction logic. That belongs to W6E-2.",
+    "Party and person identity extraction logic. That belongs to W6E-3.",
+    "Governance extraction, board-reason extraction, and final resolution or publication. Those belong to W6E-4, W6E-5 and W6E-6.",
+    "Deal Terms package import logic, Sale Process analytics, closing-status derivation, adviser or opinion facts, and management-interest facts.",
+    "UI rendering, route wiring, source admission or parser implementation."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6E-1.json",
+    "lib/core-deal-facts/fact-contract.js",
+    "tests/core-deal-facts/fact-contract.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6E.json",
+    "docs/workstreams/W4.json",
+    "docs/workstreams/W6B.json",
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/W3B.json",
+    "docs/workstreams/W5B-1.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "lib/server/deal-page-data.js",
+    "lib/query-exec/kinds/deal-view.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W6E.json",
+    "docs/workstreams/W4.json",
+    "docs/workstreams/W6B.json",
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/W3B.json",
+    "docs/workstreams/W5B-1.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/TECHNICAL-SPEC.md"
+  ],
+  "interfaces": [
+    "This child owns the W6E fact contract and ownership boundary only. Later W6E children consume it and must not redefine it.",
+    "An owned fact is a fact whose meaning, evidence rule and correction path belong to Overview. A consumed fact is shown in Overview but remains owned by another module. Example: a Deal Terms termination fee remains W4-owned even if Overview displays it.",
+    "Every fact must name its owner module and keep a typed state. A blank value is not an allowed result.",
+    "Every W6E fact must carry exact evidence from an admitted document version. Character offsets alone are not the governing evidence contract.",
+    "Board reasons are disclosed reasons, not a rewritten lawyer summary. If the text is missing or uncertain, the contract must express a typed non-result instead of invented prose."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [
+    "W4"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A shared W6E fact contract with explicit owner, typed state and evidence fields.",
+    "An ownership boundary that names which Overview facts are owned locally and which must be consumed from another module, with an explicit W6D rollover hand-off.",
+    "Targeted contract tests that reject duplicate ownership, missing typed states or missing exact evidence."
+  ],
+  "acceptance_criteria": [
+    "Every W6E fact under this contract carries owner module, typed state and exact evidence fields.",
+    "The contract distinguishes owned facts from consumed facts and forbids W6E from redefining W4, W3B, W6B, W6C or W6D meanings.",
+    "The contract can represent present, absent, not applicable, not examined, ambiguous and failed states without inventing one-off shapes.",
+    "Tests fail if a fact omits owner identity, release identity or exact evidence, claims ownership of a deeper module fact, or locally reclassifies a consumed W6D rollover fact.",
+    "The child does not take ownership of extraction, resolution, publication or fixture-pack files."
+  ],
+  "acceptance_commands": [
+    "node --test tests/core-deal-facts/fact-contract.test.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact W6E-owned fact groups, the consumed-from-other-module boundary, the typed states supported, the commands run with pass or fail status, and any ownership question that later W6E branches must honour. Name exact files only.",
+  "review_state": "drafted"
+}

@@ -1,0 +1,89 @@
+{
+  "fixture": "cooper",
+  "deal_id": "cooper",
+  "wp": "WP-V5-013",
+  "source": "Live corpus deal cf32899a (Cooper Tire/Goodyear), proposal groups 84f2fbe8 and d02a0ca7. Added after the first live run published 35.21 — the cash leg — for an offer the filing valued at $44.00.",
+  "description": "Two shapes of the same cash-and-stock deal, and they must land differently. Where the filing states the package value ('a value of a $44.00 per share'), that total is the headline and the unvalued 0.914 exchange ratio is disclosed as unaccounted. Where it does NOT (the signed $41.75 + 0.907 package), the headline is a typed null — a stock leg with no reference price cannot be turned into a dollar figure, and the cash leg alone is not the deal.",
+  "id_note": "Expectations reference input positions by {term_key, value_text}; the harness resolves them to synthetic row ids.",
+  "proposal_groups": [
+    {
+      "ref": "oct-14-with-stated-value",
+      "as_of": "2020-10-14",
+      "input_positions": [
+        {
+          "ref": "pos-legs",
+          "term_key": "consideration_mix",
+          "value_text": "$35.21 in cash and 0.914 of a share of Goodyear common stock in exchange for each Cooper Tire share",
+          "stated_on": "2020-10-14",
+          "date_kind": "stated"
+        },
+        {
+          "ref": "pos-value",
+          "term_key": "price_per_share",
+          "value_text": "a value of a $44.00 per share of Cooper Tire common stock",
+          "value_numeric": 44.0,
+          "value_unit": "usd_per_share",
+          "stated_on": "2020-10-14",
+          "date_kind": "stated"
+        }
+      ],
+      "expected_struct": {
+        "pos-legs": { "cash_per_share": 35.21, "exchange_ratio": 0.914 }
+      },
+      "expected_package": {
+        "headline_per_share": 44.0,
+        "value_basis": "implied_at_reference",
+        "headline_basis": {
+          "formula": "stated_package_total",
+          "discrepancy": { "stated_total": 44.0, "valued_component_sum": 35.21, "unaccounted": 8.79 }
+        }
+      },
+      "must_not": [
+        {
+          "assertion": "headline_not_in",
+          "values": [35.21, 79.21],
+          "note": "35.21 is the cash leg alone (the published defect); 79.21 double-counts the total with its own cash leg."
+        },
+        {
+          "assertion": "discrepancy_disclosed",
+          "note": "$8.79 of the stated $44.00 is the 0.914 Goodyear share, which has no reference price. The gap is stated, not hidden."
+        }
+      ]
+    },
+    {
+      "ref": "signed-no-stated-total",
+      "as_of": "2021-02-20",
+      "input_positions": [
+        {
+          "ref": "pos-ratio",
+          "term_key": "consideration_mix",
+          "value_text": "$41.75 per share in cash and 0.907 of a share of Goodyear common stock",
+          "value_numeric": 0.907,
+          "value_unit": "ratio",
+          "stated_on": "2021-02-20",
+          "date_kind": "stated"
+        },
+        {
+          "ref": "pos-cash",
+          "term_key": "price_per_share",
+          "value_text": "$41.75 per share in cash and 0.907 of a share of Goodyear common stock",
+          "value_numeric": 41.75,
+          "value_unit": "usd_per_share",
+          "stated_on": "2021-02-20",
+          "date_kind": "stated"
+        }
+      ],
+      "expected_package": {
+        "headline_per_share": null,
+        "headline_basis": { "null_reason": "unvalued_stock_component" }
+      },
+      "must_not": [
+        {
+          "assertion": "headline_not_in",
+          "values": [41.75, 83.5],
+          "note": "41.75 presents the cash leg as the deal; 83.50 sums the same payment twice (it is filed as both a price_per_share row and a consideration_mix row)."
+        }
+      ]
+    }
+  ]
+}

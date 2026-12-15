@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W14-1",
+  "title": "Public release candidate and rollback freeze",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w14-1-public-release-candidate-rollback-freeze",
+  "owner": "public release freeze agent",
+  "goal": "Freeze the exact public release candidate after W13, bind the exact public-universe Deal Terms package under placeholder dependency DA-RU, and record the rollback point before gate execution or final approval can count.",
+  "user_visible_result": "The programme gets one exact public release candidate and one exact rollback record, so final gate work and direct approval can bind the same public-universe release identity.",
+  "in_scope": [
+    "Create the exact public release candidate artefact for the governed post-W13 public release state.",
+    "Bind the candidate to the exact validated W11 operations freeze, exact validated W12 closeout and exact W13 inputs it consumes.",
+    "Bind placeholder external dependency DA-RU as the exact full-universe Deal Terms package input and state that DA-RP is insufficient.",
+    "Create the rollback artefact that records the exact rollback point for the frozen candidate.",
+    "Create the candidate and rollback helpers and focused tests for stale identity and missing rollback failure."
+  ],
+  "out_of_scope": [
+    "Running the final gate and adversarial review, which belong to W14-2.",
+    "Repair closeout or direct Ben approval verification, which belong to W14-3 and W14-4.",
+    "Owning or writing the direct Ben approval record.",
+    "Treating DA-RP as sufficient for exact full-universe Deal Terms coverage."
+  ],
+  "files_owned": [
+    "docs/workstreams/W14-1.json",
+    "lib/public-release/candidate.js",
+    "lib/public-release/rollback.js",
+    "docs/reports/public-release-candidate.json",
+    "docs/reports/public-release-rollback.json",
+    "tests/w14-public-gate/w14-1-candidate.test.js",
+    "tests/fixtures/public-release/w14-1/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W14.json",
+    "docs/workstreams/W13.json",
+    "docs/workstreams/W13-1.json",
+    "docs/workstreams/W13-2.json",
+    "docs/workstreams/W13-3.json",
+    "docs/workstreams/W11.json",
+    "docs/workstreams/W12.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/DECISIONS.md",
+    "docs/reports/w13-completion-evidence.json",
+    "docs/reports/w12-forecast-inputs.json",
+    "docs/reports/w12-adversarial-closeout.json",
+    "docs/reports/external-delivery-receipts/DA-RP/**",
+    "docs/reports/external-delivery-receipts/DA-RU/**",
+    "scripts/publish/verify-releases.js",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "W14 internal release-gate work is a 5-9 focused-agent-day sequential path across W14-1 through W14-4. External DA-RU wait is separate and still blocks launch.",
+    "Placeholder external dependency DA-RU is the exact full-universe Deal Terms package target for public release. No adopted Precedent Machine milestone exists yet, so this remains a Deal Storylines planning placeholder until Ben approves expansion and a later producer branch is adopted.",
+    "DA-RP is only the shared 50 and is insufficient for W14 exact full-universe Deal Terms binding.",
+    "The public release candidate must bind exact validated W11 operational freeze, exact validated W12 closeout and W13 governed-universe completion evidence."
+  ],
+  "interfaces": [
+    "A public release candidate is one exact machine-readable release identity for the governed public-universe launch state.",
+    "A rollback record identifies the exact technical return point for that same candidate. It is not a vague note.",
+    "W14-1 prepares candidate and rollback evidence only. It does not run the final gate or create approval."
+  ],
+  "start_after": [
+    "W13"
+  ],
+  "completion_requires": [
+    "DA-RU"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A machine-readable public release candidate bound to the exact validated W11, exact validated W12, exact W13 and DA-RU inputs consumed by launch.",
+    "A machine-readable rollback artefact for the same frozen candidate.",
+    "Candidate and rollback helpers with focused stale-identity and missing-rollback tests."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed helper, report, test and fixture paths because they do not yet exist in the repository.",
+    "The candidate binds exact validated public-universe inputs and records that DA-RP is insufficient for full-universe Deal Terms coverage.",
+    "The rollback artefact binds to the same candidate identity and exact rollback point.",
+    "The focused tests reject stale W11, W12, W13 or DA-RU digests, missing rollback binding and any attempt to substitute DA-RP."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W14-1.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w14-public-gate/w14-1-candidate.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the public-release candidate and rollback artefacts created, the validation command run and one exact blocker only if repository evidence is insufficient to freeze the public release candidate without changing governed scope.",
+  "review_state": "drafted"
+}

@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W11-5",
+  "title": "Hostile security and operations proof",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w11-5-hostile-security-ops-proof",
+  "owner": "public operations adversarial agent",
+  "goal": "Create the fifth W11 child by running hostile security and operations proof over the public account, subscription, delivery and operations surfaces before W11 can freeze.",
+  "user_visible_result": "The public operating layer has one explicit hostile-proof record that tests account separation, authorisation, session handling, rate boundaries and bounded operations control before W11 freezes.",
+  "in_scope": [
+    "Create one hostile proof report for the W11 operating layer.",
+    "Add focused hostile tests for CSRF boundary, session fixation, rate limiting, cross-account mutation and operations-route authorisation.",
+    "Record any accepted lower-risk remainder explicitly in the hostile proof report."
+  ],
+  "out_of_scope": [
+    "Implementing the W11 runtime surfaces themselves, which belong to W11-1 through W11-4.",
+    "Final public cutover, which remains in W14."
+  ],
+  "files_owned": [
+    "docs/workstreams/W11-5.json",
+    "docs/reports/w11-security-ops-proof.schema.json",
+    "docs/reports/w11-security-ops-proof.json",
+    "tests/w11-public-ops/csrf-boundary.test.js",
+    "tests/w11-public-ops/session-fixation.test.js",
+    "tests/w11-public-ops/rate-limit.test.js",
+    "tests/w11-public-ops/cross-account-mutation.test.js",
+    "tests/w11-public-ops/admin-ops-authorisation.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W11-1.json",
+    "docs/workstreams/W11-2.json",
+    "docs/workstreams/W11-3.json",
+    "docs/workstreams/W11-4.json",
+    "docs/workstreams/W3C.json",
+    "docs/workstreams/W3D.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md"
+  ],
+  "pinned_inputs": [
+    "W3C owns the shared auth and deny-by-default baseline that W11 public routes consume.",
+    "W3D owns the runtime dependency-security baseline that W11 public operations build on.",
+    "W11 cannot freeze while any critical or high hostile finding remains open."
+  ],
+  "interfaces": [
+    "A hostile proof is an adversarial review that tries to break the intended public boundary. Example: wrong-account mutation, forged state-changing request or repeated retry abuse.",
+    "Accepted lower-risk remainder must be recorded with severity, bounded effect, owner and review date.",
+    "W11-5 proves the W11 surfaces. It does not own final release approval."
+  ],
+  "start_after": [
+    "W11-4"
+  ],
+  "completion_requires": [
+    "W3C",
+    "W3D"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A structured hostile-proof report for the W11 public operating layer.",
+    "Focused hostile security and operations tests.",
+    "Recorded disposition for any accepted lower-risk remainder."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed report and test paths because they do not yet exist in the repository.",
+    "The hostile proof covers account boundary, session handling, state-change request boundary, rate boundary, cross-account mutation and operations-route authorisation.",
+    "The hostile proof records the fixed case set with per-case evidence.",
+    "No critical or high hostile finding remains open when W11-5 closes.",
+    "Any accepted medium or low remainder is recorded explicitly with severity, bounded effect, owner and review date."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W11-5.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w11-public-ops/csrf-boundary.test.js tests/w11-public-ops/session-fixation.test.js tests/w11-public-ops/rate-limit.test.js tests/w11-public-ops/cross-account-mutation.test.js tests/w11-public-ops/admin-ops-authorisation.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name, head commit SHA, the hostile cases covered, each open or closed finding by severity, the exact tests run and one exact blocker only if repository evidence is insufficient to prove the public boundary without changing W3C or W3D contracts.",
+  "review_state": "drafted"
+}

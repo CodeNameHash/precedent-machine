@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6D-1",
+  "title": "Treatment and outcome contract",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6d-1-treatment-outcome-contract",
+  "owner": "management contract agent",
+  "goal": "Build the first W6D child by sealing the Management and Interests fact contract for agreement treatment, disclosed person-level outcomes, named arrangement classes, typed states, identity rules and evidence rules, so later children can extract and publish management facts without collapsing treatment and outcome into one record.",
+  "user_visible_result": "The Management and Interests module has one exact proof-stage contract that keeps agreement treatment, disclosed amounts and conflict states separate, with stable names for award classes, arrangement classes and evidence envelopes.",
+  "in_scope": [
+    "Define the module fact contract for agreement treatment and disclosed outcome facts. The contract must keep agreement-defined treatment separate from person-level disclosed outcomes.",
+    "Define the allowed proof-stage award and arrangement classes. This includes cash-out, vesting, rollover, retained equity, golden-parachute total, golden-parachute component, change-of-control payment, retention arrangement, employment arrangement, gross-up, cutback and Section 280G disclosure treatment where disclosed.",
+    "Define typed states for present, absent, not disclosed, not applicable, ambiguous, conflicting, source missing and failed outcomes where those states are needed by later children.",
+    "Define occurrence identity, person identity, document identity and revision identity rules for one treatment fact, one disclosed outcome fact and one conflict-review candidate.",
+    "Add contract tests and fixtures that prove the module keeps treatment, person-level amount and conflict records separate."
+  ],
+  "out_of_scope": [
+    "Linking released W4 Deal Terms facts into the module, which belongs to W6D-2.",
+    "Extracting real disclosed outcomes from W6A and W6H inputs, which belongs to W6D-3.",
+    "Resolving named people, multiple awards or duplicate arrangements, which belongs to W6D-4.",
+    "Conflict review logic and review queue records, which belong to W6D-5.",
+    "Publication and readiness output, which belong to W6D-6.",
+    "Tax advice, tax modelling, invented estimates or drafting output."
+  ],
+  "files_owned": [
+    "lib/management-interests/fact-contract.js",
+    "lib/management-interests/state-tags.js",
+    "tests/w6d-1-treatment-outcome-contract.test.js",
+    "tests/fixtures/w6d-1/**",
+    "docs/workstreams/W6D-1.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/resolve/interests.js",
+    "lib/resolve/taxonomy.js",
+    "lib/export/deal-object.js"
+  ],
+  "pinned_inputs": [
+    "W6D parent brief dated 2026-09-03: proof scope includes award treatment, vesting, cash-out, rollover, gross-up treatment, change-of-control payments, golden-parachute amounts, retention arrangements, employment arrangements and person-level disclosed interests.",
+    "PRODUCT dated 2026-09-03: Management and Interests joins merger-agreement treatment with proxy disclosure and keeps typed states for proof work.",
+    "FEATURES EE-001 dated 2026-09-03: each award treatment, payment, gross-up and person amount records document, unit and evidence.",
+    "TECHNICAL-SPEC dated 2026-09-03: each proof feature maps to a selected document or a typed not-applicable state, and model output stays a candidate until resolution.",
+    "The internal proof does not provide tax advice. Section 280G, gross-up and cutback facts are proof-stage disclosure or agreement-treatment facts only."
+  ],
+  "interfaces": [
+    "A treatment fact states what the agreement says will happen to an award class or arrangement class. It is not the same thing as a disclosed amount for one person.",
+    "A disclosed outcome fact states what the disclosure says about a named person, award, payment or arrangement. It may agree with the treatment fact, conflict with it or add detail.",
+    "A golden-parachute total is one disclosed aggregate amount for a named person or disclosed holder. A golden-parachute component is one disclosed piece inside that total, for example cash severance, accelerated vesting or benefits continuation.",
+    "A cutback or gross-up fact is a disclosed contractual or policy treatment. It is not tax advice and it must not include invented tax calculations.",
+    "W6D-1 seals the vocabulary and envelopes only. Later children must consume these exact tags instead of inventing local synonyms."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W6D-1 brief that defines the proof-stage Management and Interests fact contract.",
+    "A sealed module vocabulary for agreement treatment, disclosed outcomes, golden-parachute totals or components, change-of-control, retention, employment, gross-up, cutback and Section 280G disclosure treatment.",
+    "Contract tests and fixtures that prove treatment, disclosed outcome and conflict candidate records do not collapse into one shape."
+  ],
+  "acceptance_criteria": [
+    "The brief keeps agreement treatment separate from disclosed person-level outcomes.",
+    "The brief includes retained equity, golden-parachute totals or components, change-of-control, retention, employment, gross-up, cutback and Section 280G disclosure treatment in scope without adding tax advice or drafting.",
+    "The brief defines typed states and identity rules for treatment facts, disclosed outcome facts and conflict candidates.",
+    "The brief uses exact non-overlapping owned files relative to W6D-2 through W6D-6.",
+    "The brief does not assign W4 linking, extraction, resolution, conflict review or publication work to this child."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6D-1.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w6d-1-treatment-outcome-contract.test.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact contract tags and typed states implemented, the contract tests run with outcomes and one exact blocker only if repository evidence is insufficient to keep two fact classes non-overlapping.",
+  "review_state": "drafted"
+}

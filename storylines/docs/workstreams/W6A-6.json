@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6A-6",
+  "title": "Document correction and replay",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6a-6-document-correction-replay",
+  "owner": "document correction agent",
+  "goal": "Implement append-only corrections and exact replay for reviewed document inclusion, role, relationship and typed source-gap results without changing the immutable source manifest or silently rematching a changed document.",
+  "user_visible_result": "A lawyer can correct a document result, retain the original result and evidence, and keep the correction after replay only when the exact document occurrence and producer identity still match.",
+  "in_scope": [
+    "Apply the W2-5 correction, authority, decision and replay contracts to W6A document results.",
+    "Create append-only correction and decision records for document inclusion, role, relationship and governed source-gap occurrences.",
+    "Build an active corrected view without mutating W6A manifest or review records.",
+    "Emit a content-addressed corrected document release with prior-release and revision lineage, plus explicit invalidation or replay requirements for each affected W3B, W6B, W6C, W6D, W6E and W6H consumer. If the corrected document is an agreement or package input, also create a typed external W4 re-release handoff.",
+    "Reapply an accepted correction only after exact target, source, producer, model and configuration identity rematch; otherwise route it to review.",
+    "Add hostile tests for stale source identity, changed relationship endpoint, missing producer identity, tampered authority and attempted deletion."
+  ],
+  "out_of_scope": [
+    "Selecting new transactions or documents, performing fresh SEC discovery, editing immutable W6A records, or implementing the shared correction API and review interface."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6A-6.json",
+    "lib/corrections/documents/**",
+    "tests/w6a-6-document-corrections/*.test.js",
+    "tests/fixtures/w6a/document-corrections/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W2-5.json",
+    "docs/workstreams/W6A-1.json",
+    "docs/workstreams/W6A-4.json",
+    "docs/workstreams/W6A-5.json",
+    "contracts/shared/v1/corrections/**",
+    "db/crosswalk/proof-source-manifest.json",
+    "db/crosswalk/proof-source-review.json",
+    "pages/api/corrections.js"
+  ],
+  "pinned_inputs": [
+    "W2-5 supplies the only shared correction and exact-replay contract.",
+    "W6A source and review records are immutable inputs. A correction creates a new revision or review item, never a destructive edit."
+  ],
+  "interfaces": [
+    "A document correction targets one exact W6A occurrence or governed source-gap scope.",
+    "Exact replay requires the same target, source, producer, model and configuration identity. Any uncertainty returns needs_review. Every derived published consumer manifest must bind `active_w6a_document_release_digest` to the exact active W6A document-release digest.",
+    "When an agreement or package input changes, the W4 handoff records the old W6A digest, corrected digest, affected package identity and required verified successor package release. Until that successor is verified, W4 readiness is stale or dependency_blocked.",
+    "The shared runtime receives owner-preserving commands and decisions but does not decide document meaning."
+  ],
+  "start_after": ["W6A-5", "W2"],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "Module-specific append-only correction application and exact-replay code.",
+    "An active corrected document view and corrected document release that preserve original and superseding revision and release lineage.",
+    "A downstream invalidation and replay record for every affected proof module, including a typed external W4 package re-release handoff where an agreement or package input changed.",
+    "Hostile rematch and authority tests."
+  ],
+  "acceptance_criteria": [
+    "An accepted correction survives exact replay and produces a new revision without deleting the original.",
+    "A changed or incomplete identity enters review and is never applied to a nearest document or relationship.",
+    "Authority, evidence, owner and prior-correction linkage survive application and replay.",
+    "A successful correction is visible only through the new corrected document release, and affected downstream module releases cannot remain falsely current. A changed agreement or package input blocks the old W4 package until a verified matching successor release arrives.",
+    "The task does not select sources, edit immutable W6A records or own shared routes."
+  ],
+  "acceptance_commands": [
+    "node --test tests/w6a-6-document-corrections/*.test.js",
+    "node scripts/validate-programme-registers.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name and head commit SHA; the exact corrected occurrence classes; corrected release and predecessor identities; affected downstream invalidation and replay records; proof of append-only revision and exact replay; every hostile rematch result; all commands with pass or fail status; and one exact blocker only if W2-5 cannot represent a required W6A correction.",
+  "review_state": "drafted"
+}

@@ -1,0 +1,21 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {readPrivateFile,loadCompiledRegisteredReadingResolver}=require('../lib/server/compiled-registered-reading');
+test('only exact correction input paths can use 128 MiB; ordinary and compiled files remain capped',t=>{
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),'correction-size-'));t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
+ const dir=path.join(directory,'.extract-runs','selected');fs.mkdirSync(dir,{recursive:true});
+ const policy={selection_directory:'.extract-runs/selected',expected_receipt_sha256:'a'.repeat(64)};
+ const file=path.join(dir,'selections.json');
+ const value=[{schema:'draft-correction-selection/1',selection_id:'selection:fixture',records:[{}],fact_acceptance:false,human_acceptance:false,publication:false,padding:' '.repeat(64*1024*1024)}];
+ fs.writeFileSync(file,JSON.stringify(value));
+ assert.throws(()=>readPrivateFile(directory,'.extract-runs/selected/selections.json'),/FILE_INVALID/);
+ assert(readPrivateFile(directory,'.extract-runs/selected/selections.json',policy).length>64*1024*1024);
+ fs.renameSync(file,path.join(dir,'other.json'));
+ assert.throws(()=>readPrivateFile(directory,'.extract-runs/selected/other.json',policy),/FILE_INVALID/);
+ assert.throws(()=>loadCompiledRegisteredReadingResolver({directory,registration:{},compiled:{path:'.extract-runs/selected/other.json',sha256:'a'.repeat(64)}}),/FILE_INVALID/);
+ fs.writeFileSync(file,JSON.stringify({schema:'not-a-selection',padding:' '.repeat(64*1024*1024)}));
+ assert.throws(()=>readPrivateFile(directory,'.extract-runs/selected/selections.json',policy),/CORRECTION_SCHEMA_INVALID/);
+ fs.truncateSync(file,128*1024*1024+1);
+ assert.throws(()=>readPrivateFile(directory,'.extract-runs/selected/selections.json',policy),/FILE_INVALID/);
+ assert.throws(()=>readPrivateFile(directory,'.extract-runs/selected/selections.json',{...policy,selection_directory:'.extract-runs/../selected'}),/CORRECTION_TRUST_REQUIRED/);
+});

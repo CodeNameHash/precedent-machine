@@ -1,0 +1,41 @@
+{
+  "_source": "Structural fixture (pseudonymous firms). No seed-corpus deal carries a concurrent_legal_representation relationship; models WP4-rules.md rule 9.",
+  "deal": {
+    "deal_id": "fixture:dualrole",
+    "target": "Target Co.",
+    "acquirer": "Acquirer Co.",
+    "announce_date": "2024-06-01"
+  },
+  "events": [
+    {
+      "id": "dual-e1",
+      "event_type": "legal_counsel_conflict_disclosed",
+      "date_start": "2024-04-02",
+      "verbatim_span": "On April 2, 2024, the board was informed that Firm Delta was concurrently representing both Target Co. and Acquirer Co. in unrelated matters.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "dual-delta",
+          "name": "Firm Delta",
+          "role": "conflicts_counsel"
+        }
+      ]
+    }
+  ],
+  "actor_relationships": [
+    {
+      "id": "dual-rel-1",
+      "relationship_type": "concurrent_legal_representation",
+      "disclosed_status": "disclosed_at_time",
+      "cleared_by": "board",
+      "source_event_id": "dual-e1",
+      "verbatim_span": "Firm Delta was concurrently representing both Target Co. and Acquirer Co. in unrelated matters."
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "fixture": "topbuild",
+  "deal_id": "topbuild",
+  "wp": "WP-V5-013",
+  "source": "Live corpus deal 7dc3a05f (TopBuild/QXO). Added after the first live run published PARTIAL SUMS as headlines: the signed package reported 227.25 — the cash leg alone — while the filing's own '$505 per share' sat unused in the package's inputs, and excluded[] was empty, claiming the sum was complete.",
+  "description": "A stated package total outranks the sum of its own legs. QXO's final offer is $505 per TopBuild share, composed of $227.25 in cash and 11.110 QXO shares. The share count is an exchange ratio (an unvalued leg), so the legs cannot sum to $505 — the filing's stated total is the headline, the legs are its decomposition, and the gap is DISCLOSED rather than silently dropped. The opening $390 all-stock offer is a package too, even though it decomposes into nothing.",
+  "id_note": "Expectations reference input positions by {term_key, value_text}; the harness resolves them to synthetic row ids.",
+  "proposal_groups": [
+    {
+      "ref": "qxo-final",
+      "as_of": "2026-04-17",
+      "input_positions": [
+        {
+          "ref": "pos-legs",
+          "term_key": "consideration_mix",
+          "value_text": "$227.25 in cash per share and 11.110 shares of QXO common stock",
+          "stated_on": "2026-04-17",
+          "date_kind": "stated"
+        },
+        {
+          "ref": "pos-total",
+          "term_key": "price_per_share",
+          "value_text": "$505 per share",
+          "value_numeric": 505,
+          "value_unit": "usd_per_share",
+          "stated_on": "2026-04-17",
+          "date_kind": "stated"
+        }
+      ],
+      "expected_struct": {
+        "pos-legs": { "cash_per_share": 227.25, "exchange_ratio": 11.11 },
+        "pos-total": { "amount_high": 505, "value_basis": "nominal" }
+      },
+      "expected_package": {
+        "headline_per_share": 505,
+        "value_basis": "implied_at_reference",
+        "headline_basis": {
+          "formula": "stated_package_total",
+          "inputs": [{ "term_key": "price_per_share", "value_text": "$505 per share" }],
+          "discrepancy": {
+            "stated_total": 505,
+            "valued_component_sum": 227.25,
+            "unaccounted": 277.75
+          }
+        },
+        "components": [
+          { "form": "cash", "amount": 227.25, "unit": "usd_per_share", "per_share_or_aggregate": "per_share" },
+          { "form": "stock", "amount": 11.11, "unit": "ratio", "per_share_or_aggregate": "per_share" }
+        ]
+      },
+      "expected_consideration_form": "mixed",
+      "must_not": [
+        {
+          "assertion": "headline_not_in",
+          "values": [227.25, 732.25],
+          "note": "227.25 is the cash leg alone (the published defect); 732.25 is the total summed with its own decomposition."
+        },
+        {
+          "assertion": "no_empty_excluded_when_a_total_is_unused",
+          "note": "A package may never publish a component sum with excluded:[] while a larger stated total sits in its inputs."
+        },
+        {
+          "assertion": "consideration_form_not",
+          "value": "cash",
+          "note": "The stock leg is a share COUNT ('11.110 shares of QXO common stock'). Failing to read it as an exchange ratio typed this cash-and-stock deal as all-cash."
+        }
+      ]
+    },
+    {
+      "ref": "qxo-opening",
+      "as_of": "2025-07-18",
+      "input_positions": [
+        {
+          "ref": "pos-allstock",
+          "term_key": "consideration_mix",
+          "value_text": "an all-stock transaction",
+          "stated_on": "2025-07-18",
+          "date_kind": "stated"
+        },
+        {
+          "ref": "pos-390",
+          "term_key": "price_per_share",
+          "value_text": "$390 per share",
+          "value_numeric": 390,
+          "value_unit": "usd_per_share",
+          "stated_on": "2025-07-18",
+          "date_kind": "stated"
+        }
+      ],
+      "expected_package": {
+        "headline_per_share": 390,
+        "headline_basis": { "formula": "stated_package_total" },
+        "components": []
+      },
+      "must_not": [
+        {
+          "assertion": "package_must_exist",
+          "note": "A proposal group whose only economic content is the filing's own statement of the package still IS a package. Requiring at least one decomposed component dropped TopBuild's opening offer entirely."
+        }
+      ]
+    }
+  ]
+}

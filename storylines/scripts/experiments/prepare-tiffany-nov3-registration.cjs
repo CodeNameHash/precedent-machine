@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'../..'),at=p=>path.join(root,p),hash=b=>crypto.createHash('sha256').update(b).digest('hex');
+const labels=JSON.parse(fs.readFileSync(at('.extract-runs/tiffany-negotiation-board-labels-20261019.json')));
+const row=labels.find(r=>r.event_id==='occurrence:0b38cfffbb4560a642716ab024698141c62b4f4dd660160aed2abcd70c2451fd');assert(row);row.label='$120 proposal, advisers and projections';
+const labelsFile=at('.extract-runs/tiffany-nov3-board-labels-20261019.json');fs.writeFileSync(labelsFile,JSON.stringify(labels,null,2)+'\n',{flag:'wx'});
+const compiledPath=at('.extract-runs/tiffany-nov3-compiled-20261019/compiled.json'),compiledHash=hash(fs.readFileSync(compiledPath));assert.equal(compiledHash,'7a0224f31817388f2a43b8b01638f485628ede306c6dfbb0a0207b0a1e8df30c');
+const review=require('./prepare-reviewed-board-labels.cjs').prepare({compiled_path:compiledPath,compiled_sha256:compiledHash,labels_path:labelsFile,output_path:at('server-data/tiffany-nov3-board-topic-review-20261019.json')});
+const registration=JSON.parse(fs.readFileSync(at('.extract-runs/tiffany-nov3-preview-20261019/registration.json'))),prior=JSON.parse(fs.readFileSync(at('server-data/tiffany-centerview-search-binding.json')));
+const binding={...prior,registration_id:registration.registration_id,reading_revision:registration.reading_revision,preparation_id:'combined-search-preparation:c67e3cfbebd1901f8661adc472733f93ecb6775e6021b8347dd6bcb1d40d398c',index_id:'combined-search-index:ecb47b75d65860ae61a6a5418d3ffec46e6153a957617324d20ad694393ae2a2'};
+fs.writeFileSync(at('server-data/tiffany-nov3-search-binding.json'),JSON.stringify(binding,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify({review,binding,provider_calls:0}));

@@ -1,0 +1,1435 @@
+{
+  "fixture_schema": "storylines-recorded-metsera-historical-goldman-compensation/1.0.0",
+  "use": "DEVELOPMENT_RECORDED_NOT_LEGALLY_ADJUDICATED",
+  "qualification_eligibility": "INELIGIBLE_FOR_QUALIFICATION",
+  "human_adjudication": "NO_HUMAN_ADJUDICATION",
+  "source_scope": "COMPLETED_METSERA_AUDIT_BATCHES_69_71",
+  "candidates": [
+    {
+      "candidate_id": "candidate:672092f67831c28254289423dc4579d5d9328d72d21ee1bc82675f24a5228532",
+      "concept_id": "adviser.fee",
+      "value": {
+        "adviser": "Goldman Sachs Investment Banking",
+        "client": "Metsera and/or its affiliates",
+        "amount": "6000000",
+        "currency": "USD",
+        "amount_basis": "AGGREGATE",
+        "formula": "Approximately $6 million in compensation recognised by Goldman Sachs for financial advisory and/or underwriting services during the two-year period ended September 21, 2025.",
+        "payment_conditions": [],
+        "payment_timing": null,
+        "engagement_reference": null
+      },
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+      "evidence": {
+        "evidence_span_id": "evidence-span:b266eaa97dc7dc725cee98e1e0f3717b44e68fbd1337982c1680cef973952e64",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+        "start_byte": 244457,
+        "end_byte": 244710,
+        "quotation": "During the two-year period ended September 21, 2025, Goldman Sachs has recognized compensation for financial advisory and/or underwriting services provided by Goldman Sachs Investment Banking to Metsera and/or its affiliates of approximately $6 million.",
+        "quotation_sha256": "316e27dba88c6166be004252b7557902eb2d65fb767e32b6764ffa29dbdf5437",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:5f6735a97662943c820a1baf997092b67764fd3bfa6b936e4c4881bb79cad840",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "adviser": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "client": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_conditions": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_timing": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "engagement_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "resolved",
+      "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+        "model_run_id": "model-run:5f6735a97662943c820a1baf997092b67764fd3bfa6b936e4c4881bb79cad840",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    },
+    {
+      "candidate_id": "candidate:0a7a86c31e046493bf732eff153fb7af04049678347bdc3195918de080fe8b90",
+      "concept_id": "adviser.fee",
+      "value": {
+        "adviser": "Goldman Sachs Investment Banking",
+        "client": "ARCH and/or its affiliates and portfolio companies",
+        "amount": null,
+        "currency": "USD",
+        "amount_basis": "AGGREGATE",
+        "formula": "Less than $15 million in aggregate compensation recognised during the two-year period ended September 21, 2025, for financial advisory and underwriting services.",
+        "payment_conditions": [],
+        "payment_timing": null,
+        "engagement_reference": null
+      },
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+      "evidence": {
+        "evidence_span_id": "evidence-span:f4dd428eebccf374bb04f8d686dbd189c3018d99ade0dd45208c6d54c733fc21",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+        "start_byte": 245822,
+        "end_byte": 246347,
+        "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to ARCH and/or its affiliates and portfolio companies from time to time for which Goldman Sachs Investment Banking has received, and may receive, compensation. During the two-year period ended September 21, 2025, Goldman Sachs has recognized aggregate compensation for financial advisory and underwriting services provided by Goldman Sachs Investment Banking to ARCH and/or such companies of less than $15 million.",
+        "quotation_sha256": "675d4e56d4080790493641f9992a8deca5b916ee2abffdcb6f0a44147db79170",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:404ed0999c6c63be12f863d204e15f2c19313b7fcda800c08031a39a75cca77d",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "adviser": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "client": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_conditions": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_timing": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "engagement_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "resolved",
+      "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+        "model_run_id": "model-run:404ed0999c6c63be12f863d204e15f2c19313b7fcda800c08031a39a75cca77d",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    },
+    {
+      "candidate_id": "candidate:1a7d4a7b846bf2fe1cd8a36b86084d9a4222c0b0840effbd1e970b7d8acd94a1",
+      "concept_id": "adviser.fee",
+      "value": {
+        "adviser": "Goldman Sachs Investment Banking",
+        "client": "Pfizer and/or its affiliates",
+        "amount": "14000000",
+        "currency": "USD",
+        "amount_basis": "AGGREGATE",
+        "formula": "Approximately $14 million in compensation recognised during the two-year period ended September 21, 2025, for financial advisory and/or underwriting services.",
+        "payment_conditions": [],
+        "payment_timing": null,
+        "engagement_reference": null
+      },
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+      "evidence": {
+        "evidence_span_id": "evidence-span:8e00aeb29ddb10857b91ef9d61ffc2a918ba4eba7b25a8b5ac0e29f50e54b7c5",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+        "start_byte": 245568,
+        "end_byte": 245821,
+        "quotation": "During the two-year period ended September 21, 2025, Goldman Sachs has recognized compensation for financial advisory and/or underwriting services provided by Goldman Sachs Investment Banking to Pfizer and/or its affiliates of approximately $14 million.",
+        "quotation_sha256": "18083ed624bf27fa906bc3ae6bb17b6b5c3a29736164f865e050db571f0de2e4",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:404ed0999c6c63be12f863d204e15f2c19313b7fcda800c08031a39a75cca77d",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "adviser": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "client": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_conditions": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_timing": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "engagement_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "resolved",
+      "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+        "model_run_id": "model-run:404ed0999c6c63be12f863d204e15f2c19313b7fcda800c08031a39a75cca77d",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    }
+  ],
+  "source_units": [
+    {
+      "source_unit_id": "source-unit:c533f0cb4bd23c01484caba93898df2a83dfdbd2ee06c2335e7478bb4c28b84e",
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "start_byte": 242089,
+      "end_byte": 242616,
+      "text_sha256": "dfe4c67e541035f0b4c5c808359c75296a07da81f2c1ab4eed1803f451cdf8a8",
+      "text": "As described above in the section captioned \u201c\u2014Recommendation of the Board and Reasons for the Merger\u201d, Goldman Sachs\u2019 opinion to the Board was one of many factors taken into consideration by the Board in making its determination to approve the Merger Agreement. The foregoing summary does not purport to be a complete description of the analyses performed by Goldman Sachs in connection with the fairness opinion and is qualified in its entirety by reference to the written opinion of Goldman Sachs attached as Annex B.",
+      "sequence_index": 99
+    },
+    {
+      "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "start_byte": 242617,
+      "end_byte": 245377,
+      "text_sha256": "5a2ee0989b3269c741fbec3b4ea751ee88e4da32e793d3b9ec1cb8d3577e0e43",
+      "text": "Goldman Sachs and its affiliates (collectively, \u201cGoldman Sachs Affiliated Entities\u201d) are engaged in advisory, underwriting, lending and financing, principal investing, sales and trading, research, investment management and other financial and non-financial activities and services for various persons and entities. Goldman Sachs and its affiliates and employees, and funds or other entities they manage or in which they invest or have other economic interests or with which they co-invest, may at any time purchase, sell, hold or vote long or short positions and investments in securities, derivatives, loans, commodities, currencies, credit default swaps and other financial instruments of Metsera, Pfizer, any of their respective affiliates and third parties, including ARCH Venture Partners (\u201cARCH\u201d), a significant shareholder of Metsera, Validae Health, L.P. (\u201cValidae\u201d), a significant shareholder of Metsera, Population Health Partners GP, LLC (\u201cPHP\u201d), a significant shareholder of Metsera, and any of their respective affiliates and, as applicable, portfolio companies (collectively, \u201cRelevant Entities\u201d) or any currency or commodity that may be involved in the Transactions. Goldman Sachs Investment Banking has an existing lending relationship with Pfizer. Goldman Sachs acted as financial advisor to Metsera in connection with, and participated in certain of the negotiations leading to, the transaction contemplated by the Merger Agreement. Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to Metsera and its affiliates from time to time for which Goldman Sachs Investment Banking has received, and may receive, compensation, including having acted as bookrunner with respect to the initial public offering of Metsera common stock in January 2025. During the two-year period ended September 21, 2025, Goldman Sachs has recognized compensation for financial advisory and/or underwriting services provided by Goldman Sachs Investment Banking to Metsera and/or its affiliates of approximately $6 million. Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to Pfizer and its affiliates from time to time for which Goldman Sachs Investment Banking has received, and may receive, compensation, including having acted as a dealer in connection with a commercial paper issuance by Pfizer starting in June 2011; as bookrunner with respect to a follow-on public offering by Haleon plc (\u201cHaleon\u201d), an affiliate of Pfizer, of shares of its common stock in October 2024; as bookrunner with respect to a follow-on public offering by Haleon of shares of its common stock in January 2025; as bookrunner with respect to a",
+      "sequence_index": 100
+    },
+    {
+      "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "start_byte": 245399,
+      "end_byte": 246605,
+      "text_sha256": "c638d4b138fc5d8299b81bb0de0a4a6d5da725450778e8812bc7bf7bfb8c245a",
+      "text": "follow-on public offering by Haleon of shares of its common stock in March 2025; and as bookrunner with respect to an offering of debt securities by Pfizer in May 2025. During the two-year period ended September 21, 2025, Goldman Sachs has recognized compensation for financial advisory and/or underwriting services provided by Goldman Sachs Investment Banking to Pfizer and/or its affiliates of approximately $14 million. Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to ARCH and/or its affiliates and portfolio companies from time to time for which Goldman Sachs Investment Banking has received, and may receive, compensation. During the two-year period ended September 21, 2025, Goldman Sachs has recognized aggregate compensation for financial advisory and underwriting services provided by Goldman Sachs Investment Banking to ARCH and/or such companies of less than $15 million. Goldman Sachs may also in the future provide financial advisory and/or underwriting services to the Relevant Parties and their respective affiliates and, as applicable, portfolio companies for which Goldman Sachs Investment Banking may receive compensation.",
+      "sequence_index": 101
+    },
+    {
+      "source_unit_id": "source-unit:d33fba8ae5240f3a7fb5568ac11754f1a8fb5d11003e01b6a010a6a791b143d9",
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "start_byte": 246606,
+      "end_byte": 248090,
+      "text_sha256": "ab3d2633711df269e8d383cf4312aafa340a4605820eeadc52560efe60baa473",
+      "text": "As of September 21, 2025, Goldman Sachs Affiliated Entities had (i) no direct GS Principal Investment (as defined below) in Metsera and/or its affiliates (excluding ARCH, Validae, PHP and their respective other affiliates), (ii) no direct GS Principal Investment in Pfizer and/or its affiliates (excluding ARCH, Validae, PHP and their respective other affiliates), (iii) an aggregate direct GS Principal Investment of approximately $9.61 million in ARCH and/or its Related Entities (as defined below) (but excluding Metsera, Pfizer or their respective other affiliates), (iv) no direct GS Principal Investments in ARCH Venture Fund XII, a fund managed by ARCH, (v) no direct GS Principal Investments in ARCH Venture Fund XIII, a fund managed by ARCH, (vi) no direct GS Principal Investment in Validae and/or its Related Entities (but excluding Metsera, Pfizer or their respective other affiliates) and (vii) no direct GS Principal Investment in PHP and/or its Related Entities (but excluding Metsera, Pfizer or their respective other affiliates). As of September 21, 2025, funds managed by affiliates of Goldman Sachs Investment Banking were co-invested with ARCH and/or its affiliates and were invested in equity interests of funds managed by affiliates of ARCH. Such funds managed by affiliates of Goldman Sachs Investment Banking may co-invest with, and invest in equity interests of, ARCH, Validae and PHP and/or their respective affiliates or funds managed thereby in the future.",
+      "sequence_index": 102
+    },
+    {
+      "source_unit_id": "source-unit:934a8cf1a781a1570c38c91bc43ac77b21c014b1738ba678738b726ca90c1dab",
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "start_byte": 248091,
+      "end_byte": 248943,
+      "text_sha256": "de347ae279de6f0200443e3ef3b9c397061c13362d5c2e5fda26ff0744a3c1d1",
+      "text": "On the public side of Goldman Sachs\u2019 informational wall (the \u201cPublic Side\u201d) and in the ordinary course of its various business activities, Goldman Sachs Affiliated Entities may also own equity securities in the Relevant Parties, and/or their respective affiliates arising from engaging in market making, trade execution, clearing, custody, margin lending and other similar financing transactions, securities lending, and related activities (including by acting as agent for third parties executing their transactions or as principal supplying liquidity to market participants, and any related hedging, other risk management or inventory management) (collectively, \u201cMarket Making Activities\u201d), which positions change frequently. Regulatory, informational and operational barriers separate the Public Side from Goldman Sachs Investment Banking.",
+      "sequence_index": 103
+    }
+  ],
+  "audit_records": [
+    {
+      "batch_index": 69,
+      "model_run_id": "candidate-source-audit-model-run:41cfe8ecaf4b5b8143ecf5b358452c71bf5b4aa2f2a2fd58104603bc846b168a",
+      "findings": [
+        {
+          "candidate_id": "candidate:672092f67831c28254289423dc4579d5d9328d72d21ee1bc82675f24a5228532",
+          "field_support": [
+            {
+              "json_pointer": "/adviser",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "services provided by Goldman Sachs Investment Banking to Metsera and/or its affiliates"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/client",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "services provided by Goldman Sachs Investment Banking to Metsera and/or its affiliates"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/amount",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "approximately $6 million"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/currency",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "approximately $6 million"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/amount_basis",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "During the two-year period ended September 21, 2025, Goldman Sachs has recognized compensation for financial advisory and/or underwriting services provided by Goldman Sachs Investment Banking to Metsera and/or its affiliates of approximately $6 million."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/formula",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "During the two-year period ended September 21, 2025, Goldman Sachs has recognized compensation for financial advisory and/or underwriting services provided by Goldman Sachs Investment Banking to Metsera and/or its affiliates of approximately $6 million."
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "UNSUPPORTED",
+            "reason": "The source reports total historical compensation for services over two years. It does not identify one adviser fee. Literal support for the amount and period does not establish this concept.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                "quotation": "During the two-year period ended September 21, 2025, Goldman Sachs has recognized compensation for financial advisory and/or underwriting services provided by Goldman Sachs Investment Banking to Metsera and/or its affiliates of approximately $6 million."
+              }
+            ]
+          }
+        },
+        {
+          "candidate_id": "candidate:7b4695ff6ac144e5e4d0d19ec06482b8c1fab82852be17e1f68a1fb54beb23bd",
+          "field_support": [
+            {
+              "json_pointer": "/entity_name",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "Validae Health, L.P. (\u201cValidae\u201d)"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/alias",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "Validae Health, L.P. (\u201cValidae\u201d)"
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "SUPPORTED",
+            "reason": "The source expressly defines Validae as the alias for Validae Health, L.P.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                "quotation": "Validae Health, L.P. (\u201cValidae\u201d)"
+              }
+            ]
+          }
+        },
+        {
+          "candidate_id": "candidate:80501fe269589e44be99c86453618e6b7e8ba3874ac3a7bb3a4effba56ecad31",
+          "field_support": [
+            {
+              "json_pointer": "/engagement_date",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "as bookrunner with respect to a follow-on public offering by Haleon of shares of its common stock in January 2025;"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/adviser",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to Pfizer and its affiliates from time to time"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/client",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "as bookrunner with respect to a follow-on public offering by Haleon of shares of its common stock in January 2025;"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/disclosed_role",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "as bookrunner with respect to a follow-on public offering by Haleon of shares of its common stock in January 2025;"
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "SUPPORTED",
+            "reason": "The source identifies one bookrunner engagement for Haleon's January 2025 offering, within its account of services provided by Goldman Sachs and/or its affiliates.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to Pfizer and its affiliates from time to time"
+              },
+              {
+                "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                "quotation": "as bookrunner with respect to a follow-on public offering by Haleon of shares of its common stock in January 2025;"
+              }
+            ]
+          }
+        },
+        {
+          "candidate_id": "candidate:819e761c6889afd8c8f94e2cb9a5ea49315e972607c08d3e5c064787dadacdd6",
+          "field_support": [
+            {
+              "json_pointer": "/engagement_date",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "a dealer in connection with a commercial paper issuance by Pfizer starting in June 2011;"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/adviser",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to Pfizer and its affiliates from time to time"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/client",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "a dealer in connection with a commercial paper issuance by Pfizer starting in June 2011;"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/disclosed_role",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "a dealer in connection with a commercial paper issuance by Pfizer starting in June 2011;"
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "SUPPORTED",
+            "reason": "The source discloses one dealer engagement for Pfizer's commercial paper issuance starting in June 2011.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to Pfizer and its affiliates from time to time for which Goldman Sachs Investment Banking has received, and may receive, compensation, including having acted as a dealer in connection with a commercial paper issuance by Pfizer starting in June 2011;"
+              }
+            ]
+          }
+        },
+        {
+          "candidate_id": "candidate:8c0cf0467655932ebd1dae40dbb06f346b344f25f89df7bd1cb5cfbd3adf97eb",
+          "field_support": [
+            {
+              "json_pointer": "/interested_person",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to Pfizer and its affiliates from time to time"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/interest_description",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to Pfizer and its affiliates from time to time for which Goldman Sachs Investment Banking has received, and may receive, compensation"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/process_relevance",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to Pfizer and its affiliates from time to time for which Goldman Sachs Investment Banking has received, and may receive, compensation"
+                },
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "as bookrunner with respect to a follow-on public offering by Haleon plc (\u201cHaleon\u201d), an affiliate of Pfizer, of shares of its common stock in October 2024;"
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "SUPPORTED",
+            "reason": "The source discloses a compensated service relationship with Pfizer and its affiliates while identifying Goldman Sachs as Metsera's transaction adviser. This is a disclosed process interest without an inferred legal classification.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to Pfizer and its affiliates from time to time for which Goldman Sachs Investment Banking has received, and may receive, compensation"
+              },
+              {
+                "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                "quotation": "Goldman Sachs acted as financial advisor to Metsera in connection with, and participated in certain of the negotiations leading to, the transaction contemplated by the Merger Agreement."
+              }
+            ]
+          }
+        },
+        {
+          "candidate_id": "candidate:90b4e7ec075e2df4f19f75b95652ae46e00222870fb8b6586c7e0347009799ac",
+          "field_support": [
+            {
+              "json_pointer": "/interested_person",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to Metsera and its affiliates from time to time"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/interest_description",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to Metsera and its affiliates from time to time for which Goldman Sachs Investment Banking has received, and may receive, compensation, including having acted as bookrunner with respect to the initial public offering of Metsera common stock in January 2025."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/process_relevance",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to Metsera and its affiliates from time to time for which Goldman Sachs Investment Banking has received, and may receive, compensation"
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "SUPPORTED",
+            "reason": "The source discloses a compensated service relationship with Metsera, including its initial public offering, alongside Goldman Sachs' transaction advisory role. The candidate preserves that interest without assigning a legal classification.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to Metsera and its affiliates from time to time for which Goldman Sachs Investment Banking has received, and may receive, compensation, including having acted as bookrunner with respect to the initial public offering of Metsera common stock in January 2025."
+              },
+              {
+                "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                "quotation": "Goldman Sachs acted as financial advisor to Metsera in connection with, and participated in certain of the negotiations leading to, the transaction contemplated by the Merger Agreement."
+              }
+            ]
+          }
+        }
+      ],
+      "audit_proposals": []
+    },
+    {
+      "batch_index": 70,
+      "model_run_id": "candidate-source-audit-model-run:e419f9412f79ea98984046bad7da38656fada3204bd42d983a7b94109a84a22b",
+      "findings": [
+        {
+          "candidate_id": "candidate:94e5417608f45d72d26dc2a199985dbab1cce2000a4d78e7c3488fd4a2d41c2c",
+          "field_support": [
+            {
+              "json_pointer": "/entity_name",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "Population Health Partners GP, LLC (\u201cPHP\u201d)"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/alias",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "Population Health Partners GP, LLC (\u201cPHP\u201d)"
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "SUPPORTED",
+            "reason": "The source expressly assigns the alias PHP to Population Health Partners GP, LLC.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                "quotation": "Population Health Partners GP, LLC (\u201cPHP\u201d)"
+              }
+            ]
+          }
+        },
+        {
+          "candidate_id": "candidate:d9443dbd2bed73ab4b6be49333a1161b0cc187e57f23017e67b94acc4553911a",
+          "field_support": [
+            {
+              "json_pointer": "/entity_name",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "ARCH Venture Partners (\u201cARCH\u201d)"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/alias",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "ARCH Venture Partners (\u201cARCH\u201d)"
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "SUPPORTED",
+            "reason": "The source expressly assigns the alias ARCH to ARCH Venture Partners.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                "quotation": "ARCH Venture Partners (\u201cARCH\u201d)"
+              }
+            ]
+          }
+        },
+        {
+          "candidate_id": "candidate:e0dc3af33ef70846075383f267df6fce99a50e7793f149d32cc80972343d9097",
+          "field_support": [
+            {
+              "json_pointer": "/relative_time",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "participated in certain of the negotiations leading to, the transaction contemplated by the Merger Agreement."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/actors/0",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "Goldman Sachs acted as financial advisor to Metsera in connection with, and participated in certain of the negotiations leading to, the transaction contemplated by the Merger Agreement."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/subject",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "the transaction contemplated by the Merger Agreement."
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "UNSUPPORTED",
+            "reason": "The source reports participation in unspecified negotiations. It does not identify one negotiation or disclose a negotiating position. The required position_owner and disclosed_position cannot be completed from the supplied evidence, so no complete source-supported value repair is proposed.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                "quotation": "Goldman Sachs acted as financial advisor to Metsera in connection with, and participated in certain of the negotiations leading to, the transaction contemplated by the Merger Agreement."
+              }
+            ]
+          }
+        },
+        {
+          "candidate_id": "candidate:ed33ac5b50549f2fec4b9d256c6e9587201686c7272d5d0aabef39b3149ce9f7",
+          "field_support": [
+            {
+              "json_pointer": "/interested_person",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "Goldman Sachs Investment Banking has an existing lending relationship with Pfizer."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/interest_description",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "Goldman Sachs Investment Banking has an existing lending relationship with Pfizer."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/process_relevance",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "Goldman Sachs acted as financial advisor to Metsera in connection with, and participated in certain of the negotiations leading to, the transaction contemplated by the Merger Agreement."
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "SUPPORTED",
+            "reason": "The source discloses an existing lending relationship with Pfizer alongside Goldman Sachs' role as Metsera's financial adviser. This supports one disclosed process interest without assigning a legal conflict classification.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                "quotation": "Goldman Sachs Investment Banking has an existing lending relationship with Pfizer. Goldman Sachs acted as financial advisor to Metsera in connection with, and participated in certain of the negotiations leading to, the transaction contemplated by the Merger Agreement."
+              }
+            ]
+          }
+        },
+        {
+          "candidate_id": "candidate:f2da06ac2c7110009dcfab3700504d24ebdefde968a43582e8e114ee98af42c5",
+          "field_support": [
+            {
+              "json_pointer": "/entity_name",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "Metsera, Pfizer, any of their respective affiliates and third parties, including ARCH Venture Partners (\u201cARCH\u201d), a significant shareholder of Metsera, Validae Health, L.P. (\u201cValidae\u201d), a significant shareholder of Metsera, Population Health Partners GP, LLC (\u201cPHP\u201d), a significant shareholder of Metsera, and any of their respective affiliates and, as applicable, portfolio companies (collectively, \u201cRelevant Entities\u201d)"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/alias",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "(collectively, \u201cRelevant Entities\u201d)"
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "SUPPORTED",
+            "reason": "The source expressly defines Relevant Entities as a collective alias for the stated group. The candidate preserves that group without inferring an identity.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                "quotation": "Metsera, Pfizer, any of their respective affiliates and third parties, including ARCH Venture Partners (\u201cARCH\u201d), a significant shareholder of Metsera, Validae Health, L.P. (\u201cValidae\u201d), a significant shareholder of Metsera, Population Health Partners GP, LLC (\u201cPHP\u201d), a significant shareholder of Metsera, and any of their respective affiliates and, as applicable, portfolio companies (collectively, \u201cRelevant Entities\u201d)"
+              }
+            ]
+          }
+        },
+        {
+          "candidate_id": "candidate:0a7a86c31e046493bf732eff153fb7af04049678347bdc3195918de080fe8b90",
+          "field_support": [
+            {
+              "json_pointer": "/adviser",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "services provided by Goldman Sachs Investment Banking to ARCH and/or such companies"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/client",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to ARCH and/or its affiliates and portfolio companies from time to time for which Goldman Sachs Investment Banking has received, and may receive, compensation."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/currency",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "less than $15 million."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/amount_basis",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "During the two-year period ended September 21, 2025, Goldman Sachs has recognized aggregate compensation for financial advisory and underwriting services provided by Goldman Sachs Investment Banking to ARCH and/or such companies of less than $15 million."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/formula",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "During the two-year period ended September 21, 2025, Goldman Sachs has recognized aggregate compensation for financial advisory and underwriting services provided by Goldman Sachs Investment Banking to ARCH and/or such companies of less than $15 million."
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "UNSUPPORTED",
+            "reason": "The source discloses aggregate historical compensation across financial advisory and underwriting services over two years. It does not identify one adviser fee. The supported historical total cannot be converted into one fee through a value repair.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                "quotation": "During the two-year period ended September 21, 2025, Goldman Sachs has recognized aggregate compensation for financial advisory and underwriting services provided by Goldman Sachs Investment Banking to ARCH and/or such companies of less than $15 million."
+              }
+            ]
+          }
+        }
+      ],
+      "audit_proposals": []
+    },
+    {
+      "batch_index": 71,
+      "model_run_id": "candidate-source-audit-model-run:44a142f75874fdadcc0e40cc379ef0a7000c087ca19bfde9f68ba4f8107a9c42",
+      "findings": [
+        {
+          "candidate_id": "candidate:1a7d4a7b846bf2fe1cd8a36b86084d9a4222c0b0840effbd1e970b7d8acd94a1",
+          "field_support": [
+            {
+              "json_pointer": "/adviser",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "services provided by Goldman Sachs Investment Banking to Pfizer and/or its affiliates"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/client",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "services provided by Goldman Sachs Investment Banking to Pfizer and/or its affiliates"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/amount",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "approximately $14 million"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/currency",
+              "origin": "UNSUPPORTED",
+              "citations": []
+            },
+            {
+              "json_pointer": "/amount_basis",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "During the two-year period ended September 21, 2025, Goldman Sachs has recognized compensation for financial advisory and/or underwriting services provided by Goldman Sachs Investment Banking to Pfizer and/or its affiliates of approximately $14 million."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/formula",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "During the two-year period ended September 21, 2025, Goldman Sachs has recognized compensation for financial advisory and/or underwriting services provided by Goldman Sachs Investment Banking to Pfizer and/or its affiliates of approximately $14 million."
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "UNSUPPORTED",
+            "reason": "The source reports compensation across services over two years. It does not identify one adviser fee. Literal support for the compensation amount does not establish a single fee. The supplied text uses a dollar symbol but does not identify USD.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                "quotation": "During the two-year period ended September 21, 2025, Goldman Sachs has recognized compensation for financial advisory and/or underwriting services provided by Goldman Sachs Investment Banking to Pfizer and/or its affiliates of approximately $14 million."
+              }
+            ]
+          }
+        },
+        {
+          "candidate_id": "candidate:6315e8f16b36acc87a8ccb3942b8a7c4db0cc017ad9dc4e5f55cb24f358beabe",
+          "field_support": [
+            {
+              "json_pointer": "/interested_person",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "Goldman Sachs may also in the future provide financial advisory and/or underwriting services"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/interest_description",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "Goldman Sachs may also in the future provide financial advisory and/or underwriting services to the Relevant Parties and their respective affiliates and, as applicable, portfolio companies for which Goldman Sachs Investment Banking may receive compensation."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/process_relevance",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "Goldman Sachs may also in the future provide financial advisory and/or underwriting services to the Relevant Parties and their respective affiliates and, as applicable, portfolio companies for which Goldman Sachs Investment Banking may receive compensation."
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "SUPPORTED",
+            "reason": "The source discloses a potential interest in future compensated services. The candidate preserves that possibility and the source's party label without assigning a legal classification.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                "quotation": "Goldman Sachs may also in the future provide financial advisory and/or underwriting services to the Relevant Parties and their respective affiliates and, as applicable, portfolio companies for which Goldman Sachs Investment Banking may receive compensation."
+              }
+            ]
+          }
+        },
+        {
+          "candidate_id": "candidate:7b5e353140d8e057e1d63f1538c7c8fad4a3ce0694702d374d502805b390cdd4",
+          "field_support": [
+            {
+              "json_pointer": "/adviser",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to ARCH"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/client",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "to ARCH and/or its affiliates and portfolio companies from time to time"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/disclosed_role",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to ARCH and/or its affiliates and portfolio companies from time to time for which Goldman Sachs Investment Banking has received, and may receive, compensation."
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "UNSUPPORTED",
+            "reason": "The source describes services provided from time to time across ARCH and associated entities. It does not identify one adviser engagement. The candidate's party and role descriptions have literal support, but they do not establish a single engagement.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to ARCH and/or its affiliates and portfolio companies from time to time for which Goldman Sachs Investment Banking has received, and may receive, compensation."
+              }
+            ]
+          }
+        },
+        {
+          "candidate_id": "candidate:83527887292e8fd2b76287e378018b0655a923cd46bc2ec6d5ac1de6cde88e39",
+          "field_support": [
+            {
+              "json_pointer": "/engagement_date",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "follow-on public offering by Haleon of shares of its common stock in March 2025;"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/adviser",
+              "origin": "MULTI_UNIT_COMPOSITION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to Pfizer and its affiliates from time to time"
+                },
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "follow-on public offering by Haleon of shares of its common stock in March 2025;"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/client",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "follow-on public offering by Haleon of shares of its common stock in March 2025;"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/disclosed_role",
+              "origin": "MULTI_UNIT_COMPOSITION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "as bookrunner with respect to a follow-on public offering by Haleon of shares of its common stock in January 2025; as bookrunner with respect to a"
+                },
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "follow-on public offering by Haleon of shares of its common stock in March 2025;"
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "SUPPORTED",
+            "reason": "The consecutive source units identify one bookrunner engagement for Haleon's March 2025 offering. The role can be completed from the preceding unit. March 2025 is the disclosed offering month, not an expressly stated retention date.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to Pfizer and its affiliates from time to time"
+              },
+              {
+                "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                "quotation": "as bookrunner with respect to a follow-on public offering by Haleon of shares of its common stock in January 2025; as bookrunner with respect to a"
+              },
+              {
+                "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                "quotation": "follow-on public offering by Haleon of shares of its common stock in March 2025;"
+              }
+            ]
+          }
+        },
+        {
+          "candidate_id": "candidate:ad3e02f6e2b262fb02ceaccdaf1a5d85b2246f1b9271970503e35ee13d74f49e",
+          "field_support": [
+            {
+              "json_pointer": "/interested_person",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to ARCH"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/interest_description",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to ARCH and/or its affiliates and portfolio companies from time to time for which Goldman Sachs Investment Banking has received, and may receive, compensation."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/process_relevance",
+              "origin": "MULTI_UNIT_COMPOSITION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to ARCH and/or its affiliates and portfolio companies from time to time for which Goldman Sachs Investment Banking has received, and may receive, compensation."
+                },
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "ARCH Venture Partners (\u201cARCH\u201d), a significant shareholder of Metsera"
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "SUPPORTED",
+            "reason": "The source discloses a compensated service relationship with ARCH and associated entities. The preceding unit identifies ARCH as a significant Metsera shareholder. This supports one disclosed process interest without assigning a legal classification.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to ARCH and/or its affiliates and portfolio companies from time to time for which Goldman Sachs Investment Banking has received, and may receive, compensation."
+              },
+              {
+                "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                "quotation": "ARCH Venture Partners (\u201cARCH\u201d), a significant shareholder of Metsera"
+              }
+            ]
+          }
+        },
+        {
+          "candidate_id": "candidate:f741a49ae02d1348c3728a6b00de96784b5fc20ffa926439bac1f12a53f60d91",
+          "field_support": [
+            {
+              "json_pointer": "/engagement_date",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "and as bookrunner with respect to an offering of debt securities by Pfizer in May 2025."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/adviser",
+              "origin": "MULTI_UNIT_COMPOSITION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to Pfizer and its affiliates from time to time"
+                },
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "and as bookrunner with respect to an offering of debt securities by Pfizer in May 2025."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/client",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "and as bookrunner with respect to an offering of debt securities by Pfizer in May 2025."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/disclosed_role",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "and as bookrunner with respect to an offering of debt securities by Pfizer in May 2025."
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "SUPPORTED",
+            "reason": "The source identifies one bookrunner engagement for Pfizer's May 2025 debt offering. The preceding unit supplies the adviser identity. May 2025 is the disclosed offering month, not an expressly stated retention date.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to Pfizer and its affiliates from time to time"
+              },
+              {
+                "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                "quotation": "and as bookrunner with respect to an offering of debt securities by Pfizer in May 2025."
+              }
+            ]
+          }
+        }
+      ],
+      "audit_proposals": [
+        {
+          "proposal_kind": "NORMALISED_CANDIDATE_VALUE",
+          "candidate_id": "candidate:1a7d4a7b846bf2fe1cd8a36b86084d9a4222c0b0840effbd1e970b7d8acd94a1",
+          "proposed_value": {
+            "adviser": "Goldman Sachs Investment Banking",
+            "client": "Pfizer and/or its affiliates",
+            "amount": "14000000",
+            "currency": null,
+            "amount_basis": "AGGREGATE",
+            "formula": "Approximately $14 million in compensation recognised during the two-year period ended September 21, 2025, for financial advisory and/or underwriting services.",
+            "payment_conditions": [],
+            "payment_timing": null,
+            "engagement_reference": null
+          },
+          "field_support": [
+            {
+              "json_pointer": "/adviser",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "services provided by Goldman Sachs Investment Banking to Pfizer and/or its affiliates"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/client",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "services provided by Goldman Sachs Investment Banking to Pfizer and/or its affiliates"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/amount",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "approximately $14 million"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/currency",
+              "origin": "UNSUPPORTED",
+              "citations": []
+            },
+            {
+              "json_pointer": "/amount_basis",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "During the two-year period ended September 21, 2025, Goldman Sachs has recognized compensation for financial advisory and/or underwriting services provided by Goldman Sachs Investment Banking to Pfizer and/or its affiliates of approximately $14 million."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/formula",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "During the two-year period ended September 21, 2025, Goldman Sachs has recognized compensation for financial advisory and/or underwriting services provided by Goldman Sachs Investment Banking to Pfizer and/or its affiliates of approximately $14 million."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/payment_conditions",
+              "origin": "UNSUPPORTED",
+              "citations": []
+            },
+            {
+              "json_pointer": "/payment_timing",
+              "origin": "UNSUPPORTED",
+              "citations": []
+            },
+            {
+              "json_pointer": "/engagement_reference",
+              "origin": "UNSUPPORTED",
+              "citations": []
+            }
+          ],
+          "consideration_components": []
+        },
+        {
+          "proposal_kind": "NORMALISED_CANDIDATE_VALUE",
+          "candidate_id": "candidate:83527887292e8fd2b76287e378018b0655a923cd46bc2ec6d5ac1de6cde88e39",
+          "proposed_value": {
+            "engagement_date": "March 2025",
+            "adviser": "Goldman Sachs and/or its affiliates",
+            "client": "Haleon",
+            "disclosed_role": "Bookrunner with respect to a follow-on public offering by Haleon of shares of its common stock.",
+            "conditions": [],
+            "related_event_reference": null
+          },
+          "field_support": [
+            {
+              "json_pointer": "/engagement_date",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "follow-on public offering by Haleon of shares of its common stock in March 2025;"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/adviser",
+              "origin": "MULTI_UNIT_COMPOSITION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "Goldman Sachs and/or its affiliates also have provided certain financial advisory and/or underwriting services to Pfizer and its affiliates from time to time"
+                },
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "follow-on public offering by Haleon of shares of its common stock in March 2025;"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/client",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "follow-on public offering by Haleon of shares of its common stock in March 2025;"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/disclosed_role",
+              "origin": "MULTI_UNIT_COMPOSITION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:c7e44cec8671513cfd01082bbc815e87008e2b343decdc008d5c190a91f02eb3",
+                  "quotation": "as bookrunner with respect to a follow-on public offering by Haleon of shares of its common stock in January 2025; as bookrunner with respect to a"
+                },
+                {
+                  "source_unit_id": "source-unit:75d725ccab1158b4208fc2cd5bb43c57db9fffc00a36ad329b666a165c56d167",
+                  "quotation": "follow-on public offering by Haleon of shares of its common stock in March 2025;"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/conditions",
+              "origin": "UNSUPPORTED",
+              "citations": []
+            },
+            {
+              "json_pointer": "/related_event_reference",
+              "origin": "UNSUPPORTED",
+              "citations": []
+            }
+          ],
+          "consideration_components": []
+        }
+      ]
+    }
+  ]
+}

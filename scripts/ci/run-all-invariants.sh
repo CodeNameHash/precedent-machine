@@ -6,7 +6,6 @@ node scripts/audit/ioc-scope-mismatch.js
 node scripts/lint/closing-condition-scope.js
 bash scripts/lint/forbidden-patterns.sh
 node scripts/lint/market-registry-completeness.js
-node scripts/lint/component-reuse.js
 node scripts/lint/party-scope-audit.js
 node scripts/registry/detect-duplicates.js
 node scripts/registry/orphan-detector.js

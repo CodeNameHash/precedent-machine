@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "kind": "w10_approval_case_catalogue",
+  "catalogue_id": "W10-APPROVAL-CASES/V1",
+  "proof_features_source": {
+    "path": "docs/core/FEATURES.json",
+    "digest": "sha256:0247b9ec8c59fe72b07bf0f018a2f423bab20af10ae33aa5759c3b0fc78c25e7"
+  },
+  "cases": [
+    {"approval_case_id": "overview", "label": "Overview", "required": true, "coverage_scope": "every_deal", "feature_ids": ["CORE-002", "CORE-006"], "acceptance_rule": "Overview transaction, governance, people and board reasons work on every frozen deal."},
+    {"approval_case_id": "documents", "label": "Documents", "required": true, "coverage_scope": "every_deal", "feature_ids": ["CORE-007"], "acceptance_rule": "The live Overview document summary and full Documents module show the admitted document set and amendment history on every frozen deal."},
+    {"approval_case_id": "deal-terms", "label": "Deal Terms", "required": true, "coverage_scope": "every_deal", "feature_ids": ["DA-001", "DA-002"], "acceptance_rule": "The verified DA-R50 package supplies released Deal Terms summary and provision-analysis output for every frozen deal."},
+    {"approval_case_id": "sale-process", "label": "Sale Process", "required": true, "coverage_scope": "every_deal", "feature_ids": ["ST-001", "ST-002", "ST-004", "ST-005", "ST-006", "ST-007"], "acceptance_rule": "The text-first cited Sale Process proof works on every frozen deal."},
+    {"approval_case_id": "opinions-projections", "label": "Opinions and Projections", "required": true, "coverage_scope": "every_deal", "feature_ids": ["FA-001", "FA-002"], "acceptance_rule": "Opinion, adviser, fee, analysis and projection-version proof works on every frozen deal."},
+    {"approval_case_id": "management-interests", "label": "Management and Interests", "required": true, "coverage_scope": "every_deal", "feature_ids": ["EE-001"], "acceptance_rule": "Management and Interests proof works on every frozen deal."},
+    {"approval_case_id": "search", "label": "Search", "required": true, "coverage_scope": "whole_corpus", "feature_ids": ["CORE-001", "CORE-005", "CORE-012", "DA-003", "ST-003"], "acceptance_rule": "Search, saved queries and shareable query state return evidence-backed results over the exact frozen 50."},
+    {"approval_case_id": "comparison", "label": "Comparison", "required": true, "coverage_scope": "whole_corpus", "feature_ids": ["CORE-001", "CORE-012", "DA-003", "ST-003"], "acceptance_rule": "Concept comparison works across different wording over the exact frozen 50 and preserves its query state."},
+    {"approval_case_id": "evidence", "label": "Evidence", "required": true, "coverage_scope": "every_deal", "feature_ids": ["CORE-003", "CORE-011"], "acceptance_rule": "Every module exposes source evidence and citation-bearing exports on every frozen deal."},
+    {"approval_case_id": "corrections", "label": "Corrections", "required": true, "coverage_scope": "every_deal", "feature_ids": ["CORE-003"], "acceptance_rule": "Documents, Sale Process, Closing Status, Opinions and Projections, Management and Interests, and Overview-owned facts each prove correction to a new owner revision and release, exact replay, non-exact rematch to review and reviewer decision. Deal Terms proves external handoff and later released revision."},
+    {"approval_case_id": "status", "label": "Status", "required": true, "coverage_scope": "every_deal", "feature_ids": ["CORE-004"], "acceptance_rule": "The live Overview status summary and full Closing Status module show last-disclosed closing and regulatory status on every frozen deal."},
+    {"approval_case_id": "admin", "label": "Admin", "required": true, "coverage_scope": "whole_corpus", "feature_ids": ["CORE-010"], "acceptance_rule": "The internal admin, trust and release-audit surfaces report the exact frozen candidate and its blockers."},
+    {"approval_case_id": "security", "label": "Security", "required": true, "coverage_scope": "whole_corpus", "feature_ids": ["OPS-001", "OPS-004"], "acceptance_rule": "A real internal sign-in, authorised server-rendered deal page, authorised API action and logout succeed. Anonymous, wrong-role, revoked-user, missing-config, bad-origin and bad-CSRF cases fail closed. Reviewer identity is server-derived, runtime dependencies are secure and service-role access remains server-only for internal proof."},
+    {"approval_case_id": "whole-corpus-integrity", "label": "Whole-corpus integrity", "required": true, "coverage_scope": "whole_corpus", "feature_ids": ["CORE-001", "CORE-002", "CORE-003", "CORE-004", "CORE-005", "CORE-006", "CORE-007", "CORE-010", "CORE-011", "CORE-012", "DA-001", "DA-002", "DA-003", "ST-001", "ST-002", "ST-003", "ST-004", "ST-005", "ST-006", "ST-007", "FA-001", "FA-002", "EE-001", "OPS-001", "OPS-004"], "acceptance_rule": "All non-retired proof features bind to the same exact 50-deal universe, code revision and data releases with no missing or duplicate member. Every feature must be approved before W10 execution."}
+  ]
+}

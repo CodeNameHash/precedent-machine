@@ -1,0 +1,1887 @@
+{
+  "fixture_schema": "storylines-recorded-secureworks-adviser-fee-audit/1.0.0",
+  "use": "DEVELOPMENT_RECORDED_NOT_LEGALLY_ADJUDICATED",
+  "human_adjudication": "NO_HUMAN_ADJUDICATION",
+  "saved_model_material_scope": "SELECTED_FINDINGS_ONLY_NOT_COMPLETE_REQUEST_OR_RESPONSE_REPLAY",
+  "base_analysis_snapshot_id": "analysis-snapshot:d84611f30a07f757028dcb60976819ee0d235c86726f80fbe0f085df9e7d02a0",
+  "candidate_source_audit_id": "candidate-source-audit:516b0ef195334516f17f54f2cbdc8c9fd45038e592b69f0844ed10b4ad6b5e13",
+  "audit_profile": {
+    "profile_id": "storylines-candidate-source-audit",
+    "version": "2.1.0",
+    "contract_version": "storylines-candidate-source-audit/2.1.0",
+    "selector_version": "consecutive-source-window-with-direct-references/1.0.0",
+    "candidate_selector": "ALL_SNAPSHOT_CANDIDATES",
+    "reference_candidate_selector": "DIRECT_CANDIDATE_REFERENCES",
+    "coverage_scope": "CHECKED_SOURCE_UNITS_ONLY",
+    "limits": {
+      "preceding_source_units": 1,
+      "following_source_units": 2,
+      "max_source_units_per_batch": 12,
+      "max_candidates_per_batch": 6,
+      "max_batch_bytes": 98304
+    }
+  },
+  "source_units": [
+    {
+      "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 215529,
+      "end_byte": 216700,
+      "text_sha256": "be6a1b02fdb9a06a2c493957f5d1b2f471620993f1a39ec8ade30ddc18673dba",
+      "text": "Under the terms of its engagement letter, Morgan Stanley provided the Board financial advisory services and an opinion, described in this section and attached to this information statement as Annex C, in connection with the Merger, and the Company has agreed to pay Morgan Stanley a fee of approximately $7.5 million for its services, approximately $1.0 million of which was earned following delivery of the opinion described in this section and attached to this information statement as Annex C and the remainder of which is contingent upon the consummation of the Merger. The Company has also agreed to reimburse Morgan Stanley for its expenses, including fees of outside counsel, incurred in connection with its engagement. In addition, the Company has agreed to indemnify Morgan Stanley and its affiliates, its and their respective officers, directors, employees and agents and each other person, if any, controlling Morgan Stanley or any of its affiliates against certain losses, claims, damages, liabilities and expenses related to, arising out of or in connection with Morgan Stanley’s engagement, including certain liabilities under the federal securities laws."
+    },
+    {
+      "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 216701,
+      "end_byte": 218208,
+      "text_sha256": "19c728d1ed947cbcf213e8b7ab8420ab937af766415ea6c9c5dafafdedd8be2c",
+      "text": "In the two years prior to the date of Morgan Stanley’s opinion, Morgan Stanley and its affiliates have not provided financial advisory or financing services to the Company and have not received any fees for such services from the Company. In the two years prior to the date of Morgan Stanley’s opinion, Morgan Stanley and its affiliates have provided financing services to Dell and have received aggregate fees of between approximately $2 million and $5 million in connection with such services. In the two years prior to the date of Morgan Stanley’s opinion, Morgan Stanley and its affiliates have provided financial advisory and financing services to certain Thoma Bravo Related Entities and have received aggregate fees of between approximately $5 million and $15 million in connection with such services. In addition, as of the date of Morgan Stanley’s opinion, (i) Morgan Stanley was a lender to certain Thoma Bravo Related Entities and to Dell and (ii) Morgan Stanley or an affiliate thereof has been engaged for certain financial advisory and financing assignments for Thoma Bravo and certain of the Thoma Bravo Related Entities, in each case unrelated to the Merger, for which Morgan Stanley expects to receive fees if such transactions are completed. Morgan Stanley may also seek to provide financial advisory and financing services to the Company, Dell, Parent, Thoma Bravo and their respective affiliates in the future and would expect to receive fees for the rendering of these services."
+    },
+    {
+      "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 248451,
+      "end_byte": 249667,
+      "text_sha256": "ae894af73d4efb1465ceaac98133e66cf3bbd737d72a1a1fec5c8a930d3095cb",
+      "text": "As a part of its investment banking business, Piper Sandler is regularly engaged in the valuation of businesses in cybersecurity and other industries and their securities in connection with mergers and acquisitions, underwritings, secondary distributions of listed and unlisted securities, private placements, and valuations for corporate and other purposes. The Board selected Piper Sandler to be its financial advisor and render its fairness opinion in connection with the Merger on the basis of such experience and its familiarity with the Company. Piper Sandler acted as a financial advisor to the Company in connection with the Merger and will receive a fee from the Company for providing its services, currently estimated to be approximately $6.5 million, the entirety of which is contingent upon the consummation of the Merger. Piper Sandler also received a fee of $1.0 million for rendering its fairness opinion. The opinion fee was not contingent upon the consummation of the Merger or the conclusions reached in Piper Sandler’s opinion. The Company has also agreed to indemnify Piper Sandler against certain liabilities and to reimburse Piper Sandler for certain expenses in connection with its services."
+    },
+    {
+      "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 249668,
+      "end_byte": 250919,
+      "text_sha256": "2c79a3edba0331b36e36753867f850bca804551669a18282a28b0fd9cb1b9e0a",
+      "text": "In the three-year period preceding the delivery of Piper Sandler’s opinion, Piper Sandler and its affiliates have provided financial advisory services to Sophos and/or certain of its affiliates, for which Piper Sandler has received compensation of approximately $11 million. In the three-year period preceding the delivery of Piper Sandler’s opinion, independent of Piper Sandler acting as a financial advisor to the Company in connection with the Merger, Piper Sandler and its affiliates have not provided financial advisory or other investment banking services to the Company and its known affiliates for which Piper Sandler received compensation. Piper Sandler may also, in the future, provide investment banking and financial advisory services to the Company, Sophos or entities that are affiliated with the Company or Sophos, for which Piper Sandler would expect to receive compensation. In addition, in the ordinary course of its business, Piper Sandler and its affiliates may actively trade securities of the Company, Sophos, Dell, or entities that are affiliated with the Company, Sophos, or Dell, for their own accounts or the accounts of their customers and, accordingly, may at any time hold a long or short position in such securities."
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "candidate:9bba149c2b743df9a7ca5adacb9c8cbcba24a4428763f006677bf8ca49742090",
+      "concept_id": "adviser.fee",
+      "value": {
+        "adviser": "Morgan Stanley",
+        "client": "the Company",
+        "amount": "7500000",
+        "currency": "USD",
+        "amount_basis": "AGGREGATE",
+        "formula": "Approximately $7.5 million in total; approximately $1.0 million was earned following delivery of the opinion, and the remainder is contingent upon consummation of the Merger.",
+        "payment_conditions": [
+          "Approximately $1.0 million was earned following delivery of the opinion.",
+          "The remainder is contingent upon the consummation of the Merger."
+        ],
+        "payment_timing": "MIXED",
+        "engagement_reference": null
+      },
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+      "evidence": {
+        "evidence_span_id": "evidence-span:e1518c6ece221b15ddd97a261573c9377ccae640ebd49718fa838c7be5fabb7d",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+        "start_byte": 215765,
+        "end_byte": 216102,
+        "quotation": "the Company has agreed to pay Morgan Stanley a fee of approximately $7.5 million for its services, approximately $1.0 million of which was earned following delivery of the opinion described in this section and attached to this information statement as Annex C and the remainder of which is contingent upon the consummation of the Merger.",
+        "quotation_sha256": "a5ba865ccddd4c26cb3ca81001c5d504d484a9500ba124e861e04292f0d0bfa0",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:06d6297cb5d6f4392ba4ba0bf2c33f87c6c5397ba947271e19b91bcd4b95fdb1",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "adviser": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "client": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_conditions": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_timing": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "engagement_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "resolved",
+      "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+        "model_run_id": "model-run:06d6297cb5d6f4392ba4ba0bf2c33f87c6c5397ba947271e19b91bcd4b95fdb1",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    },
+    {
+      "candidate_id": "candidate:a2662590a0d8ffd8b1fe5ca42df219b4d2cc3d42cb70a6e0b791efdecbc34e42",
+      "concept_id": "adviser.fee",
+      "value": {
+        "adviser": "Morgan Stanley and its affiliates",
+        "client": "Dell",
+        "amount": null,
+        "currency": "USD",
+        "amount_basis": "AGGREGATE",
+        "formula": "Between approximately $2 million and $5 million in aggregate fees received for financing services in the two years prior to the date of Morgan Stanley’s opinion.",
+        "payment_conditions": [],
+        "payment_timing": null,
+        "engagement_reference": null
+      },
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+      "evidence": {
+        "evidence_span_id": "evidence-span:257f5cf9354840682492720abce79449705cf1bc862c242de95cb2ada5318584",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+        "start_byte": 216942,
+        "end_byte": 217200,
+        "quotation": "In the two years prior to the date of Morgan Stanley’s opinion, Morgan Stanley and its affiliates have provided financing services to Dell and have received aggregate fees of between approximately $2 million and $5 million in connection with such services.",
+        "quotation_sha256": "538a36960ac96d135fb65352247292e44d567bb8977e8cefdb977a4003dd5216",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:c46f279229af5e06229a65c6d508c994e854b04df23148544d10a4d73f6a267c",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "adviser": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "client": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_conditions": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_timing": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "engagement_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "resolved",
+      "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+        "model_run_id": "model-run:c46f279229af5e06229a65c6d508c994e854b04df23148544d10a4d73f6a267c",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    },
+    {
+      "candidate_id": "candidate:0f26e25c50e8775fbcc7419e9089e41d7526e7f30aef4a810c96e1c90a535e9a",
+      "concept_id": "adviser.fee",
+      "value": {
+        "adviser": "Morgan Stanley and its affiliates",
+        "client": "certain Thoma Bravo Related Entities",
+        "amount": null,
+        "currency": "USD",
+        "amount_basis": "AGGREGATE",
+        "formula": "Between approximately $5 million and $15 million in aggregate fees received for financial advisory and financing services in the two years prior to the date of Morgan Stanley’s opinion.",
+        "payment_conditions": [],
+        "payment_timing": null,
+        "engagement_reference": null
+      },
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+      "evidence": {
+        "evidence_span_id": "evidence-span:82871829e8275ffe6b2d94201a346945a1d9cb247b05afccaa993c73e52c8709",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+        "start_byte": 217201,
+        "end_byte": 217515,
+        "quotation": "In the two years prior to the date of Morgan Stanley’s opinion, Morgan Stanley and its affiliates have provided financial advisory and financing services to certain Thoma Bravo Related Entities and have received aggregate fees of between approximately $5 million and $15 million in connection with such services.",
+        "quotation_sha256": "33c34c7225a24a56d316e8fcc8862e5da7aa08d6cb23ee891651b82ab9e33e97",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:c46f279229af5e06229a65c6d508c994e854b04df23148544d10a4d73f6a267c",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "adviser": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "client": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_conditions": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_timing": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "engagement_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "resolved",
+      "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+        "model_run_id": "model-run:c46f279229af5e06229a65c6d508c994e854b04df23148544d10a4d73f6a267c",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    },
+    {
+      "candidate_id": "candidate:9427ca6adb18ebe7e2ff7b8595326f0448d3558060a87376a44f18116a2d5512",
+      "concept_id": "adviser.fee",
+      "value": {
+        "adviser": "Piper Sandler",
+        "client": "the Company",
+        "amount": "6500000",
+        "currency": "USD",
+        "amount_basis": "AGGREGATE",
+        "formula": null,
+        "payment_conditions": [
+          "Currently estimated to be approximately $6.5 million.",
+          "The entirety is contingent upon consummation of the Merger."
+        ],
+        "payment_timing": "CONTINGENT",
+        "engagement_reference": {
+          "kind": "SOURCE_ANCHOR",
+          "concept_id": "adviser.engagement",
+          "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+          "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+          "evidence_span_id": "evidence-span:b7c210abbd2ee04f5d103950dcc44190e9401c0a3fd347fdd2988e1dd6c37f0b"
+        }
+      },
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+      "evidence": {
+        "evidence_span_id": "evidence-span:f96e2854e1ebb5d0871a22aeb6cfe8ac80c3323fc860a1b9a7658f7d080960bb",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+        "start_byte": 249003,
+        "end_byte": 249285,
+        "quotation": "Piper Sandler acted as a financial advisor to the Company in connection with the Merger and will receive a fee from the Company for providing its services, currently estimated to be approximately $6.5 million, the entirety of which is contingent upon the consummation of the Merger.",
+        "quotation_sha256": "57f2646be6d9c13d515db1c2ad2f80f92a4910c48b6753a69142bd8fd815d8ba",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:27f811e8726d5033bb87f0ce6aa90eaf5903d6dd91c5f488bbfffa67ebacab11",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "adviser": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "client": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_conditions": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_timing": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "engagement_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "resolved",
+      "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+        "model_run_id": "model-run:27f811e8726d5033bb87f0ce6aa90eaf5903d6dd91c5f488bbfffa67ebacab11",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [
+        {
+          "evidence_span_id": "evidence-span:b7c210abbd2ee04f5d103950dcc44190e9401c0a3fd347fdd2988e1dd6c37f0b",
+          "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+          "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+          "start_byte": 248810,
+          "end_byte": 249002,
+          "quotation": "The Board selected Piper Sandler to be its financial advisor and render its fairness opinion in connection with the Merger on the basis of such experience and its familiarity with the Company.",
+          "quotation_sha256": "1fc381d63c663f4181b5b75510cf4c536631d33812fb07f2d53820f62cdacb17",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        }
+      ],
+      "supporting_evidence_span_ids": [
+        "evidence-span:b7c210abbd2ee04f5d103950dcc44190e9401c0a3fd347fdd2988e1dd6c37f0b"
+      ]
+    },
+    {
+      "candidate_id": "candidate:6c6994eea6a17ff8b9851a3ce5c701118ede1c1d3ca2ae01ceae1a2102aa4963",
+      "concept_id": "adviser.fee",
+      "value": {
+        "adviser": "Piper Sandler",
+        "client": "the Company",
+        "amount": "1000000",
+        "currency": "USD",
+        "amount_basis": "AGGREGATE",
+        "formula": null,
+        "payment_conditions": [
+          "Received for rendering its fairness opinion.",
+          "Not contingent upon consummation of the Merger or the conclusions reached in Piper Sandler’s opinion."
+        ],
+        "payment_timing": null,
+        "engagement_reference": {
+          "kind": "SOURCE_ANCHOR",
+          "concept_id": "adviser.engagement",
+          "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+          "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+          "evidence_span_id": "evidence-span:b7c210abbd2ee04f5d103950dcc44190e9401c0a3fd347fdd2988e1dd6c37f0b"
+        }
+      },
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+      "evidence": {
+        "evidence_span_id": "evidence-span:c64e4c63c28a6ecee91f8e53db4d1017b111a353accb7385b65edd1ba57bb908",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+        "start_byte": 249286,
+        "end_byte": 249499,
+        "quotation": "Piper Sandler also received a fee of $1.0 million for rendering its fairness opinion. The opinion fee was not contingent upon the consummation of the Merger or the conclusions reached in Piper Sandler’s opinion.",
+        "quotation_sha256": "61e2f9e917cbac9dc7af8dbcfc702a9e60624fb6523dac83d1991ada7150e5b0",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:27f811e8726d5033bb87f0ce6aa90eaf5903d6dd91c5f488bbfffa67ebacab11",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "adviser": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "client": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_conditions": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_timing": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "engagement_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "resolved",
+      "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+        "model_run_id": "model-run:27f811e8726d5033bb87f0ce6aa90eaf5903d6dd91c5f488bbfffa67ebacab11",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [
+        {
+          "evidence_span_id": "evidence-span:b7c210abbd2ee04f5d103950dcc44190e9401c0a3fd347fdd2988e1dd6c37f0b",
+          "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+          "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+          "start_byte": 248810,
+          "end_byte": 249002,
+          "quotation": "The Board selected Piper Sandler to be its financial advisor and render its fairness opinion in connection with the Merger on the basis of such experience and its familiarity with the Company.",
+          "quotation_sha256": "1fc381d63c663f4181b5b75510cf4c536631d33812fb07f2d53820f62cdacb17",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        }
+      ],
+      "supporting_evidence_span_ids": [
+        "evidence-span:b7c210abbd2ee04f5d103950dcc44190e9401c0a3fd347fdd2988e1dd6c37f0b"
+      ]
+    },
+    {
+      "candidate_id": "candidate:043d1bd377a00421ddcdde18b0f055905679e0462f0103b69bbc99a6283f22a3",
+      "concept_id": "adviser.fee",
+      "value": {
+        "adviser": "Piper Sandler",
+        "client": "Sophos and/or certain of its affiliates",
+        "amount": "11000000",
+        "currency": "USD",
+        "amount_basis": "AGGREGATE",
+        "formula": null,
+        "payment_conditions": [
+          "Approximately $11 million received for financial advisory services provided by Piper Sandler and its affiliates in the three-year period preceding the delivery of Piper Sandler’s opinion."
+        ],
+        "payment_timing": null,
+        "engagement_reference": {
+          "kind": "SOURCE_ANCHOR",
+          "concept_id": "adviser.engagement",
+          "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+          "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+          "evidence_span_id": "evidence-span:823bc234e66cf9a7c24fee5c89bfad20425d641bd58b2d82da66826224071500"
+        }
+      },
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+      "evidence": {
+        "evidence_span_id": "evidence-span:823bc234e66cf9a7c24fee5c89bfad20425d641bd58b2d82da66826224071500",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+        "start_byte": 249668,
+        "end_byte": 249944,
+        "quotation": "In the three-year period preceding the delivery of Piper Sandler’s opinion, Piper Sandler and its affiliates have provided financial advisory services to Sophos and/or certain of its affiliates, for which Piper Sandler has received compensation of approximately $11 million.",
+        "quotation_sha256": "d80f3274a0a87bb75cc2c0379bcd241731f0cd6bca3925a2e0a3b7af4a2fc909",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:e7aa1630ef4bf32387b532e4a3bec877f3d69fc27c3f37496e26ebd5cd4c50ca",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "adviser": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "client": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_conditions": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_timing": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "engagement_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "resolved",
+      "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+        "model_run_id": "model-run:e7aa1630ef4bf32387b532e4a3bec877f3d69fc27c3f37496e26ebd5cd4c50ca",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    }
+  ],
+  "saved_audit_findings": [
+    {
+      "model_run_id": "candidate-source-audit-model-run:265f887d26e69e7a2be76620e0ae2507346d726a179d36a5c4423fe49bd0b484",
+      "audit_batch_id": "candidate-source-audit-batch:b993d80b1ab9c5eb6c7a650fb47d33b4cc86d553ddfee7ee96d1092d961433bf",
+      "request_digest": "model-request:39329b09b372c5cbc3cd50cd6abe0c76fe1927f22fb1864ff6d23735b64eac0d",
+      "response_digest": "model-response:9a7421f07f220aeb9a553d041f87905c0bf089f6d5d80f4c5da098c501edae20",
+      "output_contract_version": "storylines-codex-cli-candidate-source-audit-output/1.4.0",
+      "output_contract_digest": "16be46ab4f488b609299b6cc5d43146c04e7260f6e174545fd3e199e6cb03c31",
+      "findings": [
+        {
+          "candidate_id": "candidate:9bba149c2b743df9a7ca5adacb9c8cbcba24a4428763f006677bf8ca49742090",
+          "field_support": [
+            {
+              "json_pointer": "/adviser",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+                  "quotation": "the Company has agreed to pay Morgan Stanley a fee of approximately $7.5 million for its services"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/client",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+                  "quotation": "the Company has agreed to pay Morgan Stanley a fee of approximately $7.5 million for its services"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/amount",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+                  "quotation": "a fee of approximately $7.5 million"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/currency",
+              "origin": "UNSUPPORTED",
+              "citations": []
+            },
+            {
+              "json_pointer": "/amount_basis",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+                  "quotation": "a fee of approximately $7.5 million for its services"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/formula",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+                  "quotation": "the Company has agreed to pay Morgan Stanley a fee of approximately $7.5 million for its services, approximately $1.0 million of which was earned following delivery of the opinion described in this section and attached to this information statement as Annex C and the remainder of which is contingent upon the consummation of the Merger."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/payment_conditions/0",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+                  "quotation": "approximately $1.0 million of which was earned following delivery of the opinion"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/payment_conditions/1",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+                  "quotation": "the remainder of which is contingent upon the consummation of the Merger."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/payment_timing",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+                  "quotation": "approximately $1.0 million of which was earned following delivery of the opinion described in this section and attached to this information statement as Annex C and the remainder of which is contingent upon the consummation of the Merger."
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "SUPPORTED",
+            "reason": "The source discloses one engagement fee with an approximate total and two payment conditions. The dollar symbol alone does not establish the USD currency code within the supplied evidence.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+                "quotation": "the Company has agreed to pay Morgan Stanley a fee of approximately $7.5 million for its services, approximately $1.0 million of which was earned following delivery of the opinion described in this section and attached to this information statement as Annex C and the remainder of which is contingent upon the consummation of the Merger."
+              }
+            ]
+          }
+        },
+        {
+          "candidate_id": "candidate:0f26e25c50e8775fbcc7419e9089e41d7526e7f30aef4a810c96e1c90a535e9a",
+          "field_support": [
+            {
+              "json_pointer": "/adviser",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+                  "quotation": "Morgan Stanley and its affiliates have provided financial advisory and financing services to certain Thoma Bravo Related Entities"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/client",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+                  "quotation": "Morgan Stanley and its affiliates have provided financial advisory and financing services to certain Thoma Bravo Related Entities"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/currency",
+              "origin": "UNSUPPORTED",
+              "citations": []
+            },
+            {
+              "json_pointer": "/amount_basis",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+                  "quotation": "aggregate fees of between approximately $5 million and $15 million"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/formula",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+                  "quotation": "In the two years prior to the date of Morgan Stanley’s opinion, Morgan Stanley and its affiliates have provided financial advisory and financing services to certain Thoma Bravo Related Entities and have received aggregate fees of between approximately $5 million and $15 million in connection with such services."
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "UNSUPPORTED",
+            "reason": "The source reports aggregate historical fees for services to several related entities over two years. It does not identify one adviser fee. Literal support for the aggregate disclosure does not establish the required single fee instance.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+                "quotation": "In the two years prior to the date of Morgan Stanley’s opinion, Morgan Stanley and its affiliates have provided financial advisory and financing services to certain Thoma Bravo Related Entities and have received aggregate fees of between approximately $5 million and $15 million in connection with such services."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "model_run_id": "candidate-source-audit-model-run:ee58c1ce4d6ad73aaf4bf44ace7f9af34b964e9f17559b000b80f95bdff3a857",
+      "audit_batch_id": "candidate-source-audit-batch:55b0f805ef8cd29f0de142304296e670656d02c1eddcfb3b2a40e5b4ee1964ee",
+      "request_digest": "model-request:957fad8bba3410f5184849abdfb4c836dc8792f4399d3ef7491f41a179334b73",
+      "response_digest": "model-response:1493d270134ed210d649a85272dd4cd1435eaa2d754edff8372f976827b9aa5f",
+      "output_contract_version": "storylines-codex-cli-candidate-source-audit-output/1.4.0",
+      "output_contract_digest": "16be46ab4f488b609299b6cc5d43146c04e7260f6e174545fd3e199e6cb03c31",
+      "findings": [
+        {
+          "candidate_id": "candidate:a2662590a0d8ffd8b1fe5ca42df219b4d2cc3d42cb70a6e0b791efdecbc34e42",
+          "field_support": [
+            {
+              "json_pointer": "/adviser",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+                  "quotation": "Morgan Stanley and its affiliates have provided financing services to Dell"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/client",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+                  "quotation": "have provided financing services to Dell"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/currency",
+              "origin": "UNSUPPORTED",
+              "citations": []
+            },
+            {
+              "json_pointer": "/amount_basis",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+                  "quotation": "aggregate fees of between approximately $2 million and $5 million"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/formula",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+                  "quotation": "In the two years prior to the date of Morgan Stanley’s opinion, Morgan Stanley and its affiliates have provided financing services to Dell and have received aggregate fees of between approximately $2 million and $5 million in connection with such services."
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "UNCERTAIN",
+            "reason": "The source discloses aggregate historical fees for financing services over two years. It does not identify one adviser fee or establish whether the aggregate covers one fee or several. The dollar symbol alone does not establish USD in the supplied text.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+                "quotation": "In the two years prior to the date of Morgan Stanley’s opinion, Morgan Stanley and its affiliates have provided financing services to Dell and have received aggregate fees of between approximately $2 million and $5 million in connection with such services."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "model_run_id": "candidate-source-audit-model-run:306c319deded094230a11b8a3b7b444fe67dc40939a968b02bd527d12f41e019",
+      "audit_batch_id": "candidate-source-audit-batch:0aead5a66a15bfd0c988cde5ddd4e01bd11d052d44ff76ea6dac46fb0754ed97",
+      "request_digest": "model-request:136a184b9bfeb9f1203ecba3dde33ea1f0a77faae2077a2dbb830e78ae62c7c3",
+      "response_digest": "model-response:72bf8283f9f3a7bad49c20e09f40020ef23deecad9eb68bde726f089ee7e5e40",
+      "output_contract_version": "storylines-codex-cli-candidate-source-audit-output/1.4.0",
+      "output_contract_digest": "16be46ab4f488b609299b6cc5d43146c04e7260f6e174545fd3e199e6cb03c31",
+      "findings": [
+        {
+          "candidate_id": "candidate:6c6994eea6a17ff8b9851a3ce5c701118ede1c1d3ca2ae01ceae1a2102aa4963",
+          "field_support": [
+            {
+              "json_pointer": "/adviser",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+                  "quotation": "Piper Sandler also received a fee of $1.0 million for rendering its fairness opinion."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/client",
+              "origin": "SAME_UNIT_CONTEXT",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+                  "quotation": "Piper Sandler acted as a financial advisor to the Company in connection with the Merger"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/amount",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+                  "quotation": "a fee of $1.0 million"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/currency",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+                  "quotation": "a fee of $1.0 million"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/amount_basis",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+                  "quotation": "Piper Sandler also received a fee of $1.0 million for rendering its fairness opinion."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/payment_conditions/0",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+                  "quotation": "Piper Sandler also received a fee of $1.0 million for rendering its fairness opinion."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/payment_conditions/1",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+                  "quotation": "The opinion fee was not contingent upon the consummation of the Merger or the conclusions reached in Piper Sandler’s opinion."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/engagement_reference",
+              "origin": "SAME_UNIT_CONTEXT",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+                  "quotation": "The Board selected Piper Sandler to be its financial advisor and render its fairness opinion in connection with the Merger on the basis of such experience and its familiarity with the Company."
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "SUPPORTED",
+            "reason": "The source separately discloses a $1.0 million opinion fee and its non-contingent payment conditions.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+                "quotation": "Piper Sandler also received a fee of $1.0 million for rendering its fairness opinion. The opinion fee was not contingent upon the consummation of the Merger or the conclusions reached in Piper Sandler’s opinion."
+              }
+            ]
+          }
+        },
+        {
+          "candidate_id": "candidate:9427ca6adb18ebe7e2ff7b8595326f0448d3558060a87376a44f18116a2d5512",
+          "field_support": [
+            {
+              "json_pointer": "/adviser",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+                  "quotation": "Piper Sandler acted as a financial advisor to the Company in connection with the Merger"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/client",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+                  "quotation": "will receive a fee from the Company for providing its services"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/amount",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+                  "quotation": "currently estimated to be approximately $6.5 million"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/currency",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+                  "quotation": "currently estimated to be approximately $6.5 million"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/amount_basis",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+                  "quotation": "will receive a fee from the Company for providing its services, currently estimated to be approximately $6.5 million, the entirety of which is contingent upon the consummation of the Merger."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/payment_conditions/0",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+                  "quotation": "currently estimated to be approximately $6.5 million"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/payment_conditions/1",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+                  "quotation": "the entirety of which is contingent upon the consummation of the Merger."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/payment_timing",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+                  "quotation": "the entirety of which is contingent upon the consummation of the Merger."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/engagement_reference",
+              "origin": "SAME_UNIT_CONTEXT",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+                  "quotation": "The Board selected Piper Sandler to be its financial advisor and render its fairness opinion in connection with the Merger on the basis of such experience and its familiarity with the Company."
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "SUPPORTED",
+            "reason": "The source discloses one advisory fee, estimated at approximately $6.5 million, payable entirely on consummation of the Merger.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+                "quotation": "Piper Sandler acted as a financial advisor to the Company in connection with the Merger and will receive a fee from the Company for providing its services, currently estimated to be approximately $6.5 million, the entirety of which is contingent upon the consummation of the Merger."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "model_run_id": "candidate-source-audit-model-run:6facd776ad2ba036fd250150b19765f084f72a38e4fbff6f812c062176884249",
+      "audit_batch_id": "candidate-source-audit-batch:9675e666850b15e87e193d5996b95b7ebdc2dc36b6856bb10d0c26146de408dd",
+      "request_digest": "model-request:b85f5b4c994abea180e6d4855db0aa3014cda4430ddcfc3039cb5cf27bb5714d",
+      "response_digest": "model-response:e785e5da111709e5c6b097b7ad420486910399a77a655736495ead6f07160e2a",
+      "output_contract_version": "storylines-codex-cli-candidate-source-audit-output/1.4.0",
+      "output_contract_digest": "16be46ab4f488b609299b6cc5d43146c04e7260f6e174545fd3e199e6cb03c31",
+      "findings": [
+        {
+          "candidate_id": "candidate:043d1bd377a00421ddcdde18b0f055905679e0462f0103b69bbc99a6283f22a3",
+          "field_support": [
+            {
+              "json_pointer": "/adviser",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+                  "quotation": "for which Piper Sandler has received compensation of approximately $11 million."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/client",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+                  "quotation": "Sophos and/or certain of its affiliates"
+                }
+              ]
+            },
+            {
+              "json_pointer": "/amount",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+                  "quotation": "compensation of approximately $11 million."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/currency",
+              "origin": "UNSUPPORTED",
+              "citations": []
+            },
+            {
+              "json_pointer": "/amount_basis",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+                  "quotation": "In the three-year period preceding the delivery of Piper Sandler’s opinion, Piper Sandler and its affiliates have provided financial advisory services to Sophos and/or certain of its affiliates, for which Piper Sandler has received compensation of approximately $11 million."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/payment_conditions/0",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+                  "quotation": "In the three-year period preceding the delivery of Piper Sandler’s opinion, Piper Sandler and its affiliates have provided financial advisory services to Sophos and/or certain of its affiliates, for which Piper Sandler has received compensation of approximately $11 million."
+                }
+              ]
+            },
+            {
+              "json_pointer": "/engagement_reference",
+              "origin": "CANDIDATE_QUOTATION",
+              "citations": [
+                {
+                  "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+                  "quotation": "Piper Sandler and its affiliates have provided financial advisory services to Sophos and/or certain of its affiliates"
+                }
+              ]
+            }
+          ],
+          "source_findings": [],
+          "concept_fit": {
+            "state": "UNCERTAIN",
+            "reason": "The source reports aggregate compensation across three years. It does not establish that the amount represents one adviser fee. Literal support for the amount and services does not establish a single fee instance. The dollar symbol also does not identify USD within the supplied evidence.",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+                "quotation": "In the three-year period preceding the delivery of Piper Sandler’s opinion, Piper Sandler and its affiliates have provided financial advisory services to Sophos and/or certain of its affiliates, for which Piper Sandler has received compensation of approximately $11 million."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "field_support_assessments": [
+    {
+      "candidate_id": "candidate:9bba149c2b743df9a7ca5adacb9c8cbcba24a4428763f006677bf8ca49742090",
+      "candidate_evidence_span_id": "evidence-span:e1518c6ece221b15ddd97a261573c9377ccae640ebd49718fa838c7be5fabb7d",
+      "field_support": [
+        {
+          "json_pointer": "/adviser",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:3e568bbcbbf1e49530a0d33330f6205f04702e94cfdf92412f99d840e2a62d3c"
+          ]
+        },
+        {
+          "json_pointer": "/client",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:3e568bbcbbf1e49530a0d33330f6205f04702e94cfdf92412f99d840e2a62d3c"
+          ]
+        },
+        {
+          "json_pointer": "/amount",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:7a96fefce1e233b27f5f31a04e1aa89d06b1eb1928cd588517d340411513daa8"
+          ]
+        },
+        {
+          "json_pointer": "/currency",
+          "origin": "UNSUPPORTED",
+          "evidence_span_ids": []
+        },
+        {
+          "json_pointer": "/amount_basis",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:38905f3782e9040a8374b2b8e5edef4d3684724cf07758c0d00dd39ea8bd0598"
+          ]
+        },
+        {
+          "json_pointer": "/formula",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:e1518c6ece221b15ddd97a261573c9377ccae640ebd49718fa838c7be5fabb7d"
+          ]
+        },
+        {
+          "json_pointer": "/payment_conditions/0",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:987fae6f838eac32b507237f64360e76de91902e4cdb42edc22b6535412e3fea"
+          ]
+        },
+        {
+          "json_pointer": "/payment_conditions/1",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:913abb19e097782bc97eaaf2ecad575a2491524921a17df0b361efce23082254"
+          ]
+        },
+        {
+          "json_pointer": "/payment_timing",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:c3d711ffa7a6abf44abe456a7a3f2a5aa2ef66519faf08cde21cf3204ba4a128"
+          ]
+        }
+      ],
+      "evidence_state": "PARTIAL",
+      "source_findings": [],
+      "concept_fit": {
+        "state": "SUPPORTED",
+        "reason": "The source discloses one engagement fee with an approximate total and two payment conditions. The dollar symbol alone does not establish the USD currency code within the supplied evidence.",
+        "evidence_span_ids": [
+          "candidate-source-audit-evidence:e1518c6ece221b15ddd97a261573c9377ccae640ebd49718fa838c7be5fabb7d"
+        ]
+      },
+      "concept_fit_validation_errors": [],
+      "validation_errors": []
+    },
+    {
+      "candidate_id": "candidate:0f26e25c50e8775fbcc7419e9089e41d7526e7f30aef4a810c96e1c90a535e9a",
+      "candidate_evidence_span_id": "evidence-span:82871829e8275ffe6b2d94201a346945a1d9cb247b05afccaa993c73e52c8709",
+      "field_support": [
+        {
+          "json_pointer": "/adviser",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:145169e93cf19274d08ea1218abe19c1c63e9c09845078831f9af1354ed79624"
+          ]
+        },
+        {
+          "json_pointer": "/client",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:145169e93cf19274d08ea1218abe19c1c63e9c09845078831f9af1354ed79624"
+          ]
+        },
+        {
+          "json_pointer": "/currency",
+          "origin": "UNSUPPORTED",
+          "evidence_span_ids": []
+        },
+        {
+          "json_pointer": "/amount_basis",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:2c8ff59baeff93e945b11479888fd3391400a10cab6165ddbe8192854e5cce19"
+          ]
+        },
+        {
+          "json_pointer": "/formula",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:82871829e8275ffe6b2d94201a346945a1d9cb247b05afccaa993c73e52c8709"
+          ]
+        }
+      ],
+      "evidence_state": "PARTIAL",
+      "source_findings": [],
+      "concept_fit": {
+        "state": "UNSUPPORTED",
+        "reason": "The source reports aggregate historical fees for services to several related entities over two years. It does not identify one adviser fee. Literal support for the aggregate disclosure does not establish the required single fee instance.",
+        "evidence_span_ids": [
+          "candidate-source-audit-evidence:82871829e8275ffe6b2d94201a346945a1d9cb247b05afccaa993c73e52c8709"
+        ]
+      },
+      "concept_fit_validation_errors": [],
+      "validation_errors": []
+    },
+    {
+      "candidate_id": "candidate:a2662590a0d8ffd8b1fe5ca42df219b4d2cc3d42cb70a6e0b791efdecbc34e42",
+      "candidate_evidence_span_id": "evidence-span:257f5cf9354840682492720abce79449705cf1bc862c242de95cb2ada5318584",
+      "field_support": [
+        {
+          "json_pointer": "/adviser",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:e625baa15aa76c5ad8e9eec3dbee59b4f56e93490fe0d33a5c6d62865cb362d3"
+          ]
+        },
+        {
+          "json_pointer": "/client",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:a3ff54048b68343b41c45dd606c1226bc9ae39e95fe633c12dd45605645de39d"
+          ]
+        },
+        {
+          "json_pointer": "/currency",
+          "origin": "UNSUPPORTED",
+          "evidence_span_ids": []
+        },
+        {
+          "json_pointer": "/amount_basis",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:4e9b1cf144e3926608de8df81217a4bd3c70c0947d99aaedc9b973c7f61a86c1"
+          ]
+        },
+        {
+          "json_pointer": "/formula",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:257f5cf9354840682492720abce79449705cf1bc862c242de95cb2ada5318584"
+          ]
+        }
+      ],
+      "evidence_state": "PARTIAL",
+      "source_findings": [],
+      "concept_fit": {
+        "state": "UNCERTAIN",
+        "reason": "The source discloses aggregate historical fees for financing services over two years. It does not identify one adviser fee or establish whether the aggregate covers one fee or several. The dollar symbol alone does not establish USD in the supplied text.",
+        "evidence_span_ids": [
+          "candidate-source-audit-evidence:257f5cf9354840682492720abce79449705cf1bc862c242de95cb2ada5318584"
+        ]
+      },
+      "concept_fit_validation_errors": [],
+      "validation_errors": []
+    },
+    {
+      "candidate_id": "candidate:6c6994eea6a17ff8b9851a3ce5c701118ede1c1d3ca2ae01ceae1a2102aa4963",
+      "candidate_evidence_span_id": "evidence-span:c64e4c63c28a6ecee91f8e53db4d1017b111a353accb7385b65edd1ba57bb908",
+      "field_support": [
+        {
+          "json_pointer": "/adviser",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:0836b09f151da027d22ecf4f34278a5963e95dc90bb11d09e1dd985e143cd7d1"
+          ]
+        },
+        {
+          "json_pointer": "/client",
+          "origin": "SAME_UNIT_CONTEXT",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:6564209af896d51aeb60682908e06130d06f8af97b0bae3bfccb7ec110bab2c7"
+          ]
+        },
+        {
+          "json_pointer": "/amount",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:9fa531de969740070551cb396971663e659b5b60528758078a0b83d1f7615502"
+          ]
+        },
+        {
+          "json_pointer": "/currency",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:9fa531de969740070551cb396971663e659b5b60528758078a0b83d1f7615502"
+          ]
+        },
+        {
+          "json_pointer": "/amount_basis",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:0836b09f151da027d22ecf4f34278a5963e95dc90bb11d09e1dd985e143cd7d1"
+          ]
+        },
+        {
+          "json_pointer": "/payment_conditions/0",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:0836b09f151da027d22ecf4f34278a5963e95dc90bb11d09e1dd985e143cd7d1"
+          ]
+        },
+        {
+          "json_pointer": "/payment_conditions/1",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:092eaefcda59f9aa66f194c37310a7683bb9048120b40c600a7feef7c6dd1e4d"
+          ]
+        },
+        {
+          "json_pointer": "/engagement_reference",
+          "origin": "SAME_UNIT_CONTEXT",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:b7c210abbd2ee04f5d103950dcc44190e9401c0a3fd347fdd2988e1dd6c37f0b"
+          ]
+        }
+      ],
+      "evidence_state": "SUPPORTED",
+      "source_findings": [],
+      "concept_fit": {
+        "state": "SUPPORTED",
+        "reason": "The source separately discloses a $1.0 million opinion fee and its non-contingent payment conditions.",
+        "evidence_span_ids": [
+          "candidate-source-audit-evidence:c64e4c63c28a6ecee91f8e53db4d1017b111a353accb7385b65edd1ba57bb908"
+        ]
+      },
+      "concept_fit_validation_errors": [],
+      "validation_errors": []
+    },
+    {
+      "candidate_id": "candidate:9427ca6adb18ebe7e2ff7b8595326f0448d3558060a87376a44f18116a2d5512",
+      "candidate_evidence_span_id": "evidence-span:f96e2854e1ebb5d0871a22aeb6cfe8ac80c3323fc860a1b9a7658f7d080960bb",
+      "field_support": [
+        {
+          "json_pointer": "/adviser",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:6564209af896d51aeb60682908e06130d06f8af97b0bae3bfccb7ec110bab2c7"
+          ]
+        },
+        {
+          "json_pointer": "/client",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:61703756e2743fd7f60fcb273f0bf828b240a44f43e126333afc7b51a4c93e93"
+          ]
+        },
+        {
+          "json_pointer": "/amount",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:e160fba6e60eda840c0e784204e6907d8e4b3de8f78762e1d89de780b9cc2321"
+          ]
+        },
+        {
+          "json_pointer": "/currency",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:e160fba6e60eda840c0e784204e6907d8e4b3de8f78762e1d89de780b9cc2321"
+          ]
+        },
+        {
+          "json_pointer": "/amount_basis",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:f82e91df7702434d208ff577ae6f645dd5f2bc8ff052a21429f33599d17a6c5d"
+          ]
+        },
+        {
+          "json_pointer": "/payment_conditions/0",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:e160fba6e60eda840c0e784204e6907d8e4b3de8f78762e1d89de780b9cc2321"
+          ]
+        },
+        {
+          "json_pointer": "/payment_conditions/1",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:93a137c0da81aae1fcada1f842df0a836fa3b4b79c0ae852e27a431eb11ae174"
+          ]
+        },
+        {
+          "json_pointer": "/payment_timing",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:93a137c0da81aae1fcada1f842df0a836fa3b4b79c0ae852e27a431eb11ae174"
+          ]
+        },
+        {
+          "json_pointer": "/engagement_reference",
+          "origin": "SAME_UNIT_CONTEXT",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:b7c210abbd2ee04f5d103950dcc44190e9401c0a3fd347fdd2988e1dd6c37f0b"
+          ]
+        }
+      ],
+      "evidence_state": "SUPPORTED",
+      "source_findings": [],
+      "concept_fit": {
+        "state": "SUPPORTED",
+        "reason": "The source discloses one advisory fee, estimated at approximately $6.5 million, payable entirely on consummation of the Merger.",
+        "evidence_span_ids": [
+          "candidate-source-audit-evidence:f96e2854e1ebb5d0871a22aeb6cfe8ac80c3323fc860a1b9a7658f7d080960bb"
+        ]
+      },
+      "concept_fit_validation_errors": [],
+      "validation_errors": []
+    },
+    {
+      "candidate_id": "candidate:043d1bd377a00421ddcdde18b0f055905679e0462f0103b69bbc99a6283f22a3",
+      "candidate_evidence_span_id": "evidence-span:823bc234e66cf9a7c24fee5c89bfad20425d641bd58b2d82da66826224071500",
+      "field_support": [
+        {
+          "json_pointer": "/adviser",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:829fbf01c8ec3ba1a1950ce3d1b81df4a1e30bc320ab383c3a95df6b83375b44"
+          ]
+        },
+        {
+          "json_pointer": "/client",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:9ae8a323c5493042034a94b238394e81e066348ba6dabb48e046c10ac7327c53"
+          ]
+        },
+        {
+          "json_pointer": "/amount",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:a329b57a5f6116fb197495964f46758401f0913f1a11e9e41acfe77dcb8081db"
+          ]
+        },
+        {
+          "json_pointer": "/currency",
+          "origin": "UNSUPPORTED",
+          "evidence_span_ids": []
+        },
+        {
+          "json_pointer": "/amount_basis",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:823bc234e66cf9a7c24fee5c89bfad20425d641bd58b2d82da66826224071500"
+          ]
+        },
+        {
+          "json_pointer": "/payment_conditions/0",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:823bc234e66cf9a7c24fee5c89bfad20425d641bd58b2d82da66826224071500"
+          ]
+        },
+        {
+          "json_pointer": "/engagement_reference",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:977e917421aa4967deec1ceb18b36456a6ed4073757171f7226ad7cfcd6cef11"
+          ]
+        }
+      ],
+      "evidence_state": "PARTIAL",
+      "source_findings": [],
+      "concept_fit": {
+        "state": "UNCERTAIN",
+        "reason": "The source reports aggregate compensation across three years. It does not establish that the amount represents one adviser fee. Literal support for the amount and services does not establish a single fee instance. The dollar symbol also does not identify USD within the supplied evidence.",
+        "evidence_span_ids": [
+          "candidate-source-audit-evidence:823bc234e66cf9a7c24fee5c89bfad20425d641bd58b2d82da66826224071500"
+        ]
+      },
+      "concept_fit_validation_errors": [],
+      "validation_errors": []
+    }
+  ],
+  "evidence_spans": [
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:0836b09f151da027d22ecf4f34278a5963e95dc90bb11d09e1dd985e143cd7d1",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+      "start_byte": 249286,
+      "end_byte": 249371,
+      "quotation": "Piper Sandler also received a fee of $1.0 million for rendering its fairness opinion.",
+      "quotation_sha256": "80ebd2c98283344ebe91db02a3e2da8aa40e0a33bbac4e9d38dd699cefa05e9f",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:092eaefcda59f9aa66f194c37310a7683bb9048120b40c600a7feef7c6dd1e4d",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+      "start_byte": 249372,
+      "end_byte": 249499,
+      "quotation": "The opinion fee was not contingent upon the consummation of the Merger or the conclusions reached in Piper Sandler’s opinion.",
+      "quotation_sha256": "d7b65a9bad8b41aa68e9ffd468acba1b9664b074baf8e5e0fcddc68fea205bb4",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:145169e93cf19274d08ea1218abe19c1c63e9c09845078831f9af1354ed79624",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+      "start_byte": 217267,
+      "end_byte": 217396,
+      "quotation": "Morgan Stanley and its affiliates have provided financial advisory and financing services to certain Thoma Bravo Related Entities",
+      "quotation_sha256": "b6a98ce29a1a56e92e6a79745ff33e42fe66e1ef3d6971fb5e9a16ee50ec2f32",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:257f5cf9354840682492720abce79449705cf1bc862c242de95cb2ada5318584",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+      "start_byte": 216942,
+      "end_byte": 217200,
+      "quotation": "In the two years prior to the date of Morgan Stanley’s opinion, Morgan Stanley and its affiliates have provided financing services to Dell and have received aggregate fees of between approximately $2 million and $5 million in connection with such services.",
+      "quotation_sha256": "538a36960ac96d135fb65352247292e44d567bb8977e8cefdb977a4003dd5216",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:2c8ff59baeff93e945b11479888fd3391400a10cab6165ddbe8192854e5cce19",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+      "start_byte": 217415,
+      "end_byte": 217481,
+      "quotation": "aggregate fees of between approximately $5 million and $15 million",
+      "quotation_sha256": "4faf9dd9ee89218b31157b23deeac2cdde45868b6b296b13a78bdccd97db8126",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:38905f3782e9040a8374b2b8e5edef4d3684724cf07758c0d00dd39ea8bd0598",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+      "start_byte": 215810,
+      "end_byte": 215862,
+      "quotation": "a fee of approximately $7.5 million for its services",
+      "quotation_sha256": "54b0455f5f76aa1ee5e31a20f5eed7f2ff57185dbc8786d19d18f3c5d64fdd87",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:3e568bbcbbf1e49530a0d33330f6205f04702e94cfdf92412f99d840e2a62d3c",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+      "start_byte": 215765,
+      "end_byte": 215862,
+      "quotation": "the Company has agreed to pay Morgan Stanley a fee of approximately $7.5 million for its services",
+      "quotation_sha256": "e20a435cb88702f1d5a5f3a1b90f3df32c78c5cd3c973c82f3f1004e73692d7d",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:4e9b1cf144e3926608de8df81217a4bd3c70c0947d99aaedc9b973c7f61a86c1",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+      "start_byte": 217101,
+      "end_byte": 217166,
+      "quotation": "aggregate fees of between approximately $2 million and $5 million",
+      "quotation_sha256": "7a34ccbcef03507b8c5eb4534b33d744642adc56e03426cc522bc80919e36baa",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:61703756e2743fd7f60fcb273f0bf828b240a44f43e126333afc7b51a4c93e93",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+      "start_byte": 249095,
+      "end_byte": 249157,
+      "quotation": "will receive a fee from the Company for providing its services",
+      "quotation_sha256": "9f42bc0b42dcc216f4584953cd8eb93a279205129d84c9536eefe19e236e11a1",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:6564209af896d51aeb60682908e06130d06f8af97b0bae3bfccb7ec110bab2c7",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+      "start_byte": 249003,
+      "end_byte": 249090,
+      "quotation": "Piper Sandler acted as a financial advisor to the Company in connection with the Merger",
+      "quotation_sha256": "6d6ce2f02ee95a3470e67e89c580b54efd35d8e798fb98171862df0c5920ac19",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:7a96fefce1e233b27f5f31a04e1aa89d06b1eb1928cd588517d340411513daa8",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+      "start_byte": 215810,
+      "end_byte": 215845,
+      "quotation": "a fee of approximately $7.5 million",
+      "quotation_sha256": "15fa07d2025a4e2164ef31469d005c17fecd94513d0c1193fd7f7c3d809ba96c",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:823bc234e66cf9a7c24fee5c89bfad20425d641bd58b2d82da66826224071500",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+      "start_byte": 249668,
+      "end_byte": 249944,
+      "quotation": "In the three-year period preceding the delivery of Piper Sandler’s opinion, Piper Sandler and its affiliates have provided financial advisory services to Sophos and/or certain of its affiliates, for which Piper Sandler has received compensation of approximately $11 million.",
+      "quotation_sha256": "d80f3274a0a87bb75cc2c0379bcd241731f0cd6bca3925a2e0a3b7af4a2fc909",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:82871829e8275ffe6b2d94201a346945a1d9cb247b05afccaa993c73e52c8709",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+      "start_byte": 217201,
+      "end_byte": 217515,
+      "quotation": "In the two years prior to the date of Morgan Stanley’s opinion, Morgan Stanley and its affiliates have provided financial advisory and financing services to certain Thoma Bravo Related Entities and have received aggregate fees of between approximately $5 million and $15 million in connection with such services.",
+      "quotation_sha256": "33c34c7225a24a56d316e8fcc8862e5da7aa08d6cb23ee891651b82ab9e33e97",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:829fbf01c8ec3ba1a1950ce3d1b81df4a1e30bc320ab383c3a95df6b83375b44",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+      "start_byte": 249865,
+      "end_byte": 249944,
+      "quotation": "for which Piper Sandler has received compensation of approximately $11 million.",
+      "quotation_sha256": "f004ce02b4f7ae751487b0e8524ab13dc64148b9b1af139247edb0777fd1cc36",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:913abb19e097782bc97eaaf2ecad575a2491524921a17df0b361efce23082254",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+      "start_byte": 216029,
+      "end_byte": 216102,
+      "quotation": "the remainder of which is contingent upon the consummation of the Merger.",
+      "quotation_sha256": "4dd4d71b2019d480b91c2ba616eac6942c6f25d03504f5928fc4c6239f11b4b3",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:93a137c0da81aae1fcada1f842df0a836fa3b4b79c0ae852e27a431eb11ae174",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+      "start_byte": 249213,
+      "end_byte": 249285,
+      "quotation": "the entirety of which is contingent upon the consummation of the Merger.",
+      "quotation_sha256": "a0eb2d475513f30e2dfed5702a53b2523b4e4641282c3aa2ea31c0da281e3e1c",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:977e917421aa4967deec1ceb18b36456a6ed4073757171f7226ad7cfcd6cef11",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+      "start_byte": 249746,
+      "end_byte": 249863,
+      "quotation": "Piper Sandler and its affiliates have provided financial advisory services to Sophos and/or certain of its affiliates",
+      "quotation_sha256": "7a3f71bbb815e483c3f3b7c410b52f9709283631e724e5f69b6aad8187ab68e2",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:987fae6f838eac32b507237f64360e76de91902e4cdb42edc22b6535412e3fea",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+      "start_byte": 215864,
+      "end_byte": 215944,
+      "quotation": "approximately $1.0 million of which was earned following delivery of the opinion",
+      "quotation_sha256": "57f144d16d641d6d2f033e7dd29518701ced68ce77c59b3ac3cf5709a2254321",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:9ae8a323c5493042034a94b238394e81e066348ba6dabb48e046c10ac7327c53",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+      "start_byte": 249824,
+      "end_byte": 249863,
+      "quotation": "Sophos and/or certain of its affiliates",
+      "quotation_sha256": "602d8e9722fe13c4f299650bcb14bd587af45fec486844badfa16fd4d089efad",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:9fa531de969740070551cb396971663e659b5b60528758078a0b83d1f7615502",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+      "start_byte": 249314,
+      "end_byte": 249335,
+      "quotation": "a fee of $1.0 million",
+      "quotation_sha256": "9207b0c1b9984d86f1b9b2748b7bf44dc7870a6ee9efe626776b485c879b58af",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:a329b57a5f6116fb197495964f46758401f0913f1a11e9e41acfe77dcb8081db",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:7482b242616f5e51eded53141330f8bd71dd67cec42669728a461226ba71f415",
+      "start_byte": 249902,
+      "end_byte": 249944,
+      "quotation": "compensation of approximately $11 million.",
+      "quotation_sha256": "ed3daf19988907049acd7defbc0b6a10909efdf9b4faa0efb7bc7be72dbc7ada",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:a3ff54048b68343b41c45dd606c1226bc9ae39e95fe633c12dd45605645de39d",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+      "start_byte": 217042,
+      "end_byte": 217082,
+      "quotation": "have provided financing services to Dell",
+      "quotation_sha256": "9df5cf45cdb90ef7f357285c97caa7ad7144f83a46062664d7afcbcee461dbde",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:b7c210abbd2ee04f5d103950dcc44190e9401c0a3fd347fdd2988e1dd6c37f0b",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+      "start_byte": 248810,
+      "end_byte": 249002,
+      "quotation": "The Board selected Piper Sandler to be its financial advisor and render its fairness opinion in connection with the Merger on the basis of such experience and its familiarity with the Company.",
+      "quotation_sha256": "1fc381d63c663f4181b5b75510cf4c536631d33812fb07f2d53820f62cdacb17",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:c3d711ffa7a6abf44abe456a7a3f2a5aa2ef66519faf08cde21cf3204ba4a128",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+      "start_byte": 215864,
+      "end_byte": 216102,
+      "quotation": "approximately $1.0 million of which was earned following delivery of the opinion described in this section and attached to this information statement as Annex C and the remainder of which is contingent upon the consummation of the Merger.",
+      "quotation_sha256": "0a060c47cc51b5ac61b79401104494d36cdd7c117a1867877c78cd5e02656e3a",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:c64e4c63c28a6ecee91f8e53db4d1017b111a353accb7385b65edd1ba57bb908",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+      "start_byte": 249286,
+      "end_byte": 249499,
+      "quotation": "Piper Sandler also received a fee of $1.0 million for rendering its fairness opinion. The opinion fee was not contingent upon the consummation of the Merger or the conclusions reached in Piper Sandler’s opinion.",
+      "quotation_sha256": "61e2f9e917cbac9dc7af8dbcfc702a9e60624fb6523dac83d1991ada7150e5b0",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:e1518c6ece221b15ddd97a261573c9377ccae640ebd49718fa838c7be5fabb7d",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+      "start_byte": 215765,
+      "end_byte": 216102,
+      "quotation": "the Company has agreed to pay Morgan Stanley a fee of approximately $7.5 million for its services, approximately $1.0 million of which was earned following delivery of the opinion described in this section and attached to this information statement as Annex C and the remainder of which is contingent upon the consummation of the Merger.",
+      "quotation_sha256": "a5ba865ccddd4c26cb3ca81001c5d504d484a9500ba124e861e04292f0d0bfa0",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:e160fba6e60eda840c0e784204e6907d8e4b3de8f78762e1d89de780b9cc2321",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+      "start_byte": 249159,
+      "end_byte": 249211,
+      "quotation": "currently estimated to be approximately $6.5 million",
+      "quotation_sha256": "b6f0c03327984bbf66617ed73acfea8a20f7aa7bcd29b4847c7d7c3cab1662cd",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:e625baa15aa76c5ad8e9eec3dbee59b4f56e93490fe0d33a5c6d62865cb362d3",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+      "start_byte": 217008,
+      "end_byte": 217082,
+      "quotation": "Morgan Stanley and its affiliates have provided financing services to Dell",
+      "quotation_sha256": "2fecca4eec2525fbae53683c427319440fc9473b93e3c0527b89260439a952b9",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:f82e91df7702434d208ff577ae6f645dd5f2bc8ff052a21429f33599d17a6c5d",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+      "start_byte": 249095,
+      "end_byte": 249285,
+      "quotation": "will receive a fee from the Company for providing its services, currently estimated to be approximately $6.5 million, the entirety of which is contingent upon the consummation of the Merger.",
+      "quotation_sha256": "abd68667920509361fed4a2ae845051d791faa41c286a78bd43059bb2fee1c1b",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:f96e2854e1ebb5d0871a22aeb6cfe8ac80c3323fc860a1b9a7658f7d080960bb",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:3ca3de2e12a6877d5e499fc201e85e586a0de822c032cbac99a04134781c4fbd",
+      "start_byte": 249003,
+      "end_byte": 249285,
+      "quotation": "Piper Sandler acted as a financial advisor to the Company in connection with the Merger and will receive a fee from the Company for providing its services, currently estimated to be approximately $6.5 million, the entirety of which is contingent upon the consummation of the Merger.",
+      "quotation_sha256": "57f2646be6d9c13d515db1c2ad2f80f92a4910c48b6753a69142bd8fd815d8ba",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    }
+  ],
+  "observed_warnings": [
+    {
+      "code": "CURRENCY_SUPPORT_INCONSISTENT",
+      "candidate_ids": [
+        "candidate:9bba149c2b743df9a7ca5adacb9c8cbcba24a4428763f006677bf8ca49742090",
+        "candidate:a2662590a0d8ffd8b1fe5ca42df219b4d2cc3d42cb70a6e0b791efdecbc34e42",
+        "candidate:0f26e25c50e8775fbcc7419e9089e41d7526e7f30aef4a810c96e1c90a535e9a",
+        "candidate:9427ca6adb18ebe7e2ff7b8595326f0448d3558060a87376a44f18116a2d5512",
+        "candidate:6c6994eea6a17ff8b9851a3ce5c701118ede1c1d3ca2ae01ceae1a2102aa4963",
+        "candidate:043d1bd377a00421ddcdde18b0f055905679e0462f0103b69bbc99a6283f22a3"
+      ],
+      "detail": "The governed fee passages use a dollar sign but do not state the USD currency code. The saved audit marks four currency fields UNSUPPORTED but marks both Piper Sandler currency fields CANDIDATE_QUOTATION."
+    },
+    {
+      "code": "ESTIMATE_RECORDED_AS_PAYMENT_CONDITION",
+      "candidate_ids": [
+        "candidate:9427ca6adb18ebe7e2ff7b8595326f0448d3558060a87376a44f18116a2d5512"
+      ],
+      "detail": "Currently estimated to be approximately $6.5 million qualifies the amount. It is stored as a payment condition."
+    },
+    {
+      "code": "HISTORICAL_AGGREGATE_NOT_PROVED_AS_ONE_FEE",
+      "candidate_ids": [
+        "candidate:a2662590a0d8ffd8b1fe5ca42df219b4d2cc3d42cb70a6e0b791efdecbc34e42",
+        "candidate:0f26e25c50e8775fbcc7419e9089e41d7526e7f30aef4a810c96e1c90a535e9a",
+        "candidate:043d1bd377a00421ddcdde18b0f055905679e0462f0103b69bbc99a6283f22a3"
+      ],
+      "detail": "Each source reports aggregate fees or compensation over a period. It does not prove one fee instance."
+    }
+  ],
+  "preservation_constraints": [
+    {
+      "code": "PRESERVE_EARNED_NOT_PAID",
+      "candidate_ids": [
+        "candidate:9bba149c2b743df9a7ca5adacb9c8cbcba24a4428763f006677bf8ca49742090"
+      ],
+      "detail": "The saved value correctly states that approximately $1.0 million was earned following opinion delivery. Do not change this to paid."
+    }
+  ]
+}

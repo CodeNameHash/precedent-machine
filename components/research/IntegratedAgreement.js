@@ -3,19 +3,19 @@ import { useRouter } from 'next/router';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { inflate } from 'pako/lib/inflate';
-import ProvisionTables from '../product/ProvisionTables';
-import ProvisionAnswers from '../product/ProvisionAnswers';
+import ProvisionTables from './native/product/ProvisionTables';
+import ProvisionAnswers from './native/product/ProvisionAnswers';
 import { walk } from '../../lib/product/fact-components';
-import { buildTableView } from '../../lib/product/table-view';
+import { buildTableView } from '../../lib/research/native-shared/product/table-view';
 import { compareAcross } from '../../lib/product/provision-compare';
-import { normalizeComparisonView, marketDistribution } from '../../lib/product/comparison-view';
+import { normalizeComparisonView, marketDistribution } from '../../lib/research/native-shared/product/comparison-view';
 import { apogeeCashSelection } from '../../lib/research/apogee-cash-selection';
 import legalSchema from '../../contracts/product/legal-schema.v2.json';
-import shapes from '../../contracts/product/table-shapes.v3.json';
-import SourceOverlay from '../review-v2/SourceOverlay';
+import shapes from '../../lib/research/native-shared/contracts/product/table-shapes.v3.json';
+import SourceOverlay from './native/review-v2/SourceOverlay';
 import MergertraceStyles from '../review-v2/MergertraceStyles';
 
-const OriginalReview = dynamic(() => import('../../pages/review/[id]'));
+const OriginalReview = dynamic(() => import('./native/ResearchReviewPage'));
 const families = Object.assign(Object.create(null), {
   structure: /^(structure|consideration|equity-awards)/,
   protections: /^(nosol|termination|tail-fee|go-shop|deal-protection)/,

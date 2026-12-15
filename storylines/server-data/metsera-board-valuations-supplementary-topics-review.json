@@ -1,0 +1,143 @@
+{
+  "schema": "reviewed-supplementary-board-topics/1",
+  "reading_revision": "46663538a72a49ab6cea28d4b8754ea9b3a99fd380616b79a25673bccd5d5845",
+  "reviewer_kind": "AGENT_SOURCE_REVIEW",
+  "human_review": "NOT_REVIEWED",
+  "fact_acceptance": false,
+  "entries": [
+    {
+      "event_id": "occurrence:f2cd0458f22257bdc0fdff0dcf7b03965b455020ad804f8c4d5f10bf9331f112",
+      "detail_id": "combined-event-detail:1c59579493b159af0e9551d72193e04ce3a598af7807b0d7496ddc0872817849",
+      "topic_id": "preliminary_analysis",
+      "label": "Financial analyses: Preliminary",
+      "parent_topic_id": "adviser_analysis",
+      "claim": {
+        "claim_id": "combined-event-claim:9f452cb448c2d0688e5488d02b2434bc295e06460ae935f8e6b3b1c423f325b0",
+        "text": "Goldman Sachs's preliminary financial analyses addressed Metsera, based on the Forecasts, and the August 11 proposals. Their substantive results are not disclosed in this passage.",
+        "placement": {
+          "detail_section": "advice",
+          "card_role": "NONE",
+          "term_label": null,
+          "claim_id": "combined-event-claim:9f452cb448c2d0688e5488d02b2434bc295e06460ae935f8e6b3b1c423f325b0"
+        },
+        "references": [
+          {
+            "record_ref": {
+              "occurrence_id": "occurrence:4a8c4091f7c061652ebbacd339037e8e3bdc0ba2e4409b9c3e5def02be3af503",
+              "concept_id": "adviser.advice",
+              "record_kind": "DRAFT_PROPOSAL",
+              "record_id": "candidate:a884aa3e30a2ada536d3e16478f0056ab4d56863b7d14790d835fb142e250e97",
+              "selected_revision_id": "revision:4f089a83c38835ac1ef8af0eac4d8c80405e4e6b673c22b733b763e0f6afe86f"
+            },
+            "evidence_span_ids": [
+              "evidence-span:5b3ab81b793fce98b8f82a9c428e912209a1742202af70b71b6bcda317b15cad"
+            ],
+            "source_indices": [
+              22
+            ],
+            "owner_event_id": "occurrence:f2cd0458f22257bdc0fdff0dcf7b03965b455020ad804f8c4d5f10bf9331f112"
+          }
+        ],
+        "owner_event_id": "occurrence:f2cd0458f22257bdc0fdff0dcf7b03965b455020ad804f8c4d5f10bf9331f112",
+        "status": "PROPOSED_SOURCE_BOUND_CLAIM"
+      },
+      "record_ref": {
+        "occurrence_id": "occurrence:4a8c4091f7c061652ebbacd339037e8e3bdc0ba2e4409b9c3e5def02be3af503",
+        "concept_id": "adviser.advice",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:a884aa3e30a2ada536d3e16478f0056ab4d56863b7d14790d835fb142e250e97",
+        "selected_revision_id": "revision:4f089a83c38835ac1ef8af0eac4d8c80405e4e6b673c22b733b763e0f6afe86f"
+      },
+      "record_value": {
+        "advice_date": "2025-08-13",
+        "adviser": "Goldman Sachs",
+        "disclosed_substance": null,
+        "meeting_reference": {
+          "kind": "CANDIDATE",
+          "candidate_id": "candidate:ebb428249dc94a2574d9608c933b94b0cb062521ea0ecf601809e0b2fe083763",
+          "concept_id": "meeting.occurrence",
+          "evidence_span_id": "evidence-span:30c4a560917d15ffc1ac535eeb4c2db73b3f8f284907bbb31ce030cbbfc69c21"
+        },
+        "recipient": "Metsera Board",
+        "relative_time": "At the Board meeting",
+        "subject": "Preliminary financial analyses relating to Metsera, based on the Forecasts, and the August 11 Proposals",
+        "substance_disclosure": "ADVICE_REPORTED_ONLY"
+      },
+      "evidence_span_id": "evidence-span:5b3ab81b793fce98b8f82a9c428e912209a1742202af70b71b6bcda317b15cad",
+      "quotation": "Representatives of Goldman Sachs also presented Goldman Sachs’ preliminary financial analyses relating to Metsera, based on the Forecasts, and the August 11 Proposals.",
+      "source": {
+        "index": 22,
+        "source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+        "sha256": "40a8c84cf69a1adde00525b1d92109277ab5af46ccd3858eeef9880fad7b43ba"
+      }
+    },
+    {
+      "event_id": "occurrence:f2cd0458f22257bdc0fdff0dcf7b03965b455020ad804f8c4d5f10bf9331f112",
+      "detail_id": "combined-event-detail:1c59579493b159af0e9551d72193e04ce3a598af7807b0d7496ddc0872817849",
+      "topic_id": "forecasts",
+      "label": "Forecasts",
+      "parent_topic_id": null,
+      "claim": {
+        "claim_id": "combined-event-claim:2c9cba44f55bf2e00dd57d94ee2e0a279142c442ba05f92d10768a1236b34809",
+        "text": "The Board determined that the Forecasts were reasonably prepared in good faith and reflected management's best available estimates and judgements at preparation about expected standalone financial performance. It approved them and directed financial advisers to use and rely on them in analyses relating to rendering fairness opinions to the Board.",
+        "placement": {
+          "detail_section": "decisions",
+          "card_role": "NONE",
+          "term_label": null,
+          "claim_id": "combined-event-claim:2c9cba44f55bf2e00dd57d94ee2e0a279142c442ba05f92d10768a1236b34809"
+        },
+        "references": [
+          {
+            "record_ref": {
+              "occurrence_id": "occurrence:b22554c08a8eb99b2f15f08ea3161cbe16de0270e73be8bdac402883c5c2e485",
+              "concept_id": "governance.decision",
+              "record_kind": "DRAFT_PROPOSAL",
+              "record_id": "candidate:20003045294fb7e79f2d5183861a72f1ced67304a50eaabc5b8d0e0c57f1c491",
+              "selected_revision_id": "revision:c202ddc2544a096ed79da115b7964d384cc24e913616eba63aa9eaa866649ad6"
+            },
+            "evidence_span_ids": [
+              "evidence-span:8e4e264fcbdbe17d49427fee1101b0ef60a55637cb07ae0900d3ad66d878686b"
+            ],
+            "source_indices": [
+              22
+            ],
+            "owner_event_id": "occurrence:f2cd0458f22257bdc0fdff0dcf7b03965b455020ad804f8c4d5f10bf9331f112"
+          }
+        ],
+        "owner_event_id": "occurrence:f2cd0458f22257bdc0fdff0dcf7b03965b455020ad804f8c4d5f10bf9331f112",
+        "status": "PROPOSED_SOURCE_BOUND_CLAIM"
+      },
+      "record_ref": {
+        "occurrence_id": "occurrence:b22554c08a8eb99b2f15f08ea3161cbe16de0270e73be8bdac402883c5c2e485",
+        "concept_id": "governance.decision",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:20003045294fb7e79f2d5183861a72f1ced67304a50eaabc5b8d0e0c57f1c491",
+        "selected_revision_id": "revision:c202ddc2544a096ed79da115b7964d384cc24e913616eba63aa9eaa866649ad6"
+      },
+      "record_value": {
+        "conditions": [],
+        "decision_action": "Determined that the Forecasts were reasonably prepared in good faith, reflecting management’s best available estimates and judgments at preparation as to Metsera’s expected future standalone financial performance; approved the Forecasts and directed financial advisors to use and rely on them in analyses relating to rendering fairness opinions to the Board.",
+        "decision_body": "Metsera Board",
+        "decision_date": "2025-08-13",
+        "related_event_references": [
+          {
+            "kind": "CANDIDATE",
+            "candidate_id": "candidate:ebb428249dc94a2574d9608c933b94b0cb062521ea0ecf601809e0b2fe083763",
+            "concept_id": "meeting.occurrence",
+            "evidence_span_id": "evidence-span:30c4a560917d15ffc1ac535eeb4c2db73b3f8f284907bbb31ce030cbbfc69c21"
+          }
+        ],
+        "relative_time": "Following discussion at the Board meeting",
+        "subject": "Approval of the Forecasts and direction to financial advisors"
+      },
+      "evidence_span_id": "evidence-span:8e4e264fcbdbe17d49427fee1101b0ef60a55637cb07ae0900d3ad66d878686b",
+      "quotation": "Following discussion, the Board determined (i) that the Forecasts were reasonably prepared in good faith on a basis reflecting the best available estimates and judgments of the members of Metsera management at the time of preparation, and presented as of the time of preparation, as to the expected future financial performance of Metsera on a standalone basis, and approved the Forecasts and directed that its financial advisors should use and rely on the Forecasts in performing financial analyses relating to the rendering of their fairness opinions to the Board",
+      "source": {
+        "index": 22,
+        "source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+        "sha256": "40a8c84cf69a1adde00525b1d92109277ab5af46ccd3858eeef9880fad7b43ba"
+      }
+    }
+  ],
+  "review_id": "supplementary-board-topic-review:36d89a5bb19fcaf8a5b9492b52b1f80efaf629c759f8fe923841f2c1a5c5cbe1"
+}

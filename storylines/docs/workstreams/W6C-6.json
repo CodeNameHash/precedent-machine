@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6C-6",
+  "title": "Opinions and projections publication",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6c-6-opinions-projections-publication",
+  "owner": "opinions publication agent",
+  "goal": "Publish adviser, fee, opinion, analysis, projection-set and projection-change facts under one versioned module contract for the internal proof, preserving owner identity, readiness, evidence envelopes and correction seams without adding search or drafting features.",
+  "user_visible_result": "The proof product can consume one released Opinions and Projections module surface that exposes who advised whom, what adviser-side attribution is disclosed or ambiguous, what fees and opinions were disclosed, what analyses were used, how many projection sets exist and what changed between them, each with direct evidence and typed states.",
+  "in_scope": [
+    "Consume outputs from W6C-2, W6C-3 and W6C-5 and publish one versioned W6C module manifest and serving shape.",
+    "Define deal-level readiness, module failure and typed availability states for the Opinions and Projections module.",
+    "Expose adviser, fee, opinion, analysis, projection-set and projection-change facts through one stable published envelope that later W5B and W7 consumers can read without reinterpretation.",
+    "Preserve owner identity, evidence handles, correction capability declarations and user-interface route declarations in the published module shape.",
+    "Add publication fixtures and tests that prove one ready deal, one partially unavailable deal and one failed or review-heavy deal publish stable module states.",
+    "Keep publication read-only and proof-scoped. The module may declare future seams, but it must not publish adviser-form comparison or drafting outputs."
+  ],
+  "out_of_scope": [
+    "Core extraction logic, which remains in W6C-2, W6C-3, W6C-4 and W6C-5.",
+    "Review queue implementation, which remains in W6C-7.",
+    "Search ranking, query compilation or cross-deal comparison UX owned by W7.",
+    "Adviser-form comparison, drafting analysis or unusual-term labelling."
+  ],
+  "files_owned": [
+    "lib/opinions/publish.js",
+    "lib/projections/publish.js",
+    "lib/opinions-projections/module-manifest.js",
+    "tests/w6c-6-publication/publication.test.js",
+    "tests/w6c-6-publication/*.test.js",
+    "tests/fixtures/w6c/publication/**",
+    "docs/workstreams/W6C-6.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6C-1.json",
+    "docs/workstreams/W6C-2.json",
+    "docs/workstreams/W6C-3.json",
+    "docs/workstreams/W6C-4.json",
+    "docs/workstreams/W6C-5.json",
+    "docs/workstreams/W5B.json",
+    "docs/workstreams/W7.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/FEATURES.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6A-6.json"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W6C-6 entry dated 2026-09-03: publish adviser, fee, analysis and projection facts under one module contract.",
+    "W6C parent brief dated 2026-09-03: published proof facts must cover advisers, fees, opinion existence and provider, analyses used, projection-set count and disclosed projection changes.",
+    "TECHNICAL-SPEC dated 2026-09-03: each module publishes a versioned manifest with module ID, readiness state, fact and evidence envelopes, correction capability, UI routes, dependencies and minimum compatible shared-contract version.",
+    "W5B later consumes released module manifests and released fact envelopes only.",
+    "PRODUCT dated 2026-09-03: adviser-form comparison and drafting are future capabilities and must stay outside proof publication."
+  ],
+  "interfaces": [
+    "Publication means turning extracted facts into the module's released serving shape. It does not mean changing the fact meaning or re-resolving conflicts.",
+    "The published module must be readable by W5B and W7 without hidden local knowledge. Example: a projection-change fact must already say whether it is changed, ambiguous or not comparable.",
+    "Readiness is deal-level and module-level. A deal may publish ready with some facts not disclosed, but it must not publish ready if the module extraction failed for the whole deal under the module contract.",
+    "Correction capability is declarative here. W6C-6 may publish the route metadata or capability flags, but it must not implement the review queue.",
+    "The module manifest must declare future seams without serving future outputs. Adviser-form comparison remains absent or unsupported in proof publication.",
+    "The published W6C manifest must emit the exact `active_w6a_document_release_digest` read from W6A for its source documents. Missing or mismatched digest yields typed `stale`/`dependency_blocked` and no ready publication; an exact match is required for the released serving shape."
+  ],
+  "start_after": [
+    "W6C-2",
+    "W6C-3",
+    "W6C-5"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A versioned Opinions and Projections module manifest and published fact envelope for proof consumers.",
+    "Publication logic that preserves readiness, evidence handles, typed states and owner identity for advisers, fees, opinions, analyses and projections.",
+    "Fixtures that prove ready, partially unavailable and failed module publication states, including disclosed adviser-side attribution, ambiguous side attribution and typed absent adviser disclosure.",
+    "Hostile publication fixtures for missing, stale and matching `active_w6a_document_release_digest`, including successor replay before readiness."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6C-6 publishes outputs from earlier W6C children under one module contract and does not re-extract data.",
+    "The published module exposes adviser, fee, opinion, analysis, projection-set and projection-change facts with typed states and direct evidence handles.",
+    "Published adviser results preserve advised-party attribution where disclosed, preserve typed ambiguity where side attribution is unresolved, and preserve typed absence where adviser disclosure is not present.",
+    "The brief requires module readiness and failure states that later W5B can consume without reinterpretation.",
+    "The brief forbids adviser-form comparison, drafting outputs and search UX work.",
+    "The owned files do not overlap W6C-1 through W6C-5 or W6C-7 ownership.",
+    "Tests prove the derived W6C manifest emits the exact active W6A digest, refuses or marks stale on missing or mismatched input, and never serves the old release after W6A correction."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6C-6.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w6c-6-publication/*.test.js",
+    "node scripts/validate-programme-registers.js",
+    "pnpm typecheck",
+    "CI=true pnpm test"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, exact read-only W6A inputs, the exact published fact groups and readiness states, emitted `active_w6a_document_release_digest`, missing/stale/matching digest outcomes, validation commands run, and any remaining blocker only if one required W6C output cannot be published under the current module contract without leaking future adviser-form or drafting scope.",
+  "review_state": "drafted"
+}

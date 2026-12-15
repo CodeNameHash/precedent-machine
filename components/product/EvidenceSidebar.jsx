@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ComponentLayer } from './PublishedSummary';
+import { ComponentLayer } from './ComponentLayer';
 import { walk, validateFactComponents } from '../../lib/product/fact-components';
 import { displaySectionReference } from '../../lib/product/section-reference-display';
 import { byteRangesToLayeredParts, partsToLines } from '../../lib/product/section-highlight';
@@ -127,7 +127,7 @@ function MarketComparison({ market }) {
               {entry.run_ids?.length ? (
                 <p className="mt-[2px] flex flex-wrap gap-x-[7px] gap-y-[1px]">
                   {entry.run_ids.map((runId) => (
-                    <a key={runId} href="/research/apogee" className={`${TEXT_LINK} mr-[7px]`} data-testid="evidence-market-deal">{market.runs?.[runId] || runId}</a>
+                    <a key={runId} href={`/review/product/${runId}/provisions`} className={`${TEXT_LINK} mr-[7px]`} data-testid="evidence-market-deal">{market.runs?.[runId] || runId}</a>
                   ))}
                 </p>
               ) : null}
@@ -144,7 +144,7 @@ export default function EvidenceSidebar({
   fact, componentId = null, componentIds = null, reviewItem = null, provenance = null, sectionText = null,
   onDecision = null, onComment = null, onReset = null, onClose = null, busy = false,
   linkedDefinition = null, onOpenDefinition = null, initialTreeOpen = true,
-  market = null, onFeedback = null, sourceHref = null, initialSourceTab = false,
+  market = null, onFeedback = null,
 }) {
   if (!fact) return null;
   // A coded cell may rest on several components read together (a merger
@@ -187,7 +187,7 @@ export default function EvidenceSidebar({
   // (the 2026-09-13 centring, "make the qualifier middle of the view pane
   // on the side bar", now behind the button).
   const asideRef = useRef(null);
-
+  const markRef = useRef(null);
   useEffect(() => {
     const aside = asideRef.current;
     if (!aside) return;
@@ -219,33 +219,23 @@ export default function EvidenceSidebar({
   // provenance behind the disclosure; the selected row in the tables is
   // outlined in the accent as the selected event card is.
   const recordDetail = <RecordDetailBlocks checks={checks} provenance={provenance} />;
-  const [tab, setTab] = useState(initialSourceTab ? 'source' : 'detail');
-  useEffect(() => {
-    if (tab !== 'source') return undefined;
-    let active = true;
-    const reveal = () => {
-      const panel = asideRef.current;
-      if (!active || !panel) return;
-      const clause = panel.querySelector('[data-testid="evidence-source-clause"]');
-      const mark = clause?.querySelector('mark[data-level="strong"]') || clause?.querySelector('mark');
-      if (!mark) return;
-      const top = panel.querySelector('[data-testid="evidence-header"]').getBoundingClientRect().bottom;
-      const bottom = panel.getBoundingClientRect().bottom;
-      const rect = mark.getBoundingClientRect();
-      if (rect.top < top || rect.top >= bottom - 12) {
-        panel.scrollTop += rect.top - top - (bottom - top) / 3;
-      }
-    };
-    const frame = requestAnimationFrame(reveal);
-    document.fonts?.ready.then(reveal);
-    return () => { active = false; cancelAnimationFrame(frame); };
-  }, [tab, fact, componentId]);
+  const [tab, setTab] = useState('detail');
   const tabButton = (key, label, testId) => (
     <button type="button" onClick={() => setTab(key)} data-testid={testId} aria-selected={tab === key} role="tab"
       className={`-mb-px border-b-2 px-[2px] pb-[7px] text-[12px] font-ui leading-none transition-colors ${tab === key ? 'border-accent text-[#1f1f1f]' : 'border-transparent text-[#6b6b6b] hover:text-[#1f1f1f]'}`}>{label}</button>
   );
   const HEADING = 'font-sans text-[13px] font-semibold leading-tight text-[#1f1f1f]';
   const LIMB_INDENT = { 1: 'pl-[14px]', 2: 'pl-[28px]', 3: 'pl-[42px]' };
+  const SOURCE_CHIP = 'ml-[4.5px] inline-flex items-center rounded-[2px] border border-[#dcdcdc] bg-[#fafafa] px-[5px] py-[1px] align-middle text-[9px] font-ui leading-[14px] text-[#555555] hover:bg-[#f3f3f3]';
+  const toSource = () => {
+    const aside = asideRef.current;
+    const mark = markRef.current;
+    if (!aside || !mark) return;
+    const target = mark.offsetTop - aside.clientHeight / 2 + mark.offsetHeight / 2;
+    if (typeof aside.scrollTo === 'function') aside.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+    else aside.scrollTop = Math.max(0, target);
+  };
+  const sourceChip = (key) => (clauseParts ? <button key={key} type="button" onClick={toSource} className={SOURCE_CHIP} data-testid="evidence-source-chip">Source</button> : null);
   return <aside ref={asideRef} className="fixed inset-y-0 right-0 z-30 w-full overflow-y-auto border-l border-[#dcdcdc] bg-white text-[12.5px] text-[#1f1f1f] lg:w-[406px]" data-testid="evidence-sidebar" aria-label="Evidence">
     {/* The header (eyebrow, title, tabs) stays at the top of the panel while
         its body scrolls to the marked words, as the Storylines panel's does. */}
@@ -287,6 +277,7 @@ export default function EvidenceSidebar({
       {treeOpen ? <div className="mt-[7px]"><ComponentLayer components={ownComponents} initiallyExpanded={false} selectedComponentId={componentId} selectedComponentIds={citedIds} /></div> : null}
       <p className="mt-[9.5px] flex flex-wrap items-center gap-[7px]" data-testid="evidence-clause-reference">
         {fact.section_reference ? <span className={NOTE}>{displaySectionReference(fact.section_reference)}</span> : null}
+        {clauseParts ? <button type="button" onClick={toSource} className={BUTTON} data-testid="jump-to-text">Jump to text</button> : null}
       </p>
     </section>
 
@@ -301,10 +292,33 @@ export default function EvidenceSidebar({
         that holds the same text is "Source text". */}
     <section data-testid="evidence-words">
       <p className={HEADING}>How Corpus read it</p>
-      {fact.headline?.summary ? <p className={`mt-[7px] ${BODY}`} data-testid="evidence-summary">{fact.headline.summary}</p> : null}
+      {fact.headline?.summary ? <p className={`mt-[7px] ${BODY}`} data-testid="evidence-summary">{fact.headline.summary}{sourceChip('summary')}</p> : null}
       {components.length > 1 ? <p className={`mt-[4.5px] ${NOTE}`} data-testid="evidence-basis-count">Read together, {components.length} components</p> : null}
-      {component ? components.map((item) => <p key={item.component_id} className={`mt-[4.5px] ${BODY}`}>&ldquo;{hidePageFooters(item.text)}&rdquo;</p>) : <p className={`mt-[4.5px] ${NOTE}`}>The whole fact is marked in the clause below; select a pill for the words behind one reading.</p>}
+      {component ? components.map((item) => <p key={item.component_id} className={`mt-[4.5px] ${BODY}`}>&ldquo;{hidePageFooters(item.text)}&rdquo;{sourceChip(item.component_id)}</p>) : <p className={`mt-[4.5px] ${NOTE}`}>The whole fact is marked in the clause below; select a pill for the words behind one reading.</p>}
     </section>
+
+    {clauseParts ? <section data-testid="evidence-clause">
+      <p className={HEADING}>{fact.section_reference ? `Source text · ${displaySectionReference(fact.section_reference)}` : 'Source text'}</p>
+      <p className={`mt-[2.5px] ${NOTE}`} data-testid="evidence-clause-note">The full section these words come from, as drafted; the cited words are marked.</p>
+      <div className={`mt-[7px] ${BODY}`} data-testid="evidence-clause-text">{(() => {
+        let anchored = false;
+        return clauseLines.map((line, lineIndex) => (
+          <p key={lineIndex} className={`${lineIndex ? 'mt-[7px]' : ''} ${LIMB_INDENT[line.depth] || ''}`.trim()} data-testid="clause-line" data-depth={line.depth || undefined}>
+            {line.fragments.map((part, index) => {
+              if (part.level === 'strong') {
+                const ref = anchored ? undefined : markRef; anchored = true;
+                return <mark key={index} ref={ref} className="bg-amber-200" data-level="strong">{part.text}</mark>;
+              }
+              if (part.level === 'light') {
+                const ref = anchored || highlightRanges.length ? undefined : markRef; if (!highlightRanges.length) anchored = true;
+                return <mark key={index} ref={ref} className="bg-amber-50 text-ink" data-level="light">{part.text}</mark>;
+              }
+              return <span key={index}>{part.text}</span>;
+            })}
+          </p>
+        ));
+      })()}</div>
+    </section> : null}
 
     <details data-testid="supporting-record-detail">
       <summary className={`cursor-pointer list-none ${BODY} [&::-webkit-details-marker]:hidden`}><span className="mr-[4.5px] inline-block text-[9px]" aria-hidden="true">&#9654;</span>Supporting record detail</summary>
@@ -317,10 +331,6 @@ export default function EvidenceSidebar({
 
     {tab !== 'source' ? null : <>
     {clauseParts ? <section data-testid="evidence-source-clause">
-      {sourceHref && (component || fact.components[0]) && <a className={TEXT_LINK}
-        href={sourceHref(component || fact.components[0])}>
-        Read the cited passage in the agreement
-      </a>}
       <p className={HEADING}>{fact.section_reference ? `Source text · ${displaySectionReference(fact.section_reference)}` : 'Source text'}</p>
       <p className={`mt-[2.5px] ${NOTE}`}>The full section these words come from, as drafted; the cited words are marked.</p>
       <div className={`mt-[7px] ${BODY}`}>{clauseLines.map((line, lineIndex) => (

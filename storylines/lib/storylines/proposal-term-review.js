@@ -1,6 +1,7 @@
 'use strict';
 
 const {eventTerms,structuredTerms,termText}=require('./negotiation-display');
+const {inphiProposalContext}=require('./inphi-proposal-context');
 const {separateProposalConditions}=require('./proposal-price-display');
 const isConsideration=term=>/^(?:(?:initial|upfront|contingent) )?consideration$/i.test(term.label);
 const isPriceContext=term=>/exchange ratio|average (?:closing )?share price|dollar amount of stock/i.test(termText(term));
@@ -50,6 +51,8 @@ function uniqueTerms(terms) {
 }
 
 function nonPriceEventTerms(event,entry) {
+  const inphi=inphiProposalContext(event);
+  if(inphi!==null)return inphi;
   const eventRows=eventTerms(event,entry);
   const terms=[...eventRows,...eventRows.filter(isConsideration).flatMap(term=>separateProposalConditions(term).conditions),...(event.card.determinations||[])
     .filter(term=>term.record_ids?.length&&term.source_units?.length).map(term=>({...term,label:'Board direction'}))];

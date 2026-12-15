@@ -1,0 +1,3202 @@
+{
+ "deal_id": "cf32899a-37c6-4147-8350-4a2e132a30db",
+ "pmDealUrl": "https://precedent-machine.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db",
+ "storylinesDealUrl": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db",
+ "target": "Cooper Tire & Rubber Company",
+ "targetTicker": null,
+ "acquirer": "The Goodyear Tire & Rubber Company",
+ "acquirerTicker": "Nasdaq: GT",
+ "competingBidder": null,
+ "announcementDate": "2021-02-22",
+ "sector": "Automotive",
+ "signingDate": "2021-02-22",
+ "firstContactDate": "2020-08-19",
+ "perSharePrice": 53.5,
+ "enterpriseValue": "2.8B",
+ "unaffectedPrice": null,
+ "premium": null,
+ "status": "Signed — Announced",
+ "bidders": [
+  "The Goodyear Tire & Rubber Company"
+ ],
+ "cvrs": {
+  "present": false,
+  "maxValuePerShare": null,
+  "impliedValueInclCvr": null,
+  "triggerDescription": null
+ },
+ "metrics": {
+  "daysFirstContactToSigning": 187,
+  "totalBidRounds": 4,
+  "bidders": 1,
+  "initialHighBid": 44,
+  "finalPrice": 53.5,
+  "priceIncrease": 9.5,
+  "priceIncreasePct": 21.6,
+  "premium": null,
+  "unaffectedPrice": null,
+  "terminationFeePct": null,
+  "terminationFeeValue": null,
+  "matchingPeriodDays": null,
+  "enterpriseValue": "2.8B"
+ },
+ "bidHistory": [
+  {
+   "bidder": "The Goodyear Tire & Rubber Company",
+   "round": "First-round IOI",
+   "date": "2020-10-13",
+   "price": 44
+  },
+  {
+   "bidder": "The Goodyear Tire & Rubber Company",
+   "round": "Revised offer",
+   "date": "2020-10-14",
+   "price": 44
+  },
+  {
+   "bidder": "The Goodyear Tire & Rubber Company",
+   "round": "Revised offer",
+   "date": "2020-11-04",
+   "price": 45.5
+  },
+  {
+   "bidder": "The Goodyear Tire & Rubber Company",
+   "round": "Revised offer",
+   "date": "2021-01-12",
+   "price": 52.5
+  },
+  {
+   "bidder": "The Goodyear Tire & Rubber Company",
+   "round": "Final offer",
+   "date": "2021-01-18",
+   "price": 53.5
+  }
+ ],
+ "events": [
+  {
+   "id": 1,
+   "date": "2020-08-19",
+   "category": "other",
+   "title": "Bidder outreach to Cooper",
+   "description": "At a dinner, Goodyear's Kramer and Wells first raised with Cooper Tire's Hughes the possibility of a business combination between the companies.",
+   "disclosure": "On August 19, 2020, Bradley Hughes, President and Chief Executive Officer of Cooper Tire, had dinner with Richard Kramer, Chairman, Chief Executive Officer and President of Goodyear, and Darren Wells, Executive Vice President and Chief Financial Officer of Goodyear, to discuss general industry conditions and similar issues effecting their respective companies. During the course of this dinner, Messrs. Kramer and Wells raised to Mr. Hughes the possibility of a business combination of the two companies.",
+   "dateKind": "stated",
+   "occurrenceId": "4faea883-562f-4532-b638-be6389b8c7a7",
+   "mentionId": "9f531727-03cb-40e2-a6a3-183ab6102295",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: August 19, 2020"
+   }
+  },
+  {
+   "id": 2,
+   "date": "2020-08-25",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Hughes told Kramer and Wells that Cooper Tire could see value in a combination and would be open to hearing more about a potential Goodyear proposal.",
+   "disclosure": "On August 25, 2020, Mr. Hughes had a conversation with Mr. Kramer and Mr. Wells. Mr. Hughes indicated that, although Cooper Tire had not been considering a sale or merger of the company, Cooper Tire could see the potential value in a combination of Cooper Tire and Goodyear. Mr. Hughes indicated that Cooper Tire would be open to hearing more about Goodyear’s potential proposal.",
+   "dateKind": "stated",
+   "occurrenceId": "baeec74d-9135-48f7-9ac3-34e913704a7f",
+   "mentionId": "f6ea640c-30cd-45b9-a78a-3068a44624cb",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: August 25, 2020"
+   }
+  },
+  {
+   "id": 3,
+   "date": "2020-08-25",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Hughes conditioned serious consideration of any Goodyear proposal on compelling stockholder value plus strong closing certainty assurances.",
+   "disclosure": "Mr. Hughes reiterated his optimism about Cooper Tire’s near and long-term prospects as a standalone enterprise, and indicated that, for any proposal to be seriously considered, it would need to offer a compelling combination of value to Cooper Tire stockholders, coupled with strong assurances regarding closing certainty.",
+   "dateKind": "contained",
+   "occurrenceId": "b82df546-24ff-410d-b7e3-906df6d0b13a",
+   "mentionId": "f2f56f37-1f4d-48fc-813d-979558b38e05",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (2) as dated mention"
+   }
+  },
+  {
+   "id": 4,
+   "date": "2020-08-26",
+   "category": "board",
+   "title": "Cooper board meets",
+   "description": "Hughes updated the Cooper Tire Board on his conversations with Goodyear's Kramer and Wells regarding a potential business combination.",
+   "disclosure": "On August 26, 2020, Mr. Hughes informed the Cooper Tire Board of his conversations with Messrs. Kramer and Wells, including Goodyear’s interest in a potential business combination of the two companies.",
+   "dateKind": "stated",
+   "occurrenceId": "2d3998c4-f614-408b-a609-eedfccf3eee0",
+   "mentionId": "46b74978-cfc7-4cc3-b36a-b2ec52193a1e",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: August 26, 2020"
+   }
+  },
+  {
+   "id": 5,
+   "date": "2020-09-09",
+   "category": "other",
+   "title": "Bidder outreach to Cooper",
+   "description": "At Kramer's request, Kramer and Wells told Hughes on a call that Goodyear would likely make a cash-and-stock offer in early to mid-Q4 2020.",
+   "disclosure": "On September 9, 2020, at the request of Mr. Kramer, Mr. Hughes had a phone conversation with Mr. Kramer and Mr. Wells. During that call, Messrs. Kramer and Wells reaffirmed Goodyear’s interest in a potential transaction, indicating that they would likely make a cash and stock offer in early to mid-fourth quarter of calendar year 2020.",
+   "dateKind": "stated",
+   "occurrenceId": "a26dcc71-8bc3-4d92-8b70-369fae87946e",
+   "mentionId": "592af9ea-dcec-4f3f-be8c-ddfc5c40fdbf",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: September 9, 2020"
+   }
+  },
+  {
+   "id": 6,
+   "date": "2020-09-09",
+   "category": "other",
+   "title": "The contacts Cooper",
+   "description": "Goodyear's representatives requested information from Cooper Tire to help formulate the terms of a potential offer.",
+   "disclosure": "As part of that discussion, the representatives of Goodyear requested certain information to further evaluate Cooper Tire and assist in the formulation of the terms of a potential offer.",
+   "dateKind": "contained",
+   "occurrenceId": "0ce03cca-a593-43e5-9d4c-22ad31267fac",
+   "mentionId": "5519bb28-88a9-4453-9cd2-91f96da0b63f",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (4) as dated mention"
+   }
+  },
+  {
+   "id": 7,
+   "date": "2020-09-14",
+   "category": "other",
+   "title": "The contacts Cooper",
+   "description": "Goodyear's General Counsel Phillips contacted Cooper Tire's General Counsel Zamansky to discuss logistics for providing requested information.",
+   "disclosure": "On September 14, 2020, David Phillips, Senior Vice President and General Counsel of Goodyear, reached out to Stephen Zamansky, Senior Vice President, General Counsel and Secretary of Cooper Tire, to discuss the logistics of Cooper Tire providing information responsive to Goodyear’s requests.",
+   "dateKind": "stated",
+   "occurrenceId": "b619c306-89bf-4ec9-adf7-d6e49a62a004",
+   "mentionId": "01047dbd-f06b-4f5d-ab06-6d6e2d63efcf",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: September 14, 2020"
+   }
+  },
+  {
+   "id": 8,
+   "date": "2020-09-16",
+   "category": "other",
+   "title": "Cooper and The meet",
+   "description": "Phillips and Zamansky discussed by phone the process for evaluating a potential transaction and which outside advisors each side would use.",
+   "disclosure": "On September 16, 2020, Mr. Phillips and Mr. Zamansky discussed on a phone call the general process to be followed if the parties were to proceed with evaluating a potential transaction. Mr. Phillips and Mr. Zamansky discussed which outside counsel and financial advisors the parties would each respectively intend to use in connection with evaluating a business combination.",
+   "dateKind": "stated",
+   "occurrenceId": "bf99d4f5-95da-4aa4-bfe2-45b9b01f1082",
+   "mentionId": "09b5fc9d-81ae-4d99-aa0e-61c3da813ecb",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: September 16, 2020"
+   }
+  },
+  {
+   "id": 9,
+   "date": "2020-09-16",
+   "category": "other",
+   "title": "Cooper and The meet",
+   "description": "Zamansky gave only high-level oral responses to Goodyear's information requests, stating fuller responses would be premature at that time.",
+   "disclosure": "Mr. Phillips and Mr. Zamansky also discussed Goodyear’s previous information requests, and, although Mr. Zamansky provided some high-level oral responses to certain of the requests, he indicated that further responses from Cooper Tire at such time would be premature and could not be provided.",
+   "dateKind": "contained",
+   "occurrenceId": "8509685e-6bec-48c0-a74c-03ef9c80b7b6",
+   "mentionId": "b1c177ba-2567-449c-a5b2-f56d1aee0113",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (7) as dated mention"
+   }
+  },
+  {
+   "id": 10,
+   "date": "2020-09-21",
+   "category": "other",
+   "title": "Bidder outreach to Cooper",
+   "description": "Goodyear's Mr. Phillips emailed Cooper Tire's Mr. Zamansky requesting non-public information about Cooper Tire.",
+   "disclosure": "On September 21, 2020, Mr. Phillips emailed Mr. Zamansky requesting certain non-public information regarding Cooper Tire.",
+   "dateKind": "stated",
+   "occurrenceId": "fd800618-e186-4c4f-91f4-9c5a4ae3e80b",
+   "mentionId": "014e5f9e-80fd-4e6d-be4c-34a261c4ae74",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: September 21, 2020"
+   }
+  },
+  {
+   "id": 11,
+   "date": "2020-09-23",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Phillips and Zamansky discussed by phone that Cooper Tire was not yet ready to share requested information, and Phillips noted progress toward Goodyear's anticipated offer timeline.",
+   "disclosure": "On September 23, 2020, Mr. Phillips and Mr. Zamansky had a phone discussion during which Mr. Zamansky reiterated that it was still premature for Cooper Tire to share responses to certain of the information requests made by Goodyear, and Mr. Phillips acknowledged that Goodyear understood. Mr. Phillips indicated that he believed that progress was being made on a potential proposal from Goodyear and that he anticipated that the previously indicated timeline for submission of that offer was doable.",
+   "dateKind": "stated",
+   "occurrenceId": "5fc558ff-5b22-4da4-a1cf-edf22a775900",
+   "mentionId": "b41a0b09-e21e-4516-8d04-f38031ee7e7a",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: September 23, 2020"
+   }
+  },
+  {
+   "id": 12,
+   "date": "2020-09-30",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Phillips and Zamansky discussed which financial advisors each party would use in evaluating a potential transaction.",
+   "disclosure": "On September 30, 2020, Mr. Phillips and Mr. Zamansky had a follow up conversation to discuss the respective financial advisors to be used by the parties in connection with evaluating and proceeding with a potential transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "0e0c460c-73c2-4c53-9a4c-dfbf112f00a7",
+   "mentionId": "f6b42f35-f49f-4026-98e0-9b2916ea39db",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: September 30, 2020"
+   }
+  },
+  {
+   "id": 13,
+   "date": "2020-10-13",
+   "category": "bid",
+   "title": "The offer: $44/share",
+   "description": "Kramer told Hughes that Goodyear's Board had approved an offer worth approximately $44.00 per Cooper Tire share, combining cash and stock, with the written proposal to follow the next day.",
+   "disclosure": "On October 13, 2020, Mr. Kramer and Mr. Hughes had a conversation to discuss a proposal Goodyear intended to make to acquire Cooper Tire. Mr. Kramer informed Mr. Hughes that the Goodyear Board had approved an offer and that Mr. Phillips would be delivering Goodyear’s written non-binding proposal to Mr. Zamansky the following day. Mr. Kramer indicated that Goodyear’s offer would be a combination of cash and stock consideration, equating to a value of approximately $44.00 per Cooper Tire share based on Goodyear’s then-current share price.",
+   "dateKind": "stated",
+   "occurrenceId": "2bc86096-cc48-48a9-8c00-43e56923ed3f",
+   "mentionId": "da58f751-1d87-44dd-ae49-25ccc58e3000",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 13, 2020"
+   },
+   "bidder": "The Goodyear Tire & Rubber Company",
+   "price": 44
+  },
+  {
+   "id": 14,
+   "date": "2020-10-14",
+   "category": "bid",
+   "title": "The offer: $44/share",
+   "description": "Goodyear's Phillips delivered a written non-binding proposal to Cooper Tire's Zamansky offering $35.21 cash plus 0.914 Goodyear shares per Cooper Tire share, valued at approximately $44.00 per share.",
+   "disclosure": "On October 14, 2020, Mr. Phillips, on behalf of Goodyear, transmitted to Mr. Zamansky Goodyear’s written non-binding proposal to acquire all of the issued and outstanding shares of common stock of Cooper Tire in a cash and stock transaction in which Cooper Tire stockholders, at closing of the merger, would receive $35.21 in cash and 0.914 of a share of Goodyear common stock in exchange for each Cooper Tire share, which equated to a value of a $44.00 per share of Cooper Tire common stock based upon Goodyear’s share price as of the close of business on October 13, 2020.",
+   "dateKind": "stated",
+   "occurrenceId": "c6a2dfeb-a261-4cec-a513-9c0a06c5d405",
+   "mentionId": "6aa76362-2d9a-44f2-92f4-3dd5b01e85f7",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 14, 2020"
+   },
+   "bidder": "The Goodyear Tire & Rubber Company",
+   "price": 44
+  },
+  {
+   "id": 15,
+   "date": "2020-10-19",
+   "category": "board",
+   "title": "Cooper board meets",
+   "description": "The Cooper Tire Board met to discuss Goodyear's proposal, receiving a briefing from Hughes and Zamansky and fiduciary duty guidance from Zamansky.",
+   "disclosure": "On October 19, 2020, the Cooper Tire Board held a meeting to discuss Goodyear’s proposal. Messrs. Hughes and Zamansky led a discussion with the Cooper Tire Board regarding the terms of Goodyear’s proposal. The Cooper Tire Board received from Mr. Zamansky instruction regarding its fiduciary duties. The Cooper Tire Board then continued with a discussion of the proposal from Goodyear, in which the directors discussed their impressions of the proposal, as well as areas where they believed that Cooper Tire needed more information.",
+   "dateKind": "stated",
+   "occurrenceId": "0b8f03b2-0c3a-4626-b0fa-fe5ec0235129",
+   "mentionId": "39ebfb36-6105-4b46-9a07-59672b6fcf7e",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 19, 2020"
+   }
+  },
+  {
+   "id": 16,
+   "date": "2020-10-19",
+   "category": "board",
+   "title": "Cooper board meets",
+   "description": "The Cooper Tire Board also considered alternative parties and unanimously decided to continue analyzing Goodyear's proposal, planning to revisit it at a subsequent meeting.",
+   "disclosure": "The Cooper Tire Board also discussed potential other parties who might be interested in pursuing a potential acquisition or other strategic transaction as an alternative to Goodyear’s proposal. After discussion, the Cooper Tire Board unanimously determined that Cooper Tire should continue to analyze Goodyear’s proposal and that the Cooper Tire Board would consider it further at its next meeting before month’s end.",
+   "dateKind": "contained",
+   "occurrenceId": "7a3976f4-9941-4ba9-9ca7-38917bb840aa",
+   "mentionId": "f956a1cc-b91c-49b6-8ce0-0d6966076635",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (13) as dated mention"
+   }
+  },
+  {
+   "id": 17,
+   "date": "2020-10-19",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Hughes called Kramer to tell him the Cooper Tire Board would fully discuss Goodyear's offer at its upcoming month-end meeting.",
+   "disclosure": "Also on October 19, 2020, Mr. Hughes called Mr. Kramer to inform him that he would engage in a full discussion of Goodyear’s offer with the Cooper Tire Board at the Cooper Tire Board meeting at the end of the month.",
+   "dateKind": "stated",
+   "occurrenceId": "c070189f-1ee0-43c3-be3c-0d2def93309a",
+   "mentionId": "37f1cda1-9ca0-40b1-b13e-199b25878315",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 19, 2020"
+   }
+  },
+  {
+   "id": 18,
+   "date": "2020-10-20",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Zamansky and Phillips spoke to give a general update on the timing and process of the potential transaction.",
+   "disclosure": "On October 20, 2020, Mr. Zamansky had a conversation with Mr. Phillips to, among other things, provide a general update on timing and process of exploring a potential transaction between the companies.",
+   "dateKind": "stated",
+   "occurrenceId": "c469c220-9bf9-4603-a744-245e70652265",
+   "mentionId": "65b5e52b-a60d-4b34-807a-e527a2305dd9",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 20, 2020"
+   }
+  },
+  {
+   "id": 19,
+   "date": "2020-10-29",
+   "category": "board",
+   "title": "Cooper board meets",
+   "description": "The Cooper Tire Board held a regularly scheduled meeting over two days with Zamansky, Goldman Sachs and Jones Day present to discuss Goodyear's proposal and potential responses.",
+   "disclosure": "Over the course of October 29, 2020 and October 30, 2020, the Cooper Tire Board held a regularly scheduled meeting. Mr. Zamansky and representatives from Goldman Sachs and Jones Day were present at and participated in the meeting. The Cooper Tire Board engaged in a discussion with management and its financial and legal advisors regarding Goodyear’s proposal and potential responses to such proposal.",
+   "dateKind": "stated",
+   "occurrenceId": "879b3fd5-4800-4417-a23f-1f242f1bc4a2",
+   "mentionId": "0b7ef006-8dbb-44d1-8aa4-d049fc45c8cb",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 29, 2020 and October 30, 2020"
+   }
+  },
+  {
+   "id": 20,
+   "date": "2020-10-29",
+   "category": "board",
+   "title": "Cooper board meets",
+   "description": "The Cooper Tire Board held its regularly scheduled meeting on October 29-30, 2020, attended by Mr. Zamansky and representatives of Goldman Sachs and Jones Day.",
+   "disclosure": "Over the course of October 29, 2020 and October 30, 2020, the Cooper Tire Board held a regularly scheduled meeting. Mr. Zamansky and representatives from Goldman Sachs and Jones Day were present at and participated in the meeting.",
+   "dateKind": "stated",
+   "occurrenceId": "7acd76b6-f028-40d5-81b8-3b8f2e28f99b",
+   "mentionId": "cbb5e2c0-11b7-4676-8881-8854263b49a2",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 29, 2020 and October 30, 2020"
+   }
+  },
+  {
+   "id": 21,
+   "date": "2020-10-29",
+   "category": "board",
+   "title": "Cooper board meets",
+   "description": "The Cooper Tire Board unanimously decided that Goodyear's proposal was not sufficiently compelling but that it would consider a revised proposal.",
+   "disclosure": "After discussion, the Cooper Tire Board unanimously determined that Mr. Hughes would inform Goodyear that their proposal was not sufficiently compelling to engage in further discussions, but that Cooper Tire would be open to considering a revised proposal.",
+   "dateKind": "contained",
+   "occurrenceId": "38c6eb79-3ed8-4df9-8fef-380ba372b67a",
+   "mentionId": "338e08ef-df9f-40f3-8081-d642d6722457",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (17) as dated mention"
+   }
+  },
+  {
+   "id": 22,
+   "date": "2020-10-31",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Hughes told Kramer the Cooper Tire Board concluded Goodyear's proposal was not sufficient but remained open to a revised proposal, and Kramer said Goodyear would consider next steps.",
+   "disclosure": "On October 31, 2020, Mr. Hughes communicated to Mr. Kramer that the Cooper Tire Board had concluded that Goodyear’s proposal was not sufficient, but that Cooper Tire would be open to considering a revised proposal. Mr. Kramer indicated that Goodyear would consider how it would plan to proceed.",
+   "dateKind": "stated",
+   "occurrenceId": "f20035a7-1315-4017-a354-fe187e13b5de",
+   "mentionId": "b2464b3d-6461-470c-98cf-81e344d2f599",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 31, 2020"
+   }
+  },
+  {
+   "id": 23,
+   "date": "2020-11-01",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Kramer requested additional non-public information from Hughes, who responded that Cooper Tire would not share it at Goodyear's current offer price.",
+   "disclosure": "On November 1, 2020, Mr. Kramer and Mr. Hughes discussed Goodyear’s proposal further. Mr. Kramer requested certain additional, non-public information regarding Cooper Tire. Mr. Hughes responded that at Goodyear’s current offer, Cooper Tire was not willing to proceed with non-public information sharing. Mr. Kramer indicated that he understood and would revert.",
+   "dateKind": "stated",
+   "occurrenceId": "e3218a9e-7ebe-4c31-9592-a8344e254af3",
+   "mentionId": "c2b504d2-58df-48c2-93f1-75b0e81b00ec",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 1, 2020"
+   }
+  },
+  {
+   "id": 24,
+   "date": "2020-11-04",
+   "category": "bid",
+   "title": "Indication of interest received: $45.50/share",
+   "description": "Kramer told Hughes on a phone call that Goodyear would submit a revised non-binding proposal valuing Cooper Tire at $45.50 per share, noting it was the best offer without further access to non-public information.",
+   "disclosure": "On November 4, 2020, Mr. Kramer and Mr. Hughes had another phone call discussion. On that call, Mr. Kramer indicated that Goodyear would be submitting a revised non-binding proposal, reflecting an increased offer price which equated to a value of $45.50 per share of Cooper Tire common stock. However, Mr. Kramer noted that this was the best offer that Goodyear could make without being provided access to certain non-public information regarding Cooper Tire.",
+   "dateKind": "stated",
+   "occurrenceId": "4c6d882f-7fea-4dc0-a740-ce6b83b5e197",
+   "mentionId": "2dd41d56-c6f6-4f85-838c-642c9aa0001c",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 4, 2020"
+   },
+   "price": 45.5
+  },
+  {
+   "id": 25,
+   "date": "2020-11-04",
+   "category": "bid",
+   "title": "The contacts Cooper",
+   "description": "Goodyear submitted a revised non-binding proposal to Cooper Tire valuing the company at $45.50 per share in cash and stock.",
+   "disclosure": "Later in the day on November 4, 2020, Goodyear submitted to Cooper Tire its revised non-binding proposal which equated to a value of $45.50 per share, consisting of cash and stock consideration.",
+   "dateKind": "stated",
+   "occurrenceId": "f1c2a316-8baa-47fb-9937-a342a6d025e2",
+   "mentionId": "44e16d0c-05c2-4a76-a59e-f2bbdee1ab22",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 4, 2020"
+   },
+   "bidder": "The Goodyear Tire & Rubber Company",
+   "price": 45.5
+  },
+  {
+   "id": 26,
+   "date": "2020-11-11",
+   "category": "board",
+   "title": "Cooper board meets",
+   "description": "The Cooper Tire Board met with Mr. Zamansky, Goldman Sachs and Jones Day representatives to discuss Goodyear's revised proposal.",
+   "disclosure": "On November 11, 2020, the Cooper Tire Board held a meeting to discuss Goodyear’s revised proposal. Mr. Zamansky and representatives from Goldman Sachs and Jones Day were present at the meeting.",
+   "dateKind": "stated",
+   "occurrenceId": "8f467138-f5d2-4028-a201-e518278ca272",
+   "mentionId": "c071263e-8ad4-49b0-8f81-0ac23d906169",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 11, 2020"
+   }
+  },
+  {
+   "id": 27,
+   "date": "2020-11-11",
+   "category": "board",
+   "title": "Cooper board meets",
+   "description": "The Cooper Tire Board decided Goodyear's revised proposal was not compelling enough but authorized management to engage further, subject to a confidentiality agreement.",
+   "disclosure": "After discussion, the Cooper Tire Board unanimously determined that, while the revised proposal was not sufficiently compelling to proceed with the proposed transaction or enter into full due diligence with Goodyear, it did warrant further engagement. The Cooper Tire Board authorized management to communicate this to Goodyear and, subject to entering into a customary confidentiality agreement, to share limited information and engage in discussions with Goodyear to enable Goodyear to better understand the potential value of Cooper Tire and a transaction, to enable Goodyear and Cooper Tire to better understand potential synergies in connection with a transaction, and to determine if Goodyear could improve its proposed offer.",
+   "dateKind": "contained",
+   "occurrenceId": "33a35fac-0c00-475b-82df-3ca5218d511c",
+   "mentionId": "67c392db-cdb0-4c8a-a6c8-5810e346e6cb",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (22) as dated mention"
+   }
+  },
+  {
+   "id": 28,
+   "date": "2020-11-14",
+   "category": "other",
+   "title": "Cooper initiates outreach",
+   "description": "Mr. Hughes called Mr. Kramer to tell him Cooper Tire's Board found Goodyear's revised proposal still insufficient but was willing to share limited information subject to a confidentiality agreement.",
+   "disclosure": "On November 14, 2020, Mr. Hughes called Mr. Kramer to inform him that while Cooper Tire appreciated the revised proposal from Goodyear, the Cooper Tire Board had concluded that Goodyear’s proposal was still not sufficient. However, subject to entering into a customary confidentiality agreement, Cooper Tire would be willing to share limited information and engage in discussions with Goodyear to enable Goodyear to determine if it could improve its proposed offer.",
+   "dateKind": "stated",
+   "occurrenceId": "ba4bcbf4-4499-4153-864b-fe2cc7cac66a",
+   "mentionId": "cafe3e5f-5faa-4e31-bbce-298bdbdab73f",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 14, 2020"
+   }
+  },
+  {
+   "id": 29,
+   "date": "2020-11-16",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Mr. Zamansky and Mr. Phillips discussed the confidentiality agreement and Goodyear's information requests.",
+   "disclosure": "On November 16, 2020, Mr. Zamansky had a discussion with Mr. Phillips regarding entering into a confidentiality agreement and Goodyear’s information requests. Later that day, representatives of Jones Day sent to Mr. Phillips a draft confidentiality agreement.",
+   "dateKind": "stated",
+   "occurrenceId": "2e270bc6-28a7-4eb1-8747-e029d130e00b",
+   "mentionId": "8b9ec088-1ba6-48fa-a969-602c9f2f86e5",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 16, 2020"
+   }
+  },
+  {
+   "id": 30,
+   "date": "2020-11-16",
+   "category": "other",
+   "title": "Draft shared",
+   "description": "Jones Day sent a draft confidentiality agreement to Mr. Phillips of Goodyear.",
+   "disclosure": "On November 16, 2020, Mr. Zamansky had a discussion with Mr. Phillips regarding entering into a confidentiality agreement and Goodyear’s information requests. Later that day, representatives of Jones Day sent to Mr. Phillips a draft confidentiality agreement.",
+   "dateKind": "stated",
+   "occurrenceId": "4c32309f-38f6-4384-9c52-3736a5cf4109",
+   "mentionId": "e6c91d83-b54a-4ff5-a0c0-7fa9dc053561",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 16, 2020"
+   }
+  },
+  {
+   "id": 31,
+   "date": "2020-11-16",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Mr. Zamansky, Mr. Phillips, Paul Weiss and Jones Day negotiated the terms of a mutual confidentiality agreement including an 18-month standstill provision.",
+   "disclosure": "From November 16, 2020 to November 20, 2020, Mr. Zamansky and Mr. Phillips, along with representatives of Goodyear’s outside legal counsel Paul, Weiss, Rifkind, Wharton & Garrison LLP (“Paul Weiss”) and Jones Day negotiated the terms of a mutual confidentiality agreement, which ultimately included an 18-month standstill provision, which provided Goodyear the ability to make offers on a confidential basis to the Cooper Tire Board, including in the event that Cooper Tire entered into a definitive agreement with respect to a transaction or series of related transactions directly or indirectly involving the sale, transfer or merger of a majority of the voting securities of Cooper Tire or the consolidated assets of Cooper Tire.",
+   "dateKind": "stated",
+   "occurrenceId": "36df8c44-a784-4fb0-a112-25e8bcedc6cf",
+   "mentionId": "25bf5627-2ee2-44f6-be46-1b744be2b2b4",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 16, 2020 to November 20, 2020"
+   }
+  },
+  {
+   "id": 32,
+   "date": "2020-11-20",
+   "category": "other",
+   "title": "Document agreed",
+   "description": "Cooper Tire and Goodyear executed the mutual confidentiality agreement.",
+   "disclosure": "Cooper Tire and Goodyear executed the mutual confidentiality agreement on November 20, 2020.",
+   "dateKind": "stated",
+   "occurrenceId": "41583b74-c076-4be0-b101-56f38c748dce",
+   "mentionId": "25097bc8-be97-40d3-86c7-45965ce58aa9",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 20, 2020"
+   }
+  },
+  {
+   "id": 33,
+   "date": "2020-11-20",
+   "category": "other",
+   "title": "The contacts Cooper",
+   "description": "Mr. Phillips sent Mr. Zamansky limited information requests on behalf of Goodyear.",
+   "disclosure": "On November 20, 2020, Mr. Phillips sent Mr. Zamansky certain limited information requests on behalf of Goodyear.",
+   "dateKind": "stated",
+   "occurrenceId": "d64b3723-d67f-4e0a-8f8b-02a8b3c9fda7",
+   "mentionId": "47b04dac-7195-4583-8bf4-44f9828ae159",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 20, 2020"
+   }
+  },
+  {
+   "id": 34,
+   "date": "2020-11-23",
+   "category": "document",
+   "title": "Goldman Sachs delivers relationship disclosure letter",
+   "description": "Goldman Sachs sent Cooper Tire a relationship disclosure letter.",
+   "disclosure": "On November 23, 2020, Goldman Sachs delivered to Cooper Tire a relationship disclosure letter.",
+   "dateKind": "stated",
+   "occurrenceId": "41969259-bac0-4ab9-bca5-df2b6db3a1c9",
+   "mentionId": "a96cc7b3-1d0c-4a76-b439-df740917413b",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 23, 2020"
+   }
+  },
+  {
+   "id": 35,
+   "date": "2020-11-24",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Mr. Zamansky and Mr. Phillips discussed Goodyear's information requests and Cooper Tire's response plans.",
+   "disclosure": "On November 24, 2020, Mr. Zamansky and Mr. Phillips discussed Goodyear’s information requests and Cooper Tire’s plans to respond to those requests.",
+   "dateKind": "stated",
+   "occurrenceId": "1d91cd50-02c1-413a-aaf0-b7344b961df6",
+   "mentionId": "b061b27a-1880-44e1-8589-0d91fcc67baa",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 24, 2020"
+   }
+  },
+  {
+   "id": 36,
+   "date": "2020-11-27",
+   "category": "other",
+   "title": "Cooper initiates outreach",
+   "description": "Mr. Zamansky emailed Mr. Phillips materials responsive to Goodyear's earlier information requests.",
+   "disclosure": "On November 27, 2020, Mr. Zamansky delivered to Mr. Phillips via email materials responsive to Goodyear’s limited information requests of November 20, 2020.",
+   "dateKind": "stated",
+   "occurrenceId": "07cb6092-b857-4e63-8e40-bcefe52f7134",
+   "mentionId": "d1430f4f-4e89-4402-9940-9282aad3bbac",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 27, 2020"
+   }
+  },
+  {
+   "id": 37,
+   "date": "2020-11-30",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Zamansky and Phillips had a call to discuss provided information, additional requests, and scheduling a follow-up meeting.",
+   "disclosure": "Messrs. Zamansky and Phillips subsequently had a call on November 30, 2020 to discuss the information provided and certain additional requests made by Goodyear, as well as clarifications to previous of its requests and the scheduling of a meeting to discuss the provided materials.",
+   "dateKind": "stated",
+   "occurrenceId": "653f89a8-eda7-4701-a254-b27160185129",
+   "mentionId": "e0af812c-cfc4-4d4f-ac4d-282511952232",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 30, 2020"
+   }
+  },
+  {
+   "id": 38,
+   "date": "2020-11-30",
+   "category": "other",
+   "title": "Bidder outreach to Cooper",
+   "description": "Mr. Phillips emailed Mr. Zamansky with additional follow-up items Goodyear considered open.",
+   "disclosure": "On November 30, 2020, Mr. Phillips emailed Mr. Zamansky communicating further follow up items that Mr. Phillips indicated that Goodyear viewed as open items from its previous limited information requests.",
+   "dateKind": "stated",
+   "occurrenceId": "6af4d4b2-f410-48f0-ad6b-b08ef95ad1c6",
+   "mentionId": "2f93411d-9cb7-4af0-9b09-9287dff8a575",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 30, 2020"
+   }
+  },
+  {
+   "id": 39,
+   "date": "2020-12-02",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Phillips and Zamansky communicated to schedule a virtual meeting and set an agenda regarding provided information.",
+   "disclosure": "On December 2, 2020, Messrs. Phillips and Zamansky communicated further to discuss scheduling a virtual meeting to discuss the information Cooper Tire had provided, including setting an agenda of topics to be discussed at that meeting.",
+   "dateKind": "stated",
+   "occurrenceId": "7b833919-fac6-46d1-8114-4dc122888cc7",
+   "mentionId": "df75124c-d5ce-403c-bfa9-07d563c388f3",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: December 2, 2020"
+   }
+  },
+  {
+   "id": 40,
+   "date": "2020-12-03",
+   "category": "other",
+   "title": "Cooper initiates outreach",
+   "description": "Mr. Zamansky emailed Mr. Phillips additional materials responsive to Goodyear's information requests.",
+   "disclosure": "On December 3, 2020, Mr. Zamansky delivered via email to Mr. Phillips additional materials responsive to Goodyear’s limited information requests.",
+   "dateKind": "stated",
+   "occurrenceId": "aab7997d-15d7-4b18-8635-16f76261ed6a",
+   "mentionId": "51037670-22c0-43d5-adf1-887f2ad2ed47",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: December 3, 2020"
+   }
+  },
+  {
+   "id": 41,
+   "date": "2020-12-04",
+   "category": "other",
+   "title": "Cooper and Goodyear’s meet",
+   "description": "Cooper Tire representatives Hughes, Zamansky, and Kortokrax held a virtual meeting with Goodyear's senior management team to discuss due diligence materials.",
+   "disclosure": "On December 4, 2020, Mr. Hughes, Mr. Zamansky and Phil Kortokrax, Senior Vice President of Global Operations and Procurement of Cooper Tire, participated in a virtual meeting with members of Goodyear’s senior management team.",
+   "dateKind": "stated",
+   "occurrenceId": "7dbf7f79-fd91-42dd-90e0-39c0eb6db20b",
+   "mentionId": "a63b6b7c-e920-4e3a-b937-1225654f9506",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: December 4, 2020"
+   }
+  },
+  {
+   "id": 42,
+   "date": "2020-12-04",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Kramer and Hughes spoke, with Kramer thanking Hughes, requesting further follow-up information, and indicating Goodyear would continue assessing a revised offer.",
+   "disclosure": "Later on December 4, 2020, Mr. Kramer and Mr. Hughes had a conversation, during which Mr. Kramer thanked Mr. Hughes for the information, asked for a limited amount of follow-up information and indicated that Goodyear would continue to assess whether it could make a revised offer.",
+   "dateKind": "stated",
+   "occurrenceId": "ab92f480-2066-42b2-9215-baf22764c5a5",
+   "mentionId": "c843ef5e-9f21-406c-b833-fb44397b2a67",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: December 4, 2020"
+   }
+  },
+  {
+   "id": 43,
+   "date": "2020-12-06",
+   "category": "other",
+   "title": "Cooper initiates outreach",
+   "description": "Zamansky sent the requested follow-up information to Phillips by email.",
+   "disclosure": "Mr. Zamansky provided the requested follow-up information to Mr. Phillips via email on December 6, 2020.",
+   "dateKind": "stated",
+   "occurrenceId": "45a37009-ce8b-4e67-9c7d-b344639be4c0",
+   "mentionId": "772c4615-cca3-4590-a9dd-4d64a5b7258c",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: December 6, 2020"
+   }
+  },
+  {
+   "id": 44,
+   "date": "2020-12-08",
+   "category": "board",
+   "title": "Cooper board meets",
+   "description": "The Cooper Tire Board held a regularly scheduled meeting during which Hughes and Zamansky discussed Goodyear's current proposal and recent developments.",
+   "disclosure": "On December 8, 2020, the Cooper Tire Board held a regularly scheduled meeting. Mr. Hughes and Mr. Zamansky reviewed and led a discussion on Goodyear’s current proposal to acquire Cooper Tire, including an update on developments since the last meeting of the directors.",
+   "dateKind": "stated",
+   "occurrenceId": "7ad4e759-db4c-4b58-ac53-5816718f0ee9",
+   "mentionId": "3744fb56-3574-456f-ae79-0459309872ec",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: December 8, 2020"
+   }
+  },
+  {
+   "id": 45,
+   "date": "2020-12-18",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Kramer told Hughes that Goodyear was still working on a revised proposal and expected to follow up in January 2021.",
+   "disclosure": "On December 18, 2020, Mr. Kramer conveyed to Mr. Hughes that Goodyear was still working on a revised proposal based on the discussions that had occurred and information that had been provided. Mr. Kramer indicated that he expected that Goodyear would revert with a revised proposal or other update in January 2021.",
+   "dateKind": "stated",
+   "occurrenceId": "5db79d10-b862-4810-bb68-2545a04eb6bf",
+   "mentionId": "84eb3906-f55e-4dca-8a1e-2a7a2d519c6c",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: December 18, 2020"
+   }
+  },
+  {
+   "id": 46,
+   "date": "2021-01-05",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Kramer and Hughes discussed by phone the status of Goodyear's proposal, with Kramer noting the Goodyear Board would meet the following week before a further update.",
+   "disclosure": "During a phone conversation on January 5, 2021, Mr. Kramer and Mr. Hughes discussed the status of Goodyear’s proposal and interest in moving forward. Mr. Kramer communicated to Mr. Hughes that Goodyear had continued to evaluate its revised proposal over the year-end holidays. Mr. Kramer explained that the Goodyear Board had a meeting scheduled for the following week and he expected that he could provide a further update after that meeting.",
+   "dateKind": "stated",
+   "occurrenceId": "fad77b84-b624-498f-895e-87aafa040bdc",
+   "mentionId": "32b37df6-9761-401b-be32-7effa11af077",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 5, 2021"
+   }
+  },
+  {
+   "id": 47,
+   "date": "2021-01-07",
+   "category": "board",
+   "title": "Cooper board meets",
+   "description": "The Cooper Tire Board held a special meeting where Hughes and Zamansky updated directors on developments regarding Goodyear's proposal.",
+   "disclosure": "On January 7, 2021, the Cooper Tire Board held a special meeting. Mr. Zamansky was also present at the meeting. Among other matters, Mr. Hughes and Mr. Zamansky reviewed and led a discussion with the directors regarding developments with respect to Goodyear’s proposal since the last meeting of the directors.",
+   "dateKind": "stated",
+   "occurrenceId": "c9b0a106-c75a-4285-9342-12ddb4d74bdc",
+   "mentionId": "7ce17b89-d47d-425d-89df-e5b883af581b",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 7, 2021"
+   }
+  },
+  {
+   "id": 48,
+   "date": "2021-01-12",
+   "category": "bid",
+   "title": "The offer: $52.50/share",
+   "description": "Kramer told Hughes by phone that Goodyear had raised its non-binding offer to $52.50 per share in cash and stock, calling it the upper limit of what Goodyear would pay and urging speed.",
+   "disclosure": "On January 12, 2021, Mr. Kramer and Mr. Hughes had a phone conversation, during which Mr. Kramer conveyed Goodyear’s revised non-binding offer which equated to a value of $52.50 per share, consisting of cash and stock consideration. Mr. Kramer indicated to Mr. Hughes that this revised offer was at the upper limit of the price that Goodyear was willing to pay and that Goodyear desired to move quickly if the parties were to proceed with pursuing a transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "35e15c7f-350b-4ee4-a46d-070192d0d096",
+   "mentionId": "c58b3eac-e60d-4a83-be1f-e07d19a99faa",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 12, 2021"
+   },
+   "bidder": "The Goodyear Tire & Rubber Company",
+   "price": 52.5
+  },
+  {
+   "id": 49,
+   "date": "2021-01-12",
+   "category": "bid",
+   "title": "Indication of interest received",
+   "description": "Phillips delivered Goodyear's revised offer to Zamansky in writing, reflecting the price increase discussed earlier that day.",
+   "disclosure": "Following this call, on the same day, Mr. Phillips delivered Goodyear’s revised offer to Mr. Zamansky in writing, which revised offer reflected the price increase discussed earlier that day between Messrs. Kramer and Hughes.",
+   "dateKind": "contained",
+   "occurrenceId": "ed45fba4-b5be-4799-bfcb-81ab7b371535",
+   "mentionId": "98e8b665-0354-4fa3-9dc9-9415670aef98",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (41) as dated mention"
+   }
+  },
+  {
+   "id": 50,
+   "date": "2021-01-17",
+   "category": "board",
+   "title": "Cooper board meets",
+   "description": "The Cooper Tire Board met with Goldman Sachs and Jones Day to review Goodyear's revised proposal and determined further engagement with Goodyear was warranted.",
+   "disclosure": "On January 17, 2021, the Cooper Tire Board held a meeting to discuss Goodyear’s revised proposal. Mr. Zamansky and representatives from Goldman Sachs and Jones Day were present at the meeting. Representatives of Goldman Sachs reviewed the terms of Goodyear’s revised proposal and Goldman Sachs’ preliminary financial analyses of the revised offer. Messrs. Hughes and Zamansky then led a discussion of potential responses to Goodyear and also led a discussion of ways to identify and potentially engage with other parties who might be interested in presenting a competing proposal. After discussion, the Cooper Tire Board unanimously determined that the revised proposal warranted further engagement with Goodyear.",
+   "dateKind": "stated",
+   "occurrenceId": "084e7e04-f798-443a-8f8e-f6bcda3caf02",
+   "mentionId": "ae7743b7-cdf8-402d-b10c-5736400e5881",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 17, 2021"
+   }
+  },
+  {
+   "id": 51,
+   "date": "2021-01-17",
+   "category": "other",
+   "title": "Goldman Sachs engaged as financial advisor",
+   "description": "The Cooper Tire Board unanimously approved engaging Goldman Sachs as financial advisor for the transaction.",
+   "disclosure": "The Cooper Tire Board also unanimously approved the engagement of Goldman Sachs as financial advisor for the transaction.",
+   "dateKind": "contained",
+   "occurrenceId": "063275df-c782-47bf-8db4-fd952ef86a7b",
+   "mentionId": "715ce293-3270-41bf-abc9-8cda17c74ae2",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (42) as dated mention"
+   }
+  },
+  {
+   "id": 52,
+   "date": "2021-01-18",
+   "category": "bid",
+   "title": "The offer: $53.50/share",
+   "description": "Over January 18-19, 2021, Hughes and Kramer discussed synergies, closing certainty and price, culminating in Kramer raising Goodyear's non-binding offer to $53.50 per share as its best and final offer.",
+   "disclosure": "Over the course of January 18, 2021 and January 19, 2021, Mr. Hughes and Mr. Kramer communicated multiple times regarding various considerations with respect to proceeding further toward a potential transaction, including potential synergies in connection with a transaction, Cooper Tire’s desire for assurances on closing certainty, and Goodyear’s offer price. Towards the conclusion of these discussions, Mr. Kramer orally communicated to Mr. Hughes an increase in Goodyear’s non-binding offer price which equated to a value of $53.50, consisting of cash and stock consideration, which Mr. Kramer indicated would be Goodyear’s best and final offer.",
+   "dateKind": "stated",
+   "occurrenceId": "2d4a4f73-d77d-486b-8d27-22164448362a",
+   "mentionId": "cec120a7-5335-4551-b6c2-605f34fb1496",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 18, 2021 and January 19, 2021"
+   },
+   "bidder": "The Goodyear Tire & Rubber Company",
+   "price": 53.5
+  },
+  {
+   "id": 53,
+   "date": "2021-01-19",
+   "category": "board",
+   "title": "Cooper board meets",
+   "description": "The Cooper Tire Board met on January 19, 2021, where Hughes described Goodyear's revised proposal and conveyed that Goodyear asserted it was its best and final offer.",
+   "disclosure": "On January 19, 2021, the Cooper Tire Board held a meeting to discuss Goodyear’s revised proposal. Mr. Zamansky and representatives from Goldman Sachs and Jones Day were present at the meeting. Mr. Hughes described the revised proposal from Goodyear and conveyed Goodyear’s assertion that this was its best and final offer.",
+   "dateKind": "stated",
+   "occurrenceId": "e445f9b2-58d1-44bd-9f12-3afdb8324069",
+   "mentionId": "89151789-24eb-4b32-81a0-2463d08c8784",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 19, 2021"
+   }
+  },
+  {
+   "id": 54,
+   "date": "2021-01-19",
+   "category": "board",
+   "title": "Cooper board meets",
+   "description": "The Cooper Tire Board unanimously determined to further engage Goodyear and instructed management to pursue due diligence and negotiate a definitive merger agreement.",
+   "disclosure": "After discussion, the Cooper Tire Board unanimously determined that the revised proposal warranted further engagement with Goodyear, and instructed management to engage with Goodyear to pursue the potential transaction on the terms outlined by management, including by engaging in due diligence and working to negotiate a definitive merger agreement.",
+   "dateKind": "contained",
+   "occurrenceId": "939aa62e-4cf8-48ba-b9ce-ab8268a797ec",
+   "mentionId": "c6dce1e1-4a5c-4b32-87ad-5e3b08ddc175",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (44) as dated mention"
+   }
+  },
+  {
+   "id": 55,
+   "date": "2021-01-20",
+   "category": "bid",
+   "title": "Negotiation meeting: $53.50/share",
+   "description": "Hughes and Kramer agreed on January 20, 2021 to proceed with due diligence and negotiation of a merger agreement based on Goodyear's $53.50 per share offer, with Hughes stressing closing certainty for Cooper Tire.",
+   "disclosure": "On January 20, 2021, Mr. Hughes and Mr. Kramer had a conversation, during which it was agreed between them that the companies would move forward with engaging in due diligence and negotiation of a definitive merger agreement on the basis of Goodyear’s per share offer price which equated to a value of $53.50. Mr. Hughes also emphasized the need for assurances as to closing certainty for Cooper Tire in order for Cooper Tire to proceed.",
+   "dateKind": "stated",
+   "occurrenceId": "a8f49ba3-3c36-4681-a223-49ea5b230492",
+   "mentionId": "297071f3-b72a-4ceb-9fc0-ab3111866904",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 20, 2021"
+   },
+   "price": 53.5
+  },
+  {
+   "id": 56,
+   "date": "2021-01-20",
+   "category": "other",
+   "title": "Cooper and The meet",
+   "description": "Zamansky and Phillips discussed next steps including Goodyear's plan to deliver a written proposal and a due diligence request list, and the process for negotiating a merger agreement.",
+   "disclosure": "Also on January 20, 2021, Messrs. Zamansky and Phillips discussed immediate next steps for the process, including Goodyear’s intent to provide its revised non-binding proposal in writing and Goodyear’s delivery of a due diligence request list and the parties’ intended process for negotiating a definitive merger agreement.",
+   "dateKind": "stated",
+   "occurrenceId": "33df2345-c989-45b1-86d5-933769c67eeb",
+   "mentionId": "66ba87c2-76ef-4dad-8da1-1d0680016b83",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 20, 2021"
+   }
+  },
+  {
+   "id": 57,
+   "date": "2021-01-20",
+   "category": "bid",
+   "title": "The offer: terms indicated",
+   "description": "Phillips emailed Zamansky Goodyear's revised non-binding proposal along with a due diligence request list on January 20, 2021.",
+   "disclosure": "Following the discussions described in the immediately preceding paragraph, on January 20, 2021, Mr. Phillips delivered via email to Mr. Zamansky Goodyear’s revised non-binding proposal, along with Goodyear’s due diligence request list.",
+   "dateKind": "stated",
+   "occurrenceId": "10a8cb3c-6f86-4109-b2e0-b427dbef1291",
+   "mentionId": "a9a63a8a-00f6-476d-9ec9-0466450094c2",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 20, 2021"
+   },
+   "bidder": "The Goodyear Tire & Rubber Company"
+  },
+  {
+   "id": 58,
+   "date": "2021-01-21",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Mr. Phillips emailed Mr. Zamansky to request scheduling of due diligence meetings.",
+   "disclosure": "On January 21, 2021, Mr. Phillips emailed Mr. Zamansky a request to schedule various due diligence meetings",
+   "dateKind": "stated",
+   "occurrenceId": "046f7235-5908-4a67-bf1f-cdf6658f05fa",
+   "mentionId": "6014740e-4e29-43c5-846c-13e6eb900360",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 21, 2021"
+   }
+  },
+  {
+   "id": 59,
+   "date": "2021-01-21",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Jones Day and Paul Weiss representatives discussed the merger agreement drafting approach, Cooper Tire's closing certainty concerns stemming from the failed 2013 Apollo Tyres merger, and the approach to reverse due diligence.",
+   "disclosure": "Also on January 21, 2021, representatives of Jones Day had a conversation with representatives of Paul Weiss regarding the potential transaction. During this conversation, the respective representatives discussed approaches to drafting and negotiating the merger agreement, with representatives of Jones Day noting Cooper Tire’s particular concerns regarding closing certainty in light of the previous failed merger in 2013 between Cooper Tire and Apollo Tyres Ltd. The representatives also discussed the approach to due diligence, including Cooper Tire’s reverse due diligence on Goodyear.",
+   "dateKind": "stated",
+   "occurrenceId": "4a4ee239-f2a2-46d4-b628-d4e4b051dfa6",
+   "mentionId": "7e747a3e-9212-43a1-bad3-406058fc8bd9",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 21, 2021"
+   }
+  },
+  {
+   "id": 60,
+   "date": "2021-01-21",
+   "category": "document",
+   "title": "Goldman Sachs delivers relationship disclosure letter",
+   "description": "Goldman Sachs delivered an updated relationship disclosure letter to Cooper Tire.",
+   "disclosure": "Also on January 21, 2021, Goldman Sachs delivered to Cooper Tire an updated relationship disclosure letter.",
+   "dateKind": "stated",
+   "occurrenceId": "60755a49-f0ea-4c90-a648-65d8a3d9a01d",
+   "mentionId": "7153989d-12ec-4dab-ab1a-b3ad4a5bacc9",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 21, 2021"
+   }
+  },
+  {
+   "id": 61,
+   "date": "2021-01-23",
+   "category": "other",
+   "title": "Cooper contacts Party A",
+   "description": "Cooper Tire representatives contacted Party A about a potential business combination, but Party A said it was not able to pursue an acquisition of Cooper Tire at that time.",
+   "disclosure": "On January 23, 2021, representatives of Cooper Tire reached out to a potential alternative bidder, which we refer to as Party A, regarding Party A’s interest in a potential business combination with Cooper Tire. Party A indicated that it was not in a position at that time to engage in an acquisition of Cooper Tire.",
+   "dateKind": "stated",
+   "occurrenceId": "144b86af-1789-4bf5-a3c7-a59780276b0e",
+   "mentionId": "cb707957-9cf3-48d0-bb2a-ad1a4e61843e",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 23, 2021"
+   }
+  },
+  {
+   "id": 62,
+   "date": "2021-01-26",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Mr. Zamansky and Mr. Phillips discussed the deal process, signing timing, due diligence approach, and Goodyear's financing plan.",
+   "disclosure": "On January 26, 2021, Mr. Zamansky and Mr. Phillips discussed the deal process generally, including the timing of various key milestones, including signing, as well the approach to due diligence, including Cooper Tire’s reverse due diligence on Goodyear. The parties also discussed Goodyear’s financing plan for the proposed transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "8b133ca3-5cd0-4350-9bc2-5bf7f1507e15",
+   "mentionId": "88b93de6-fcd6-4d7f-bc95-93771f9f7f0d",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 26, 2021"
+   }
+  },
+  {
+   "id": 63,
+   "date": "2021-01-27",
+   "category": "other",
+   "title": "Cooper and The meet",
+   "description": "Cooper Tire began making due diligence materials available to Goodyear and its advisors through a virtual data room.",
+   "disclosure": "on January 27, 2021, Cooper Tire began to make due diligence materials available to Goodyear and its financial and legal advisors through a virtual data room.",
+   "dateKind": "stated",
+   "occurrenceId": "9b72578f-638d-4608-bed4-74b027e975b9",
+   "mentionId": "81517904-1675-4ce1-8d8a-c0743e8e531a",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 27, 2021"
+   }
+  },
+  {
+   "id": 64,
+   "date": "2021-01-29",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Zamansky and Phillips had a follow-up call continuing the deal process discussion.",
+   "disclosure": "On January 29, 2021, Messrs. Zamansky and Phillips had a follow up conversation to discuss these same topics.",
+   "dateKind": "stated",
+   "occurrenceId": "d2980e8c-ac8f-441a-b534-c140012903a9",
+   "mentionId": "3c3a6d3a-b710-4c9d-9d44-9b7f8feb28be",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 29, 2021"
+   }
+  },
+  {
+   "id": 65,
+   "date": "2021-01-29",
+   "category": "document",
+   "title": "Draft shared",
+   "description": "Paul Weiss sent an initial draft merger agreement to Jones Day.",
+   "disclosure": "On January 29, 2021, Paul Weiss sent a draft merger agreement to Jones Day.",
+   "dateKind": "stated",
+   "occurrenceId": "8c3c7ed2-bc07-4156-9ed4-70e97e173839",
+   "mentionId": "34a60e61-9b0a-4a0d-bf01-0931b9ab6e4e",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 29, 2021"
+   }
+  },
+  {
+   "id": 66,
+   "date": "2021-02-01",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Jones Day and Paul Weiss discussed Cooper Tire's issues with Goodyear's draft merger agreement, including closing certainty, financing, regulatory risk allocation and employee benefits provisions.",
+   "disclosure": "On February 1, 2021, representatives of Jones Day engaged in high-level discussions with representatives of Paul Weiss regarding the issues identified by Cooper Tire and its advisors with Goodyear’s draft merger agreement, including provisions relating to closing certainty, financing, regulatory risk allocation and certain employee benefits matters.",
+   "dateKind": "stated",
+   "occurrenceId": "c4b5eab7-4452-4cd3-9b05-9bc1bd85c9a1",
+   "mentionId": "bd0ebdc5-e6a5-4dd3-9097-79bf62ca8479",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 1, 2021"
+   }
+  },
+  {
+   "id": 67,
+   "date": "2021-02-01",
+   "category": "other",
+   "title": "Goldman Sachs engaged as financial advisor",
+   "description": "Cooper Tire formally engaged Goldman Sachs as its financial advisor via an engagement letter.",
+   "disclosure": "On February 1, 2021, Cooper Tire and Goldman Sachs executed an engagement letter to formally engage Goldman Sachs as Cooper Tire’s financial advisor in connection with the possible sale of all or a majority of the stock or assets of Cooper Tire.",
+   "dateKind": "stated",
+   "occurrenceId": "da0e914a-16ee-4029-b323-dd752bd31001",
+   "mentionId": "c5065ac3-8653-4fa6-a8ad-171b9160ea3f",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 1, 2021"
+   }
+  },
+  {
+   "id": 68,
+   "date": "2021-02-04",
+   "category": "document",
+   "title": "Draft shared",
+   "description": "Jones Day sent a revised draft merger agreement to Paul Weiss.",
+   "disclosure": "On February 4, 2021, Jones Day sent a revised draft merger agreement to Paul Weiss.",
+   "dateKind": "stated",
+   "occurrenceId": "bcf08f86-9301-4b11-aacf-cba330eddb85",
+   "mentionId": "a2682519-0bb4-4c85-a747-6013513a85e1",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 4, 2021"
+   }
+  },
+  {
+   "id": 69,
+   "date": "2021-02-05",
+   "category": "other",
+   "title": "Cooper initiates outreach",
+   "description": "Directed by the Cooper Tire Board, Goldman Sachs contacted four other potential bidders over several days.",
+   "disclosure": "Between February 5, 2021 and February 9, 2021, representatives of Goldman Sachs reached out to four potential other bidders as directed by the Cooper Tire Board.",
+   "dateKind": "stated",
+   "occurrenceId": "12d16a4a-1846-40e9-9234-faee03d2a710",
+   "mentionId": "14f72949-6844-4c95-aeef-fe971c0d5a32",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: Between February 5, 2021 and February 9, 2021"
+   }
+  },
+  {
+   "id": 70,
+   "date": "2021-02-05",
+   "category": "other",
+   "title": "Cooper contacts Party B",
+   "description": "Goldman Sachs, on behalf of Cooper Tire, contacted Party B to gauge its interest in a transaction.",
+   "disclosure": "Representatives of Goldman Sachs reached out to Party B on February 5, 2021, and Goldman Sachs (on behalf of Cooper Tire) and Party B entered into a confidentiality agreement to disclose Cooper Tire’s identity on that same day.",
+   "dateKind": "stated",
+   "occurrenceId": "b4481780-96a0-4d3e-a3a4-7eb8856f35e5",
+   "mentionId": "f1407521-f503-40bd-aadc-20f7a163495a",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 5, 2021"
+   }
+  },
+  {
+   "id": 71,
+   "date": "2021-02-05",
+   "category": "other",
+   "title": "Document agreed",
+   "description": "Goldman Sachs and Party B entered into a confidentiality agreement to permit disclosure of Cooper Tire's identity.",
+   "disclosure": "Representatives of Goldman Sachs reached out to Party B on February 5, 2021, and Goldman Sachs (on behalf of Cooper Tire) and Party B entered into a confidentiality agreement to disclose Cooper Tire’s identity on that same day.",
+   "dateKind": "stated",
+   "occurrenceId": "594d8643-f9b2-4247-b505-e90376bc8d9f",
+   "mentionId": "a0e4e9eb-9dc2-4034-937f-0d8e59be3c0b",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: that same day"
+   }
+  },
+  {
+   "id": 72,
+   "date": "2021-02-05",
+   "category": "other",
+   "title": "Cooper contacts Party C",
+   "description": "Goldman Sachs, on behalf of Cooper Tire, contacted Party C to gauge its interest in a transaction.",
+   "disclosure": "Representatives of Goldman Sachs reached out to Party C on February 5, 2021, and Goldman Sachs (on behalf of Cooper Tire) and Party C entered into a confidentiality agreement to disclose Cooper Tire’s identity on that same day.",
+   "dateKind": "stated",
+   "occurrenceId": "c57de5d6-f869-47c1-ba4e-724326de6000",
+   "mentionId": "56abc5ba-2516-456b-9b9d-2bde119bfdc8",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 5, 2021"
+   }
+  },
+  {
+   "id": 73,
+   "date": "2021-02-05",
+   "category": "other",
+   "title": "Document agreed",
+   "description": "Goldman Sachs and Party C entered into a confidentiality agreement to permit disclosure of Cooper Tire's identity.",
+   "disclosure": "Representatives of Goldman Sachs reached out to Party C on February 5, 2021, and Goldman Sachs (on behalf of Cooper Tire) and Party C entered into a confidentiality agreement to disclose Cooper Tire’s identity on that same day.",
+   "dateKind": "stated",
+   "occurrenceId": "d4de301b-1907-4ff4-b737-9b2d19940d8f",
+   "mentionId": "614f4652-ebba-42d1-a740-f88000d15554",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: that same day"
+   }
+  },
+  {
+   "id": 74,
+   "date": "2021-02-05",
+   "category": "other",
+   "title": "Cooper contacts Party D",
+   "description": "Goldman Sachs, on behalf of Cooper Tire, contacted Party D to gauge its interest in a transaction.",
+   "disclosure": "Representatives of Goldman Sachs reached out to Party D on February 5, 2021, and Goldman Sachs (on behalf of Cooper Tire) and Party D entered into a confidentiality agreement to disclose Cooper Tire’s identity on February 8, 2021.",
+   "dateKind": "stated",
+   "occurrenceId": "6c3bb5dc-a494-4304-9aa0-91cea987ec9d",
+   "mentionId": "80e467cb-f0d1-40d2-b9dc-0ab6e5c6c5b7",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 5, 2021"
+   }
+  },
+  {
+   "id": 75,
+   "date": "2021-02-08",
+   "category": "other",
+   "title": "Document agreed",
+   "description": "Goldman Sachs and Party D entered into a confidentiality agreement to permit disclosure of Cooper Tire's identity.",
+   "disclosure": "Representatives of Goldman Sachs reached out to Party D on February 5, 2021, and Goldman Sachs (on behalf of Cooper Tire) and Party D entered into a confidentiality agreement to disclose Cooper Tire’s identity on February 8, 2021.",
+   "dateKind": "stated",
+   "occurrenceId": "322db6a7-6950-4357-980b-7ebf005f2329",
+   "mentionId": "0c201084-f2b1-4685-beb1-e0d6f29a27dc",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 8, 2021"
+   }
+  },
+  {
+   "id": 76,
+   "date": "2021-02-09",
+   "category": "other",
+   "title": "Document agreed",
+   "description": "Cooper Tire and Party C signed a full confidentiality agreement with customary non-disclosure and standstill terms.",
+   "disclosure": "On February 9, 2021, Cooper Tire and Party C entered into a confidentiality agreement, which included customary non-disclosure provisions and a standstill arrangement.",
+   "dateKind": "stated",
+   "occurrenceId": "1e90e4e6-44cc-4839-a7bf-27578b1dd96b",
+   "mentionId": "263c6327-dce3-4dae-a86f-d018b0261b7f",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 9, 2021"
+   }
+  },
+  {
+   "id": 77,
+   "date": "2021-02-09",
+   "category": "document",
+   "title": "Draft shared",
+   "description": "Goldman Sachs and Jones Day delivered a draft merger agreement to Party C and asked it to submit a proposal, with a markup, by February 14, 2021.",
+   "disclosure": "Also on February 9, 2021, representatives of Goldman Sachs and Jones Day delivered a draft merger agreement to Party C and requested that Party C submit its proposal by February 14, 2021, including a markup of the draft merger agreement.",
+   "dateKind": "stated",
+   "occurrenceId": "e6d30303-c6a1-402f-8f1e-4fd79c4c8db8",
+   "mentionId": "693d7fb1-6dff-4d91-afbf-090e25d79be3",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 9, 2021"
+   }
+  },
+  {
+   "id": 78,
+   "date": "2021-02-09",
+   "category": "other",
+   "title": "Cooper contacts Party E",
+   "description": "Goldman Sachs, on behalf of Cooper Tire, contacted Party E, which later declined to submit a bid.",
+   "disclosure": "Representatives of Goldman Sachs reached out to Party E on February 9, 2021, and on February 15, 2021, Party E communicated to Goldman Sachs that it was not interested in submitting a bid at that time.",
+   "dateKind": "stated",
+   "occurrenceId": "d3d8223f-ea3f-4195-b81e-56eb776fe993",
+   "mentionId": "790bfcd4-f9a3-432a-b6bd-919ae4fa3396",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 9, 2021"
+   }
+  },
+  {
+   "id": 79,
+   "date": "2021-02-09",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Zamansky and Phillips discussed remaining open items in the draft merger agreement.",
+   "disclosure": "On February 9, 2021, Mr. Zamansky and Mr. Phillips discussed a number of open items remaining in the transaction, including those open items remaining in the draft merger agreement.",
+   "dateKind": "stated",
+   "occurrenceId": "41c55976-239f-4f9b-a644-9c5273769948",
+   "mentionId": "4a9bd7f3-f67c-4f6c-9eff-84db7af4664b",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 9, 2021"
+   }
+  },
+  {
+   "id": 80,
+   "date": "2021-02-09",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Hughes and Kramer discussed progress on negotiations and Goodyear's due diligence of Cooper Tire.",
+   "disclosure": "On February 9, 2021, Messrs. Hughes and Kramer also discussed progress made to date on completing negotiations and Goodyear’s due diligence review of Cooper Tire.",
+   "dateKind": "stated",
+   "occurrenceId": "f256dadb-1d35-463a-baf2-26a6f9965a64",
+   "mentionId": "f11df8d7-511c-45ea-a0f4-7173136fbbd2",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 9, 2021"
+   }
+  },
+  {
+   "id": 81,
+   "date": "2021-02-11",
+   "category": "document",
+   "title": "Draft shared",
+   "description": "Paul Weiss sent Jones Day a revised draft of the merger agreement.",
+   "disclosure": "On February 11, 2021, Paul Weiss sent to Jones Day a revised draft of the merger agreement.",
+   "dateKind": "stated",
+   "occurrenceId": "c3418eb4-1ba2-4e16-9ebb-17a862d39187",
+   "mentionId": "029fdef3-d8af-4e24-a35d-af57c6dc547d",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 11, 2021"
+   }
+  },
+  {
+   "id": 82,
+   "date": "2021-02-11",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Paul Weiss and Jones Day continued negotiating merger agreement terms while due diligence continued.",
+   "disclosure": "Over the course of the next few days, the parties continued the due diligence investigation and representatives of Paul Weiss and representatives of Jones Day continued to negotiate the terms of the merger agreement.",
+   "dateKind": "interval",
+   "occurrenceId": "814c4f74-81d7-47bf-b67f-e2d4ee960ebd",
+   "mentionId": "8ff4a23b-3001-4947-b65f-8ba5dab54a22",
+   "dateStart": "2021-02-11",
+   "dateEnd": "2021-02-14",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 83,
+   "date": "2021-02-14",
+   "category": "document",
+   "title": "Draft shared",
+   "description": "Jones Day sent a revised draft of the merger agreement to Paul Weiss.",
+   "disclosure": "On February 14, 2021, Jones Day sent a revised draft of the merger agreement to Paul Weiss.",
+   "dateKind": "stated",
+   "occurrenceId": "b6dcf8e9-4454-4deb-9f5d-cb9e02837315",
+   "mentionId": "d5462fb0-2bbe-4777-a9e3-b227947c5adb",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 14, 2021"
+   }
+  },
+  {
+   "id": 84,
+   "date": "2021-02-14",
+   "category": "document",
+   "title": "Draft shared",
+   "description": "Jones Day and Paul Weiss continued exchanging multiple drafts of the merger agreement over the following week.",
+   "disclosure": "Over the course of the next week, Jones Day and Paul Weiss exchanged multiple drafts of the merger agreement.",
+   "dateKind": "interval",
+   "occurrenceId": "1e828b96-cdd8-4742-9874-c70b84f43d62",
+   "mentionId": "262cd069-643c-415b-b7b9-a4032d5a31a9",
+   "dateStart": "2021-02-14",
+   "dateEnd": "2021-02-15",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 85,
+   "date": "2021-02-15",
+   "category": "other",
+   "title": "Cooper and The meet",
+   "description": "Cooper Tire and Goodyear representatives met to discuss Goodyear's financing plan for the transaction.",
+   "disclosure": "During the morning of February 15, 2021, representatives of Cooper Tire and Goodyear had a meeting to discuss Goodyear’s financing plan for the proposed transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "0436ebfa-a5ac-4ddd-b174-cd1738e74c4d",
+   "mentionId": "39a128cc-a4c9-44e3-9afd-64d61acc51ea",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 15, 2021"
+   }
+  },
+  {
+   "id": 86,
+   "date": "2021-02-15",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Hughes and Kramer discussed deal certainty concerns, including allocation of regulatory risk and Goodyear's financing commitment.",
+   "disclosure": "Also on February 15, 2021, Mr. Hughes and Mr. Kramer had another discussion, during which they discussed open issues regarding deal certainty concerns, including the allocation of regulatory risk and Goodyear’s financing commitment.",
+   "dateKind": "stated",
+   "occurrenceId": "e1170f5b-2509-4f8c-b8b3-2c439121f85e",
+   "mentionId": "b351d64d-638a-44ac-bc7f-19e171846e29",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 15, 2021"
+   }
+  },
+  {
+   "id": 87,
+   "date": "2021-02-15",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Goldman Sachs and Lazard discussed Goodyear's proposed financing arrangement and the calculation of the stock portion of the offer price.",
+   "disclosure": "In addition, on February 15, 2021, representatives of Goldman Sachs and representatives from Goodyear’s financial advisor Lazard Freres & Co., LLC (“Lazard”) discussed Goodyear’s proposed financing arrangement for the transaction, as well as the basis for the calculation of the stock portion of Goodyear’s per share offer price.",
+   "dateKind": "stated",
+   "occurrenceId": "758181a8-ebb0-4997-a832-eac4c283592e",
+   "mentionId": "beb1feed-db4e-4d72-96fa-210c8386815e",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 15, 2021"
+   }
+  },
+  {
+   "id": 88,
+   "date": "2021-02-16",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Hughes and Kramer spoke again to discuss the calculation of the stock portion of Goodyear's offer price.",
+   "disclosure": "On February 16, 2021, Messrs. Hughes and Kramer spoke once again to further discuss the calculation of the stock portion of Goodyear’s offer price.",
+   "dateKind": "stated",
+   "occurrenceId": "dab91eb1-80e0-4685-a094-d51bee96448b",
+   "mentionId": "f3769ebb-958d-4c97-aef4-195e60f0c09a",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 16, 2021"
+   }
+  },
+  {
+   "id": 89,
+   "date": "2021-02-16",
+   "category": "document",
+   "title": "Goldman Sachs delivers relationship disclosure letter",
+   "description": "Goldman Sachs delivered an updated relationship disclosure letter to Cooper Tire.",
+   "disclosure": "Also on February 16, 2021, Goldman Sachs delivered to Cooper Tire an updated relationship disclosure letter.",
+   "dateKind": "stated",
+   "occurrenceId": "dca33404-31f9-445d-a5d9-d6c3232f8223",
+   "mentionId": "7e64fef9-8800-49c1-be10-325af6980807",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 16, 2021"
+   }
+  },
+  {
+   "id": 90,
+   "date": "2021-02-18",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Hughes and Kramer spoke again on the same topic (calculation of stock portion of offer price) on February 18, 2021.",
+   "disclosure": "Mr. Hughes and Mr. Kramer spoke once again on the same topic on February 18, 2021.",
+   "dateKind": "stated",
+   "occurrenceId": "27aace63-6856-4c7d-b76d-9afd422e533b",
+   "mentionId": "19448753-5422-44ba-8379-89c23b2028c9",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 18, 2021"
+   }
+  },
+  {
+   "id": 91,
+   "date": "2021-02-18",
+   "category": "board",
+   "title": "Cooper board meets",
+   "description": "The Cooper Tire Board held a regularly scheduled meeting where Hughes and Zamansky updated directors on negotiations with Goodyear including financing, regulatory risk allocation, and offer price calculation.",
+   "disclosure": "Over the course of February 18, 2021 and February 19, 2021, the Cooper Tire Board held a regularly scheduled meeting of the directors. Among other matters discussed at the meeting, Messrs. Hughes and Zamansky led a discussion updating the Cooper Tire Board on Cooper Tire’s discussions with Goodyear, their efforts to progress to a definitive merger agreement, and the key remaining issues in Cooper Tire’s negotiations with Goodyear, including financing, regulatory risk allocation, other provisions in the draft merger agreement designed to provide closing certainty to Cooper Tire and the calculation of the stock portion of Goodyear’s offer price.",
+   "dateKind": "stated",
+   "occurrenceId": "7fef1163-caae-439d-a616-c9b51ab97ebb",
+   "mentionId": "d081d377-7d90-40c4-b165-e561f08c82ec",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 18, 2021 and February 19, 2021"
+   }
+  },
+  {
+   "id": 92,
+   "date": "2021-02-19",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Phillips and Zamansky had a phone call to discuss remaining open issues including deal certainty, regulatory risk allocation, and offer price.",
+   "disclosure": "On February 19, 2021, Mr. Phillips and Mr. Zamansky had a phone call to discuss remaining open issues, including deal certainty considerations, regulatory risk allocation and offer price.",
+   "dateKind": "stated",
+   "occurrenceId": "03e731ae-ee6f-40e1-8621-3e5974969ea3",
+   "mentionId": "1455fe49-a2e0-4a14-ba1e-6302d2963f7c",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 19, 2021"
+   }
+  },
+  {
+   "id": 93,
+   "date": "2021-02-19",
+   "category": "other",
+   "title": "Bidder outreach to Cooper",
+   "description": "Phillips emailed Zamansky to indicate Goodyear's willingness to base the share consideration on the ten-day weighted average stock price, then $13.56.",
+   "disclosure": "Following that call, Mr. Phillips emailed Mr. Zamansky indicating Goodyear’s willingness to base the share consideration portion of the offer price on the ten-day weighted average stock price of Goodyear common stock, which as of the close of business on such date was $13.56.",
+   "dateKind": "contained",
+   "occurrenceId": "ab2160ff-3c71-4ad3-9a9b-2532ccc6bc9e",
+   "mentionId": "c7a98e99-1dd8-4884-a55a-03ca5178fe2a",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (73) as dated mention"
+   }
+  },
+  {
+   "id": 94,
+   "date": "2021-02-20",
+   "category": "bid",
+   "title": "Negotiation meeting: $41.75/share",
+   "description": "Goldman Sachs and Lazard reached tentative agreement on a final purchase price of $41.75 per share cash plus 0.907 Goodyear shares, subsequently confirmed by Kramer and Hughes.",
+   "disclosure": "On February 20, 2021, at the direction of Cooper Tire and Goodyear, respectively, Goldman Sachs and Lazard reached a tentative agreement on a final purchase price of $41.75 per share in cash and 0.907 of a share of Goodyear common stock. Subsequently, Mr. Kramer and Mr. Hughes spoke and agreed on the final per share purchase price as was tentatively agreed to amongst their respective financial advisors earlier that day.",
+   "dateKind": "stated",
+   "occurrenceId": "8c2a1aa4-61d0-434a-8541-04712922074b",
+   "mentionId": "f2bc03ad-ba05-4f75-8f78-f9b60ea5f2ac",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 20, 2021"
+   },
+   "price": 41.75
+  },
+  {
+   "id": 95,
+   "date": "2021-02-20",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Legal representatives of Goodyear (Paul Weiss and Covington) and Cooper Tire (Jones Day), together with Mr. Zamansky and Mr. Phillips, held a telephonic meeting to work through remaining open issues in the merger agreement.",
+   "disclosure": "During the evening of February 20, 2021, representatives of Paul Weiss, representatives of Covington & Burling LLP (“Covington”), Goodyear’s outside legal counsel in connection with the financing, and representatives of Jones Day, along with Mr. Zamansky and Mr. Phillips participated in a telephonic meeting to discuss the remaining open issues in the merger agreement.",
+   "dateKind": "stated",
+   "occurrenceId": "5e056d8b-cafd-457f-b22b-cf2f981dbf98",
+   "mentionId": "3ffdb014-2902-49b2-a75d-84fd636d5c95",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 20, 2021"
+   }
+  },
+  {
+   "id": 96,
+   "date": "2021-02-21",
+   "category": "board",
+   "title": "Cooper board meets",
+   "description": "The Cooper Tire Board met with management, Goldman Sachs, and Jones Day to discuss and review the draft merger agreement and consider the proposed transaction.",
+   "disclosure": "On February 21, 2021, the Cooper Tire Board held a meeting together with members of management and representatives of Goldman Sachs and Jones Day, to discuss and review the draft merger agreement and to consider the proposed transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "a9cbdb7f-cc3a-4ec6-a5db-9f0e848457a5",
+   "mentionId": "84b4cbea-6e94-4c66-bee2-6c23a2143ab2",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 21, 2021"
+   }
+  },
+  {
+   "id": 97,
+   "date": "2021-02-22",
+   "category": "document",
+   "title": "Goldman Sachs delivers fairness opinion",
+   "description": "Goldman Sachs delivered its oral fairness opinion to the Cooper Tire Board, later confirmed in writing on February 22, 2021, stating the merger consideration was fair to Cooper Tire shareholders.",
+   "disclosure": "Goldman Sachs then rendered its oral opinion, which was subsequently confirmed by delivery of a written opinion dated February 22, 2021 to the Cooper Tire Board that, as of such date and based upon and subject to the factors and assumptions set forth in Goldman Sachs’ written opinion, the merger consideration to be paid to the holders (other than Goodyear and its affiliates) of shares of Cooper Tire common stock pursuant to the merger agreement was fair from a financial point of view to such holders.",
+   "dateKind": "stated",
+   "occurrenceId": "b79f525e-934c-47da-b952-0067e96f3327",
+   "mentionId": "2f932839-7f41-4d2b-b308-8302300e5543",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 22, 2021"
+   }
+  },
+  {
+   "id": 98,
+   "date": "2021-02-22",
+   "category": "board",
+   "title": "Cooper board meets",
+   "description": "The Cooper Tire Board unanimously adopted resolutions determining that the merger was fair to and in the best interests of the company.",
+   "disclosure": "Following further discussion, the Cooper Tire Board unanimously adopted resolutions which, among other things, determined that the merger is fair to and in the best interests of Cooper",
+   "dateKind": "interval",
+   "occurrenceId": "be1b8931-81eb-4116-883c-f35446c3e0f9",
+   "mentionId": "a2130146-82c6-4eb9-b623-56eac4ffa0de",
+   "dateStart": "2021-02-22",
+   "dateEnd": "2021-02-22",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 99,
+   "date": "2021-02-22",
+   "category": "document",
+   "title": "Draft shared",
+   "description": "Paul Weiss and Covington on Goodyear's side and Jones Day on Cooper Tire's side exchanged multiple drafts of the merger agreement and held discussions to resolve remaining open issues.",
+   "disclosure": "In connection therewith, Paul Weiss and Covington, on the one hand, and Jones Day, on the other hand, exchanged multiple drafts of the merger agreement, and the parties and their advisors held multiple discussions to resolve the remaining open issues.",
+   "dateKind": "contained",
+   "occurrenceId": "6632d420-1b41-4a55-95f9-82f37577ab55",
+   "mentionId": "ced3128b-f4e8-44a2-84c0-aad6d4b35ec6",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (79) as dated mention"
+   }
+  },
+  {
+   "id": 100,
+   "date": "2021-02-22",
+   "category": "document",
+   "title": "Definitive merger agreement executed",
+   "description": "Cooper Tire and Goodyear executed and delivered the merger agreement in the early morning hours of February 22, 2021.",
+   "disclosure": "In the early morning hours of February 22, 2021, the parties executed and delivered the merger agreement and the parties issued a joint press release announcing the transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "49618878-0ce8-4b59-8043-87d73677d578",
+   "mentionId": "835bcb9e-45cb-452d-a10b-7c0b32f6e5dc",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 22, 2021"
+   }
+  },
+  {
+   "id": 101,
+   "date": "2021-02-22",
+   "category": "other",
+   "title": "Transaction announced",
+   "description": "Cooper Tire and Goodyear issued a joint press release announcing the merger transaction.",
+   "disclosure": "In the early morning hours of February 22, 2021, the parties executed and delivered the merger agreement and the parties issued a joint press release announcing the transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "0ac46357-55cf-4fb1-84bb-1bfb7f7bd2e2",
+   "mentionId": "b768a26f-a54d-477e-ae68-afac76aa218b",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 22, 2021"
+   }
+  },
+  {
+   "id": 102,
+   "date": null,
+   "category": "other",
+   "title": "Cooper and The meet",
+   "description": "Over about ten days, Jones Day and Paul Weiss continued negotiating the merger agreement while Cooper Tire management met daily with Jones Day and Goldman Sachs on deal status.",
+   "disclosure": "Over the course of the next week and a half, the parties continued their due diligence investigations, representatives of Jones Day and representatives of Paul Weiss continued to negotiate terms of the merger agreement and members of Cooper Tire’s management team met daily with Jones Day and Goldman Sachs to discuss the status of negotiations with Goodyear generally, progress on responses to Goodyear’s due diligence requests, and the status of the draft merger agreement.",
+   "dateKind": "unresolved",
+   "occurrenceId": "d6ac06d2-1fb4-4fe8-b034-e65bacf95771",
+   "mentionId": "2bce0630-47f4-42fd-92d4-8340d343ff7b"
+  }
+ ],
+ "parties": [
+  {
+   "name": "Cooper Tire & Rubber Company",
+   "role": "Target",
+   "financialAdvisor": {
+    "firm": "Goldman Sachs & Co. LLC",
+    "people": []
+   },
+   "legalCounsel": {
+    "firm": "Jones Day / Stephen Zamansky",
+    "people": []
+   },
+   "individuals": [
+    {
+     "name": "Bradley Hughes",
+     "title": "President and Chief Executive Officer"
+    },
+    {
+     "name": "Phil Kortokrax",
+     "title": "Senior Vice President"
+    },
+    {
+     "name": "Board (Cooper Tire)",
+     "title": null
+    },
+    {
+     "name": "Zamansky",
+     "title": null
+    }
+   ]
+  },
+  {
+   "name": "The Goodyear Tire & Rubber Company",
+   "role": "Acquirer (Selected)",
+   "financialAdvisor": {
+    "firm": "Lazard",
+    "people": []
+   },
+   "legalCounsel": {
+    "firm": "Covington & Burling LLP / David Phillips / Paul, Weiss, Rifkind, Wharton & Garrison LLP",
+    "people": []
+   },
+   "financing": []
+  }
+ ],
+ "conflicts": [],
+ "documents": [
+  {
+   "id": 1,
+   "date": "2020-11-16",
+   "name": "NDA — Initial draft",
+   "type": "NDA",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "e741bcb4-d51e-4f5b-9ca0-0ac817565958",
+   "agreementType": "nda",
+   "counterparty": null,
+   "versionKind": "initial_draft",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 1,
+   "chainLength": 2,
+   "mentionId": "8b9ec088-1ba6-48fa-a969-602c9f2f86e5"
+  },
+  {
+   "id": 2,
+   "date": "2020-11-16",
+   "name": "NDA — Version (kind under review)",
+   "type": "NDA",
+   "from": "Jones Day",
+   "to": null,
+   "openTerms": [],
+   "agreementId": "e741bcb4-d51e-4f5b-9ca0-0ac817565958",
+   "agreementType": "nda",
+   "counterparty": null,
+   "versionKind": "unknown",
+   "versionSeq": 2,
+   "dateKind": "stated",
+   "chainId": 1,
+   "chainLength": 2,
+   "mentionId": "e6c91d83-b54a-4ff5-a0c0-7fa9dc053561"
+  },
+  {
+   "id": 3,
+   "date": "2020-11-20",
+   "name": "NDA (Goodyear) — Execution version",
+   "type": "NDA",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "bf354483-d68f-4422-91e3-5b168d205e9f",
+   "agreementType": "nda",
+   "counterparty": "Goodyear",
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 2,
+   "chainLength": 1,
+   "mentionId": "25097bc8-be97-40d3-86c7-45965ce58aa9"
+  },
+  {
+   "id": 4,
+   "date": "2020-11-23",
+   "name": "Disclosure Letter — Execution version",
+   "type": "Disclosure Letter",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "f2340006-5dc5-44fb-a697-1f0f85596464",
+   "agreementType": "disclosure_letter",
+   "counterparty": null,
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 3,
+   "chainLength": 3,
+   "mentionId": "a96cc7b3-1d0c-4a76-b439-df740917413b"
+  },
+  {
+   "id": 5,
+   "date": "2021-01-21",
+   "name": "Disclosure Letter — Execution version",
+   "type": "Disclosure Letter",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "f2340006-5dc5-44fb-a697-1f0f85596464",
+   "agreementType": "disclosure_letter",
+   "counterparty": null,
+   "versionKind": "execution",
+   "versionSeq": 2,
+   "dateKind": "stated",
+   "chainId": 3,
+   "chainLength": 3,
+   "mentionId": "7153989d-12ec-4dab-ab1a-b3ad4a5bacc9"
+  },
+  {
+   "id": 6,
+   "date": "2021-01-29",
+   "name": "Merger Agreement — Version (kind under review)",
+   "type": "Merger Agreement",
+   "from": "Paul, Weiss",
+   "to": "Jones Day",
+   "openTerms": [
+    "Closing certainty",
+    "Financing",
+    "Regulatory risk allocation",
+    "Employee benefits matters"
+   ],
+   "agreementId": "4f16d093-44c8-40db-bef0-d8fc4782d8ea",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "unknown",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 4,
+   "chainLength": 10,
+   "mentionId": "34a60e61-9b0a-4a0d-bf01-0931b9ab6e4e"
+  },
+  {
+   "id": 7,
+   "date": "2021-02-01",
+   "name": "Merger Agreement — Version (kind under review)",
+   "type": "Merger Agreement",
+   "from": "Jones Day",
+   "to": "Paul, Weiss",
+   "openTerms": [],
+   "agreementId": "4f16d093-44c8-40db-bef0-d8fc4782d8ea",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "unknown",
+   "versionSeq": 2,
+   "dateKind": "stated",
+   "chainId": 4,
+   "chainLength": 10,
+   "mentionId": "bd0ebdc5-e6a5-4dd3-9097-79bf62ca8479"
+  },
+  {
+   "id": 8,
+   "date": "2021-02-04",
+   "name": "Merger Agreement — Revised draft",
+   "type": "Merger Agreement",
+   "from": "Jones Day",
+   "to": "Paul, Weiss",
+   "openTerms": [],
+   "agreementId": "4f16d093-44c8-40db-bef0-d8fc4782d8ea",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "revised_draft",
+   "versionSeq": 3,
+   "dateKind": "stated",
+   "chainId": 4,
+   "chainLength": 10,
+   "mentionId": "a2682519-0bb4-4c85-a747-6013513a85e1"
+  },
+  {
+   "id": 9,
+   "date": "2021-02-05",
+   "name": "NDA (Party C) — Execution version",
+   "type": "NDA",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "bace48bc-6c7b-4ab9-9220-b73447d63a0d",
+   "agreementType": "nda",
+   "counterparty": "Party C",
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 5,
+   "chainLength": 2,
+   "mentionId": "614f4652-ebba-42d1-a740-f88000d15554"
+  },
+  {
+   "id": 10,
+   "date": "2021-02-05",
+   "name": "NDA (Party B) — Execution version",
+   "type": "NDA",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "5e30549a-d4ae-417e-9189-0c94ab327d98",
+   "agreementType": "nda",
+   "counterparty": "Party B",
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 6,
+   "chainLength": 1,
+   "mentionId": "a0e4e9eb-9dc2-4034-937f-0d8e59be3c0b"
+  },
+  {
+   "id": 11,
+   "date": "2021-02-08",
+   "name": "NDA (Party D) — Execution version",
+   "type": "NDA",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "e7bd412c-cc37-4bcf-85d0-cecca8e80f14",
+   "agreementType": "nda",
+   "counterparty": "Party D",
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 7,
+   "chainLength": 1,
+   "mentionId": "0c201084-f2b1-4685-beb1-e0d6f29a27dc"
+  },
+  {
+   "id": 12,
+   "date": "2021-02-09",
+   "name": "Merger Agreement — Version (kind under review)",
+   "type": "Merger Agreement",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "4f16d093-44c8-40db-bef0-d8fc4782d8ea",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "unknown",
+   "versionSeq": 4,
+   "dateKind": "stated",
+   "chainId": 4,
+   "chainLength": 10,
+   "mentionId": "4a9bd7f3-f67c-4f6c-9eff-84db7af4664b"
+  },
+  {
+   "id": 13,
+   "date": "2021-02-09",
+   "name": "NDA (Party C) — Execution version",
+   "type": "NDA",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "bace48bc-6c7b-4ab9-9220-b73447d63a0d",
+   "agreementType": "nda",
+   "counterparty": "Party C",
+   "versionKind": "execution",
+   "versionSeq": 2,
+   "dateKind": "stated",
+   "chainId": 5,
+   "chainLength": 2,
+   "mentionId": "263c6327-dce3-4dae-a86f-d018b0261b7f"
+  },
+  {
+   "id": 14,
+   "date": "2021-02-09",
+   "name": "Merger Agreement (Party C) — Mark-up",
+   "type": "Merger Agreement",
+   "from": "Jones Day",
+   "to": null,
+   "openTerms": [],
+   "agreementId": "2a83402a-f264-4893-8c77-435b4b92b3ab",
+   "agreementType": "merger_agreement",
+   "counterparty": "Party C",
+   "versionKind": "markup",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 8,
+   "chainLength": 1,
+   "mentionId": "693d7fb1-6dff-4d91-afbf-090e25d79be3"
+  },
+  {
+   "id": 15,
+   "date": "2021-02-11",
+   "name": "Merger Agreement — Revised draft",
+   "type": "Merger Agreement",
+   "from": "Paul, Weiss",
+   "to": "Jones Day",
+   "openTerms": [],
+   "agreementId": "4f16d093-44c8-40db-bef0-d8fc4782d8ea",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "revised_draft",
+   "versionSeq": 5,
+   "dateKind": "stated",
+   "chainId": 4,
+   "chainLength": 10,
+   "mentionId": "029fdef3-d8af-4e24-a35d-af57c6dc547d"
+  },
+  {
+   "id": 16,
+   "date": "2021-02-14",
+   "name": "Merger Agreement — Revised draft",
+   "type": "Merger Agreement",
+   "from": "Jones Day",
+   "to": "Paul, Weiss",
+   "openTerms": [],
+   "agreementId": "4f16d093-44c8-40db-bef0-d8fc4782d8ea",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "revised_draft",
+   "versionSeq": 6,
+   "dateKind": "stated",
+   "chainId": 4,
+   "chainLength": 10,
+   "mentionId": "d5462fb0-2bbe-4777-a9e3-b227947c5adb"
+  },
+  {
+   "id": 17,
+   "date": "2021-02-16",
+   "name": "Disclosure Letter — Execution version",
+   "type": "Disclosure Letter",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "f2340006-5dc5-44fb-a697-1f0f85596464",
+   "agreementType": "disclosure_letter",
+   "counterparty": null,
+   "versionKind": "execution",
+   "versionSeq": 3,
+   "dateKind": "stated",
+   "chainId": 3,
+   "chainLength": 3,
+   "mentionId": "7e64fef9-8800-49c1-be10-325af6980807"
+  },
+  {
+   "id": 18,
+   "date": "2021-02-18",
+   "name": "Merger Agreement — Version (kind under review)",
+   "type": "Merger Agreement",
+   "from": null,
+   "to": null,
+   "openTerms": [
+    "Financing",
+    "Regulatory risk allocation",
+    "Closing certainty provisions",
+    "Stock portion calculation"
+   ],
+   "agreementId": "4f16d093-44c8-40db-bef0-d8fc4782d8ea",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "unknown",
+   "versionSeq": 8,
+   "dateKind": "stated",
+   "chainId": 4,
+   "chainLength": 10,
+   "mentionId": "d081d377-7d90-40c4-b165-e561f08c82ec"
+  },
+  {
+   "id": 19,
+   "date": "2021-02-21",
+   "name": "Merger Agreement — Version (kind under review)",
+   "type": "Merger Agreement",
+   "from": "Jones Day",
+   "to": null,
+   "openTerms": [],
+   "agreementId": "4f16d093-44c8-40db-bef0-d8fc4782d8ea",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "unknown",
+   "versionSeq": 9,
+   "dateKind": "stated",
+   "chainId": 4,
+   "chainLength": 10,
+   "mentionId": "84b4cbea-6e94-4c66-bee2-6c23a2143ab2"
+  },
+  {
+   "id": 20,
+   "date": "2021-02-22",
+   "name": "Merger Agreement — Version (kind under review)",
+   "type": "Merger Agreement",
+   "from": "Paul, Weiss",
+   "to": "Covington & Burling",
+   "openTerms": [],
+   "agreementId": "4f16d093-44c8-40db-bef0-d8fc4782d8ea",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "unknown",
+   "versionSeq": 10,
+   "dateKind": "contained",
+   "chainId": 4,
+   "chainLength": 10,
+   "mentionId": "ced3128b-f4e8-44a2-84c0-aad6d4b35ec6"
+  },
+  {
+   "id": 21,
+   "date": "2021-02-22",
+   "name": "Merger Agreement (Goodyear) — Execution version",
+   "type": "Merger Agreement",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "202ff379-e384-446d-a190-7d8b3c4a78b3",
+   "agreementType": "merger_agreement",
+   "counterparty": "Goodyear",
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 9,
+   "chainLength": 2,
+   "mentionId": "835bcb9e-45cb-452d-a10b-7c0b32f6e5dc"
+  },
+  {
+   "id": 22,
+   "date": null,
+   "name": "Merger Agreement — Version (kind under review)",
+   "type": "Merger Agreement",
+   "from": "Jones Day",
+   "to": "Paul, Weiss",
+   "openTerms": [],
+   "agreementId": "4f16d093-44c8-40db-bef0-d8fc4782d8ea",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "unknown",
+   "versionSeq": 7,
+   "dateKind": "interval",
+   "chainId": 4,
+   "chainLength": 10,
+   "mentionId": "262cd069-643c-415b-b7b9-a4032d5a31a9"
+  },
+  {
+   "id": 23,
+   "date": null,
+   "name": "Merger Agreement (Goodyear) — Version (kind under review)",
+   "type": "Merger Agreement",
+   "from": "Jones Day",
+   "to": "Paul, Weiss",
+   "openTerms": [],
+   "agreementId": "202ff379-e384-446d-a190-7d8b3c4a78b3",
+   "agreementType": "merger_agreement",
+   "counterparty": "Goodyear",
+   "versionKind": "unknown",
+   "versionSeq": 2,
+   "dateKind": "unresolved",
+   "chainId": 9,
+   "chainLength": 2,
+   "mentionId": "2bce0630-47f4-42fd-92d4-8340d343ff7b"
+  }
+ ],
+ "funnel": [
+  {
+   "stage": "Parties contacted",
+   "count": 4
+  },
+  {
+   "stage": "Indications of interest received",
+   "count": 1
+  },
+  {
+   "stage": "Final offers submitted",
+   "count": 1
+  },
+  {
+   "stage": "Selected bidder",
+   "count": 1
+  }
+ ],
+ "termsEvolution": {
+  "dates": [
+   "2021-02-04",
+   "2021-02-09",
+   "2021-02-11",
+   "2021-02-14",
+   "2021-02-22"
+  ],
+  "drafts": [
+   "Initial draft",
+   "Mark-up",
+   "Revised draft",
+   "Revised draft",
+   "Definitive agreement"
+  ],
+  "terms": [
+   {
+    "term": "Consideration",
+    "values": [
+     "$53.50/share",
+     "$53.50/share",
+     "$53.50/share",
+     "$53.50/share",
+     "$41.75/share cash + 0.907x stock"
+    ]
+   }
+  ]
+ },
+ "agreements": [
+  {
+   "id": 1,
+   "agreementId": "e741bcb4-d51e-4f5b-9ca0-0ac817565958",
+   "type": "NDA",
+   "agreementType": "nda",
+   "counterparty": null,
+   "versions": [
+    {
+     "date": "2020-11-16",
+     "dateKind": "stated",
+     "versionKind": "initial_draft",
+     "versionSeq": 1,
+     "kindLabel": "Initial draft",
+     "from": null,
+     "to": null,
+     "mentionId": "8b9ec088-1ba6-48fa-a969-602c9f2f86e5",
+     "quote": "On November 16, 2020, Mr. Zamansky had a discussion with Mr. Phillips regarding entering into a confidentiality agreement and Goodyear’s information requests. Later that day, representatives of Jones Day sent to Mr. Phillips a draft confid…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=8b9ec088-1ba6-48fa-a969-602c9f2f86e5#mk-8b9ec088-1ba6-48fa-a969-602c9f2f86e5"
+    },
+    {
+     "date": "2020-11-16",
+     "dateKind": "stated",
+     "versionKind": "unknown",
+     "versionSeq": 2,
+     "kindLabel": "Version (kind under review)",
+     "from": "Jones Day",
+     "to": null,
+     "mentionId": "e6c91d83-b54a-4ff5-a0c0-7fa9dc053561",
+     "quote": "On November 16, 2020, Mr. Zamansky had a discussion with Mr. Phillips regarding entering into a confidentiality agreement and Goodyear’s information requests. Later that day, representatives of Jones Day sent to Mr. Phillips a draft confid…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=e6c91d83-b54a-4ff5-a0c0-7fa9dc053561#mk-e6c91d83-b54a-4ff5-a0c0-7fa9dc053561"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "agreementId": "bf354483-d68f-4422-91e3-5b168d205e9f",
+   "type": "NDA",
+   "agreementType": "nda",
+   "counterparty": "Goodyear",
+   "versions": [
+    {
+     "date": "2020-11-20",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "25097bc8-be97-40d3-86c7-45965ce58aa9",
+     "quote": "Cooper Tire and Goodyear executed the mutual confidentiality agreement on November 20, 2020.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=25097bc8-be97-40d3-86c7-45965ce58aa9#mk-25097bc8-be97-40d3-86c7-45965ce58aa9"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "agreementId": "f2340006-5dc5-44fb-a697-1f0f85596464",
+   "type": "Disclosure Letter",
+   "agreementType": "disclosure_letter",
+   "counterparty": null,
+   "versions": [
+    {
+     "date": "2020-11-23",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "a96cc7b3-1d0c-4a76-b439-df740917413b",
+     "quote": "On November 23, 2020, Goldman Sachs delivered to Cooper Tire a relationship disclosure letter.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=a96cc7b3-1d0c-4a76-b439-df740917413b#mk-a96cc7b3-1d0c-4a76-b439-df740917413b"
+    },
+    {
+     "date": "2021-01-21",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 2,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "7153989d-12ec-4dab-ab1a-b3ad4a5bacc9",
+     "quote": "Also on January 21, 2021, Goldman Sachs delivered to Cooper Tire an updated relationship disclosure letter.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=7153989d-12ec-4dab-ab1a-b3ad4a5bacc9#mk-7153989d-12ec-4dab-ab1a-b3ad4a5bacc9"
+    },
+    {
+     "date": "2021-02-16",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 3,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "7e64fef9-8800-49c1-be10-325af6980807",
+     "quote": "Also on February 16, 2021, Goldman Sachs delivered to Cooper Tire an updated relationship disclosure letter.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=7e64fef9-8800-49c1-be10-325af6980807#mk-7e64fef9-8800-49c1-be10-325af6980807"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "agreementId": "4f16d093-44c8-40db-bef0-d8fc4782d8ea",
+   "type": "Merger Agreement",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versions": [
+    {
+     "date": "2021-01-29",
+     "dateKind": "stated",
+     "versionKind": "unknown",
+     "versionSeq": 1,
+     "kindLabel": "Version (kind under review)",
+     "from": "Paul, Weiss",
+     "to": "Jones Day",
+     "mentionId": "34a60e61-9b0a-4a0d-bf01-0931b9ab6e4e",
+     "quote": "On January 29, 2021, Paul Weiss sent a draft merger agreement to Jones Day.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=34a60e61-9b0a-4a0d-bf01-0931b9ab6e4e#mk-34a60e61-9b0a-4a0d-bf01-0931b9ab6e4e"
+    },
+    {
+     "date": "2021-02-01",
+     "dateKind": "stated",
+     "versionKind": "unknown",
+     "versionSeq": 2,
+     "kindLabel": "Version (kind under review)",
+     "from": "Jones Day",
+     "to": "Paul, Weiss",
+     "mentionId": "bd0ebdc5-e6a5-4dd3-9097-79bf62ca8479",
+     "quote": "On February 1, 2021, representatives of Jones Day engaged in high-level discussions with representatives of Paul Weiss regarding the issues identified by Cooper Tire and its advisors with Goodyear’s draft merger agreement, including provis…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=bd0ebdc5-e6a5-4dd3-9097-79bf62ca8479#mk-bd0ebdc5-e6a5-4dd3-9097-79bf62ca8479"
+    },
+    {
+     "date": "2021-02-04",
+     "dateKind": "stated",
+     "versionKind": "revised_draft",
+     "versionSeq": 3,
+     "kindLabel": "Revised draft",
+     "from": "Jones Day",
+     "to": "Paul, Weiss",
+     "mentionId": "a2682519-0bb4-4c85-a747-6013513a85e1",
+     "quote": "On February 4, 2021, Jones Day sent a revised draft merger agreement to Paul Weiss.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=a2682519-0bb4-4c85-a747-6013513a85e1#mk-a2682519-0bb4-4c85-a747-6013513a85e1"
+    },
+    {
+     "date": "2021-02-09",
+     "dateKind": "stated",
+     "versionKind": "unknown",
+     "versionSeq": 4,
+     "kindLabel": "Version (kind under review)",
+     "from": null,
+     "to": null,
+     "mentionId": "4a9bd7f3-f67c-4f6c-9eff-84db7af4664b",
+     "quote": "On February 9, 2021, Mr. Zamansky and Mr. Phillips discussed a number of open items remaining in the transaction, including those open items remaining in the draft merger agreement.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=4a9bd7f3-f67c-4f6c-9eff-84db7af4664b#mk-4a9bd7f3-f67c-4f6c-9eff-84db7af4664b"
+    },
+    {
+     "date": "2021-02-11",
+     "dateKind": "stated",
+     "versionKind": "revised_draft",
+     "versionSeq": 5,
+     "kindLabel": "Revised draft",
+     "from": "Paul, Weiss",
+     "to": "Jones Day",
+     "mentionId": "029fdef3-d8af-4e24-a35d-af57c6dc547d",
+     "quote": "On February 11, 2021, Paul Weiss sent to Jones Day a revised draft of the merger agreement.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=029fdef3-d8af-4e24-a35d-af57c6dc547d#mk-029fdef3-d8af-4e24-a35d-af57c6dc547d"
+    },
+    {
+     "date": "2021-02-14",
+     "dateKind": "stated",
+     "versionKind": "revised_draft",
+     "versionSeq": 6,
+     "kindLabel": "Revised draft",
+     "from": "Jones Day",
+     "to": "Paul, Weiss",
+     "mentionId": "d5462fb0-2bbe-4777-a9e3-b227947c5adb",
+     "quote": "On February 14, 2021, Jones Day sent a revised draft of the merger agreement to Paul Weiss.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=d5462fb0-2bbe-4777-a9e3-b227947c5adb#mk-d5462fb0-2bbe-4777-a9e3-b227947c5adb"
+    },
+    {
+     "date": null,
+     "dateKind": "interval",
+     "versionKind": "unknown",
+     "versionSeq": 7,
+     "kindLabel": "Version (kind under review)",
+     "from": "Jones Day",
+     "to": "Paul, Weiss",
+     "mentionId": "262cd069-643c-415b-b7b9-a4032d5a31a9",
+     "quote": "Over the course of the next week, Jones Day and Paul Weiss exchanged multiple drafts of the merger agreement.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=262cd069-643c-415b-b7b9-a4032d5a31a9#mk-262cd069-643c-415b-b7b9-a4032d5a31a9"
+    },
+    {
+     "date": "2021-02-18",
+     "dateKind": "stated",
+     "versionKind": "unknown",
+     "versionSeq": 8,
+     "kindLabel": "Version (kind under review)",
+     "from": null,
+     "to": null,
+     "mentionId": "d081d377-7d90-40c4-b165-e561f08c82ec",
+     "quote": "Over the course of February 18, 2021 and February 19, 2021, the Cooper Tire Board held a regularly scheduled meeting of the directors. Among other matters discussed at the meeting, Messrs. Hughes and Zamansky led a discussion updating the…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=d081d377-7d90-40c4-b165-e561f08c82ec#mk-d081d377-7d90-40c4-b165-e561f08c82ec"
+    },
+    {
+     "date": "2021-02-21",
+     "dateKind": "stated",
+     "versionKind": "unknown",
+     "versionSeq": 9,
+     "kindLabel": "Version (kind under review)",
+     "from": "Jones Day",
+     "to": null,
+     "mentionId": "84b4cbea-6e94-4c66-bee2-6c23a2143ab2",
+     "quote": "On February 21, 2021, the Cooper Tire Board held a meeting together with members of management and representatives of Goldman Sachs and Jones Day, to discuss and review the draft merger agreement and to consider the proposed transaction.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=84b4cbea-6e94-4c66-bee2-6c23a2143ab2#mk-84b4cbea-6e94-4c66-bee2-6c23a2143ab2"
+    },
+    {
+     "date": "2021-02-22",
+     "dateKind": "contained",
+     "versionKind": "unknown",
+     "versionSeq": 10,
+     "kindLabel": "Version (kind under review)",
+     "from": "Paul, Weiss",
+     "to": "Covington & Burling",
+     "mentionId": "ced3128b-f4e8-44a2-84c0-aad6d4b35ec6",
+     "quote": "In connection therewith, Paul Weiss and Covington, on the one hand, and Jones Day, on the other hand, exchanged multiple drafts of the merger agreement, and the parties and their advisors held multiple discussions to resolve the remaining…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=ced3128b-f4e8-44a2-84c0-aad6d4b35ec6#mk-ced3128b-f4e8-44a2-84c0-aad6d4b35ec6"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "agreementId": "bace48bc-6c7b-4ab9-9220-b73447d63a0d",
+   "type": "NDA",
+   "agreementType": "nda",
+   "counterparty": "Party C",
+   "versions": [
+    {
+     "date": "2021-02-05",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "614f4652-ebba-42d1-a740-f88000d15554",
+     "quote": "Representatives of Goldman Sachs reached out to Party C on February 5, 2021, and Goldman Sachs (on behalf of Cooper Tire) and Party C entered into a confidentiality agreement to disclose Cooper Tire’s identity on that same day.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=614f4652-ebba-42d1-a740-f88000d15554#mk-614f4652-ebba-42d1-a740-f88000d15554"
+    },
+    {
+     "date": "2021-02-09",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 2,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "263c6327-dce3-4dae-a86f-d018b0261b7f",
+     "quote": "On February 9, 2021, Cooper Tire and Party C entered into a confidentiality agreement, which included customary non-disclosure provisions and a standstill arrangement.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=263c6327-dce3-4dae-a86f-d018b0261b7f#mk-263c6327-dce3-4dae-a86f-d018b0261b7f"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "agreementId": "5e30549a-d4ae-417e-9189-0c94ab327d98",
+   "type": "NDA",
+   "agreementType": "nda",
+   "counterparty": "Party B",
+   "versions": [
+    {
+     "date": "2021-02-05",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "a0e4e9eb-9dc2-4034-937f-0d8e59be3c0b",
+     "quote": "Representatives of Goldman Sachs reached out to Party B on February 5, 2021, and Goldman Sachs (on behalf of Cooper Tire) and Party B entered into a confidentiality agreement to disclose Cooper Tire’s identity on that same day.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=a0e4e9eb-9dc2-4034-937f-0d8e59be3c0b#mk-a0e4e9eb-9dc2-4034-937f-0d8e59be3c0b"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "agreementId": "e7bd412c-cc37-4bcf-85d0-cecca8e80f14",
+   "type": "NDA",
+   "agreementType": "nda",
+   "counterparty": "Party D",
+   "versions": [
+    {
+     "date": "2021-02-08",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "0c201084-f2b1-4685-beb1-e0d6f29a27dc",
+     "quote": "Representatives of Goldman Sachs reached out to Party D on February 5, 2021, and Goldman Sachs (on behalf of Cooper Tire) and Party D entered into a confidentiality agreement to disclose Cooper Tire’s identity on February 8, 2021.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=0c201084-f2b1-4685-beb1-e0d6f29a27dc#mk-0c201084-f2b1-4685-beb1-e0d6f29a27dc"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "agreementId": "2a83402a-f264-4893-8c77-435b4b92b3ab",
+   "type": "Merger Agreement",
+   "agreementType": "merger_agreement",
+   "counterparty": "Party C",
+   "versions": [
+    {
+     "date": "2021-02-09",
+     "dateKind": "stated",
+     "versionKind": "markup",
+     "versionSeq": 1,
+     "kindLabel": "Mark-up",
+     "from": "Jones Day",
+     "to": null,
+     "mentionId": "693d7fb1-6dff-4d91-afbf-090e25d79be3",
+     "quote": "Also on February 9, 2021, representatives of Goldman Sachs and Jones Day delivered a draft merger agreement to Party C and requested that Party C submit its proposal by February 14, 2021, including a markup of the draft merger agreement.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=693d7fb1-6dff-4d91-afbf-090e25d79be3#mk-693d7fb1-6dff-4d91-afbf-090e25d79be3"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "agreementId": "202ff379-e384-446d-a190-7d8b3c4a78b3",
+   "type": "Merger Agreement",
+   "agreementType": "merger_agreement",
+   "counterparty": "Goodyear",
+   "versions": [
+    {
+     "date": "2021-02-22",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "835bcb9e-45cb-452d-a10b-7c0b32f6e5dc",
+     "quote": "In the early morning hours of February 22, 2021, the parties executed and delivered the merger agreement and the parties issued a joint press release announcing the transaction.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=835bcb9e-45cb-452d-a10b-7c0b32f6e5dc#mk-835bcb9e-45cb-452d-a10b-7c0b32f6e5dc"
+    },
+    {
+     "date": null,
+     "dateKind": "unresolved",
+     "versionKind": "unknown",
+     "versionSeq": 2,
+     "kindLabel": "Version (kind under review)",
+     "from": "Jones Day",
+     "to": "Paul, Weiss",
+     "mentionId": "2bce0630-47f4-42fd-92d4-8340d343ff7b",
+     "quote": "Over the course of the next week and a half, the parties continued their due diligence investigations, representatives of Jones Day and representatives of Paul Weiss continued to negotiate terms of the merger agreement and members of Coope…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=2bce0630-47f4-42fd-92d4-8340d343ff7b#mk-2bce0630-47f4-42fd-92d4-8340d343ff7b"
+    }
+   ]
+  }
+ ],
+ "advisorCoverage": [
+  {
+   "firm": "Covington & Burling",
+   "fullName": "Covington & Burling LLP",
+   "kind": "counsel",
+   "state": "nothing_on_record",
+   "roles": [
+    "bidder_specialty_counsel"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  },
+  {
+   "firm": "David Phillips",
+   "fullName": "David Phillips",
+   "kind": "counsel",
+   "state": "nothing_on_record",
+   "roles": [
+    "bidder_legal_counsel"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  },
+  {
+   "firm": "Jones Day",
+   "fullName": "Jones Day",
+   "kind": "counsel",
+   "state": "nothing_on_record",
+   "roles": [
+    "target_legal_counsel"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  },
+  {
+   "firm": "Paul, Weiss",
+   "fullName": "Paul, Weiss, Rifkind, Wharton & Garrison LLP",
+   "kind": "counsel",
+   "state": "nothing_on_record",
+   "roles": [
+    "bidder_legal_counsel"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  },
+  {
+   "firm": "Stephen Zamansky",
+   "fullName": "Stephen Zamansky",
+   "kind": "counsel",
+   "state": "nothing_on_record",
+   "roles": [
+    "target_legal_counsel"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  },
+  {
+   "firm": "Goldman Sachs",
+   "fullName": "Goldman Sachs & Co. LLC",
+   "kind": "financial_advisor",
+   "state": "letter",
+   "roles": [
+    "target_financial_advisor"
+   ],
+   "letters": 3,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  },
+  {
+   "firm": "Lazard",
+   "fullName": "Lazard",
+   "kind": "financial_advisor",
+   "state": "nothing_on_record",
+   "roles": [
+    "bidder_financial_advisor"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  }
+ ],
+ "priceChart": {
+  "series": [
+   {
+    "bidder": "The Goodyear Tire & Rubber Company",
+    "isWinner": true,
+    "points": [
+     {
+      "date": "2020-10-13",
+      "kind": "priced",
+      "cash": 44,
+      "label": "$44"
+     },
+     {
+      "date": "2020-10-14",
+      "kind": "priced",
+      "cash": 44,
+      "label": "$44"
+     },
+     {
+      "date": "2020-11-04",
+      "kind": "priced",
+      "cash": 45.5,
+      "label": "$45.50"
+     },
+     {
+      "date": "2021-01-12",
+      "kind": "priced",
+      "cash": 52.5,
+      "label": "$52.50"
+     },
+     {
+      "date": "2021-01-18",
+      "kind": "priced",
+      "cash": 53.5,
+      "label": "$53.50"
+     },
+     {
+      "date": "2021-02-22",
+      "kind": "final",
+      "cash": 41.75,
+      "label": "$41.75 0.907x stock"
+     }
+    ]
+   }
+  ],
+  "exits": [],
+  "exclusivity": []
+ },
+ "termsSource": "positions",
+ "termThreads": [
+  {
+   "counterparty": "Goodyear",
+   "termKey": "consideration_mix",
+   "positions": [
+    {
+     "value": "cash and stock offer",
+     "valueNumeric": null,
+     "unit": null,
+     "proposedBy": null,
+     "directedAt": null,
+     "channel": "call",
+     "proposalGroupId": "02401c84-ada1-4aea-9fb7-4619fb57215d",
+     "date": "2020-09-09",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "592af9ea-dcec-4f3f-be8c-ddfc5c40fdbf",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=592af9ea-dcec-4f3f-be8c-ddfc5c40fdbf#mk-592af9ea-dcec-4f3f-be8c-ddfc5c40fdbf"
+    },
+    {
+     "value": "$35.21 in cash and 0.914 of a share of Goodyear common stock in exchange for each Cooper Tire share",
+     "valueNumeric": 35.21,
+     "unit": "usd_per_share",
+     "proposedBy": "Goodyear",
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "84f2fbe8-0cba-4725-9ea1-f0ff8097be56",
+     "date": "2020-10-14",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "6aa76362-2d9a-44f2-92f4-3dd5b01e85f7",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=6aa76362-2d9a-44f2-92f4-3dd5b01e85f7#mk-6aa76362-2d9a-44f2-92f4-3dd5b01e85f7"
+    },
+    {
+     "value": "consisting of cash and stock consideration",
+     "valueNumeric": null,
+     "unit": null,
+     "proposedBy": "Goodyear",
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "90f20ec7-c133-4528-86aa-d1c554f7c92d",
+     "date": "2020-11-04",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "44e16d0c-05c2-4a76-a59e-f2bbdee1ab22",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=44e16d0c-05c2-4a76-a59e-f2bbdee1ab22#mk-44e16d0c-05c2-4a76-a59e-f2bbdee1ab22"
+    },
+    {
+     "value": "willingness to base the share consideration portion of the offer price on the ten-day weighted average stock price of Goodyear common stock, which as of the close of business on such date was $13.56",
+     "valueNumeric": 13.56,
+     "unit": "usd_per_share",
+     "proposedBy": null,
+     "directedAt": null,
+     "channel": "email",
+     "proposalGroupId": "0ef0eb27-85d8-4aaa-933f-66ff654df255",
+     "date": "2021-02-19",
+     "dateKind": "contained",
+     "isFinal": false,
+     "mentionId": "c7a98e99-1dd8-4884-a55a-03ca5178fe2a",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=c7a98e99-1dd8-4884-a55a-03ca5178fe2a#mk-c7a98e99-1dd8-4884-a55a-03ca5178fe2a"
+    },
+    {
+     "value": "$41.75 per share in cash and 0.907 of a share of Goodyear common stock",
+     "valueNumeric": 0.907,
+     "unit": "ratio",
+     "proposedBy": null,
+     "directedAt": null,
+     "channel": "call",
+     "proposalGroupId": "d02a0ca7-af97-403a-84a7-d2847470ee48",
+     "date": "2021-02-20",
+     "dateKind": "stated",
+     "isFinal": true,
+     "mentionId": "f2bc03ad-ba05-4f75-8f78-f9b60ea5f2ac",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=f2bc03ad-ba05-4f75-8f78-f9b60ea5f2ac#mk-f2bc03ad-ba05-4f75-8f78-f9b60ea5f2ac"
+    }
+   ]
+  },
+  {
+   "counterparty": "Goodyear",
+   "termKey": "nda_standstill",
+   "positions": [
+    {
+     "value": "an 18-month standstill provision",
+     "valueNumeric": 18,
+     "unit": "other",
+     "proposedBy": null,
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "5fcbaf16-971d-4d47-aff6-4dc828889895",
+     "date": "2020-11-16",
+     "dateKind": "stated",
+     "isFinal": true,
+     "mentionId": "25bf5627-2ee2-44f6-be46-1b744be2b2b4",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=25bf5627-2ee2-44f6-be46-1b744be2b2b4#mk-25bf5627-2ee2-44f6-be46-1b744be2b2b4"
+    }
+   ]
+  },
+  {
+   "counterparty": "Goodyear",
+   "termKey": "other",
+   "positions": [
+    {
+     "value": "Cooper Tire’s desire for assurances on closing certainty",
+     "valueNumeric": null,
+     "unit": null,
+     "proposedBy": null,
+     "directedAt": "Goodyear",
+     "channel": null,
+     "proposalGroupId": "c2d45942-947f-47ea-b81a-f5e14366c4fe",
+     "date": "2021-01-18",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "cec120a7-5335-4551-b6c2-605f34fb1496",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=cec120a7-5335-4551-b6c2-605f34fb1496#mk-cec120a7-5335-4551-b6c2-605f34fb1496"
+    }
+   ]
+  },
+  {
+   "counterparty": "Goodyear",
+   "termKey": "price_per_share",
+   "positions": [
+    {
+     "value": "approximately $44.00 per Cooper Tire share based on Goodyear’s then-current share price",
+     "valueNumeric": 44,
+     "unit": "usd_per_share",
+     "proposedBy": "Goodyear",
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "ca56cd23-7177-4afa-b5bb-b5d5281d67b2",
+     "date": "2020-10-13",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "da58f751-1d87-44dd-ae49-25ccc58e3000",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=da58f751-1d87-44dd-ae49-25ccc58e3000#mk-da58f751-1d87-44dd-ae49-25ccc58e3000"
+    },
+    {
+     "value": "a value of a $44.00 per share of Cooper Tire common stock",
+     "valueNumeric": 44,
+     "unit": "usd_per_share",
+     "proposedBy": "Goodyear",
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "84f2fbe8-0cba-4725-9ea1-f0ff8097be56",
+     "date": "2020-10-14",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "6aa76362-2d9a-44f2-92f4-3dd5b01e85f7",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=6aa76362-2d9a-44f2-92f4-3dd5b01e85f7#mk-6aa76362-2d9a-44f2-92f4-3dd5b01e85f7"
+    },
+    {
+     "value": "$45.50 per share",
+     "valueNumeric": 45.5,
+     "unit": "usd_per_share",
+     "proposedBy": "Goodyear",
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "90f20ec7-c133-4528-86aa-d1c554f7c92d",
+     "date": "2020-11-04",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "44e16d0c-05c2-4a76-a59e-f2bbdee1ab22",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=44e16d0c-05c2-4a76-a59e-f2bbdee1ab22#mk-44e16d0c-05c2-4a76-a59e-f2bbdee1ab22"
+    },
+    {
+     "value": "$52.50 per share",
+     "valueNumeric": 52.5,
+     "unit": "usd_per_share",
+     "proposedBy": "Goodyear",
+     "directedAt": null,
+     "channel": "call",
+     "proposalGroupId": "e81a0c76-9c1f-47d2-ae39-f8c178ac6e95",
+     "date": "2021-01-12",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "c58b3eac-e60d-4a83-be1f-e07d19a99faa",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=c58b3eac-e60d-4a83-be1f-e07d19a99faa#mk-c58b3eac-e60d-4a83-be1f-e07d19a99faa"
+    },
+    {
+     "value": "$53.50",
+     "valueNumeric": 53.5,
+     "unit": "usd_per_share",
+     "proposedBy": "Goodyear",
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "19791c00-6fca-4e77-9424-5ac684a4e13c",
+     "date": "2021-01-18",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "cec120a7-5335-4551-b6c2-605f34fb1496",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=cec120a7-5335-4551-b6c2-605f34fb1496#mk-cec120a7-5335-4551-b6c2-605f34fb1496"
+    },
+    {
+     "value": "$53.50",
+     "valueNumeric": 53.5,
+     "unit": "usd_per_share",
+     "proposedBy": "Goodyear",
+     "directedAt": null,
+     "channel": null,
+     "proposalGroupId": "029ec065-d037-42fc-9b98-05048c2daa1b",
+     "date": "2021-01-20",
+     "dateKind": "stated",
+     "isFinal": false,
+     "mentionId": "297071f3-b72a-4ceb-9fc0-ab3111866904",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=297071f3-b72a-4ceb-9fc0-ab3111866904#mk-297071f3-b72a-4ceb-9fc0-ab3111866904"
+    },
+    {
+     "value": "$41.75 per share in cash and 0.907 of a share of Goodyear common stock",
+     "valueNumeric": 41.75,
+     "unit": "usd_per_share",
+     "proposedBy": null,
+     "directedAt": null,
+     "channel": "call",
+     "proposalGroupId": "d02a0ca7-af97-403a-84a7-d2847470ee48",
+     "date": "2021-02-20",
+     "dateKind": "stated",
+     "isFinal": true,
+     "mentionId": "f2bc03ad-ba05-4f75-8f78-f9b60ea5f2ac",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=f2bc03ad-ba05-4f75-8f78-f9b60ea5f2ac#mk-f2bc03ad-ba05-4f75-8f78-f9b60ea5f2ac"
+    }
+   ]
+  },
+  {
+   "counterparty": "Party C",
+   "termKey": "nda_standstill",
+   "positions": [
+    {
+     "value": "included customary non-disclosure provisions and a standstill arrangement",
+     "valueNumeric": null,
+     "unit": null,
+     "proposedBy": null,
+     "directedAt": "Party C",
+     "channel": null,
+     "proposalGroupId": "8cbef3d0-450a-49bb-b68f-cbc1785ff320",
+     "date": "2021-02-09",
+     "dateKind": "stated",
+     "isFinal": true,
+     "mentionId": "263c6327-dce3-4dae-a86f-d018b0261b7f",
+     "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=263c6327-dce3-4dae-a86f-d018b0261b7f#mk-263c6327-dce3-4dae-a86f-d018b0261b7f"
+    }
+   ]
+  }
+ ],
+ "postureMarkers": [
+  {
+   "date": "2020-08-25",
+   "dateKind": "contained",
+   "actor": null,
+   "directedAt": "Goodyear",
+   "stance": "closing_certainty_demand",
+   "description": "for any proposal to be seriously considered, it would need to offer a compelling combination of value to Cooper Tire stockholders, coupled with strong assurances regarding closing certainty",
+   "channel": null,
+   "mentionId": "f2f56f37-1f4d-48fc-813d-979558b38e05"
+  },
+  {
+   "date": "2021-02-09",
+   "dateKind": "stated",
+   "actor": null,
+   "directedAt": "Party C",
+   "stance": "deadline_ultimatum",
+   "description": "requested that Party C submit its proposal by February 14, 2021, including a markup of the draft merger agreement",
+   "channel": null,
+   "mentionId": "693d7fb1-6dff-4d91-afbf-090e25d79be3"
+  },
+  {
+   "date": "2020-09-16",
+   "dateKind": "contained",
+   "actor": null,
+   "directedAt": null,
+   "stance": "stalling_tactic",
+   "description": "he indicated that further responses from Cooper Tire at such time would be premature and could not be provided",
+   "channel": null,
+   "mentionId": "b1c177ba-2567-449c-a5b2-f56d1aee0113"
+  },
+  {
+   "date": "2020-10-31",
+   "dateKind": "stated",
+   "actor": null,
+   "directedAt": null,
+   "stance": "price_floor_demand",
+   "description": "the Cooper Tire Board had concluded that Goodyear’s proposal was not sufficient, but that Cooper Tire would be open to considering a revised proposal",
+   "channel": null,
+   "mentionId": "b2464b3d-6461-470c-98cf-81e344d2f599"
+  },
+  {
+   "date": "2020-10-29",
+   "dateKind": "contained",
+   "actor": null,
+   "directedAt": "Goodyear",
+   "stance": "price_floor_demand",
+   "description": "their proposal was not sufficiently compelling to engage in further discussions, but that Cooper Tire would be open to considering a revised proposal",
+   "channel": null,
+   "mentionId": "338e08ef-df9f-40f3-8081-d642d6722457"
+  },
+  {
+   "date": "2020-11-11",
+   "dateKind": "contained",
+   "actor": null,
+   "directedAt": "Goodyear",
+   "stance": "price_floor_demand",
+   "description": "the revised proposal was not sufficiently compelling to proceed with the proposed transaction or enter into full due diligence with Goodyear",
+   "channel": null,
+   "mentionId": "67c392db-cdb0-4c8a-a6c8-5810e346e6cb"
+  },
+  {
+   "date": "2020-11-14",
+   "dateKind": "stated",
+   "actor": null,
+   "directedAt": null,
+   "stance": "price_floor_demand",
+   "description": "the Cooper Tire Board had concluded that Goodyear’s proposal was still not sufficient",
+   "channel": "call",
+   "mentionId": "cafe3e5f-5faa-4e31-bbce-298bdbdab73f"
+  },
+  {
+   "date": "2021-01-19",
+   "dateKind": "stated",
+   "actor": "Goodyear",
+   "directedAt": null,
+   "stance": "best_and_final",
+   "description": "conveyed Goodyear’s assertion that this was its best and final offer",
+   "channel": "meeting",
+   "mentionId": "89151789-24eb-4b32-81a0-2463d08c8784"
+  },
+  {
+   "date": "2021-01-12",
+   "dateKind": "stated",
+   "actor": "Goodyear",
+   "directedAt": null,
+   "stance": "price_ceiling_claim",
+   "description": "this revised offer was at the upper limit of the price that Goodyear was willing to pay",
+   "channel": "call",
+   "mentionId": "c58b3eac-e60d-4a83-be1f-e07d19a99faa"
+  },
+  {
+   "date": "2021-01-12",
+   "dateKind": "stated",
+   "actor": "Goodyear",
+   "directedAt": null,
+   "stance": "urgency_pressure",
+   "description": "Goodyear desired to move quickly if the parties were to proceed with pursuing a transaction",
+   "channel": "call",
+   "mentionId": "c58b3eac-e60d-4a83-be1f-e07d19a99faa"
+  },
+  {
+   "date": "2021-01-18",
+   "dateKind": "stated",
+   "actor": "Goodyear",
+   "directedAt": null,
+   "stance": "best_and_final",
+   "description": "which Mr. Kramer indicated would be Goodyear’s best and final offer",
+   "channel": null,
+   "mentionId": "cec120a7-5335-4551-b6c2-605f34fb1496"
+  },
+  {
+   "date": "2021-01-20",
+   "dateKind": "stated",
+   "actor": null,
+   "directedAt": null,
+   "stance": "closing_certainty_demand",
+   "description": "Mr. Hughes also emphasized the need for assurances as to closing certainty for Cooper Tire in order for Cooper Tire to proceed.",
+   "channel": null,
+   "mentionId": "297071f3-b72a-4ceb-9fc0-ab3111866904"
+  },
+  {
+   "date": "2021-01-21",
+   "dateKind": "stated",
+   "actor": "Jones Day",
+   "directedAt": "Paul, Weiss, Rifkind, Wharton & Garrison LLP",
+   "stance": "closing_certainty_demand",
+   "description": "Cooper Tire’s particular concerns regarding closing certainty in light of the previous failed merger in 2013 between Cooper Tire and Apollo Tyres Ltd.",
+   "channel": "call",
+   "mentionId": "7e747a3e-9212-43a1-bad3-406058fc8bd9"
+  }
+ ],
+ "resolved": {
+  "resolverVersion": "v2.0.0",
+  "occurrences": 102,
+  "references": 0,
+  "retellings": 0,
+  "dateKinds": {
+   "stated": 87,
+   "contained": 11,
+   "interval": 3,
+   "unresolved": 1
+  }
+ },
+ "_basis": {
+  "daysFirstContactToSigning": {
+   "formula": "daysBetween(firstContactDate, signingDate)",
+   "inputs": [
+    {
+     "name": "firstContactDate",
+     "value": "2020-08-19",
+     "source": {
+      "kind": "mention",
+      "mentionId": "9f531727-03cb-40e2-a6a3-183ab6102295",
+      "quote": "On August 19, 2020, Bradley Hughes, President and Chief Executive Officer of Cooper Tire, had dinner with Richard Kramer, Chairman, Chief Executive Officer and President of Goodyear, and Darren Wells, Executive Vice President and Chief Fin…",
+      "citation": {
+       "filing_version_id": "6d9df795-b75e-47f3-8401-9619d93e0e85",
+       "char_start": 216913,
+       "char_end": 217419
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=9f531727-03cb-40e2-a6a3-183ab6102295#mk-9f531727-03cb-40e2-a6a3-183ab6102295"
+     }
+    },
+    {
+     "name": "signingDate",
+     "value": "2021-02-22",
+     "source": {
+      "kind": "mention",
+      "mentionId": "835bcb9e-45cb-452d-a10b-7c0b32f6e5dc",
+      "quote": "In the early morning hours of February 22, 2021, the parties executed and delivered the merger agreement and the parties issued a joint press release announcing the transaction.",
+      "citation": {
+       "filing_version_id": "6d9df795-b75e-47f3-8401-9619d93e0e85",
+       "char_start": 251127,
+       "char_end": 251304
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=835bcb9e-45cb-452d-a10b-7c0b32f6e5dc#mk-835bcb9e-45cb-452d-a10b-7c0b32f6e5dc"
+     }
+    }
+   ]
+  },
+  "priceIncrease": {
+   "formula": "finalPrice - initialHighBid",
+   "inputs": [
+    {
+     "name": "initialHighBid",
+     "value": 44,
+     "source": {
+      "kind": "mention",
+      "mentionId": "da58f751-1d87-44dd-ae49-25ccc58e3000",
+      "quote": "On October 13, 2020, Mr. Kramer and Mr. Hughes had a conversation to discuss a proposal Goodyear intended to make to acquire Cooper Tire. Mr. Kramer informed Mr. Hughes that the Goodyear Board had approved an offer and that Mr. Phillips wo…",
+      "citation": {
+       "filing_version_id": "6d9df795-b75e-47f3-8401-9619d93e0e85",
+       "char_start": 221624,
+       "char_end": 222166
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=da58f751-1d87-44dd-ae49-25ccc58e3000#mk-da58f751-1d87-44dd-ae49-25ccc58e3000"
+     }
+    },
+    {
+     "name": "finalPrice",
+     "value": 53.5,
+     "source": {
+      "kind": "mention",
+      "mentionId": "cec120a7-5335-4551-b6c2-605f34fb1496",
+      "quote": "Over the course of January 18, 2021 and January 19, 2021, Mr. Hughes and Mr. Kramer communicated multiple times regarding various considerations with respect to proceeding further toward a potential transaction, including potential synergi…",
+      "citation": {
+       "filing_version_id": "6d9df795-b75e-47f3-8401-9619d93e0e85",
+       "char_start": 235312,
+       "char_end": 235962
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=cec120a7-5335-4551-b6c2-605f34fb1496#mk-cec120a7-5335-4551-b6c2-605f34fb1496"
+     }
+    }
+   ]
+  },
+  "priceIncreasePct": {
+   "formula": "(finalPrice - initialHighBid) / initialHighBid * 100",
+   "inputs": [
+    {
+     "name": "initialHighBid",
+     "value": 44,
+     "source": {
+      "kind": "mention",
+      "mentionId": "da58f751-1d87-44dd-ae49-25ccc58e3000",
+      "quote": "On October 13, 2020, Mr. Kramer and Mr. Hughes had a conversation to discuss a proposal Goodyear intended to make to acquire Cooper Tire. Mr. Kramer informed Mr. Hughes that the Goodyear Board had approved an offer and that Mr. Phillips wo…",
+      "citation": {
+       "filing_version_id": "6d9df795-b75e-47f3-8401-9619d93e0e85",
+       "char_start": 221624,
+       "char_end": 222166
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=da58f751-1d87-44dd-ae49-25ccc58e3000#mk-da58f751-1d87-44dd-ae49-25ccc58e3000"
+     }
+    },
+    {
+     "name": "finalPrice",
+     "value": 53.5,
+     "source": {
+      "kind": "mention",
+      "mentionId": "cec120a7-5335-4551-b6c2-605f34fb1496",
+      "quote": "Over the course of January 18, 2021 and January 19, 2021, Mr. Hughes and Mr. Kramer communicated multiple times regarding various considerations with respect to proceeding further toward a potential transaction, including potential synergi…",
+      "citation": {
+       "filing_version_id": "6d9df795-b75e-47f3-8401-9619d93e0e85",
+       "char_start": 235312,
+       "char_end": 235962
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=cec120a7-5335-4551-b6c2-605f34fb1496#mk-cec120a7-5335-4551-b6c2-605f34fb1496"
+     }
+    }
+   ]
+  },
+  "perSharePrice": {
+   "formula": "stated (no computation)",
+   "inputs": [
+    {
+     "name": "perSharePrice",
+     "value": 53.5,
+     "source": {
+      "kind": "mention",
+      "mentionId": "cec120a7-5335-4551-b6c2-605f34fb1496",
+      "quote": "Over the course of January 18, 2021 and January 19, 2021, Mr. Hughes and Mr. Kramer communicated multiple times regarding various considerations with respect to proceeding further toward a potential transaction, including potential synergi…",
+      "citation": {
+       "filing_version_id": "6d9df795-b75e-47f3-8401-9619d93e0e85",
+       "char_start": 235312,
+       "char_end": 235962
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/cf32899a-37c6-4147-8350-4a2e132a30db/background?event=cec120a7-5335-4551-b6c2-605f34fb1496#mk-cec120a7-5335-4551-b6c2-605f34fb1496"
+     }
+    }
+   ]
+  },
+  "enterpriseValue": {
+   "formula": "format(deals.value_usd)",
+   "inputs": [
+    {
+     "name": "dealValueUsd",
+     "value": 2800000000,
+     "source": {
+      "kind": "pm",
+      "quote": null,
+      "citation": null,
+      "deepLink": null,
+      "note": "Precedent Machine deals.value_usd"
+     }
+    }
+   ]
+  }
+ },
+ "_provenance": {
+  "perSharePrice": {
+   "source": "last priced bid event (per-share value; consideration includes stock)"
+  },
+  "conflicts": {
+   "nullReason": "the v2 interests model resolved no divided-loyalty facts for this deal (deal-mechanic contingencies and voting/support agreements are excluded by design)"
+  },
+  "targetTicker": {
+   "nullReason": "not in SEC company_tickers_exchange.json (likely delisted)"
+  },
+  "unaffectedPrice": {
+   "nullReason": "not stated in the Background section"
+  },
+  "premium": {
+   "nullReason": "not stated in the Background section"
+  },
+  "matchingPeriodDays": {
+   "nullReason": "not stated in the Background section"
+  },
+  "funnel.parties_contacted": {
+   "filing_version_id": "6d9df795-b75e-47f3-8401-9619d93e0e85",
+   "char_start": 241697,
+   "char_end": 241810,
+   "quote": "representatives of Goldman Sachs reached out to four potential other bidders as directed by the Cooper Tire Board"
+  },
+  "documents[6].openTerms": {
+   "filing_version_id": "6d9df795-b75e-47f3-8401-9619d93e0e85",
+   "char_start": 240558,
+   "char_end": 240789,
+   "quote": "regarding the issues identified by Cooper Tire and its advisors with Goodyear’s draft merger agreement, including provisions relating to closing certainty, financing, regulatory risk allocation and certain employee benefits matters"
+  },
+  "documents[18].openTerms": {
+   "filing_version_id": "6d9df795-b75e-47f3-8401-9619d93e0e85",
+   "char_start": 246653,
+   "char_end": 246938,
+   "quote": "the key remaining issues in Cooper Tire’s negotiations with Goodyear, including financing, regulatory risk allocation, other provisions in the draft merger agreement designed to provide closing certainty to Cooper Tire and the calculation of the stock portion of Goodyear’s offer price"
+  }
+ }
+}

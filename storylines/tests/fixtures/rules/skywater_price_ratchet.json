@@ -1,0 +1,165 @@
+{
+  "_source": "Live corpus rows from IonQ S-4/A: SkyWater counterproposal rounds, January 2026.",
+  "deal": {
+    "deal_id": "fixture:skywater",
+    "target": "SkyWater Technology, Inc.",
+    "acquirer": "IonQ, Inc.",
+    "announce_date": "2026-01-25"
+  },
+  "events": [
+    {
+      "id": "6f7cb421-1e71-4d52-a0aa-28e03c6e2612",
+      "event_type": "negotiation_meeting",
+      "date_start": "2026-01-12",
+      "date_end": "2026-01-12",
+      "date_expression": "Later on January 12, 2026",
+      "verbatim_span": "Later on January 12, 2026, Mr. Baxter, on behalf of the SkyWater Board, delivered a written counterproposal to Mr. de Masi, as representative of IonQ and the IonQ Board. Under SkyWater’s counterproposal, SkyWater stockholders would receive $34.00 in total per share of SkyWater common stock, consisting of $22.10 per share in cash (65% of the total) and $11.90 per share in IonQ common stock (35% of the total).",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "4386fa55-d784-4e08-a6b9-552ef5630607",
+          "name": "Mr. Baxter",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": "on behalf of the SkyWater Board"
+        },
+        {
+          "actor_id": "01ebddc1-5b66-4110-b589-ddacf00a2511",
+          "name": "Mr. de Masi",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": "as representative of IonQ and the IonQ Board"
+        }
+      ]
+    },
+    {
+      "id": "37e5809c-8b0d-4c76-9419-9e62aa4818e6",
+      "event_type": "negotiation_meeting",
+      "date_start": "2026-01-13",
+      "date_end": "2026-01-13",
+      "date_expression": "January 13, 2026",
+      "verbatim_span": "On January 13, 2026, Mr. de Masi responded to Mr. Baxter and the SkyWater counterproposal requesting SkyWater provide revised drafts of the Merger Agreement and Voting Agreement. Mr. Baxter responded that SkyWater’s legal team was reviewing the draft agreements and working on revised drafts that would be in a position to send later in the week if the parties were able to reach an agreement on financial terms.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "01ebddc1-5b66-4110-b589-ddacf00a2511",
+          "name": "Mr. de Masi",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "4386fa55-d784-4e08-a6b9-552ef5630607",
+          "name": "Mr. Baxter",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "8269637f-5209-428c-8187-a91f81077df3",
+      "event_type": "negotiation_meeting",
+      "date_start": "2026-01-19",
+      "date_end": "2026-01-19",
+      "date_expression": "January 19, 2026",
+      "verbatim_span": "On January 19, 2026, Mr. Baxter delivered a written counterproposal to Mr. de Masi. SkyWater agreed to IonQ’s “best and final” offer price and consideration mix, contingent on IonQ’s acceptance of a 25% symmetrical collar based on a 20-day VWAP, a reduced termination fee payable by SkyWater of 2.5% of SkyWater’s fully diluted equity value, and a reverse termination fee payable by IonQ of 6.75% of SkyWater’s fully diluted equity value, as well as completion of SkyWater’s reverse due diligence on IonQ’s business.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "01ebddc1-5b66-4110-b589-ddacf00a2511",
+          "name": "Mr. de Masi",
+          "role": "management",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "1c5e3efd-9256-4fde-970b-cc4cff35aad9",
+          "name": "IonQ",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "4386fa55-d784-4e08-a6b9-552ef5630607",
+          "name": "Mr. Baxter",
+          "role": "management",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "6c8aff60-5785-44a5-b51e-4fc0107f8e6a",
+          "name": "SkyWater",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "ac63125f-d828-4a1d-b503-9f94dcb2b839",
+      "event_type": "negotiation_meeting",
+      "date_start": "2026-01-21",
+      "date_end": "2026-01-21",
+      "date_expression": "January 21",
+      "verbatim_span": "On January 21, Mr. Baxter had a telephone call with Mr. de Masi in which Mr. Baxter noted that he would discuss with the SkyWater Board accepting the termination fee payable by SkyWater at 2.86% of SkyWater’s fully diluted equity value and no reverse termination fee payable by IonQ, but in the event of regulatory approval failure, IonQ would invest $100 million in SkyWater common stock at $35.00 per share. However, with respect to the collar, Mr. Baxter conveyed that SkyWater continued to need a 25% symmetrical collar based on a 20-day VWAP. Mr. de Masi countered with an 18% symmetrical collar and, after discussion, Mr. Baxter agreed he would discuss with the SkyWater Board a 22% symmetrical collar based on a 20-day VWAP.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "4386fa55-d784-4e08-a6b9-552ef5630607",
+          "name": "Mr. Baxter",
+          "role": "management",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "01ebddc1-5b66-4110-b589-ddacf00a2511",
+          "name": "Mr. de Masi",
+          "role": "management",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "6c8aff60-5785-44a5-b51e-4fc0107f8e6a",
+          "name": "SkyWater",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "1c5e3efd-9256-4fde-970b-cc4cff35aad9",
+          "name": "IonQ",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "63fb650a-998d-4f11-948a-7b9e6f4ad57e",
+          "name": "Board (SkyWater)",
+          "role": "director",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "S-4/A",
+      "filing_scope": "acquirer"
+    }
+  ]
+}

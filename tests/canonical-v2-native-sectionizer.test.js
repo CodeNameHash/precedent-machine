@@ -1010,22 +1010,22 @@ test('the tripwire fires on a title too long for even the raised cap: an over-lo
 });
 
 test('the tripwire does not double-report a LONE_CANDIDATE rejection that is already recorded', () => {
-  // A single valid-length inline heading with no sibling in its article:
+  // A sole second section without a first section or a sibling is uncorroborated.
   // applySequenceGate rejects it as LONE_CANDIDATE (recorded, not silent).
-  // The tripwire must not ALSO report "2.1" as a residual -- a recorded
+  // The tripwire must not ALSO report "2.2" as a residual -- a recorded
   // rejection is, by the tripwire's own contract, not what it exists to
   // surface.
   const source = [
     'ARTICLE II',
     'THE MERGER',
-    '2.1 The Merger. Upon the terms and subject to the conditions set forth in this Agreement, and subject to Section 3.1, Section 3.2, Section 3.3, Section 3.4 and Section 3.5 hereof, Merger Sub shall merge with and into the Company.',
+    '2.2 The Merger. Upon the terms and subject to the conditions set forth in this Agreement, and subject to Section 3.1, Section 3.2, Section 3.3, Section 3.4 and Section 3.5 hereof, Merger Sub shall merge with and into the Company.',
   ].join('\n');
   const tree = sectionizeAdmittedSource({ source_text: source, document_hash: DOC_HASH });
 
-  assert.equal(findSectionByReference(tree, '2.1'), null, 'fixture premise: a lone candidate with no sibling must not resolve');
+  assert.equal(findSectionByReference(tree, '2.2'), null, 'a lone 2.2 without 2.1 or a sibling must not resolve');
   assert.deepEqual(
     tree.rejected_inline_heading_candidates.map((r) => ({ reference: r.reference, reason: r.reason })),
-    [{ reference: '2.1', reason: 'LONE_CANDIDATE' }],
+    [{ reference: '2.2', reason: 'LONE_CANDIDATE' }],
   );
   assert.deepEqual(tree.swallowed_heading_residuals, [], 'an already-recorded rejection must not also be reported as a residual');
 });
@@ -1066,4 +1066,28 @@ test('rejects missing or malformed inputs instead of silently misbehaving', () =
   assert.throws(() => sectionizeAdmittedSource({ document_hash: DOC_HASH }), DeterministicSectionizerError);
   assert.throws(() => sectionizeAdmittedSource({ source_text: 'hello' }), DeterministicSectionizerError);
   assert.throws(() => sectionizeAdmittedSource({ source_text: 123, document_hash: DOC_HASH }), DeterministicSectionizerError);
+});
+
+test('enacted numbered divisions enclose bare clauses and exclude the contents and exhibit articles', () => {
+  for (const firstHeading of ['SECTION 1. THE OFFER', 'SECTION 1\nTHE OFFER']) {
+    const text = [
+      'TABLE OF CONTENTS', 'SECTION 1. THE OFFER 2', '1.1', 'The Offer 2',
+      'The parties, intending to be legally bound, agree as follows:',
+      firstHeading, '1.1 The Offer. Parent shall make the Offer.',
+      '1.2 Company Actions', '(a) The Company shall notify its shareholders.',
+      'SECTION 2. MERGER TRANSACTION', '2.1 Closing. The parties shall close on Monday.',
+      'IN WITNESS WHEREOF, the parties have executed this Agreement.',
+      'EXHIBIT A', 'FORM OF RIGHTS AGREEMENT', 'ARTICLE I', 'DEFINITIONS',
+      'Section 1.01. Rights. Each holder receives one right.',
+    ].join('\n');
+    const tree = sectionizeAdmittedSource({ source_text: text, document_hash: DOC_HASH });
+    const divisions = tree.nodes.filter(node => node.kind === 'ARTICLE' && node.depth === 1);
+    assert.deepEqual(divisions.map(node => node.reference), ['SECTION 1', 'SECTION 2']);
+    assert.equal(divisions[0].start, text.indexOf(firstHeading, text.indexOf('agree as follows:')));
+    for (const [division, ref] of [[0, '1.1'], [0, '1.2'], [1, '2.1']]) {
+      const node = findSectionByReference(tree, ref);
+      assert.equal(node.parent_section_id, divisions[division].section_id);
+    }
+    assertRoundTripsExactly(tree, text, 'numbered divisions');
+  }
 });

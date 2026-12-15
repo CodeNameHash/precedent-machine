@@ -1,0 +1,21 @@
+name: management_rollover_disclosed
+version: 1
+description: |
+  A management rollover contingent arrangement is disclosed.
+severity:
+  base: 0.5
+match:
+  all:
+    - select: contingent_arrangements
+      as: rollover
+      where: { arrangement_type: management_rollover }
+fires_storyline:
+  headline_template: "Management rollover disclosed in the {target} deal."
+  cite: [rollover]
+tests:
+  positive:
+    - fixture: topbuild_rollover
+      expected_severity_min: 0.5
+  negative:
+    - fixture: dyax_cvr
+      note: "change-in-control severance only, no rollover"

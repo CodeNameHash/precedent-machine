@@ -1,0 +1,6 @@
+drop function public.storyline_write_analysis_worker_health(
+  text, uuid, bigint, text, bigint, bigint, text, integer);
+
+alter function public.storyline_write_analysis_worker_health_v1(
+  text, uuid, bigint, text, bigint, bigint, text, integer)
+  rename to storyline_write_analysis_worker_health;

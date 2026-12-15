@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { gunzipSync } = require('node:zlib');
-const { buildTableView } = require('../lib/product/table-view');
+const { buildTableView } = require('../lib/research/native-shared/product/table-view');
 const { walk } = require('../lib/product/fact-components');
-const tableShapes = require('../contracts/product/table-shapes.v3.json');
+const tableShapes = require('../lib/research/native-shared/contracts/product/table-shapes.v3.json');
 const legalSchema = require('../contracts/product/legal-schema.v2.json');
 
 test('Apogee coded table cells retain their original released proposal and component references', () => {

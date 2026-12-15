@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6H-3",
+  "title": "Table parser and cell evidence",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6h-3-table-parser-cell-evidence",
+  "owner": "table parsing agent",
+  "goal": "Build the shared table parser over admitted proof-stage documents, so specialist modules can consume one typed table, row and cell evidence layer with exact byte coordinates instead of writing module-specific HTML table readers.",
+  "user_visible_result": "Disclosure tables can be traced back to exact admitted-document cells, with preserved row labels, column labels, units and raw values, so downstream modules can explain where a number or text value came from without manual reconstruction.",
+  "in_scope": [
+    "Implement the shared table parser that emits W6H-1 envelopes for tables, rows and cells over admitted proof-stage document versions.",
+    "Parse row identity, header context, column labels and units where the disclosure table provides them, without flattening all cells into bare text.",
+    "Handle proof-stage disclosure-table shapes needed by W6B, W6C, W6D and W6E, including numeric and text cells and tables with merged or repeated header structure when the HTML expresses them.",
+    "Return typed absent, ambiguous or failed outcomes when a target table cannot be identified or parsed with certainty.",
+    "Add targeted hostile parser tests for header layering, unit carriage, row identity, exact cell evidence, typed failure or ambiguity cases, and coordinate-contract misuse."
+  ],
+  "out_of_scope": [
+    "The shared result-envelope contract. That belongs to W6H-1.",
+    "Named section location and form-family heading heuristics. Those belong to W6H-2.",
+    "The full cross-format fixture-pack and consumer-module wiring. Those belong to W6H-4 and W6H-5.",
+    "Specialist interpretation of table meaning, for example deciding whether one row is a fee, a projection metric or a management benefit.",
+    "Automated discovery of filings or documents outside the curated proof manifest."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6H-3.json",
+    "lib/source-units/table-parser.js",
+    "tests/source-units/table-parser.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6H-1.json",
+    "docs/workstreams/W6H-4.json",
+    "docs/workstreams/W6H-5.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json",
+    "lib/server/filing-text.js",
+    "lib/normalize.js",
+    "lib/locate-sections.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W6H-1.json",
+    "docs/workstreams/W6H.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "lib/server/filing-text.js",
+    "lib/normalize.js"
+  ],
+  "interfaces": [
+    "This child consumes the W6H-1 envelope contract and must not redefine it.",
+    "A table parser returns one shared table structure over one admitted document version. Example: a golden-parachute compensation table or a projections table.",
+    "Each cell must preserve row identity, column identity when present, raw text and exact byte evidence. A parsed numeric value may be added, but it must not replace the raw cell text.",
+    "A unit is the disclosure label that scopes a value, for example dollars in millions or per share. The parser carries the disclosed unit; it does not infer an undisclosed one.",
+    "Ambiguous table candidates stay explicit. The parser must not silently pick one table when more than one candidate matches the requested structure.",
+    "If any internal helper first works in table-local or row-local coordinates, the child must use the one shared local-to-document conversion seam and exact re-slice check from W6H-1. It must not mint a second coordinate system."
+  ],
+  "start_after": [
+    "W6H-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A shared table-parser module that emits table, row and cell envelopes over admitted proof-stage documents.",
+    "Targeted hostile tests for header context, row identity, unit carriage, exact byte evidence, typed parse failures or ambiguities, and rejection of non-shared coordinate rebasing.",
+    "A short handoff note that names the supported table-shape assumptions W6H-4 and W6H-5 may rely on."
+  ],
+  "acceptance_criteria": [
+    "At least one sampled disclosure table preserves row labels, column labels when present, raw cell text, parsed unit when present and exact byte evidence for selected cells.",
+    "The parser can represent multi-row or repeated headers without discarding the header context that a downstream module needs to interpret a cell.",
+    "A missing or unparseable target table returns a typed absent or failed result, not an untyped empty array and not a silent nearby-table fallback.",
+    "Ambiguous table candidates remain explicit under the shared contract instead of being flattened into one winner.",
+    "Hostile tests fail if the parser exposes character offsets as governing evidence or rebases local coordinates outside the one shared conversion seam.",
+    "The child does not edit the result-envelope file, the section-locator file, the proof-format fixture-pack file or downstream module files."
+  ],
+  "acceptance_commands": [
+    "node --test tests/source-units/table-parser.test.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact table or cell fields emitted, the table-shape assumptions supported, the typed failure and ambiguity behaviours implemented, the commands run with pass or fail status, and any unsupported table pattern that W6H-4 must still cover with fixtures. Name exact files only.",
+  "review_state": "drafted"
+}

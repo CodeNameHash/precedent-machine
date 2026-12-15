@@ -1,0 +1,1625 @@
+{
+  "fixture_schema": "storylines-recorded-metsera-deal-jump-linked-result/1.0.0",
+  "use": "DEVELOPMENT_RECORDED_NOT_LEGALLY_ADJUDICATED",
+  "qualification_eligibility": "INELIGIBLE_FOR_QUALIFICATION",
+  "human_adjudication": "NO_HUMAN_ADJUDICATION",
+  "delivery_state": "LIVE_LINKED_BROWSER_SOURCES_AND_RELOAD_CONFIRMED",
+  "original_fixture": {
+    "relative_path": "phase2-recorded-metsera-deal-jump-original.json",
+    "sha256": "5c540db4e4425edbe6939dd3a26e0259dc3d113c46f88445ea97751f8c674ed3",
+    "candidate_id": "candidate:c72114dc7209e4fe835c8dbc968931580d56ba1eb65337ea3446b0318756e0c7",
+    "base_revision_id": "revision:dc6e46369d187ca681aff340df1b06ae5d66a22b7271b3e5fd303bc3f7e889b7"
+  },
+  "source_binding": {
+    "transaction_id": "1cf52f329e480f8186f696e36c3f569ac4716c725bb3d45d830f03a9089d6d7a",
+    "combined_source_bundle_id": "combined-local-source-bundle:c29baaf1ad5d1d72eadd3402f291eb57bd3388851778956462ac4a171c2f4b78",
+    "combined_admission_set_id": "504ff4df0e6fa278f88d5a663ccc2575e2fcede44e41fd70c9146eca3347ec0e",
+    "primary_source_bundle": {
+      "bundle_id": "local-source-bundle:eab26337e119264f27462ed33683a1619de8f37ee232df32df718ec9ee5435f8",
+      "relative_path": "local-source-bundle.json"
+    },
+    "prior_source_bundles": [
+      {
+        "bundle_id": "local-source-bundle:f458c56d4023b960e2ba1f77795a6ea23bb36a96f7c0f69343f0e3ba812ecad2",
+        "relative_path": "prior-source/local-source-bundle.json"
+      }
+    ],
+    "documents": [
+      {
+        "bundle_id": "local-source-bundle:eab26337e119264f27462ed33683a1619de8f37ee232df32df718ec9ee5435f8",
+        "admission_set_id": "e9554023477fe3eb7456c0b98ddc237992e954619876bbb5561da4d23b4f0071",
+        "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+        "sec_identity": {
+          "issuer_cik": "0002040807",
+          "accession_number": "0001193125-25-273435",
+          "document_name": "d94128ddefa14a.htm",
+          "source_role": "PROXY_SUPPLEMENT"
+        },
+        "raw_sha256": "ee76aa1de5bbc1519ed266249a0a90f151e531312bcec28ed60911503bdbd91d",
+        "raw_byte_length": 589541,
+        "canonical_sha256": "672581879d357c5f3b4f2af830673d6158da165877d8239451fdbb01fd76a53b",
+        "canonical_byte_length": 317652
+      },
+      {
+        "bundle_id": "local-source-bundle:f458c56d4023b960e2ba1f77795a6ea23bb36a96f7c0f69343f0e3ba812ecad2",
+        "admission_set_id": "86cf8134ec15f41c35503c24843af81a140e70b279ea6abff1139a94aa968b50",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "sec_identity": {
+          "issuer_cik": "0002040807",
+          "accession_number": "0001193125-25-242494",
+          "document_name": "d53787ddefm14a.htm",
+          "source_role": "MERGER_PROXY_DEFINITIVE"
+        },
+        "raw_sha256": "55c9aff7d3dcedd17f8e2871409d4ef9bc9d9d1da669fe899d2c7c6e370af5a8",
+        "raw_byte_length": 4762065,
+        "canonical_sha256": "4bddd84985d9c946a72d1b0f15327a13b9b349c5813652650d2fab2241da81f5",
+        "canonical_byte_length": 2221152
+      }
+    ]
+  },
+  "analysis_binding": {
+    "analysis_run_id": "analysis-run:b155a322edfbe6bc20b9b4058bc6d211196b60025dfdd5c439e39ab9e0aacd47",
+    "analysis_snapshot_id": "analysis-snapshot:6ef3900638152e253c288701dcba47dd8e1c1b6aedcfb526c7d329c1f1f0e552",
+    "candidate_source_audit_id": "candidate-source-audit:ef6d821d21549f76a124d0d93849596beea5fca57216ed5c578e9ddb973b1819",
+    "audit_run_id": "candidate-source-audit-run:5d0c70def246d0c53b4317d812735b03747488d1ea9a86eb7dfe7bcab3785448",
+    "base_analysis_snapshot_digest": "candidate-source-audit-base-snapshot:7e1f29e6a57d361569dcf3a4a0db636839f09eb04996fb0e2698ce9d20a07542",
+    "audit_profile_identity": {
+      "profile_id": "storylines-candidate-source-audit",
+      "version": "2.1.0",
+      "contract_version": "storylines-candidate-source-audit/2.1.0",
+      "digest": "c4e39ddd2d4cd1a5467a4d3150932d0c5c1a3904eaf09c2bb86b0d2ea9ff752a"
+    },
+    "audit_status": "ready",
+    "audit_target_scope": "ORIGINAL_CANDIDATE_PROPOSALS",
+    "audit_revision_limit": {
+      "revision_id": "revision:a26a48b0ef9a646c958452823479d565abee591ea86f37c6ebe288cc23758e5e",
+      "state": "NOT_IN_ORIGINAL_CANDIDATE_PROPOSALS_AUDIT"
+    },
+    "audit_coverage": {
+      "state": "PARTIAL",
+      "scope": "CHECKED_SOURCE_UNITS_ONLY",
+      "field_support_state": "PARTIAL",
+      "proposal_semantics_state": "COMPLETE_FOR_CHECKED_SOURCE_UNITS",
+      "normalisation_state": "PARTIAL",
+      "checked_source_unit_ids": [
+        "source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f",
+        "source-unit:0900bac485e731105ea4981b6b99a08b07853bc884e740abcfd90e9c43b7d4b3",
+        "source-unit:9ff67a22fe584ac399d7d6050c2fbbb92f080f3b692a988f7e4069e7b825970c",
+        "source-unit:d3a328280f8f37603c44257f00f42f47343c67e8e1b67df8ea2f0ea37836879e",
+        "source-unit:5e3b50ced171621543727b53f4703a5b0a0075b385a09d9ec9706e18c77822c7",
+        "source-unit:00b7a42ec709d5ac7d4453ca80a37a8bae1c86a19b5e865903bbf30b6f7032d7",
+        "source-unit:a6df539f5b4363eeaf9bc2b6f7e042e225df061023b0c7abaf780ade374b3f25",
+        "source-unit:0b660a2c39f39ebe71361e4db900260779e3f05ff6ed9e42161677e242e91252",
+        "source-unit:f2afe8a534a3dadf8ae2ed70d85bff72895993d2cae680e686d950b38c9cbc49",
+        "source-unit:92e2a933060d391cf57d7280f25dea3e8502f5655c73b834488e34c60c31b02e",
+        "source-unit:ad378d11b5892826e47cdab11d605d86df2336665413059dcf5e1588b4691c39",
+        "source-unit:b80c2dccc42cc4897f2b60b0e11391d55c4d95e88bfdaa3cbaa97548e9e61536",
+        "source-unit:68a103c0dc55a59cbaa317895f6f81a629bcd23bde1279c1ab26eaecef61d103",
+        "source-unit:4b818d34e0cbf89bd4d3a47089b1f6d9d33127155aaba3d2940c177f19c3a0d4",
+        "source-unit:b6d91c4408c095f0bb9f301b6ed66cd5d9371d7cc5edf1aea06c581e5e4559dc",
+        "source-unit:7d05a8314dbd2ac4382847aa267ffdb8166e35cb954c0df183663c53286f54a0",
+        "source-unit:7c166f69d5294f79bed1675c7c2e5399bf7bc029b21c4ae072276764125fdc05",
+        "source-unit:6690cbdfed0d15b3550680b1047ca05b4c6738fb5cc7e6bf1bf49b09a7d8be79",
+        "source-unit:52fe360951183101196ff76362b18db478432ea548e2063dc0eb3b1ce387d97c",
+        "source-unit:740be382c48ae0f4b791cbf92dd72e7eb625f1c8be89efe7acccc6e822061440",
+        "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+        "source-unit:9a53bbd3e3acc833545b35c3e58d4613420755d6aedbef6dae4481574365ff7b",
+        "source-unit:985196d024b6b300d003e34ca7fe813111686850b961b12d1ac299b621d3c77b",
+        "source-unit:4eb172ed39bada51240fc3d39b1f2960c0a6e89570e173c3fa4180560f146a86",
+        "source-unit:0970410c42a866f016c45c85f14baf0a51196cf7fb245060da370c8beae9770b",
+        "source-unit:297d256d22c167479f2bdd53c577e9c9a681a17fba5cac21f5addc8c35812137",
+        "source-unit:da6a5a3ce3a6b39be9f23d4d5dfaf69af00588ab88ce024e4066a29d89b7ef01",
+        "source-unit:37515f9fb31738509fcf8705eaec5522086a60e3c9cb868e3f956a163cd18840",
+        "source-unit:5116ff3f18faf3478414fd22058929e92bf317bc19a362c36e389173f2500238",
+        "source-unit:1e9602d9d0b5afab59cbb7e4e774d4747fdfbdb723d08fc0aa7ed3196fd16681",
+        "source-unit:fc732cd125834cce9274e3969f711bc47570d2c26a33239949e718ff1924aee9",
+        "source-unit:48ee25095f572df003bd70ba13d3e6ca07f336e861e8865bc9eb1f0ac7b5bc6b",
+        "source-unit:d1bb1204130fa82b9bd8c23213a74ddf644c97efce17ac2e1c7d3aca98dca70b",
+        "source-unit:1bc6f6c2dd0e3795b3b4311f802c0e33156d45b1fde2a2440f6cd73a12bbd2cc",
+        "source-unit:59350ed80ea613ae2c1857001ca087e6d1e0341d92ff2e3ce338540e38ecb778",
+        "source-unit:f99ee83fbffd2b135f066640007178e05af4241c094d3432f1cbf883ec016bc6",
+        "source-unit:ca2eb931dbfade3b18c994128fb67e25728d0ec14acc6ea13eecccaf49a99ec7",
+        "source-unit:ee321afaff7e6f10c899465c5fbb13818f55bf4fd9b414fc5448c2c1d1e83a39",
+        "source-unit:8338bbc8b5d94689f2c96f3f227cf2a8d8a05c9cec6e518895cd64ab5c00a26c",
+        "source-unit:bf3a0384aa7076ac89f23b819ba8329fc5ab594a3755674594c78254207cdec0",
+        "source-unit:93965101ed863795670fb06fa30373da11a564bf0aa2af097d08ac3252e8d6d4",
+        "source-unit:c616ba436bb5b6fca666bca5cc9da03fe38b2fdff143f367fd3c6e29c064bad9",
+        "source-unit:3226c2640dfbe71ab1a125c321cc9f7736cffcc0cc7f4804598c39f73c28ef1c",
+        "source-unit:916c2e0c77422ceff0f6cd06c6a90178d9b093a25c5248cc4fb77f7119da4fab",
+        "source-unit:d4c0013af54b761a459b5915c4c48bac5caf37c32e46ce8d80df23eb6d6400ed",
+        "source-unit:0587ebf45fdb623d50efee2bfdf9576d6fe977fff51a5ce6a23f62ddfa33c8d3",
+        "source-unit:605548b627bcfe3fec6a5e9fab185741d14d012749344d2fafb0d4f806421f1c"
+      ],
+      "missing_candidate_ids": [],
+      "absence_of_other_contradictions": "NOT_CLAIMED"
+    }
+  },
+  "ready_job": {
+    "schema": "storylines-ordinary-analysis-job/1.3.0",
+    "ordinary_analysis_job_id": "ordinary-analysis-job:4e3f663df54fb8aac898bd4df69080c86e40fad2b972189fdb2797b3de5305bc",
+    "request": {
+      "public": {
+        "request_nonce": "f69a5751-4959-45b1-b2d2-1e01b2cf5fc0",
+        "selection_key": "metsera-combined-deal-jump-v13"
+      },
+      "schema": "storylines-ordinary-analysis-job-request/1.3.0",
+      "binding": {
+        "host_id": "ben-mac-deal-storylines-combined-metsera",
+        "runner_version": "storylines-local-analysis-runner/1.0.0",
+        "source_bundle_id": "local-source-bundle:eab26337e119264f27462ed33683a1619de8f37ee232df32df718ec9ee5435f8",
+        "assessment_partition": "DEVELOPMENT",
+        "provider_settings_digest": "949c9a1d97283d288775d74fa382a40672d529c27e08116a57275b275ba73706",
+        "combined_source_bundle_id": "combined-local-source-bundle:c29baaf1ad5d1d72eadd3402f291eb57bd3388851778956462ac4a171c2f4b78",
+        "extraction_profile_identity": {
+          "digest": "def9e192ea065826a4d4932b10c30e1dde7068bd33504ed96a81b5a3b8aa646d",
+          "version": "2.3.0",
+          "profile_id": "storylines-process-extraction",
+          "contract_version": "storylines-process-extraction/2.3.0"
+        },
+        "source_audit_profile_identity": {
+          "digest": "c4e39ddd2d4cd1a5467a4d3150932d0c5c1a3904eaf09c2bb86b0d2ea9ff752a",
+          "version": "2.1.0",
+          "profile_id": "storylines-candidate-source-audit",
+          "contract_version": "storylines-candidate-source-audit/2.1.0"
+        }
+      }
+    },
+    "status": "READY",
+    "version": 3,
+    "created_at": "2026-09-10T17:35:27.091Z",
+    "updated_at": "2026-09-10T17:42:45.931Z",
+    "claim": null,
+    "outcome": {
+      "analysis_run_id": "analysis-run:b155a322edfbe6bc20b9b4058bc6d211196b60025dfdd5c439e39ab9e0aacd47",
+      "total_source_units": 47,
+      "analysis_snapshot_id": "analysis-snapshot:6ef3900638152e253c288701dcba47dd8e1c1b6aedcfb526c7d329c1f1f0e552",
+      "completed_source_units": 47,
+      "candidate_source_audit_id": "candidate-source-audit:ef6d821d21549f76a124d0d93849596beea5fca57216ed5c578e9ddb973b1819"
+    }
+  },
+  "result_receipt": {
+    "files": [
+      {
+        "byte_length": 2767700,
+        "relative_path": "local-source-bundle.json",
+        "sha256": "e137e169d7bd56a1fb17809afa2799d4b6e450ffa9a524edefa89c4b2b5e56ce"
+      },
+      {
+        "byte_length": 1714,
+        "relative_path": "combined-source-bundle.json",
+        "sha256": "b7a5a7af53045f6ee0b5289b756b63126a4d01ca1792b307f221d3ad0744cc83"
+      },
+      {
+        "byte_length": 20033849,
+        "relative_path": "prior-source/local-source-bundle.json",
+        "sha256": "112c759f41a293cfc711f3ab523fd2792e4215a22b54dc7ca47da9dcb8e7bf55"
+      },
+      {
+        "byte_length": 13916001,
+        "relative_path": "analysis/phase1a-analysis.json",
+        "sha256": "dd856ba1b2f6900cc03b7252dc33014cfa823f62a8c6e1d749b657daf583f165"
+      },
+      {
+        "byte_length": 3154803,
+        "relative_path": "analysis/candidate-source-audit.json",
+        "sha256": "b530b751308daf55742eb545cbcb7a3f9245c0c2d5b533a75d5e417d3dae21cd"
+      }
+    ],
+    "job_version": 3,
+    "ordinary_analysis_job_id": "ordinary-analysis-job:4e3f663df54fb8aac898bd4df69080c86e40fad2b972189fdb2797b3de5305bc",
+    "ready_outcome": {
+      "analysis_run_id": "analysis-run:b155a322edfbe6bc20b9b4058bc6d211196b60025dfdd5c439e39ab9e0aacd47",
+      "analysis_snapshot_id": "analysis-snapshot:6ef3900638152e253c288701dcba47dd8e1c1b6aedcfb526c7d329c1f1f0e552",
+      "candidate_source_audit_id": "candidate-source-audit:ef6d821d21549f76a124d0d93849596beea5fca57216ed5c578e9ddb973b1819",
+      "completed_source_units": 47,
+      "total_source_units": 47
+    },
+    "receipt_id": "ordinary-analysis-result-package-receipt:1bac90c55eefb4a8cb4b2c54e72a5b35e0c05923b7d2a50a8d29358d23671efc",
+    "request_binding": {
+      "assessment_partition": "DEVELOPMENT",
+      "combined_source_bundle_id": "combined-local-source-bundle:c29baaf1ad5d1d72eadd3402f291eb57bd3388851778956462ac4a171c2f4b78",
+      "extraction_profile_identity": {
+        "contract_version": "storylines-process-extraction/2.3.0",
+        "digest": "def9e192ea065826a4d4932b10c30e1dde7068bd33504ed96a81b5a3b8aa646d",
+        "profile_id": "storylines-process-extraction",
+        "version": "2.3.0"
+      },
+      "host_id": "ben-mac-deal-storylines-combined-metsera",
+      "provider_settings_digest": "949c9a1d97283d288775d74fa382a40672d529c27e08116a57275b275ba73706",
+      "runner_version": "storylines-local-analysis-runner/1.0.0",
+      "source_audit_profile_identity": {
+        "contract_version": "storylines-candidate-source-audit/2.1.0",
+        "digest": "c4e39ddd2d4cd1a5467a4d3150932d0c5c1a3904eaf09c2bb86b0d2ea9ff752a",
+        "profile_id": "storylines-candidate-source-audit",
+        "version": "2.1.0"
+      },
+      "source_bundle_id": "local-source-bundle:eab26337e119264f27462ed33683a1619de8f37ee232df32df718ec9ee5435f8"
+    },
+    "schema": "storylines-ordinary-analysis-result-package/1.1.0"
+  },
+  "offline_package_reopen": {
+    "state": "ACTUAL_PACKAGE_REOPENED",
+    "package_contents": "EXTERNAL_ACTUAL_PACKAGE_NOT_EMBEDDED",
+    "verifier": "reopenOrdinaryAnalysisResultPackageWithArtifact",
+    "model_provider_calls": 0,
+    "network_calls": 0,
+    "process_calls": 0,
+    "files_unchanged_after_reopen": true,
+    "receipt_id": "ordinary-analysis-result-package-receipt:1bac90c55eefb4a8cb4b2c54e72a5b35e0c05923b7d2a50a8d29358d23671efc",
+    "analysis_run_id": "analysis-run:b155a322edfbe6bc20b9b4058bc6d211196b60025dfdd5c439e39ab9e0aacd47",
+    "analysis_snapshot_id": "analysis-snapshot:6ef3900638152e253c288701dcba47dd8e1c1b6aedcfb526c7d329c1f1f0e552",
+    "candidate_source_audit_id": "candidate-source-audit:ef6d821d21549f76a124d0d93849596beea5fca57216ed5c578e9ddb973b1819",
+    "source_bundle_id": "local-source-bundle:eab26337e119264f27462ed33683a1619de8f37ee232df32df718ec9ee5435f8",
+    "combined_source_bundle_id": "combined-local-source-bundle:c29baaf1ad5d1d72eadd3402f291eb57bd3388851778956462ac4a171c2f4b78",
+    "projection_schema": "storylines-read-scope/1.0.0",
+    "file_hashes": {
+      "local-source-bundle.json": "e137e169d7bd56a1fb17809afa2799d4b6e450ffa9a524edefa89c4b2b5e56ce",
+      "combined-source-bundle.json": "b7a5a7af53045f6ee0b5289b756b63126a4d01ca1792b307f221d3ad0744cc83",
+      "prior-source/local-source-bundle.json": "112c759f41a293cfc711f3ab523fd2792e4215a22b54dc7ca47da9dcb8e7bf55",
+      "analysis/phase1a-analysis.json": "dd856ba1b2f6900cc03b7252dc33014cfa823f62a8c6e1d749b657daf583f165",
+      "analysis/candidate-source-audit.json": "b530b751308daf55742eb545cbcb7a3f9245c0c2d5b533a75d5e417d3dae21cd"
+    }
+  },
+  "serving_attachment": {
+    "file_sha256": "b96b45eac31dcbd4c3c96094dd21d0507b1462d28052e981f7583723068a140a",
+    "attachment": {
+      "schema": "storylines-ordinary-analysis-serving-attachment/1.0.0",
+      "authority": {
+        "schema": "storylines-ordinary-analysis-serving-authority/1.0.0",
+        "job_version": 3,
+        "package_files": [
+          {
+            "sha256": "e137e169d7bd56a1fb17809afa2799d4b6e450ffa9a524edefa89c4b2b5e56ce",
+            "byte_length": 2767700,
+            "relative_path": "local-source-bundle.json"
+          },
+          {
+            "sha256": "b7a5a7af53045f6ee0b5289b756b63126a4d01ca1792b307f221d3ad0744cc83",
+            "byte_length": 1714,
+            "relative_path": "combined-source-bundle.json"
+          },
+          {
+            "sha256": "112c759f41a293cfc711f3ab523fd2792e4215a22b54dc7ca47da9dcb8e7bf55",
+            "byte_length": 20033849,
+            "relative_path": "prior-source/local-source-bundle.json"
+          },
+          {
+            "sha256": "dd856ba1b2f6900cc03b7252dc33014cfa823f62a8c6e1d749b657daf583f165",
+            "byte_length": 13916001,
+            "relative_path": "analysis/phase1a-analysis.json"
+          },
+          {
+            "sha256": "b530b751308daf55742eb545cbcb7a3f9245c0c2d5b533a75d5e417d3dae21cd",
+            "byte_length": 3154803,
+            "relative_path": "analysis/candidate-source-audit.json"
+          }
+        ],
+        "ready_outcome": {
+          "analysis_run_id": "analysis-run:b155a322edfbe6bc20b9b4058bc6d211196b60025dfdd5c439e39ab9e0aacd47",
+          "total_source_units": 47,
+          "analysis_snapshot_id": "analysis-snapshot:6ef3900638152e253c288701dcba47dd8e1c1b6aedcfb526c7d329c1f1f0e552",
+          "completed_source_units": 47,
+          "candidate_source_audit_id": "candidate-source-audit:ef6d821d21549f76a124d0d93849596beea5fca57216ed5c578e9ddb973b1819"
+        },
+        "request_binding": {
+          "host_id": "ben-mac-deal-storylines-combined-metsera",
+          "runner_version": "storylines-local-analysis-runner/1.0.0",
+          "source_bundle_id": "local-source-bundle:eab26337e119264f27462ed33683a1619de8f37ee232df32df718ec9ee5435f8",
+          "assessment_partition": "DEVELOPMENT",
+          "provider_settings_digest": "949c9a1d97283d288775d74fa382a40672d529c27e08116a57275b275ba73706",
+          "combined_source_bundle_id": "combined-local-source-bundle:c29baaf1ad5d1d72eadd3402f291eb57bd3388851778956462ac4a171c2f4b78",
+          "extraction_profile_identity": {
+            "digest": "def9e192ea065826a4d4932b10c30e1dde7068bd33504ed96a81b5a3b8aa646d",
+            "version": "2.3.0",
+            "profile_id": "storylines-process-extraction",
+            "contract_version": "storylines-process-extraction/2.3.0"
+          },
+          "source_audit_profile_identity": {
+            "digest": "c4e39ddd2d4cd1a5467a4d3150932d0c5c1a3904eaf09c2bb86b0d2ea9ff752a",
+            "version": "2.1.0",
+            "profile_id": "storylines-candidate-source-audit",
+            "contract_version": "storylines-candidate-source-audit/2.1.0"
+          }
+        },
+        "derivation_digest": "3838bebde07aec8b66ab032bbab25d600e1f006964061f6151c8f74ebf969498",
+        "derivation_version": "storylines-ordinary-analysis-serving-derivation/1.1.0",
+        "ordinary_analysis_job_id": "ordinary-analysis-job:4e3f663df54fb8aac898bd4df69080c86e40fad2b972189fdb2797b3de5305bc"
+      },
+      "attachment_id": "ordinary-analysis-serving-attachment:ab14cef8303758d78548932a24791c0141b6296ae959e678181ec07f3015d9e5",
+      "manifest_descriptor": {
+        "sha256": "13c0dc6ee69cc47ed13005c13c0d1ff911c8dbb246b6c9dcafe14521e53f6d43",
+        "byte_length": 58534,
+        "serving_manifest_id": "ordinary-analysis-serving-manifest:0f8a1da0b37530f12b17f03792ed585613a990c6c437f1d9dd0e6d25193b836b"
+      },
+      "result_package_receipt_id": "ordinary-analysis-result-package-receipt:1bac90c55eefb4a8cb4b2c54e72a5b35e0c05923b7d2a50a8d29358d23671efc"
+    }
+  },
+  "live_linked_page": {
+    "state": "ACTUAL_LIVE_API_RESPONSE_CONFIRMED",
+    "response_sha256": "611a6535c3bd7dcbca84414827e7871687dc3784e875c727502b1291bdb376bf",
+    "response_byte_length": 32335,
+    "response_contents": "EXTERNAL_ACTUAL_RESPONSE_NOT_EMBEDDED",
+    "page_projection_kind": "COMPACT_EXACT_FIELD_PROJECTION",
+    "observed_linked_open_ms": [
+      1862,
+      1870,
+      1874,
+      42407
+    ],
+    "observed_min_ms": 1862,
+    "observed_max_ms": 42407,
+    "timing_interpretation": "OBSERVED_RUNS_NOT_A_LATENCY_GUARANTEE",
+    "status": "ready",
+    "ordinary_analysis_job_id": "ordinary-analysis-job:4e3f663df54fb8aac898bd4df69080c86e40fad2b972189fdb2797b3de5305bc",
+    "analysis_run_id": "analysis-run:b155a322edfbe6bc20b9b4058bc6d211196b60025dfdd5c439e39ab9e0aacd47",
+    "analysis_snapshot_id": "analysis-snapshot:6ef3900638152e253c288701dcba47dd8e1c1b6aedcfb526c7d329c1f1f0e552",
+    "page_projection": {
+      "schema": "storylines-linked-proposals-page/1.0.0",
+      "anchor_candidate_id": "candidate:e792121cd34e4311e0086798e103362a341005e8641657b633ec1040fd1eeb71",
+      "stated_revision_id": "revision:a26a48b0ef9a646c958452823479d565abee591ea86f37c6ebe288cc23758e5e",
+      "referenced_candidate_id": "candidate:66ff353bf37909439f98a076b38f592d4da45f817bead6977879f071659bf2dd",
+      "total_rows": 5,
+      "start_ordinal": 0,
+      "cursor": null,
+      "next_cursor": null,
+      "rows": [
+        {
+          "relation": "STATED_REFERENCED_PROPOSAL",
+          "candidate_id": "candidate:66ff353bf37909439f98a076b38f592d4da45f817bead6977879f071659bf2dd",
+          "concept_id": "bid.proposal",
+          "selected_revision_id": "revision:f65d2ae380b618f50d2d4eb2b482e7afe8acc6b7bb46467b8186a50114b992c2",
+          "relation_revision_ids": [],
+          "reference_owner_revision_ids": [
+            "revision:a26a48b0ef9a646c958452823479d565abee591ea86f37c6ebe288cc23758e5e"
+          ],
+          "conditions": null
+        },
+        {
+          "relation": "SEPARATE_PROPOSAL_REFERENCING_SAME_BID",
+          "candidate_id": "candidate:74a9f01d7515b175ce05f4fb77b6684ec04bda21a4b2f7b5b50838aa18c15342",
+          "concept_id": "contact.event",
+          "selected_revision_id": "revision:b909735e02e137e544e5e86ed9c1e7200916ff9e7068659129767003bd891f1d",
+          "relation_revision_ids": [
+            "revision:e8523fc1303696a306d90c4706787eb80fb278554a3fbd9408be418d0722471d"
+          ],
+          "reference_owner_revision_ids": [
+            "revision:e8523fc1303696a306d90c4706787eb80fb278554a3fbd9408be418d0722471d"
+          ],
+          "conditions": []
+        },
+        {
+          "relation": "SEPARATE_PROPOSAL_REFERENCING_SAME_BID",
+          "candidate_id": "candidate:98bcf369564081bb0f3531bde620bf9e96267f45dcb24d5f236be12b57a414ef",
+          "concept_id": "bid.change",
+          "selected_revision_id": "revision:ec5a55a68518e14e82260f5d26268f7db1e235e55d7ad821762c0494bb6ace6b",
+          "relation_revision_ids": [
+            "revision:89a245a3d7d42fb4ec6a89205915d674e597565becdfeeb43db63e144fa7e8ce"
+          ],
+          "reference_owner_revision_ids": [
+            "revision:89a245a3d7d42fb4ec6a89205915d674e597565becdfeeb43db63e144fa7e8ce"
+          ],
+          "conditions": null
+        },
+        {
+          "relation": "SEPARATE_PROPOSAL_REFERENCING_SAME_BID",
+          "candidate_id": "candidate:24cac381119cd5406a5a0e18e9d99b741e0f3a95a24ff0d3f2a3e44582fdad13",
+          "concept_id": "negotiation.event",
+          "selected_revision_id": "revision:135a96a35d286d8ef21f717c5d8def303e8111b7adc0c274cd8206a294634a2b",
+          "relation_revision_ids": [
+            "revision:135a96a35d286d8ef21f717c5d8def303e8111b7adc0c274cd8206a294634a2b"
+          ],
+          "reference_owner_revision_ids": [
+            "revision:135a96a35d286d8ef21f717c5d8def303e8111b7adc0c274cd8206a294634a2b"
+          ],
+          "conditions": [
+            "Acceptance by November 6, 2025 at 10:00 a.m. Eastern Time."
+          ]
+        },
+        {
+          "relation": "SEPARATE_PROPOSAL_REFERENCING_SAME_BID",
+          "candidate_id": "candidate:25230146652c0b269de78dd20d44a96ab804d1a51cc915b26b3d4d96c23f3e9d",
+          "concept_id": "governance.decision",
+          "selected_revision_id": "revision:f160c2bb19f8150b88ece57260296da90f8d2a4fd8b41a8f78d76463c9bed2f8",
+          "relation_revision_ids": [
+            "revision:4b896eda7ff80bb0396482e1e5c721033cc5a43fbdfd24097505af5219187b26"
+          ],
+          "reference_owner_revision_ids": [
+            "revision:4b896eda7ff80bb0396482e1e5c721033cc5a43fbdfd24097505af5219187b26"
+          ],
+          "conditions": []
+        }
+      ]
+    }
+  },
+  "browser_projection": {
+    "state": "ACTUAL_ROWS_DEADLINE_SOURCES_AND_RELOAD_CONFIRMED",
+    "observation_origin": "MANAGER_BROWSER_RUN",
+    "deployment_url": "https://deal-storylines-ozk9voi3c-codenamehashs-projects.vercel.app",
+    "deployment_commit": "374b252",
+    "browser_check": {
+      "script_contents": "EXTERNAL_ACTUAL_SCRIPT_NOT_EMBEDDED",
+      "script_sha256": "44242b84177d1757b78792595f47e246f70cc1aeb48bc72c200b557e0dfd5dd2",
+      "arguments": [
+        "https://deal-storylines-ozk9voi3c-codenamehashs-projects.vercel.app",
+        "admin",
+        "--combined"
+      ],
+      "exit_code": 0,
+      "linked_open_elapsed_ms": 42407
+    },
+    "displayed_row_count": 5,
+    "displayed_deadline": "Acceptance by November 6, 2025 at 10:00 a.m. Eastern Time.",
+    "opened_deadline_evidence": {
+      "evidence_span_id": "evidence-span:4a3f1ceb733a4288e0bc568dd879491388873ce0c700490a933d64dfcc3ad701",
+      "quotation": "development and regulatory milestones by specified deadlines, which milestones and deadlines were consistent with the CVR Agreement. The November 4 Novo Nordisk Proposal stated that it would be void if not accepted by November 6, 2025 at 10:00 a.m. Eastern Time."
+    },
+    "prior_signing_evidence": {
+      "http_status": 200,
+      "evidence_span_id": "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd",
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "quotation": "Following the conclusion of the September 21 Board meeting, Metsera, Pfizer and Merger Sub executed and delivered the Merger Agreement and Metsera, Pfizer and the stockholder parties thereto executed and delivered the Voting and Support Agreements."
+    },
+    "source_click_state": "EXACT_DEADLINE_EVIDENCE_CONFIRMED",
+    "reload_state": "ANCHOR_REFIND_CONFIRMED",
+    "page_errors": 0,
+    "write_requests": 0,
+    "screenshot": {
+      "contents": "EXTERNAL_ACTUAL_SCREENSHOT_NOT_EMBEDDED",
+      "sha256": "a4dadcb489184d6fefd5ce79dd1d48604631fffb96390b0c793e356ded110938",
+      "width": 1314,
+      "height": 8331
+    }
+  },
+  "records": [
+    {
+      "candidate": {
+        "candidate_id": "candidate:e792121cd34e4311e0086798e103362a341005e8641657b633ec1040fd1eeb71",
+        "concept_id": "process.deal_jump",
+        "value": {
+          "approach_date": "November 4, 2025",
+          "relative_time": null,
+          "target": "Metsera",
+          "approaching_party": "Novo Nordisk",
+          "signed_up_buyer": "Pfizer",
+          "post_signing_basis": "The supplied prior source states that Metsera, Pfizer and Merger Sub executed and delivered the Merger Agreement following the September 21 Board meeting. The current source dates Novo Nordisk's revised acquisition proposal November 4, 2025.",
+          "approach_description": "Novo Nordisk sent Metsera a revised unsolicited binding acquisition proposal for up to $86.20 per common share.",
+          "conditions": [],
+          "signed_agreement_reference": {
+            "kind": "SOURCE_ANCHOR",
+            "concept_id": "process.signing",
+            "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+            "source_unit_id": "source-unit:b466704aa1d2cfcf0c36757bd12ada01d873df65947d20b61d8e258cd0ef3a09",
+            "evidence_span_id": "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+          },
+          "related_event_references": []
+        },
+        "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+        "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+        "evidence": {
+          "evidence_span_id": "evidence-span:d3b042e15338f24374529515fb4525041ab406cd531654060dbe2054dd24d239",
+          "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+          "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+          "start_byte": 72010,
+          "end_byte": 72234,
+          "quotation": "On November 4, 2025, Novo Nordisk sent to Metsera a revised unsolicited binding proposal (which we refer to as the “November 4 Novo Nordisk Proposal”) to acquire Metsera for up to $86.20 per share of Metsera common stock",
+          "quotation_sha256": "bedb052f9242cde65527fe4df6b673c1aff547cfc4f4a272263e2bd5505e9c3d",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        },
+        "producer_model_run_id": "model-run:5dff51f060fc630987550bfbcdb66170dfb757d6961b6ec2b292e6884299f7f6",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.3.0",
+        "field_evidence": {
+          "approach_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "target": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "approaching_party": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "signed_up_buyer": {
+            "origin": "PRIOR_CONTEXT",
+            "evidence_span_ids": [
+              "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+            ]
+          },
+          "post_signing_basis": {
+            "origin": "PRIOR_CONTEXT",
+            "evidence_span_ids": [
+              "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+            ]
+          },
+          "approach_description": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "conditions": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "signed_agreement_reference": {
+            "origin": "PRIOR_CONTEXT",
+            "evidence_span_ids": [
+              "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+            ]
+          },
+          "related_event_references": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        },
+        "review_state": "PROPOSED",
+        "disposition": "review_queue",
+        "disposition_reason": "PROCESS_REFERENCE_UNRESOLVED",
+        "route_provenance": {
+          "router": "BOUNDED_SOURCE_UNIT/V1",
+          "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+          "model_run_id": "model-run:5dff51f060fc630987550bfbcdb66170dfb757d6961b6ec2b292e6884299f7f6",
+          "extraction_profile_id": "storylines-process-extraction",
+          "extraction_profile_version": "2.3.0"
+        },
+        "context_field_support": {
+          "signed_up_buyer": [
+            "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+          ],
+          "post_signing_basis": [
+            "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+          ],
+          "signed_agreement_reference": [
+            "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+          ]
+        },
+        "supporting_evidence": [
+          {
+            "evidence_span_id": "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd",
+            "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+            "source_unit_id": "source-unit:b466704aa1d2cfcf0c36757bd12ada01d873df65947d20b61d8e258cd0ef3a09",
+            "start_byte": 196092,
+            "end_byte": 196340,
+            "quotation": "Following the conclusion of the September 21 Board meeting, Metsera, Pfizer and Merger Sub executed and delivered the Merger Agreement and Metsera, Pfizer and the stockholder parties thereto executed and delivered the Voting and Support Agreements.",
+            "quotation_sha256": "475cfb180d4c7df8b7fd55e221a07364804da5bdbdc6b66c9d189cc9288ab9be",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          }
+        ],
+        "supporting_evidence_span_ids": [
+          "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+        ]
+      },
+      "revisions": [
+        {
+          "revision_id": "revision:8e2ee4e4003e8369c2de66ae697fdd330147f101ff5b75a84b775dfee4cb6044",
+          "occurrence_id": "occurrence:d1543c609c7a47b8daf7aaa2482f487a9f1269ae7557b06e18d8a53ac12a4e3b",
+          "candidate_id": "candidate:e792121cd34e4311e0086798e103362a341005e8641657b633ec1040fd1eeb71",
+          "proposed_value": {
+            "approach_date": "November 4, 2025",
+            "relative_time": null,
+            "target": "Metsera",
+            "approaching_party": "Novo Nordisk",
+            "signed_up_buyer": "Pfizer",
+            "post_signing_basis": "The supplied prior source states that Metsera, Pfizer and Merger Sub executed and delivered the Merger Agreement following the September 21 Board meeting. The current source dates Novo Nordisk's revised acquisition proposal November 4, 2025.",
+            "approach_description": "Novo Nordisk sent Metsera a revised unsolicited binding acquisition proposal for up to $86.20 per common share.",
+            "conditions": [],
+            "signed_agreement_reference": {
+              "kind": "SOURCE_ANCHOR",
+              "concept_id": "process.signing",
+              "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+              "source_unit_id": "source-unit:b466704aa1d2cfcf0c36757bd12ada01d873df65947d20b61d8e258cd0ef3a09",
+              "evidence_span_id": "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+            },
+            "related_event_references": []
+          },
+          "evidence_span_id": "evidence-span:d3b042e15338f24374529515fb4525041ab406cd531654060dbe2054dd24d239",
+          "producer_model_run_id": "model-run:5dff51f060fc630987550bfbcdb66170dfb757d6961b6ec2b292e6884299f7f6",
+          "disposition": "review_queue",
+          "disposition_reason": "PROCESS_REFERENCE_UNRESOLVED",
+          "review_state": "PROPOSED"
+        },
+        {
+          "revision_id": "revision:a26a48b0ef9a646c958452823479d565abee591ea86f37c6ebe288cc23758e5e",
+          "occurrence_id": "occurrence:d1543c609c7a47b8daf7aaa2482f487a9f1269ae7557b06e18d8a53ac12a4e3b",
+          "candidate_id": "candidate:e792121cd34e4311e0086798e103362a341005e8641657b633ec1040fd1eeb71",
+          "unresolved_reference_id": "unresolved-reference:350700cd17905ab7424b445f48c19c8ae3af34470cd1fd01828fcd4ddd6de469",
+          "unresolved_reference_evidence_span_id": "evidence-span:d3b042e15338f24374529515fb4525041ab406cd531654060dbe2054dd24d239",
+          "prior_revision_id": "revision:8e2ee4e4003e8369c2de66ae697fdd330147f101ff5b75a84b775dfee4cb6044",
+          "proposed_value": {
+            "approach_date": "November 4, 2025",
+            "relative_time": null,
+            "target": "Metsera",
+            "approaching_party": "Novo Nordisk",
+            "signed_up_buyer": "Pfizer",
+            "post_signing_basis": "The supplied prior source states that Metsera, Pfizer and Merger Sub executed and delivered the Merger Agreement following the September 21 Board meeting. The current source dates Novo Nordisk's revised acquisition proposal November 4, 2025.",
+            "approach_description": "Novo Nordisk sent Metsera a revised unsolicited binding acquisition proposal for up to $86.20 per common share.",
+            "conditions": [],
+            "signed_agreement_reference": {
+              "kind": "SOURCE_ANCHOR",
+              "concept_id": "process.signing",
+              "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+              "source_unit_id": "source-unit:b466704aa1d2cfcf0c36757bd12ada01d873df65947d20b61d8e258cd0ef3a09",
+              "evidence_span_id": "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+            },
+            "related_event_references": [
+              {
+                "kind": "CANDIDATE",
+                "candidate_id": "candidate:66ff353bf37909439f98a076b38f592d4da45f817bead6977879f071659bf2dd",
+                "concept_id": "bid.proposal",
+                "evidence_span_id": "evidence-span:b779ab452463a71c16e75c57880fbbd7bbc74e5729c3cc8c496fecd33c5cb12c"
+              }
+            ]
+          },
+          "evidence_span_id": "evidence-span:d3b042e15338f24374529515fb4525041ab406cd531654060dbe2054dd24d239",
+          "evidence_span_ids": [
+            "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd",
+            "evidence-span:b779ab452463a71c16e75c57880fbbd7bbc74e5729c3cc8c496fecd33c5cb12c",
+            "evidence-span:d3b042e15338f24374529515fb4525041ab406cd531654060dbe2054dd24d239"
+          ],
+          "field_evidence": {
+            "approach_date": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "relative_time": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "target": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "approaching_party": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "signed_up_buyer": {
+              "origin": "PRIOR_CONTEXT",
+              "evidence_span_ids": [
+                "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+              ]
+            },
+            "post_signing_basis": {
+              "origin": "PRIOR_CONTEXT",
+              "evidence_span_ids": [
+                "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd",
+                "evidence-span:d3b042e15338f24374529515fb4525041ab406cd531654060dbe2054dd24d239"
+              ]
+            },
+            "approach_description": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "conditions": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "signed_agreement_reference": {
+              "origin": "PRIOR_CONTEXT",
+              "evidence_span_ids": [
+                "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+              ]
+            },
+            "related_event_references": {
+              "origin": "PRIOR_CONTEXT",
+              "evidence_span_ids": [
+                "evidence-span:b779ab452463a71c16e75c57880fbbd7bbc74e5729c3cc8c496fecd33c5cb12c"
+              ]
+            }
+          },
+          "context_field_support": {
+            "signed_up_buyer": [
+              "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+            ],
+            "post_signing_basis": [
+              "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd",
+              "evidence-span:d3b042e15338f24374529515fb4525041ab406cd531654060dbe2054dd24d239"
+            ],
+            "signed_agreement_reference": [
+              "evidence-span:22a40554761440e9c32b4de8bede78991623566884bffdcb200d6b54b15e90cd"
+            ],
+            "related_event_references": [
+              "evidence-span:b779ab452463a71c16e75c57880fbbd7bbc74e5729c3cc8c496fecd33c5cb12c"
+            ]
+          },
+          "producer_model_run_id": "model-run:25cfc54b707155c1ce3f32f7344b0f014205feffffeadd1e0012e1c8c649e768",
+          "disposition": "review_queue",
+          "disposition_reason": "LATER_CONTEXT_CLARIFICATION_PROPOSED",
+          "review_state": "PROPOSED"
+        }
+      ],
+      "audit_assessment": {
+        "candidate_id": "candidate:e792121cd34e4311e0086798e103362a341005e8641657b633ec1040fd1eeb71",
+        "candidate_evidence_span_id": "evidence-span:d3b042e15338f24374529515fb4525041ab406cd531654060dbe2054dd24d239",
+        "field_support": [
+          {
+            "json_pointer": "/approach_date",
+            "origin": "CANDIDATE_QUOTATION",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:e013c1303107b60c2fa80a219fbb34f9d2babdb7adc69240e420672b1dbedec1"
+            ]
+          },
+          {
+            "json_pointer": "/target",
+            "origin": "CANDIDATE_QUOTATION",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:78775b9eb043818ffb4f66fc9dda8922073117d93564c90923ae58bf0bdf2b47"
+            ]
+          },
+          {
+            "json_pointer": "/approaching_party",
+            "origin": "CANDIDATE_QUOTATION",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:78775b9eb043818ffb4f66fc9dda8922073117d93564c90923ae58bf0bdf2b47"
+            ]
+          },
+          {
+            "json_pointer": "/signed_up_buyer",
+            "origin": "OTHER_UNIT_CONTEXT",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:b46b218c530a2bc347ef8cce033a55ce7ff48c230c144130e3f32497a24027d6"
+            ]
+          },
+          {
+            "json_pointer": "/post_signing_basis",
+            "origin": "MULTI_UNIT_COMPOSITION",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:b46b218c530a2bc347ef8cce033a55ce7ff48c230c144130e3f32497a24027d6",
+              "candidate-source-audit-evidence:1be1a05790eb286b0de561f2983cf75ef2d280b63e968693df18edd207070c72"
+            ]
+          },
+          {
+            "json_pointer": "/approach_description",
+            "origin": "CANDIDATE_QUOTATION",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:a4ce7395464e08daabddea21a6b09e42f7c1ccef519476320bc517a532c6771d"
+            ]
+          },
+          {
+            "json_pointer": "/signed_agreement_reference",
+            "origin": "OTHER_UNIT_CONTEXT",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:b46b218c530a2bc347ef8cce033a55ce7ff48c230c144130e3f32497a24027d6"
+            ]
+          }
+        ],
+        "evidence_state": "SUPPORTED",
+        "source_findings": [],
+        "concept_fit": {
+          "state": "SUPPORTED",
+          "reason": "The supplied signing passage identifies Pfizer as the agreement counterparty. The November 4 approach comes from Novo Nordisk. The later notice to Pfizer under the Original Merger Agreement also supports the post-signing setting. No completed switch is asserted.",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:b46b218c530a2bc347ef8cce033a55ce7ff48c230c144130e3f32497a24027d6",
+            "candidate-source-audit-evidence:1be1a05790eb286b0de561f2983cf75ef2d280b63e968693df18edd207070c72",
+            "candidate-source-audit-evidence:001cc2c678624f6ce425b72f7dd571708124dc0275474a6060b9b1bf58739509"
+          ]
+        },
+        "concept_fit_validation_errors": [],
+        "validation_errors": []
+      },
+      "audit_proposals": [],
+      "batch_ids": [
+        "candidate-source-audit-batch:e2a5c4ac826c5572915c64595d59ebaead0acfabb699d2d5ce5a4cb8ab07b202"
+      ],
+      "model_runs": [
+        {
+          "model_run_id": "candidate-source-audit-model-run:86d7119a3579127d71519f440afbda42c140fa26ded460b458996f4b6428ad71",
+          "audit_batch_id": "candidate-source-audit-batch:e2a5c4ac826c5572915c64595d59ebaead0acfabb699d2d5ce5a4cb8ab07b202",
+          "status": "COMPLETED",
+          "request_digest": "model-request:53c9f22acd8a90e102150281fa66d5d8fe7cd18ec172df7bd08b7acee03f9bae",
+          "response_digest": "model-response:bf6e420823a2a6d7f7032bbd49d45ab1b74a644b8146552ad666b98ea6ad61ee"
+        }
+      ]
+    },
+    {
+      "candidate": {
+        "candidate_id": "candidate:66ff353bf37909439f98a076b38f592d4da45f817bead6977879f071659bf2dd",
+        "concept_id": "bid.proposal",
+        "value": {
+          "bidder": "Novo Nordisk",
+          "target": "Metsera",
+          "proposal_date": "November 4, 2025",
+          "consideration": "Up to $86.20 per share of Metsera common stock. Immediately following signing, Novo Nordisk would pay Metsera $62.20 in cash per common share and certain other amounts for non-voting preferred stock representing 50% of Metsera's post-issuance share capital. Promptly following signing, without regulatory clearance, Metsera would pay a $62.20 cash dividend per common share. At closing, following regulatory clearance and Metsera stockholder approval, Novo Nordisk would issue one non-tradeable CVR per common share for up to $24.00 in cash. The source cuts off during the CVR achievement condition.",
+          "proposal_label": "November 4 Novo Nordisk Proposal",
+          "source_binding_characterisation": "revised unsolicited binding proposal"
+        },
+        "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+        "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+        "evidence": {
+          "evidence_span_id": "evidence-span:b779ab452463a71c16e75c57880fbbd7bbc74e5729c3cc8c496fecd33c5cb12c",
+          "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+          "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+          "start_byte": 72010,
+          "end_byte": 73095,
+          "quotation": "On November 4, 2025, Novo Nordisk sent to Metsera a revised unsolicited binding proposal (which we refer to as the “November 4 Novo Nordisk Proposal”) to acquire Metsera for up to $86.20 per share of Metsera common stock, in a transaction in which: (i) immediately following the signing of definitive agreements, Novo Nordisk would pay Metsera $62.20 in cash per share of Metsera common stock and certain other amounts in exchange for Metsera issuing non-voting preferred stock to Novo Nordisk that represented 50% of the share capital of Metsera, on a post-issuance basis, (ii) promptly following the signing of definitive agreements, without the need to obtain regulatory clearance, Metsera would pay a dividend of $62.20 in cash per share of Metsera common stock, and (iii) at the closing of the transaction, following receipt of regulatory clearance and Metsera stockholder approval, Novo Nordisk would issue, in respect of each share of Metsera common stock, one non-tradeable CVR representing the right to receive up to $24.00 in cash upon the achievement of certain clinical",
+          "quotation_sha256": "d90046536567b08edd85e4c73b03a64fed193349b7a2ee6f2866aecd87ce5d6f",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        },
+        "producer_model_run_id": "model-run:5dff51f060fc630987550bfbcdb66170dfb757d6961b6ec2b292e6884299f7f6",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.3.0",
+        "field_evidence": {
+          "bidder": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "target": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "proposal_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "consideration": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "proposal_label": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "source_binding_characterisation": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        },
+        "review_state": "PROPOSED",
+        "disposition": "resolved",
+        "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+        "route_provenance": {
+          "router": "BOUNDED_SOURCE_UNIT/V1",
+          "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+          "model_run_id": "model-run:5dff51f060fc630987550bfbcdb66170dfb757d6961b6ec2b292e6884299f7f6",
+          "extraction_profile_id": "storylines-process-extraction",
+          "extraction_profile_version": "2.3.0"
+        },
+        "context_field_support": {},
+        "supporting_evidence": [],
+        "supporting_evidence_span_ids": []
+      },
+      "revisions": [
+        {
+          "revision_id": "revision:f65d2ae380b618f50d2d4eb2b482e7afe8acc6b7bb46467b8186a50114b992c2",
+          "occurrence_id": "occurrence:e4c0b530b0af8438928d336fe3b3c0284ba0e31982db6adfc6a3bfb50087f35a",
+          "candidate_id": "candidate:66ff353bf37909439f98a076b38f592d4da45f817bead6977879f071659bf2dd",
+          "proposed_value": {
+            "bidder": "Novo Nordisk",
+            "target": "Metsera",
+            "proposal_date": "November 4, 2025",
+            "consideration": "Up to $86.20 per share of Metsera common stock. Immediately following signing, Novo Nordisk would pay Metsera $62.20 in cash per common share and certain other amounts for non-voting preferred stock representing 50% of Metsera's post-issuance share capital. Promptly following signing, without regulatory clearance, Metsera would pay a $62.20 cash dividend per common share. At closing, following regulatory clearance and Metsera stockholder approval, Novo Nordisk would issue one non-tradeable CVR per common share for up to $24.00 in cash. The source cuts off during the CVR achievement condition.",
+            "proposal_label": "November 4 Novo Nordisk Proposal",
+            "source_binding_characterisation": "revised unsolicited binding proposal"
+          },
+          "evidence_span_id": "evidence-span:b779ab452463a71c16e75c57880fbbd7bbc74e5729c3cc8c496fecd33c5cb12c",
+          "producer_model_run_id": "model-run:5dff51f060fc630987550bfbcdb66170dfb757d6961b6ec2b292e6884299f7f6",
+          "disposition": "resolved",
+          "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+          "review_state": "PROPOSED"
+        }
+      ],
+      "audit_assessment": {
+        "candidate_id": "candidate:66ff353bf37909439f98a076b38f592d4da45f817bead6977879f071659bf2dd",
+        "candidate_evidence_span_id": "evidence-span:b779ab452463a71c16e75c57880fbbd7bbc74e5729c3cc8c496fecd33c5cb12c",
+        "field_support": [
+          {
+            "json_pointer": "/bidder",
+            "origin": "CANDIDATE_QUOTATION",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:1b3bfd7fc23dc11fce77d0db0554a2037bf57a374bbbebdc888b2c568ebb9c62"
+            ]
+          },
+          {
+            "json_pointer": "/target",
+            "origin": "CANDIDATE_QUOTATION",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:1b3bfd7fc23dc11fce77d0db0554a2037bf57a374bbbebdc888b2c568ebb9c62"
+            ]
+          },
+          {
+            "json_pointer": "/proposal_date",
+            "origin": "CANDIDATE_QUOTATION",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:e013c1303107b60c2fa80a219fbb34f9d2babdb7adc69240e420672b1dbedec1"
+            ]
+          },
+          {
+            "json_pointer": "/consideration",
+            "origin": "UNSUPPORTED",
+            "evidence_span_ids": []
+          },
+          {
+            "json_pointer": "/proposal_label",
+            "origin": "CANDIDATE_QUOTATION",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:e907d586d48cb76d226606e18ecdc28f635efbcc86a40a4be6896b194739d823"
+            ]
+          },
+          {
+            "json_pointer": "/source_binding_characterisation",
+            "origin": "CANDIDATE_QUOTATION",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:f584f71953e355b1f7d0c9ead242a5e59db163a1406720119b1c05bf9e90f43c"
+            ]
+          }
+        ],
+        "evidence_state": "PARTIAL",
+        "source_findings": [
+          {
+            "kind": "PROPOSAL_BASIS",
+            "value": "BIDDER_COMMUNICATION",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:1b3bfd7fc23dc11fce77d0db0554a2037bf57a374bbbebdc888b2c568ebb9c62"
+            ]
+          },
+          {
+            "kind": "DOCUMENT_ORIGIN",
+            "value": "BIDDER_SIDE",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:1b3bfd7fc23dc11fce77d0db0554a2037bf57a374bbbebdc888b2c568ebb9c62"
+            ]
+          },
+          {
+            "kind": "COMMUNICATION_FORM",
+            "value": "CONCRETE_PROPOSAL",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:a4ce7395464e08daabddea21a6b09e42f7c1ccef519476320bc517a532c6771d"
+            ]
+          },
+          {
+            "kind": "COMPOSITION",
+            "value": "SELF_CONTAINED",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:ff0c4fa37d7c2893fc9e76e07724a7faaa10b57709ce2996797916ddb3f63738",
+              "candidate-source-audit-evidence:c420fc45b2e81b45bef91632a7bf4ccc61157645c523cf68f25d00555b2934f1"
+            ]
+          }
+        ],
+        "concept_fit": {
+          "state": "SUPPORTED",
+          "reason": "The source expressly discloses one dated Novo Nordisk offer for Metsera with consideration. The next supplied unit completes the CVR condition and gives the acceptance deadline. The cutoff statement and incomplete binding characterisation require repair.",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:d3b042e15338f24374529515fb4525041ab406cd531654060dbe2054dd24d239",
+            "candidate-source-audit-evidence:4a3f1ceb733a4288e0bc568dd879491388873ce0c700490a933d64dfcc3ad701"
+          ]
+        },
+        "concept_fit_validation_errors": [],
+        "validation_errors": []
+      },
+      "audit_proposals": [
+        {
+          "audit_proposal_id": "candidate-source-audit-proposal:ef4cf91346fe367ec456341d13e907cc507dda163468d57fff4553de72cc1d26",
+          "proposal_kind": "NORMALISED_CANDIDATE_VALUE",
+          "proposal_state": "MACHINE_PROPOSED",
+          "candidate_id": "candidate:66ff353bf37909439f98a076b38f592d4da45f817bead6977879f071659bf2dd",
+          "proposed_value": {
+            "bidder": "Novo Nordisk",
+            "target": "Metsera",
+            "proposal_date": "November 4, 2025",
+            "consideration": "Up to $86.20 per share of Metsera common stock. Immediately following the signing of definitive agreements, Novo Nordisk would pay Metsera $62.20 in cash per common share and certain other amounts in exchange for non-voting preferred stock representing 50% of Metsera's post-issuance share capital. Promptly following the signing of definitive agreements, without the need to obtain regulatory clearance, Metsera would pay a $62.20 cash dividend per common share. At the closing of the transaction, following receipt of regulatory clearance and Metsera stockholder approval, Novo Nordisk would issue one non-tradeable CVR per common share representing the right to receive up to $24.00 in cash upon the achievement of certain clinical development and regulatory milestones by specified deadlines, which milestones and deadlines were consistent with the CVR Agreement.",
+            "proposal_label": "November 4 Novo Nordisk Proposal",
+            "source_binding_characterisation": "revised unsolicited binding proposal; it would be void if not accepted by November 6, 2025 at 10:00 a.m. Eastern Time"
+          },
+          "field_support": [
+            {
+              "json_pointer": "/bidder",
+              "origin": "CANDIDATE_QUOTATION",
+              "evidence_span_ids": [
+                "candidate-source-audit-evidence:1b3bfd7fc23dc11fce77d0db0554a2037bf57a374bbbebdc888b2c568ebb9c62"
+              ]
+            },
+            {
+              "json_pointer": "/target",
+              "origin": "CANDIDATE_QUOTATION",
+              "evidence_span_ids": [
+                "candidate-source-audit-evidence:1b3bfd7fc23dc11fce77d0db0554a2037bf57a374bbbebdc888b2c568ebb9c62"
+              ]
+            },
+            {
+              "json_pointer": "/proposal_date",
+              "origin": "CANDIDATE_QUOTATION",
+              "evidence_span_ids": [
+                "candidate-source-audit-evidence:e013c1303107b60c2fa80a219fbb34f9d2babdb7adc69240e420672b1dbedec1"
+              ]
+            },
+            {
+              "json_pointer": "/consideration",
+              "origin": "MULTI_UNIT_COMPOSITION",
+              "evidence_span_ids": [
+                "candidate-source-audit-evidence:80f4f2a52f116e43541dae3860ffe0f216abbc1926ea4d3491d105beedf854b1",
+                "candidate-source-audit-evidence:e928cf10f654aad15071434b0d0ad34fca8e2df833dd51db8377779c4e07c8cc"
+              ]
+            },
+            {
+              "json_pointer": "/proposal_label",
+              "origin": "CANDIDATE_QUOTATION",
+              "evidence_span_ids": [
+                "candidate-source-audit-evidence:e907d586d48cb76d226606e18ecdc28f635efbcc86a40a4be6896b194739d823"
+              ]
+            },
+            {
+              "json_pointer": "/source_binding_characterisation",
+              "origin": "MULTI_UNIT_COMPOSITION",
+              "evidence_span_ids": [
+                "candidate-source-audit-evidence:f584f71953e355b1f7d0c9ead242a5e59db163a1406720119b1c05bf9e90f43c",
+                "candidate-source-audit-evidence:ed286854e99b1ee55c1ac9da82f6c55a246b78e04293e3dabfd705b522c50b83"
+              ]
+            }
+          ],
+          "consideration_components": [
+            {
+              "component_key": "cash_dividend",
+              "economic_chain_id": "november_4_novo_cash",
+              "counting_role": "COUNT_ONCE",
+              "evidence_span_ids": [
+                "candidate-source-audit-evidence:dba5ab19d699bb01f788366f57095979e124a88c75d70a42ef74fe1bde3b86fd"
+              ]
+            },
+            {
+              "component_key": "preferred_stock_funding",
+              "economic_chain_id": "november_4_novo_cash",
+              "counting_role": "DESCRIPTIVE_STEP",
+              "evidence_span_ids": [
+                "candidate-source-audit-evidence:6a554a46184cf6437e6f0d51694c619a3c483374dafb6cff407ab814c60ffb0e"
+              ]
+            },
+            {
+              "component_key": "cvr",
+              "economic_chain_id": "november_4_novo_cvr",
+              "counting_role": "COUNT_ONCE",
+              "evidence_span_ids": [
+                "candidate-source-audit-evidence:5ae524b8aff2a053287279741e4f8fc3dc11f06f811ae8805bbbb5b67678a4d6",
+                "candidate-source-audit-evidence:e928cf10f654aad15071434b0d0ad34fca8e2df833dd51db8377779c4e07c8cc"
+              ]
+            }
+          ],
+          "validation_errors": []
+        }
+      ],
+      "batch_ids": [
+        "candidate-source-audit-batch:3173c47919989eb97e6cfbabd5bcee2a916ff38a51e1bbec37945914f0628e4b"
+      ],
+      "model_runs": [
+        {
+          "model_run_id": "candidate-source-audit-model-run:74c46f1f65e239d85a194657b26a0a379587bc9e1c3976b772fa6fd330c65ed7",
+          "audit_batch_id": "candidate-source-audit-batch:3173c47919989eb97e6cfbabd5bcee2a916ff38a51e1bbec37945914f0628e4b",
+          "status": "FAILED",
+          "request_digest": "model-request:61055292ee46a7d87567e90e928d768c1a4b878535ef764f76aa8e97648cfc02"
+        },
+        {
+          "model_run_id": "candidate-source-audit-model-run:d78a22eed443afe02d2cd2d32bc1ade401bd1f49dda73d161e097ffe9ea37480",
+          "audit_batch_id": "candidate-source-audit-batch:3173c47919989eb97e6cfbabd5bcee2a916ff38a51e1bbec37945914f0628e4b",
+          "status": "COMPLETED",
+          "request_digest": "model-request:61055292ee46a7d87567e90e928d768c1a4b878535ef764f76aa8e97648cfc02",
+          "response_digest": "model-response:6d7a786e83ff0d41d57671413b3b7759a8506a5b8d46e428a9f91b1012897335"
+        }
+      ]
+    },
+    {
+      "candidate": {
+        "candidate_id": "candidate:24cac381119cd5406a5a0e18e9d99b741e0f3a95a24ff0d3f2a3e44582fdad13",
+        "concept_id": "negotiation.event",
+        "value": {
+          "negotiation_date": "November 4, 2025",
+          "relative_time": null,
+          "actors": [
+            "Novo Nordisk",
+            "Metsera"
+          ],
+          "position_owner": "Novo Nordisk",
+          "subject": "Milestone terms and acceptance deadline for the November 4 Novo Nordisk Proposal",
+          "disclosed_position": "The development and regulatory milestones and specified deadlines were consistent with the CVR Agreement. The proposal would be void if not accepted by November 6, 2025 at 10:00 a.m. Eastern Time.",
+          "conditions": [
+            "Acceptance by November 6, 2025 at 10:00 a.m. Eastern Time."
+          ],
+          "related_event_references": [
+            {
+              "kind": "CANDIDATE",
+              "candidate_id": "candidate:66ff353bf37909439f98a076b38f592d4da45f817bead6977879f071659bf2dd",
+              "concept_id": "bid.proposal",
+              "evidence_span_id": "evidence-span:b779ab452463a71c16e75c57880fbbd7bbc74e5729c3cc8c496fecd33c5cb12c"
+            }
+          ]
+        },
+        "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+        "source_unit_id": "source-unit:9a53bbd3e3acc833545b35c3e58d4613420755d6aedbef6dae4481574365ff7b",
+        "evidence": {
+          "evidence_span_id": "evidence-span:4a3f1ceb733a4288e0bc568dd879491388873ce0c700490a933d64dfcc3ad701",
+          "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+          "source_unit_id": "source-unit:9a53bbd3e3acc833545b35c3e58d4613420755d6aedbef6dae4481574365ff7b",
+          "start_byte": 73117,
+          "end_byte": 73379,
+          "quotation": "development and regulatory milestones by specified deadlines, which milestones and deadlines were consistent with the CVR Agreement. The November 4 Novo Nordisk Proposal stated that it would be void if not accepted by November 6, 2025 at 10:00 a.m. Eastern Time.",
+          "quotation_sha256": "ec0e6d918be7b0622eedaf8e5314b5836fe2badb169ea7492000f977f90d1d84",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        },
+        "producer_model_run_id": "model-run:d311a404eaa8868fa67155187e07a08a5fdb258d903b7ea5d1bc15a92b4d50fd",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.3.0",
+        "field_evidence": {
+          "negotiation_date": {
+            "origin": "PRIOR_CONTEXT",
+            "evidence_span_ids": [
+              "evidence-span:b779ab452463a71c16e75c57880fbbd7bbc74e5729c3cc8c496fecd33c5cb12c"
+            ]
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "actors": {
+            "origin": "PRIOR_CONTEXT",
+            "evidence_span_ids": [
+              "evidence-span:b779ab452463a71c16e75c57880fbbd7bbc74e5729c3cc8c496fecd33c5cb12c"
+            ]
+          },
+          "position_owner": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "subject": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "disclosed_position": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "conditions": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "related_event_references": {
+            "origin": "PRIOR_CONTEXT",
+            "evidence_span_ids": [
+              "evidence-span:b779ab452463a71c16e75c57880fbbd7bbc74e5729c3cc8c496fecd33c5cb12c"
+            ]
+          }
+        },
+        "review_state": "PROPOSED",
+        "disposition": "resolved",
+        "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+        "route_provenance": {
+          "router": "BOUNDED_SOURCE_UNIT/V1",
+          "source_unit_id": "source-unit:9a53bbd3e3acc833545b35c3e58d4613420755d6aedbef6dae4481574365ff7b",
+          "model_run_id": "model-run:d311a404eaa8868fa67155187e07a08a5fdb258d903b7ea5d1bc15a92b4d50fd",
+          "extraction_profile_id": "storylines-process-extraction",
+          "extraction_profile_version": "2.3.0"
+        },
+        "context_field_support": {
+          "negotiation_date": [
+            "evidence-span:b779ab452463a71c16e75c57880fbbd7bbc74e5729c3cc8c496fecd33c5cb12c"
+          ],
+          "actors": [
+            "evidence-span:b779ab452463a71c16e75c57880fbbd7bbc74e5729c3cc8c496fecd33c5cb12c"
+          ],
+          "related_event_references": [
+            "evidence-span:b779ab452463a71c16e75c57880fbbd7bbc74e5729c3cc8c496fecd33c5cb12c"
+          ]
+        },
+        "supporting_evidence": [
+          {
+            "evidence_span_id": "evidence-span:b779ab452463a71c16e75c57880fbbd7bbc74e5729c3cc8c496fecd33c5cb12c",
+            "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+            "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+            "start_byte": 72010,
+            "end_byte": 73095,
+            "quotation": "On November 4, 2025, Novo Nordisk sent to Metsera a revised unsolicited binding proposal (which we refer to as the “November 4 Novo Nordisk Proposal”) to acquire Metsera for up to $86.20 per share of Metsera common stock, in a transaction in which: (i) immediately following the signing of definitive agreements, Novo Nordisk would pay Metsera $62.20 in cash per share of Metsera common stock and certain other amounts in exchange for Metsera issuing non-voting preferred stock to Novo Nordisk that represented 50% of the share capital of Metsera, on a post-issuance basis, (ii) promptly following the signing of definitive agreements, without the need to obtain regulatory clearance, Metsera would pay a dividend of $62.20 in cash per share of Metsera common stock, and (iii) at the closing of the transaction, following receipt of regulatory clearance and Metsera stockholder approval, Novo Nordisk would issue, in respect of each share of Metsera common stock, one non-tradeable CVR representing the right to receive up to $24.00 in cash upon the achievement of certain clinical",
+            "quotation_sha256": "d90046536567b08edd85e4c73b03a64fed193349b7a2ee6f2866aecd87ce5d6f",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          }
+        ],
+        "supporting_evidence_span_ids": [
+          "evidence-span:b779ab452463a71c16e75c57880fbbd7bbc74e5729c3cc8c496fecd33c5cb12c"
+        ]
+      },
+      "revisions": [
+        {
+          "revision_id": "revision:135a96a35d286d8ef21f717c5d8def303e8111b7adc0c274cd8206a294634a2b",
+          "occurrence_id": "occurrence:d770945ed2e5feb532146423c4bb31504d9575613ba82f7ba7702776527e4fd7",
+          "candidate_id": "candidate:24cac381119cd5406a5a0e18e9d99b741e0f3a95a24ff0d3f2a3e44582fdad13",
+          "proposed_value": {
+            "negotiation_date": "November 4, 2025",
+            "relative_time": null,
+            "actors": [
+              "Novo Nordisk",
+              "Metsera"
+            ],
+            "position_owner": "Novo Nordisk",
+            "subject": "Milestone terms and acceptance deadline for the November 4 Novo Nordisk Proposal",
+            "disclosed_position": "The development and regulatory milestones and specified deadlines were consistent with the CVR Agreement. The proposal would be void if not accepted by November 6, 2025 at 10:00 a.m. Eastern Time.",
+            "conditions": [
+              "Acceptance by November 6, 2025 at 10:00 a.m. Eastern Time."
+            ],
+            "related_event_references": [
+              {
+                "kind": "CANDIDATE",
+                "candidate_id": "candidate:66ff353bf37909439f98a076b38f592d4da45f817bead6977879f071659bf2dd",
+                "concept_id": "bid.proposal",
+                "evidence_span_id": "evidence-span:b779ab452463a71c16e75c57880fbbd7bbc74e5729c3cc8c496fecd33c5cb12c"
+              }
+            ]
+          },
+          "evidence_span_id": "evidence-span:4a3f1ceb733a4288e0bc568dd879491388873ce0c700490a933d64dfcc3ad701",
+          "producer_model_run_id": "model-run:d311a404eaa8868fa67155187e07a08a5fdb258d903b7ea5d1bc15a92b4d50fd",
+          "disposition": "resolved",
+          "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+          "review_state": "PROPOSED"
+        }
+      ],
+      "audit_assessment": {
+        "candidate_id": "candidate:24cac381119cd5406a5a0e18e9d99b741e0f3a95a24ff0d3f2a3e44582fdad13",
+        "candidate_evidence_span_id": "evidence-span:4a3f1ceb733a4288e0bc568dd879491388873ce0c700490a933d64dfcc3ad701",
+        "field_support": [
+          {
+            "json_pointer": "/negotiation_date",
+            "origin": "OTHER_UNIT_CONTEXT",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:1be1a05790eb286b0de561f2983cf75ef2d280b63e968693df18edd207070c72"
+            ]
+          },
+          {
+            "json_pointer": "/actors/0",
+            "origin": "OTHER_UNIT_CONTEXT",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:78775b9eb043818ffb4f66fc9dda8922073117d93564c90923ae58bf0bdf2b47"
+            ]
+          },
+          {
+            "json_pointer": "/actors/1",
+            "origin": "OTHER_UNIT_CONTEXT",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:78775b9eb043818ffb4f66fc9dda8922073117d93564c90923ae58bf0bdf2b47"
+            ]
+          },
+          {
+            "json_pointer": "/position_owner",
+            "origin": "MULTI_UNIT_COMPOSITION",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:22220d4db52aed64449708bc4aedec3e6ac64bc07d1fd9cec85ccb4dc623d995",
+              "candidate-source-audit-evidence:ed286854e99b1ee55c1ac9da82f6c55a246b78e04293e3dabfd705b522c50b83"
+            ]
+          },
+          {
+            "json_pointer": "/subject",
+            "origin": "CANDIDATE_QUOTATION",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:4a3f1ceb733a4288e0bc568dd879491388873ce0c700490a933d64dfcc3ad701"
+            ]
+          },
+          {
+            "json_pointer": "/disclosed_position",
+            "origin": "CANDIDATE_QUOTATION",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:4a3f1ceb733a4288e0bc568dd879491388873ce0c700490a933d64dfcc3ad701"
+            ]
+          },
+          {
+            "json_pointer": "/conditions/0",
+            "origin": "CANDIDATE_QUOTATION",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:ed286854e99b1ee55c1ac9da82f6c55a246b78e04293e3dabfd705b522c50b83"
+            ]
+          },
+          {
+            "json_pointer": "/related_event_references/0",
+            "origin": "MULTI_UNIT_COMPOSITION",
+            "evidence_span_ids": [
+              "candidate-source-audit-evidence:22220d4db52aed64449708bc4aedec3e6ac64bc07d1fd9cec85ccb4dc623d995",
+              "candidate-source-audit-evidence:ed286854e99b1ee55c1ac9da82f6c55a246b78e04293e3dabfd705b522c50b83"
+            ]
+          }
+        ],
+        "evidence_state": "SUPPORTED",
+        "source_findings": [],
+        "concept_fit": {
+          "state": "SUPPORTED",
+          "reason": "The proposal expressly states milestone terms and an acceptance deadline. These are disclosed negotiating terms, without implying acceptance or execution.",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:4a3f1ceb733a4288e0bc568dd879491388873ce0c700490a933d64dfcc3ad701"
+          ]
+        },
+        "concept_fit_validation_errors": [],
+        "validation_errors": []
+      },
+      "audit_proposals": [],
+      "batch_ids": [
+        "candidate-source-audit-batch:e2a5c4ac826c5572915c64595d59ebaead0acfabb699d2d5ce5a4cb8ab07b202"
+      ],
+      "model_runs": [
+        {
+          "model_run_id": "candidate-source-audit-model-run:86d7119a3579127d71519f440afbda42c140fa26ded460b458996f4b6428ad71",
+          "audit_batch_id": "candidate-source-audit-batch:e2a5c4ac826c5572915c64595d59ebaead0acfabb699d2d5ce5a4cb8ab07b202",
+          "status": "COMPLETED",
+          "request_digest": "model-request:53c9f22acd8a90e102150281fa66d5d8fe7cd18ec172df7bd08b7acee03f9bae",
+          "response_digest": "model-response:bf6e420823a2a6d7f7032bbd49d45ab1b74a644b8146552ad666b98ea6ad61ee"
+        }
+      ]
+    }
+  ],
+  "audit_evidence": [
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:001cc2c678624f6ce425b72f7dd571708124dc0275474a6060b9b1bf58739509",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "source_unit_id": "source-unit:985196d024b6b300d003e34ca7fe813111686850b961b12d1ac299b621d3c77b",
+      "start_byte": 74223,
+      "end_byte": 74485,
+      "quotation": "Following the meeting, representatives of Metsera provided notice to Pfizer of the determination that the November 4 Novo Nordisk Proposal constituted a Super Company Proposal, which commenced a two business day notice period under the Original Merger Agreement.",
+      "quotation_sha256": "38222141a519fdcb1e3c780197625759e7874049382b2c8b88ab34853b1d72b5",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:1b3bfd7fc23dc11fce77d0db0554a2037bf57a374bbbebdc888b2c568ebb9c62",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+      "start_byte": 72031,
+      "end_byte": 72098,
+      "quotation": "Novo Nordisk sent to Metsera a revised unsolicited binding proposal",
+      "quotation_sha256": "5f76d2cf95256316b6f15afc69d3c2138ad085edaf298638d92e7ba436d4830a",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:1be1a05790eb286b0de561f2983cf75ef2d280b63e968693df18edd207070c72",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+      "start_byte": 72010,
+      "end_byte": 72098,
+      "quotation": "On November 4, 2025, Novo Nordisk sent to Metsera a revised unsolicited binding proposal",
+      "quotation_sha256": "8a36680b94429f5d773773dc1a014449c2b396eb828863c3a4c674f97ff65f49",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:22220d4db52aed64449708bc4aedec3e6ac64bc07d1fd9cec85ccb4dc623d995",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+      "start_byte": 72031,
+      "end_byte": 72164,
+      "quotation": "Novo Nordisk sent to Metsera a revised unsolicited binding proposal (which we refer to as the “November 4 Novo Nordisk Proposal”)",
+      "quotation_sha256": "48a3fe61053ecfee8c182c7cdd9cdb28834f1a8fd535f779ed9fe515a770e4f5",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:4a3f1ceb733a4288e0bc568dd879491388873ce0c700490a933d64dfcc3ad701",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "source_unit_id": "source-unit:9a53bbd3e3acc833545b35c3e58d4613420755d6aedbef6dae4481574365ff7b",
+      "start_byte": 73117,
+      "end_byte": 73379,
+      "quotation": "development and regulatory milestones by specified deadlines, which milestones and deadlines were consistent with the CVR Agreement. The November 4 Novo Nordisk Proposal stated that it would be void if not accepted by November 6, 2025 at 10:00 a.m. Eastern Time.",
+      "quotation_sha256": "ec0e6d918be7b0622eedaf8e5314b5836fe2badb169ea7492000f977f90d1d84",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:5ae524b8aff2a053287279741e4f8fc3dc11f06f811ae8805bbbb5b67678a4d6",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+      "start_byte": 72928,
+      "end_byte": 73095,
+      "quotation": "in respect of each share of Metsera common stock, one non-tradeable CVR representing the right to receive up to $24.00 in cash upon the achievement of certain clinical",
+      "quotation_sha256": "10b6721632dbe8954e770217582f071e73b477701b596d893b523485826d4bfb",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:6a554a46184cf6437e6f0d51694c619a3c483374dafb6cff407ab814c60ffb0e",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+      "start_byte": 72267,
+      "end_byte": 72586,
+      "quotation": "immediately following the signing of definitive agreements, Novo Nordisk would pay Metsera $62.20 in cash per share of Metsera common stock and certain other amounts in exchange for Metsera issuing non-voting preferred stock to Novo Nordisk that represented 50% of the share capital of Metsera, on a post-issuance basis",
+      "quotation_sha256": "846261c75a36a0173462e17b7f545ffec901e5a6ec6ad39262e7bf2bae7feed8",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:78775b9eb043818ffb4f66fc9dda8922073117d93564c90923ae58bf0bdf2b47",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+      "start_byte": 72031,
+      "end_byte": 72059,
+      "quotation": "Novo Nordisk sent to Metsera",
+      "quotation_sha256": "5624ff283d194afa858979a1ecffe081e32688a253cce7344127038396bba6f6",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:80f4f2a52f116e43541dae3860ffe0f216abbc1926ea4d3491d105beedf854b1",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+      "start_byte": 72165,
+      "end_byte": 73095,
+      "quotation": "to acquire Metsera for up to $86.20 per share of Metsera common stock, in a transaction in which: (i) immediately following the signing of definitive agreements, Novo Nordisk would pay Metsera $62.20 in cash per share of Metsera common stock and certain other amounts in exchange for Metsera issuing non-voting preferred stock to Novo Nordisk that represented 50% of the share capital of Metsera, on a post-issuance basis, (ii) promptly following the signing of definitive agreements, without the need to obtain regulatory clearance, Metsera would pay a dividend of $62.20 in cash per share of Metsera common stock, and (iii) at the closing of the transaction, following receipt of regulatory clearance and Metsera stockholder approval, Novo Nordisk would issue, in respect of each share of Metsera common stock, one non-tradeable CVR representing the right to receive up to $24.00 in cash upon the achievement of certain clinical",
+      "quotation_sha256": "56d4c75650c0e566357268034353c2400b68fb27e58d59d40fb625f67ba3e338",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:a4ce7395464e08daabddea21a6b09e42f7c1ccef519476320bc517a532c6771d",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+      "start_byte": 72031,
+      "end_byte": 72234,
+      "quotation": "Novo Nordisk sent to Metsera a revised unsolicited binding proposal (which we refer to as the “November 4 Novo Nordisk Proposal”) to acquire Metsera for up to $86.20 per share of Metsera common stock",
+      "quotation_sha256": "bb0747506cb4c56803f52944677da5a7d1111b9ba5a950223e6c5d756b176875",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:b46b218c530a2bc347ef8cce033a55ce7ff48c230c144130e3f32497a24027d6",
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "source_unit_id": "source-unit:b466704aa1d2cfcf0c36757bd12ada01d873df65947d20b61d8e258cd0ef3a09",
+      "start_byte": 196092,
+      "end_byte": 196226,
+      "quotation": "Following the conclusion of the September 21 Board meeting, Metsera, Pfizer and Merger Sub executed and delivered the Merger Agreement",
+      "quotation_sha256": "71cfd991fd72460c9b89e33d83c49c4d1f6a92d422f4c933a3824977bfade3c6",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:c420fc45b2e81b45bef91632a7bf4ccc61157645c523cf68f25d00555b2934f1",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+      "start_byte": 72699,
+      "end_byte": 73054,
+      "quotation": "Metsera would pay a dividend of $62.20 in cash per share of Metsera common stock, and (iii) at the closing of the transaction, following receipt of regulatory clearance and Metsera stockholder approval, Novo Nordisk would issue, in respect of each share of Metsera common stock, one non-tradeable CVR representing the right to receive up to $24.00 in cash",
+      "quotation_sha256": "3898e02885ae171c9522688e5775be7c4d8eaab0db65b66c49b2067f29380bdf",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:d3b042e15338f24374529515fb4525041ab406cd531654060dbe2054dd24d239",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+      "start_byte": 72010,
+      "end_byte": 72234,
+      "quotation": "On November 4, 2025, Novo Nordisk sent to Metsera a revised unsolicited binding proposal (which we refer to as the “November 4 Novo Nordisk Proposal”) to acquire Metsera for up to $86.20 per share of Metsera common stock",
+      "quotation_sha256": "bedb052f9242cde65527fe4df6b673c1aff547cfc4f4a272263e2bd5505e9c3d",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:dba5ab19d699bb01f788366f57095979e124a88c75d70a42ef74fe1bde3b86fd",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+      "start_byte": 72699,
+      "end_byte": 72779,
+      "quotation": "Metsera would pay a dividend of $62.20 in cash per share of Metsera common stock",
+      "quotation_sha256": "fef83a87613adc2c15522125c150930e5c4081ce9760ffdb65b8aeb551cf0388",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:e013c1303107b60c2fa80a219fbb34f9d2babdb7adc69240e420672b1dbedec1",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+      "start_byte": 72010,
+      "end_byte": 72030,
+      "quotation": "On November 4, 2025,",
+      "quotation_sha256": "d01f0d18d749f84f2d71a9bf272a372056639a46b838e9b44ea0894cb0e0cf68",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:e907d586d48cb76d226606e18ecdc28f635efbcc86a40a4be6896b194739d823",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+      "start_byte": 72100,
+      "end_byte": 72163,
+      "quotation": "which we refer to as the “November 4 Novo Nordisk Proposal”",
+      "quotation_sha256": "20c6c19e48a2da4abc8fc38bbe569f41c3d537bd4143b5c2f90101b06516e625",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:e928cf10f654aad15071434b0d0ad34fca8e2df833dd51db8377779c4e07c8cc",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "source_unit_id": "source-unit:9a53bbd3e3acc833545b35c3e58d4613420755d6aedbef6dae4481574365ff7b",
+      "start_byte": 73117,
+      "end_byte": 73249,
+      "quotation": "development and regulatory milestones by specified deadlines, which milestones and deadlines were consistent with the CVR Agreement.",
+      "quotation_sha256": "24b9b90e30b007ecde90b14581e74829c946e92a4a7a957585a827fba7d17714",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:ed286854e99b1ee55c1ac9da82f6c55a246b78e04293e3dabfd705b522c50b83",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "source_unit_id": "source-unit:9a53bbd3e3acc833545b35c3e58d4613420755d6aedbef6dae4481574365ff7b",
+      "start_byte": 73250,
+      "end_byte": 73379,
+      "quotation": "The November 4 Novo Nordisk Proposal stated that it would be void if not accepted by November 6, 2025 at 10:00 a.m. Eastern Time.",
+      "quotation_sha256": "b125b8291c0b035c651d33d13f2a0bb71dbfdc1c051ee33c517f9b7e7b2963c7",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:f584f71953e355b1f7d0c9ead242a5e59db163a1406720119b1c05bf9e90f43c",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+      "start_byte": 72062,
+      "end_byte": 72098,
+      "quotation": "revised unsolicited binding proposal",
+      "quotation_sha256": "583f68f826f5e67354c409e4a84df3c0da20a7a60733e542381b39630c733837",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:ff0c4fa37d7c2893fc9e76e07724a7faaa10b57709ce2996797916ddb3f63738",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+      "start_byte": 72165,
+      "end_byte": 72262,
+      "quotation": "to acquire Metsera for up to $86.20 per share of Metsera common stock, in a transaction in which:",
+      "quotation_sha256": "9d1555011096f6a792eabaec20bc2ba7d1a65f8dbfdcea035b649d2c02737705",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    }
+  ],
+  "source_units": [
+    {
+      "source_unit_id": "source-unit:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "start_byte": 72010,
+      "end_byte": 73095,
+      "text_sha256": "d90046536567b08edd85e4c73b03a64fed193349b7a2ee6f2866aecd87ce5d6f",
+      "text": "On November 4, 2025, Novo Nordisk sent to Metsera a revised unsolicited binding proposal (which we refer to as the “November 4 Novo Nordisk Proposal”) to acquire Metsera for up to $86.20 per share of Metsera common stock, in a transaction in which: (i) immediately following the signing of definitive agreements, Novo Nordisk would pay Metsera $62.20 in cash per share of Metsera common stock and certain other amounts in exchange for Metsera issuing non-voting preferred stock to Novo Nordisk that represented 50% of the share capital of Metsera, on a post-issuance basis, (ii) promptly following the signing of definitive agreements, without the need to obtain regulatory clearance, Metsera would pay a dividend of $62.20 in cash per share of Metsera common stock, and (iii) at the closing of the transaction, following receipt of regulatory clearance and Metsera stockholder approval, Novo Nordisk would issue, in respect of each share of Metsera common stock, one non-tradeable CVR representing the right to receive up to $24.00 in cash upon the achievement of certain clinical",
+      "paragraph_ref": {
+        "paragraph_id": "source-paragraph:738691304f0e7367b6ad54478dadeaf2ff6a47961c836a598b680a4be8d098bb",
+        "start_byte": 72010,
+        "end_byte": 73095,
+        "fragment_index": 0,
+        "fragment_count": 1,
+        "text_kind": "paragraph"
+      }
+    },
+    {
+      "source_unit_id": "source-unit:9a53bbd3e3acc833545b35c3e58d4613420755d6aedbef6dae4481574365ff7b",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "start_byte": 73117,
+      "end_byte": 73379,
+      "text_sha256": "ec0e6d918be7b0622eedaf8e5314b5836fe2badb169ea7492000f977f90d1d84",
+      "text": "development and regulatory milestones by specified deadlines, which milestones and deadlines were consistent with the CVR Agreement. The November 4 Novo Nordisk Proposal stated that it would be void if not accepted by November 6, 2025 at 10:00 a.m. Eastern Time.",
+      "paragraph_ref": {
+        "paragraph_id": "source-paragraph:9a53bbd3e3acc833545b35c3e58d4613420755d6aedbef6dae4481574365ff7b",
+        "start_byte": 73117,
+        "end_byte": 73379,
+        "fragment_index": 0,
+        "fragment_count": 1,
+        "text_kind": "paragraph"
+      }
+    },
+    {
+      "source_unit_id": "source-unit:985196d024b6b300d003e34ca7fe813111686850b961b12d1ac299b621d3c77b",
+      "document_id": "62b58e4a1b3dc883447bd9a78aa8f4eb4a358a8104c5fe935edb6b565cb7727e",
+      "start_byte": 73380,
+      "end_byte": 74485,
+      "text_sha256": "bfeb0b1ba389045778967e3307c222c7883cf7ea8c6718c3e15564ccb86f9924",
+      "text": "Later on November 4, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss, Goldman Sachs and Guggenheim Securities were present. At the meeting, members of Metsera management and the Board and representatives of Paul, Weiss described the November 4 Novo Nordisk Proposal. Representatives of Goldman Sachs and Guggenheim Securities provided their financial analysis of the November 4 Novo Nordisk Proposal. Following discussion and further consultation with Paul, Weiss and its financial advisors, the Board determined that (i) the November 4 Novo Nordisk Proposal constituted a Superior Company Proposal (as defined in the Original Merger Agreement) and (ii) representatives of Metsera should continue to negotiate with both Novo Nordisk and Pfizer to increase the value of their proposals. Following the meeting, representatives of Metsera provided notice to Pfizer of the determination that the November 4 Novo Nordisk Proposal constituted a Super Company Proposal, which commenced a two business day notice period under the Original Merger Agreement.",
+      "paragraph_ref": {
+        "paragraph_id": "source-paragraph:985196d024b6b300d003e34ca7fe813111686850b961b12d1ac299b621d3c77b",
+        "start_byte": 73380,
+        "end_byte": 74485,
+        "fragment_index": 0,
+        "fragment_count": 1,
+        "text_kind": "paragraph"
+      }
+    },
+    {
+      "source_unit_id": "source-unit:b466704aa1d2cfcf0c36757bd12ada01d873df65947d20b61d8e258cd0ef3a09",
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "start_byte": 196092,
+      "end_byte": 196340,
+      "text_sha256": "475cfb180d4c7df8b7fd55e221a07364804da5bdbdc6b66c9d189cc9288ab9be",
+      "text": "Following the conclusion of the September 21 Board meeting, Metsera, Pfizer and Merger Sub executed and delivered the Merger Agreement and Metsera, Pfizer and the stockholder parties thereto executed and delivered the Voting and Support Agreements.",
+      "paragraph_ref": {
+        "paragraph_id": "source-paragraph:b466704aa1d2cfcf0c36757bd12ada01d873df65947d20b61d8e258cd0ef3a09",
+        "start_byte": 196092,
+        "end_byte": 196340,
+        "fragment_index": 0,
+        "fragment_count": 1,
+        "text_kind": "paragraph"
+      }
+    }
+  ],
+  "expected_display": {
+    "anchor_candidate_id": "candidate:e792121cd34e4311e0086798e103362a341005e8641657b633ec1040fd1eeb71",
+    "stated_revision_id": "revision:a26a48b0ef9a646c958452823479d565abee591ea86f37c6ebe288cc23758e5e",
+    "referenced_candidate_id": "candidate:66ff353bf37909439f98a076b38f592d4da45f817bead6977879f071659bf2dd",
+    "referenced_label": "STATED_REFERENCED_PROPOSAL",
+    "related_candidate_id": "candidate:24cac381119cd5406a5a0e18e9d99b741e0f3a95a24ff0d3f2a3e44582fdad13",
+    "related_revision_id": "revision:135a96a35d286d8ef21f717c5d8def303e8111b7adc0c274cd8206a294634a2b",
+    "related_label": "SEPARATE_PROPOSAL_REFERENCING_SAME_BID",
+    "deadline": "Acceptance by November 6, 2025 at 10:00 a.m. Eastern Time.",
+    "deadline_evidence_span_id": "evidence-span:4a3f1ceb733a4288e0bc568dd879491388873ce0c700490a933d64dfcc3ad701",
+    "reference_evidence_span_id": "evidence-span:b779ab452463a71c16e75c57880fbbd7bbc74e5729c3cc8c496fecd33c5cb12c",
+    "assertion_state": "ACTUAL_BROWSER_ROWS_DEADLINE_SOURCES_AND_RELOAD_CONFIRMED"
+  }
+}

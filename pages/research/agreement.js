@@ -9,3 +9,5 @@ export async function getServerSideProps({req,res,query}) {
   return {redirect:{destination:'/research/seed?'+params,permanent:false}};
 }
 export default function AgreementBookmark(){return null;}
+
+AgreementBookmark.noLayout = true;

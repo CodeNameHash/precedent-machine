@@ -1,0 +1,55 @@
+{
+  "_source": "Structural fixture: a retention arrangement whose beneficiary actor also appears as target management. No seed-corpus deal links a contingent arrangement beneficiary to a board/C-suite actor; models WP4-rules.md rule 18.",
+  "deal": {
+    "deal_id": "fixture:leadership",
+    "target": "Target Co.",
+    "acquirer": "Acquirer Co.",
+    "announce_date": "2024-06-01"
+  },
+  "events": [
+    {
+      "id": "lead-e1",
+      "event_type": "board_meeting",
+      "date_start": "2024-04-10",
+      "verbatim_span": "On April 10, 2024, the board met with the Chief Executive Officer to review the proposed transaction.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "lead-ceo",
+          "name": "Chief Executive Officer (Target Co.)",
+          "role": "management"
+        }
+      ]
+    },
+    {
+      "id": "lead-e2",
+      "event_type": "contingent_payout_disclosed",
+      "date_start": "2024-05-01",
+      "verbatim_span": "On May 1, 2024, the company disclosed a retention bonus payable to the Chief Executive Officer upon closing.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "lead-ceo",
+          "name": "Chief Executive Officer (Target Co.)",
+          "role": "management"
+        }
+      ]
+    }
+  ],
+  "contingent_arrangements": [
+    {
+      "id": "lead-ca-1",
+      "arrangement_type": "retention_bonus",
+      "beneficiary_actor_id": "lead-ceo",
+      "beneficiary_name": "Chief Executive Officer (Target Co.)",
+      "disclosed_in_event_id": "lead-e2",
+      "verbatim_span": "a retention bonus payable to the Chief Executive Officer upon closing"
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

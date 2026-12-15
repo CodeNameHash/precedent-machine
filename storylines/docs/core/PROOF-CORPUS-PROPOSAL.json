@@ -1,0 +1,576 @@
+{
+  "schema_version": 1,
+  "proposal_date": "2026-09-03",
+  "status": "proposed_not_approved",
+  "selection_goal": "Exact 50-transaction internal-proof corpus optimised for coverage and edge-case testing, not statistical sampling.",
+  "selection_rules": [
+    "Start from the union of the 10 A-0007 fixed Precedent Machine transactions and the 12 existing public deal objects, without duplicates.",
+    "Optimise for filing-path, structure, sector, amendment, bidder-competition, antitrust and adviser-pattern coverage.",
+    "Do not invent SEC document identifiers. Leave those to W6A verification.",
+    "Treat this file as a proposal package for W1, not an approved decision."
+  ],
+  "transactions": [
+    {
+      "slug": "covance-labcorp-2014",
+      "target": "Covance Inc.",
+      "acquirer": "Laboratory Corporation of America Holdings",
+      "announcement_year": 2014,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["repo_existing", "older_html", "proxy_path", "cash_and_stock", "adviser_conflict", "healthcare"],
+      "source_state": "EXISTING_DEAL_OBJECT; SEC_IDS_NOT_EXAMINED_W6A",
+      "selection_reason": "Existing corpus deal with older proxy HTML, adviser conflict facts and cash-plus-stock negotiation path."
+    },
+    {
+      "slug": "kraft-heinz-2015",
+      "target": "Kraft Foods Group, Inc.",
+      "acquirer": "H.J. Heinz Holding Corporation",
+      "announcement_year": 2015,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["repo_existing", "proxy_path", "stock_structure", "special_dividend", "older_html", "consumer"],
+      "source_state": "EXISTING_DEAL_OBJECT; SEC_IDS_NOT_EXAMINED_W6A",
+      "selection_reason": "Existing corpus deal that covers stock-for-stock-adjacent structure, sponsor-funded dividend treatment and older filing style."
+    },
+    {
+      "slug": "dyax-shire-2015",
+      "target": "Dyax Corp.",
+      "acquirer": "Shire plc",
+      "announcement_year": 2015,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["repo_existing", "proxy_path", "cvr", "biopharma", "adviser_clearance", "older_html"],
+      "source_state": "EXISTING_DEAL_OBJECT; SEC_IDS_NOT_EXAMINED_W6A",
+      "selection_reason": "Existing corpus deal with a CVR, biotech context and explicit adviser-clearance evidence."
+    },
+    {
+      "slug": "forest-city-brookfield-2018",
+      "target": "Forest City Realty Trust, Inc.",
+      "acquirer": "Antlia Holdings LLC",
+      "announcement_year": 2018,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["repo_existing", "proxy_path", "reit", "special_committee", "activist_context", "deal_restart"],
+      "source_state": "EXISTING_DEAL_OBJECT; SEC_IDS_NOT_EXAMINED_W6A",
+      "selection_reason": "Existing corpus outlier with special-committee density, activist-adjacent facts and terminate-then-reopen behaviour."
+    },
+    {
+      "slug": "cooper-goodyear-2021",
+      "target": "Cooper Tire & Rubber Company",
+      "acquirer": "The Goodyear Tire & Rubber Company",
+      "announcement_year": 2021,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["repo_existing", "proxy_path", "cash_and_stock", "competing_bidder", "older_structure", "industrial"],
+      "source_state": "EXISTING_DEAL_OBJECT; SEC_IDS_NOT_EXAMINED_W6A",
+      "selection_reason": "Existing corpus deal with a classic public-company auction, competing bidders and cash-plus-stock economics."
+    },
+    {
+      "slug": "prometheus-merck-2023",
+      "target": "Prometheus Biosciences, Inc.",
+      "acquirer": "Merck & Co., Inc.",
+      "announcement_year": 2023,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["repo_existing", "proxy_path", "biopharma", "exclusivity_declined", "modern_html"],
+      "source_state": "EXISTING_DEAL_OBJECT; SEC_IDS_NOT_EXAMINED_W6A",
+      "selection_reason": "Existing corpus biotech deal with explicit refusal of exclusivity and clean modern proxy structure."
+    },
+    {
+      "slug": "envestnet-bcpe-2024",
+      "target": "Envestnet, Inc.",
+      "acquirer": "BCPE Pequod Buyer, Inc.",
+      "announcement_year": 2024,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["repo_existing", "proxy_path", "pe_take_private", "parallel_tracks", "withdrawn_bid", "fintech"],
+      "source_state": "EXISTING_DEAL_OBJECT; SEC_IDS_NOT_EXAMINED_W6A",
+      "selection_reason": "Existing corpus PE take-private with parallel sale-process tracks and bidder withdrawals."
+    },
+    {
+      "slug": "secureworks-sophos-2024",
+      "target": "SecureWorks Corp.",
+      "acquirer": "Sophos Inc.",
+      "announcement_year": 2024,
+      "expected_process_filing_path": "DEFM14C",
+      "required_coverage_tags": ["repo_existing", "majority_consent", "written_consent", "information_statement_path", "tech", "auction"],
+      "source_state": "EXISTING_DEAL_OBJECT; SEC_IDS_NOT_EXAMINED_W6A",
+      "selection_reason": "Existing corpus information-statement path with majority consent and controlled-company features."
+    },
+    {
+      "slug": "redfin-rocket-2025",
+      "target": "Redfin Corporation",
+      "acquirer": "Rocket Companies, Inc.",
+      "announcement_year": 2025,
+      "expected_process_filing_path": "DEFM14A_plus_S4_context",
+      "required_coverage_tags": ["repo_existing", "pm_fixed_a0007", "proxy_path", "s4_context", "stock_for_stock", "price_change", "real_estate"],
+      "source_state": "EXISTING_DEAL_OBJECT_AND_A0007_FIXED; SEC_IDS_NOT_EXAMINED_W6A",
+      "selection_reason": "Existing corpus stock-for-stock deal with exchange-ratio negotiation, collar issues and disclosure-letter facts."
+    },
+    {
+      "slug": "metsera-pfizer-2025",
+      "target": "Metsera, Inc.",
+      "acquirer": "Pfizer Inc.",
+      "announcement_year": 2025,
+      "expected_process_filing_path": "DEFM14A_plus_post_signing_amendments",
+      "required_coverage_tags": ["repo_existing", "pm_fixed_a0007", "development_set", "proxy_path", "biopharma", "cvr", "competing_bid", "post_signing_amendment", "price_change"],
+      "source_state": "EXISTING_DEAL_OBJECT_AND_A0007_FIXED; SEC_IDS_NOT_EXAMINED_W6A",
+      "selection_reason": "Existing corpus development set with contested post-signing sequence, CVR complexity and amendment-price-change chain."
+    },
+    {
+      "slug": "skywater-ionq-2026",
+      "target": "SkyWater Technology, Inc.",
+      "acquirer": "IonQ, Inc.",
+      "announcement_year": 2026,
+      "expected_process_filing_path": "S-4/A",
+      "required_coverage_tags": ["repo_existing", "pm_fixed_a0007", "s4_path", "stock_for_stock", "antitrust_focus", "modern_html", "tech"],
+      "source_state": "EXISTING_DEAL_OBJECT_AND_A0007_FIXED; SEC_IDS_NOT_EXAMINED_W6A",
+      "selection_reason": "Existing corpus deal that forces the acquirer S-4 path and carries antitrust-remedy negotiation issues."
+    },
+    {
+      "slug": "topbuild-qxo-2026",
+      "target": "TopBuild Corp.",
+      "acquirer": "QXO, Inc.",
+      "announcement_year": 2026,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["repo_existing", "pm_fixed_a0007", "proxy_path", "cash_and_stock", "restart_cycle", "market_volatility_pause", "building_products"],
+      "source_state": "EXISTING_DEAL_OBJECT_AND_A0007_FIXED; SEC_IDS_NOT_EXAMINED_W6A",
+      "selection_reason": "Existing corpus deal with pause-resume cycles, a live market-volatility stop and later re-engagement."
+    },
+    {
+      "slug": "concho-conocophillips-2020",
+      "target": "Concho Resources Inc.",
+      "acquirer": "ConocoPhillips",
+      "announcement_year": 2020,
+      "expected_process_filing_path": "S-4_expected; W6A_to_verify",
+      "required_coverage_tags": ["pm_fixed_a0007", "stock_for_stock", "s4_path", "energy"],
+      "source_state": "A0007_FIXED_TRANSACTION; PRODUCER_ROW_DELIVERED_A0008; DS_FIELDS_PENDING_W6A",
+      "selection_reason": "Fixed producer transaction that adds a large all-stock energy merger and registration-statement path."
+    },
+    {
+      "slug": "modiv-a0007-pending",
+      "target": "Modiv Industrial, Inc.",
+      "acquirer": "Global Net Lease, Inc.",
+      "announcement_year": 2026,
+      "expected_process_filing_path": "NOT_EXAMINED_W6A",
+      "required_coverage_tags": ["pm_fixed_a0007", "identity_pending"],
+      "source_state": "A0008_ROW_PLUS_SEC_EXHIBIT_IDENTIFIES_PARTIES; TARGET_CIK_0001645873; TRANSACTION_ANCHOR_AND_ORDINAL_PENDING_W6A",
+      "source_reference": "https://www.sec.gov/Archives/edgar/data/1645873/000114036126018656/ef20072329_ex2-1.htm",
+      "selection_reason": "Fixed producer transaction. The filed May 3, 2026 merger agreement identifies Modiv Industrial, Inc. as Company and Global Net Lease, Inc. as Parent. W6A still must admit the source, verify the process-filing path and mint the transaction anchor and ordinal."
+    },
+    {
+      "slug": "red-hat-ibm-2018",
+      "target": "Red Hat, Inc.",
+      "acquirer": "International Business Machines Corporation",
+      "announcement_year": 2018,
+      "expected_process_filing_path": "DEFM14A_expected; W6A_to_verify",
+      "required_coverage_tags": ["pm_fixed_a0007", "proxy_path", "technology", "large_cap", "cross_border_regulatory"],
+      "source_state": "A0007_FIXED_TRANSACTION; PRODUCER_ROW_DELIVERED_A0008; DS_FIELDS_PENDING_W6A",
+      "selection_reason": "Fixed producer transaction that adds a large strategic technology deal and older modern-era proxy."
+    },
+    {
+      "slug": "skechers-3g-2025",
+      "target": "Skechers U.S.A., Inc.",
+      "acquirer": "3G Capital",
+      "announcement_year": 2025,
+      "expected_process_filing_path": "NOT_EXAMINED_W6A",
+      "required_coverage_tags": ["pm_fixed_a0007", "consumer", "pe_take_private", "modern_html"],
+      "source_state": "A0007_FIXED_TRANSACTION; PRODUCER_ROW_DELIVERED_A0008; DS_FIELDS_PENDING_W6A",
+      "selection_reason": "Fixed producer transaction that adds a recent consumer take-private."
+    },
+    {
+      "slug": "landos-abbvie-2024",
+      "target": "Landos Biopharma, Inc.",
+      "acquirer": "AbbVie Inc.",
+      "announcement_year": 2024,
+      "expected_process_filing_path": "NOT_EXAMINED_W6A",
+      "required_coverage_tags": ["pm_fixed_a0007", "biopharma", "contingent_consideration", "modern_html"],
+      "source_state": "A0007_FIXED_TRANSACTION; PRODUCER_ROW_DELIVERED_A0008; DS_FIELDS_PENDING_W6A",
+      "selection_reason": "Fixed producer transaction that adds a small-cap biopharma contingent-value structure."
+    },
+    {
+      "slug": "verve-lilly-2025",
+      "target": "Verve Therapeutics, Inc.",
+      "acquirer": "Eli Lilly and Company",
+      "announcement_year": 2025,
+      "expected_process_filing_path": "NOT_EXAMINED_W6A",
+      "required_coverage_tags": ["pm_fixed_a0007", "biopharma", "cvr", "tender_path_to_verify", "modern_html"],
+      "source_state": "A0007_FIXED_TRANSACTION; PRODUCER_ROW_DELIVERED_A0008; DS_FIELDS_PENDING_W6A",
+      "selection_reason": "Fixed producer transaction that adds a recent biopharma CVR and likely tender-document path for W6A to verify."
+    },
+    {
+      "slug": "frontier-verizon-2024",
+      "target": "Frontier Communications Parent, Inc.",
+      "acquirer": "Verizon Communications Inc.",
+      "announcement_year": 2024,
+      "expected_process_filing_path": "PREM14A_or_DEFM14A",
+      "required_coverage_tags": ["proxy_path", "repo_referenced", "telecom", "competitive_process", "board_committee", "modern_html"],
+      "source_state": "PROPOSED_FROM_REPO_SEC_REFERENCE; SEC_IDS_NOT_EXAMINED_W6A",
+      "selection_reason": "Referenced in repo fixtures and reviews, with a competitive strategic review and telecom process coverage."
+    },
+    {
+      "slug": "tiffany-lvmh-2019",
+      "target": "Tiffany & Co.",
+      "acquirer": "LVMH Moët Hennessy Louis Vuitton SE",
+      "announcement_year": 2019,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["proxy_path", "cross_border", "price_amendment", "termination_litigation", "consumer_luxury"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Useful cross-border test with renegotiated price and public termination-litigation pressure."
+    },
+    {
+      "slug": "kansas-city-southern-canadian-pacific-2021",
+      "target": "Kansas City Southern",
+      "acquirer": "Canadian Pacific Railway Limited",
+      "announcement_year": 2021,
+      "expected_process_filing_path": "DEFM14A_plus_STB_related",
+      "required_coverage_tags": ["proxy_path", "cross_border", "competing_bid", "transport", "material_regulatory", "trust_structure"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Strong rail deal for competing-bid dynamics and unusual transport-regulatory approval path."
+    },
+    {
+      "slug": "aerojet-lockheed-2020",
+      "target": "Aerojet Rocketdyne Holdings, Inc.",
+      "acquirer": "Lockheed Martin Corporation",
+      "announcement_year": 2020,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["proxy_path", "terminated_deal", "material_antitrust", "defence", "cash"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Clear terminated-antitrust case in a defence sector context."
+    },
+    {
+      "slug": "cypress-infineon-2019",
+      "target": "Cypress Semiconductor Corporation",
+      "acquirer": "Infineon Technologies AG",
+      "announcement_year": 2019,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["proxy_path", "cross_border", "semiconductors", "cash", "regulatory"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Cross-border semiconductor acquisition with public-company cash-merger mechanics."
+    },
+    {
+      "slug": "monsanto-bayer-2016",
+      "target": "Monsanto Company",
+      "acquirer": "Bayer Aktiengesellschaft",
+      "announcement_year": 2016,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["proxy_path", "cross_border", "agriculture", "cash", "material_antitrust"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "US public target with a standard proxy path, a foreign acquirer, and extensive antitrust review."
+    },
+    {
+      "slug": "tmobile-sprint-2018",
+      "target": "Sprint Corporation",
+      "acquirer": "T-Mobile US, Inc.",
+      "announcement_year": 2018,
+      "expected_process_filing_path": "S-4",
+      "required_coverage_tags": ["s4_path", "stock_for_stock", "telecom", "material_antitrust", "large_cap"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Large S-4 transaction with deep federal regulatory review and public remedies debate."
+    },
+    {
+      "slug": "xilinx-amd-2020",
+      "target": "Xilinx, Inc.",
+      "acquirer": "Advanced Micro Devices, Inc.",
+      "announcement_year": 2020,
+      "expected_process_filing_path": "S-4",
+      "required_coverage_tags": ["s4_path", "stock_for_stock", "semiconductors", "cross_border_regulatory", "modern_html"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Strong stock-for-stock semiconductor deal with cross-border regulatory review."
+    },
+    {
+      "slug": "ansys-synopsys-2024",
+      "target": "ANSYS, Inc.",
+      "acquirer": "Synopsys, Inc.",
+      "announcement_year": 2024,
+      "expected_process_filing_path": "S-4_or_proxy_needs_review",
+      "required_coverage_tags": ["stock_and_cash_or_stock_path_review", "software", "material_antitrust", "modern_html"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Modern strategic software deal with likely antitrust intensity and large-cap documentation."
+    },
+    {
+      "slug": "vmware-broadcom-2022",
+      "target": "VMware, Inc.",
+      "acquirer": "Broadcom Inc.",
+      "announcement_year": 2022,
+      "expected_process_filing_path": "proxy_or_s4_needs_review",
+      "required_coverage_tags": ["technology", "material_antitrust", "large_cap", "cross_border_elements"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Large-cap technology transaction with substantial regulatory process and broad adviser set."
+    },
+    {
+      "slug": "splunk-cisco-2023",
+      "target": "Splunk Inc.",
+      "acquirer": "Cisco Systems, Inc.",
+      "announcement_year": 2023,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["proxy_path", "technology", "cash", "modern_html", "large_cap"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Clean modern cash strategic acquisition in software infrastructure."
+    },
+    {
+      "slug": "mandiant-google-2022",
+      "target": "Mandiant, Inc.",
+      "acquirer": "Google LLC",
+      "announcement_year": 2022,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["proxy_path", "technology", "cybersecurity", "cash", "modern_html"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Cybersecurity strategic cash deal with recent proxy materials."
+    },
+    {
+      "slug": "linkedin-microsoft-2016",
+      "target": "LinkedIn Corporation",
+      "acquirer": "Microsoft Corporation",
+      "announcement_year": 2016,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["proxy_path", "technology", "cash", "large_cap", "older_modern_boundary"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Large-cap tech cash acquisition near the older-versus-modern HTML boundary."
+    },
+    {
+      "slug": "proofpoint-thoma-bravo-2021",
+      "target": "Proofpoint, Inc.",
+      "acquirer": "Thoma Bravo, L.P.",
+      "announcement_year": 2021,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["proxy_path", "pe_take_private", "technology", "cash", "modern_html"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "PE take-private in software with standard public-company merger path."
+    },
+    {
+      "slug": "qts-blackstone-2021",
+      "target": "QTS Realty Trust, Inc.",
+      "acquirer": "Blackstone Group Inc.",
+      "announcement_year": 2021,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["proxy_path", "reit", "pe_take_private", "cash", "infrastructure"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "REIT take-private that broadens real-estate coverage and PE comparators."
+    },
+    {
+      "slug": "zendesk-hellman-friedman-2022",
+      "target": "Zendesk, Inc.",
+      "acquirer": "Hellman & Friedman LLC",
+      "announcement_year": 2022,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["proxy_path", "pe_take_private", "technology", "post_failed_alternative", "cash"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Useful PE take-private after an earlier strategic alternative failed, which gives process-comparison depth."
+    },
+    {
+      "slug": "new-relic-tpg-francisco-2023",
+      "target": "New Relic, Inc.",
+      "acquirer": "TGPX Holdings I, LLC",
+      "announcement_year": 2023,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["proxy_path", "pe_take_private", "technology", "consortium_bid", "modern_html"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Consortium PE deal for bidder-group and governance coverage."
+    },
+    {
+      "slug": "athenahealth-veritas-2018",
+      "target": "athenahealth, Inc.",
+      "acquirer": "Veritas Capital Fund Management, L.L.C.",
+      "announcement_year": 2018,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["proxy_path", "pe_take_private", "healthcare_it", "activist_context", "cash"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Healthcare IT take-private with activist pressure context."
+    },
+    {
+      "slug": "elliemae-ice-2020",
+      "target": "Ellie Mae, Inc.",
+      "acquirer": "Intercontinental Exchange, Inc.",
+      "announcement_year": 2020,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["proxy_path", "fintech", "cash", "strategic_buyer"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Strategic fintech acquisition that complements Envestnet and Bottomline."
+    },
+    {
+      "slug": "dunkin-inspire-2020",
+      "target": "Dunkin' Brands Group, Inc.",
+      "acquirer": "Inspire Brands, Inc.",
+      "announcement_year": 2020,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["proxy_path", "consumer", "cash", "pe_backed_buyer"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Consumer branded-company transaction with a PE-backed acquirer."
+    },
+    {
+      "slug": "cabelas-basspro-2016",
+      "target": "Cabela's Incorporated",
+      "acquirer": "Bass Pro Group, LLC",
+      "announcement_year": 2016,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["proxy_path", "consumer", "regulatory", "cash", "older_modern_boundary"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Consumer retail deal with meaningful regulatory and financing complexity."
+    },
+    {
+      "slug": "forescout-advent-2020",
+      "target": "ForeScout Technologies, Inc.",
+      "acquirer": "Advent International Corporation",
+      "announcement_year": 2020,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["proxy_path", "technology", "terminated_deal", "price_amendment", "litigation"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Good retrade-and-termination case in technology."
+    },
+    {
+      "slug": "capri-tapestry-2023",
+      "target": "Capri Holdings Limited",
+      "acquirer": "Tapestry, Inc.",
+      "announcement_year": 2023,
+      "expected_process_filing_path": "proxy_or_s4_needs_review",
+      "required_coverage_tags": ["consumer_luxury", "material_antitrust", "terminated_deal", "cross_border_elements"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Large consumer deal with antitrust failure and public re-cutover value."
+    },
+    {
+      "slug": "amedisys-unitedhealth-2023",
+      "target": "Amedisys, Inc.",
+      "acquirer": "UnitedHealth Group Incorporated",
+      "announcement_year": 2023,
+      "expected_process_filing_path": "DEFM14A_or_pending_proxy_needs_review",
+      "required_coverage_tags": ["healthcare", "pending_status", "material_antitrust", "cash"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Pending healthcare antitrust transaction for signed-but-not-closed tracker coverage."
+    },
+    {
+      "slug": "nuance-microsoft-2021",
+      "target": "Nuance Communications, Inc.",
+      "acquirer": "Microsoft Corporation",
+      "announcement_year": 2021,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["proxy_path", "technology", "healthcare_ai_adjacent", "cash", "regulatory"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Public-company tech acquisition with regulatory review and enterprise-software profile."
+    },
+    {
+      "slug": "change-healthcare-unitedhealth-2021",
+      "target": "Change Healthcare Inc.",
+      "acquirer": "UnitedHealth Group Incorporated",
+      "announcement_year": 2021,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["proxy_path", "healthcare", "material_antitrust", "litigation", "cash"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Very strong healthcare antitrust and litigation comparator."
+    },
+    {
+      "slug": "logmein-francisco-evergreen-2019",
+      "target": "LogMeIn, Inc.",
+      "acquirer": "Evergreen Coast Capital Corp.",
+      "announcement_year": 2019,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["proxy_path", "technology", "pe_take_private", "cash"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Adds another mature software take-private with strategic and PE comparison value."
+    },
+    {
+      "slug": "ussteel-nippon-2023",
+      "target": "United States Steel Corporation",
+      "acquirer": "Nippon Steel Corporation",
+      "announcement_year": 2023,
+      "expected_process_filing_path": "DEFM14A_or_pending_proxy_needs_review",
+      "required_coverage_tags": ["industrial", "cross_border", "pending_status", "cfius_or_national_security", "cash"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Cross-border industrial deal with national-security and labour-policy visibility."
+    },
+    {
+      "slug": "simon-taubman-2020",
+      "target": "Taubman Centers, Inc.",
+      "acquirer": "Simon Property Group, Inc.",
+      "announcement_year": 2020,
+      "expected_process_filing_path": "DEFM14A",
+      "required_coverage_tags": ["proxy_path", "reit", "price_amendment", "pandemic_context", "litigation"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "REIT deal with renegotiated price and pandemic-era litigation dynamics."
+    },
+    {
+      "slug": "taleo-oracle-2012",
+      "target": "Taleo Corporation",
+      "acquirer": "Oracle Corporation",
+      "announcement_year": 2012,
+      "expected_process_filing_path": "SC_TO-I_and_SC_14D9",
+      "required_coverage_tags": ["tender_offer", "sc14d9_path", "older_html", "technology", "cash"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Important older tender-offer path in technology."
+    },
+    {
+      "slug": "rightnow-oracle-2011",
+      "target": "RightNow Technologies, Inc.",
+      "acquirer": "Oracle Corporation",
+      "announcement_year": 2011,
+      "expected_process_filing_path": "SC_TO-I_and_SC_14D9",
+      "required_coverage_tags": ["tender_offer", "sc14d9_path", "older_html", "technology", "cash"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Another older tender-offer technology deal to keep the tender path from being a one-off."
+    },
+    {
+      "slug": "inphi-marvell-2020",
+      "target": "Inphi Corporation",
+      "acquirer": "Marvell Technology Group Ltd.",
+      "announcement_year": 2020,
+      "expected_process_filing_path": "S-4_or_proxy_needs_review",
+      "required_coverage_tags": ["s4_path", "semiconductors", "cash_and_stock", "cross_border_elements"],
+      "source_state": "PROPOSED_NEEDS_W6A_VERIFICATION",
+      "selection_reason": "Semiconductor cash-plus-stock deal that strengthens S-4-era and cross-border coverage."
+    }
+  ],
+  "summary": {
+    "total_transactions": 50,
+    "selection_sources": {
+      "existing_repo_transactions": 12,
+      "a0007_fixed_transactions": 10,
+      "a0007_already_in_repo": 4,
+      "a0007_additional_transactions": 6,
+      "other_coverage_selections": 32
+    },
+    "a0007_fixed_transactions": {
+      "count": 10,
+      "slugs": [
+        "concho-conocophillips-2020",
+        "metsera-pfizer-2025",
+        "modiv-a0007-pending",
+        "red-hat-ibm-2018",
+        "skechers-3g-2025",
+        "skywater-ionq-2026",
+        "topbuild-qxo-2026",
+        "landos-abbvie-2024",
+        "verve-lilly-2025",
+        "redfin-rocket-2025"
+      ],
+      "basis": "Exact transaction names follow A-0007. A-0008 delivered the producer's ten selection rows. It did not deliver admission receipts, shared-50 approval or Ben approval. Amendment status remains NOT_EXAMINED, and Deal Storylines still must fill target_cik, transaction_anchor and ordinal."
+    },
+    "source_state_counts": {
+      "EXISTING_DEAL_OBJECT; SEC_IDS_NOT_EXAMINED_W6A": 8,
+      "EXISTING_DEAL_OBJECT_AND_A0007_FIXED; SEC_IDS_NOT_EXAMINED_W6A": 4,
+      "A0007_FIXED_TRANSACTION; PRODUCER_ROW_DELIVERED_A0008; DS_FIELDS_PENDING_W6A": 5,
+      "A0008_ROW_PLUS_SEC_EXHIBIT_IDENTIFIES_PARTIES; TARGET_CIK_0001645873; TRANSACTION_ANCHOR_AND_ORDINAL_PENDING_W6A": 1,
+      "PROPOSED_FROM_REPO_SEC_REFERENCE; SEC_IDS_NOT_EXAMINED_W6A": 1,
+      "PROPOSED_NEEDS_W6A_VERIFICATION": 31
+    },
+    "coverage_counts": {
+      "repo_existing": 12,
+      "pm_fixed_a0007": 10,
+      "proxy_path": 33,
+      "s4_path": 5,
+      "tender_offer": 2,
+      "tender_path_to_verify": 1,
+      "pe_take_private": 8,
+      "stock_for_stock": 5,
+      "cvr": 3,
+      "contingent_consideration": 1,
+      "special_committee": 1,
+      "written_consent": 1,
+      "material_antitrust": 8,
+      "terminated_deal": 3,
+      "price_amendment": 3,
+      "price_change": 2,
+      "pending_status": 2,
+      "cross_border": 5,
+      "older_html": 5,
+      "modern_html": 12
+    },
+    "unresolved_verification": {
+      "sec_identifiers_status": "No CIK, accession number or document-name IDs are proposed here. W6A must verify and pin them.",
+      "a0008_status": "A-0008 delivered the producer's ten selection rows. It did not deliver admission receipts, shared-50 approval or Ben approval. Amendment status remains NOT_EXAMINED, and Deal Storylines still must fill target_cik, transaction_anchor and ordinal.",
+      "non_repo_deals_status": "Added transactions are selected for coverage value and still need W6A source verification and filing-path confirmation."
+    }
+  }
+}

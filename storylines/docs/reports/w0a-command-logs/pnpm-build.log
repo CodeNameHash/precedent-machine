@@ -1,0 +1,63 @@
+
+> deal-storylines@0.1.0 build /private/tmp/w0a-audit.AyOB0U
+> next build
+
+  ▲ Next.js 14.2.21
+
+   Linting and checking validity of types ...
+
+./components/storylines/library/DealIndex.js
+516:9  Warning: The 'rows' logical expression could make the dependencies of useMemo Hook (at line 549) change on every render. To fix this, wrap the initialization of 'rows' in its own useMemo() Hook.  react-hooks/exhaustive-deps
+516:9  Warning: The 'rows' logical expression could make the dependencies of useMemo Hook (at line 553) change on every render. To fix this, wrap the initialization of 'rows' in its own useMemo() Hook.  react-hooks/exhaustive-deps
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/basic-features/eslint#disabling-rules
+   Creating an optimized production build ...
+ ✓ Compiled successfully
+   Collecting page data ...
+   Generating static pages (0/3) ...
+ ✓ Generating static pages (3/3)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (pages)                             Size     First Load JS
+┌ ƒ /                                     26.4 kB         126 kB
+├   /_app                                 0 B            78.5 kB
+├ ○ /404                                  181 B          78.7 kB
+├ ƒ /admin/programme                      17.4 kB        95.9 kB
+├   └ css/2bf36adcd8221c18.css            4.11 kB
+├ ƒ /admin/prototype/deal-workflows       7.41 kB        85.9 kB
+├   └ css/0010d038cb355ec7.css            2.9 kB
+├ ƒ /api/admin/programme-brief            0 B            78.5 kB
+├ ƒ /api/admin/programme-features         0 B            78.5 kB
+├ ƒ /api/admin/programme-proposal         0 B            78.5 kB
+├ ƒ /api/corrections                      0 B            78.5 kB
+├ ƒ /api/cron/retry-pm-misses             0 B            78.5 kB
+├ ƒ /api/deal-objects                     0 B            78.5 kB
+├ ƒ /api/draft-background                 0 B            78.5 kB
+├ ƒ /api/draft-background-export          0 B            78.5 kB
+├ ƒ /api/event-history                    0 B            78.5 kB
+├ ƒ /api/review-chronology                0 B            78.5 kB
+├ ƒ /api/review-docx                      0 B            78.5 kB
+├ ƒ /api/storyline-feedback               0 B            78.5 kB
+├ ƒ /api/storylines/span-context          0 B            78.5 kB
+├ ƒ /api/trust/report                     0 B            78.5 kB
+├ ƒ /canon                                2.73 kB        83.7 kB
+├ ƒ /classic/[dealId]                     16 kB          96.9 kB
+├ ƒ /deals/[dealId]                       3.15 kB         220 kB
+├ ƒ /deals/[dealId]/background            6.11 kB        93.3 kB
+├ ○ /draft-background                     3.94 kB        84.9 kB
+├ ƒ /query                                3 kB           83.9 kB
+├ ƒ /review-chronology                    5.32 kB        86.3 kB
+├ ƒ /storylines                           48.3 kB         142 kB
+├ ƒ /storylines/deals                     3.4 kB          103 kB
+├ ƒ /storylines/deals/[dealId]            12.7 kB         229 kB
+└ ƒ /storylines/trust                     1.84 kB        82.8 kB
++ First Load JS shared by all             98.5 kB
+  ├ chunks/framework-4d0b2d5032f892cc.js  44.9 kB
+  ├ chunks/main-18892bc25109144d.js       32.1 kB
+  ├ css/b7132238265af074.css              20 kB
+  └ other shared chunks (total)           1.52 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

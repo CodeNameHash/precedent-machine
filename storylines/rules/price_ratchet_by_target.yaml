@@ -1,0 +1,31 @@
+name: price_ratchet_by_target
+version: 1
+description: |
+  Target counter-proposes across three or more rounds (counterproposal
+  language on target-side events). v1 deviation from spec: the
+  "delta > cohort median" refinement needs the WP5 mining cohort and is not
+  computable declaratively yet; round count alone gates the fire.
+severity:
+  base: 0.5
+  boosts:
+    - add: 0.1
+      when: { binding: rounds, min_count: 5 }
+match:
+  all:
+    - select: events
+      as: rounds
+      where:
+        event_type: { any_of: [negotiation_meeting, indication_received, board_meeting] }
+        verbatim_span: { matches_any: ['counter-?propos', 'countered'] }
+      actor_role_any_of: [target]
+      min_count: 3
+fires_storyline:
+  headline_template: "{target} ratcheted terms across {count:rounds} counterproposal rounds."
+  cite: [rounds]
+tests:
+  positive:
+    - fixture: skywater_price_ratchet
+      expected_severity_min: 0.5
+  negative:
+    - fixture: redfin_two_rounds
+      note: "only two counterproposal rounds"

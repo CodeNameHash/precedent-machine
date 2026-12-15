@@ -1,6 +1,6 @@
 import {processRecords} from '../../lib/research/process-source-checks';
 import {useState} from 'react';
-import {LawyerEventBody} from '../../storylines/components/storylines/LawyerEventBody';
+import {LawyerEventBody} from './native/storylines/storylines/LawyerEventBody';
 import native from '../../storylines/components/storylines/prototype/EventConcepts.module.css';
 import {dateLabels,dateValue} from '../../lib/research/seed-deal-sections';
 import styles from './PartialProcess.module.css';

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "public_product_policy",
+  "policy_id": "public-product-policy-v1",
+  "policy_version": "1.0.0",
+  "status": "open",
+  "authority": "Ben Goodchild",
+  "can_be_satisfied_by_machine": false,
+  "proposed_on": "2026-09-04",
+  "decided_on": null,
+  "approved_by": null,
+  "cases": [
+    {"case_id": "public-access", "proposed_rule": "Require an authenticated account login for unresolved non-allowlisted public application routes, account-scoped row-level access, explicit public allowlisting and two-user cross-account denial tests."}
+  ]
+}

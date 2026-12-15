@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W15P",
+  "title": "Enterprise private-data boundary and provider controls",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w15p-enterprise-private-boundary",
+  "owner": "enterprise security and privacy agent",
+  "goal": "Implement the post-launch enterprise predecessor that seals tenant isolation, privilege handling, retention and provider controls for private chronology and drafting data before the independent verifier and any drafting or reverse-review feature can consume that data.",
+  "user_visible_result": "An enterprise administrator can verify that private chronology and drafting data stay tenant-scoped, privilege-aware, retention-controlled and provider-bounded before the later drafting and review workbench exists.",
+  "in_scope": [
+    "Define the tenant isolation contract for private chronology, draft artefacts, draft revisions, review findings and provenance links.",
+    "Define the privilege, retention, audit and provider-control contract for private chronology and drafting data.",
+    "Reuse the reserved W2 private-draft seams instead of minting a second private-data identity family.",
+    "Prepare the boundary and evidence that the later independent verifier will test against hostile tenant, privilege, retention, provider and public-leak cases.",
+    "Establish the post-launch private-data boundary that W15 must consume before Chronology-to-Background drafting or Draft chronology review and comparator analysis can begin."
+  ],
+  "out_of_scope": [
+    "Implementing the drafting or review workbench itself.",
+    "Public launch, public account operations or 50-deal internal-proof features.",
+    "New legal taxonomy or public corpus ingestion rules."
+  ],
+  "files_owned": [
+    "docs/workstreams/W15P.json",
+    "lib/enterprise-private/**",
+    "tests/w15p-enterprise-private-boundary.test.js",
+    "tests/fixtures/w15p/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W2.json",
+    "docs/workstreams/W2-8.json",
+    "docs/workstreams/W3C.json",
+    "docs/workstreams/W15.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md"
+  ],
+  "pinned_inputs": [
+    "FUT-009 is the future enterprise private-data boundary and must close before later private chronology drafting or review can begin.",
+    "The reserved W2 private-draft seams define the private draft identity, revision and provenance extension points.",
+    "Private evidence must never enter the public corpus, public release artefacts or public account surfaces."
+  ],
+  "interfaces": [
+    "A tenant is one isolated enterprise data boundary for private chronology and drafting data.",
+    "A provider control is the rule set that limits which model or storage provider may process private data.",
+    "Privilege and retention controls are deterministic checks, not advisory labels.",
+    "W15P owns the private boundary and the executable controls. W15V verifies them independently. W15 consumes the verified boundary and does not recreate it."
+  ],
+  "start_after": [
+    "W14",
+    "W3C"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "One executable private-data boundary contract for tenant isolation, privilege, retention, provider controls and audit proof.",
+    "Boundary fixtures and receipts that W15V can use for independent hostile tenant, privilege, retention, provider and public-leak testing.",
+    "A reusable private boundary that later W15 drafting and review work must consume."
+  ],
+  "acceptance_criteria": [
+    "Private chronology, draft and review data stay tenant-scoped and cannot cross into public corpus or public release state.",
+    "Privilege, retention and provider controls are enforced by deterministic checks.",
+    "The task reuses the reserved W2 private-draft seams rather than creating a second private-data identity model.",
+    "W15V has enough boundary evidence to run independent hostile verification, and W15 remains blocked until both predecessors are complete."
+  ],
+  "acceptance_commands": [
+    "node scripts/validate-programme-registers.js",
+    "node --test tests/w15p-enterprise-private-boundary.test.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch and head commit, the tenant, privilege, retention and provider controls sealed, every acceptance command result, and one exact blocker only if repository authority lacks the legal rule needed to define privilege handling.",
+  "review_state": "drafted"
+}

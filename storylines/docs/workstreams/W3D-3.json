@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3D-3",
+  "title": "Security regression proof",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3d-3-security-regression-proof",
+  "owner": "runtime security proof agent",
+  "goal": "Verify that the package changes accepted in W3D-2 remove the applicable advisory paths without breaking present runtime behaviour, including the Next `outputFileTracingIncludes` runtime path and focused route smokes, and record one namespaced proof set with exact commands, exact results and a rollback point.",
+  "user_visible_result": "The runtime security baseline has one dated proof set that shows the remediated dependency tree, the post-change audit result, the runtime gate result and the exact rollback commit to use if the remediation regresses behaviour.",
+  "in_scope": [
+    "Consume the accepted W3D-1 applicability register and the accepted W3D-2 package remediation as read-only inputs.",
+    "Run the post-remediation production dependency audit with the exact command `pnpm audit --prod --json` and save the raw receipt under a namespaced path that cannot overwrite an earlier proof run. If that command cannot produce a usable receipt, record a namespaced fresh-audit-unavailable receipt instead.",
+    "Run the current runtime behaviour gates after the package change. The gates are `pnpm typecheck`, `CI=true pnpm test`, one Next `outputFileTracingIncludes` path proof from `next.config.js`, and focused route smokes for trust, review-docx, review-chronology, draft-background, corrections method handling and cron wrong-token denial when `CRON_SECRET` is configured.",
+    "Record one machine-readable proof summary that lists each command, the exit status, the output file path, the advisories that remain after remediation, the Next runtime-path result, the focused route-smoke results and whether any remediated applicable advisory recurred.",
+    "Record one rollback point from git that identifies the exact commit to return to if the remediation branch fails after proof. A rollback point is the last commit before the W3D-2 package change on this branch.",
+    "Add one verifier that fails if a proof run reuses an existing namespace, omits a required command receipt, or shows recurrence of a W3D-2 remediated applicable advisory path."
+  ],
+  "out_of_scope": [
+    "Classifying advisories as applicable, non-applicable or unresolved. That belongs to W3D-1 and W3D-4.",
+    "Changing `package.json`, `pnpm-lock.yaml` or selecting a different remediation. That belongs to W3D-2.",
+    "Declaring a remaining advisory non-applicable, low risk or tool noise. That belongs to W3D-4 or the parent baseline review.",
+    "Product feature changes, route changes, auth work or UI work outside the commands already needed to prove the remediated runtime still behaves correctly."
+  ],
+  "files_owned": [
+    "docs/workstreams/W3D-3.json",
+    "docs/reports/w3d-3-runtime-regression/**",
+    "scripts/w3d-3-verify-security-regression-proof.js",
+    "tests/w3d-runtime-security/w3d-3-security-regression-proof.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3D.json",
+    "docs/workstreams/W3D-1.json",
+    "docs/workstreams/W3D-2.json",
+    "docs/PLAN.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "next.config.js",
+    "package.json",
+    "pnpm-lock.yaml",
+    "lib/trust/report.js",
+    "lib/review/docx.js",
+    "lib/review/load.js",
+    "lib/draft/background.js",
+    "pages/api/trust/report.js",
+    "pages/api/review-docx.js",
+    "pages/api/review-chronology.js",
+    "pages/api/corrections.js",
+    "pages/api/cron/retry-pm-misses.js",
+    "scripts/validate-programme-registers.js",
+    "tests/publisher/trust-report.test.js",
+    "tests/draft-docx.test.js",
+    "tests/review-units.test.js",
+    "tests/draft-background.test.js",
+    "tests/feedback-corrections.test.js",
+    "tests/w3c-auth/mutation-cron-routes.test.js",
+    "tests/programme-registers.test.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3D.json",
+    "docs/workstreams/W3D-1.json",
+    "docs/workstreams/W3D-2.json",
+    "docs/PLAN.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json",
+    "package.json",
+    "pnpm-lock.yaml",
+    "next.config.js"
+  ],
+  "interfaces": [
+    "This child proves behaviour after package remediation. It must not re-classify advisory applicability or change package versions.",
+    "A proof set is one namespaced directory for one run. Example: `docs/reports/w3d-3-runtime-regression/2026-09-03T14-22-05Z-4ee4dcbc/`. The namespace must include a timestamp and git commit so a later run cannot overwrite an earlier run.",
+    "A command receipt is the exact command text, exit status, start time, end time and saved output path for one proof command.",
+    "A recurrence is a post-remediation audit result that again shows a W3D-2 remediated applicable advisory or affected dependency path. Recurrence fails this child.",
+    "A rollback point is the exact git commit to return to before the W3D-2 package change. This child records the pointer only. It does not perform the rollback.",
+    "A focused route smoke is a narrow post-remediation proof of one live dependency path only. In scope here are trust-report serving, review-docx generation, review-chronology loading, draft-background assembly, corrections method handling, and cron wrong-token denial when `CRON_SECRET` is configured.",
+    "The cron route smoke in W3D-3 proves dependency-regression only. It may require rejection of a wrong token when `CRON_SECRET` is configured, but it must not require missing-secret denial because W3C owns that security fix.",
+    "The Next runtime-path proof checks that the remediated runtime still preserves the intended `outputFileTracingIncludes` path from `next.config.js`. It does not move Next configuration ownership into W3D."
+  ],
+  "start_after": [
+    "W3D-2"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "One namespaced raw `pnpm audit --prod --json` receipt for the remediated production dependency tree when that command succeeds, or one namespaced fresh-audit-unavailable receipt that records the failed reproduction path when it does not.",
+    "This child creates the namespaced proof-set directory under `docs/reports/w3d-3-runtime-regression/**`, plus `scripts/w3d-3-verify-security-regression-proof.js` and `tests/w3d-runtime-security/w3d-3-security-regression-proof.test.js`, from scratch under its owned paths.",
+    "One namespaced proof summary that records each runtime gate command, each exit status, each receipt path, the Next `outputFileTracingIncludes` path check, the focused route-smoke results and the rollback commit.",
+    "One verifier and test that fail on advisory recurrence, missing required receipts or namespace reuse."
+  ],
+  "acceptance_criteria": [
+    "The brief limits W3D-3 to post-remediation proof only and does not permit package edits, advisory re-classification or product feature work.",
+    "The brief names the current gate commands from the repository scripts, the exact post-remediation audit command `pnpm audit --prod --json`, the bounded fresh-audit-unavailable fallback, the Next `outputFileTracingIncludes` path proof and the focused route smokes.",
+    "The brief requires namespaced proof artefacts so repeated runs cannot overwrite an earlier proof receipt or result summary.",
+    "The brief requires one rollback commit pointer and one recurrence rule that fails if a W3D-2 remediated applicable advisory path appears again.",
+    "Validation passes for the new child brief and the updated W3D child metadata."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W3D-3.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/w3d-3-verify-security-regression-proof.js",
+    "node --test tests/w3d-runtime-security/w3d-3-security-regression-proof.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the exact W3D-2 remediation input consumed, the namespaced proof directory, the raw `pnpm audit --prod --json` receipt path, the runtime gate commands run with exit status, the rollback commit recorded, and any recurring advisory or failed runtime command with the exact receipt path that proves the failure. Do not classify remaining advisories or change packages in this child.",
+  "review_state": "drafted"
+}
