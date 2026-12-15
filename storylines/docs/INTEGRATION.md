@@ -167,6 +167,9 @@ Process summaries were recompiled here and are current.
 
 ## Open, for the owner
 
+The steps that close these, sized for delegation, are in
+`docs/ABSORPTION-PLAN.md`.
+
 1. **Two logins.** A Sale Process reviewer page still asks for its own
    reviewer credentials (HTTP Basic, `lib/server/phase1b-review-route.js`)
    after the host login. The host has one shared login plus a reviewer
