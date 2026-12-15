@@ -292,9 +292,12 @@ The steps that close these, sized for delegation, are in
 3. **External readers.** Anything that fetched the standalone deployment's
    routes without a host session now gets a redirect or a 401. The standalone
    deployment is untouched and keeps serving them until it is retired.
-4. **The standalone repository.** Nothing here changes it. Until it is
-   retired, later commits there are brought in with
-   `git subtree pull --prefix=storylines`.
+4. **The standalone repository.** Frozen on 2026-12-15
+   (deal-storylines#26 puts a banner in its README). Nothing committed there
+   after that date is pulled here; its last change, #25, arrived as #499.
+   Every earlier branch has a verdict under "Standalone branches". What is
+   left is for the owner: archive it in GitHub (Settings, General, Danger
+   Zone, "Archive this repository").
 5. **One deal page.** The two modules share a masthead and a section list.
    They do not yet share a deal page: a deal's agreement review and its sale
    process are separate pages, and Sale Process still renders Deal Terms
