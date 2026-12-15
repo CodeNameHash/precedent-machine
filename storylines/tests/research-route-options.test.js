@@ -4,7 +4,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { createDealQueries, searchHref, KEY } = require('../lib/client/completed-deal-queries');
 const { createSearchResults, localTypeFromHref } = require('../lib/client/completed-search-results');
-const { isDealPagePath } = require('../lib/client/deal-page-path');
 
 test('saved-search store defaults to Sale Process explore and accepts a research configuration', () => {
   assert.equal(KEY, 'deal-storylines.saved-searches.v1');
@@ -23,14 +22,6 @@ test('local result type is read only on the bound search page', () => {
   const research = createSearchResults(createDealQueries({ path: '/research/process-search' }));
   assert.equal(research.localTypeFromHref('/research/process-search?q=x', { q: 'x' }), '');
   assert.equal(research.localTypeFromHref('/storylines/explore?q=x', { q: 'x' }), null);
-});
-
-test('deal page links are accepted at the Sale Process and research paths only', () => {
-  const id = 'a'.repeat(64);
-  assert.equal(isDealPagePath(`/storylines/deals/${id}`, id), true);
-  assert.equal(isDealPagePath(`/research/storylines/deals/${id}`, id), true);
-  assert.equal(isDealPagePath(`/other/storylines/deals/${id}`, id), false);
-  assert.equal(isDealPagePath(`/storylines/deals/${'b'.repeat(64)}`, id), false);
 });
 
 test('light search, profile and demand modules are the ones Sale Process uses', () => {

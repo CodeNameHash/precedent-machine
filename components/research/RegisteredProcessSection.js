@@ -2,7 +2,7 @@ import Link from 'next/link';
 import {useRouter} from 'next/router';
 import {useEffect,useMemo,useState} from 'react';
 import {LawyerReadingAccount} from './native/storylines/storylines/LawyerReadingAccount';
-import {adviserMatrix} from './native/storylines/storylines/LawyerAdvisersView';
+import {adviserMatrix} from '../../storylines/components/storylines/LawyerAdvisersView';
 import RegisteredProcessSources from './RegisteredProcessSources';
 import {CombinedReadingSearch} from './native/storylines/storylines/CombinedReadingSearch';
 import {VIEW_NAMES} from '../../storylines/lib/storylines/lawyer-reading-views';

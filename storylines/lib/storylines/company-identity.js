@@ -28,14 +28,14 @@ function companyHref(company, base = '/storylines/companies') {
   return company && !company.anonymous ? `${base}/${encodeURIComponent(company.id)}` : null;
 }
 
-function dealCompanyLinks(deal, { companiesBase } = {}) {
+function dealCompanyLinks(deal) {
   if (deal.state === 'terms_only' && (typeof deal.target !== 'string' || typeof deal.buyer !== 'string')) {
     return [{ name: deal.label, href: null }];
   }
   const { target, buyer } = typeof deal.target === 'string' && typeof deal.buyer === 'string'
     ? deal : dealParties(deal.label);
   const context = { dealName: deal.label, transactionId: deal.selection?.transaction_id || deal.key };
-  return [target, buyer].filter(Boolean).map(name => ({ name, href: companyHref(companyIdentity(name, context), companiesBase) }));
+  return [target, buyer].filter(Boolean).map(name => ({ name, href: companyHref(companyIdentity(name, context)) }));
 }
 
 module.exports = { NAMED_ALIASES, companyIdentity, companyHref, dealCompanyLinks };
