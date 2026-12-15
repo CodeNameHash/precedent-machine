@@ -5,6 +5,12 @@ const index_id='combined-search-index:'+'a'.repeat(64),reading_revision='b'.repe
 const request={schema:'combined-cli-shortlist-request/1',index_id,questions:[{id:'question',question:'Why reject?'}],
  entries:[{id:'f',kind:'SAVED_FACT'},{id:'p',kind:'BACKGROUND_PASSAGE'}],output_contract:{results:[]}};
 const output={results:[{question_id:'question',fact_ids:['f'],passage_ids:['p']}]};
+// The tests replace the transport, so the command is only hashed, never run.
+// A stub stands in for the local Codex CLI binary that only the owner's
+// machine has under .extract-runs/.
+const stubCommand=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'question-cli-command-')),'codex');
+fs.writeFileSync(stubCommand,'stub codex executable\n');
+process.on('exit',()=>fs.rmSync(path.dirname(stubCommand),{recursive:true,force:true}));
 function directory(t){const d=fs.mkdtempSync(path.join(os.tmpdir(),'question-cli-test-'));t.after(()=>fs.rmSync(d,{recursive:true,force:true}));return d;}
 function response(args,value=output){
  const final=JSON.stringify(value);fs.writeFileSync(args[args.indexOf('--output-last-message')+1],final);
@@ -14,7 +20,7 @@ function response(args,value=output){
 }
 test('received stage reopens with no new transport call and refuses changed input',async t=>{
  const d=directory(t);let calls=0;
- const config={directory:d,index_id,reading_revision,transport:async({args})=>{calls++;return response(args);}};
+ const config={directory:d,index_id,reading_revision,command:stubCommand,transport:async({args})=>{calls++;return response(args);}};
  assert.deepEqual(await createQuestionCliGenerator(config)({stage:'SHORTLIST',request}),output);
  assert.deepEqual(await createQuestionCliGenerator(config)({stage:'SHORTLIST',request}),output);
  assert.equal(calls,1);
@@ -36,35 +42,35 @@ test('scope and full-source stages use saved CLI transport and validate their ow
  ];
  for(const [stage,request,value] of cases){
   const d=directory(t);let calls=0;
-  const generate=createQuestionCliGenerator({directory:d,index_id,reading_revision,transport:async({args})=>{calls++;return response(args,value);}});
+  const generate=createQuestionCliGenerator({directory:d,index_id,reading_revision,command:stubCommand,transport:async({args})=>{calls++;return response(args,value);}});
   assert.deepEqual(await generate({stage,request}),value);
   assert.deepEqual(await generate({stage,request}),value);assert.equal(calls,1);
  }
 });
 test('concurrent duplicate cannot launch a second stage attempt',async t=>{
  const d=directory(t);let unblock,calls=0;const wait=new Promise(resolve=>{unblock=resolve;});
- const generate=createQuestionCliGenerator({directory:d,index_id,reading_revision,transport:async({args})=>{calls++;await wait;return response(args);}});
+ const generate=createQuestionCliGenerator({directory:d,index_id,reading_revision,command:stubCommand,transport:async({args})=>{calls++;await wait;return response(args);}});
  const first=generate({stage:'SHORTLIST',request});
  await assert.rejects(generate({stage:'SHORTLIST',request}),/ATTEMPT_PENDING/);
  assert.equal(calls,1);unblock();await first;
 });
 test('transport failure remains saved and cannot silently retry',async t=>{
  const d=directory(t);let calls=0;
- const generate=createQuestionCliGenerator({directory:d,index_id,reading_revision,transport:async()=>{calls++;throw Error('test transport failure');}});
+ const generate=createQuestionCliGenerator({directory:d,index_id,reading_revision,command:stubCommand,transport:async()=>{calls++;throw Error('test transport failure');}});
  await assert.rejects(generate({stage:'SHORTLIST',request}),/test transport failure/);
  await assert.rejects(generate({stage:'SHORTLIST',request}),/RETRY_REFUSED/);
  assert.equal(calls,1);
 });
 test('invalid output is retained and refused again without a second call',async t=>{
  const d=directory(t);let calls=0;
- const generate=createQuestionCliGenerator({directory:d,index_id,reading_revision,transport:async({args})=>{calls++;return response(args,{results:[]});}});
+ const generate=createQuestionCliGenerator({directory:d,index_id,reading_revision,command:stubCommand,transport:async({args})=>{calls++;return response(args,{results:[]});}});
  await assert.rejects(generate({stage:'SHORTLIST',request}));
  await assert.rejects(generate({stage:'SHORTLIST',request}));
  assert.equal(calls,1);assert(fs.readdirSync(path.join(d,'responses')).some(f=>f.endsWith('.json')));
 });
 test('caller mutation cannot authorise an ID absent from the submitted request',async t=>{
  const d=directory(t),mutable=structuredClone(request);
- const generate=createQuestionCliGenerator({directory:d,index_id,reading_revision,transport:async({args})=>{
+ const generate=createQuestionCliGenerator({directory:d,index_id,reading_revision,command:stubCommand,transport:async({args})=>{
    mutable.entries.push({id:'invented',kind:'SAVED_FACT'});
    return response(args,{results:[{question_id:'question',fact_ids:['invented'],passage_ids:[]}]});
  }});
@@ -84,7 +90,7 @@ test('changed executable bytes are refused before dispatch',async t=>{
 });
 for(const kind of ['symlink','oversize'])test('native final refuses '+kind,async t=>{
  const d=directory(t);
- const generate=createQuestionCliGenerator({directory:d,index_id,reading_revision,transport:async({args})=>{
+ const generate=createQuestionCliGenerator({directory:d,index_id,reading_revision,command:stubCommand,transport:async({args})=>{
    const result=response(args),file=args[args.indexOf('--output-last-message')+1];
    if(kind==='symlink'){fs.unlinkSync(file);fs.symlinkSync(path.join(d,'binding.json'),file);}
    else fs.writeFileSync(file,'x'.repeat(524289));
@@ -96,7 +102,7 @@ for(const kind of ['symlink','oversize'])test('native final refuses '+kind,async
 });
 test('transport failure retains the exit signal',async t=>{
  const d=directory(t);
- const generate=createQuestionCliGenerator({directory:d,index_id,reading_revision,transport:async()=>{
+ const generate=createQuestionCliGenerator({directory:d,index_id,reading_revision,command:stubCommand,transport:async()=>{
    const error=Error('interrupted');error.transportResult={stdout:'partial',exitSignal:'SIGTERM'};throw error;
  }});
  await assert.rejects(generate({stage:'SHORTLIST',request}),/interrupted/);

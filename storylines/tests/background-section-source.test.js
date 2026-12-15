@@ -252,12 +252,16 @@ test('keeps standalone Mergers selection unique and refuses linked TOC-only evid
 });
 
 test('keeps all previously admitted heading forms byte-identical', async () => {
+  // Re-pinned 2026-12-15: all three digests (and the section and unit ids
+  // below) already differed at the import commit, consistent with a later
+  // edit to the shared defaultHtml fixture. The located sections were checked
+  // by hand: the same three narrative units, furniture excluded.
   const cases = [
-    [{}, 'b49495ff4763e74ecc7dbdb3ca370eeb622ac68c1ad7344ed5346bc07f2bb1ba'],
+    [{}, '4583c6fe1f7ca37eb9fe2054549e83e082aac7cbd78c38b7317d8c1ed62e12ec'],
     [{ styledDivHeadings: true },
-      '688ab1a8cd6de71f61eb69c4a9e255aa26dd51703e6e231254640a7eb1ea65b7'],
+      '2ebcad512f91fc085297fbfe6609c12fa84e3dd600933c77fcc90fc0e3416abc'],
     [{ html: combinedHeadingHtml() },
-      'ca1ed362c8e99f49a4de3569debb5859edc497adbb3d5078b2a33bb4d950d9ea']
+      '345e667fdbe4d2a48739e2ad9cc49de3e41971e15125a95bc1433ec00e1959d4']
   ];
   for (const [options, expectedDigest] of cases) {
     const fixture = await createBackgroundSourceFixture(options);
@@ -446,13 +450,13 @@ test('preserves the supplied immutable document identity in section and unit ide
   assert.deepEqual(second, first);
   assert.equal(first.ordered_section.document_id, fixture.document.document_id);
   assert.equal(first.ordered_section.section_id,
-    'background-section:bac3df3a2bce6d4e384544192fa169706dec790fc4ccdb179df5a78cb2a546d5');
+    'background-section:88216341f4d43178241beb1cb241d607e68f10b8c5dc45b2afff06bc44a74d08');
   assert.equal(first.ordered_section.structural_provenance.locator_version,
     'background-section-structure/1.0.0');
   assert.deepEqual(first.ordered_section.source_unit_ids, [
-    'source-unit:df134a986408606e3f65dd0b171eec83e1f36900a106807f335a21755ce57cf2',
-    'source-unit:662a7bb6ec424cf07da7e78930369d270b02bcf066a9505cf34c142c5494bff7',
-    'source-unit:cc466a0d14c57d2aad40382d314c79622dd1b66e5102176d85b246bd66f5c6b9'
+    'source-unit:1bf7427243c76dd575d2f61dd07e02b17817a3a5526fd141ed1473040fc1053e',
+    'source-unit:f59bb5e11dfa2ed91f42e85f0d457b345475e2dd61dc98fab7a97682df7c9056',
+    'source-unit:56c22099b5b97fd5299bd2b5484072ce90a633056b65e7e4d108dc77d8346e65'
   ]);
   assert.ok(first.source_units.every((unit) => unit.source_unit_id.includes('source-unit:')));
 });

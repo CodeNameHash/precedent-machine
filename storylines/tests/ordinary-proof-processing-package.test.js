@@ -24,8 +24,10 @@ test('job1.7 package retains original proof records and numeric hold despite sup
  assert.equal(receipt.schema,'storylines-ordinary-analysis-result-package/1.3.0');assert.equal(receipt.files.length,5);
  const opened=await api.reopenOrdinaryAnalysisResultPackageWithArtifact({job:saved.job,directory:outputDirectory,receipt,extractionProfile,sourceAuditProfile});
  const candidates=opened.verified_artifact.snapshot.candidates;
- assert.equal(candidates.length,2);assert.equal(candidates[0].disposition,'resolved');assert.equal(candidates[1].disposition,'review_queue');
- assert(!candidates[1].reported_result_proof);
+ // Candidates are ordered by content-derived id, so select them by value.
+ const supported=candidates.find(row=>row.value.result_amount==='22'),held=candidates.find(row=>row.value.result_amount==='20.5');
+ assert.equal(candidates.length,2);assert.equal(supported.disposition,'resolved');assert.equal(held.disposition,'review_queue');
+ assert(!held.reported_result_proof);
  assert(!JSON.stringify(opened.verified_artifact.projection).includes('raw_proposal'));
  const file=JSON.parse(fs.readFileSync(path.join(outputDirectory,'analysis/phase1a-analysis.json')));
  assert(JSON.stringify(file).includes('recorded-candidate-proof-processing/1'));

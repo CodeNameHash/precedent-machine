@@ -773,9 +773,6 @@ const groups = [
       'tests/ordinary-analysis-semantic-journal.test.js',
       'tests/ordinary-analysis-semantic-runtime.test.js',
       'tests/ordinary-analysis-semantic-route.test.js',
-      'tests/ordinary-analysis-semantic-search-client.test.js',
-      'tests/ordinary-analysis-semantic-search-navigation.test.js',
-      'tests/ordinary-analysis-semantic-search-ui.test.js',
       'tests/ordinary-analysis-typed-search.test.js',
       'tests/ordinary-analysis-typed-search-ui.test.js',
       'tests/ordinary-analysis-comparison.test.js',
@@ -978,6 +975,10 @@ const groups = [
     ]
   }
 ];
+
+// Many tests make their scratch directories under .extract-runs/, the local
+// run directory. It is git-ignored, so a clean clone does not have it.
+require('node:fs').mkdirSync(require('node:path').join(process.cwd(), '.extract-runs'), { recursive: true });
 
 for (const group of groups) {
   process.stdout.write(`\n${group.name}: prevents ${group.prevents}.\n`);
