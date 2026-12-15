@@ -69,9 +69,10 @@ const test = require('node:test');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 
+// GRAVEYARD.md left docs/core when Deal Storylines merged (PR #494); the
+// four live core documents are listed in docs/core/README.md.
 const GOVERNED_DOCS = Object.freeze([
   'docs/core/CODEBASE-GUIDE.md',
-  'docs/core/GRAVEYARD.md',
 ]);
 
 const GENERATED_INVENTORY_PATH = 'docs/codex-program/generated/system-inventory.json';

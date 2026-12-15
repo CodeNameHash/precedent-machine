@@ -15,8 +15,12 @@ const SOURCE_BASELINE_COMMIT = 'c5737a59b01654d81380ff48771576d1f00e289f';
 const CONTENT_ID_DOMAIN = 'PROCESS_INTELLIGENCE_PRODUCT_FIELD_SOURCE_INVENTORY/V1';
 const SOURCE_FILES = Object.freeze([
   {
+    // Re-baselined 2026-12-15. 824f92ad (work package 53, finding 294) made the
+    // deal cell's accessor append a "V2" marker and health warning for a released
+    // V2 agreement; the column keys, labels and sort values are unchanged. The
+    // pin is deliberate: moving it is an explicit act with a stated reason.
     path: 'lib/deals-index-columns.js',
-    sha256: '3457984b065a277bc3aa18d34da62a7436325a7fe7ec0672ab0cbccd9473c1d3',
+    sha256: 'd22d32b04e86d08b5d29a6fb3c53e95f04f99cc3ef09ccb45adc537f424cb970',
   },
   {
     // Re-baselined 2026-08-05. lib/query/types.js changed when the DEAL_COMPARE

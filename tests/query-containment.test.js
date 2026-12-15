@@ -122,7 +122,10 @@ test('every Query page redirects before its launch UI can render', () => {
   ]) {
     const page = source(file);
     assert.match(page, /export function getServerSideProps\(\)/);
-    assert.match(page, /destination:\s*['"]\/['"]/);
+    // The Query index now hands over to the product Compare page; the others go home.
+    assert.match(page, file === 'pages/query/index.js'
+      ? /destination:\s*['"]\/compare['"]/
+      : /destination:\s*['"]\/['"]/);
     assert.match(page, /permanent:\s*false/);
   }
 });
