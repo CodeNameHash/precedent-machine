@@ -114,8 +114,9 @@ test('a buyer without an identified bid keeps its deal and warning, without an e
 });
 
 test('company navigation toggle exposes its state without changing route or data', () => {
-  const original = React.useState; let opened = false;
+  const original = React.useState, originalContext = React.useContext; let opened = false;
   React.useState = () => [opened, update => { opened = update(opened); }];
+  React.useContext = () => components.SALE_PROCESS_LIBRARY;
   try {
     let tree = components.LibraryLayout({ children: React.createElement('h1', null, 'Companies') });
     const aside = tree.props.children[0], button = aside.props.children[0];
@@ -124,5 +125,5 @@ test('company navigation toggle exposes its state without changing route or data
     assert.equal(tree.props.children[0].props.children[0].props['aria-expanded'], true);
     assert.equal(tree.props.children[0].props.children[1].props['data-open'], true);
     tree.props.children[0].props.children[0].props.onClick(); assert.equal(opened, false);
-  } finally { React.useState = original; }
+  } finally { React.useState = original; React.useContext = originalContext; }
 });
