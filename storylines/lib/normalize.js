@@ -9,7 +9,7 @@
 
 const cheerio = require('cheerio');
 
-const NORMALIZER_VERSION = 'normalize-v1';
+const NORMALIZER_VERSION = 'normalize-v2';
 
 const BLOCK_TAGS = new Set([
   'p', 'div', 'li', 'tr', 'table', 'blockquote', 'center', 'pre',
@@ -21,6 +21,11 @@ const SKIP_TAGS = new Set(['script', 'style', 'head', 'title', 'meta', 'link', '
 
 const BOLD_WEIGHTS = /font-weight\s*:\s*(bold|bolder|[6-9]00)/i;
 const UPPERCASE_STYLE = /text-transform\s*:\s*uppercase/i;
+const ITALIC_STYLE = /font-style\s*:\s*(italic|oblique)/i;
+// A lettered or numbered sub-item marker: "a. ", "(b) ", "iv. ", "2. ".
+// Freshfields / DFIN-style 14D-9s set Item 4 sub-sections as italic
+// "a. Background of the Offer and the Merger" with no bold or caps.
+const ENUMERATED_HEADING = /^(?:\(?[a-z0-9]{1,4}\)|[a-z0-9]{1,4}\.)\s+\S/i;
 const FONT_SIZE = /font-size\s*:\s*([0-9.]+)\s*(pt|px|em|%)/i;
 
 function fontSizePt(style) {
@@ -69,6 +74,11 @@ function decideLevel(block) {
   // fairness-opinion headings ("Opinion of Gamma & Co."). Don't reject those.
   const isItemHeading = /^item\s+\d+[.:]/i.test(text);
   const endsInCorpSuffix = /\b(inc|corp|co|ltd|llc|lp|plc|sa|nv|ag|pc)\.$/i.test(text);
+  // Italic, standalone, enumerated sub-item ("a. Background of the Offer").
+  // Requiring the enumerator keeps italic emphasis in body text out; these
+  // headings often end with a period ("b. Tender Offer.").
+  const allItalic = block.italicChars >= block.totalChars * 0.9;
+  if (allItalic && block.standalone && ENUMERATED_HEADING.test(text) && !/[;,]\s*$/.test(text)) return 5;
   if (SENTENCE_END.test(text) && !isItemHeading && !endsInCorpSuffix) return null;
   if (allBold && large) return 2;
   if (capsStyled || (allCapsText && allBold)) return 3;
@@ -94,6 +104,7 @@ function normalizeHtml(html) {
       parts: [],
       boldChars: 0,
       capsChars: 0,
+      italicChars: 0,
       totalChars: 0,
       maxFontPt: null,
       explicitLevel: meta.explicitLevel || null,
@@ -131,6 +142,7 @@ function normalizeHtml(html) {
       current.totalChars += n;
       if (ctx.bold) current.boldChars += n;
       if (ctx.caps) current.capsChars += n;
+      if (ctx.italic) current.italicChars += n;
       if (ctx.fontPt !== null && n > 0) {
         current.maxFontPt = current.maxFontPt === null ? ctx.fontPt : Math.max(current.maxFontPt, ctx.fontPt);
       }
@@ -143,6 +155,9 @@ function normalizeHtml(html) {
     const style = node.attribs && node.attribs.style;
     const next = { ...ctx };
     if (tag === 'b' || tag === 'strong') next.bold = true;
+    if (tag === 'i' || tag === 'em') next.italic = true;
+    if (style && ITALIC_STYLE.test(style)) next.italic = true;
+    if (style && /font-style\s*:\s*normal/i.test(style)) next.italic = false;
     if (style && BOLD_WEIGHTS.test(style)) next.bold = true;
     if (style && /font-weight\s*:\s*(normal|[1-4]00)/i.test(style)) next.bold = false;
     if (style && UPPERCASE_STYLE.test(style)) next.caps = true;
@@ -190,7 +205,7 @@ function normalizeHtml(html) {
 
   const root = $.root()[0];
   for (const child of root.children || []) {
-    walk(child, { bold: false, caps: false, fontPt: null });
+    walk(child, { bold: false, caps: false, italic: false, fontPt: null });
   }
   closeBlock();
 

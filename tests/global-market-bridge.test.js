@@ -26,7 +26,10 @@ test('exact-card deep links follow deal and card route changes without retaining
   assert.doesNotMatch(REVIEW_PAGE, /openedFromQueryRef/);
   assert.match(REVIEW_PAGE, /openedRouteCardRef\.current = null;[\s\S]*setOverlayCard\(null\);[\s\S]*setSelection\(\{ card: null, rowFocus: null \}\);[\s\S]*\}, \[dealId\]\)/);
   assert.match(REVIEW_PAGE, /const routeCardKey = dealId && cardParam \? `\$\{dealId\}:\$\{String\(cardParam\)\}` : null/);
-  assert.match(REVIEW_PAGE, /String\(reviewDealId\) !== String\(dealId\)/);
+  // A research review compares against the loaded deal's id, a corpus review
+  // against the route id; either way a stale review payload is ignored.
+  assert.match(REVIEW_PAGE, /const expectedDealId = researchId \? deal\?\.id : dealId;/);
+  assert.match(REVIEW_PAGE, /String\(reviewDealId\) !== String\(expectedDealId\)/);
   assert.match(REVIEW_PAGE, /openedRouteCardRef\.current === routeCardKey/);
   assert.match(REVIEW_PAGE, /openedRouteCardRef\.current = routeCardKey;[\s\S]*openSourceOverlay\(match\)/);
 });
