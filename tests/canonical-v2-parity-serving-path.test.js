@@ -502,10 +502,18 @@ test('contained routes and design-guarded pages stay outside the real served set
   const served = servedModules();
 
   // The 503 containment handlers answer ROUTE_CONTAINED, so nothing reached only through
-  // them is served -- including the derived-field module the query surfaces name.
+  // them is served.
   assert.equal(served.has('pages/api/query/run.js'), false);
   assert.equal(served.has('pages/api/canonical-v2/query.js'), false);
-  assert.equal(served.has('lib/query/derived-fields.js'), false);
+  // The derived-field module used to be reachable only through those handlers. Since the
+  // ingest QA gates moved into lib/ (81c638d9, 9ec940a0) it has a genuine static path:
+  // pages/api/deals.js -> lib/deal-quality-metrics.js -> lib/ingest-qa-gates.js ->
+  // lib/query/types.js -> lib/query/derived-fields.js. Pin that path so a change to it is
+  // seen rather than silently lending or withdrawing serving proof.
+  assert.equal(served.has('lib/query/derived-fields.js'), true);
+  for (const file of ['pages/api/deals.js', 'lib/deal-quality-metrics.js', 'lib/ingest-qa-gates.js', 'lib/query/types.js']) {
+    assert.equal(served.has(file), true, file);
+  }
 
   // A design-guarded page answers notFound in production and lends serving proof to nothing.
   assert.equal(served.has('pages/design/canonical-v2.js'), false);

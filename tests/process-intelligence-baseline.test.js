@@ -21,7 +21,7 @@ const CONTENT_ID_DOMAIN = 'PROCESS_INTELLIGENCE_PRODUCT_FIELD_SOURCE_INVENTORY/V
 const SOURCE_FILES = [
   {
     path: 'lib/deals-index-columns.js',
-    sha256: '3457984b065a277bc3aa18d34da62a7436325a7fe7ec0672ab0cbccd9473c1d3',
+    sha256: 'd22d32b04e86d08b5d29a6fb3c53e95f04f99cc3ef09ccb45adc537f424cb970',
   },
   {
     // Re-baselined 2026-08-05 alongside the pin in

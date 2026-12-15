@@ -227,10 +227,19 @@ test('native Codex execution is pinned, ephemeral, read-only and isolated from r
     ignoreRules: true,
     isolated: true,
   });
-  assert.deepEqual(args.slice(0, 10), [
-    'exec', '--json', '-s', 'read-only', '--color', 'never',
+  // Isolated runs replace the coarse `-s read-only` sandbox with an explicit
+  // permission profile: minimal read-only filesystem, auth directory denied,
+  // network off, and no shell or exec tools.
+  assert.deepEqual(args.slice(0, 8), [
+    'exec', '--json', '--color', 'never',
     '-m', 'gpt-5.6-terra', '-c', 'model_reasoning_effort="medium"',
   ]);
+  assert.ok(!args.includes('-s'));
+  assert.ok(args.includes('--strict-config'));
+  assert.ok(args.includes('default_permissions="pm_extraction"'));
+  assert.ok(args.some((arg) => /^permissions=\{pm_extraction=.*network=\{enabled=false\}/.test(arg)));
+  assert.ok(args.includes('shell_tool') && args.includes('unified_exec'));
+  assert.deepEqual(buildCodexExecArgs({ model: 'm' }).slice(0, 5), ['exec', '--json', '-s', 'read-only', '--color']);
   assert.ok(args.includes('--ephemeral'));
   assert.ok(args.includes('--ignore-user-config'));
   assert.ok(args.includes('--ignore-rules'));
