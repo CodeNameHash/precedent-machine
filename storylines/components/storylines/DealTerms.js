@@ -13,7 +13,7 @@ function readableLabel(value) {
   return /^[A-Z0-9 /-]+$/.test(text) ? text.toLowerCase().replace(/^./, letter => letter.toUpperCase()) : text;
 }
 
-function Limitations({ claims }) {
+export function Limitations({ claims }) {
   const texts = [...new Set(claims.map(claim => claim.limitation?.text).filter(text => typeof text === 'string' && text.trim()))];
   return texts.map(text => <p className={styles.warning} key={text}>{text}</p>);
 }
@@ -46,7 +46,7 @@ function claimSourceUnits(document, claim) {
     context_spans: context.filter(span => span.kind !== 'FULL_SECTION' && !section.text.includes(span.text)) }));
 }
 
-function SourceUnit({ unit, document, query = '' }) {
+export function SourceUnit({ unit, document, query = '' }) {
   const [contextOpen, setContextOpen] = useState(false);
   const hasContext = unit.context_spans?.length > 0 || unit.context_group_ids?.length > 0 || unit.context_span_ids?.length > 0;
   const context = contextOpen ? (document ? presentation.sourceContext(document, unit).context_spans : unit.context_spans) || [] : [];
