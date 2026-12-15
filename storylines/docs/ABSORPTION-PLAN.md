@@ -88,7 +88,8 @@ corrupt the product if wrong, and needs Opus-class judgement or Ben.
   port each commit by hand into `storylines/` with `git cherry-pick -X
   subtree=storylines`, one PR per branch. **Accept:** A1's table shows no
   *missing* row.
-- [ ] **A3 Freeze the standalone repository.** Worker, after Ben (D4). PR to
+- [x] **A3 Freeze the standalone repository.** Banner merged 2026-12-15
+  (deal-storylines#26); archiving in GitHub is Ben's. Worker, after Ben (D4). PR to
   `deal-storylines` `main`: a README banner naming this repository and
   `storylines/` as the home, and the date after which nothing is pulled.
   Then Ben archives the repository in GitHub settings. **Accept:** README on
