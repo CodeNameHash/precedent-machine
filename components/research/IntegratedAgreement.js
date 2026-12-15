@@ -12,7 +12,7 @@ import { normalizeComparisonView, marketDistribution } from '../../lib/product/c
 import { apogeeCashSelection } from '../../lib/research/apogee-cash-selection';
 import legalSchema from '../../contracts/product/legal-schema.v2.json';
 import shapes from '../../lib/research/native-shared/contracts/product/table-shapes.v3.json';
-import SourceOverlay from './native/review-v2/SourceOverlay';
+import SourceOverlay from '../review-v2/SourceOverlay';
 import MergertraceStyles from '../review-v2/MergertraceStyles';
 
 const OriginalReview = dynamic(() => import('./native/ResearchReviewPage'));

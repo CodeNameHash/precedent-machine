@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import EvidenceSidebar from './EvidenceSidebar';
 import { SHOW_CODES_BY_DEFAULT, factIdOf, factSummaryText } from '../../../../lib/research/native-shared/product/table-view';
-import { marketLine } from '../../../../lib/research/native-shared/product/comparison-tables';
+import { marketLine } from '../../../../lib/product/comparison-tables';
 import FeedbackDialog from '../../../product/FeedbackDialog';
 import { walk } from '../../../../lib/product/fact-components';
 import { levelLabel } from '../../../../lib/product/reviewers';

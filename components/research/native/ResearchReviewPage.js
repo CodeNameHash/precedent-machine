@@ -11,26 +11,26 @@ import { useRouter } from 'next/router';
 import Head from 'next/head';
 import Link from 'next/link';
 import { nativeReviewResource } from '../../../lib/research/native-review-route';
-import { useDeal } from '../../../lib/research/native-shared/useSupabaseData';
+import { useDeal } from '../../../lib/useSupabaseData';
 import { reconstructReviewDeal } from '../../../lib/queries/reconstruct-review-deal';
-import { useLazyAgreementSource } from '../../../lib/research/native-shared/useLazyAgreementSource';
+import { useLazyAgreementSource } from '../../../lib/useLazyAgreementSource';
 import { useUser } from '../../../lib/useUser';
 import ProvisionTable from '../../review/ProvisionTable';
 import DealHeader from '../../review-v2/DealHeader';
 import ProvisionNav from '../../review-v2/ProvisionNav';
 import AgreementView from '../../review-v2/AgreementView';
 import MergertraceStyles from '../../review-v2/MergertraceStyles';
-import MaeSection from './review-v2/MaeSection';
+import MaeSection from '../../review-v2/MaeSection';
 import ElectionCard from '../../review-v2/ElectionCard';
 import ProvisionIndex, { DefinitionsSection } from '../../review-v2/ProvisionIndex';
-import ClauseSidebar from './review-v2/ClauseSidebar';
+import ClauseSidebar from '../../review-v2/ClauseSidebar';
 import CanonicalReviewSection, {
   CANONICAL_REVIEW_ENABLED,
   CanonicalReviewRemainder,
   combineCanonicalSidebarContexts,
 } from '../../review-v2/CanonicalReviewSection';
 import MarketDrilldownSidebar from '../../review-v2/MarketDrilldownSidebar';
-import SourceOverlay from './review-v2/SourceOverlay';
+import SourceOverlay from '../../review-v2/SourceOverlay';
 import { resolveCardSourceSpan } from '../../../lib/parser-v2/resolve-source-span';
 import {
   buildReviewV2Sections,

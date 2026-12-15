@@ -187,6 +187,11 @@ second copy.** Counts are changed lines from `diff <copy> <original> | grep
   gone; the research page and the Sale Process page that render the
   component each get one browser check.
 - [ ] **B7 Fold the Deal Terms copies.** Worker per directory, Lead review.
+  Part 1 done 2026-12-15: the copies that differed only in import paths
+  (`review-v2/{ClauseSidebar,MaeSection,SourceOverlay}`, `comparison-tables`,
+  `useLazyAgreementSource`, `useSupabaseData`) are gone. `TopBar` and
+  `ProvisionRail` were unreached (B5). The rest change what research shows
+  and wait on the decision recorded below.
   `components/research/native/product/` against `components/product/`
   (`PublishedSummary` 134, `EvidenceSidebar` 80, `ProvisionTables` 36,
   `ProvisionAnswers` 13, `ProvisionRail` 1);
