@@ -1,5 +1,5 @@
 .page {
-  min-height: 100vh;
+  min-height: 100dvh;
   max-width: 100%;
   overflow-x: hidden;
   background: #f4f4f1;
@@ -32,7 +32,7 @@
   max-width: 100%;
   display: grid;
   grid-template-columns: 188px minmax(0, 1fr);
-  min-height: calc(100vh - 47px);
+  min-height: calc(100dvh - 47px);
 }
 
 .sidebar {

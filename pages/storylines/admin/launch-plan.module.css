@@ -1,17 +1,17 @@
 .shell {
-  min-height: 100vh;
+  min-height: 100dvh;
   background: #fff;
   color: #111;
   display: grid;
   grid-template-columns: 190px minmax(0, 1fr);
   font-family: Arial, sans-serif;
 }
-.authRequired { min-height: 100vh; padding: 32px; background: #fff; color: #111; font-family: Arial, sans-serif; }
+.authRequired { min-height: 100dvh; padding: 32px; background: #fff; color: #111; font-family: Arial, sans-serif; }
 
 .rail {
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: 100dvh;
   box-sizing: border-box;
   padding: 26px 20px;
   background: #111;

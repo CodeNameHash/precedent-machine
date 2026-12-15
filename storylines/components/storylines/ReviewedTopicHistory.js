@@ -30,7 +30,7 @@ function ReviewedTopicHistory({history,eventId,claimId,revision,onPin}) {
       onFocus:show,onClick:()=>{setOpen(false);onPin(history);},
       style:{fontSize:'0.8em',color:'#666',background:'#f5f5f5',border:'1px solid #ddd',borderRadius:2}},consideration?'Earlier consideration':'Earlier discussion'),
     open&&h('span',{id,role:'region','aria-label':history.label,
-      style:{position:'fixed',boxSizing:'border-box',zIndex:5,display:'block',maxHeight:'min(20rem,calc(100vh - 16px))',...position,overflow:'auto',padding:'0.75rem',background:'#fff',border:'1px solid #ddd',boxShadow:'0 4px 12px #0002'}},
+      style:{position:'fixed',boxSizing:'border-box',zIndex:5,display:'block',maxHeight:'min(20rem,calc(100dvh - 16px))',...position,overflow:'auto',padding:'0.75rem',background:'#fff',border:'1px solid #ddd',boxShadow:'0 4px 12px #0002'}},
       h('strong',null,history.label),
       consideration&&h('small',{style:{display:'block'}},'Earlier disclosed values. Payment forms and conditions may differ.'),
       ...prior.map(row=>h('span',{key:row.claim_id||row.event_id,style:{display:'block',marginTop:'0.5rem'}},

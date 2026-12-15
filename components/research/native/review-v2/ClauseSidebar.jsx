@@ -1256,7 +1256,7 @@ function ClauseSidebarContent({ dealOnly = false, card, rowFocus = null, dealId,
   return (
     <aside
       className={`${dealOnly && card ? 'flex max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:!top-auto max-lg:!h-auto max-lg:max-h-[58vh] max-lg:shadow-xl max-lg:border-t' : 'hidden'} lg:flex flex-col lg:w-[320px] shrink-0 border-l border-[#E0E0E0] bg-white lg:sticky overflow-y-auto mtx-scrollbar-thin`}
-      style={{ top: 'var(--mtx-head-h, 108px)', height: 'calc(100vh - var(--mtx-head-h, 108px))', fontFamily: 'var(--mtx-sans)' }}
+      style={{ top: 'var(--mtx-head-h, 108px)', height: 'calc(100dvh - var(--mtx-head-h, 108px))', fontFamily: 'var(--mtx-sans)' }}
       data-testid="clause-sidebar"
     >
       {card ? (
@@ -1305,7 +1305,7 @@ class ClauseSidebarErrorBoundary extends Component {
     return (
       <aside
         className="hidden lg:flex flex-col w-[320px] shrink-0 border-l border-[#E0E0E0] bg-white sticky overflow-y-auto mtx-scrollbar-thin"
-        style={{ top: 'var(--mtx-head-h, 108px)', height: 'calc(100vh - var(--mtx-head-h, 108px))', fontFamily: 'var(--mtx-sans)' }}
+        style={{ top: 'var(--mtx-head-h, 108px)', height: 'calc(100dvh - var(--mtx-head-h, 108px))', fontFamily: 'var(--mtx-sans)' }}
         data-testid="clause-sidebar-render-error"
       >
         <div className="border-b border-[#E0E0E0] px-3.5 py-2 flex items-center justify-between">

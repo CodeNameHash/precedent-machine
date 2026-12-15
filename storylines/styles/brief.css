@@ -597,7 +597,7 @@
 .brf-tray-body {
   position: sticky;
   top: var(--brf-head-h, 108px);
-  height: calc(100vh - var(--brf-head-h, 108px));
+  height: calc(100dvh - var(--brf-head-h, 108px));
   overflow-y: auto;
   /* The analysis tab tables (bid history, deal terms) have a real minimum
    * width. They scroll HERE rather than widening the document. */
