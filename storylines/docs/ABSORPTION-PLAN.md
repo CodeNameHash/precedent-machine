@@ -171,7 +171,11 @@ second copy.** Counts are changed lines from `diff <copy> <original> | grep
   12 copies are gone; gates pass; one browser check of `/research/companies`
   and one `/storylines` deal page.
 - [ ] **B6 Fold the large component copies.** Worker per file, Lead review
-  of each diff. `LawyerReadingAccount` 62, `DealTerms` 49, `CompanyProfiles`
+  of each diff. Part 1 done 2026-12-15: `LawyerProposalHistory` and
+  `LawyerEventBody` were drift; `CombinedReadingSearch` and
+  `LawyerReadingAccount` carried the research deal page's embedded mode, now
+  an `embedded` option of the originals (off by default). `ProductNavigation`
+  was unreached (B5). `LawyerReadingAccount` 62, `DealTerms` 49, `CompanyProfiles`
   33, `LawyerEventBody` 28, `LawyerProposalHistory` 22, `ProductNavigation`
   19, `CombinedReadingSearch` 17. One PR per file. **Accept:** the copy is
   gone; the research page and the Sale Process page that render the
