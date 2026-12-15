@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import styles from '../../../../../storylines/components/storylines/CompletedDealLibrary.module.css';
-import { dealCompanyLinks } from '../../../../../lib/research/native-storylines/lib/storylines/company-identity';
+import { dealCompanyLinks } from '../../../../../storylines/lib/storylines/company-identity';
 import { LibraryLayout } from './CompanyProfiles';
 
 export default function CompletedDealLibrary({ catalogue }) {
@@ -14,7 +14,7 @@ export default function CompletedDealLibrary({ catalogue }) {
     <p className={styles.count}>{catalogue.deals.filter(deal => deal.state === 'ready' || deal.termsHref).length} available deals</p>
     <div className={styles.libraryTable}><table className={styles.table}><thead><tr><th>Deal</th><th>Source coverage</th><th>Open</th></tr></thead>
       <tbody>{deals.map(deal => <tr key={deal.key}>
-        <td><span className={styles.deal}>{dealCompanyLinks(deal).map((company, index) => <React.Fragment key={company.name}>
+        <td><span className={styles.deal}>{dealCompanyLinks(deal, { companiesBase: '/research/companies' }).map((company, index) => <React.Fragment key={company.name}>
           {index > 0 && ' / '}{company.href ? <Link href={company.href} prefetch={false}>{company.name}</Link> : company.name}
         </React.Fragment>)}</span></td>
         <td className={styles.status}>{deal.state === 'ready'

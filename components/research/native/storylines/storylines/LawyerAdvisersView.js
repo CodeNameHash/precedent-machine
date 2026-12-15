@@ -4,7 +4,7 @@ const styles=require('../../../../../storylines/components/storylines/LawyerAdvi
 const h=React.createElement;
 const {attendeeLabel}=require('./LawyerEventBody');
 const {presentationPartyName,collapsePresentationParties,dealParties}=require('../../../../../storylines/lib/storylines/presentation-party-name');
-const {NAMED_ALIASES}=require('../../../../../lib/research/native-storylines/lib/storylines/company-identity');
+const {NAMED_ALIASES}=require('../../../../../storylines/lib/storylines/company-identity');
 const adviserAliases=[
   ['Goldman Sachs','Goldman Sachs & Co. LLC'],
   ['Goodwin','Goodwin Procter','Goodwin Procter LLP'],

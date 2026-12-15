@@ -4,11 +4,10 @@ import Link from 'next/link';
 import Router from 'next/router';
 import ResearchShell from '../../components/research/ResearchShell';
 import styles from '../../storylines/components/storylines/CompletedDealLibrary.module.css';
-import queries from '../../lib/research/native-storylines/lib/client/completed-deal-queries';
+import { queries, searchResults } from '../../lib/research/process-search-queries';
 import patternCatalogue from '../../storylines/lib/storylines/ordered-query-patterns';
 import vocabulary from '../../storylines/lib/storylines/completed-search-vocabulary';
 import wording from '../../storylines/lib/storylines/search-wording';
-import searchResults from '../../lib/research/native-storylines/lib/client/completed-search-results';
 import SearchSourceQuotation from '../../storylines/components/storylines/SearchSourceQuotation';
 const EMPTY_FILTERS = Object.freeze({});
 

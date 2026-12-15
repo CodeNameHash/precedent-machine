@@ -3,7 +3,7 @@
 const React=require('react');
 const {compareProposalConsideration}=require('../../../../../storylines/lib/storylines/lawyer-proposal-comparison');
 const {attendeeLabel,ConsiderationSummary,proposalSummary}=require('./LawyerEventBody');
-const {communicatedCounterproposal}=require('../../../../../lib/research/native-storylines/lib/storylines/negotiation-display');
+const {communicatedCounterproposal}=require('../../../../../storylines/lib/storylines/negotiation-display');
 const {claimAttributions}=require('../../../../../storylines/lib/storylines/statement-attribution');
 let h=React.createElement;
 const GENERIC_TOPICS=new Set(['Discussion','Advice or opinion','Decision or direction','Term','Follow-up','After the event']);

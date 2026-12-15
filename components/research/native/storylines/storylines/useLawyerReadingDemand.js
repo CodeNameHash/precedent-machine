@@ -1,7 +1,7 @@
 'use strict';
 
 const React=require('react');
-const {createLawyerReadingDemandClient,initialProcessSummary}=require('../../../../../lib/research/native-storylines/lib/client/lawyer-reading-demand-client');
+const {createLawyerReadingDemandClient,initialProcessSummary}=require('../../../../../storylines/lib/client/lawyer-reading-demand-client');
 const {READING_DEMAND_EVENT_BATCH_SIZE,READING_DEMAND_SOURCE_BATCH_SIZE,READING_DEMAND_DETAIL_VIEWS,
   READING_DEMAND_PROCESS_SUMMARY_SCOPE,chunks}=require('../../../../../storylines/lib/storylines/lawyer-reading-demand-contract');
 

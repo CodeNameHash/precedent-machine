@@ -3,12 +3,9 @@
 const { selectionOf } = require('./registered-combined-reading-runtime');
 const { searchRuntimeForSelection } = require('./registered-combined-reading-page');
 const additions = require('../../server-data/completed-deal-catalogue.json');
+const { readingHref } = require('./reading-href');
 const HASH = /^[a-f0-9]{64}$/;
 
-function readingHref(selection, view = 'timeline', filters = {}) {
-  const { transaction_id, ...query } = selection;
-  return `/storylines/deals/${transaction_id}?${new URLSearchParams({ ...query, view, ...filters })}`;
-}
 
 function validateEntries(entries) {
   if (!Array.isArray(entries) || entries.length > 100) throw Error('CATALOGUE_INVALID');

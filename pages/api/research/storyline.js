@@ -1,6 +1,6 @@
 import { seedAccessStatus } from '../../../lib/research/seed-access';
 import { storyData, selectedDeal, searchEvents, eligibleStory } from '../../../lib/research/native-story';
-import { parseDemandQuery } from '../../../lib/research/native-storylines/lib/server/parse-demand-query';
+import { parseDemandQuery } from '../../../storylines/lib/server/reading-demand-query';
 import { READING_DEMAND_MAX_BYTES } from '../../../storylines/lib/storylines/lawyer-reading-demand-contract';
 
 export default async function handler(req,res) {

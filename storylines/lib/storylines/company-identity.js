@@ -22,18 +22,20 @@ function companyIdentity(value, { dealName = '', transactionId = '' } = {}) {
     name: resolved, aliases: [resolved], anonymous };
 }
 
-function companyHref(company) {
-  return company && !company.anonymous ? `/storylines/companies/${encodeURIComponent(company.id)}` : null;
+// `base` lets the owner-only research release link to its own company pages
+// (/research/companies) instead of the Sale Process ones.
+function companyHref(company, base = '/storylines/companies') {
+  return company && !company.anonymous ? `${base}/${encodeURIComponent(company.id)}` : null;
 }
 
-function dealCompanyLinks(deal) {
+function dealCompanyLinks(deal, { companiesBase } = {}) {
   if (deal.state === 'terms_only' && (typeof deal.target !== 'string' || typeof deal.buyer !== 'string')) {
     return [{ name: deal.label, href: null }];
   }
   const { target, buyer } = typeof deal.target === 'string' && typeof deal.buyer === 'string'
     ? deal : dealParties(deal.label);
   const context = { dealName: deal.label, transactionId: deal.selection?.transaction_id || deal.key };
-  return [target, buyer].filter(Boolean).map(name => ({ name, href: companyHref(companyIdentity(name, context)) }));
+  return [target, buyer].filter(Boolean).map(name => ({ name, href: companyHref(companyIdentity(name, context), companiesBase) }));
 }
 
 module.exports = { NAMED_ALIASES, companyIdentity, companyHref, dealCompanyLinks };

@@ -1,9 +1,15 @@
+'use strict';
+
+// Group deals by company. Kept apart from completed-company-profiles so the
+// research release can build its company index without the Sale Process
+// catalogue and runtime; companiesBase sets where company links point.
 const { companyHref } = require('../storylines/company-identity');
-function buildCompanyProfiles(deals) {
+
+function buildCompanyProfiles(deals, { companiesBase } = {}) {
   const companies = new Map();
   function add(identity, deal, role) {
     if (!identity || identity.anonymous) return;
-    if (!companies.has(identity.id)) companies.set(identity.id, { ...identity, href: companyHref(identity), deals: [] });
+    if (!companies.has(identity.id)) companies.set(identity.id, { ...identity, href: companyHref(identity, companiesBase), deals: [] });
     const company = companies.get(identity.id);
     company.aliases = [...new Set([...company.aliases, ...identity.aliases])];
     let relation = company.deals.find(row => row.key === deal.key);

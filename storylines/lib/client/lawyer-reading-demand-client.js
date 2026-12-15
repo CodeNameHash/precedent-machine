@@ -8,7 +8,8 @@ const {READING_DEMAND_SCHEMA:SCHEMA,READING_DEMAND_MAX_BYTES:MAX_BYTES,
   uniqueStrings:unique}=require('../storylines/lawyer-reading-demand-contract');
 
 function fail(message='The saved detail response was invalid. Reload this page.') {throw Error(message);}
-const API_PATH=/^\/api\/storylines\/[a-z0-9-]+$/;
+// The research release serves the same demand contract at /api/research/storyline.
+const API_PATH=/^\/api\/(?:storylines\/[a-z0-9-]+|research\/storyline)$/;
 const REGISTRATION=/^registered-combined-reading:[a-f0-9]{64}$/;
 const BINDING=/^registered-combined-reading-binding:[a-f0-9]{64}$/;
 const TRANSACTION=/^[a-f0-9]{64}$/;

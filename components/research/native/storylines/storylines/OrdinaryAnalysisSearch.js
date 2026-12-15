@@ -3,10 +3,10 @@
 const React = require('react');
 const { SourceEvidence } = require('../../../../../storylines/components/storylines/SourceEvidence');
 const { loadOrdinaryAnalysisSearchCatalogue, loadOrdinarySearchEvidence, searchOrdinaryAnalyses }
-  = require('../../../../../lib/research/native-storylines/lib/client/ordinary-analysis-search-client');
+  = require('../../../../../storylines/lib/client/ordinary-analysis-search-client');
 const { decodeOrdinaryAnalysisSearchLocation, observeOrdinaryAnalysisSearchLocation,
   pushOrdinaryAnalysisSearchLocation, reloadOrdinaryAnalysisSearchLocation }
-  = require('../../../../../lib/research/native-storylines/lib/client/ordinary-analysis-search-navigation');
+  = require('../../../../../storylines/lib/client/ordinary-analysis-search-navigation');
 const { compileOrdinaryAnalysisTypedSearch }
   = require('../../../../../storylines/lib/client/ordinary-analysis-typed-search');
 const { ORDINARY_SEARCH_EVENTS }
