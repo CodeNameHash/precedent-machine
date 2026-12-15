@@ -26,16 +26,17 @@ test('rejects values that are not integers from 1 to 16', () => {
   }
 });
 
-test('the module reads LLM_CLI_MAX_CONCURRENT at load', () => {
+test('LLM_CLI_MAX_CONCURRENT is read on first use; a bad value fails the call, not the import', () => {
   const modulePath = path.resolve(__dirname, '../lib/llm-cli-client.js');
-  const script = `process.stdout.write(String(require(${JSON.stringify(modulePath)}).MAX_CONCURRENT))`;
+  const script = `const m = require(${JSON.stringify(modulePath)}); process.stdout.write('loaded;'); process.stdout.write(String(m.maxConcurrent()))`;
   const run = (value) => spawnSync(process.execPath, ['-e', script], {
     env: { ...process.env, LLM_CLI_MAX_CONCURRENT: value },
     encoding: 'utf8',
   });
-  assert.equal(run('5').stdout, '5');
-  assert.equal(run('').stdout, '2');
+  assert.equal(run('5').stdout, 'loaded;5');
+  assert.equal(run('').stdout, 'loaded;2');
   const bad = run('99');
+  assert.equal(bad.stdout, 'loaded;', 'the import itself does not throw');
   assert.notEqual(bad.status, 0);
   assert.match(bad.stderr, /LLM_CLI_MAX_CONCURRENT/);
 });
