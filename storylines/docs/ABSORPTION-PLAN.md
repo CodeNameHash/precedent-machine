@@ -143,7 +143,11 @@ second copy.** Counts are changed lines from `diff <copy> <original> | grep
   `storylines/lib/client/deal-page-path.js` accepts both deal page paths.
   `reviewed-search-finding` takes `dealsBase`; the demand client accepts
   `/api/research/storyline`. The `pathname` defaults were unused by research.
-- [ ] **B4 Fold `lib/research/native-storylines/lib/server/`.** Worker.
+- [x] **B4 Fold `lib/research/native-storylines/lib/server/`.** Worker. Done
+  2026-12-15. The research files were the light halves of heavy Sale Process
+  modules (no catalogue, data or auth at load). Each light half is now its own
+  module that the heavy one imports: `reading-href`, `completed-deal-search-core`,
+  `company-profiles-index` (`companiesBase` option), `reading-demand-query`.
   Three files differ (`completed-deal-search.js` 59, `ordered-pattern-query.js`
   10, `completed-event-sequence.js` 6). Three exist only here
   (`parse-demand-query.js`, `company-profiles.js`, `reading-href.js`): read

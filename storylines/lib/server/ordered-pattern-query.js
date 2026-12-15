@@ -2,7 +2,7 @@
 
 const { createHash } = require('node:crypto');
 const { getOrderedPattern } = require('../storylines/ordered-query-patterns');
-const { readingHref } = require('./completed-deal-catalogue');
+const { readingHref } = require('./reading-href');
 const { exactDate, createSourceEventOrder } = require('./source-event-order');
 const PROFILES = {
   'governance.decision': { date: 'decision_date', statements: ['decision_action'], participants: ['decision_body'] },

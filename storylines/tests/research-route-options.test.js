@@ -32,3 +32,19 @@ test('deal page links are accepted at the Sale Process and research paths only',
   assert.equal(isDealPagePath(`/other/storylines/deals/${id}`, id), false);
   assert.equal(isDealPagePath(`/storylines/deals/${'b'.repeat(64)}`, id), false);
 });
+
+test('light search, profile and demand modules are the ones Sale Process uses', () => {
+  const core = require('../lib/server/completed-deal-search-core');
+  const full = require('../lib/server/completed-deal-search');
+  assert.equal(full.parseFilters, core.parseFilters);
+  assert.equal(require('../lib/server/lawyer-reading-demand').parseDemandQuery,
+    require('../lib/server/reading-demand-query').parseDemandQuery);
+  assert.equal(require('../lib/server/completed-deal-catalogue').readingHref, require('../lib/server/reading-href').readingHref);
+  const { buildCompanyProfiles } = require('../lib/server/company-profiles-index');
+  assert.equal(require('../lib/server/completed-company-profiles').buildCompanyProfiles, buildCompanyProfiles);
+  const deal = { key: 'd', target: { id: 'acme', name: 'Acme', aliases: ['Acme'], anonymous: false },
+    buyer: null, bidders: [], state: 'ready' };
+  const href = rows => rows.find(row => row.id === 'acme')?.href;
+  assert.equal(href(buildCompanyProfiles([deal])), '/storylines/companies/acme');
+  assert.equal(href(buildCompanyProfiles([deal], { companiesBase: '/research/companies' })), '/research/companies/acme');
+});

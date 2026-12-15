@@ -1,9 +1,12 @@
 'use strict';
+
+// Validation of a reading-demand query, without the reading runtime, so the
+// research API (/api/research/storyline) can use it on its own.
 const {isDeepStrictEqual}=require('node:util');
 const {READING_DEMAND_SCHEMA:SCHEMA,READING_DEMAND_MAX_BYTES:MAX_RESPONSE_BYTES,
   READING_DEMAND_EVENT_BATCH_SIZE:EVENT_BATCH_SIZE,READING_DEMAND_SOURCE_BATCH_SIZE:SOURCE_BATCH_SIZE,
   READING_DEMAND_REVISION:REVISION,READING_DEMAND_PREVIEW:PREVIEW,READING_DEMAND_EVENT:EVENT,
-  READING_DEMAND_VIEWS,READING_DEMAND_DETAIL_VIEWS,READING_DEMAND_KINDS}=require('../../../../../storylines/lib/storylines/lawyer-reading-demand-contract');
+  READING_DEMAND_VIEWS,READING_DEMAND_DETAIL_VIEWS,READING_DEMAND_KINDS}=require('../storylines/lawyer-reading-demand-contract');
 const VIEWS=new Set(READING_DEMAND_VIEWS),DETAIL_VIEWS=new Set(READING_DEMAND_DETAIL_VIEWS),KINDS=new Set(READING_DEMAND_KINDS);
 
 function exact(value,keys) {

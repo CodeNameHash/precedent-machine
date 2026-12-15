@@ -1,10 +1,13 @@
-const { readingHref } = require('./reading-href');
 'use strict';
 
-const { getOrderedPattern, getPatternForEvents } = require('../../../../../storylines/lib/storylines/ordered-query-patterns');
-const { isEvent, MODES } = require('../../../../../storylines/lib/storylines/completed-search-vocabulary');
-const { RESULT_TYPES, resultTypes, groupResultWording, matchesWording } = require('../../../../../storylines/lib/storylines/search-wording');
-const { recordAttributions } = require('../../../../../storylines/lib/storylines/statement-attribution');
+// Completed-deal search without the page loader, the catalogue or the private
+// runtime: callers pass runtimeProvider. completed-deal-search.js adds those
+// for Sale Process; the research release uses this module directly.
+const { readingHref } = require('./reading-href');
+const { getOrderedPattern, getPatternForEvents } = require('../storylines/ordered-query-patterns');
+const { isEvent, MODES } = require('../storylines/completed-search-vocabulary');
+const { RESULT_TYPES, resultTypes, groupResultWording, matchesWording } = require('../storylines/search-wording');
+const { recordAttributions } = require('../storylines/statement-attribution');
 
 function parseFilters(query = {}) {
   const eventKeys = ['event1', 'event2'];
