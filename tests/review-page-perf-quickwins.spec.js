@@ -10,11 +10,12 @@ const useLazyAgreementSourceSrc = fs.readFileSync('lib/useLazyAgreementSource.js
 // throughout this repo (see tests/review-provision-card-table.test.js).
 
 test('Q3: review page requests the slim deal header view, not the full deal row', () => {
-  assert.match(reviewPageSrc, /useDeal\(dealId,\s*\{\s*view:\s*'header'\s*\}\)/);
+  // A research review passes its owner endpoint as `url`; the view stays slim.
+  assert.match(reviewPageSrc, /useDeal\(dealId,\s*\{\s*view:\s*'header'[,\s}]/);
 });
 
 test('Q4: review page defers the agreement-source fetch and fetches on-demand on open', () => {
-  assert.match(reviewPageSrc, /useLazyAgreementSource\(dealId\)/);
+  assert.match(reviewPageSrc, /useLazyAgreementSource\(dealId[,)]/);
   assert.match(reviewPageSrc, /ensureAgreementSourceLoaded/);
   // No longer an unconditional fetch()-on-mount for agreement-source.
   assert.doesNotMatch(reviewPageSrc, /fetch\(`\/api\/agreement-source/);
