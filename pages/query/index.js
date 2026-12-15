@@ -118,7 +118,7 @@ export default function QueryIndexPage() {
         </main>
       </div>
       <style jsx>{`
-        .nh { min-height: 100vh; background: var(--paper); color: var(--ink); font-family: var(--mtx-sans); }
+        .nh { min-height: 100dvh; background: var(--paper); color: var(--ink); font-family: var(--mtx-sans); }
         .pageTitle h1 { margin: 0; font-size: 18px; font-family: var(--mtx-sans); font-weight: 650; color: var(--ink); }
         .pageTitle p { margin: 3px 0 0; color: var(--ink-light); font-size: 12px; font-family: var(--mtx-sans); }
         .wrap { max-width: 1280px; margin: 0 auto; padding: 34px; display: flex; flex-direction: column; gap: 36px; }

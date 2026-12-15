@@ -133,7 +133,7 @@ export default function ReportsIndexPage() {
         </section>
       </div>
       <style jsx>{`
-        .rb { min-height: 100vh; padding: 28px; max-width: 1280px; margin: 0 auto; }
+        .rb { min-height: 100dvh; padding: 28px; max-width: 1280px; margin: 0 auto; }
         .rb-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
         .rb-header h1 { margin: 4px 0 0; font-size: 20px; font-family: var(--mtx-sans); }
         .rb-sub { margin: 4px 0 0; color: #6B6B6B; font-size: 12px; }

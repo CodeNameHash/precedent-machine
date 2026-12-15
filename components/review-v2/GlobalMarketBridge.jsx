@@ -130,7 +130,7 @@ class MarketSidebarBoundary extends Component {
   render() {
     if (this.state.failed) {
       return (
-        <aside className="hidden lg:block w-56 xl:w-[280px] shrink-0 border-l border-border bg-white p-5 text-[11px] text-inkLight sticky top-[var(--mtx-head-h,72px)] h-[calc(100vh-var(--mtx-head-h,72px))]">
+        <aside className="hidden lg:block w-56 xl:w-[280px] shrink-0 border-l border-border bg-white p-5 text-[11px] text-inkLight sticky top-[var(--mtx-head-h,72px)] h-[calc(100dvh-var(--mtx-head-h,72px))]">
           <button
             type="button"
             aria-label="Close market detail"
@@ -331,7 +331,7 @@ export default function GlobalMarketBridge() {
         sidebarHidden ? (
           <div
             className="hidden lg:flex w-8 shrink-0 sticky items-center justify-center border-l border-border bg-white"
-            style={{ top: 'var(--mtx-head-h,72px)', height: 'calc(100vh - var(--mtx-head-h,72px))' }}
+            style={{ top: 'var(--mtx-head-h,72px)', height: 'calc(100dvh - var(--mtx-head-h,72px))' }}
             data-testid="market-sidebar-rail"
           >
             <button

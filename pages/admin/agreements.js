@@ -832,7 +832,7 @@ export default function AddAgreements() {
         <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
       </Head>
 
-      <div id="app" style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <div id="app" style={{ height: '100dvh', display: 'flex', flexDirection: 'column' }}>
         {/* Header */}
         <div className="header">
           <div className="logo">
