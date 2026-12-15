@@ -591,7 +591,11 @@ function validateW0AEvidence(rootDir, roadmap) {
 
   const routeBytes = fs.readFileSync(path.join(rootDir, W0A_EVIDENCE_PATHS.routes));
   const routeInventory = JSON.parse(routeBytes.toString('utf8'));
-  assertExactObjectKeys(routeInventory, ['schema_version', 'audit_commit', 'routes'], 'W0A route inventory');
+  // derived_by is optional: the recorded inventory names how it was derived
+  // (docs/reports/w0a-route-inventory.schema.json lists it).
+  const { derived_by: routeDerivedBy, ...routeInventoryCore } = routeInventory;
+  assert(routeDerivedBy === undefined || (typeof routeDerivedBy === 'string' && routeDerivedBy.length > 0), 'W0A route inventory derived_by must be a non-empty string when present');
+  assertExactObjectKeys(routeInventoryCore, ['schema_version', 'audit_commit', 'routes'], 'W0A route inventory');
   assert(routeInventory.schema_version === 1 && hasExactBaseCommit(routeInventory.audit_commit), 'W0A route inventory has invalid identity');
   const repositoryHead = childProcess.execFileSync('git', ['rev-parse', 'HEAD'], { cwd: rootDir, encoding: 'utf8' }).trim();
   assert(routeInventory.audit_commit !== repositoryHead, 'W0A route inventory audit_commit must be the prior audited source commit, not the attestation HEAD');
