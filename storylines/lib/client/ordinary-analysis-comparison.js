@@ -1,7 +1,5 @@
 'use strict';
 
-const { isDealPagePath } = require('./deal-page-path');
-
 const { isOrdinarySearchEvent }
   = require('../storylines/ordinary-analysis-search-vocabulary');
 
@@ -247,7 +245,7 @@ function validEvent(href, release, occurrenceId) {
   let url;
   try { url = new URL(href, 'http://comparison.local'); } catch { return false; }
   return url.origin === 'http://comparison.local'
-    && isDealPagePath(url.pathname, release.transaction_id)
+    && url.pathname === `/storylines/deals/${encodeURIComponent(release.transaction_id)}`
     && [...url.searchParams.keys()].sort().join('\0')
       === ['job_id', 'storyline_release_id'].sort().join('\0')
     && url.searchParams.get('job_id') === release.ordinary_analysis_job_id

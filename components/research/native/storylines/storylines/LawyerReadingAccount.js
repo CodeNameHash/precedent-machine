@@ -6,12 +6,12 @@ const {DraftNoteEditor} = require('../../../../../storylines/components/storylin
 const {ProposalValueChart} = require('../../../../../storylines/components/storylines/ProposalValueChart');
 const {LawyerProposalHistory,proposalHistoryPresentation}=require('./LawyerProposalHistory');
 const {LawyerBackgroundView,LawyerBackgroundDetails}=require('../../../../../storylines/components/storylines/LawyerBackgroundView');
-const {renderLawyerEventDetails} = require('./LawyerEventDetails');
+const {renderLawyerEventDetails} = require('../../../../../storylines/components/storylines/LawyerEventDetails');
 const {SECTIONS,eventSourceIndices} = require('../../../../../storylines/lib/storylines/lawyer-reading-draft');
 const {VIEW_NAMES,selectEvents,detailMatches,filterBoardAttendance,filterBoardMeetings,partyEventOptions} = require('../../../../../storylines/lib/storylines/lawyer-reading-views');
 const {timelineCandidates,timelineRows} = require('../../../../../storylines/lib/storylines/lawyer-reading-timeline-groups');
 const {meetingDisplayRows,meetingDisplayCard}=require('../../../../../storylines/lib/storylines/meeting-display-joins');
-const {useLawyerReadingDemand} = require('./useLawyerReadingDemand');
+const {useLawyerReadingDemand} = require('../../../../../storylines/components/storylines/useLawyerReadingDemand');
 const {priorProposalEvent}=require('../../../../../storylines/lib/storylines/lawyer-proposal-comparison');
 const {adviserBackgroundRows}=require('../../../../../storylines/components/storylines/adviser-background-rows');
 const {supplementaryBoardTopics}=require('../../../../../storylines/components/storylines/supplementary-board-topics');
@@ -392,16 +392,16 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
       viewLoad.loading&&h('p',{role:'status'},`Loading ${(VIEW_NAMES[view]||'details').toLowerCase()}…`),viewLoad.error&&h('p',{role:'alert'},viewLoad.error),
       view==='background'?h(LawyerBackgroundView,{sourceUnits:Object.values(loadedSources),sourceCount:demand?.source_count||sourceUnits.length,
         selectedIndex:selected?.type==='source'?selected.index:null,onSelect:openParagraph,styles:s,...sourceStatus('all')}):
-      view==='process'?h(require('./LawyerProcessView').LawyerProcessView,{draft:hydratedDraft,selections:viewSelections?.process,
+      view==='process'?h(require('../../../../../storylines/components/storylines/LawyerProcessView').LawyerProcessView,{draft:hydratedDraft,selections:viewSelections?.process,
         standaloneActivities:viewSelections?.standalone_activities,standaloneActivityRevision:viewSelections?.draft_revision,
-        onStandaloneSource:index=>{const rows=require('./LawyerProcessView').checkedStandaloneActivities(viewSelections?.standalone_activities,viewSelections?.draft_revision,revision);if(rows.some(row=>row.source_units.includes(index)))openParagraph(index);},
+        onStandaloneSource:index=>{const rows=require('../../../../../storylines/components/storylines/LawyerProcessView').checkedStandaloneActivities(viewSelections?.standalone_activities,viewSelections?.draft_revision,revision);if(rows.some(row=>row.source_units.includes(index)))openParagraph(index);},
         activityPeriods:viewSelections?.activity_periods,activityPeriodRevision:viewSelections?.draft_revision,
         readingRevision:revision,typedDataRequired:Boolean(demand),typedDataReady:viewLoad.loaded===true,
         typedDataLoading:Boolean(demand)&&!viewLoad.loaded&&!viewLoad.error,
         chartRows:viewSelections?.proposal_chart,targetName:dealName.split(' / ')[0],dealName,onOpen:openFromView,onSource:sourceFromView}):
-      view==='documents'?h(require('./LawyerDocumentsView').LawyerDocumentsView,{draft:hydratedDraft,selections:viewSelections?.documents,readingRevision:revision,targetName:dealName.split(' / ')[0],
+      view==='documents'?h(require('../../../../../storylines/components/storylines/LawyerDocumentsView').LawyerDocumentsView,{draft:hydratedDraft,selections:viewSelections?.documents,readingRevision:revision,targetName:dealName.split(' / ')[0],
         detailRequired:Boolean(demand),detailReady:viewLoad.loaded===true,onOpen:openFromView,onSource:sourceFromView}):
-      view==='advisers'?h(require('./LawyerAdvisersView').LawyerAdvisersView,{draft:hydratedDraft,selections:viewSelections?.advisers,
+      view==='advisers'?h(require('../../../../../storylines/components/storylines/LawyerAdvisersView').LawyerAdvisersView,{draft:hydratedDraft,selections:viewSelections?.advisers,
         targetName:dealName.split(' / ')[0],partyNames:dealName.split(' / ').map(value=>value.trim()),dealName,onOpen:openFromView,onSource:sourceFromView}):
       view==='proposals'?h(LawyerProposalHistory,{events:shown,contextEvents:proposalContextEvents,dealEvents:proposalDealEvents,entries:proposalEntries,dealName,
         priceChart:h(ProposalValueChart,{events:shown.filter(event=>event.card.kind==='proposal'),allEvents:draft.events,targetName:dealName.split(' / ')[0],dealName,

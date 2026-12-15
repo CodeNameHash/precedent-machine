@@ -128,8 +128,7 @@ second copy.** Counts are changed lines from `diff <copy> <original> | grep
 - [x] **B2 Fold `lib/research/native-storylines/lib/storylines/` (6 files
   left after B1).** Worker. Done 2026-12-15 (one PR with B3). Two diffs were behaviour:
   research links to `/research/companies` and `/research/storylines/terms`;
-  both are now a `base` option of `companyHref`/`dealCompanyLinks` and
-  `termsHref`. The rest was import paths and the originals' newer copy lines. Diffs: `process-bid-movement.js` 8,
+  both are now a `base` option of `companyHref` and `termsHref`. The rest was import paths and the originals' newer copy lines. Diffs: `process-bid-movement.js` 8,
   `deal-terms-presentation.js` 4, `proposal-price-display.js` 4,
   `company-identity.js` 4, `proposal-term-review.js` 3,
   `negotiation-display.js` 2. Most are likely import paths. **Accept:** the
@@ -139,10 +138,9 @@ second copy.** Counts are changed lines from `diff <copy> <original> | grep
   2 to 10 lines each).** Worker, same rule and acceptance as B2. Done
   2026-12-15, in the B2 PR. Every diff was a route prefix. Saved searches:
   `createDealQueries`/`createSearchResults`, configured for research in
-  `lib/research/process-search-queries.js`. Server-returned deal links:
-  `storylines/lib/client/deal-page-path.js` accepts both deal page paths.
-  `reviewed-search-finding` takes `dealsBase`; the demand client accepts
-  `/api/research/storyline`. The `pathname` defaults were unused by research.
+  `lib/research/process-search-queries.js`. The demand client accepts
+  `/api/research/storyline`. The other route diffs served only copies that
+  no page reached; B5 deleted those.
 - [x] **B4 Fold `lib/research/native-storylines/lib/server/`.** Worker. Done
   2026-12-15. The research files were the light halves of heavy Sale Process
   modules (no catalogue, data or auth at load). Each light half is now its own
@@ -156,8 +154,15 @@ second copy.** Counts are changed lines from `diff <copy> <original> | grep
   at 59 lines is the likeliest to carry real behaviour: stop and report if it
   does. **Accept:** `lib/research/native-storylines/` no longer exists; gates
   pass; one browser check of `/research/process-search`.
-- [ ] **B5 Fold the small component copies in
-  `components/research/native/storylines/` (diff ≤ 14 lines).** Worker.
+- [x] **B5 Fold the small component copies in
+  `components/research/native/storylines/` (diff ≤ 14 lines).** Worker. Done
+  2026-12-15. An import walk from `pages/**` found nine copies no page
+  reaches (`OrdinaryAnalysis{Search,SemanticSearch,Comparison}`,
+  `ReviewedSearchFinding`, `CompletedDealLibrary`, `chrome/ProductNavigation`,
+  `native/Layout.js`, `native/chrome/TopBar.jsx`, `product/ProvisionRail`):
+  deleted. The live small copies differed only in import paths, and in
+  `CombinedQuestion` a fallback link to a research admin page that does not
+  exist: originals taken.
   `CombinedQuestion` 2, `useLawyerReadingDemand` 4, `ReviewedSearchFinding` 4,
   `CompletedDealLibrary` 5, `LawyerAdvisersView` 6,
   `OrdinaryAnalysisComparison` 6, `OrdinaryAnalysisSemanticSearch` 6,
