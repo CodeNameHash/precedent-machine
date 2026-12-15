@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {contentId}=require('../lib/storylines/phase0-analysis');
 const {deriveCombinedReadingViews}=require('../lib/server/combined-reading-views');
@@ -91,7 +92,8 @@ test('existing selections and stale account or source bindings are rejected',()=
   assert.throws(()=>deriveCombinedReadingViews({basis:stale}),/ACCOUNT_ID_INVALID/);
 });
 
-test('saved adviser roles with unknown start dates stay visible and are not merged by firm name',()=>{
+test('saved adviser roles with unknown start dates stay visible and are not merged by firm name',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/combined-product-metsera-20260913')) return;
   const basis=saved(),before=JSON.stringify(basis),result=deriveCombinedReadingViews({basis});
   const goldman=result.reading.viewSelections.advisers.filter(row=>row.adviser==='Goldman Sachs');
   assert.equal(goldman.length,2);assert(goldman.every(row=>row.timing==='Exact timing not stated'));
@@ -105,7 +107,8 @@ test('saved adviser roles with unknown start dates stay visible and are not merg
     assert(selectedClaims.get(claimId).references.some(ref=>ref.record_ref.record_id===row.adviser_record_id));
 });
 
-test('held adviser client identity cannot leak through the original value, while other advisers survive',()=>{
+test('held adviser client identity cannot leak through the original value, while other advisers survive',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/combined-product-metsera-20260913')) return;
   const basis=saved(),record=basis.fact_account.records.find(row=>row.record_ref.concept_id==='adviser.engagement'
     &&row.record.value.adviser==='Goldman Sachs'&&row.record.value.client);
   const semantic_review=reviewFor(basis,record,'client'),result=deriveCombinedReadingViews({basis,semantic_review});
@@ -117,7 +120,8 @@ test('held adviser client identity cannot leak through the original value, while
   assert.throws(()=>deriveCombinedReadingViews({basis,semantic_review:bad}),/REVIEW_VERSION_MISMATCH/);
 });
 
-test('held concept is not classified from original typed identity',()=>{
+test('held concept is not classified from original typed identity',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/combined-product-metsera-20260913')) return;
   const basis=saved(),record=basis.fact_account.records.find(row=>row.record_ref.concept_id==='adviser.engagement'
     &&row.record.value.adviser==='Goldman Sachs');
   const result=deriveCombinedReadingViews({basis,semantic_review:reviewFor(basis,record,'concept_id')});
@@ -126,7 +130,8 @@ test('held concept is not classified from original typed identity',()=>{
     &&row.reason==='SELECTED_RECORD_OR_CONCEPT_HELD'));
 });
 
-test('a held document identity cannot return through its title claim or original fallback value',()=>{
+test('a held document identity cannot return through its title claim or original fallback value',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/combined-product-metsera-20260913')) return;
   const basis=saved(),record=basis.fact_account.records.find(row=>row.record_ref.concept_id==='process.signing'
     &&row.record.value.agreement_name);
   const result=deriveCombinedReadingViews({basis,semantic_review:reviewFor(basis,record,'agreement_name')});
@@ -154,7 +159,8 @@ test('complete generated baseline exposes typed counsel identities without gener
   assert.equal(JSON.stringify(basis),before);
 });
 
-test('held engagement timing masks only timing on a typed identity while preserving safe client and role',()=>{
+test('held engagement timing masks only timing on a typed identity while preserving safe client and role',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/combined-product-metsera-20260913')) return;
   const basis=saved(),record=basis.fact_account.records.find(row=>row.record_ref.concept_id==='adviser.engagement'
     &&row.record.value.adviser==='Goldman Sachs');
   const semantic_review=reviewFor(basis,record,'engagement_date'),result=deriveCombinedReadingViews({basis,semantic_review});

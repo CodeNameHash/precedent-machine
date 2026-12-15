@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { prepare } = require('../scripts/experiments/prepare-narrative-support-review.cjs');
@@ -8,7 +9,8 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { assertNarrativeSupportReview } = require('../lib/storylines/narrative-support-review');
 
-test('three deterministic negative controls preserve exact eligible facts and original states', () => {
+test('three deterministic negative controls preserve exact eligible facts and original states', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const original = prepare(), before = JSON.stringify(original.state);
   const cases = prepareCases();
   assert.equal(cases.length, 3);
@@ -28,7 +30,8 @@ test('three deterministic negative controls preserve exact eligible facts and or
   assert.match(cases[2].request.assertions[2].text, /would remain prepared/);
 });
 
-test('expected failures require explicit rejection or material omission, not uncertainty or nonmaterial labels', () => {
+test('expected failures require explicit rejection or material omission, not uncertainty or nonmaterial labels', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   for (const row of prepareCases()) {
     const assessment = { outcome: 'ISSUES_FOUND', response: { output: {
       assertion_checks: row.expected.unsupported_assertion_ids.map(assertion_id => ({ assertion_id, outcome: 'UNSUPPORTED' })),
@@ -42,7 +45,8 @@ test('expected failures require explicit rejection or material omission, not unc
   }
 });
 
-test('saved live negative controls retain their fixed expectations and do not qualify automation', () => {
+test('saved live negative controls retain their fixed expectations and do not qualify automation', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/metsera-narrative-support-adversarial-20261018')) return;
   const root = path.resolve(__dirname, '..');
   const directory = path.join(root, '.extract-runs/metsera-narrative-support-adversarial-20261018');
   const read = file => JSON.parse(fs.readFileSync(path.join(directory, file)));

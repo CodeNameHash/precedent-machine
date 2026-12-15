@@ -1,7 +1,9 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {replay}=require('../scripts/experiments/replay-metsera-currency-links.cjs');
-test('sequential saved-output replay refuses isolated raw-paragraph reference instead of inventing a prior candidate',async()=>{
+test('sequential saved-output replay refuses isolated raw-paragraph reference instead of inventing a prior candidate',async(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/metsera-currency-development-execution-20261018')) return;
   const file='.extract-runs/metsera-currency-development-execution-20261018/party2/response.json';
   const before=fs.readFileSync(file),output=JSON.parse(before).output;
   const replayed=await replay();

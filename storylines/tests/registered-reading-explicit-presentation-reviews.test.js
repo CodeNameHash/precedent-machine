@@ -1,4 +1,9 @@
 'use strict';
+if (require('./helpers/local-artefacts').skipFileWithoutLocalRun(__filename,
+  '.extract-runs/metsera-detail-consolidated-local-20261027-v1',
+  '.extract-runs/compiled-private-readers-20261018',
+  '.extract-runs/metsera-detail-consolidated-overlays-20261027-v1',
+  '.extract-runs/metsera-board-valuations-20261018')) return;
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
 const R=require('../lib/server/registered-combined-reading-runtime');

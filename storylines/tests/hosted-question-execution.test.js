@@ -1,8 +1,10 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {executeQuestion,verifyExecution}=require('../lib/server/hosted-question-execution');
 const {contentId}=require('../lib/storylines/phase0-analysis');
-test('recorded Metsera answer replays exact sources and rejects altered claims, owners and quotes',async()=>{
+test('recorded Metsera answer replays exact sources and rejects altered claims, owners and quotes',async(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/combined-product-metsera-20260913')) return;
  const read=p=>JSON.parse(fs.readFileSync(p));
  const index=read('.extract-runs/combined-product-metsera-20260913/combined-search-versions/ad83d5678e45b3e4ad693ef863695bdfa9b46db8c9470b71754d94918fdbf396/search-index.json');
  const short=read('.extract-runs/combined-cli-shortlist-20261017/parsed.json').output.results.find(r=>r.question_id==='R10');

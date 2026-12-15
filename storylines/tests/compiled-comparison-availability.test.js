@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -137,6 +138,7 @@ test('lightweight serving module does not import extraction or full comparison p
 });
 
 test('real Metsera package preserves the independently checked one-member result', async t => {
+  if (skipWithoutLocalRun(t, '.extract-runs/saved-comparison-private-package-20261018')) return;
   const original = path.join(repository, '.extract-runs/saved-comparison-private-package-20261018');
   const receipt = JSON.parse(fs.readFileSync(path.join(original, 'preparation.json')));
   const rootDirectory = temporary(t);

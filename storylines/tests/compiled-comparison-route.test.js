@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -19,6 +20,12 @@ const baseEnv = { VERCEL_ENV: 'preview', STORYLINES_REVIEWER_CREDENTIALS_JSON: J
 ]) };
 function response() { return { headers: {}, setHeader(key, value) { this.headers[key] = value; },
   status(code) { this.statusCode = code; return this; }, json(value) { this.body = value; return this; } }; }
+// The compiled comparison package is not committed: it is copied from the
+// owner's saved local run, or from server-data/ where a build has placed it.
+function skipWithoutComparisonPackage(t) {
+  if (fs.existsSync(path.join(repository, 'server-data/ordinary-analysis-comparison'))) return false;
+  return skipWithoutLocalRun(t, '.extract-runs/saved-comparison-private-package-20261018');
+}
 function fixture(t) {
   const original = path.join(repository, '.extract-runs/saved-comparison-private-package-20261018');
   const source = fs.existsSync(path.join(original, packagePath)) ? original : repository;
@@ -39,6 +46,7 @@ async function get(handler, headers = { authorization }) {
 }
 
 test('actual compiled collection serves through default page and GET, while POST stays disabled', async t => {
+  if (skipWithoutComparisonPackage(t)) return;
   const f = fixture(t);
   await inRoot(f.root, async () => {
     const pageRes = response();
@@ -61,6 +69,7 @@ test('actual compiled collection serves through default page and GET, while POST
 });
 
 test('authentication and production refusal precede compiled file access', async t => {
+  if (skipWithoutComparisonPackage(t)) return;
   const f = fixture(t); fs.unlinkSync(path.join(f.root, packagePath));
   await inRoot(f.root, async () => {
     const handler = createOrdinaryAnalysisComparisonHandler({ env: f.env });
@@ -78,6 +87,7 @@ test('authentication and production refusal precede compiled file access', async
 });
 
 test('unknown queries, invalid hashes and simultaneous selectors fail without dynamic fallback', async t => {
+  if (skipWithoutComparisonPackage(t)) return;
   const f = fixture(t);
   await inRoot(f.root, async () => {
     const handler = createOrdinaryAnalysisComparisonHandler({ env: f.env });
@@ -94,6 +104,7 @@ test('unknown queries, invalid hashes and simultaneous selectors fail without dy
 });
 
 test('each retained input and compiled package tamper returns private 503 even after a successful GET', async t => {
+  if (skipWithoutComparisonPackage(t)) return;
   const f = fixture(t);
   await inRoot(f.root, async () => {
     const handler = createOrdinaryAnalysisComparisonHandler({ env: f.env });

@@ -7,9 +7,9 @@ const path=require('node:path');
 const {createHash}=require('node:crypto');
 const {prepare,prepareFromInput,constants}=require('../scripts/experiments/reuse-metsera-reviewed-grouping-v4.cjs');
 
-const localRoot=path.resolve(__dirname,'..');
-const mainRoot='/Users/bengoodchild/Documents/Claude/deal-storylines';
-const root=fs.existsSync(path.join(localRoot,'.extract-runs/event-grouping-metsera-20260913/request.json'))?localRoot:mainRoot;
+if (require('./helpers/local-artefacts').skipFileWithoutLocalRun(__filename,
+  '.extract-runs/event-grouping-metsera-20260913/request.json')) return;
+const root=path.resolve(__dirname,'..');
 const {loadMetseraGroupingInputs}=require(path.join(root,'scripts/experiments/plan-metsera-event-grouping.cjs'));
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const clone=value=>structuredClone(value);

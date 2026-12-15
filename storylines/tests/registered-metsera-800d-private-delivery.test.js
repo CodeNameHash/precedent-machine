@@ -1,9 +1,10 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const directory='.extract-runs/combined-context-product-successor-20260914/';
 
-test('saved800d uses authenticated normal reader, search and event routes with exact immutable bindings',async()=>{
-  assert.ok(fs.existsSync(directory+'registration.json'),'Required800d registration is missing');
+test('saved800d uses authenticated normal reader, search and event routes with exact immutable bindings',async(t)=>{
+  if (skipWithoutLocalRun(t, directory+'registration.json')) return;
   const registration=JSON.parse(fs.readFileSync(directory+'registration.json'));
   const mapping=JSON.parse(fs.readFileSync(directory+'search-binding.json'));
   const rr=require('../lib/server/registered-combined-reading-runtime');

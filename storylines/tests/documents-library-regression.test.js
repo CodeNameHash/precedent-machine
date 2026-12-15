@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutPrivatePackage } = require('./helpers/local-artefacts');
 
 const test=require('node:test');
 const assert=require('node:assert/strict');
@@ -10,7 +11,8 @@ const {LawyerDocumentsView,documentFamilies}=require('../components/storylines/L
 const {loadCompletedDealCatalogue}=require('../lib/server/completed-deal-catalogue');
 const {readingRuntimeForSelection}=require('../lib/server/registered-combined-reading-page');
 
-test('installed library document tables contain substantive labelled positions, not draft-transmission titles',async()=>{
+test('installed library document tables contain substantive labelled positions, not draft-transmission titles',async(t)=>{
+  if (skipWithoutPrivatePackage(t)) return;
   const deals=(await loadCompletedDealCatalogue()).deals;
   assert.equal(deals.length,12);
   for(const deal of deals){

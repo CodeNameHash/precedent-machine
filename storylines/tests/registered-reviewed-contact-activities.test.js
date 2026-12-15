@@ -1,8 +1,10 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const cases=[{name:'KCS reviewed contact',module:'kcs-source10-reviewed-contact',prior:'kcs-four-source',compiled:'kcs-source10-reviewed-contact-compiled-20261019',events:181,activities:7,records:513,passages:99,query:'Ottensmeyer and Upchurch'},
  {name:'Inphi reviewed recurring activities',module:'inphi-two-aggregate',prior:'inphi-oct7-contacts',compiled:'inphi-two-aggregate-compiled-20261019',events:101,activities:2,records:325,passages:76,query:'regularly provided'}];
-for(const c of cases)test(c.name+' has matching reading/search and preserves prior registration',{skip:!fs.existsSync(`lib/server/registered-${c.module}-reading.js`)},async()=>{
+for(const c of cases)test(c.name+' has matching reading/search and preserves prior registration',{skip:!fs.existsSync(`lib/server/registered-${c.module}-reading.js`)},async(t)=>{
+ if (skipWithoutLocalRun(t, `.extract-runs/${c.compiled}`)) return;
  const {registration,artifact}=require(`../lib/server/registered-${c.module}-reading`),old=require(`../lib/server/registered-${c.prior}-reading`).registration,api=require('../lib/server/registered-combined-reading-runtime'),runtime=api.createRegisteredCombinedReadingRuntime(),selection=api.selectionOf(registration);
  assert.deepEqual(api.registeredReadingForRevision(old.reading_revision),old);assert.deepEqual(api.registeredReadingForRevision(registration.reading_revision),registration);
  const page=await runtime.readPage(selection),prior=await runtime.readPage(api.selectionOf(old));assert.equal(page.preview.draft.events.length,c.events);assert.equal(page.preview.viewSelections.standalone_activities.length,c.activities);

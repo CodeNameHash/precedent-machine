@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -21,7 +22,8 @@ function read(name) {
   return JSON.parse(bytes);
 }
 
-test('retains the exact one-call Metsera result without accepting or qualifying it', () => {
+test('retains the exact one-call Metsera result without accepting or qualifying it', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const { state } = prepare(), before = JSON.stringify(state);
   const assessment = read('assessment.json'), response = read('response.json'), result = read('result.json');
   assertNarrativeSupportReview({ state, assessment });
@@ -36,7 +38,8 @@ test('retains the exact one-call Metsera result without accepting or qualifying 
   assert.equal(JSON.stringify(state), before);
 });
 
-test('saved real response is recoverable from its journal without transport', () => {
+test('saved real response is recoverable from its journal without transport', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const { request } = prepare(), response = read('response.json');
   const configuration = require('../.extract-runs/metsera-narrative-support-review-preparation-20261018/execution.json');
   const {output_contract_version,output_contract_digest,provider_configuration,...base}=configuration.provider_identity.provider_invocation;
@@ -65,7 +68,8 @@ test('saved real response is recoverable from its journal without transport', ()
     provider_configuration:described.providerInvocation.provider_configuration});
 });
 
-test('real result cannot lose coverage or acquire approval labels', () => {
+test('real result cannot lose coverage or acquire approval labels', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const { state } = prepare();
   for (const mutate of [
     a => { a.response.output.fact_coverage.pop(); },
@@ -80,7 +84,8 @@ test('real result cannot lose coverage or acquire approval labels', () => {
   }
 });
 
-test('real response refuses a different draft request instead of extending the passed check', () => {
+test('real response refuses a different draft request instead of extending the passed check', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const { state, request } = prepare(), response = read('response.json');
   const changed = structuredClone(request);
   changed.assertions[0].text += ' The offer was binding.';

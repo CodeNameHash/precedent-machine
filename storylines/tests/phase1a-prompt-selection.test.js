@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 const test=require('node:test'),assert=require('node:assert/strict');
 const {createPhase1AAnalysis,createMemoryPhase1AStore}=require('../lib/storylines/phase1a-analysis');
 const {createModelProvider}=require('../lib/storylines/phase1a-model-provider');
@@ -31,7 +32,8 @@ test('explicit currency revision uses the 1.2 parent and cannot replace an exist
   await assert.rejects(injected.analysis.resumeStorylineAnalysis(start.analysis_run_id),/PROMPT_BINDING_INVALID/);
   assert.equal(injected.requests.length,0);
 });
-test('fresh Metsera cases render 1.3 through the API with identical frozen source and no live provider',async()=>{
+test('fresh Metsera cases render 1.3 through the API with identical frozen source and no live provider',async(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/metsera-phase2-development-g79B5n')) return;
   const fs=require('node:fs');
   const {loadLocalSourceBundle}=require('../lib/storylines/local-source-bundle');
   const {reviseSectionCurrencySupportRequest}=require('../lib/storylines/phase1a-currency-support-prompt');

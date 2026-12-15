@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {prepare}=require('../scripts/experiments/prepare-narrative-support-review.cjs');
@@ -26,7 +27,8 @@ function edit(state,id){
     assertions:parent.assertions.map(a=>({text:a.text,references:a.references})),
     actor_id:'test-reviewer',recorded_at:'2026-10-19T01:00:00.000Z'});
 }
-test('separate append-only collection replays without promoting or changing narrative data',()=>{
+test('separate append-only collection replays without promoting or changing narrative data',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const f=fixture(),before=structuredClone(f.state),saved=appendNarrativeSupportAssessment(f);
   assert.equal(saved.assessment.outcome,'UNCERTAIN');assert.equal(saved.replayed,false);
   assert.deepEqual(f.state,before);
@@ -39,7 +41,8 @@ test('separate append-only collection replays without promoting or changing narr
   assert.equal(read.is_current_head,true);read.assessments[0].outcome='altered';
   assert.equal(readNarrativeSupportAssessments({...f,state:saved.state}).assessments[0].outcome,'UNCERTAIN');
 });
-test('actual edit transition preserves historic checks but the successor never inherits them',()=>{
+test('actual edit transition preserves historic checks but the successor never inherits them',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const f=fixture(),saved=appendNarrativeSupportAssessment(f),next=edit(saved.state,f.narrative_revision_id);
   assert.deepEqual(next.state.narrative_support_assessments,saved.state.narrative_support_assessments);
   const old=readNarrativeSupportAssessments({...f,state:next.state});
@@ -50,7 +53,8 @@ test('actual edit transition preserves historic checks but the successor never i
   assert.throws(()=>appendNarrativeSupportAssessment({...f,state:withoutCheck.state}),/STALE_HEAD/);
   assert.equal(appendNarrativeSupportAssessment({...f,state:next.state}).replayed,true);
 });
-test('refuses changed records, wrong release, absent revision and malformed collection',()=>{
+test('refuses changed records, wrong release, absent revision and malformed collection',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const f=fixture(),saved=appendNarrativeSupportAssessment(f);
   const tampered=structuredClone(saved.state);
   tampered.narrative_support_assessments[f.assessment.assessment_id].outcome='SUPPORTED_WITHIN_ELIGIBLE_INPUT';
@@ -60,6 +64,7 @@ test('refuses changed records, wrong release, absent revision and malformed coll
   assert.throws(()=>readNarrativeSupportAssessments({...f,state:{...f.state,narrative_support_assessments:[]}}),/STATE_INVALID/);
 });
 test('existing file store persists assessment through restart and ordinary edit with no migration',async t=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const f=fixture(),directory=fs.mkdtempSync(path.join(os.tmpdir(),'narrative-assessment-test-'));
   t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
   const store=createFilePhase1BStore({directory,analysisSnapshots:[f.state.analysis_snapshot]});
@@ -75,7 +80,8 @@ test('existing file store persists assessment through restart and ordinary edit 
   assert.deepEqual((await second.read(f.storyline_release_id,next.revision.narrative_revision_id)).assessments,[]);
   assert.equal((await second.read(f.storyline_release_id,f.narrative_revision_id)).is_current_head,false);
 });
-test('runtime propagates stale-store refusal and never reports an unsaved check',async()=>{
+test('runtime propagates stale-store refusal and never reports an unsaved check',async(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const f=fixture();let writes=0;
   const runtime=createNarrativeSupportAssessmentRuntime({reviewer:{reviewer_id:'test-reviewer'},store:{
     async readByStorylineReleaseId(){return{analysis_snapshot_id:f.state.analysis_snapshot.analysis_snapshot_id,version:2,state:f.state};},
@@ -83,7 +89,8 @@ test('runtime propagates stale-store refusal and never reports an unsaved check'
   await assert.rejects(runtime.save(f.storyline_release_id,f.assessment),/STALE_VERSION/);
   assert.equal(writes,1);assert.deepEqual((await runtime.read(f.storyline_release_id,f.narrative_revision_id)).assessments,[]);
 });
-test('save retains the selected assessment while storage is loading',async()=>{
+test('save retains the selected assessment while storage is loading',async(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const f=fixture();let finish,stored;
   f.assessment=structuredClone(f.assessment);
   const runtime=createNarrativeSupportAssessmentRuntime({reviewer:{reviewer_id:'test-reviewer'},store:{

@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 const test = require('node:test'), assert = require('node:assert/strict');
 const { prepare } = require('../scripts/experiments/run-qts-aggregate-development.cjs');
 const { AGGREGATE_PROCESS_PROFILE: profile, CONCEPT, validateAggregateProcessValue }
@@ -26,7 +27,8 @@ function fixture() {
     field_evidence:Object.fromEntries(Object.keys(value).map(key=>[key,{origin:'CURRENT_EVIDENCE',evidence_span_ids:[]}]))}));
   return {request,output:{candidates,unresolved_references:[],proposed_coverage:{state:'PARTIAL',concept_ids:[CONCEPT]}}};
 }
-test('new opt-in profile preserves every older concept and never treats aggregate periods as dates',()=>{
+test('new opt-in profile preserves every older concept and never treats aggregate periods as dates',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/qts-blackstone-2021-evaluation-first-pass-source-v1')) return;
   for(const [key,value]of Object.entries(old.concepts))assert.deepEqual(profile.concepts[key],value);
   assert.equal(old.concepts[CONCEPT],undefined);
   assert.equal(getProcessProfileDefinition(profile),profile);
@@ -37,7 +39,8 @@ test('new opt-in profile preserves every older concept and never treats aggregat
   let calls=0;const provider=createCodexCliModelProvider({transport:async()=>{calls++;throw Error('forbidden');}});
   assert(provider.describeRequestIdentity(f.request).request_digest);assert.equal(calls,0);
 });
-test('count qualifiers and participant subsets cannot become invented precise totals',()=>{
+test('count qualifiers and participant subsets cannot become invented precise totals',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/qts-blackstone-2021-evaluation-first-pass-source-v1')) return;
   const original=fixture().output.candidates[0].value;
   for(const value of [{...original,reported_count:null},{...original,reported_count:1},
     {...original,count_qualifier:'UNKNOWN'},{...original,reported_count:-1},
@@ -50,7 +53,8 @@ test('count qualifiers and participant subsets cannot become invented precise to
   for(const count_qualifier of ['APPROXIMATE','AT_LEAST','AT_MOST'])assert.equal(validateAggregateProcessValue(CONCEPT,{...original,count_qualifier}).count_qualifier,count_qualifier);
   const sparse={...original,conditions:new Array(1)};sparse.conditions.extra='x';assert.throws(()=>validateAggregateProcessValue(CONCEPT,sparse));
 });
-test('source-bound aggregate reading is summary-only and searchable without a five-party total',()=>{
+test('source-bound aggregate reading is summary-only and searchable without a five-party total',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/qts-blackstone-2021-evaluation-first-pass-source-v1')) return;
   const f=fixture(),reading=createAggregateProcessReading(f);
   assert.deepEqual(reading.events,[]);assert.equal(reading.process_summaries.length,2);
   assert.equal(reading.total_unique_parties,null);

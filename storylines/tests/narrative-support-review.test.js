@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -37,7 +38,8 @@ function record(value) {
     response: value.response, reviewed_at: value.reviewed_at });
 }
 
-test('prepares the exact saved edited draft with its original eligible evidence, no calls', () => {
+test('prepares the exact saved edited draft with its original eligible evidence, no calls', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const f = fixture(), before = JSON.stringify(f.state);
   assert.equal(f.request.narrative_revision_id,
     'narrative-revision:d32b5fbc99bb0f0f1573acd40df23e58116ad8fb02a5040f6abe3074fadde39c');
@@ -51,7 +53,8 @@ test('prepares the exact saved edited draft with its original eligible evidence,
   assert.equal(JSON.stringify(f.state), before);
 });
 
-test('synthetic assessment replays without changing draft status, sources or accepted facts', () => {
+test('synthetic assessment replays without changing draft status, sources or accepted facts', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const f = fixture(), before = JSON.stringify(f.state);
   const assessment = record(f);
   assert.deepEqual(record(f), assessment);
@@ -60,7 +63,8 @@ test('synthetic assessment replays without changing draft status, sources or acc
   assert.equal(f.state.narrative_revisions[f.request.narrative_revision_id].support_status, 'DRAFT');
 });
 
-test('requires each assertion and each eligible fact exactly once', () => {
+test('requires each assertion and each eligible fact exactly once', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   for (const collection of ['assertion_checks', 'fact_coverage']) {
     for (const change of ['omit', 'duplicate', 'sparse']) {
       const f = fixture(), rows = f.response.output[collection];
@@ -72,7 +76,8 @@ test('requires each assertion and each eligible fact exactly once', () => {
   }
 });
 
-test('refuses changed text, evidence, prompt or revision even with a recomputed request hash', () => {
+test('refuses changed text, evidence, prompt or revision even with a recomputed request hash', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   for (const mutate of [
     request => { request.assertions[0].text += ' The deal was completed.'; },
     request => { request.narrative_input.evidence[0].quotation += ' invented'; },
@@ -85,7 +90,8 @@ test('refuses changed text, evidence, prompt or revision even with a recomputed 
   }
 });
 
-test('provider-facing validation refuses altered semantics even with a refreshed outer hash',()=>{
+test('provider-facing validation refuses altered semantics even with a refreshed outer hash',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   for(const mutate of [
     r=>{r.assertions[0].text+=' The deal closed.';},
     r=>{r.assertions[0].references[0].revision_id='reviewed-revision:'+'0'.repeat(64);},
@@ -98,7 +104,8 @@ test('provider-facing validation refuses altered semantics even with a refreshed
   }
 });
 
-test('refuses cross-assertion evidence and wrong fact coverage links', () => {
+test('refuses cross-assertion evidence and wrong fact coverage links', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const foreign = fixture();
   foreign.response.output.assertion_checks[0].references =
     structuredClone(foreign.response.output.assertion_checks[1].references);
@@ -112,7 +119,8 @@ test('refuses cross-assertion evidence and wrong fact coverage links', () => {
   assert.throws(() => record(missing), /NARRATIVE/);
 });
 
-test('retains unsupported and uncertain outcomes instead of promoting or dropping them', () => {
+test('retains unsupported and uncertain outcomes instead of promoting or dropping them', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const f = fixture();
   f.response.output.assertion_checks[0].outcome = 'UNSUPPORTED';
   f.response.output.assertion_checks[1].outcome = 'UNCERTAIN';
@@ -123,7 +131,8 @@ test('retains unsupported and uncertain outcomes instead of promoting or droppin
   assert.equal(f.state.narrative_revisions[f.request.narrative_revision_id].support_status, 'DRAFT');
 });
 
-test('rejects absent provenance, bad outcomes, blank explanations and altered saved assessments', () => {
+test('rejects absent provenance, bad outcomes, blank explanations and altered saved assessments', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   for (const mutate of [
     f => { delete f.response.model; },
     f => { f.response.usage.input_tokens = -1; },
@@ -138,7 +147,8 @@ test('rejects absent provenance, bad outcomes, blank explanations and altered sa
   assert.throws(() => assertNarrativeSupportReview({ state: f.state, assessment }), /NARRATIVE/);
 });
 
-test('an unchanged-text successor still requires its own review request', () => {
+test('an unchanged-text successor still requires its own review request', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const f = fixture(), assessment = record(f);
   const prior = f.state.narrative_revisions[f.request.narrative_revision_id];
   const next = appendEditedNarrativeRevision(f.state, {
@@ -156,7 +166,8 @@ test('an unchanged-text successor still requires its own review request', () => 
     response: f.response, reviewed_at }), /NARRATIVE/);
 });
 
-test('can record explained nonmaterial condensation without requiring a fact dump', () => {
+test('can record explained nonmaterial condensation without requiring a fact dump', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const f = fixture();
   f.response.output.fact_coverage[0].outcome = 'NOT_MATERIAL_TO_SUMMARY';
   f.response.output.fact_coverage[0].assertion_ids = [];
@@ -167,7 +178,8 @@ test('can record explained nonmaterial condensation without requiring a fact dum
   assert.throws(() => record(f), /NARRATIVE/);
 });
 
-test('refuses malformed rows, accessor properties and contradictory covered results', () => {
+test('refuses malformed rows, accessor properties and contradictory covered results', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   for (const mutate of [
     f => { f.response.output.assertion_checks[0] = null; },
     f => { f.response.output.fact_coverage[0] = null; },
@@ -180,7 +192,8 @@ test('refuses malformed rows, accessor properties and contradictory covered resu
   }
 });
 
-test('a review cannot predate the exact revision being checked', () => {
+test('a review cannot predate the exact revision being checked', (t) => {
+  if (skipWithoutLocalRun(t, '.extract-runs/phase1c-preview-parent-v9.json')) return;
   const f = fixture();
   f.reviewed_at = '2000-01-01T00:00:00.000Z';
   assert.throws(() => record(f), /TIME_INVALID/);

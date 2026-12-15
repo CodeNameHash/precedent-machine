@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),Module=require('node:module');
 
 const repository=path.resolve(__dirname,'..');
@@ -28,7 +29,8 @@ function fixedRuntimes(root){
 }
 function response(){return{headers:{},statusCode:200,setHeader(key,value){this.headers[key]=value;},status(code){this.statusCode=code;return this;},json(value){this.value=value;return this;}};}
 
-test('fixed installer publishes one immutable private package and safely reuses it',()=>{
+test('fixed installer publishes one immutable private package and safely reuses it',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/inphi-reviewed-connected-reading-final-20261027-v1')) return;
   const root=fixture();try{
     const api=installer(root);assert.deepEqual(Object.keys(api),['installFixedInphiPrivateReading']);assert.throws(()=>api.installFixedInphiPrivateReading('override'),/ARGUMENTS_INVALID/);
     const first=api.installFixedInphiPrivateReading();assert.equal(first.reused,false);assert.equal(first.receipt.provider_calls,0);assert.equal(first.receipt.production_enabled,false);assert.equal(first.receipt.registration_performed,false);
@@ -43,7 +45,8 @@ test('fixed installer publishes one immutable private package and safely reuses 
   }finally{clean(root);}
 });
 
-test('fixed installer refuses changed input, partial output, symlinks, re-encoding, and writable saved content',()=>{
+test('fixed installer refuses changed input, partial output, symlinks, re-encoding, and writable saved content',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/inphi-reviewed-connected-reading-final-20261027-v1')) return;
   for(const mode of ['receipt','input-symlink','partial','output-symlink','receipt-reencoded','writable-file','writable-directory']){const root=fixture();try{
     const directory=path.join(root,output),foreign=path.join(root,'foreign');
     if(mode==='receipt'){fs.chmodSync(path.join(root,input),0o700);fs.chmodSync(path.join(root,input,'save-receipt.json'),0o600);fs.writeFileSync(path.join(root,input,'save-receipt.json'),'{}');}
@@ -60,7 +63,8 @@ test('fixed installer refuses changed input, partial output, symlinks, re-encodi
   }finally{clean(root);}}
 });
 
-test('installer cleanup never changes or removes a post-acquisition foreign replacement',()=>{
+test('installer cleanup never changes or removes a post-acquisition foreign replacement',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/inphi-reviewed-connected-reading-final-20261027-v1')) return;
   const root=fixture(),directory=path.join(root,output),owned=path.join(root,'owned-replaced-output'),original=fs.writeFileSync;let calls=0;
   try{
     fs.writeFileSync=function(target,...rest){calls++;const result=original.call(this,target,...rest);if(calls===7){fs.renameSync(directory,owned);fs.mkdirSync(directory,{mode:0o711});original.call(fs,path.join(directory,'foreign'),'preserve');}return result;};
@@ -69,7 +73,8 @@ test('installer cleanup never changes or removes a post-acquisition foreign repl
   }finally{fs.writeFileSync=original;clean(root);}
 });
 
-test('explicit Inphi reading serves events, sources, connected views, search, and local authenticated page only',async()=>{
+test('explicit Inphi reading serves events, sources, connected views, search, and local authenticated page only',async(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/inphi-reviewed-connected-reading-final-20261027-v1')) return;
   const root=fixture();try{
     installer(root).installFixedInphiPrivateReading();
     const saved=require('../lib/server/registered-inphi-reviewed-connected-reading'),R=require('../lib/server/registered-combined-reading-runtime');
@@ -96,7 +101,8 @@ test('explicit Inphi reading serves events, sources, connected views, search, an
   }finally{clean(root);}
 });
 
-test('installer removes only its just-created inode when replacement occurs between check and open',()=>{
+test('installer removes only its just-created inode when replacement occurs between check and open',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/inphi-reviewed-connected-reading-final-20261027-v1')) return;
   const root=fixture(),directory=path.join(root,output),owned=path.join(root,'owned-check-open-output'),version=preparationId.split(':')[1],original=fs.openSync;let replaced=false;
   try{
     fs.openSync=function(file,...rest){
@@ -112,7 +118,8 @@ test('installer removes only its just-created inode when replacement occurs betw
   }finally{fs.openSync=original;clean(root);}
 });
 
-test('descriptor-bound chmod never changes a foreign directory replacement',()=>{
+test('descriptor-bound chmod never changes a foreign directory replacement',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/inphi-reviewed-connected-reading-final-20261027-v1')) return;
   for(const target of ['version','root']){const root=fixture(),directory=path.join(root,output),version=preparationId.split(':')[1],finalVersion=path.join(directory,version),old=path.join(root,'owned-before-'+target+'-chmod'),original=fs.openSync;let replaced=false;
     try{
       fs.openSync=function(file,flags,...rest){
@@ -139,7 +146,8 @@ test('Inphi remains explicit and does not enter default discovery or current pri
   assert.deepEqual(Object.keys(require('../lib/server/inphi-reviewed-connected-private-runtime')),['inphiReviewedConnectedPrivateRuntimes']);
 });
 
-test('fixed runtime refuses absent, partial, changed, re-encoded, writable, rebound, and extra-directory packages before exposing reading or search',()=>{
+test('fixed runtime refuses absent, partial, changed, re-encoded, writable, rebound, and extra-directory packages before exposing reading or search',(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/inphi-reviewed-connected-reading-final-20261027-v1')) return;
   for(const mode of ['absent','partial','changed','reencoded','writable-file','writable-directory','symlink','extra-top','extra-nested']){const root=fixture();try{
     const directory=path.join(root,output);if(mode!=='absent'){installer(root).installFixedInphiPrivateReading();writable(directory);}
     if(mode==='partial'){fs.unlinkSync(path.join(directory,'install-receipt.json'));fs.chmodSync(directory,0o500);}
@@ -154,7 +162,8 @@ test('fixed runtime refuses absent, partial, changed, re-encoded, writable, rebo
   }finally{clean(root);}}
 });
 
-test('fixed runtime search uses its verified snapshot after nested search replacement',async()=>{
+test('fixed runtime search uses its verified snapshot after nested search replacement',async(t)=>{
+  if (skipWithoutLocalRun(t, '.extract-runs/inphi-reviewed-connected-reading-final-20261027-v1')) return;
   const root=fixture();try{
     installer(root).installFixedInphiPrivateReading();const tempSource=path.join(root,path.relative(repository,sourceDirectory));fs.mkdirSync(tempSource,{recursive:true});fs.copyFileSync(path.join(sourceDirectory,'local-source-bundle.json'),path.join(tempSource,'local-source-bundle.json'));
     const runtimes=fixedRuntimes(root),version=preparationId.split(':')[1],nested=path.join(root,output,version),old=path.join(root,'verified-search-replaced-after-construction');

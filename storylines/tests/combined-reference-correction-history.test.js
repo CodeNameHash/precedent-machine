@@ -1,4 +1,9 @@
 'use strict';
+if (require('./helpers/local-artefacts').skipFileWithoutLocalRun(__filename,
+  '.extract-runs/secureworks-prior-bid-reading-20261018',
+  '.extract-runs/combined-product-secureworks-20261017',
+  '.extract-runs/secureworks-combined-reuse-20261017',
+  '.extract-runs/secureworks-prior-bid-corrections-20261018-v2')) return;
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {verifyReferenceCorrectionHistory:verify}=require('../lib/server/combined-reference-correction-history');
 const basis=JSON.parse(fs.readFileSync('.extract-runs/secureworks-prior-bid-reading-20261018/d40ef1111a5079ae5645931a9227f594a5a9f265bcb1cb44165c82c1baffcd22.basis.json'));

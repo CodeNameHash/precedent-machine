@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutPrivatePackage } = require('./helpers/local-artefacts');
 
 const test=require('node:test'),assert=require('node:assert/strict');
 const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),cheerio=require('cheerio');
@@ -35,7 +36,8 @@ test('raw cash consideration does not become a total when stock consideration is
   assert.equal(total('Cash consideration of $66.00 per Inphi Share.').value,66);
 });
 
-test('installed Inphi mixed cash and stock final proposal has no cash-only total or false decline',async()=>{
+test('installed Inphi mixed cash and stock final proposal has no cash-only total or false decline',async(t)=>{
+  if (skipWithoutPrivatePackage(t)) return;
   const rows=await installed('inphi'),id='occurrence:05306ea0d12f078c45f2b864d3b7afdf0712637ae756e8f0b29fb9f586f0ce8e';
   const row=rows.find(row=>row.steps.some(step=>step.event.id===id));assert(row);
   assert.deepEqual(row.steps.map(step=>step.value?.value??null),[145,152,160,163,null]);

@@ -1,4 +1,5 @@
 'use strict';
+const { skipWithoutLocalRun } = require('./helpers/local-artefacts');
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const { PGlite } = require('@electric-sql/pglite');
@@ -19,7 +20,7 @@ function response() {
 
 for (const version of [false, true, 'secureworks', 'secureworks-prior']) test(`registered ${version} notes authenticate, bind, reopen and refuse stale or foreign writes through the real API`, async t => {
   const current=version==='secureworks-prior'?'secureworks':version;
-  assert.ok(fs.existsSync(registrationFile), 'Required800d registration is missing');
+  if (skipWithoutLocalRun(t, registrationFile)) return;
   const registration = version==='secureworks-prior'?SECUREWORKS_PRIOR_BIDS_20261018:current === 'secureworks' ? SECUREWORKS_DOCUMENT_HISTORY_20261018 : current ? METSERA_COMBINED_READING_DOCUMENTS_20261017 : JSON.parse(fs.readFileSync(registrationFile));
   assert.equal(registration.reading_revision, version==='secureworks-prior'?'d40ef1111a5079ae5645931a9227f594a5a9f265bcb1cb44165c82c1baffcd22':current === 'secureworks' ? '2050a7dee97bf318ded0d4f19160884dca23727b09c5dde750abab7188829b0d' : current ? '5da709e4e4675dd48b80faea828eeb3836526c16cd25a71463a52d53dd101b29' : '800d9921ff80de4a01a472febede514d560896d7025355f56d687c4592e139d0');
   const selection = selectionOf(registration);
