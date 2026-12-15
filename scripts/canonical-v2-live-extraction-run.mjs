@@ -115,6 +115,8 @@
  *     [--out-dir <path, required unless --dry-run>] \
  *     [--agreement-date <default: the deal's own pinned date, if any>] \
  *     [--profile <TERRA_MEDIUM, the only live extraction profile>] \
+ *     [--backend <codex-cli (default) | claude-cli: Claude subscription via `claude -p`>] \
+ *     [--claude-model <opus (default) | sonnet; only with --backend claude-cli>] \
  *     [--no-follow-citations] \
  *     [--call-timeout-ms <positive integer. Default is DERIVED from the \
  *        output ceiling via derivedCallTimeoutMs(): 4.3s + 8.23ms/token + 25%%, \
@@ -208,7 +210,7 @@ const { bindNativePromptToGovernedScope } = require('../lib/canonical-v2/native-
 const { compileFixtureContractV42 } = require('../lib/canonical-v2/contract-bundle');
 const { createAnthropicProvider, normalizeProviderUsage } = require('../lib/canonical-v2/native-producer/anthropic-provider');
 const { createCodexCliProvider, PROVIDER_ID: CODEX_PROVIDER_ID, resolveProfile } = require('../lib/canonical-v2/native-producer/codex-cli-provider');
-const { createCodexCliClient, JSON_ONLY_INSTRUCTION } = require('../lib/llm-cli-client');
+const { createCodexCliClient, createClaudeCliClient, JSON_ONLY_INSTRUCTION } = require('../lib/llm-cli-client');
 const {
   createRecordingClient,
   createOrderedReplayClient,
@@ -830,6 +832,19 @@ const DEAL_PINS = Object.freeze({
     section_expectations: Object.freeze({}),
     debug_related_node_pattern: null,
   }),
+  terns: Object.freeze({
+    retrieved_at: '2026-12-15T05:05:00.000Z',
+    label: 'Merck Sharp & Dohme LLC / Terns Pharmaceuticals, Inc.',
+    retrieval_url: 'https://www.sec.gov/Archives/edgar/data/1831363/000119312526122785/d86253dex21.htm',
+    raw_html_path: 'tests/fixtures/canonical-v2/terns-first-live-run/terns-raw-fetched.htm',
+    raw_bytes_sha256: '53e610b359e6c48afe6ae6e2737ac695b7a1babe440009f31064e822e52c5a40',
+    canonical_text_sha256: '6fbfb7dfddc4a2aa8d836e1711e387989d6dace81d33f5084c4c090387b4162e',
+    agreement_date: '2026-03-24',
+    pin_corroboration: 'Fetched 2026-12-15 via browser from sec.gov; raw sha256 computed in-browser and re-verified after transfer.',
+    default_section_refs_by_family: Object.freeze({}),
+    section_expectations: Object.freeze({}),
+    debug_related_node_pattern: null,
+  }),
   concho: Object.freeze({
     // The mtime of the committed fixture, which IS when this session
     // fetched it from EDGAR. Not a wall clock read at run time.
@@ -1091,6 +1106,8 @@ function parseArgs(argv) {
     deal: DEFAULT_DEAL,
     family: DEFAULT_FAMILY,
     profileId: 'TERRA_MEDIUM',
+    backend: 'codex-cli',
+    claudeModel: 'opus',
     rawHtml: null,
     sectionRefs: null,
     agreementDate: null,
@@ -1114,6 +1131,8 @@ function parseArgs(argv) {
       case '--out-dir': out.outDir = argv[++i]; break;
       case '--agreement-date': out.agreementDate = argv[++i]; out.agreementDateGiven = true; break;
       case '--profile': out.profileId = argv[++i]; break;
+      case '--backend': out.backend = argv[++i]; break;
+      case '--claude-model': out.claudeModel = argv[++i]; break;
       case '--model': throw new Error('--model is retired. Use --profile TERRA_MEDIUM. Live extraction only permits Terra.');
       case '--follow-citations': out.followCitations = true; break;
       case '--no-follow-citations': out.followCitations = false; break;
@@ -1222,6 +1241,13 @@ function resolveRunConfig(args) {
     sectionRefs: Object.freeze([...sectionRefs]),
     agreementDate,
     profileId: args.profileId,
+    backend: (() => {
+      if (!['codex-cli', 'claude-cli'].includes(args.backend)) {
+        throw new Error(`UNKNOWN_BACKEND: --backend must be codex-cli or claude-cli, got "${args.backend}"`);
+      }
+      return args.backend;
+    })(),
+    claudeModel: args.claudeModel,
     followCitations: args.followCitations,
     timeoutMs: args.timeoutMs,
     dryRun: args.dryRun,
@@ -1995,7 +2021,9 @@ async function main() {
     replayClientRef.recording = recording;
     liveClient = replayClientRef;
   } else {
-    const rawClient = createCodexCliClient({
+    const rawClient = config.backend === 'claude-cli'
+      ? createClaudeCliClient({ model: config.claudeModel, timeoutMs: config.timeoutMs || DEFAULT_CODEX_CALL_TIMEOUT_MS })
+      : createCodexCliClient({
       model: resolveProfile(config.profileId).model,
       reasoningEffort: resolveProfile(config.profileId).reasoning_effort,
       maxAttempts: 1,
@@ -2038,7 +2066,31 @@ async function main() {
       })(input);
       return Object.freeze({ ...output, provider_id: replayIdentity.provider_id, model_id: replayIdentity.model_id });
     }
-    : createCodexCliProvider({ profileId: config.profileId, client: liveClient, timeoutMs: config.timeoutMs || DEFAULT_CODEX_CALL_TIMEOUT_MS });
+    : config.backend === 'claude-cli'
+      ? async (input) => {
+        // Claude subscription via `claude -p` (lib/llm-cli-client.js strips
+        // ANTHROPIC_API_KEY so the Max plan, not metered API, is billed).
+        const providerId = 'claude-cli';
+        const modelId = `claude-cli:${config.claudeModel}`;
+        const output = await createAnthropicProvider({
+          providerId,
+          model: modelId,
+          client: liveClient,
+          maxRetries: 0,
+          maxOutputTokens: null,
+          includeRawResponse: true,
+          transformPrompt(prompt) {
+            const existing = prompt.system === undefined
+              ? [] : (Array.isArray(prompt.system) ? prompt.system : [prompt.system]);
+            return Object.freeze({
+              ...prompt,
+              system: Object.freeze([{ type: 'text', text: JSON_ONLY_INSTRUCTION }, ...existing]),
+            });
+          },
+        })(input);
+        return Object.freeze({ ...output, provider_id: providerId, model_id: modelId });
+      }
+      : createCodexCliProvider({ profileId: config.profileId, client: liveClient, timeoutMs: config.timeoutMs || DEFAULT_CODEX_CALL_TIMEOUT_MS });
 
   process.stderr.write(`${logPrefix} starting ${config.sectionRefs.length} LIVE extraction call(s)...\n`);
   const extractionStart = Date.now();
