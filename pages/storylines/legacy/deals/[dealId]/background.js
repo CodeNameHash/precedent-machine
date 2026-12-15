@@ -236,7 +236,7 @@ export default function BackgroundSection({ deal, dealId, sectionView, marks }) 
   };
 
   const insights = (mobile) => (
-    <section className={mobile ? "flex h-full flex-col" : expanded ? "min-w-0" : "min-w-0 lg:sticky lg:top-[88px] lg:h-[calc(100vh-88px)] lg:overflow-hidden"}>
+    <section className={mobile ? "flex h-full flex-col" : expanded ? "min-w-0" : "min-w-0 lg:sticky lg:top-[88px] lg:h-[calc(100dvh-88px)] lg:overflow-hidden"}>
       <div className="flex h-9 items-center justify-between border-b border-ink/15 px-5">
         <span className="font-ui text-[10px] font-bold uppercase tracking-[0.2em] text-accent">Insights</span>
         <div className="flex items-center gap-2">
@@ -298,7 +298,7 @@ export default function BackgroundSection({ deal, dealId, sectionView, marks }) 
           <div className={expanded ? "block" : "lg:grid lg:grid-cols-[1.35fr_1fr]"}>
             {!expanded && (
               <section className="min-w-0 border-b border-ink/15 lg:border-b-0 lg:border-r">
-                <div className="overflow-y-auto pb-8 lg:h-[calc(100vh-124px)]">
+                <div className="overflow-y-auto pb-8 lg:h-[calc(100dvh-124px)]">
                   <div className="px-5 py-5">
                     <div className="mb-4 font-ui text-[11px] text-inkLight">
                       {sectionView.filing.form_type} filed {sectionView.filing.filing_date}

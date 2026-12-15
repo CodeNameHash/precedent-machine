@@ -77,7 +77,7 @@ export default function StorylinesDealPage({ scopedSaleProcess = null,
   agreementTermsHref = null,
   ...legacy }) {
   if (registeredCombinedUnavailable) return <><ProductNavigation pathname="/storylines/deals/[dealId]" />
-    <main className="brf" style={{ minHeight: "100vh", padding: 24 }}>
+    <main className="brf" style={{ minHeight: "100dvh", padding: 24 }}>
     <h1>Combined reading unavailable</h1><p>{registeredCombinedUnavailable}</p>
   </main></>;
   if (registeredCombinedSearch) return <>
@@ -108,7 +108,7 @@ export default function StorylinesDealPage({ scopedSaleProcess = null,
       notes={registeredCombinedReading.notes} />
   </>;
   if (scopedUnavailable) return <><ProductNavigation pathname="/storylines/deals/[dealId]" />
-    <main className="brf" style={{ minHeight: "100vh", padding: 24 }}>
+    <main className="brf" style={{ minHeight: "100dvh", padding: 24 }}>
     <h1>Sale Process unavailable</h1><p>{scopedUnavailable}</p>
     <Link href={analysisRecoveryHref(scopedRecovery)}>Open saved analysis</Link>
   </main></>;

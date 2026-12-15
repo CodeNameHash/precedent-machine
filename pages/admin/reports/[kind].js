@@ -280,7 +280,7 @@ export default function ReportKindPage() {
         </div>
       </div>
       <style jsx>{`
-        .rk { min-height: 100vh; padding: 28px; max-width: 1280px; margin: 0 auto; }
+        .rk { min-height: 100dvh; padding: 28px; max-width: 1280px; margin: 0 auto; }
         .rk-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
         .rk-header h1 { margin: 4px 0 0; font-size: 20px; font-family: var(--mtx-sans); text-transform: capitalize; }
         .rk-alert { border: 1px solid #E0E0E0; border-left: 3px solid #B14E63; background: #fff; padding: 12px 14px; margin-bottom: 16px; font-size: 13px; color: #B14E63; }

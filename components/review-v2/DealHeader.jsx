@@ -147,7 +147,7 @@ export default function DealHeader({ deal, view, onToggleView, hasAgreementText,
   return (
     <header className="mtx-masthead sticky top-0 z-30 bg-white border-b border-[#E0E0E0]">
       {/* Below md the row wraps (auto height) instead of clipping at a fixed
-          108px — ProvisionNav's hardcoded top-[108px]/calc(100vh-108px) only
+          108px — ProvisionNav's hardcoded top-[108px]/calc(100dvh-108px) only
           matters from md up, where this stays a single fixed-height row
           exactly as before. Below md the toggle and a condensed metric line
           wrap onto their own row rather than disappearing. */}

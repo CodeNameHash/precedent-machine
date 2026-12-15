@@ -435,7 +435,7 @@ export default function ReviewWorkspace({ runId, focus = [], allSectionsHref = n
       .pw-btn.danger { background: #fff; color: #03203D; border-color: #03203D; }
       .pw-btn:disabled { opacity: .4; cursor: default; }
       .pw-review-grid { display: grid; grid-template-columns: 232px minmax(0, 1fr) 340px; gap: 0; align-items: start; }
-      .pw-review-rail { position: sticky; top: 192px; max-height: calc(100vh - 210px); overflow: auto; padding: 22px 18px 26px 24px; border-right: 1px solid #DCE3E1; }
+      .pw-review-rail { position: sticky; top: 192px; max-height: calc(100dvh - 210px); overflow: auto; padding: 22px 18px 26px 24px; border-right: 1px solid #DCE3E1; }
       .pw-rail-kicker { margin: 0 0 10px; font: 700 8.5px 'Inter Tight', Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #6B7785; }
       .pw-review-rail nav { display: flex; flex-direction: column; gap: 2px; }
       .pw-rail-link { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 7px; align-items: baseline; padding: 7px 8px; border-left: 3px solid transparent; text-decoration: none; color: #33475E; }
@@ -450,7 +450,7 @@ export default function ReviewWorkspace({ runId, focus = [], allSectionsHref = n
       .pw-rail-big span { font: 500 9px 'Inter Tight', Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6B7785; }
       .pw-rail-meta { margin: 7px 0 0; font: 400 10.5px 'Source Serif 4', Georgia, serif; color: #6B7785; }
       .pw-review-main { min-width: 0; padding: 26px 30px 60px; }
-      .pw-review-source { position: sticky; top: 192px; max-height: calc(100vh - 210px); overflow: auto; padding: 22px 24px 30px; border-left: 1px solid #DCE3E1; }
+      .pw-review-source { position: sticky; top: 192px; max-height: calc(100dvh - 210px); overflow: auto; padding: 22px 24px 30px; border-left: 1px solid #DCE3E1; }
       .pw-source-head { display: flex; align-items: center; gap: 10px; }
       .pw-source-head .pw-rail-kicker { margin: 0; }
       .pw-source-open { margin-left: auto; border: 0; background: none; padding: 0; color: #0B3D71; font: 700 8.5px 'Inter Tight', Arial, sans-serif; letter-spacing: .07em; text-transform: uppercase; cursor: pointer; }

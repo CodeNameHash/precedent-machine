@@ -342,7 +342,7 @@ export default function ProgrammeDecisionsPage() {
       </main>
 
       <style jsx global>{`
-        .decisionConsole { min-height: 100vh; background: #f4f2ed; color: #20201e; }
+        .decisionConsole { min-height: 100dvh; background: #f4f2ed; color: #20201e; }
         .decisionConsole main { max-width: 1420px; margin: 0 auto; padding: 54px 40px 100px; }
         .decisionConsole button, .decisionConsole textarea { font: inherit; }
         .decisionConsole .hero { display: grid; grid-template-columns: minmax(0, 1fr) 280px; align-items: end; gap: 60px; padding: 30px 0 42px; border-bottom: 1px solid #cfcdc6; }

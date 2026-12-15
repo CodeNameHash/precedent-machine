@@ -81,12 +81,12 @@ function DealsLibraryContent({ error, release, releaseStamp, deals, stats,
   savedCatalogue = null, authenticationRequired = false, catalogueUnavailable = false, currentReadings = null,
   completedCatalogue = null }) {
   if (authenticationRequired) return <><ProductNavigation pathname="/storylines/deals" privateTools />
-    <main className="brf" style={{ minHeight: '100vh', padding: 32 }}><h1>Reviewer access required</h1>
+    <main className="brf" style={{ minHeight: '100dvh', padding: 32 }}><h1>Reviewer access required</h1>
       <p>Reload this page with the saved review credentials.</p></main></>;
   if (completedCatalogue) return <><ProductNavigation pathname="/storylines/deals" privateTools />
     <CompletedDealLibrary catalogue={completedCatalogue} /></>;
   if (currentReadings) return <><ProductNavigation pathname="/storylines/deals" privateTools />
-    <main className="brf" style={{ minHeight: '100vh', padding: 32 }}>
+    <main className="brf" style={{ minHeight: '100dvh', padding: 32 }}>
       <h1>Deals</h1>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 16, marginTop: 24 }}>
         {currentReadings.map(reading => <article key={reading.href} style={{ border: '1px solid #ccc', padding: 20 }}>
@@ -97,10 +97,10 @@ function DealsLibraryContent({ error, release, releaseStamp, deals, stats,
       <p style={{ marginTop: 32 }}><Link href="/storylines/deals?saved=1" prefetch={false} className="brf-btn">Earlier saved analyses</Link></p>
     </main></>;
   if (catalogueUnavailable) return <><ProductNavigation pathname="/storylines/deals" privateTools />
-    <main className="brf" style={{ minHeight: '100vh', padding: 32 }}><h1>Deals</h1>
+    <main className="brf" style={{ minHeight: '100dvh', padding: 32 }}><h1>Deals</h1>
       <p role="alert">Saved deals could not be verified. Reload to retry.</p></main></>;
   if (savedCatalogue) return <><ProductNavigation pathname="/storylines/deals" privateTools />
-    <main className="brf" style={{ minHeight: '100vh', padding: 32 }}>
+    <main className="brf" style={{ minHeight: '100dvh', padding: 32 }}>
       <h1>Deals</h1><p>Saved evaluation results. Drafts are not reviewed precedent.</p>
       <div style={{ borderTop: '2px solid #111', marginTop: 24 }}>
         {savedCatalogue.scopes.length === 0 && <p>No verified saved deals are available.</p>}

@@ -106,7 +106,7 @@ export default function LegacyStorylinesDealPage({ deal, plumbing, release }) {
   ];
 
   return (
-    <div className="brf" style={{ minHeight: "100vh" }}>
+    <div className="brf" style={{ minHeight: "100dvh" }}>
       <Head>
         <title>{`${deal.target} — Merger Brief`}</title>
       </Head>

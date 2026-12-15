@@ -133,7 +133,7 @@ test('the page header is the Storylines header with the agreement date, SEC sour
   assert.doesNotMatch(html, /Generation: <span/);
   assert.doesNotMatch(html, /data-testid="preview-counts"/);
   assert.match(html, /<div class="mt-\[16px\] h-\[10px\] w-full bg-\[#B9C8DA\]" data-testid="preview-rule"/);
-  assert.match(html, /<nav[^>]*class="[^"]*bg-\[#03203D\][^"]*" style="top:58px;height:calc\(100vh - 58px\);width:220px;padding:20px 16px" data-testid="provision-rail"/);
+  assert.match(html, /<nav[^>]*class="[^"]*bg-\[#03203D\][^"]*" style="top:58px;height:calc\(100dvh - 58px\);width:220px;padding:20px 16px" data-testid="provision-rail"/);
   assert.doesNotMatch(html, /shadow/);
   assert.doesNotMatch(html, /font-display/);
 });

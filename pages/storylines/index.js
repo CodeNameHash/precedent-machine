@@ -272,7 +272,7 @@ export default function PhrasebookPage(props) {
   const hasIndex = Boolean(index.deals && index.deals.length);
 
   return (
-    <div className="brf" style={{ minHeight: '100vh' }}>
+    <div className="brf" style={{ minHeight: '100dvh' }}>
       <Head>
         <title>Phrasebook — Deal Repo</title>
       </Head>

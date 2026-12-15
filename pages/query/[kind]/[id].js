@@ -428,7 +428,7 @@ export default function QueryPage() {
         {active && <Drilldown item={active} onClose={() => setActive(null)} />}
       </div>
       <style jsx>{`
-        .qp { min-height: 100vh; background: var(--paper); color: var(--ink); font-family: var(--mtx-sans); }
+        .qp { min-height: 100dvh; background: var(--paper); color: var(--ink); font-family: var(--mtx-sans); }
         /* r14 item 2: a review-page SECTION header band (SectionBlock's
            2px black rule under a bold title — components/review-v2/
            sectionList.js's rendering in pages/review/[id].js), not a

@@ -111,7 +111,7 @@ export default function DealAnalysis({ deal }) {
             </section>
           )}
 
-          <section className={expanded ? "min-w-0" : "min-w-0 lg:sticky lg:top-[88px] lg:h-[calc(100vh-88px)] lg:overflow-hidden"}>
+          <section className={expanded ? "min-w-0" : "min-w-0 lg:sticky lg:top-[88px] lg:h-[calc(100dvh-88px)] lg:overflow-hidden"}>
             <div className="flex items-center justify-between border-b border-ink/15 px-5 py-2.5">
               <span className="font-ui text-[10px] font-bold uppercase tracking-[0.2em] text-accent">Analysis</span>
               <div className="flex items-center gap-2">

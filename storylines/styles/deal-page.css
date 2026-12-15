@@ -282,7 +282,7 @@
   position: fixed;
   top: 0;
   right: 0;
-  height: 100vh;
+  height: 100dvh;
   width: min(480px, 92vw);
   overflow-y: auto;
   background: var(--mtx-paper);

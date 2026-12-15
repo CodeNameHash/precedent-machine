@@ -101,7 +101,7 @@ export default function ProvisionRail({ sections, title = null, topOffset = 0 })
     <nav
       aria-label="Provision sections"
       className="sticky hidden shrink-0 self-start overflow-y-auto bg-[#03203D] lg:block [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      style={{ top: topOffset, height: `calc(100vh - ${topOffset}px)`, width: 220, padding: '20px 16px' }}
+      style={{ top: topOffset, height: `calc(100dvh - ${topOffset}px)`, width: 220, padding: '20px 16px' }}
       data-testid="provision-rail"
     >
       <p className="mb-[8px] font-sans text-[11px] font-semibold uppercase tracking-[.12em] text-[#B9C8DA]" data-testid="provision-rail-brand">Corpus</p>

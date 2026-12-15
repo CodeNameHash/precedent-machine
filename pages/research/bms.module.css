@@ -13,7 +13,7 @@
 .workspace { display: grid; grid-template-columns: minmax(13.5rem,24%) minmax(0,1fr); align-items: start; gap: clamp(1.2rem,3vw,3.5rem); padding-top: 1.65rem; }
 .index { position: sticky; top: 6rem; min-width: 0; }
 .index h2 { display: flex; align-items: baseline; gap: .55rem; margin: 0 0 .7rem; font-size: 1.5rem; }
-.entries { max-height: calc(100vh - 9rem); overflow-y: auto; padding-right: .2rem; }
+.entries { max-height: calc(100dvh - 9rem); overflow-y: auto; padding-right: .2rem; }
 .entries a { display: block; border-bottom: 1px solid var(--pw-rule);  padding: .65rem .8rem; font-size: .94rem; line-height: 1.35; text-decoration: none; color: var(--pw-navy); }
 .entries small { display: block; margin-top: .2rem; color: var(--pw-grey); font-size: .77rem; }
 .entries a[aria-current],.entries a:hover { color: var(--pw-navy); text-decoration: underline; font-weight: 700; }
