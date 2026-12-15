@@ -60,6 +60,13 @@ test('review feature fallback rendering uses the schema renderer', () => {
   assert.match(summarySource, /primaryFeature/);
 });
 
-test('the retired compare page is gone and nothing references it', () => {
-  assert.equal(fs.existsSync(path.join(__dirname, '..', 'pages', 'compare.js')), false);
+// The page retired on 2026-08-05 rendered features through its own category
+// summary. Work package 53 (plan finding (295)) put a different page at the
+// same path: the product comparison, built on compareAcross and the table
+// shapes. The path may exist; the retired renderer must not come back with it.
+test('pages/compare.js is the product comparison, not the retired feature renderer', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'pages', 'compare.js'), 'utf8');
+  assert.match(source, /compareAcross/);
+  assert.match(source, /table-shapes\.v3\.json/);
+  assert.doesNotMatch(source, /category-summary-features|lib\/schema\/summary|renderFeatureValue/);
 });

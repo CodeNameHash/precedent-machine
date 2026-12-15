@@ -50,6 +50,7 @@ const groups = [
       'tests/completed-deal-catalogue.test.js',
       'tests/completed-search-wording.test.js',
       'tests/completed-search-client.test.js',
+      'tests/research-route-options.test.js',
       'tests/search-excerpt.test.js',
       'tests/search-source-quotation.test.js',
       'tests/source-event-order.test.js',
@@ -443,7 +444,8 @@ const groups = [
       'tests/phase0-analysis.test.js',
       'tests/shared-source-core-consumer.test.js',
       'tests/deal-terms-adapter.test.js',
-      'tests/phase0-security.test.js'
+      'tests/phase0-security.test.js',
+      'tests/legacy-review-route.test.js'
     ]
   },
   {
@@ -453,6 +455,7 @@ const groups = [
       'tests/normalize.test.js',
       'tests/locate-sections.test.js',
       'tests/classify-paragraphs.test.js',
+      'tests/ingest-paragraph-repair.test.js',
       'tests/background-section-source.test.js',
       'tests/background-page-break-boundary.test.js',
       'tests/background-page-top-start-boundary.test.js',

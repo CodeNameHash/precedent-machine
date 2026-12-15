@@ -141,8 +141,8 @@ test('reader displays every supplied event in the approved distinct card layouts
   const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerReadingAccount,{
     ...fixture,revision:'test',dealName:'Example Company / Bidder',styles
   })));
-  assert.equal($('article[role=button]').length,3);
-  $('article').each((_i,node)=>assert.ok($('#'+$(node).attr('aria-describedby')).text().length>0));
+  assert.equal($('article:has(> button[data-open-detail])').length,3);
+  $('article > button[data-open-detail]').each((_i,node)=>assert.ok($('#'+$(node).attr('aria-describedby')).text().length>0));
   assert.deepEqual($('article').map((_index,node)=>$(node).attr('data-event-kind')).get(),['nda','proposal','board']);
   assert.equal($('.date button,.date a').length,0);
   assert.equal($('#lawyer-reading-panel').length,0);

@@ -1,3 +1,6 @@
+import { withLegacyReviewer } from '../../../../storylines/lib/server/legacy-review-route';
+import { sessionReviewer } from '../../../../lib/auth/session-reviewer';
+
 // WP7 corrections capture (docs/spec/wp/WP7-feedback.md §Correction surfaces).
 // POST: capture + apply one correction atomically (lib/feedback/corrections.js
 //       owns the supersede/flag semantics — events are never mutated in place).
@@ -6,12 +9,12 @@
 import { connectPg } from '../../../../storylines/lib/pg';
 import { captureAndApplyCorrection, CorrectionError } from '../../../../storylines/lib/feedback/corrections';
 
-export default async function handler(req, res) {
+async function handler(req, res, reviewer) {
   if (req.method === 'POST') {
     let client;
     try {
       client = await connectPg();
-      const result = await captureAndApplyCorrection(client, req.body || {});
+      const result = await captureAndApplyCorrection(client, { ...(req.body || {}), corrected_by: reviewer.reviewer_id });
       return res.status(200).json(result);
     } catch (err) {
       const status = err instanceof CorrectionError ? err.status : 500;
@@ -49,3 +52,5 @@ export default async function handler(req, res) {
   res.setHeader('Allow', 'GET, POST');
   return res.status(405).json({ error: 'method not allowed' });
 }
+
+export default withLegacyReviewer(handler, { authenticate: sessionReviewer });

@@ -1,4 +1,5 @@
 import Head from 'next/head';
+import { dateValue } from '../../lib/research/seed-deal-sections';
 import Link from 'next/link';
 import ResearchShell from '../../components/research/ResearchShell';
 import { seedAccessStatus } from '../../lib/research/seed-access';
@@ -54,7 +55,7 @@ export default function BmsAcquisitions({ index, counts, type, firstYear }) {
         <nav className={styles.collection} aria-label="Select an acquisition">
           {index.map(row=><div key={row.slug}>
             {row.dossierId ? <Link prefetch={false} href={{pathname:'/research/seed',query:{deal:row.dossierId}}}>{row.target}</Link> : <span>{row.target}</span>}
-            <small>{row.announced} · {row.targetType === 'private' ? 'Private' : 'Public'} target</small>
+            <small><time dateTime={row.announced}>{dateValue(row.announced) || row.announced}</time> · {row.targetType === 'private' ? 'Private' : 'Public'} target</small>
           </div>)}
         </nav>
       </>}

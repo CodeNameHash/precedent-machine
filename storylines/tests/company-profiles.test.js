@@ -43,6 +43,7 @@ test('named company aliases are stable and Parent resolves only within its deal'
   assert.equal(companyIdentity('the Company', { dealName: 'Named Target / BMS' }).id, 'named-target');
   assert.notEqual(companyIdentity('Merck & Co.').id, companyIdentity('Merck KGaA').id);
   assert.equal(dealCompanyLinks(deal)[1].href, '/storylines/companies/johnson-and-johnson');
+  assert.equal(companyHref(companyIdentity('BMS'), '/research/companies'), '/research/companies/bristol-myers-squibb');
 });
 test('company separate upfront count excludes rises already reported by pure-cash histories',()=>{
   const buyer=companyIdentity('BMS'),target=companyIdentity('Target');

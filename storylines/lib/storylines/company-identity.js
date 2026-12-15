@@ -22,8 +22,10 @@ function companyIdentity(value, { dealName = '', transactionId = '' } = {}) {
     name: resolved, aliases: [resolved], anonymous };
 }
 
-function companyHref(company) {
-  return company && !company.anonymous ? `/storylines/companies/${encodeURIComponent(company.id)}` : null;
+// `base` lets the owner-only research release link to its own company pages
+// (/research/companies) instead of the Sale Process ones.
+function companyHref(company, base = '/storylines/companies') {
+  return company && !company.anonymous ? `${base}/${encodeURIComponent(company.id)}` : null;
 }
 
 function dealCompanyLinks(deal) {

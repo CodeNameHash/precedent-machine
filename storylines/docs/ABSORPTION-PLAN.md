@@ -56,7 +56,8 @@ corrupt the product if wrong, and needs Opus-class judgement or Ben.
 
 ## A. Source of truth: one repository
 
-- [ ] **A1 Triage the standalone repository's unmerged branches.** Worker,
+- [x] **A1 Triage the standalone repository's unmerged branches.** Done
+  2026-12-15: `INTEGRATION.md` "Standalone branches". Worker,
   read-only. Every `deal-storylines` branch was checked for whether its head
   is in this branch's history (`git merge-base --is-ancestor`) and, if not,
   how many of its commits have no equivalent patch (`git cherry`):
@@ -80,12 +81,15 @@ corrupt the product if wrong, and needs Opus-class judgement or Ben.
   branches" in `INTEGRATION.md` with the table and verdicts. **Accept:** every
   patch-unique commit has a verdict with a path or commit as evidence; no
   verdict rests on a commit message alone.
-- [ ] **A2 Bring in anything A1 marks missing.** Worker per branch, Lead
+- [x] **A2 Bring in anything A1 marks missing.** Done 2026-12-15 in the
+  same change: two data packages and the older APIs' access boundary,
+  ported by hand because the code had already arrived through `16d7b49`. Worker per branch, Lead
   review. `git subtree pull` cannot take a single branch's tail cleanly, so
   port each commit by hand into `storylines/` with `git cherry-pick -X
   subtree=storylines`, one PR per branch. **Accept:** A1's table shows no
   *missing* row.
-- [ ] **A3 Freeze the standalone repository.** Worker, after Ben (D4). PR to
+- [x] **A3 Freeze the standalone repository.** Banner merged 2026-12-15
+  (deal-storylines#26); archiving in GitHub is Ben's. Worker, after Ben (D4). PR to
   `deal-storylines` `main`: a README banner naming this repository and
   `storylines/` as the home, and the date after which nothing is pulled.
   Then Ben archives the repository in GitHub settings. **Accept:** README on
@@ -102,7 +106,9 @@ the difference into the original as an option or a wrapper, never into a
 second copy.** Counts are changed lines from `diff <copy> <original> | grep
 -c '^[<>]'`.
 
-- [ ] **B1 Delete the exact copies.** Worker. Identical files, found by
+- [x] **B1 Delete the exact copies.** Worker. Done 2026-12-15 (PR B1). The
+  research search linked to `/research/storylines/terms`; that link base is now
+  an option of `termsHref`/`searchTerms`/`searchAgreementCollection`. Identical files, found by
   matching blob hashes (`git ls-files -s`):
   - `lib/research/native-search/combined-search-values.js` =
     `storylines/lib/server/combined-search-values.js`
@@ -119,16 +125,27 @@ second copy.** Counts are changed lines from `diff <copy> <original> | grep
   the copy's path). If the copy is itself imported by another copy, change
   that import too. **Accept:** none of the six paths exists; `grep -rn` for
   each finds nothing; gates pass.
-- [ ] **B2 Fold `lib/research/native-storylines/lib/storylines/` (6 files
-  left after B1).** Worker. Diffs: `process-bid-movement.js` 8,
+- [x] **B2 Fold `lib/research/native-storylines/lib/storylines/` (6 files
+  left after B1).** Worker. Done 2026-12-15 (one PR with B3). Two diffs were behaviour:
+  research links to `/research/companies` and `/research/storylines/terms`;
+  both are now a `base` option of `companyHref` and `termsHref`. The rest was import paths and the originals' newer copy lines. Diffs: `process-bid-movement.js` 8,
   `deal-terms-presentation.js` 4, `proposal-price-display.js` 4,
   `company-identity.js` 4, `proposal-term-review.js` 3,
   `negotiation-display.js` 2. Most are likely import paths. **Accept:** the
   directory is gone, or each remaining file is a re-export of one line with a
   comment saying why it remains; gates pass.
-- [ ] **B3 Fold `lib/research/native-storylines/lib/client/` (9 files,
-  2 to 10 lines each).** Worker, same rule and acceptance as B2.
-- [ ] **B4 Fold `lib/research/native-storylines/lib/server/`.** Worker.
+- [x] **B3 Fold `lib/research/native-storylines/lib/client/` (9 files,
+  2 to 10 lines each).** Worker, same rule and acceptance as B2. Done
+  2026-12-15, in the B2 PR. Every diff was a route prefix. Saved searches:
+  `createDealQueries`/`createSearchResults`, configured for research in
+  `lib/research/process-search-queries.js`. The demand client accepts
+  `/api/research/storyline`. The other route diffs served only copies that
+  no page reached; B5 deleted those.
+- [x] **B4 Fold `lib/research/native-storylines/lib/server/`.** Worker. Done
+  2026-12-15. The research files were the light halves of heavy Sale Process
+  modules (no catalogue, data or auth at load). Each light half is now its own
+  module that the heavy one imports: `reading-href`, `completed-deal-search-core`,
+  `company-profiles-index` (`companiesBase` option), `reading-demand-query`.
   Three files differ (`completed-deal-search.js` 59, `ordered-pattern-query.js`
   10, `completed-event-sequence.js` 6). Three exist only here
   (`parse-demand-query.js`, `company-profiles.js`, `reading-href.js`): read
@@ -137,8 +154,15 @@ second copy.** Counts are changed lines from `diff <copy> <original> | grep
   at 59 lines is the likeliest to carry real behaviour: stop and report if it
   does. **Accept:** `lib/research/native-storylines/` no longer exists; gates
   pass; one browser check of `/research/process-search`.
-- [ ] **B5 Fold the small component copies in
-  `components/research/native/storylines/` (diff ≤ 14 lines).** Worker.
+- [x] **B5 Fold the small component copies in
+  `components/research/native/storylines/` (diff ≤ 14 lines).** Worker. Done
+  2026-12-15. An import walk from `pages/**` found nine copies no page
+  reaches (`OrdinaryAnalysis{Search,SemanticSearch,Comparison}`,
+  `ReviewedSearchFinding`, `CompletedDealLibrary`, `chrome/ProductNavigation`,
+  `native/Layout.js`, `native/chrome/TopBar.jsx`, `product/ProvisionRail`):
+  deleted. The live small copies differed only in import paths, and in
+  `CombinedQuestion` a fallback link to a research admin page that does not
+  exist: originals taken.
   `CombinedQuestion` 2, `useLawyerReadingDemand` 4, `ReviewedSearchFinding` 4,
   `CompletedDealLibrary` 5, `LawyerAdvisersView` 6,
   `OrdinaryAnalysisComparison` 6, `OrdinaryAnalysisSemanticSearch` 6,
@@ -146,13 +170,28 @@ second copy.** Counts are changed lines from `diff <copy> <original> | grep
   10, `OrdinaryAnalysisSearch` 13, `LawyerProcessView` 14. **Accept:** those
   12 copies are gone; gates pass; one browser check of `/research/companies`
   and one `/storylines` deal page.
-- [ ] **B6 Fold the large component copies.** Worker per file, Lead review
-  of each diff. `LawyerReadingAccount` 62, `DealTerms` 49, `CompanyProfiles`
+- [x] **B6 Fold the large component copies.** Worker per file, Lead review
+  of each diff. Done 2026-12-15 in two PRs. Part 1: `LawyerProposalHistory` and
+  `LawyerEventBody` were drift; `CombinedReadingSearch` and
+  `LawyerReadingAccount` carried the research deal page's embedded mode, now
+  an `embedded` option of the originals (off by default). `ProductNavigation`
+  was unreached (B5). Part 2: `CompanyProfiles` differed in wording and
+  navigation; the original now reads a `LibraryEdition` context (Sale Process
+  by default; research supplies `components/research/research-library.js`).
+  Research used only `DealTermsSearch` from `DealTerms`, and its version is a
+  different page (findings, coverage); it moved to
+  `components/research/AgreementWordingSearch.js`, reusing the original's
+  `SourceUnit` and `Limitations`. `components/research/native/storylines/` is gone. `LawyerReadingAccount` 62, `DealTerms` 49, `CompanyProfiles`
   33, `LawyerEventBody` 28, `LawyerProposalHistory` 22, `ProductNavigation`
   19, `CombinedReadingSearch` 17. One PR per file. **Accept:** the copy is
   gone; the research page and the Sale Process page that render the
   component each get one browser check.
 - [ ] **B7 Fold the Deal Terms copies.** Worker per directory, Lead review.
+  Part 1 done 2026-12-15: the copies that differed only in import paths
+  (`review-v2/{ClauseSidebar,MaeSection,SourceOverlay}`, `comparison-tables`,
+  `useLazyAgreementSource`, `useSupabaseData`) are gone. `TopBar` and
+  `ProvisionRail` were unreached (B5). The rest change what research shows
+  and wait on the decision recorded below.
   `components/research/native/product/` against `components/product/`
   (`PublishedSummary` 134, `EvidenceSidebar` 80, `ProvisionTables` 36,
   `ProvisionAnswers` 13, `ProvisionRail` 1);

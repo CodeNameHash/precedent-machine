@@ -4,8 +4,8 @@ import {getSearchRuntime} from '../../../lib/research/storyline-search';
 
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','private, no-store');
-  const status = await seedAccessStatus(req);
-  if (status !== 200) return res.status(status).json({error:'Owner access required.'});
+  const access = await seedAccessStatus(req);
+  if (access !== 200) return res.status(access).json({error:'Owner access required.'});
   if (req.method !== 'GET') { res.setHeader('Allow','GET'); return res.status(405).end(); }
   const {selection_kind,registration_key,reading_revision,transaction_id,...input} = req.query;
   const selection = {selection_kind,registration_key,reading_revision,transaction_id};

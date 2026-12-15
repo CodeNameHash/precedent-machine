@@ -35,7 +35,7 @@ const FORBIDDEN_LAYER_EDGES = Object.freeze({
 // the copies render exactly what production rendered. The list may only
 // shrink: a new upward import fails, and a fixed one must delete its line.
 const RESEARCH_SNAPSHOT_LAYER_EDGES = Object.freeze([
-  'lib/research/native-agreement-workspace.js -> components/research/native/review-v2/MaeSection.jsx',
+  'lib/research/native-agreement-workspace.js -> components/review-v2/MaeSection.jsx',
   'lib/research/native-agreement-workspace.js -> components/review-v2/sectionList.js',
   'lib/research/native-shared/market-metrics/section-rows.js -> components/research/native/review/table-configs/conditions.config.js',
   'lib/research/native-shared/market-metrics/section-rows.js -> components/research/native/review/table-configs/ioc-exceptions.config.js',

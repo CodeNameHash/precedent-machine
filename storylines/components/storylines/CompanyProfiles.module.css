@@ -23,12 +23,12 @@
 .shell a:focus-visible,.shell input:focus-visible,.shell select:focus-visible,.shell summary:focus-visible,.tableScroll:focus-visible{outline:3px solid #5d7da3;outline-offset:3px}
 .heading{margin-bottom:28px}
 .heading h1{font-size:44px;font-weight:750;line-height:1.05;letter-spacing:-.04em;overflow-wrap:anywhere}
-.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:600;color:#5d7da3}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:600;color:#527196}
 .filters{display:flex;gap:22px;padding:22px;background:#f1f4f8;border-top:1px solid #dce3e1;border-bottom:1px solid #dce3e1;margin-bottom:22px}
 .filters label{display:flex;flex-direction:column;gap:8px;flex:2;font-size:14px;font-weight:600}
 .filters label:last-child{flex:1}
 .filters input,.filters select{width:100%;min-width:0;height:46px;border:1px solid #b9c8da;background:#fff;padding:10px 12px;border-radius:0;color:#03203d;font:inherit;font-weight:400}
-.meta{font-size:14px;color:#5d7da3;margin-bottom:18px!important}
+.meta{font-size:14px;color:#527196;margin-bottom:18px!important}
 .tableScroll{overflow-x:auto;max-width:100%;margin:18px 0 24px}
 .directory,.comparison{width:100%;border-collapse:collapse;text-align:left;font-size:15px}
 .directory{min-width:660px}.comparison{min-width:1060px}
@@ -41,7 +41,7 @@
 .directory tbody tr:hover,.comparison tbody tr:hover{background:#f1f4f8}
 .numeric{font-variant-numeric:tabular-nums}
 .price{display:block;font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
-.subtle{display:block;font-size:13px;font-weight:400;color:#6b7785;margin-top:5px;line-height:1.5}
+.subtle{display:block;font-size:13px;font-weight:400;color:#5f6b78;margin-top:5px;line-height:1.5}
 .directory .subtle{display:inline}
 .source{display:block;font-size:13px;font-weight:400;margin-top:9px}
 .empty{padding:24px 0}
@@ -50,11 +50,11 @@
 .metrics>div:first-child{padding-left:0}.metrics>div:last-child{border-right:0}
 .metrics dt{font-size:13px;font-weight:500;color:#33475e;margin-bottom:14px}
 .metrics dd{font-size:38px;line-height:1.1;font-weight:650;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere}
-.metrics dd>span{display:block;font-size:13px;line-height:1.5;color:#6b7785;font-weight:400;letter-spacing:0;margin-top:12px}
+.metrics dd>span{display:block;font-size:13px;line-height:1.5;color:#5f6b78;font-weight:400;letter-spacing:0;margin-top:12px}
 .notice{padding:16px 20px;background:#f1f4f8;border-left:3px solid #b9c8da;color:#33475e;font-size:14px;line-height:1.65;margin:20px 0!important}
 .section{margin-top:36px}.heading+.section{margin-top:0}
 .sectionHeading{margin-bottom:20px}.sectionHeading h2{font-size:28px;font-weight:650;letter-spacing:-.035em;line-height:1.2}
-.sectionHeading p{font-size:15px;color:#5d7da3;margin-top:10px}
+.sectionHeading p{font-size:15px;color:#527196;margin-top:10px}
 .deal{padding:24px 0 32px;border-top:1px solid #b9c8da;scroll-margin-top:24px}
 .dealHeading{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:16px}
 .dealHeading h3{font-size:24px;font-weight:500;letter-spacing:-.025em;line-height:1.3;margin-top:8px}
@@ -64,14 +64,14 @@
 .actions{display:flex;flex-wrap:wrap;gap:12px 24px;font-size:14px;margin:18px 0 24px}
 .actions a{overflow-wrap:anywhere}
 .consideration{font-size:18px;margin:12px 0!important}
-.scrollHint{display:none;font-size:13px;color:#5d7da3}
+.scrollHint{display:none;font-size:13px;color:#527196}
 .bidEvidence{border-top:1px solid #dce3e1;margin-top:20px}
 .bidEvidence summary{padding:16px 0;cursor:pointer;font-size:15px;font-weight:500}
 .bidEvidence ol{list-style:none;margin:0 0 20px;padding:0}
 .bidEvidence ol li{display:grid;grid-template-columns:180px 1fr;gap:24px;padding:18px 0;border-top:1px solid #dce3e1;font-size:14px}
 .bidEvidence ol li>div>strong{font-size:17px;font-weight:500}
 .bidEvidence ol li p{margin-top:7px;color:#33475e}
-.bidEvidence .change{font-size:13px;color:#5d7da3}
+.bidEvidence .change{font-size:13px;color:#527196}
 .bidEvidence h4{font-size:14px;font-weight:500;margin:20px 0 10px}
 .additional{padding-left:22px;font-size:14px}.additional li{margin:10px 0}
 .scope{margin-top:36px;border-top:1px solid #dce3e1;padding-top:20px;color:#33475e;font-size:14px;max-width:900px}
