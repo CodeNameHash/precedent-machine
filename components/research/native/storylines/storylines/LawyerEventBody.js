@@ -161,7 +161,7 @@ function LawyerEventBody({card,presentation,proposalEntry,eventId,styles:s,onAtt
   if(card.kind==='proposal') return h('div',{className:`${s.unifiedB} ${s.horizontalCard} ${s.timelineCardBody}`},
     h(Identity,{kind:'proposal',title:/preliminary non-binding proposal/i.test(card.title)?'First non-binding proposal':card.title,styles:s}),
     h('div',{className:`${s.offerC} ${s.proposalRowsB}`},
-      h('div',{className:s.offerSummary,'data-proposal-summary':true},
+      h('dl',{className:s.offerSummary,'data-proposal-summary':true},
         h('div',{className:s.termRow},h('dt',null,'From'),h('dd',{className:s.party,title:card.party},presentationPartyName(card.party?.replace(/^representatives of /i,''),dealName))),
         h(DealValueRow,{terms:card.terms,values:proposalEntry?.values,styles:s}),
         ...card.terms.filter(considerationTerm).map((term,index)=>{
@@ -170,9 +170,9 @@ function LawyerEventBody({card,presentation,proposalEntry,eventId,styles:s,onAtt
           return h('div',{className:s.termRow,key:index},h('dt',null,breakdown.cvr||breakdown.holderPrices?'Consideration':'Total consideration'),h('dd',null,
             h(ConsiderationSummary,{term:orderedConsiderationTerm(term,proposalEntry?.values),original:term,styles:s,
               badge:proposalEntry?.consideration_badge,eventId,revision:proposalEntry?.reading_revision,delta})));
-        }),
+        })),
       definedName&&h('small',{className:s.revisionFootnote,'data-record-ids':definedName.record_ids.join(' '),
-        'data-source-units':definedName.source_units.join(',')},`(${definedName.quoted_text})`)),
+        'data-source-units':definedName.source_units.join(',')},`(${definedName.quoted_text})`),
       (card.terms.some(term=>!considerationTerm(term))||card.terms.some(term=>embeddedCondition(term)))&&h(ProposalTerms,{terms:[
         ...card.terms.filter(term=>!considerationTerm(term)),
         ...(!card.terms.some(term=>/^conditions?$/i.test(term.label))?card.terms.filter(considerationTerm).map(term=>{

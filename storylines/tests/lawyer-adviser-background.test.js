@@ -43,8 +43,9 @@ test('timeline retains marked event identity and keyboard panel controls inside 
   assert.equal(background.attr('open'),undefined);
   assert.equal(background.children('summary').text(),'Adviser background');
   assert.equal(background.find('[id="lawyer-event-role"]').length,1);
-  assert.equal(background.find('[id="lawyer-event-role"]').attr('tabindex'),'0');
-  assert.equal(background.find('[id="lawyer-event-role"]').attr('aria-controls'),'lawyer-reading-panel');
+  assert.equal(background.find('[id="lawyer-event-role"]').attr('role'),undefined);
+  assert.equal(background.find('[id="lawyer-event-role"] > button[data-open-detail]').length,1);
+  assert.equal(background.find('[id="lawyer-open-role"]').attr('aria-controls'),'lawyer-reading-panel');
   assert.equal(background.find('[id="lawyer-event-letter"]').length,0);
   assert.equal($('[id="lawyer-event-letter"]').length,1);
 });
@@ -77,9 +78,9 @@ test('selected background event opens disclosure and retains its original commen
     let tree=render();
     const disclosure=find(tree,node=>node.props['data-adviser-background'])[0];
     disclosure.props.ref.current={open:false};
-    let prevented=false;
-    find(tree,node=>node.props.id==='lawyer-event-role')[0].props.onKeyDown({key:'Enter',preventDefault:()=>{prevented=true;}});
-    assert.equal(prevented,true);
+    // The card's button is a real button: Enter and Space reach the card as a click.
+    assert.equal(find(tree,node=>node.props.id==='lawyer-open-role')[0].type,'button');
+    find(tree,node=>node.props.id==='lawyer-event-role')[0].props.onClick();
     tree=render();
     // Run the disclosure effect only; other lifecycle effects belong to their existing hook tests.
     effects.find(effect=>String(effect).includes('adviserBackground.current'))();

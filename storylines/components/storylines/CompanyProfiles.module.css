@@ -41,7 +41,7 @@
 .directory tbody tr:hover,.comparison tbody tr:hover{background:#f1f4f8}
 .numeric{font-variant-numeric:tabular-nums}
 .price{display:block;font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
-.subtle{display:block;font-size:13px;font-weight:400;color:#6b7785;margin-top:5px;line-height:1.5}
+.subtle{display:block;font-size:13px;font-weight:400;color:#5f6b78;margin-top:5px;line-height:1.5}
 .directory .subtle{display:inline}
 .source{display:block;font-size:13px;font-weight:400;margin-top:9px}
 .empty{padding:24px 0}
@@ -50,7 +50,7 @@
 .metrics>div:first-child{padding-left:0}.metrics>div:last-child{border-right:0}
 .metrics dt{font-size:13px;font-weight:500;color:#33475e;margin-bottom:14px}
 .metrics dd{font-size:38px;line-height:1.1;font-weight:650;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere}
-.metrics dd>span{display:block;font-size:13px;line-height:1.5;color:#6b7785;font-weight:400;letter-spacing:0;margin-top:12px}
+.metrics dd>span{display:block;font-size:13px;line-height:1.5;color:#5f6b78;font-weight:400;letter-spacing:0;margin-top:12px}
 .notice{padding:16px 20px;background:#f1f4f8;border-left:3px solid #b9c8da;color:#33475e;font-size:14px;line-height:1.65;margin:20px 0!important}
 .section{margin-top:36px}.heading+.section{margin-top:0}
 .sectionHeading{margin-bottom:20px}.sectionHeading h2{font-size:28px;font-weight:650;letter-spacing:-.035em;line-height:1.2}

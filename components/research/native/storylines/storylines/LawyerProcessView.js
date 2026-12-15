@@ -451,7 +451,7 @@ function FreshProcess({overview,lanes,onOpen,onSource,activityPeriods=[],loading
   const separateUpfront=overview.bidderStats.some(row=>row.upfront?.separate&&row.steps.length>1)
     &&overview.bidderStats.every(row=>(!row.upfront?.separate||row.steps.length<2||row.upfront.uncomparedCount===0)
       &&row.increases.every(step=>step.upfrontChange?.delta>0));
-  const metric=(label,value,detail)=>h('div',{key:label},h('dt',null,label),h('dd',null,loading?'Loading…':value??'Not available'),detail&&h('small',null,detail));
+  const metric=(label,value,detail)=>h('div',{key:label},h('dt',null,label),h('dd',null,loading?'Loading…':value??'Not available',detail&&h('small',null,detail)));
   const uncomparedSteps=overview.bidderStats.reduce((sum,row)=>sum+(separateUpfront?row.upfront?.uncomparedCount||0:row.uncompared||0),0);
   const increaseCount=overview.bidderStats.length?overview.bidderStats.reduce((sum,row)=>sum+(separateUpfront?row.upfront?.increaseCount||0:row.increases.length),0):null;
   const hero=h('section',{className:styles.processHero,'aria-label':'Recorded competition'},

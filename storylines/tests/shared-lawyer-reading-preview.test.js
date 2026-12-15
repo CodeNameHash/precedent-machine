@@ -213,7 +213,7 @@ test('shared navigation and comments preserve the source namespace',()=>{
     const timeline=cheerio.load(renderToStaticMarkup(React.createElement(LawyerReadingAccount,{
       draft:detailOnly,sourceUnits:saved.sourceUnits,revision:saved.revision,dealName:'Example / Bidder',styles,
       view:'timeline',viewSelections:saved.viewSelections,viewIssues:[],sourceMode:'shared'})));
-    assert.deepEqual(timeline('article[role=button]').map((_index,node)=>timeline(node).attr('id')).get(),
+    assert.deepEqual(timeline('article:has(> button[data-open-detail])').map((_index,node)=>timeline(node).attr('id')).get(),
       ['lawyer-event-nda','lawyer-event-board']);
     const proposals=cheerio.load(renderToStaticMarkup(React.createElement(LawyerReadingAccount,{
       draft:detailOnly,sourceUnits:saved.sourceUnits,revision:saved.revision,dealName:'Example / Bidder',styles,
