@@ -8,6 +8,7 @@ const path = require('node:path');
 const test = require('node:test');
 const {
   PHASE1_BASE_COMMIT,
+  BIOTECH_RESEARCH_CAPABILITIES,
   PURE_PROPOSAL_SOURCES,
   PURE_PROPOSAL_SIGNATURE_VERIFICATION_SOURCES,
   LOCAL_ARTIFACT_WRITERS,
@@ -2625,8 +2626,16 @@ test('every production source changed from the fixed Phase 1 base is classified 
     'LIVE_REQUEST_AUTHORIZATION_CLIENT',
     'CONTAINED_ROUTE_REPAIR',
     'CONTAINED_ROUTE_REPAIR_GUARDED_FETCH',
+    'BIOTECH_RESEARCH_SERVING',
     'MODIFIED_PREEXISTING',
   ]));
+});
+
+test('each biotech research source stays within its direct serving capabilities', () => {
+  for (const [relativePath, allowed] of Object.entries(BIOTECH_RESEARCH_CAPABILITIES)) {
+    const source = fs.readFileSync(path.join(ROOT, relativePath), 'utf8');
+    assertNoCapabilities(source, CAPABILITY_NAMES.filter(name => !allowed.includes(name)), relativePath);
+  }
 });
 
 test('pure proposals and local artefact writers have their exact capability boundaries', () => {
@@ -3651,9 +3660,10 @@ test('hostile inventory and capability changes fail closed', () => {
     () => assertPureProposalSignatureVerificationBoundary("fetch('https://evil.example');", 'hostile proposal network'),
     /network/,
   );
-  // Moved 18 -> 23 with the later M7 mechanical tooling classes. This assertion
+  // Moved 18 -> 23 with the later M7 mechanical tooling classes, and to 24 with
+  // the biotech research serving class. This assertion
   // exists precisely so that adding an authority class cannot happen quietly.
-  assert.equal(Object.keys(EXPLICIT_NEW_SOURCE_CLASSES).length, 23);
+  assert.equal(Object.keys(EXPLICIT_NEW_SOURCE_CLASSES).length, 24);
 });
 
 // ---------------------------------------------------------------------------------------

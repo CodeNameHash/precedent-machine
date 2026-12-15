@@ -15,10 +15,10 @@ import TopBar from './chrome/TopBar';
  * r14) so pages/query/[kind]/[id].js — which stays noLayout to control its
  * own body width — can render the identical banner instead of a hand-copy.
  */
-export default function Layout({ children }) {
+export default function Layout({ children, readOnly = false, recordHref = null }) {
   return (
     <div className="min-h-screen bg-paper">
-      <TopBar />
+      <TopBar readOnly={readOnly} recordHref={recordHref} />
       <main className="p-4 md:p-8">{children}</main>
     </div>
   );

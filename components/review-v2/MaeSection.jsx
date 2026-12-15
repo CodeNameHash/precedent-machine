@@ -327,3 +327,5 @@ export default function MaeSection({ config = maeDefinitionsConfig, reviewDeal, 
     </div>
   );
 }
+
+export { carvebackState, dispCodeSet, normalizeCode };

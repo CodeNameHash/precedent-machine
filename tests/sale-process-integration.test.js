@@ -40,6 +40,11 @@ const JS = ['.js', '.jsx', '.cjs', '.mjs'];
 const PROCESS_PAGES = walk('pages/storylines', ['.js']);
 const PROCESS_API = walk('pages/api/storylines', ['.js']);
 const PROCESS_CRON = 'pages/api/cron/storylines-retry-pm-misses.js';
+// The owner-only biotech research workspace (pages/research, pages/api/research,
+// components/research, lib/research) renders Sale Process readings for its
+// deals, so it is a named consumer of the module. Ben adopted it on main
+// (bca18236, 4aea5830) and it was integrated here in 4a701669 and cb2b2a54.
+const RESEARCH_CONSUMER = /^(?:pages\/research|pages\/api\/research|components\/research|lib\/research)\//;
 const PROCESS_LIB = walk('storylines/lib', JS);
 const PROCESS_COMPONENTS = walk('storylines/components', JS);
 
@@ -54,7 +59,7 @@ test('the Sale Process module is present where the rules below expect it', () =>
 test('every route file that imports the Sale Process module is under its one prefix', () => {
   const allowed = new Set([...PROCESS_PAGES, ...PROCESS_API, PROCESS_CRON, 'pages/_app.js']);
   for (const file of walk('pages', ['.js'])) {
-    if (allowed.has(file)) continue;
+    if (allowed.has(file) || RESEARCH_CONSUMER.test(file)) continue;
     assert.doesNotMatch(
       code(file),
       /['"](?:\.\.\/)+storylines\/|['"]@\/|@storylines\//,
@@ -66,11 +71,12 @@ test('every route file that imports the Sale Process module is under its one pre
 test('the host reaches into the module through three named doors only', () => {
   // Outside the route files above, the host may import the module from the
   // app shell (its stylesheets), the build config (its tracing rules), and
-  // nowhere else. A new door is a decision, so it is listed here.
+  // nowhere else, apart from the research workspace named at the top of this
+  // file. A new door is a decision, so it is listed here.
   const doors = new Set(['pages/_app.js', 'next.config.js', 'tailwind.config.js']);
   const hostFiles = [...walk('components', JS), ...walk('lib', JS), 'middleware.js', 'next.config.js', 'tailwind.config.js'];
   for (const file of hostFiles) {
-    if (doors.has(file)) continue;
+    if (doors.has(file) || RESEARCH_CONSUMER.test(file)) continue;
     assert.doesNotMatch(
       code(file),
       /(?:require\(|from\s+|import\s+)['"][^'"]*\bstorylines\/(?:lib|components|scripts|server-data|styles)\//,
