@@ -35,8 +35,8 @@ export default function RegisteredProcessSources({rows,account,view,onRead,selec
     .map(label=>extra.find(row=>row.label===label)).filter(Boolean):[];
   return <section className={css.supplement} aria-label={process?'Supplied process figures':'Supplied bid figures'}>
     {highlights.length>0&&<dl className={css.highlights}>{highlights.map(row=><div key={row.id}>
-      <dt>{row.label}</dt><dd><button type="button" onClick={()=>onRead(row)} aria-label={'Inspect source for '+row.label}>{row.value}</button></dd>
-      <small>{row.sourceId==='workbook'?'Workbook':'Database export'}</small>
+      <dt>{row.label}</dt><dd><button type="button" onClick={()=>onRead(row)} aria-label={'Inspect source for '+row.label}>{row.value}</button>
+      <small>{row.sourceId==='workbook'?'Workbook':'Database export'}</small></dd>
     </div>)}</dl>}
     <details className={css.sources}><summary>{process?'Supplied process records':'Additional reported bid figures'} ({extra.length})</summary>
     <p>{process?'Counts and percentages use the definitions in each source record.':'Source records give low and high bid figures by date. The valuation basis for contingent payments is unspecified.'}</p>

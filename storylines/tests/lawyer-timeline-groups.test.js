@@ -152,7 +152,7 @@ test('group boxes stay concise while Process retains every member event',()=>{
     const props={...value,revision:'revision',dealName:'Example / Bidder',styles,view:'timeline'};
     const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerReadingAccount,props)));
     assert.equal($('article[data-event-kind=group]').length,3);
-    assert.equal($('article[role=button]').length,5);
+    assert.equal($('article:has(> button[data-open-detail])').length,5);
     assert.match($('article[data-event-kind=group]').eq(2).text(),/Advisers contact Parties 3, 4, 6 and 7/);
     assert.doesNotMatch($('article[data-event-kind=group]').eq(2).text(),/Contact Party 3 detail/);
     assert.equal($('#lawyer-event-same-day-other').length,1);assert.equal($('#lawyer-event-withdrawal-6').length,1);

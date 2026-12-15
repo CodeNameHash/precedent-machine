@@ -1080,7 +1080,7 @@ test('saved August proposal URL loads only current and prior, then keeps the dat
     assert.equal(textContent(tree).includes('Timeline card wording'),false);
     nodes(comparison,node=>node.type==='button')[0].props.onClick();tree=ui.render();
     assert.equal(requests.length,1);assert.equal(nodes(tree,node=>node.props['data-detail-section']==='prior-bid-delta').length,0);
-    assert.equal(nodes(tree,node=>node.props.id==='lawyer-event-'+prior.id)[0].props['aria-expanded'],true);
+    assert.equal(nodes(tree,node=>node.props.id==='lawyer-open-'+prior.id)[0].props['aria-expanded'],true);
     ui.unmount();
   });
 });
@@ -1096,7 +1096,7 @@ test('saved first bid and target counterproposal show no bidder numeric comparis
     nodes(tree,node=>node.props.id==='lawyer-event-'+counter.id)[0].props.onClick();
     const counterRequest=requests.findIndex((request,index)=>index>0&&new URL(request.url,'http://local').searchParams.getAll('event_id').includes(counter.id));
     assert(counterRequest>0);await resolve(counterRequest);tree=ui.render();
-    assert.equal(nodes(tree,node=>node.props.id==='lawyer-event-'+counter.id)[0].props['aria-expanded'],true);
+    assert.equal(nodes(tree,node=>node.props.id==='lawyer-open-'+counter.id)[0].props['aria-expanded'],true);
     assert.equal(nodes(tree,node=>node.props['data-detail-section']==='prior-bid-delta').length,0);
     ui.unmount();
   });

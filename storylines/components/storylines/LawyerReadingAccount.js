@@ -201,12 +201,14 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
   }
   function openGroup(group) {startOpen('group',group.group_id);return loadPanelEvents(group.event_ids);}
   function openComments(event) {startOpen('event',event.id);setTab('Comments');return loadPanelEvents([event.id]);}
+  // The card's own button takes focus: the card itself is not focusable.
+  function cardOpener(node) {return node?.querySelector?.('[data-open-detail]')||node;}
   function eventCardNode(eventId) {
-    return document.getElementById('lawyer-event-'+eventId)||document.getElementById('lawyer-group-'+
-      meetingGroups.find(group=>group.event_ids.includes(eventId))?.group_id);
+    return cardOpener(document.getElementById('lawyer-event-'+eventId)||document.getElementById('lawyer-group-'+
+      meetingGroups.find(group=>group.event_ids.includes(eventId))?.group_id));
   }
   function close() {recordRequest.current++;setRecordTarget(null);recordSelection(null);setSelected(null);panelReturnTarget(lastTrigger.current,
-    selected?.type==='group'?document.getElementById('lawyer-group-'+selected.id):eventCardNode(selected?.id))?.focus({preventScroll:true});}
+    selected?.type==='group'?cardOpener(document.getElementById('lawyer-group-'+selected.id)):eventCardNode(selected?.id))?.focus({preventScroll:true});}
   function source(indices) {recordRequest.current++;setRecordTarget(null);setCitation(indices);setFullSource(false);setTab('Source');focusPanel();loadSourceRows(indices);}
   function openMatch(event,recordId) {
     const loaded=open(event),request=recordRequest.current,scope=recordScope.current;
@@ -336,11 +338,11 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
     if(row.type==='group')return h('section',{className:s.eventRow,key:row.group.group_id},
       h('div',{className:s.date,'data-relative-date':row.group.date_label.length>35||undefined},periodMarker(row,index,rows),h('time',null,row.group.date_label)),
       h('article',{id:'lawyer-group-'+row.group.group_id,className:`${s.eventBox} ${selected?.type==='group'&&selected.id===row.group.group_id?s.selected:''}`,
-        role:'button',tabIndex:0,'aria-label':`${row.group.date_label}: ${row.group.title}. Open grouped detail`,
-        'aria-describedby':'lawyer-body-'+row.group.group_id,'aria-expanded':selected?.type==='group'&&selected.id===row.group.group_id,
-        'aria-controls':'lawyer-reading-panel','data-event-kind':'group',onClick:()=>openGroup(row.group),
-        onKeyDown:key=>{if(key.key==='Enter'||key.key===' '){key.preventDefault();openGroup(row.group);}}},
-        h('span',{className:s.openCue,'aria-hidden':true},'›'),h('div',{id:'lawyer-body-'+row.group.group_id},
+        'data-event-kind':'group',onClick:()=>openGroup(row.group)},
+        h('button',{type:'button',id:'lawyer-open-'+row.group.group_id,className:s.openCue,'data-open-detail':true,
+          'aria-label':`${row.group.date_label}: ${row.group.title}. Open grouped detail`,
+          'aria-describedby':'lawyer-body-'+row.group.group_id,'aria-expanded':selected?.type==='group'&&selected.id===row.group.group_id,
+          'aria-controls':'lawyer-reading-panel'},h('span',{'aria-hidden':true},'›')),h('div',{id:'lawyer-body-'+row.group.group_id},
           h(LawyerEventBody,{card:row.group.kind==='MEETING_IDENTITY'?meetingDisplayCard(row.group,row.members)
             :{kind:'event',title:row.group.title,points:[{text:row.group.summary}]},styles:s,dealName,boardExpanded:view==='board',
             ...(row.group.kind==='MEETING_IDENTITY'?{onAttendee:openAdvisers,
@@ -358,11 +360,11 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
         dateQualifier&&h('small',{'data-date-qualifier':true,style:{display:'block',fontWeight:400},
           'data-source-units':dateQualifier.source_units.join(','),'data-record-ids':dateQualifier.record_ids.join(' ')},dateQualifier.text)),
       h('article',{id:'lawyer-event-'+event.id,className:`${s.eventBox} ${selected?.type==='event'&&selected.id===event.id?s.selected:''}`,
-        role:'button',tabIndex:0,'aria-label':`${event.date.label}: ${event.card.title}${event.card.party?', '+event.card.party:''}. Open detail`,
-        'aria-describedby':'lawyer-body-'+event.id,'aria-expanded':selected?.type==='event'&&selected.id===event.id,
-        'aria-controls':'lawyer-reading-panel','data-event-kind':proposalEntries.has(event.id)?'proposal':event.card.kind,onClick:()=>open(event),
-        onKeyDown:key=>{if(key.key==='Enter'||key.key===' '){key.preventDefault();open(event);}}},
-        h('span',{className:s.openCue,'aria-hidden':true},'›'),
+        'data-event-kind':proposalEntries.has(event.id)?'proposal':event.card.kind,onClick:()=>open(event)},
+        h('button',{type:'button',id:'lawyer-open-'+event.id,className:s.openCue,'data-open-detail':true,
+          'aria-label':`${event.date.label}: ${event.card.title}${event.card.party?', '+event.card.party:''}. Open detail`,
+          'aria-describedby':'lawyer-body-'+event.id,'aria-expanded':selected?.type==='event'&&selected.id===event.id,
+          'aria-controls':'lawyer-reading-panel'},h('span',{'aria-hidden':true},'›')),
         h('div',{id:'lawyer-body-'+event.id},h(LawyerEventBody,{card:event.card,eventId:event.id,proposalEntry:proposalEntries.get(event.id),presentation:event.presentation||presentation?.events?.[event.id],styles:s,
           onAttendee:openAdvisers,priorCard,boardExpanded,dealName}))),
       view==='board'&&query.trim()&&matches.length>0&&h('div',{className:s.searchMatches},
