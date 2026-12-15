@@ -4,9 +4,11 @@ const { matchesWording } = require('./search-wording');
 const HASH = /^[a-f0-9]{64}$/;
 const DISPLAY_STATES = new Set(['NORMAL', 'APPROVED_LIMITED', 'NO_COMPARISON']);
 
-function termsHref(transactionId, claimId) {
+// `base` lets the owner-only research release link to its own copy of the
+// terms page (/research/storylines/terms) instead of the Sale Process one.
+function termsHref(transactionId, claimId, base = '/storylines/terms') {
   if (typeof transactionId !== 'string' || !HASH.test(transactionId) || claimId && (typeof claimId !== 'string' || !HASH.test(claimId))) return null;
-  return `/storylines/terms/${transactionId}${claimId ? `?claim=${claimId}#claim-${claimId}` : ''}`;
+  return `${base}/${transactionId}${claimId ? `?claim=${claimId}#claim-${claimId}` : ''}`;
 }
 
 function sourceHref(document) {
@@ -50,7 +52,7 @@ function sourceContext(document, unit) {
   return { ...unit, context_spans: (document.source_context_units || []).filter(span => ids.has(span.node_occurrence_id)) };
 }
 
-function searchTerms(deals, query) {
+function searchTerms(deals, query, { termsBase } = {}) {
   const q = typeof query === 'string' ? query.trim() : '';
   if (!q) return null;
   if (q.length > 300) throw Error('QUERY_INVALID');
@@ -63,7 +65,7 @@ function searchTerms(deals, query) {
         let result = groups.get(unit.node_occurrence_id);
         if (!result) {
           result = { transactionId: deal.transactionId, label: deal.label, dealKey: document.deal_key,
-            unit, claims: [], sourceHref: sourceHref(document), href: termsHref(deal.transactionId, claim.claim_occurrence_id) };
+            unit, claims: [], sourceHref: sourceHref(document), href: termsHref(deal.transactionId, claim.claim_occurrence_id, termsBase) };
           groups.set(unit.node_occurrence_id, result);
         }
         if (!result.claims.some(row => row.claim_occurrence_id === claim.claim_occurrence_id)) result.claims.push(claim);

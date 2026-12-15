@@ -8,7 +8,7 @@ const {priorProposalEvent}=require('../../../../../storylines/lib/storylines/law
 const {bidderMovement}=require('../../../../../lib/research/native-storylines/lib/storylines/process-bid-movement');
 const {ProcessBidderMovement}=require('./ProcessBidderMovement');
 const {presentationPartyName}=require('../../../../../storylines/lib/storylines/presentation-party-name');
-const {acquisitionProposalScope}=require('../../../../../lib/research/native-storylines/lib/storylines/acquisition-proposal-scope');
+const {acquisitionProposalScope}=require('../../../../../storylines/lib/storylines/acquisition-proposal-scope');
 const {companyIdentity}=require('../../../../../lib/research/native-storylines/lib/storylines/company-identity');
 
 function displayPartyName(value,dealName) {

@@ -2,14 +2,14 @@
 
 const { searchTerms, sourceContext } = require('../storylines/deal-terms-presentation');
 
-function searchAgreementCollection({ registry, catalogue, filters }) {
+function searchAgreementCollection({ registry, catalogue, filters, termsBase }) {
   if (!filters.q) return null;
   const selected = filters.deal ? catalogue.deals.find(deal => deal.key === filters.deal) : null;
   if (filters.deal && !selected) throw Error('QUERY_INVALID');
   const transactionId = selected?.selection?.transaction_id || selected?.transactionId;
   const deals = selected ? registry.deals.filter(deal => deal.transactionId === transactionId) : registry.deals;
   const unique = new Map();
-  for (const row of searchTerms(deals, filters.q) || []) {
+  for (const row of searchTerms(deals, filters.q, { termsBase }) || []) {
     const key = JSON.stringify([row.transactionId, row.sourceHref, row.unit.node_occurrence_id]);
     const prior = unique.get(key);
     if (!prior) unique.set(key, { ...row, claims: [...row.claims] });
