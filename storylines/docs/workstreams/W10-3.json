@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W10-3",
+  "title": "Adversarial review, reserve and AI grading",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w10-3-adversarial-reserve-ai",
+  "owner": "release review agent",
+  "goal": "Run the adversarial release review, reserve accounting and any recorded AI-assisted grading over the frozen candidate after smoke verification, so W10 can separate technical challenge evidence from Ben approval and block release while material defects remain open.",
+  "user_visible_result": "The programme gets an adversarial review record, a schedule-reserve record and any recorded AI-evaluation receipts for the exact frozen candidate, with critical and high findings treated as hard release blockers.",
+  "in_scope": [
+    "Consume the frozen W10-1 candidate and the W10-2 smoke and deterministic receipts.",
+    "Run and record the independent adversarial release review in both human-readable and machine-readable forms.",
+    "Calculate and record planned reserve, reserve used and residual schedule risk for the same candidate and release path.",
+    "Record any AI-assisted release grading as a separate recorded-response evaluation tied to the same candidate."
+  ],
+  "out_of_scope": [
+    "Changing candidate identity or smoke evidence.",
+    "Ben demo, workflow disposition or approval recording.",
+    "Treating AI grading as approval.",
+    "Closing release while critical or high defects remain open."
+  ],
+  "files_owned": [
+    "docs/review/internal-proof-release-adversarial-review.md",
+    "docs/reports/internal-proof-release-adversarial-result.json",
+    "docs/reports/internal-proof-schedule-reserve.json",
+    "docs/reports/ai-evals/w10-release-smoke-grading.json",
+    "tests/releases/internal-proof-adversarial-record.test.js",
+    "docs/workstreams/W10-3.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W10.json",
+    "docs/workstreams/W10-1.json",
+    "docs/workstreams/W10-2.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/PLAN.md",
+    "docs/core/PRODUCT.md",
+    "docs/core/ROADMAP.json",
+    "docs/reports/internal-proof-release-candidate.json",
+    "docs/reports/internal-proof-feature-readiness.json",
+    "docs/reports/internal-proof-smoke-results.json",
+    "docs/reports/w9-completion-evidence.json",
+    "docs/reports/external-delivery-receipts/DA-I50/**",
+    "docs/reports/external-delivery-receipts/DA-R50/**",
+    "docs/reports/w10-approval-case-catalogue.v1.json",
+    "docs/reports/w10-adversarial-result.schema.json",
+    "docs/reports/w10-schedule-reserve.schema.json",
+    "docs/reports/w10-frozen-build.schema.json",
+    "docs/reports/w10-feature-readiness.schema.json",
+    "docs/reports/w10-smoke-results.schema.json",
+    "docs/core/AI-EVAL-RECORD.schema.json",
+    "scripts/releases/verify-internal-proof.js"
+  ],
+  "pinned_inputs": [
+    "W10 parent brief dated 2026-09-03: run an independent adversarial review of the frozen release candidate and repair every critical or high finding before release.",
+    "W10 parent brief dated 2026-09-03: calculate planned reserve, record reserve used and state residual schedule risk at close.",
+    "TECHNICAL-SPEC dated 2026-09-03: recorded AI evaluations are machine evidence only, use fixed rubrics, repeated replay and zero drift, and cannot satisfy Ben approval."
+  ],
+  "interfaces": [
+    "An adversarial finding is a unique machine-readable challenge against the frozen candidate. Critical and high findings must be repaired with evidence. They cannot be accepted as risk.",
+    "A reserve record is the dated accounting of planned reserve, reserve used and residual schedule risk for the release path.",
+    "An AI evaluation is a separate recorded-response machine check with fixed rubric and replay proof. It cannot set product approval.",
+    "All W10-3 records must bind to the frozen candidate created by W10-1."
+  ],
+  "start_after": [
+    "W10-2"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "Human-readable and schema-valid machine-readable adversarial release records for the exact frozen candidate.",
+    "A schedule-reserve record tied to the same candidate and release path.",
+    "A recorded-response AI evaluation file, if AI-assisted grading is used, bound to the same candidate."
+  ],
+  "acceptance_criteria": [
+    "Every W10-3 record references the exact frozen candidate identity and rehashes its frozen-build or smoke reference.",
+    "The adversarial review blocks release while any critical or high finding remains open.",
+    "The machine-readable finding count equals the findings array. The review result can pass only with zero open critical and high findings.",
+    "Each accepted medium or low finding records severity, reason, bounded effect, owner and review date.",
+    "Any AI-assisted grading uses fixed rubric, repeated replay and zero drift, and remains separate from Ben approval.",
+    "The brief forbids release while approval is pending or while critical or high defects remain open."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W10-3.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/releases/verify-internal-proof.js --mode review",
+    "node --test tests/releases/internal-proof-adversarial-record.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact frozen candidate identity reviewed, the adversarial findings by severity, the reserve figures, any AI-evaluation receipt used, and one exact blocker only if repository evidence is insufficient to separate technical challenge evidence from approval on one frozen candidate.",
+  "review_state": "drafted"
+}

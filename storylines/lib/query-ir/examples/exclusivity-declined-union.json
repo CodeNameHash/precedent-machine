@@ -1,0 +1,54 @@
+{
+  "kind": "PHRASEBOOK",
+  "level": "track",
+  "note": "Concept `exclusivity_declined` written out in full — the two-substrate union every agent must be able to express (III.0). In production this ships as {concept_ref: 'exclusivity_declined'} and the server expands to exactly this compiled_predicate at the pinned concept version. Branch preconditions per taxonomy v1.1 amendments item 28.",
+  "select": {
+    "union": [
+      {
+        "source": "actions",
+        "where": [
+          { "field": "action_type", "op": "eq", "value": "exclusivity_declined" }
+        ],
+        "note": "Branch 1 (action substrate): the explicit decline action. No thread precondition — the extractor emits this type only when the proxy narrates an outright decline, so the request is implied by the narration itself."
+      },
+      {
+        "source": "actions",
+        "where": [
+          { "field": "action_type", "op": "eq", "value": "proposal_response_given" },
+          { "field": "valence", "op": "in", "value": ["reject", "counter"] },
+          { "field": "positions.term_key", "op": "eq", "value": "exclusivity", "note": "Dotted hop = EXISTS over the positions owned by this action (positions.action_id join, server-side)." }
+        ],
+        "requires_prior": {
+          "link_type": "responds_to",
+          "selector": {
+            "source": "actions",
+            "where": [
+              { "field": "action_type", "op": "eq", "value": "exclusivity_requested" }
+            ]
+          },
+          "note": "Thread precondition (item 28): the reject/counter must sit in a responds_to thread containing a prior exclusivity_requested. A response touching exclusivity terms with no request on record does not resolve here."
+        },
+        "note": "Branch 2 (action substrate via positions join): a proposal response whose valence is reject/counter and which carries an exclusivity term."
+      },
+      {
+        "source": "positions",
+        "where": [
+          { "field": "term_key", "op": "eq", "value": "exclusivity" },
+          { "field": "stance", "op": "in", "value": ["counter", "reject"] }
+        ],
+        "requires_prior": {
+          "link_type": "responds_to",
+          "selector": {
+            "source": "actions",
+            "where": [
+              { "field": "action_type", "op": "eq", "value": "exclusivity_requested" }
+            ]
+          },
+          "note": "Thread precondition (item 28, binding): decline-by-shortening and 'with no exclusivity period' REQUIRE a prior exclusivity_requested in the same responds_to thread (threaded via the position's owning action). A counter merely mentioning short/no exclusivity with no request on record does not resolve to this concept."
+        },
+        "note": "Branch 3 (position substrate): decline-by-shortening / decline-by-omission voiced as a countered exclusivity term rather than as a narrated decline action."
+      }
+    ]
+  },
+  "limit_contract": { "page_size": 25, "per_deal_cap": 3 }
+}

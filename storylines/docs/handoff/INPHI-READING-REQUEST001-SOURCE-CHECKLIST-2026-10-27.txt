@@ -1,0 +1,57 @@
+INPHI REQUEST001: PRE-CALL SOURCE CHECKLIST
+Prepared 27 October 2026. Agent source-checking aid only. No generated output reviewed, provider authority granted, fact accepted or human review recorded by this note.
+
+EXACT INPUT
+File: .extract-runs/inphi-six-full-reading-batches-20261027-v1/requests/001.json
+SHA256: cd686d9ea9ac90b7eac7c1b74b1087bec8721154f1ac6fc149024c8a524e24af
+Request: combined-reading-generation-request:d8d6cd62b06205e0400ff2fce6659dcaed652e5aa75b9ed0b2cc9c58b7f9ce78
+Batch receipt SHA256: 88d73151b07d3c25a86d83b161294b2a7c34b9f1f424172f03bb5dcb6132ed43
+Denominator: ten event containers, 27 selected records, comprising 25 members and two context records. Sources 4–9. All allowed card roles are EVENT_POINT. Four anchors describe aggregate activity, not four individually dated meetings. Future display preferences remain separate from generation.
+
+SOURCE CITATIONS
+Document: 4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777
+The following byte ranges are half-open canonical document ranges. Full text is retained in request.source_units. No web source is needed or substituted.
+4: source-unit:a829627059505ea8efb15063aa9db14892e44642d602eac252e5d29337525af2, bytes 392368–392703.
+5: source-unit:4806f8f214530c01f2b410019dec900baa4ee1d86d97d133929fdaece52735fe, bytes 392725–392980.
+6: source-unit:d65cdc233fca425f68ef4a4e025c5030d38b0929f3102fcca54ce7c1befc2c72, bytes 392981–394760.
+7: source-unit:dd67741bb6b3b70cd2f065d45b3ca59eaab268541e80de3b28130a22473fd69d, bytes 394761–395326.
+8: source-unit:5e1e5ab929dc1e2a78e5e73de2718b7f9b8563bae8c678fb16aa42863ecfb583, bytes 395327–395511.
+9: source-unit:9025f9962f4ed2dfa31d4ee7ef1b02b371aba43edd3384bce03b70eca28ed613, bytes 395512–395946.
+
+COMPLETE EVENT CHECKLIST, IN REQUEST ORDER (ZERO-BASED)
+0. occurrence:cced29b1c128f91faa674375e8c5ccfcbdb918aaa55ce08326ce28b57e9bf0bf
+Two members, two context records. Sources 4 and 5 form one continued sentence. March 2018 Ignatin contacted Tamer about a possible Marvell/Inphi transaction. Marvell's Cavium agreement had been announced, not necessarily completed. Tamer said it would be better to continue discussions after the acquisition AND subsequent integration. Preserve his preference, not a mutual agreement or binding condition. Cavium is acquisition context, not an Inphi bidder. Contact form is null. Source words: “after Marvell completed the acquisition and subsequent integration with Cavium”. Corrected record 49cd675bd7e8d25970fcad5b2ce47061f06b384000342f2b217fe6093777499e must not revert to the incomplete sentence. Exact evidence is in this event's member/context evidence_span_ids.
+
+1. occurrence:214a72fe0811e6397d15d7f247032e108e510122d5e0d3a850b93fe20853d2f7
+One member. Source 5: Tamer and Murphy “periodically discussed their respective businesses” following the Ignatin conversation. Count is null. Do not turn this into a dated meeting, transaction negotiation count, offer or Board action.
+
+2. occurrence:b6e5f6267e96a65aecac9f297ea958ce0123b151c5f73a091b3796562068b0f7
+One member. Source 6: July 2019 unsolicited Party A inquiry to Tamer. Source explicitly says “did not include price or other terms”. Do not identify Party A, equate it with Cavium, or create a priced proposal.
+
+3. occurrence:9153bb4b8624fd5d265d364eab3c69f9e33b3909bc48817d6123782bc44ebfe5
+Two members. Source 6: July–November 2019 management and Qatalyst discussions with Party A, at the Inphi Board's direction. Count is unknown; Board direction has no exact date. Do not invent a Board meeting or approval of a transaction.
+
+4. occurrence:df8abd2396faa179690a5c8071f108926087e810500cac28fa067de7be40f634
+One member. Source 6: Party A discussions discontinued “due to concerns about regulatory aspects”. Exact cessation date is null. Do not convert concerns into a regulator's prohibition, a formal rejection or an identified regulatory outcome. Do not borrow the other four parties' lack-of-interest reason.
+
+5. occurrence:341ac146e68603ca417ac780b0dc72a92a4c0df95326d6d46ab0b4f772b6fc0c
+Five members. Source 6: August–October 2019 outreach to four ADDITIONAL parties including Marvell, at Board direction. Outreach, preliminary discussions and cessation describe the same four-party cohort. Do not add their counts together. The Board determined they “might have a strategic interest and the financial resources”, not that funding or interest was established. Discussions remained preliminary and ended given their lack of interest. This is distinct from Party A's regulatory concerns. No named identities for the other three parties.
+
+6. occurrence:b58dd172c7a70a71cdbe93d36031baef0870aaa9bb1a605846111c9f95276b2a
+One member. Source 6: Inphi entered a Qatalyst engagement letter on 4 September 2019. Role: financial adviser assisting the Board's evaluation. Preserve the stated selection grounds if discussed. Formal engagement does not mean Qatalyst first began work that day, because earlier discussions are disclosed. No fee, exclusivity, opinion or transaction approval is stated here.
+
+7. occurrence:20e5140e43299d159c2a9a82c7a0f08741abe5f722e90375a37cba0b69103e6f
+Six members. Source 7: 7 October 2019 Tamer/Murphy meeting. Murphy BELIEVED strategic fit compelling, but pending announced transactions needed completion before pursuing Inphi and valuation needed further discussion. Both agreed to stay in touch. Source: “No price or other specific terms were discussed”. Do not infer price, binding offer, exclusivity, completed pending transactions or Board approval. Attendance roles are null in the two attendance records.
+
+8. occurrence:1b7a601f9f68c8a701ad109c1ac1bc6eb36e06c971eaa9d0da3790a62735cf99
+One member. Source 8: all third-party discussions, including Marvell, ceased in November 2019 “without any proposals or offers having been made”. Preserve month precision and unknown party count. Do not import a later 2020 offer into this period or treat cessation as rejection of an existing offer.
+
+9. occurrence:65eeb4fde618eca92d05a884d060fce21a47c2450973292dfa80608ccf832717
+Five members. Source 9: updated business case and financial analysis prepared by Marvell Corporate Development in April/May 2020, presented to Murphy and other Marvell management on 23 June 2020. Distinguish preparation period from presentation date. “Certain attendees” noted relative valuation concerns and decided to take no action “at that time”. Do not attribute this solely to Murphy or the Board, turn it into permanent abandonment, or invent valuation amounts. No financial analysis conclusions beyond the disclosed concern.
+
+OUTPUT REVIEW PROCEDURE
+Read every title, summary, detail claim and limitation, not only the main text. Count output events against the ten exact IDs above. Check each cited record is a member or authorised context of that event, and each quotation matches its selected evidence and source bytes. Existing structural checks do not establish source meaning. Preserve unknown dates, counts and roles. Do not add actual party names, prices, terms, advice substance or opinions absent here. Context association is not event ownership or a bidder identity. Check all qualifications above even when a sentence cites a structurally valid record.
+Record the actual output SHA and per-event findings in a separate review after a root-authorised call. Do not modify this request or treat this pre-call checklist as a passed output review. The full account's 12 unassigned records, four structural holds and later display choices remain unchanged.
+
+REVIEW COVERAGE
+Singer read all six source units and all 27 selected values. Goodall independently checked the final ten records, all card roles and the Party A/Cavium boundaries. This checklist is not a provider prompt change, execution permission, acceptance or publication.

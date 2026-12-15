@@ -1,0 +1,368 @@
+{
+  "crosswalk": "event_type_crosswalk",
+  "crosswalk_version": "v1.0",
+  "built_from": [
+    "migrations/202607081930_wp1_schema.sql (event_type enum, 38 values)",
+    "migrations/202607101400_v2_positions.sql (v0.4.0 additions: draft_shared, comments_shared, document_agreed)",
+    "migrations/202607091500_extraction_quality.sql (exclusivity_requested) + 202607100900_data_model_v2.sql (exclusivity_extended)",
+    "docs/spec/research/taxonomy-report.md §1/§2/§6",
+    "docs/spec/research/taxonomy-v1.1-amendments.md (binding; §A collapses, §D boundary-rule revisions)",
+    "db/seeds/vocab/action_types.json v1.1 (target vocabulary)",
+    "db/seeds/vocab/attributes.json v1.1 (attribute registry)"
+  ],
+  "notes": {
+    "dispositions": "Every old enum value has exactly one disposition: 'crosswalk' (clean type-level mapping), 'merge' (rows are fan-in eligible — mentions sharing filing_version + span/proposal_group collapse into ONE action of the stated target type, which owns all the group's positions; a group of one behaves like a plain crosswalk), 'adjudication' (undecidable at type level — machine pre-labeled for Ben's step-7 row-level review), or 'drop' (zero-corpus legacy type with no signed v1.1 target — any row that ever appears routes to action_type='open_world' with the listed candidate labels, per REBUILD-ROADMAP II.2 open-world contract).",
+    "enum_scope": "The 41 values named by WP-V5-011 = the 38 wp1-schema values + the 3 v0.4.0 documentation-verb additions. Two further live enum values added by intermediate migrations (exclusivity_requested, exclusivity_extended) are also covered here so the crosswalk spans the entire deployed enum (43 values).",
+    "attrs_routing": "attrs entries are stated as registry dimension -> value. At write time lib/mapping/map-corpus.js routes first-class action columns (channel, valence via response_valence, publicity, cause, agreement_type, document_stage) onto the column and everything else into actions.attrs jsonb, matching the column split in migrations/202607241003_v5_actions.sql. Row-carried values (events.agreement_type, events.channel) supplement static attrs and never override them.",
+    "interest_kind_exception": "The F16 consolidation target interest_disclosed / interest_cleared_or_recused takes a 'kind' attr (taxonomy-report §6: 'collapse to interest_disclosed(kind)'; amendments §G notes F16 attribute seeding is still an open item, so attributes.json carries no interest-kind dimension yet). 'kind' is therefore validated against the closed interest_kind_values list below — the seven thin legacy types being consolidated — instead of the attribute registry. When the F16 dimension is seeded, this list migrates there and the exception is deleted.",
+    "participant_roles": "participant_role_mapping maps event_actors.direction -> action_participants.role. Entries omit it to take default_participant_role_mapping. actor_role detail (target_financial_advisor etc.) is preserved on action_participants.side/cohort_note by the mapper, so the fa_/lc_ prefix collapse (§A: one advisor_engaged etc.) loses no advisor-kind information."
+  },
+  "default_participant_role_mapping": {
+    "initiator": "actor",
+    "recipient": "counterparty",
+    "both": "actor",
+    "present": "present",
+    "null": "actor"
+  },
+  "interest_kind_values": [
+    "director_conflict",
+    "ownership",
+    "family",
+    "side_agreement",
+    "contingent_payout",
+    "related_party",
+    "280g"
+  ],
+  "entries": {
+    "outreach_by_bidder": {
+      "disposition": "crosswalk",
+      "action_type": "approach_made",
+      "attrs": {},
+      "rationale": "Bidder-initiated contact is approach_made with the initiator carried as participant role rather than in the type name (attributes.json actor_direction: 'lets approach_made replace outreach_by_bidder/outreach_by_target'). first_contact is not set statically: re-contacts after a break are approach_made[first_contact=false] and need party-pair history (BR-10), resolved by the step-8 link pass, not the type crosswalk.",
+      "ref": "taxonomy-report §2 F1; amendments §A item 2, §D BR-10"
+    },
+    "outreach_by_target": {
+      "disposition": "adjudication",
+      "adjudication": true,
+      "candidates": [
+        { "action_type": "approach_made", "rule_ref": "BR-10" },
+        { "action_type": "market_check_outreach_made", "rule_ref": "BR-4" },
+        { "action_type": "process_letter_issued", "rule_ref": "BR-4" },
+        { "action_type": "diligence_access_granted", "rule_ref": "BR-4" }
+      ],
+      "rationale": "≈148 rows conflate four different target-side moves (roadmap VII.3 step 6: 'outreach_by_target (4-way)'): a plain (re-)approach, a market-check canvass of many parties, a formal process letter, and — mistyped as outreach today — grants of data-room/diligence access (taxonomy-report F6: 'currently mistyped as outreach: Covance data room; Metsera VDR'). Only the row's own language decides; pre-labeled by lib/mapping/prelabel.js for Ben's step-7 review.",
+      "ref": "REBUILD-ROADMAP VII.3 step 6; taxonomy-report §2 F1/F6; boundary rules BR-4, BR-10"
+    },
+    "nda_signed": {
+      "disposition": "crosswalk",
+      "action_type": "document_executed",
+      "attrs": { "agreement_type": "nda", "document_stage": "execution" },
+      "rationale": "nda_executed was dropped as a type: one document_executed with agreement_type covers all executions (amendments §A item 3). Zero corpus rows (type retired mid-Phase-1; NDA executions were extracted as document_agreed), so this entry is a completeness guarantee, not a row producer.",
+      "ref": "amendments §A item 3; taxonomy-report §1 (zero hits: nda_signed)"
+    },
+    "indication_received": {
+      "disposition": "merge",
+      "merge": true,
+      "action_type": "ioi_submitted",
+      "attrs": {},
+      "rationale": "An indication of interest received is ioi_submitted (the F2 collapse: revision/context/solicited live as attributes, round number from the supersedes chain — amendments §A item 1). revision/context are NOT set statically because ≈106 rows span initial and revised bids; the step-8 link resolver derives them from the responds_to/supersedes chain. MERGE-eligible: the corpus decomposes one written proposal into sibling rows per term (Metsera term sheet → 5 rows 76–80; proposals split into price+condition rows 121–124, corpus-mapping-report) — rows sharing filing_version + span/proposal_group collapse into one ioi_submitted action owning all the positions.",
+      "ref": "amendments §A item 1; corpus-mapping-report (Metsera fan-in); REBUILD-ROADMAP VII.3 step 6 mechanism (b)"
+    },
+    "exclusivity_requested": {
+      "disposition": "crosswalk",
+      "action_type": "exclusivity_requested",
+      "attrs": {},
+      "rationale": "Carried 1:1; the F4 exclusivity lifecycle keys survive the rebuild unchanged. Coercive framing stays a posture on the same action, never a second record (BR-7).",
+      "ref": "taxonomy-report §2 F4; boundary rule BR-7"
+    },
+    "exclusivity_granted": {
+      "disposition": "crosswalk",
+      "action_type": "exclusivity_granted",
+      "attrs": {},
+      "rationale": "Carried 1:1 (F4). Per BR-6 the lifecycle key wins at execution of an exclusivity document, with a cites_agreement link to the executed document added by the step-8 link pass.",
+      "ref": "taxonomy-report §2 F4; boundary rule BR-6; amendments §D item 27"
+    },
+    "exclusivity_extended": {
+      "disposition": "crosswalk",
+      "action_type": "exclusivity_extended",
+      "attrs": {},
+      "rationale": "Carried 1:1 (F4); added to the old enum by 202607100900_data_model_v2.sql as a distinct process state feeding the exclusivity agreement lineage.",
+      "ref": "taxonomy-report §2 F4"
+    },
+    "exclusivity_terminated": {
+      "disposition": "crosswalk",
+      "action_type": "exclusivity_terminated",
+      "attrs": {},
+      "rationale": "Carried 1:1 (F4).",
+      "ref": "taxonomy-report §2 F4"
+    },
+    "negotiation_meeting": {
+      "disposition": "crosswalk",
+      "action_type": "negotiation_session_held",
+      "attrs": {},
+      "rationale": "Direct rename (≈211 rows, F3). BR-2 as revised: counterparty (or its advisor) present = negotiation_session_held; a director's presence never upgrades it to board_met.",
+      "ref": "taxonomy-report §2 F3; amendments §D item 24 / BR-2"
+    },
+    "board_meeting": {
+      "disposition": "crosswalk",
+      "action_type": "board_met",
+      "attrs": {},
+      "rationale": "Direct rename (≈281 rows, F7). Emitted only where the proxy says the board met (BR-2 revised); the corpus's acquirer-board-mistitled rows (TopBuild) are a participant-side fix, not a type question.",
+      "ref": "taxonomy-report §2 F7; amendments §D item 24 / BR-2"
+    },
+    "special_committee_meeting": {
+      "disposition": "crosswalk",
+      "action_type": "special_committee_met",
+      "attrs": {},
+      "rationale": "Direct rename (≈38 rows, F7).",
+      "ref": "taxonomy-report §2 F7"
+    },
+    "special_committee_formed": {
+      "disposition": "crosswalk",
+      "action_type": "special_committee_formed",
+      "attrs": {},
+      "rationale": "Carried 1:1 (≈6 rows, F7).",
+      "ref": "taxonomy-report §2 F7"
+    },
+    "process_paused": {
+      "disposition": "adjudication",
+      "adjudication": true,
+      "candidates": [
+        { "action_type": "discussions_paused", "rule_ref": "BR-3" },
+        { "action_type": "discussions_terminated", "rule_ref": "BR-3" },
+        { "action_type": "party_withdrew_from_process", "rule_ref": "BR-3" },
+        { "action_type": "bid_withdrawn", "rule_ref": "BR-3" }
+      ],
+      "rationale": "≈22 rows conflate pause / termination / withdrawal (roadmap VII.3 step 6: 'process_paused (pause/terminated/withdrew)'; taxonomy-report F10: Covance 'terminated negotiations' and Envestnet bid withdrawals both sit under process_paused today). BR-3 decides per row on the verbatim language: explicit terminate/cease = discussions_terminated; deferral qualifiers ('at that time') = discussions_paused; one party exiting a multi-party process = party_withdrew_from_process; a proposal being pulled = bid_withdrawn. cause is required-if-stated (amendments §F item 37).",
+      "ref": "REBUILD-ROADMAP VII.3 step 6; taxonomy-report §2 F10; boundary rule BR-3; amendments §F item 37"
+    },
+    "process_resumed": {
+      "disposition": "crosswalk",
+      "action_type": "discussions_resumed",
+      "attrs": {},
+      "rationale": "Direct rename (≈2 rows, F10 — systematically under-extracted vs 22 pauses; re-extraction is out of scope for the crosswalk). The re-contact that precedes a resumption is a separate approach_made[first_contact=false] under BR-10.",
+      "ref": "taxonomy-report §2 F10; boundary rule BR-10"
+    },
+    "management_projections_delivered": {
+      "disposition": "crosswalk",
+      "action_type": "projections_delivered",
+      "attrs": {},
+      "rationale": "Direct rename (≈22 rows) into F6 projections_delivered — the counterparty-facing delivery. The board-side review is the SEPARATE proposed type board_reviewed_projections (amendments §B item 10, 'track very very closely and separately') and is a step-7+ recovery, not a crosswalk of this type.",
+      "ref": "taxonomy-report §2 F6; amendments §B item 10"
+    },
+    "fairness_opinion_delivered": {
+      "disposition": "crosswalk",
+      "action_type": "fairness_opinion_delivered",
+      "attrs": {},
+      "rationale": "Key carried 1:1; family moved F7→F8 (advisor→board act) with board analytics preserved through participants (amendments §A item 6). BR-9: when delivered inside a board meeting, both actions are emitted — the board_met container arrives via its own mention row.",
+      "ref": "amendments §A item 6; boundary rule BR-9"
+    },
+    "agreement_signed": {
+      "disposition": "crosswalk",
+      "action_type": "document_executed",
+      "attrs": { "agreement_type": "merger_agreement", "document_stage": "execution" },
+      "rationale": "merger_agreement_executed was merged into document_executed[agreement_type=merger_agreement] (amendments §A item 3); the ≈13 agreement_signed rows are definitive-agreement signings and phase transitions key on exactly this attribute pair. Where the mention row carries its own events.agreement_type it is honored only if identical; a conflicting row value flags the row instead of silently overriding a static attr.",
+      "ref": "amendments §A item 3; taxonomy-report §2 F12"
+    },
+    "announcement": {
+      "disposition": "adjudication",
+      "adjudication": true,
+      "candidates": [
+        { "action_type": "transaction_announced", "rule_ref": "BR-5" },
+        { "action_type": "public_statement_issued", "rule_ref": "BR-5" },
+        { "action_type": "media_report_published", "rule_ref": "BR-5" }
+      ],
+      "rationale": "≈27 rows conflate party announcements with press reports (roadmap VII.3 step 6: 'announcement (party vs press)'; taxonomy-report F11: Bloomberg/Reuters leak rows are mistyped announcement, and transaction_announced is 'noisy — includes leaks'). BR-5 decides: deal-party release = transaction_announced or public_statement_issued; unauthorized press/third-party report = media_report_published (which anchors unaffected-price statistics — amendments §D item 26).",
+      "ref": "REBUILD-ROADMAP VII.3 step 6; taxonomy-report §2 F11/F12; boundary rule BR-5"
+    },
+    "draft_shared": {
+      "disposition": "merge",
+      "merge": true,
+      "action_type": "draft_exchanged",
+      "attrs": {},
+      "rationale": "Documentation verb → draft_exchanged with agreement_type carried from the row (events.agreement_type, v0.4.0 documentation-verbs-x-agreement_type) and document_stage left to the row's agreement_versions classification rather than hardcoded (initial_draft vs revised_draft is per-row — ≈22/56 split in the corpus). MERGE-eligible: decomposed term-sheet/draft rows sharing filing_version + span/proposal_group collapse into one draft_exchanged action owning the term positions (corpus-mapping-report Metsera fan-in).",
+      "ref": "amendments §A item 3 (nda_negotiated → draft_exchanged[agreement_type=nda]); taxonomy-report §2 F12; corpus-mapping-report (fan-in)"
+    },
+    "comments_shared": {
+      "disposition": "crosswalk",
+      "action_type": "draft_exchanged",
+      "attrs": { "document_stage": "markup" },
+      "rationale": "Comments/changes returned on the OTHER side's draft are exactly the sharpened v1.1 definition of markup (amendments §C item 20), so the stage IS statically known for this verb. agreement_type carried from the row.",
+      "ref": "amendments §C item 20; taxonomy-report §2 F12"
+    },
+    "document_agreed": {
+      "disposition": "crosswalk",
+      "action_type": "document_executed",
+      "attrs": { "document_stage": "execution" },
+      "rationale": "Execution-moment documentation verb (≈46 rows) → document_executed; agreement_type carried from the row (nda 29, disclosure_letter 12, voting_support 6, exclusivity 5, …). Exception per BR-6: an executed EXCLUSIVITY document is emitted as exclusivity_granted instead — the mapper applies that override when the row's agreement_type = 'exclusivity', keeping one record with a cites_agreement link for step 8.",
+      "ref": "amendments §A item 3; boundary rule BR-6; taxonomy-report §2 F12"
+    },
+    "director_conflict_disclosed": {
+      "disposition": "crosswalk",
+      "action_type": "interest_disclosed",
+      "attrs": { "kind": "director_conflict" },
+      "rationale": "F16 consolidation: interest_disclosed(kind) absorbs the seven thin legacy interest types (taxonomy-report §6: 'collapse to interest_disclosed(kind)'; the resolver's INTEREST_INCLUSIONS already routes these). kind is validated against interest_kind_values (see notes.interest_kind_exception).",
+      "ref": "taxonomy-report §2 F16 / §6; amendments §G (F16 recommended approve; seed carries interest_disclosed as active)"
+    },
+    "director_conflict_cleared": {
+      "disposition": "crosswalk",
+      "action_type": "interest_cleared_or_recused",
+      "attrs": { "kind": "director_conflict" },
+      "rationale": "Clearing/waiver of a disclosed interest is the F16 lifecycle counterpart interest_cleared_or_recused (status lifecycle disclosed→cleared).",
+      "ref": "taxonomy-report §2 F16"
+    },
+    "director_recusal": {
+      "disposition": "crosswalk",
+      "action_type": "director_recused",
+      "attrs": {},
+      "rationale": "Zero corpus rows but legally salient and kept as a first-class F7 type ('director_recused (0 corpus, keep)'); distinct from the interest fact and from conflict_discussed_by_board (amendments §B item 11).",
+      "ref": "taxonomy-report §2 F7; amendments §B item 11"
+    },
+    "director_ownership_disclosed": {
+      "disposition": "crosswalk",
+      "action_type": "interest_disclosed",
+      "attrs": { "kind": "ownership" },
+      "rationale": "F16 consolidation — standing-interest disclosure, kind=ownership.",
+      "ref": "taxonomy-report §2 F16 / §6"
+    },
+    "family_member_relationship_disclosed": {
+      "disposition": "crosswalk",
+      "action_type": "interest_disclosed",
+      "attrs": { "kind": "family" },
+      "rationale": "F16 consolidation — standing-interest disclosure, kind=family.",
+      "ref": "taxonomy-report §2 F16 / §6"
+    },
+    "management_side_agreement_signed": {
+      "disposition": "crosswalk",
+      "action_type": "interest_disclosed",
+      "attrs": { "kind": "side_agreement" },
+      "rationale": "Zero corpus rows; the disclosure of a management side agreement is an interest fact (kind=side_agreement) per the F16 consolidation, not a process action.",
+      "ref": "taxonomy-report §2 F16 / §6 (zero-corpus list)"
+    },
+    "280g_analysis_delivered": {
+      "disposition": "crosswalk",
+      "action_type": "interest_disclosed",
+      "attrs": { "kind": "280g" },
+      "rationale": "Zero corpus rows; 280G golden-parachute analysis is an interest disclosure (kind=280g) per the F16 consolidation ('kind attr: …280G'). Legally salient — kept mapped rather than dropped.",
+      "ref": "taxonomy-report §2 F16 / §6"
+    },
+    "contingent_payout_disclosed": {
+      "disposition": "crosswalk",
+      "action_type": "interest_disclosed",
+      "attrs": { "kind": "contingent_payout" },
+      "rationale": "F16 consolidation — standing-interest disclosure, kind=contingent_payout.",
+      "ref": "taxonomy-report §2 F16 / §6"
+    },
+    "related_party_agreement_disclosed": {
+      "disposition": "crosswalk",
+      "action_type": "interest_disclosed",
+      "attrs": { "kind": "related_party" },
+      "rationale": "F16 consolidation — standing-interest disclosure, kind=related_party.",
+      "ref": "taxonomy-report §2 F16 / §6"
+    },
+    "financial_advisor_engaged": {
+      "disposition": "crosswalk",
+      "action_type": "advisor_engaged",
+      "attrs": {},
+      "rationale": "F8 unification: one advisor_engaged for FA (≈32) and legal (≈12) engagements; the advisor kind survives on the participant's actor_role (target_financial_advisor etc.), stamped to action_participants.side/cohort_note — no advisor_kind attribute exists in the v1.1 registry, deliberately.",
+      "ref": "taxonomy-report §2 F8"
+    },
+    "financial_advisor_conflict_disclosed": {
+      "disposition": "crosswalk",
+      "action_type": "advisor_conflict_disclosed",
+      "attrs": {},
+      "rationale": "F8 unification of fa_/lc_ conflict disclosure into advisor_conflict_disclosed (≈8 rows).",
+      "ref": "taxonomy-report §2 F8"
+    },
+    "financial_advisor_conflict_cleared": {
+      "disposition": "crosswalk",
+      "action_type": "advisor_conflict_cleared",
+      "attrs": {},
+      "rationale": "F8 unification (≈12 rows cleared across advisor kinds).",
+      "ref": "taxonomy-report §2 F8"
+    },
+    "financial_advisor_disclosure_letter_delivered": {
+      "disposition": "crosswalk",
+      "action_type": "advisor_disclosure_letter_delivered",
+      "attrs": {},
+      "rationale": "F8 unification (≈17 rows).",
+      "ref": "taxonomy-report §2 F8"
+    },
+    "legal_counsel_engaged": {
+      "disposition": "crosswalk",
+      "action_type": "advisor_engaged",
+      "attrs": {},
+      "rationale": "F8 unification; legal-counsel kind carried by participant actor_role (see financial_advisor_engaged).",
+      "ref": "taxonomy-report §2 F8"
+    },
+    "legal_counsel_conflict_disclosed": {
+      "disposition": "crosswalk",
+      "action_type": "advisor_conflict_disclosed",
+      "attrs": {},
+      "rationale": "F8 unification.",
+      "ref": "taxonomy-report §2 F8"
+    },
+    "legal_counsel_conflict_cleared": {
+      "disposition": "crosswalk",
+      "action_type": "advisor_conflict_cleared",
+      "attrs": {},
+      "rationale": "Zero corpus rows, but the F8 target exists and is exact — mapped for completeness rather than demoted to open_world (the taxonomy-report §6 demotion list predates the F8 unification that gives this type a clean home).",
+      "ref": "taxonomy-report §2 F8 / §6"
+    },
+    "legal_counsel_role_change": {
+      "disposition": "crosswalk",
+      "action_type": "advisor_role_changed",
+      "attrs": {},
+      "rationale": "F8 unification (≈1 row).",
+      "ref": "taxonomy-report §2 F8"
+    },
+    "activist_position_disclosed": {
+      "disposition": "crosswalk",
+      "action_type": "activist_position_disclosed",
+      "attrs": {},
+      "rationale": "Carried 1:1 (≈5 rows, F16; Forest City Starboard/Scopia track). Seeded active in v1.1.",
+      "ref": "taxonomy-report §2 F16"
+    },
+    "activist_opposition_filed": {
+      "disposition": "drop",
+      "drop": true,
+      "open_world": {
+        "proposed_label": "activist_opposition_filed",
+        "proposed_family": "F16",
+        "candidates": [
+          { "action_type": "public_statement_issued", "rule_ref": "BR-5" },
+          { "action_type": "proxy_contest_threatened", "rule_ref": "BR-5" }
+        ]
+      },
+      "rationale": "Zero corpus rows and no exact v1.1 target: a filed opposition is more than a threatened contest (proxy_contest_threatened) and more specific than a public statement. Per taxonomy-report §6 zero-corpus types demote to open-world candidates; any future row lands as action_type='open_world' with these candidates queued in open_world_candidates for promotion (II.2 promotion contract).",
+      "ref": "taxonomy-report §6 (zero-corpus demotion); REBUILD-ROADMAP II.2 (open-world)"
+    },
+    "counter_proxy_filed": {
+      "disposition": "drop",
+      "drop": true,
+      "open_world": {
+        "proposed_label": "counter_proxy_filed",
+        "proposed_family": "F16",
+        "candidates": [
+          { "action_type": "proxy_contest_threatened", "rule_ref": "BR-5" }
+        ]
+      },
+      "rationale": "Zero corpus rows and no v1.1 target: an actually-filed counter proxy is past the 'threatened' stage and the v1.1 F16 suite has no filed-contest key. Demoted to open-world per taxonomy-report §6; promotion (with concept-membership checklist) is the recovery path if evidence accrues.",
+      "ref": "taxonomy-report §6 (zero-corpus demotion); REBUILD-ROADMAP II.2 (open-world)"
+    },
+    "litigation_filed": {
+      "disposition": "crosswalk",
+      "action_type": "litigation_filed",
+      "attrs": {},
+      "rationale": "Carried 1:1 (≈4 rows, F15). The corpus-mapping-report note that litigation_filed is 'stretched over 4 shapes' (FTC letters, TRO denial, …) is a step-7+/open-world refinement over the new F15 suite (regulatory_request_issued etc. are still proposed-status); the type-level mapping itself is exact.",
+      "ref": "taxonomy-report §2 F15; amendments §B item 14"
+    },
+    "contingent_financing_signed": {
+      "disposition": "crosswalk",
+      "action_type": "financing_commitment_delivered",
+      "attrs": {},
+      "rationale": "Zero corpus rows; a signed contingent-financing arrangement is the delivery of a financing commitment (F14; SecureWorks Party A DCL is the family's evidence). Mapped for completeness — the F14 target is exact, so no open-world demotion despite the §6 zero-corpus listing.",
+      "ref": "taxonomy-report §2 F14 / §6"
+    }
+  }
+}

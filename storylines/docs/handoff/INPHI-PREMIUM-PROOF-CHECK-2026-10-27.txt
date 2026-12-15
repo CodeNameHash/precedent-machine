@@ -1,0 +1,83 @@
+INPHI PREMIUM PROOF CHECK
+27 October 2026. Read-only checks, no correction or hold release.
+
+Evidence root:
+.extract-runs/inphi-ordinary214-audit27-20261020-v2/registry/intake/7d2f750640528fa469ea536d709002bf53dfa84f1fe5050c8990f5bce0f003f0/source
+Audit: analysis/candidate-source-audit.json
+Audit SHA256: 25f6fee10b6d7d0446c3e9de61bcda9ef2b271c72c0da1a551eb57e90d615055
+Snapshot: analysis/phase1a-objects/f2/f2df07dc6226d616647c6ba71a4222ece3d24ff6d8c79d63c04a4cdbabb16d3c.json
+Snapshot ID: analysis-snapshot:c5580ffdd48b151df97ecf5bb45184f55bbe609daa29366401b9039c66636365
+Canonical source SHA256: 97ed073ba662ba03f9ac211354550e69f8a46be3f533d67e52f41070d28cbe9e
+Admitted Background byte range: [390516, 440820).
+
+Actual saved-value checks
+Loaded the admitted bundle with loadLocalSourceBundle and readCanonicalBytes.
+Loaded the original snapshot through the read-only phase1a store. Matched all
+snapshot source-unit fields to the admitted units. Used the admitted Background
+range and unit inventory, not a synthetic replacement source.
+Called verifyReportedOccurrenceSource with each whole saved candidate.value,
+the exact source unit and real canonical bytes. All three refuse under 2.14
+with REPORTED_OCCURRENCE_COMPARISON and pass under explicit 2.16/proof v3.
+Values remain byte-identical under JSON.stringify. Audit hash remains unchanged.
+
+Source 25:
+candidate:dc3192957bfe0a9697ec69887fa83555666a684f52f496ed5048df714cb28c08
+Value SHA256: d4c9abf18b8d1b409f3a7052df55a2f5ef0d341f2f5fb53168bb6a58f4644bff
+Unit SHA256: bc0fc2020215ffd889d25cd648951783b4b0437b79c4d8d94cdd414acdeeedca
+Exact sentence: The per share price proposed represented a premium of approximately 30% over Inphi’s closing share price on September 29, 2020.
+In-memory proof ID: canonical-reported-result-occurrence-proof:3bf11a889da8f70a20ab1965cc63416206ef93d893c339aa7427f13d133b4bb0
+
+Source 33:
+candidate:fea69a43781915f3bf752edb8140b7fc75d4ad4d14fe7d3e2a405381925a38bb
+Value SHA256: c988d937109a87ac325074259c45bbde4905a33564f5410ea0f190179df73c90
+Unit SHA256: da8ff63db587a7c7a240c130f42165601c9579deb1dea4165a0117c6a446814b
+Exact sentence: The per share price proposed represented a premium of approximately 33% over Inphi’s closing share price on October 6, 2020.
+In-memory proof ID: canonical-reported-result-occurrence-proof:c2a59f360b16c6b1e2e408365a414fb39a56fb6fe735d7c672661fd87c82f152
+
+Source 37:
+candidate:53f077acd70dbdc76723cf451ac14b71f03e30bda068aec2f788e423d627558d
+Value SHA256: c80b1be3bfffb61a294c7b38d1978af50af0d06b38f260b175ba8e82aa265e00
+Unit SHA256: ffc890843f356e57c97dbbcb04637457ff1757bcb56140b87bdff6966758a11b
+Exact sentence: The per share price proposed represented a premium of approximately 38% over Inphi’s closing share price on October 8, 2020.
+In-memory proof ID: canonical-reported-result-occurrence-proof:18b34df59a19cc67aebb1ab71cb934dc67d4afed1496888ec42afc9f9f4f04f9
+
+Synthetic versus actual
+tests/premium-of-occurrence-profile.test.js uses these exact three sentences
+but simplified subjects and other fixture fields. That suite is portable.
+The separate actual checks above used all original fields, including actual
+subjects, inputs, references and unknown values. No approximation, base, date,
+or unknown value was removed or inferred. No premium was calculated.
+
+Legacy compatibility
+Compared current v1/v2 exported verifier outputs with the unchanged verifier
+in the run's frozen runtime. Its bytes matched runtime_files before loading:
+lib/storylines/reported-result-occurrence.js
+SHA256: 1f72764438191ddeb5e419a1a16868a53e988b20dfc351cce0aa826c0b646454
+108 successful comparisons matched complete proof objects and proof IDs:
+2 versions x 3 relations (to/over/above) x 9 approximation forms x 2 separators.
+Approximation forms: absent, approximately, about, roughly, nearly, at least,
+at most, more than, less than. Separators: and, semicolon.
+The existing occurrence, adversarial and parenthesis suites also passed
+17 tests with 8 direct successful outputs compared against the retained
+module. These include equal/different percentages and the QTS parenthesis.
+This is a bounded grammar regression, not an exhaustive language proof.
+
+Reported-only advice display
+Existing ordinary-event-account.js and ordinary-reading-presentation.js
+already have ADVICE_REPORTED_ONLY rendering. All 18 actual held advice values
+rendered through projectReadingRecord as Advice was reported... with the
+bullet Substance not stated. Values and holds remained unchanged.
+No new representation is required just to display this limited disclosure.
+56 tests passed across ordinary-event-account, its adversarial tests,
+ordinary-reading-presentation, ordinary-reading-joint-advice and
+ordinary-reading-adviser-definitions. Log: /tmp/ds-reported-only-display-review.log.
+Renderer capability does not establish inclusion in a final reading or
+substantive source support. The old extraction holds remain.
+
+Limits
+Proof scope is RESULT_OCCURRENCE_ONLY. Semantic field audit remains REQUIRED
+and human review NOT_REVIEWED. No old proof, audit, snapshot, source file,
+candidate disposition or run was changed. No model call, actual correction,
+selection, execution-policy activation or acceptance occurred. Source 41's
+clipped compound clause still refuses. Current generic 2.16 routing is not
+ordinary job/provider admission.

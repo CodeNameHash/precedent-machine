@@ -1,0 +1,26 @@
+name: advisor_disclosure_letter_only
+version: 1
+description: |
+  A financial advisor relationship disclosure letter is delivered but no
+  companion actor_relationships rows were extracted from it — flag for
+  reviewer (the letter's contents are not in the Background section).
+severity:
+  base: 0.4
+match:
+  all:
+    - select: events
+      as: letter
+      where: { event_type: financial_advisor_disclosure_letter_delivered }
+    - none:
+        select: actor_relationships
+        linked_by: { field: source_event_id, binding: letter }
+fires_storyline:
+  headline_template: "Advisor disclosure letter delivered at {target} with no extracted relationship detail — review."
+  cite: [letter]
+tests:
+  positive:
+    - fixture: redfin_disclosure_letter
+      expected_severity_min: 0.4
+  negative:
+    - fixture: envestnet_letter_with_relationships
+      note: "letter has companion actor_relationships rows extracted"

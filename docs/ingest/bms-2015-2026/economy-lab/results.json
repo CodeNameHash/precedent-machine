@@ -1,0 +1,4821 @@
+{
+  "version": 1,
+  "scope": "Seven signed SEC exhibits, one selected section per agreement. No external provider calls. Do not add savings across methods.",
+  "sources": [
+    {
+      "deal": "mirati-therapeutics",
+      "section": "1.5",
+      "cohort": "initial",
+      "family": "CONSIDERATION",
+      "raw_sha256": "aad0f5dd8a22abe86ed9da0ce5766a3e19dee95526605cee137cbd3f7a72a7f9",
+      "canonical_sha256": "b8b95e9330a3392a163e6ce8178b4555a9b9c1536e4b5208db1df2d9e05e7f14",
+      "stage_bytes": {
+        "ROUTING": 16063,
+        "RESIDUAL": 5781,
+        "EXTRACTION": 74165
+      }
+    },
+    {
+      "deal": "rayzebio",
+      "section": "8.2",
+      "cohort": "initial",
+      "family": "TERMINATION",
+      "raw_sha256": "c139be087603f333fe89078403a22cf48ecbd15661b560c7798a8d21f54008f1",
+      "canonical_sha256": "712492416a1e28f81753ccd5ce17d0a15aeb08e5dc43e8190944439f3151a3ed",
+      "stage_bytes": {
+        "ROUTING": 15061,
+        "RESIDUAL": 4082,
+        "EXTRACTION": 310717
+      }
+    },
+    {
+      "deal": "karuna-therapeutics",
+      "section": "7.1",
+      "cohort": "initial",
+      "family": "CLOSING_CONDITIONS",
+      "raw_sha256": "cf8c9a017ec3a391114ba5661967cb67b564f1f6049749dda02f6bff73491673",
+      "canonical_sha256": "c8e6f8373f6c891f9a7ae6104b2215dcd777c0d9eb17d72e974faa1df7bdd921",
+      "stage_bytes": {
+        "ROUTING": 14793,
+        "RESIDUAL": 4061,
+        "EXTRACTION": 313674
+      }
+    },
+    {
+      "deal": "celgene",
+      "section": "2.03",
+      "cohort": "held_out",
+      "family": "CONSIDERATION",
+      "raw_sha256": "6830c066062d453b60a1743662e68c3106ea1d79d926b63e65e6c2c002ba8fe6",
+      "canonical_sha256": "7a7e49205bd27b78752d616b4c683b85f7587021042794f987c684c7192850d8",
+      "stage_bytes": {
+        "ROUTING": 16883,
+        "RESIDUAL": 6268,
+        "EXTRACTION": 421588
+      }
+    },
+    {
+      "deal": "2seventy-bio",
+      "section": "3.5",
+      "cohort": "held_out",
+      "family": "CONSIDERATION",
+      "raw_sha256": "aa85185f02cccd460533e04faa28236e386884302895d4012f1a0ed4c2f7bde9",
+      "canonical_sha256": "92c378a76de64e43aeefbcf5a1f5b9746c7b625519a17bc335f63740fbabc8f8",
+      "stage_bytes": {
+        "ROUTING": 15744,
+        "RESIDUAL": 5249,
+        "EXTRACTION": 338977
+      }
+    },
+    {
+      "deal": "myokardia",
+      "section": "6.01",
+      "cohort": "held_out",
+      "family": "CLOSING_CONDITIONS",
+      "raw_sha256": "59e75a6166e88f57b7e0509e5971f7b4b1980d985fb76e7a325eeece98b41e59",
+      "canonical_sha256": "9cd504379a0725368b6757e637d08520435253ce4f0f7520cbdd750c0f540c8b",
+      "stage_bytes": {
+        "ROUTING": 13952,
+        "RESIDUAL": 2980,
+        "EXTRACTION": 281782
+      }
+    },
+    {
+      "deal": "turning-point-therapeutics",
+      "section": "2.5",
+      "cohort": "held_out",
+      "family": "CONSIDERATION",
+      "raw_sha256": "9044befd44c71336fbc3aebc1caee8e050d18877d931121eca98d9862a06285d",
+      "canonical_sha256": "0f06cc531b0637ef3a70c42e661bcec9731df5e1e0df253e8f33ece04cf9bbd8",
+      "stage_bytes": {
+        "ROUTING": 15405,
+        "RESIDUAL": 5003,
+        "EXTRACTION": 279144
+      }
+    }
+  ],
+  "method_count": 50,
+  "methods": [
+    {
+      "id": "exact-text",
+      "hypothesis": "Refer to the first identical span while preserving independent citation coordinates",
+      "domain": "request representation",
+      "test": "Encode, independently decode, and deep-compare every request field. Includes original system prompt; experimental encodings except exact and nested omit model-facing decoder instructions.",
+      "decision": "supported-default",
+      "reason": "A short packet stays inline. Four holdout inputs and one blind reader pair supported this narrow change.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_bytes": 74165,
+          "candidate_bytes": 71633,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_bytes": 310717,
+          "candidate_bytes": 292648,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_bytes": 313674,
+          "candidate_bytes": 263238,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_bytes": 421588,
+          "candidate_bytes": 314207,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_bytes": 338977,
+          "candidate_bytes": 292566,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_bytes": 281782,
+          "candidate_bytes": 216786,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_bytes": 279144,
+          "candidate_bytes": 262153,
+          "exact_round_trip": true
+        }
+      ],
+      "lineage": "previously proposed; exercised in this run"
+    },
+    {
+      "id": "nested-ranges",
+      "hypothesis": "Recover nested source from byte ranges in enclosing inline spans",
+      "domain": "request representation",
+      "test": "Encode, independently decode, and deep-compare every request field. Includes original system prompt; experimental encodings except exact and nested omit model-facing decoder instructions.",
+      "decision": "defer",
+      "reason": "Requires readers to slice UTF-8 across large strings.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_bytes": 74165,
+          "candidate_bytes": 68940,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_bytes": 310717,
+          "candidate_bytes": 290744,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_bytes": 313674,
+          "candidate_bytes": 261676,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_bytes": 421588,
+          "candidate_bytes": 310550,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_bytes": 338977,
+          "candidate_bytes": 290029,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_bytes": 281782,
+          "candidate_bytes": 216040,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_bytes": 279144,
+          "candidate_bytes": 260110,
+          "exact_round_trip": true
+        }
+      ],
+      "lineage": "previously proposed; exercised in this run"
+    },
+    {
+      "id": "columnar",
+      "hypothesis": "Serialize homogeneous object arrays as column names and positional rows",
+      "domain": "request representation",
+      "test": "Encode, independently decode, and deep-compare every request field. Includes original system prompt; experimental encodings except exact and nested omit model-facing decoder instructions.",
+      "decision": "defer",
+      "reason": "Tuple-reading errors have no provider-output comparison.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_bytes": 74165,
+          "candidate_bytes": 72814,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_bytes": 310717,
+          "candidate_bytes": 304346,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_bytes": 313674,
+          "candidate_bytes": 309858,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_bytes": 421588,
+          "candidate_bytes": 415794,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_bytes": 338977,
+          "candidate_bytes": 333753,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_bytes": 281782,
+          "candidate_bytes": 279391,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_bytes": 279144,
+          "candidate_bytes": 272361,
+          "exact_round_trip": true
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "inherit-document",
+      "hypothesis": "Lift the common source document identity into closure scope",
+      "domain": "request representation",
+      "test": "Encode, independently decode, and deep-compare every request field. Includes original system prompt; experimental encodings except exact and nested omit model-facing decoder instructions.",
+      "decision": "candidate",
+      "reason": "Explicit model interpretation and provenance regression needed.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_bytes": 74165,
+          "candidate_bytes": 73383,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_bytes": 310717,
+          "candidate_bytes": 306503,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_bytes": 313674,
+          "candidate_bytes": 309812,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_bytes": 421588,
+          "candidate_bytes": 416670,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_bytes": 338977,
+          "candidate_bytes": 334587,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_bytes": 281782,
+          "candidate_bytes": 279240,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_bytes": 279144,
+          "candidate_bytes": 275106,
+          "exact_round_trip": true
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "derive-end",
+      "hypothesis": "Recompute the end coordinate from the literal UTF-8 byte length",
+      "domain": "request representation",
+      "test": "Encode, independently decode, and deep-compare every request field. Includes original system prompt; experimental encodings except exact and nested omit model-facing decoder instructions.",
+      "decision": "defer",
+      "reason": "Local decode is exact; readers should not count multibyte text.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_bytes": 74165,
+          "candidate_bytes": 73995,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_bytes": 310717,
+          "candidate_bytes": 309854,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_bytes": 313674,
+          "candidate_bytes": 312878,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_bytes": 421588,
+          "candidate_bytes": 420578,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_bytes": 338977,
+          "candidate_bytes": 338076,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_bytes": 281782,
+          "candidate_bytes": 281250,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_bytes": 279144,
+          "candidate_bytes": 278322,
+          "exact_round_trip": true
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "implicit-roles",
+      "hypothesis": "Derive source kind from named role groups, keeping exceptions explicit",
+      "domain": "request representation",
+      "test": "Encode, independently decode, and deep-compare every request field. Includes original system prompt; experimental encodings except exact and nested omit model-facing decoder instructions.",
+      "decision": "candidate",
+      "reason": "Missing-kind semantics require a versioned schema.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_bytes": 74165,
+          "candidate_bytes": 73948,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_bytes": 310717,
+          "candidate_bytes": 309540,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_bytes": 313674,
+          "candidate_bytes": 312601,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_bytes": 421588,
+          "candidate_bytes": 420244,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_bytes": 338977,
+          "candidate_bytes": 337756,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_bytes": 281782,
+          "candidate_bytes": 281096,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_bytes": 279144,
+          "candidate_bytes": 278028,
+          "exact_round_trip": true
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "delta-offsets",
+      "hypothesis": "Delta-code ordered span starts and encode lengths instead of end offsets",
+      "domain": "request representation",
+      "test": "Encode, independently decode, and deep-compare every request field. Includes original system prompt; experimental encodings except exact and nested omit model-facing decoder instructions.",
+      "decision": "defer",
+      "reason": "A reader must accumulate coordinates across records.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_bytes": 74165,
+          "candidate_bytes": 74144,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_bytes": 310717,
+          "candidate_bytes": 310560,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_bytes": 313674,
+          "candidate_bytes": 313536,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_bytes": 421588,
+          "candidate_bytes": 421415,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_bytes": 338977,
+          "candidate_bytes": 338821,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_bytes": 281782,
+          "candidate_bytes": 281704,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_bytes": 279144,
+          "candidate_bytes": 279004,
+          "exact_round_trip": true
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "enum-dictionary",
+      "hypothesis": "Intern repeated relation, family and other controlled scalar values",
+      "domain": "request representation",
+      "test": "Encode, independently decode, and deep-compare every request field. Includes original system prompt; experimental encodings except exact and nested omit model-facing decoder instructions.",
+      "decision": "defer",
+      "reason": "Code lookups add work when emitting controlled vocabulary.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_bytes": 74165,
+          "candidate_bytes": 73014,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_bytes": 310717,
+          "candidate_bytes": 309451,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_bytes": 313674,
+          "candidate_bytes": 310453,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_bytes": 421588,
+          "candidate_bytes": 420074,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_bytes": 338977,
+          "candidate_bytes": 337472,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_bytes": 281782,
+          "candidate_bytes": 278714,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_bytes": 279144,
+          "candidate_bytes": 277409,
+          "exact_round_trip": true
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "subtree-reuse",
+      "hypothesis": "Share identical complete structured subtrees through a local object table",
+      "domain": "request representation",
+      "test": "Encode, independently decode, and deep-compare every request field. Includes original system prompt; experimental encodings except exact and nested omit model-facing decoder instructions.",
+      "decision": "defer",
+      "reason": "Nested high-fanout constraints require reader trials.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_bytes": 74165,
+          "candidate_bytes": 71582,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_bytes": 310717,
+          "candidate_bytes": 307385,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_bytes": 313674,
+          "candidate_bytes": 309098,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_bytes": 421588,
+          "candidate_bytes": 419005,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_bytes": 338977,
+          "candidate_bytes": 336394,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_bytes": 281782,
+          "candidate_bytes": 277206,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_bytes": 279144,
+          "candidate_bytes": 276561,
+          "exact_round_trip": true
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "prefix-factor",
+      "hypothesis": "Factor common lexical prefixes across neighboring schema enumeration strings",
+      "domain": "request representation",
+      "test": "Encode, independently decode, and deep-compare every request field. Includes original system prompt; experimental encodings except exact and nested omit model-facing decoder instructions.",
+      "decision": "defer",
+      "reason": "The reader reconstructs full legal subtype names.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_bytes": 74165,
+          "candidate_bytes": 74059,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_bytes": 310717,
+          "candidate_bytes": 310625,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_bytes": 313674,
+          "candidate_bytes": 313582,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_bytes": 421588,
+          "candidate_bytes": 421482,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_bytes": 338977,
+          "candidate_bytes": 338871,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_bytes": 281782,
+          "candidate_bytes": 281690,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_bytes": 279144,
+          "candidate_bytes": 279038,
+          "exact_round_trip": true
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "family-projection",
+      "hypothesis": "Derive routed response fact and subtype lists from family contracts",
+      "domain": "request representation",
+      "test": "Encode, independently decode, and deep-compare every request field. Includes original system prompt; experimental encodings except exact and nested omit model-facing decoder instructions.",
+      "decision": "candidate",
+      "reason": "Use exclusively on byte-equivalent ordered lists.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_bytes": 74165,
+          "candidate_bytes": 73983,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_bytes": 310717,
+          "candidate_bytes": 310309,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_bytes": 313674,
+          "candidate_bytes": 313157,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_bytes": 421588,
+          "candidate_bytes": 421406,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_bytes": 338977,
+          "candidate_bytes": 338795,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_bytes": 281782,
+          "candidate_bytes": 281265,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_bytes": 279144,
+          "candidate_bytes": 278962,
+          "exact_round_trip": true
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "coverage-product",
+      "hypothesis": "Express the complete fact-by-status grid as a Cartesian product",
+      "domain": "request representation",
+      "test": "Encode, independently decode, and deep-compare every request field. Includes original system prompt; experimental encodings except exact and nested omit model-facing decoder instructions.",
+      "decision": "candidate",
+      "reason": "Needs coverage-vector emission tests on broad families.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_bytes": 74165,
+          "candidate_bytes": 74152,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_bytes": 310717,
+          "candidate_bytes": 310634,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_bytes": 313674,
+          "candidate_bytes": 313276,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_bytes": 421588,
+          "candidate_bytes": 421575,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_bytes": 338977,
+          "candidate_bytes": 338964,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_bytes": 281782,
+          "candidate_bytes": 281384,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_bytes": 279144,
+          "candidate_bytes": 279131,
+          "exact_round_trip": true
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "raw-frames",
+      "hypothesis": "Frame raw source as byte-length-delimited UTF-8 after a JSON header",
+      "domain": "request representation",
+      "test": "Encode, independently decode, and deep-compare every request field. Includes original system prompt; experimental encodings except exact and nested omit model-facing decoder instructions.",
+      "decision": "defer",
+      "reason": "Provider consumes text; local frame parsing is unavailable to it.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_bytes": 74165,
+          "candidate_bytes": 74151,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_bytes": 310717,
+          "candidate_bytes": 310336,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_bytes": 313674,
+          "candidate_bytes": 313376,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_bytes": 421588,
+          "candidate_bytes": 420714,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_bytes": 338977,
+          "candidate_bytes": 338425,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_bytes": 281782,
+          "candidate_bytes": 281481,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_bytes": 279144,
+          "candidate_bytes": 278810,
+          "exact_round_trip": true
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "word-glossary",
+      "hypothesis": "Dictionary-code repeated legal words inside the evidence text",
+      "domain": "request representation",
+      "test": "Encode, independently decode, and deep-compare every request field. Includes original system prompt; experimental encodings except exact and nested omit model-facing decoder instructions.",
+      "decision": "reject",
+      "reason": "A direct quote has to be reconstructed word by word.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_bytes": 74165,
+          "candidate_bytes": 71174,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_bytes": 310717,
+          "candidate_bytes": 269971,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_bytes": 313674,
+          "candidate_bytes": 268277,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_bytes": 421588,
+          "candidate_bytes": 353087,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_bytes": 338977,
+          "candidate_bytes": 290483,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_bytes": 281782,
+          "candidate_bytes": 242380,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_bytes": 279144,
+          "candidate_bytes": 243854,
+          "exact_round_trip": true
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "key-legend",
+      "hypothesis": "Abbreviate repeated JSON property names with an in-request legend",
+      "domain": "request representation",
+      "test": "Encode, independently decode, and deep-compare every request field. Includes original system prompt; experimental encodings except exact and nested omit model-facing decoder instructions.",
+      "decision": "defer",
+      "reason": "Aliases per document change the model-facing grammar.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_bytes": 74165,
+          "candidate_bytes": 71541,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_bytes": 310717,
+          "candidate_bytes": 303756,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_bytes": 313674,
+          "candidate_bytes": 309363,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_bytes": 421588,
+          "candidate_bytes": 416144,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_bytes": 338977,
+          "candidate_bytes": 333893,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_bytes": 281782,
+          "candidate_bytes": 278371,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_bytes": 279144,
+          "candidate_bytes": 273130,
+          "exact_round_trip": true
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "binary-codec",
+      "hypothesis": "Deflate and base64 the entire packet and test local round trip",
+      "domain": "request representation",
+      "test": "Encode, independently decode, and deep-compare every request field. Includes original system prompt; experimental encodings except exact and nested omit model-facing decoder instructions.",
+      "decision": "reject",
+      "reason": "The CLI prohibits executable tools and supplies no decoder.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_bytes": 74165,
+          "candidate_bytes": 27259,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_bytes": 310717,
+          "candidate_bytes": 106543,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_bytes": 313674,
+          "candidate_bytes": 106559,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_bytes": 421588,
+          "candidate_bytes": 125131,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_bytes": 338977,
+          "candidate_bytes": 118759,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_bytes": 281782,
+          "candidate_bytes": 97559,
+          "exact_round_trip": true
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_bytes": 279144,
+          "candidate_bytes": 98651,
+          "exact_round_trip": true
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "owned-only",
+      "hypothesis": "Restrict evidence to the owned section and its operative units",
+      "domain": "evidence selection",
+      "test": "Exact pre-indexed quotations at their selected canonical byte positions within the baseline closure; separate complete role/range retention. Sizes cover evidence only.",
+      "decision": "reject",
+      "reason": "Local text can name a consideration amount or condition defined elsewhere.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_evidence_bytes": 24875,
+          "candidate_evidence_bytes": 6682,
+          "anchored_quotes_tested": 1,
+          "anchored_quotes_missing": 1,
+          "first_missing": {
+            "text": "$58.00 per Share, in cash, without interest",
+            "range": [
+              4558,
+              4601
+            ]
+          },
+          "input_roles": 10,
+          "intact_role_ranges": 4
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_evidence_bytes": 249745,
+          "candidate_evidence_bytes": 8621,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 4,
+          "first_missing": {
+            "text": "a majority of Shares outstanding",
+            "range": [
+              262165,
+              262197
+            ]
+          },
+          "input_roles": 49,
+          "intact_role_ranges": 5
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_evidence_bytes": 267498,
+          "candidate_evidence_bytes": 6551,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 4,
+          "first_missing": {
+            "text": "$330.00 per share in cash, without interest",
+            "range": [
+              12121,
+              12164
+            ]
+          },
+          "input_roles": 45,
+          "intact_role_ranges": 6
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_evidence_bytes": 374085,
+          "candidate_evidence_bytes": 10335,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 4,
+          "first_missing": {
+            "text": "subject to official notice of issuance",
+            "range": [
+              378716,
+              378754
+            ]
+          },
+          "input_roles": 57,
+          "intact_role_ranges": 8
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_evidence_bytes": 291232,
+          "candidate_evidence_bytes": 8826,
+          "anchored_quotes_tested": 2,
+          "anchored_quotes_missing": 2,
+          "first_missing": {
+            "text": "$5.00 per share",
+            "range": [
+              5140,
+              5155
+            ]
+          },
+          "input_roles": 51,
+          "intact_role_ranges": 6
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_evidence_bytes": 235138,
+          "candidate_evidence_bytes": 5794,
+          "anchored_quotes_tested": 3,
+          "anchored_quotes_missing": 2,
+          "first_missing": {
+            "text": "March 3, 2021",
+            "range": [
+              218378,
+              218391
+            ]
+          },
+          "input_roles": 30,
+          "intact_role_ranges": 6
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_evidence_bytes": 225054,
+          "candidate_evidence_bytes": 7250,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 4,
+          "first_missing": {
+            "text": "$76.00 per Share",
+            "range": [
+              4340,
+              4356
+            ]
+          },
+          "input_roles": 47,
+          "intact_role_ranges": 6
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "bm25",
+      "hypothesis": "Retrieve the three highest BM25-ranked spans for the routed family and section heading",
+      "domain": "evidence selection",
+      "test": "Exact pre-indexed quotations at their selected canonical byte positions within the baseline closure; separate complete role/range retention. Sizes cover evidence only.",
+      "decision": "reject",
+      "reason": "A small lexical search result cannot establish coverage of the routed section.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_evidence_bytes": 24875,
+          "candidate_evidence_bytes": 6431,
+          "anchored_quotes_tested": 1,
+          "anchored_quotes_missing": 1,
+          "first_missing": {
+            "text": "$58.00 per Share, in cash, without interest",
+            "range": [
+              4558,
+              4601
+            ]
+          },
+          "input_roles": 10,
+          "intact_role_ranges": 3
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_evidence_bytes": 249745,
+          "candidate_evidence_bytes": 6584,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 4,
+          "first_missing": {
+            "text": "a majority of Shares outstanding",
+            "range": [
+              262165,
+              262197
+            ]
+          },
+          "input_roles": 49,
+          "intact_role_ranges": 3
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_evidence_bytes": 267498,
+          "candidate_evidence_bytes": 4488,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 4,
+          "first_missing": {
+            "text": "$330.00 per share in cash, without interest",
+            "range": [
+              12121,
+              12164
+            ]
+          },
+          "input_roles": 45,
+          "intact_role_ranges": 3
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_evidence_bytes": 374085,
+          "candidate_evidence_bytes": 8541,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 4,
+          "first_missing": {
+            "text": "subject to official notice of issuance",
+            "range": [
+              378716,
+              378754
+            ]
+          },
+          "input_roles": 57,
+          "intact_role_ranges": 3
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_evidence_bytes": 291232,
+          "candidate_evidence_bytes": 6111,
+          "anchored_quotes_tested": 2,
+          "anchored_quotes_missing": 2,
+          "first_missing": {
+            "text": "$5.00 per share",
+            "range": [
+              5140,
+              5155
+            ]
+          },
+          "input_roles": 51,
+          "intact_role_ranges": 3
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_evidence_bytes": 235138,
+          "candidate_evidence_bytes": 2770,
+          "anchored_quotes_tested": 3,
+          "anchored_quotes_missing": 2,
+          "first_missing": {
+            "text": "March 3, 2021",
+            "range": [
+              218378,
+              218391
+            ]
+          },
+          "input_roles": 30,
+          "intact_role_ranges": 3
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_evidence_bytes": 225054,
+          "candidate_evidence_bytes": 5116,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 4,
+          "first_missing": {
+            "text": "$76.00 per Share",
+            "range": [
+              4340,
+              4356
+            ]
+          },
+          "input_roles": 47,
+          "intact_role_ranges": 3
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "explicit-edges",
+      "hypothesis": "Follow only explicitly numbered direct references from the owned section",
+      "domain": "evidence selection",
+      "test": "Exact pre-indexed quotations at their selected canonical byte positions within the baseline closure; separate complete role/range retention. Sizes cover evidence only.",
+      "decision": "defer",
+      "reason": "Transitive definitions and references may supply material qualifications.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_evidence_bytes": 24875,
+          "candidate_evidence_bytes": 23693,
+          "anchored_quotes_tested": 1,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 10,
+          "intact_role_ranges": 9
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_evidence_bytes": 249745,
+          "candidate_evidence_bytes": 94442,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 49,
+          "intact_role_ranges": 12
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_evidence_bytes": 267498,
+          "candidate_evidence_bytes": 74676,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 3,
+          "first_missing": {
+            "text": "$330.00 per share in cash, without interest",
+            "range": [
+              12121,
+              12164
+            ]
+          },
+          "input_roles": 45,
+          "intact_role_ranges": 11
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_evidence_bytes": 374085,
+          "candidate_evidence_bytes": 131474,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 4,
+          "first_missing": {
+            "text": "subject to official notice of issuance",
+            "range": [
+              378716,
+              378754
+            ]
+          },
+          "input_roles": 57,
+          "intact_role_ranges": 17
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_evidence_bytes": 291232,
+          "candidate_evidence_bytes": 76081,
+          "anchored_quotes_tested": 2,
+          "anchored_quotes_missing": 1,
+          "first_missing": {
+            "text": "$10,000,000",
+            "range": [
+              265853,
+              265864
+            ]
+          },
+          "input_roles": 51,
+          "intact_role_ranges": 13
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_evidence_bytes": 235138,
+          "candidate_evidence_bytes": 76085,
+          "anchored_quotes_tested": 3,
+          "anchored_quotes_missing": 1,
+          "first_missing": {
+            "text": "March 3, 2021",
+            "range": [
+              218378,
+              218391
+            ]
+          },
+          "input_roles": 30,
+          "intact_role_ranges": 12
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_evidence_bytes": 225054,
+          "candidate_evidence_bytes": 74407,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 1,
+          "first_missing": {
+            "text": "additional three months",
+            "range": [
+              189525,
+              189548
+            ]
+          },
+          "input_roles": 47,
+          "intact_role_ranges": 12
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "amount-windows",
+      "hypothesis": "Retrieve character windows around monetary mentions for terms work",
+      "domain": "evidence selection",
+      "test": "Exact pre-indexed quotations at their selected canonical byte positions within the baseline closure; separate complete role/range retention. Sizes cover evidence only.",
+      "decision": "scope-only",
+      "reason": "Potential locator for price research; insufficient for complete extraction.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_evidence_bytes": 24875,
+          "candidate_evidence_bytes": 491,
+          "anchored_quotes_tested": 1,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 10,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_evidence_bytes": 249745,
+          "candidate_evidence_bytes": 14565,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 2,
+          "first_missing": {
+            "text": "a majority of Shares outstanding",
+            "range": [
+              262165,
+              262197
+            ]
+          },
+          "input_roles": 49,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_evidence_bytes": 267498,
+          "candidate_evidence_bytes": 7166,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 2,
+          "first_missing": {
+            "text": "Company Requisite Vote",
+            "range": [
+              229808,
+              229830
+            ]
+          },
+          "input_roles": 45,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_evidence_bytes": 374085,
+          "candidate_evidence_bytes": 23923,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 2,
+          "first_missing": {
+            "text": "subject to official notice of issuance",
+            "range": [
+              378716,
+              378754
+            ]
+          },
+          "input_roles": 57,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_evidence_bytes": 291232,
+          "candidate_evidence_bytes": 9926,
+          "anchored_quotes_tested": 2,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 51,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_evidence_bytes": 235138,
+          "candidate_evidence_bytes": 14875,
+          "anchored_quotes_tested": 3,
+          "anchored_quotes_missing": 2,
+          "first_missing": {
+            "text": "accepted for payment",
+            "range": [
+              217877,
+              217897
+            ]
+          },
+          "input_roles": 30,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_evidence_bytes": 225054,
+          "candidate_evidence_bytes": 15824,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 1,
+          "first_missing": {
+            "text": "additional three months",
+            "range": [
+              189525,
+              189548
+            ]
+          },
+          "input_roles": 47,
+          "intact_role_ranges": 0
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "bookends",
+      "hypothesis": "Keep a head and tail fragment of each source passage",
+      "domain": "evidence selection",
+      "test": "Exact pre-indexed quotations at their selected canonical byte positions within the baseline closure; separate complete role/range retention. Sizes cover evidence only.",
+      "decision": "reject",
+      "reason": "Interior exceptions and operative terms can disappear.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_evidence_bytes": 24875,
+          "candidate_evidence_bytes": 9569,
+          "anchored_quotes_tested": 1,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 10,
+          "intact_role_ranges": 4
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_evidence_bytes": 249745,
+          "candidate_evidence_bytes": 58337,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 4,
+          "first_missing": {
+            "text": "a majority of Shares outstanding",
+            "range": [
+              262165,
+              262197
+            ]
+          },
+          "input_roles": 49,
+          "intact_role_ranges": 6
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_evidence_bytes": 267498,
+          "candidate_evidence_bytes": 53130,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 4,
+          "first_missing": {
+            "text": "$330.00 per share in cash, without interest",
+            "range": [
+              12121,
+              12164
+            ]
+          },
+          "input_roles": 45,
+          "intact_role_ranges": 6
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_evidence_bytes": 374085,
+          "candidate_evidence_bytes": 67363,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 4,
+          "first_missing": {
+            "text": "subject to official notice of issuance",
+            "range": [
+              378716,
+              378754
+            ]
+          },
+          "input_roles": 57,
+          "intact_role_ranges": 7
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_evidence_bytes": 291232,
+          "candidate_evidence_bytes": 60118,
+          "anchored_quotes_tested": 2,
+          "anchored_quotes_missing": 1,
+          "first_missing": {
+            "text": "$10,000,000",
+            "range": [
+              265853,
+              265864
+            ]
+          },
+          "input_roles": 51,
+          "intact_role_ranges": 6
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_evidence_bytes": 235138,
+          "candidate_evidence_bytes": 35435,
+          "anchored_quotes_tested": 3,
+          "anchored_quotes_missing": 2,
+          "first_missing": {
+            "text": "March 3, 2021",
+            "range": [
+              218378,
+              218391
+            ]
+          },
+          "input_roles": 30,
+          "intact_role_ranges": 3
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_evidence_bytes": 225054,
+          "candidate_evidence_bytes": 53161,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 3,
+          "first_missing": {
+            "text": "additional three months",
+            "range": [
+              189525,
+              189548
+            ]
+          },
+          "input_roles": 47,
+          "intact_role_ranges": 10
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "glossary-demand",
+      "hypothesis": "Send a glossary entry only when its declared term appears in the owned section",
+      "domain": "evidence selection",
+      "test": "Exact pre-indexed quotations at their selected canonical byte positions within the baseline closure; separate complete role/range retention. Sizes cover evidence only.",
+      "decision": "defer",
+      "reason": "A pointer to an introduction can be needed even where its wording is indirect.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_evidence_bytes": 24875,
+          "candidate_evidence_bytes": 24178,
+          "anchored_quotes_tested": 1,
+          "anchored_quotes_missing": 1,
+          "first_missing": {
+            "text": "$58.00 per Share, in cash, without interest",
+            "range": [
+              4558,
+              4601
+            ]
+          },
+          "input_roles": 10,
+          "intact_role_ranges": 9
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_evidence_bytes": 249745,
+          "candidate_evidence_bytes": 186395,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 1,
+          "first_missing": {
+            "text": "a majority of Shares outstanding",
+            "range": [
+              262165,
+              262197
+            ]
+          },
+          "input_roles": 49,
+          "intact_role_ranges": 46
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_evidence_bytes": 267498,
+          "candidate_evidence_bytes": 213218,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 45,
+          "intact_role_ranges": 42
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_evidence_bytes": 374085,
+          "candidate_evidence_bytes": 268333,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 57,
+          "intact_role_ranges": 51
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_evidence_bytes": 291232,
+          "candidate_evidence_bytes": 246560,
+          "anchored_quotes_tested": 2,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 51,
+          "intact_role_ranges": 49
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_evidence_bytes": 235138,
+          "candidate_evidence_bytes": 165945,
+          "anchored_quotes_tested": 3,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 30,
+          "intact_role_ranges": 25
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_evidence_bytes": 225054,
+          "candidate_evidence_bytes": 168992,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 47,
+          "intact_role_ranges": 44
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "fuzzy-dedup",
+      "hypothesis": "Treat highly similar passages as duplicates using word-trigram Jaccard",
+      "domain": "evidence selection",
+      "test": "Exact pre-indexed quotations at their selected canonical byte positions within the baseline closure; separate complete role/range retention. Sizes cover evidence only.",
+      "decision": "reject",
+      "reason": "Near-identical language can differ in amount, actor or polarity; role IDs disappear.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_evidence_bytes": 24875,
+          "candidate_evidence_bytes": 21813,
+          "anchored_quotes_tested": 1,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 10,
+          "intact_role_ranges": 9
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_evidence_bytes": 249745,
+          "candidate_evidence_bytes": 227995,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 49,
+          "intact_role_ranges": 44
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_evidence_bytes": 267498,
+          "candidate_evidence_bytes": 215883,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 45,
+          "intact_role_ranges": 42
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_evidence_bytes": 374085,
+          "candidate_evidence_bytes": 264242,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 57,
+          "intact_role_ranges": 50
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_evidence_bytes": 291232,
+          "candidate_evidence_bytes": 243648,
+          "anchored_quotes_tested": 2,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 51,
+          "intact_role_ranges": 48
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_evidence_bytes": 235138,
+          "candidate_evidence_bytes": 168317,
+          "anchored_quotes_tested": 3,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 30,
+          "intact_role_ranges": 25
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_evidence_bytes": 225054,
+          "candidate_evidence_bytes": 206886,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 47,
+          "intact_role_ranges": 44
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "override-chain",
+      "hypothesis": "Index qualification and override language as the primary source for exceptions",
+      "domain": "evidence selection",
+      "test": "Exact pre-indexed quotations at their selected canonical byte positions within the baseline closure; separate complete role/range retention. Sizes cover evidence only.",
+      "decision": "scope-only",
+      "reason": "Helpful to find candidate exceptions, incomplete as an extraction input.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_evidence_bytes": 24875,
+          "candidate_evidence_bytes": 9426,
+          "anchored_quotes_tested": 1,
+          "anchored_quotes_missing": 1,
+          "first_missing": {
+            "text": "$58.00 per Share, in cash, without interest",
+            "range": [
+              4558,
+              4601
+            ]
+          },
+          "input_roles": 10,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_evidence_bytes": 249745,
+          "candidate_evidence_bytes": 91712,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 3,
+          "first_missing": {
+            "text": "a majority of Shares outstanding",
+            "range": [
+              262165,
+              262197
+            ]
+          },
+          "input_roles": 49,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_evidence_bytes": 267498,
+          "candidate_evidence_bytes": 94731,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 4,
+          "first_missing": {
+            "text": "$330.00 per share in cash, without interest",
+            "range": [
+              12121,
+              12164
+            ]
+          },
+          "input_roles": 45,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_evidence_bytes": 374085,
+          "candidate_evidence_bytes": 124250,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 3,
+          "first_missing": {
+            "text": "another period of sixty (60) days",
+            "range": [
+              385126,
+              385159
+            ]
+          },
+          "input_roles": 57,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_evidence_bytes": 291232,
+          "candidate_evidence_bytes": 97729,
+          "anchored_quotes_tested": 2,
+          "anchored_quotes_missing": 2,
+          "first_missing": {
+            "text": "$5.00 per share",
+            "range": [
+              5140,
+              5155
+            ]
+          },
+          "input_roles": 51,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_evidence_bytes": 235138,
+          "candidate_evidence_bytes": 85725,
+          "anchored_quotes_tested": 3,
+          "anchored_quotes_missing": 2,
+          "first_missing": {
+            "text": "accepted for payment",
+            "range": [
+              217877,
+              217897
+            ]
+          },
+          "input_roles": 30,
+          "intact_role_ranges": 1
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_evidence_bytes": 225054,
+          "candidate_evidence_bytes": 81042,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 2,
+          "first_missing": {
+            "text": "$138,000,000",
+            "range": [
+              197495,
+              197507
+            ]
+          },
+          "input_roles": 47,
+          "intact_role_ranges": 0
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "canonical-once",
+      "hypothesis": "Supply the entire canonical agreement once as the only source range",
+      "domain": "evidence selection",
+      "test": "Exact pre-indexed quotations at their selected canonical byte positions within the baseline closure; separate complete role/range retention. Sizes cover evidence only.",
+      "decision": "provider-dependent",
+      "reason": "Wider source coverage but all role-specific citations disappear. An API with a cached document has a different cost model.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_evidence_bytes": 24875,
+          "candidate_evidence_bytes": 348620,
+          "anchored_quotes_tested": 1,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 10,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_evidence_bytes": 249745,
+          "candidate_evidence_bytes": 268566,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 49,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_evidence_bytes": 267498,
+          "candidate_evidence_bytes": 305651,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 45,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_evidence_bytes": 374085,
+          "candidate_evidence_bytes": 423411,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 57,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_evidence_bytes": 291232,
+          "candidate_evidence_bytes": 438652,
+          "anchored_quotes_tested": 2,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 51,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_evidence_bytes": 235138,
+          "candidate_evidence_bytes": 294566,
+          "anchored_quotes_tested": 3,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 30,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_evidence_bytes": 225054,
+          "candidate_evidence_bytes": 314247,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 47,
+          "intact_role_ranges": 0
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "phrase-index",
+      "hypothesis": "Use exact pre-indexed research quotations and identified canonical positions as the sole evidence",
+      "domain": "evidence selection",
+      "test": "Exact pre-indexed quotations at their selected canonical byte positions within the baseline closure; separate complete role/range retention. Sizes cover evidence only.",
+      "decision": "scope-only",
+      "reason": "Great for finding already known passages. It cannot discover omitted terms or reconstruct a full clause.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_evidence_bytes": 24875,
+          "candidate_evidence_bytes": 889,
+          "anchored_quotes_tested": 1,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 10,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_evidence_bytes": 249745,
+          "candidate_evidence_bytes": 762,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 49,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_evidence_bytes": 267498,
+          "candidate_evidence_bytes": 976,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 45,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_evidence_bytes": 374085,
+          "candidate_evidence_bytes": 827,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 57,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_evidence_bytes": 291232,
+          "candidate_evidence_bytes": 786,
+          "anchored_quotes_tested": 2,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 51,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_evidence_bytes": 235138,
+          "candidate_evidence_bytes": 752,
+          "anchored_quotes_tested": 3,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 30,
+          "intact_role_ranges": 0
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_evidence_bytes": 225054,
+          "candidate_evidence_bytes": 891,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 47,
+          "intact_role_ranges": 0
+        }
+      ],
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "route-by-rule",
+      "hypothesis": "Decide high-confidence family routes from provenance-tagged rules",
+      "domain": "registered pipeline behavior",
+      "test": "Real request builder, fixed upstream family where a model is requested, intercepted before an extraction answer.",
+      "decision": "ablation-only",
+      "reason": "A family match against the specified family is an input sanity check, not a recall audit of other families. Persisting deterministic routes requires a supported storage representation.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "stage_bytes": {
+            "RESIDUAL": 5781,
+            "EXTRACTION": 74165
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              2,
+              4
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "stage_bytes": {
+            "ROUTING": 15061,
+            "RESIDUAL": 4082,
+            "EXTRACTION": 310717
+          },
+          "emitted": {
+            "family_contracts": [
+              "TERMINATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              1,
+              3,
+              41
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "stage_bytes": {
+            "ROUTING": 14793,
+            "RESIDUAL": 4061,
+            "EXTRACTION": 313674
+          },
+          "emitted": {
+            "family_contracts": [
+              "CLOSING_CONDITIONS"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              3,
+              3,
+              36
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "stage_bytes": {
+            "ROUTING": 16883,
+            "RESIDUAL": 6268,
+            "EXTRACTION": 421588
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              4,
+              6,
+              43
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "stage_bytes": {
+            "ROUTING": 15744,
+            "RESIDUAL": 5249,
+            "EXTRACTION": 338977
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              3,
+              42
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "stage_bytes": {
+            "ROUTING": 13952,
+            "RESIDUAL": 2980,
+            "EXTRACTION": 281782
+          },
+          "emitted": {
+            "family_contracts": [
+              "CLOSING_CONDITIONS"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              5,
+              19
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "stage_bytes": {
+            "RESIDUAL": 5003,
+            "EXTRACTION": 279144
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              4,
+              37
+            ]
+          },
+          "holds": []
+        }
+      ],
+      "lineage": "previously proposed; exercised in this run"
+    },
+    {
+      "id": "merge-residual",
+      "hypothesis": "Ask for paragraph disposition in an unsplit extraction call",
+      "domain": "registered pipeline behavior",
+      "test": "Real request builder, fixed upstream family where a model is requested, intercepted before an extraction answer.",
+      "decision": "ablation-only",
+      "reason": "Counted actual outgoing calls. Coverage and accepted facts require response comparisons.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "stage_bytes": {
+            "ROUTING": 16063,
+            "EXTRACTION": 76467
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              2,
+              4
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "stage_bytes": {
+            "ROUTING": 15061,
+            "EXTRACTION": 312277
+          },
+          "emitted": {
+            "family_contracts": [
+              "TERMINATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              1,
+              3,
+              41
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "stage_bytes": {
+            "ROUTING": 14793,
+            "EXTRACTION": 315446
+          },
+          "emitted": {
+            "family_contracts": [
+              "CLOSING_CONDITIONS"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              3,
+              3,
+              36
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "stage_bytes": {
+            "ROUTING": 16883,
+            "EXTRACTION": 423466
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              4,
+              6,
+              43
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "stage_bytes": {
+            "ROUTING": 15744,
+            "EXTRACTION": 340961
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              3,
+              42
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "stage_bytes": {
+            "ROUTING": 13952,
+            "EXTRACTION": 283342
+          },
+          "emitted": {
+            "family_contracts": [
+              "CLOSING_CONDITIONS"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              5,
+              19
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "stage_bytes": {
+            "ROUTING": 15405,
+            "EXTRACTION": 281340
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              4,
+              37
+            ]
+          },
+          "holds": []
+        }
+      ],
+      "lineage": "previously proposed; exercised in this run"
+    },
+    {
+      "id": "derived-statement",
+      "hypothesis": "Have the compiler derive legal statements from the owned components",
+      "domain": "registered pipeline behavior",
+      "test": "Real request builder, fixed upstream family where a model is requested, intercepted before an extraction answer.",
+      "decision": "ablation-only",
+      "reason": "Captures the change in request contract. Any output-byte saving requires answers.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "stage_bytes": {
+            "ROUTING": 16063,
+            "RESIDUAL": 5781,
+            "EXTRACTION": 74236
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              2,
+              4
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "stage_bytes": {
+            "ROUTING": 15061,
+            "RESIDUAL": 4082,
+            "EXTRACTION": 310788
+          },
+          "emitted": {
+            "family_contracts": [
+              "TERMINATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              1,
+              3,
+              41
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "stage_bytes": {
+            "ROUTING": 14793,
+            "RESIDUAL": 4061,
+            "EXTRACTION": 313745
+          },
+          "emitted": {
+            "family_contracts": [
+              "CLOSING_CONDITIONS"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              3,
+              3,
+              36
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "stage_bytes": {
+            "ROUTING": 16883,
+            "RESIDUAL": 6268,
+            "EXTRACTION": 421659
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              4,
+              6,
+              43
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "stage_bytes": {
+            "ROUTING": 15744,
+            "RESIDUAL": 5249,
+            "EXTRACTION": 339048
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              3,
+              42
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "stage_bytes": {
+            "ROUTING": 13952,
+            "RESIDUAL": 2980,
+            "EXTRACTION": 281853
+          },
+          "emitted": {
+            "family_contracts": [
+              "CLOSING_CONDITIONS"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              5,
+              19
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "stage_bytes": {
+            "ROUTING": 15405,
+            "RESIDUAL": 5003,
+            "EXTRACTION": 279215
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              4,
+              37
+            ]
+          },
+          "holds": []
+        }
+      ],
+      "lineage": "previously proposed; exercised in this run"
+    },
+    {
+      "id": "fact-guidance",
+      "hypothesis": "Tell the extractor an advisory fact budget based on operative bytes",
+      "domain": "registered pipeline behavior",
+      "test": "Real request builder, fixed upstream family where a model is requested, intercepted before an extraction answer.",
+      "decision": "ablation-only",
+      "reason": "Additional input could improve recall or anchor a model on the wrong count.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "stage_bytes": {
+            "ROUTING": 16063,
+            "RESIDUAL": 5781,
+            "EXTRACTION": 74616
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              2,
+              4
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "stage_bytes": {
+            "ROUTING": 15061,
+            "RESIDUAL": 4082,
+            "EXTRACTION": 311168
+          },
+          "emitted": {
+            "family_contracts": [
+              "TERMINATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              1,
+              3,
+              41
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "stage_bytes": {
+            "ROUTING": 14793,
+            "RESIDUAL": 4061,
+            "EXTRACTION": 314125
+          },
+          "emitted": {
+            "family_contracts": [
+              "CLOSING_CONDITIONS"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              3,
+              3,
+              36
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "stage_bytes": {
+            "ROUTING": 16883,
+            "RESIDUAL": 6268,
+            "EXTRACTION": 422040
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              4,
+              6,
+              43
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "stage_bytes": {
+            "ROUTING": 15744,
+            "RESIDUAL": 5249,
+            "EXTRACTION": 339428
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              3,
+              42
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "stage_bytes": {
+            "ROUTING": 13952,
+            "RESIDUAL": 2980,
+            "EXTRACTION": 282231
+          },
+          "emitted": {
+            "family_contracts": [
+              "CLOSING_CONDITIONS"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              5,
+              19
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "stage_bytes": {
+            "ROUTING": 15405,
+            "RESIDUAL": 5003,
+            "EXTRACTION": 279595
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              4,
+              37
+            ]
+          },
+          "holds": []
+        }
+      ],
+      "lineage": "previously proposed; exercised in this run"
+    },
+    {
+      "id": "fact-lines",
+      "hypothesis": "Stream completed proposals as JSON Lines so a cap can preserve a prefix",
+      "domain": "registered pipeline behavior",
+      "test": "Real request builder, fixed upstream family where a model is requested, intercepted before an extraction answer.",
+      "decision": "ablation-only",
+      "reason": "Changes output protocol; recovery separately tested as a control with truncated lines.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "stage_bytes": {
+            "ROUTING": 16063,
+            "RESIDUAL": 5781,
+            "EXTRACTION": 75080
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "lines",
+            "source_role_counts": [
+              2,
+              2,
+              4
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "stage_bytes": {
+            "ROUTING": 15061,
+            "RESIDUAL": 4082,
+            "EXTRACTION": 311632
+          },
+          "emitted": {
+            "family_contracts": [
+              "TERMINATION"
+            ],
+            "answer_mode": "lines",
+            "source_role_counts": [
+              1,
+              3,
+              41
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "stage_bytes": {
+            "ROUTING": 14793,
+            "RESIDUAL": 4061,
+            "EXTRACTION": 314589
+          },
+          "emitted": {
+            "family_contracts": [
+              "CLOSING_CONDITIONS"
+            ],
+            "answer_mode": "lines",
+            "source_role_counts": [
+              3,
+              3,
+              36
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "stage_bytes": {
+            "ROUTING": 16883,
+            "RESIDUAL": 6268,
+            "EXTRACTION": 422503
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "lines",
+            "source_role_counts": [
+              4,
+              6,
+              43
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "stage_bytes": {
+            "ROUTING": 15744,
+            "RESIDUAL": 5249,
+            "EXTRACTION": 339892
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "lines",
+            "source_role_counts": [
+              2,
+              3,
+              42
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "stage_bytes": {
+            "ROUTING": 13952,
+            "RESIDUAL": 2980,
+            "EXTRACTION": 282697
+          },
+          "emitted": {
+            "family_contracts": [
+              "CLOSING_CONDITIONS"
+            ],
+            "answer_mode": "lines",
+            "source_role_counts": [
+              2,
+              5,
+              19
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "stage_bytes": {
+            "ROUTING": 15405,
+            "RESIDUAL": 5003,
+            "EXTRACTION": 280059
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "lines",
+            "source_role_counts": [
+              2,
+              4,
+              37
+            ]
+          },
+          "holds": []
+        }
+      ],
+      "lineage": "previously proposed; exercised in this run"
+    },
+    {
+      "id": "output-offsets",
+      "hypothesis": "Ask the extractor to emit character offsets in place of quotation anchors",
+      "domain": "registered pipeline behavior",
+      "test": "Real request builder, fixed upstream family where a model is requested, intercepted before an extraction answer.",
+      "decision": "ablation-only",
+      "reason": "Tested request emission; production model coordinate accuracy remains unmeasured.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "stage_bytes": {
+            "ROUTING": 16063,
+            "RESIDUAL": 5781,
+            "EXTRACTION": 74109
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              2,
+              4
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "stage_bytes": {
+            "ROUTING": 15061,
+            "RESIDUAL": 4082,
+            "EXTRACTION": 310661
+          },
+          "emitted": {
+            "family_contracts": [
+              "TERMINATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              1,
+              3,
+              41
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "stage_bytes": {
+            "ROUTING": 14793,
+            "RESIDUAL": 4061,
+            "EXTRACTION": 313618
+          },
+          "emitted": {
+            "family_contracts": [
+              "CLOSING_CONDITIONS"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              3,
+              3,
+              36
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "stage_bytes": {
+            "ROUTING": 16883,
+            "RESIDUAL": 6268,
+            "EXTRACTION": 421532
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              4,
+              6,
+              43
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "stage_bytes": {
+            "ROUTING": 15744,
+            "RESIDUAL": 5249,
+            "EXTRACTION": 338921
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              3,
+              42
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "stage_bytes": {
+            "ROUTING": 13952,
+            "RESIDUAL": 2980,
+            "EXTRACTION": 281726
+          },
+          "emitted": {
+            "family_contracts": [
+              "CLOSING_CONDITIONS"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              5,
+              19
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "stage_bytes": {
+            "ROUTING": 15405,
+            "RESIDUAL": 5003,
+            "EXTRACTION": 279088
+          },
+          "emitted": {
+            "family_contracts": [
+              "CONSIDERATION"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              4,
+              37
+            ]
+          },
+          "holds": []
+        }
+      ],
+      "lineage": "previously proposed; exercised in this run"
+    },
+    {
+      "id": "all-family-extraction",
+      "hypothesis": "Include all extractable families and table shapes in a common stable block",
+      "domain": "registered pipeline behavior",
+      "test": "Real request builder, fixed upstream family where a model is requested, intercepted before an extraction answer.",
+      "decision": "provider-dependent",
+      "reason": "Expands the CLI request. Provider cache hits and cross-family recall need separate measurement.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "stage_bytes": {
+            "ROUTING": 16063,
+            "RESIDUAL": 5781,
+            "EXTRACTION": 418436
+          },
+          "emitted": {
+            "family_contracts": [
+              "EMPLOYEE_MATTERS",
+              "TERMINATION",
+              "GENERAL_COVENANTS",
+              "CLOSING_CONDITIONS",
+              "MAE_DEFINITION",
+              "KEY_DEFINED_TERMS",
+              "REPRESENTATIONS",
+              "INTERIM_OPERATING",
+              "NO_SHOP",
+              "DNO_INDEMNIFICATION",
+              "NO_OTHER_REPS_FRAUD",
+              "ANTITRUST_REGULATORY",
+              "APPRAISAL_DISSENTERS_RIGHTS",
+              "CAPITALISATION",
+              "CONSIDERATION",
+              "DIVIDENDS",
+              "FINANCING_COVENANTS",
+              "GUARANTY_FINANCING_PARTY",
+              "MATERIAL_CONTRACTS",
+              "MERGER_STRUCTURE_CLOSING",
+              "MISC_BOILERPLATE",
+              "PROXY_MEETING",
+              "SPECIFIC_PERFORMANCE_REMEDIES",
+              "TAX_MATTERS",
+              "TERMINATION_FEE"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              2,
+              4
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "stage_bytes": {
+            "ROUTING": 15061,
+            "RESIDUAL": 4082,
+            "EXTRACTION": 648170
+          },
+          "emitted": {
+            "family_contracts": [
+              "EMPLOYEE_MATTERS",
+              "TERMINATION",
+              "GENERAL_COVENANTS",
+              "CLOSING_CONDITIONS",
+              "MAE_DEFINITION",
+              "KEY_DEFINED_TERMS",
+              "REPRESENTATIONS",
+              "INTERIM_OPERATING",
+              "NO_SHOP",
+              "DNO_INDEMNIFICATION",
+              "NO_OTHER_REPS_FRAUD",
+              "ANTITRUST_REGULATORY",
+              "APPRAISAL_DISSENTERS_RIGHTS",
+              "CAPITALISATION",
+              "CONSIDERATION",
+              "DIVIDENDS",
+              "FINANCING_COVENANTS",
+              "GUARANTY_FINANCING_PARTY",
+              "MATERIAL_CONTRACTS",
+              "MERGER_STRUCTURE_CLOSING",
+              "MISC_BOILERPLATE",
+              "PROXY_MEETING",
+              "SPECIFIC_PERFORMANCE_REMEDIES",
+              "TAX_MATTERS",
+              "TERMINATION_FEE"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              1,
+              3,
+              41
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "stage_bytes": {
+            "ROUTING": 14793,
+            "RESIDUAL": 4061,
+            "EXTRACTION": 660208
+          },
+          "emitted": {
+            "family_contracts": [
+              "EMPLOYEE_MATTERS",
+              "TERMINATION",
+              "GENERAL_COVENANTS",
+              "CLOSING_CONDITIONS",
+              "MAE_DEFINITION",
+              "KEY_DEFINED_TERMS",
+              "REPRESENTATIONS",
+              "INTERIM_OPERATING",
+              "NO_SHOP",
+              "DNO_INDEMNIFICATION",
+              "NO_OTHER_REPS_FRAUD",
+              "ANTITRUST_REGULATORY",
+              "APPRAISAL_DISSENTERS_RIGHTS",
+              "CAPITALISATION",
+              "CONSIDERATION",
+              "DIVIDENDS",
+              "FINANCING_COVENANTS",
+              "GUARANTY_FINANCING_PARTY",
+              "MATERIAL_CONTRACTS",
+              "MERGER_STRUCTURE_CLOSING",
+              "MISC_BOILERPLATE",
+              "PROXY_MEETING",
+              "SPECIFIC_PERFORMANCE_REMEDIES",
+              "TAX_MATTERS",
+              "TERMINATION_FEE"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              3,
+              3,
+              36
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "stage_bytes": {
+            "ROUTING": 16883,
+            "RESIDUAL": 6268,
+            "EXTRACTION": 765859
+          },
+          "emitted": {
+            "family_contracts": [
+              "EMPLOYEE_MATTERS",
+              "TERMINATION",
+              "GENERAL_COVENANTS",
+              "CLOSING_CONDITIONS",
+              "MAE_DEFINITION",
+              "KEY_DEFINED_TERMS",
+              "REPRESENTATIONS",
+              "INTERIM_OPERATING",
+              "NO_SHOP",
+              "DNO_INDEMNIFICATION",
+              "NO_OTHER_REPS_FRAUD",
+              "ANTITRUST_REGULATORY",
+              "APPRAISAL_DISSENTERS_RIGHTS",
+              "CAPITALISATION",
+              "CONSIDERATION",
+              "DIVIDENDS",
+              "FINANCING_COVENANTS",
+              "GUARANTY_FINANCING_PARTY",
+              "MATERIAL_CONTRACTS",
+              "MERGER_STRUCTURE_CLOSING",
+              "MISC_BOILERPLATE",
+              "PROXY_MEETING",
+              "SPECIFIC_PERFORMANCE_REMEDIES",
+              "TAX_MATTERS",
+              "TERMINATION_FEE"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              4,
+              6,
+              43
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "stage_bytes": {
+            "ROUTING": 15744,
+            "RESIDUAL": 5249,
+            "EXTRACTION": 683248
+          },
+          "emitted": {
+            "family_contracts": [
+              "EMPLOYEE_MATTERS",
+              "TERMINATION",
+              "GENERAL_COVENANTS",
+              "CLOSING_CONDITIONS",
+              "MAE_DEFINITION",
+              "KEY_DEFINED_TERMS",
+              "REPRESENTATIONS",
+              "INTERIM_OPERATING",
+              "NO_SHOP",
+              "DNO_INDEMNIFICATION",
+              "NO_OTHER_REPS_FRAUD",
+              "ANTITRUST_REGULATORY",
+              "APPRAISAL_DISSENTERS_RIGHTS",
+              "CAPITALISATION",
+              "CONSIDERATION",
+              "DIVIDENDS",
+              "FINANCING_COVENANTS",
+              "GUARANTY_FINANCING_PARTY",
+              "MATERIAL_CONTRACTS",
+              "MERGER_STRUCTURE_CLOSING",
+              "MISC_BOILERPLATE",
+              "PROXY_MEETING",
+              "SPECIFIC_PERFORMANCE_REMEDIES",
+              "TAX_MATTERS",
+              "TERMINATION_FEE"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              3,
+              42
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "stage_bytes": {
+            "ROUTING": 13952,
+            "RESIDUAL": 2980,
+            "EXTRACTION": 628316
+          },
+          "emitted": {
+            "family_contracts": [
+              "EMPLOYEE_MATTERS",
+              "TERMINATION",
+              "GENERAL_COVENANTS",
+              "CLOSING_CONDITIONS",
+              "MAE_DEFINITION",
+              "KEY_DEFINED_TERMS",
+              "REPRESENTATIONS",
+              "INTERIM_OPERATING",
+              "NO_SHOP",
+              "DNO_INDEMNIFICATION",
+              "NO_OTHER_REPS_FRAUD",
+              "ANTITRUST_REGULATORY",
+              "APPRAISAL_DISSENTERS_RIGHTS",
+              "CAPITALISATION",
+              "CONSIDERATION",
+              "DIVIDENDS",
+              "FINANCING_COVENANTS",
+              "GUARANTY_FINANCING_PARTY",
+              "MATERIAL_CONTRACTS",
+              "MERGER_STRUCTURE_CLOSING",
+              "MISC_BOILERPLATE",
+              "PROXY_MEETING",
+              "SPECIFIC_PERFORMANCE_REMEDIES",
+              "TAX_MATTERS",
+              "TERMINATION_FEE"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              5,
+              19
+            ]
+          },
+          "holds": []
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "stage_bytes": {
+            "ROUTING": 15405,
+            "RESIDUAL": 5003,
+            "EXTRACTION": 623415
+          },
+          "emitted": {
+            "family_contracts": [
+              "EMPLOYEE_MATTERS",
+              "TERMINATION",
+              "GENERAL_COVENANTS",
+              "CLOSING_CONDITIONS",
+              "MAE_DEFINITION",
+              "KEY_DEFINED_TERMS",
+              "REPRESENTATIONS",
+              "INTERIM_OPERATING",
+              "NO_SHOP",
+              "DNO_INDEMNIFICATION",
+              "NO_OTHER_REPS_FRAUD",
+              "ANTITRUST_REGULATORY",
+              "APPRAISAL_DISSENTERS_RIGHTS",
+              "CAPITALISATION",
+              "CONSIDERATION",
+              "DIVIDENDS",
+              "FINANCING_COVENANTS",
+              "GUARANTY_FINANCING_PARTY",
+              "MATERIAL_CONTRACTS",
+              "MERGER_STRUCTURE_CLOSING",
+              "MISC_BOILERPLATE",
+              "PROXY_MEETING",
+              "SPECIFIC_PERFORMANCE_REMEDIES",
+              "TAX_MATTERS",
+              "TERMINATION_FEE"
+            ],
+            "answer_mode": "json",
+            "source_role_counts": [
+              2,
+              4,
+              37
+            ]
+          },
+          "holds": []
+        }
+      ],
+      "lineage": "previously proposed; exercised in this run"
+    },
+    {
+      "id": "stable-prefix",
+      "hypothesis": "Group identical instructions and global vocabulary into one cacheable prefix",
+      "domain": "workload or evidence assembly",
+      "test": "Hash the actual proposed stable prefix in seven first-pass requests, preserving exact order and values. Count bytes eligible after first occurrence. No provider cache traffic observed.",
+      "decision": "provider-dependent",
+      "reason": "Hosted prefix cache eligibility, TTL, minimum size, and read/write accounting determine actual savings.",
+      "observations": {
+        "calls": 7,
+        "distinct_prefixes": 3,
+        "total_prefix_bytes": 191605,
+        "eligible_repeat_bytes": 109913
+      },
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "singleflight",
+      "hypothesis": "Coalesce simultaneous identical requests under one in-flight promise",
+      "domain": "workload or evidence assembly",
+      "test": "Replay each captured extraction twice concurrently in memory. Then run one after completion to ensure no persistent hit.",
+      "decision": "candidate",
+      "reason": "Needs worker coordination and subscriber cancellation semantics. The duplicate arrivals are injected.",
+      "observations": {
+        "workload": "two simultaneous copies per extracted section",
+        "arrivals": 14,
+        "dispatches": 7,
+        "uncoalesced": 14,
+        "after_eviction_dispatches": 1
+      },
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "resume-identity",
+      "hypothesis": "Resume an interrupted compact extraction under its actual wire identity",
+      "domain": "workload or evidence assembly",
+      "test": "Rebuild each packed request. Compare inline and prepared lookup keys against a recorded wire key, then mutate a source exception and model.",
+      "decision": "supported-default",
+      "reason": "A real integration defect was repaired. The provider/resume regression also exercises a stored response with zero extra provider calls.",
+      "observations": {
+        "cases": [
+          {
+            "deal": "mirati-therapeutics",
+            "section": "1.5",
+            "old_lookup_miss": true,
+            "prepared_lookup_hit": true,
+            "changed_evidence_miss": true,
+            "other_model_miss": true
+          },
+          {
+            "deal": "rayzebio",
+            "section": "8.2",
+            "old_lookup_miss": true,
+            "prepared_lookup_hit": true,
+            "changed_evidence_miss": true,
+            "other_model_miss": true
+          },
+          {
+            "deal": "karuna-therapeutics",
+            "section": "7.1",
+            "old_lookup_miss": true,
+            "prepared_lookup_hit": true,
+            "changed_evidence_miss": true,
+            "other_model_miss": true
+          },
+          {
+            "deal": "celgene",
+            "section": "2.03",
+            "old_lookup_miss": true,
+            "prepared_lookup_hit": true,
+            "changed_evidence_miss": true,
+            "other_model_miss": true
+          },
+          {
+            "deal": "2seventy-bio",
+            "section": "3.5",
+            "old_lookup_miss": true,
+            "prepared_lookup_hit": true,
+            "changed_evidence_miss": true,
+            "other_model_miss": true
+          },
+          {
+            "deal": "myokardia",
+            "section": "6.01",
+            "old_lookup_miss": true,
+            "prepared_lookup_hit": true,
+            "changed_evidence_miss": true,
+            "other_model_miss": true
+          },
+          {
+            "deal": "turning-point-therapeutics",
+            "section": "2.5",
+            "old_lookup_miss": true,
+            "prepared_lookup_hit": true,
+            "changed_evidence_miss": true,
+            "other_model_miss": true
+          }
+        ]
+      },
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "source-preparation-cache",
+      "hypothesis": "Content-address canonical preprocessing while retaining source/version-specific provenance",
+      "domain": "workload or evidence assembly",
+      "test": "Per real source inject a mirror, parser revision, and changed source. Cache a body digest plus parser revision in memory.",
+      "decision": "candidate",
+      "reason": "Only preprocessing may be shared. URL, accession and transaction provenance still belong to each admitted submission.",
+      "observations": {
+        "scenario_submissions": 28,
+        "distinct_preparations": 21,
+        "verified_mirror_hits": 7
+      },
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "stage-invalidation",
+      "hypothesis": "Invalidate only stages whose full input changed when the extraction schema is revised",
+      "domain": "workload or evidence assembly",
+      "test": "Change the extraction schema revision in a replay of each three-stage request set; compare complete stage fingerprints.",
+      "decision": "candidate",
+      "reason": "Applies to this isolated revision. A legal schema change that also changes routing contracts must invalidate routing.",
+      "observations": {
+        "cases": [
+          {
+            "deal": "mirati-therapeutics",
+            "section": "1.5",
+            "dirty_kinds": [
+              "EXTRACTION"
+            ],
+            "preserved_stage_bytes": 21844
+          },
+          {
+            "deal": "rayzebio",
+            "section": "8.2",
+            "dirty_kinds": [
+              "EXTRACTION"
+            ],
+            "preserved_stage_bytes": 19143
+          },
+          {
+            "deal": "karuna-therapeutics",
+            "section": "7.1",
+            "dirty_kinds": [
+              "EXTRACTION"
+            ],
+            "preserved_stage_bytes": 18854
+          },
+          {
+            "deal": "celgene",
+            "section": "2.03",
+            "dirty_kinds": [
+              "EXTRACTION"
+            ],
+            "preserved_stage_bytes": 23151
+          },
+          {
+            "deal": "2seventy-bio",
+            "section": "3.5",
+            "dirty_kinds": [
+              "EXTRACTION"
+            ],
+            "preserved_stage_bytes": 20993
+          },
+          {
+            "deal": "myokardia",
+            "section": "6.01",
+            "dirty_kinds": [
+              "EXTRACTION"
+            ],
+            "preserved_stage_bytes": 16932
+          },
+          {
+            "deal": "turning-point-therapeutics",
+            "section": "2.5",
+            "dirty_kinds": [
+              "EXTRACTION"
+            ],
+            "preserved_stage_bytes": 20408
+          }
+        ]
+      },
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "wire-admission",
+      "hypothesis": "Budget from the assembled request instead of its owned section length",
+      "domain": "workload or evidence assembly",
+      "test": "Apply an explicit experimental 200,000-byte admission ceiling before dispatch, including instructions, source references and contracts.",
+      "decision": "candidate",
+      "reason": "A byte gate can enforce a byte allowance. Token windows and subscription consumption need a model-specific meter.",
+      "observations": {
+        "cases": [
+          {
+            "deal": "mirati-therapeutics",
+            "section": "1.5",
+            "threshold_bytes": 200000,
+            "owned_bytes": 2748,
+            "serialized_bytes": 74165,
+            "small_section_would_admit": true,
+            "exact_wire_would_admit": true
+          },
+          {
+            "deal": "rayzebio",
+            "section": "8.2",
+            "threshold_bytes": 200000,
+            "owned_bytes": 1898,
+            "serialized_bytes": 310717,
+            "small_section_would_admit": true,
+            "exact_wire_would_admit": false
+          },
+          {
+            "deal": "karuna-therapeutics",
+            "section": "7.1",
+            "threshold_bytes": 200000,
+            "owned_bytes": 1628,
+            "serialized_bytes": 313674,
+            "small_section_would_admit": true,
+            "exact_wire_would_admit": false
+          },
+          {
+            "deal": "celgene",
+            "section": "2.03",
+            "threshold_bytes": 200000,
+            "owned_bytes": 3718,
+            "serialized_bytes": 421588,
+            "small_section_would_admit": true,
+            "exact_wire_would_admit": false
+          },
+          {
+            "deal": "2seventy-bio",
+            "section": "3.5",
+            "threshold_bytes": 200000,
+            "owned_bytes": 2579,
+            "serialized_bytes": 338977,
+            "small_section_would_admit": true,
+            "exact_wire_would_admit": false
+          },
+          {
+            "deal": "myokardia",
+            "section": "6.01",
+            "threshold_bytes": 200000,
+            "owned_bytes": 788,
+            "serialized_bytes": 281782,
+            "small_section_would_admit": true,
+            "exact_wire_would_admit": false
+          },
+          {
+            "deal": "turning-point-therapeutics",
+            "section": "2.5",
+            "threshold_bytes": 200000,
+            "owned_bytes": 2091,
+            "serialized_bytes": 279144,
+            "small_section_would_admit": true,
+            "exact_wire_would_admit": false
+          }
+        ]
+      },
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "batch-routing",
+      "hypothesis": "Batch several independent routing jobs under one shared vocabulary and tag each response",
+      "domain": "workload or evidence assembly",
+      "test": "Build an actual batch envelope, assign stable input keys, and reassemble every original routing message. Include the one system prompt.",
+      "decision": "defer",
+      "reason": "A model still needs to route each deal independently; cross-deal leakage and partial failure have not been evaluated.",
+      "observations": {
+        "individual_wire_bytes": 107901,
+        "batch_wire_bytes": 31643,
+        "items": 7,
+        "shared_fields": [
+          "call_kind",
+          "prompt_version",
+          "instruction",
+          "allowed_families",
+          "family_routing_contracts",
+          "response_contract"
+        ],
+        "exact_round_trip": true
+      },
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "quota-circuit",
+      "hypothesis": "Honor a known quota reset boundary before resending queued work",
+      "domain": "workload or evidence assembly",
+      "test": "Injected five unavailable virtual ticks; compare immediate polls with one initial attempt then resumption at the supplied reset.",
+      "decision": "keep-existing",
+      "reason": "This scenario assumes an explicit trustworthy reset; no user quota or retry frequency was measured.",
+      "observations": {
+        "blind_retry": {
+          "attempts": 12,
+          "limit_errors": 5,
+          "completed": 7
+        },
+        "reset_aware": {
+          "attempts": 8,
+          "limit_errors": 1,
+          "completed": 7
+        }
+      },
+      "lineage": "previously proposed; exercised in this run"
+    },
+    {
+      "id": "selective-part-retry",
+      "hypothesis": "Retry only failed split parts after an identified thin answer",
+      "domain": "workload or evidence assembly",
+      "test": "Partition each captured operative list one span per simulated part, fail its middle part, execute the product resume eligibility predicate; input sizes exclude shared overhead.",
+      "decision": "keep-existing",
+      "reason": "Part grouping and failure are injected; actual failed-part frequency is unknown.",
+      "observations": {
+        "cases": [
+          {
+            "deal": "mirati-therapeutics",
+            "section": "1.5",
+            "injected_parts": 2,
+            "failed_part": 1,
+            "preserved_parts": 1,
+            "all_owned_part_bytes": 3255,
+            "retry_owned_part_bytes": 2592
+          },
+          {
+            "deal": "rayzebio",
+            "section": "8.2",
+            "injected_parts": 1,
+            "failed_part": 1,
+            "preserved_parts": 0,
+            "all_owned_part_bytes": 2165,
+            "retry_owned_part_bytes": 2165
+          },
+          {
+            "deal": "karuna-therapeutics",
+            "section": "7.1",
+            "injected_parts": 3,
+            "failed_part": 2,
+            "preserved_parts": 2,
+            "all_owned_part_bytes": 2098,
+            "retry_owned_part_bytes": 638
+          },
+          {
+            "deal": "celgene",
+            "section": "2.03",
+            "injected_parts": 4,
+            "failed_part": 2,
+            "preserved_parts": 3,
+            "all_owned_part_bytes": 4568,
+            "retry_owned_part_bytes": 1384
+          },
+          {
+            "deal": "2seventy-bio",
+            "section": "3.5",
+            "injected_parts": 2,
+            "failed_part": 1,
+            "preserved_parts": 1,
+            "all_owned_part_bytes": 3060,
+            "retry_owned_part_bytes": 2082
+          },
+          {
+            "deal": "myokardia",
+            "section": "6.01",
+            "injected_parts": 2,
+            "failed_part": 1,
+            "preserved_parts": 1,
+            "all_owned_part_bytes": 1026,
+            "retry_owned_part_bytes": 589
+          },
+          {
+            "deal": "turning-point-therapeutics",
+            "section": "2.5",
+            "injected_parts": 2,
+            "failed_part": 1,
+            "preserved_parts": 1,
+            "all_owned_part_bytes": 2597,
+            "retry_owned_part_bytes": 1934
+          }
+        ]
+      },
+      "lineage": "previously proposed; exercised in this run"
+    },
+    {
+      "id": "demand-loading",
+      "hypothesis": "Offer a reference menu and fetch full evidence on a second stateless turn",
+      "domain": "workload or evidence assembly",
+      "test": "Build menus from real reference and definition spans; charge both initial and full final stateless prompts in the complete-recovery case.",
+      "decision": "defer",
+      "reason": "Lower first-turn input can become a larger total if the reader requests the missing material.",
+      "observations": {
+        "cases": [
+          {
+            "deal": "mirati-therapeutics",
+            "section": "1.5",
+            "baseline_bytes": 74165,
+            "first_turn_bytes": 56968,
+            "two_turn_full_recovery_bytes": 131133,
+            "deferred_spans": 6
+          },
+          {
+            "deal": "rayzebio",
+            "section": "8.2",
+            "baseline_bytes": 310717,
+            "first_turn_bytes": 77005,
+            "two_turn_full_recovery_bytes": 387722,
+            "deferred_spans": 44
+          },
+          {
+            "deal": "karuna-therapeutics",
+            "section": "7.1",
+            "baseline_bytes": 313674,
+            "first_turn_bytes": 59289,
+            "two_turn_full_recovery_bytes": 372963,
+            "deferred_spans": 39
+          },
+          {
+            "deal": "celgene",
+            "section": "2.03",
+            "baseline_bytes": 421588,
+            "first_turn_bytes": 66093,
+            "two_turn_full_recovery_bytes": 487681,
+            "deferred_spans": 49
+          },
+          {
+            "deal": "2seventy-bio",
+            "section": "3.5",
+            "baseline_bytes": 338977,
+            "first_turn_bytes": 64152,
+            "two_turn_full_recovery_bytes": 403129,
+            "deferred_spans": 45
+          },
+          {
+            "deal": "myokardia",
+            "section": "6.01",
+            "baseline_bytes": 281782,
+            "first_turn_bytes": 56460,
+            "two_turn_full_recovery_bytes": 338242,
+            "deferred_spans": 24
+          },
+          {
+            "deal": "turning-point-therapeutics",
+            "section": "2.5",
+            "baseline_bytes": 279144,
+            "first_turn_bytes": 68235,
+            "two_turn_full_recovery_bytes": 347379,
+            "deferred_spans": 41
+          }
+        ]
+      },
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "prune-target-domains",
+      "hypothesis": "Restrict permissible cross-section link targets to locally routed families",
+      "domain": "workload or evidence assembly",
+      "test": "Build the restricted target vocabulary from each routed request; inspect lost family names and the RayzeBio fee cross-reference.",
+      "decision": "reject",
+      "reason": "RayzeBio §8.2 routes to termination and refers to §8.3 fee terms. The fee family disappears from the available targets.",
+      "observations": {
+        "cases": [
+          {
+            "deal": "mirati-therapeutics",
+            "section": "1.5",
+            "removed_target_families": [
+              "EMPLOYEE_MATTERS",
+              "TERMINATION",
+              "GENERAL_COVENANTS",
+              "CLOSING_CONDITIONS",
+              "MAE_DEFINITION",
+              "KEY_DEFINED_TERMS",
+              "REPRESENTATIONS",
+              "INTERIM_OPERATING",
+              "NO_SHOP",
+              "DNO_INDEMNIFICATION",
+              "NO_OTHER_REPS_FRAUD",
+              "ANTITRUST_REGULATORY",
+              "APPRAISAL_DISSENTERS_RIGHTS",
+              "CAPITALISATION",
+              "DIVIDENDS",
+              "FINANCING_COVENANTS",
+              "GUARANTY_FINANCING_PARTY",
+              "MATERIAL_CONTRACTS",
+              "MERGER_STRUCTURE_CLOSING",
+              "MISC_BOILERPLATE",
+              "PROXY_MEETING",
+              "SPECIFIC_PERFORMANCE_REMEDIES",
+              "TAX_MATTERS",
+              "TERMINATION_FEE"
+            ],
+            "baseline_bytes": 73918,
+            "restricted_bytes": 64693
+          },
+          {
+            "deal": "rayzebio",
+            "section": "8.2",
+            "removed_target_families": [
+              "EMPLOYEE_MATTERS",
+              "GENERAL_COVENANTS",
+              "CLOSING_CONDITIONS",
+              "MAE_DEFINITION",
+              "KEY_DEFINED_TERMS",
+              "REPRESENTATIONS",
+              "INTERIM_OPERATING",
+              "NO_SHOP",
+              "DNO_INDEMNIFICATION",
+              "NO_OTHER_REPS_FRAUD",
+              "ANTITRUST_REGULATORY",
+              "APPRAISAL_DISSENTERS_RIGHTS",
+              "CAPITALISATION",
+              "CONSIDERATION",
+              "DIVIDENDS",
+              "FINANCING_COVENANTS",
+              "GUARANTY_FINANCING_PARTY",
+              "MATERIAL_CONTRACTS",
+              "MERGER_STRUCTURE_CLOSING",
+              "MISC_BOILERPLATE",
+              "PROXY_MEETING",
+              "SPECIFIC_PERFORMANCE_REMEDIES",
+              "TAX_MATTERS",
+              "TERMINATION_FEE"
+            ],
+            "baseline_bytes": 310470,
+            "restricted_bytes": 301469
+          },
+          {
+            "deal": "karuna-therapeutics",
+            "section": "7.1",
+            "removed_target_families": [
+              "EMPLOYEE_MATTERS",
+              "TERMINATION",
+              "GENERAL_COVENANTS",
+              "MAE_DEFINITION",
+              "KEY_DEFINED_TERMS",
+              "REPRESENTATIONS",
+              "INTERIM_OPERATING",
+              "NO_SHOP",
+              "DNO_INDEMNIFICATION",
+              "NO_OTHER_REPS_FRAUD",
+              "ANTITRUST_REGULATORY",
+              "APPRAISAL_DISSENTERS_RIGHTS",
+              "CAPITALISATION",
+              "CONSIDERATION",
+              "DIVIDENDS",
+              "FINANCING_COVENANTS",
+              "GUARANTY_FINANCING_PARTY",
+              "MATERIAL_CONTRACTS",
+              "MERGER_STRUCTURE_CLOSING",
+              "MISC_BOILERPLATE",
+              "PROXY_MEETING",
+              "SPECIFIC_PERFORMANCE_REMEDIES",
+              "TAX_MATTERS",
+              "TERMINATION_FEE"
+            ],
+            "baseline_bytes": 313427,
+            "restricted_bytes": 304542
+          },
+          {
+            "deal": "celgene",
+            "section": "2.03",
+            "removed_target_families": [
+              "EMPLOYEE_MATTERS",
+              "TERMINATION",
+              "GENERAL_COVENANTS",
+              "CLOSING_CONDITIONS",
+              "MAE_DEFINITION",
+              "KEY_DEFINED_TERMS",
+              "REPRESENTATIONS",
+              "INTERIM_OPERATING",
+              "NO_SHOP",
+              "DNO_INDEMNIFICATION",
+              "NO_OTHER_REPS_FRAUD",
+              "ANTITRUST_REGULATORY",
+              "APPRAISAL_DISSENTERS_RIGHTS",
+              "CAPITALISATION",
+              "DIVIDENDS",
+              "FINANCING_COVENANTS",
+              "GUARANTY_FINANCING_PARTY",
+              "MATERIAL_CONTRACTS",
+              "MERGER_STRUCTURE_CLOSING",
+              "MISC_BOILERPLATE",
+              "PROXY_MEETING",
+              "SPECIFIC_PERFORMANCE_REMEDIES",
+              "TAX_MATTERS",
+              "TERMINATION_FEE"
+            ],
+            "baseline_bytes": 421341,
+            "restricted_bytes": 412116
+          },
+          {
+            "deal": "2seventy-bio",
+            "section": "3.5",
+            "removed_target_families": [
+              "EMPLOYEE_MATTERS",
+              "TERMINATION",
+              "GENERAL_COVENANTS",
+              "CLOSING_CONDITIONS",
+              "MAE_DEFINITION",
+              "KEY_DEFINED_TERMS",
+              "REPRESENTATIONS",
+              "INTERIM_OPERATING",
+              "NO_SHOP",
+              "DNO_INDEMNIFICATION",
+              "NO_OTHER_REPS_FRAUD",
+              "ANTITRUST_REGULATORY",
+              "APPRAISAL_DISSENTERS_RIGHTS",
+              "CAPITALISATION",
+              "DIVIDENDS",
+              "FINANCING_COVENANTS",
+              "GUARANTY_FINANCING_PARTY",
+              "MATERIAL_CONTRACTS",
+              "MERGER_STRUCTURE_CLOSING",
+              "MISC_BOILERPLATE",
+              "PROXY_MEETING",
+              "SPECIFIC_PERFORMANCE_REMEDIES",
+              "TAX_MATTERS",
+              "TERMINATION_FEE"
+            ],
+            "baseline_bytes": 338730,
+            "restricted_bytes": 329505
+          },
+          {
+            "deal": "myokardia",
+            "section": "6.01",
+            "removed_target_families": [
+              "EMPLOYEE_MATTERS",
+              "TERMINATION",
+              "GENERAL_COVENANTS",
+              "MAE_DEFINITION",
+              "KEY_DEFINED_TERMS",
+              "REPRESENTATIONS",
+              "INTERIM_OPERATING",
+              "NO_SHOP",
+              "DNO_INDEMNIFICATION",
+              "NO_OTHER_REPS_FRAUD",
+              "ANTITRUST_REGULATORY",
+              "APPRAISAL_DISSENTERS_RIGHTS",
+              "CAPITALISATION",
+              "CONSIDERATION",
+              "DIVIDENDS",
+              "FINANCING_COVENANTS",
+              "GUARANTY_FINANCING_PARTY",
+              "MATERIAL_CONTRACTS",
+              "MERGER_STRUCTURE_CLOSING",
+              "MISC_BOILERPLATE",
+              "PROXY_MEETING",
+              "SPECIFIC_PERFORMANCE_REMEDIES",
+              "TAX_MATTERS",
+              "TERMINATION_FEE"
+            ],
+            "baseline_bytes": 281535,
+            "restricted_bytes": 272650
+          },
+          {
+            "deal": "turning-point-therapeutics",
+            "section": "2.5",
+            "removed_target_families": [
+              "EMPLOYEE_MATTERS",
+              "TERMINATION",
+              "GENERAL_COVENANTS",
+              "CLOSING_CONDITIONS",
+              "MAE_DEFINITION",
+              "KEY_DEFINED_TERMS",
+              "REPRESENTATIONS",
+              "INTERIM_OPERATING",
+              "NO_SHOP",
+              "DNO_INDEMNIFICATION",
+              "NO_OTHER_REPS_FRAUD",
+              "ANTITRUST_REGULATORY",
+              "APPRAISAL_DISSENTERS_RIGHTS",
+              "CAPITALISATION",
+              "DIVIDENDS",
+              "FINANCING_COVENANTS",
+              "GUARANTY_FINANCING_PARTY",
+              "MATERIAL_CONTRACTS",
+              "MERGER_STRUCTURE_CLOSING",
+              "MISC_BOILERPLATE",
+              "PROXY_MEETING",
+              "SPECIFIC_PERFORMANCE_REMEDIES",
+              "TAX_MATTERS",
+              "TERMINATION_FEE"
+            ],
+            "baseline_bytes": 278897,
+            "restricted_bytes": 269672
+          }
+        ]
+      },
+      "lineage": "previously proposed; exercised in this run"
+    },
+    {
+      "id": "quote-location-gate",
+      "hypothesis": "Automatically locate unique canonical quotations and escalate repeats to source-coordinate selection",
+      "domain": "workload or evidence assembly",
+      "test": "Find all exact UTF-8 occurrences of each independently pinned research excerpt. Compare the first hit with the selected operative locations.",
+      "decision": "candidate",
+      "reason": "Text search can automate unique location. Multiple matches need the pinned role and range.",
+      "observations": {
+        "cases": [
+          {
+            "deal": "mirati-therapeutics",
+            "section": "1.5",
+            "excerpts": 7,
+            "unique_auto_locators": 5,
+            "ambiguous_require_selected_range": 2,
+            "first_hit_agrees": 6,
+            "first_hit_misattributes": 1
+          },
+          {
+            "deal": "rayzebio",
+            "section": "8.2",
+            "excerpts": 6,
+            "unique_auto_locators": 6,
+            "ambiguous_require_selected_range": 0,
+            "first_hit_agrees": 6,
+            "first_hit_misattributes": 0
+          },
+          {
+            "deal": "karuna-therapeutics",
+            "section": "7.1",
+            "excerpts": 7,
+            "unique_auto_locators": 6,
+            "ambiguous_require_selected_range": 1,
+            "first_hit_agrees": 6,
+            "first_hit_misattributes": 1
+          },
+          {
+            "deal": "celgene",
+            "section": "2.03",
+            "excerpts": 5,
+            "unique_auto_locators": 3,
+            "ambiguous_require_selected_range": 2,
+            "first_hit_agrees": 4,
+            "first_hit_misattributes": 1
+          },
+          {
+            "deal": "2seventy-bio",
+            "section": "3.5",
+            "excerpts": 6,
+            "unique_auto_locators": 3,
+            "ambiguous_require_selected_range": 3,
+            "first_hit_agrees": 5,
+            "first_hit_misattributes": 1
+          },
+          {
+            "deal": "myokardia",
+            "section": "6.01",
+            "excerpts": 6,
+            "unique_auto_locators": 4,
+            "ambiguous_require_selected_range": 2,
+            "first_hit_agrees": 5,
+            "first_hit_misattributes": 1
+          },
+          {
+            "deal": "turning-point-therapeutics",
+            "section": "2.5",
+            "excerpts": 7,
+            "unique_auto_locators": 4,
+            "ambiguous_require_selected_range": 3,
+            "first_hit_agrees": 6,
+            "first_hit_misattributes": 1
+          }
+        ]
+      },
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "size-aware-scheduling",
+      "hypothesis": "Schedule larger materialized packets first to reduce an idle final worker",
+      "domain": "workload or evidence assembly",
+      "test": "Place seven actual packet sizes on two virtual workers at equal rate, comparing current order with longest-processing-time-first.",
+      "decision": "queue-only",
+      "reason": "Elapsed time is only a proxy proportional to bytes; output length, rate-limit queues and model thinking vary.",
+      "observations": {
+        "input_order": {
+          "lanes": [
+            1008598,
+            1011449
+          ],
+          "makespan_proxy": 1011449,
+          "total_bytes": 2020047
+        },
+        "largest_first": {
+          "lanes": [
+            1011449,
+            1008598
+          ],
+          "makespan_proxy": 1011449,
+          "total_bytes": 2020047
+        }
+      },
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "external-schema-registry",
+      "hypothesis": "Replace legal output contracts with content-addressed registry pointers",
+      "domain": "workload or evidence assembly",
+      "test": "Remove three real schema payloads, measure digest-only bytes and sidecar size, and prove that local sidecar restoration is required.",
+      "decision": "reject",
+      "reason": "The isolated CLI has no registry retrieval tool. A digest does not supply the missing vocabulary.",
+      "observations": {
+        "cases": [
+          {
+            "deal": "mirati-therapeutics",
+            "section": "1.5",
+            "baseline_bytes": 73918,
+            "digest_only_bytes": 54194,
+            "registry_sidecar_bytes": 20040,
+            "required_registry_keys": [
+              "family_contracts",
+              "table_shapes",
+              "response_contract"
+            ],
+            "wire_alone_contains_family_contracts": false
+          },
+          {
+            "deal": "rayzebio",
+            "section": "8.2",
+            "baseline_bytes": 310470,
+            "digest_only_bytes": 283548,
+            "registry_sidecar_bytes": 27238,
+            "required_registry_keys": [
+              "family_contracts",
+              "table_shapes",
+              "response_contract"
+            ],
+            "wire_alone_contains_family_contracts": false
+          },
+          {
+            "deal": "karuna-therapeutics",
+            "section": "7.1",
+            "baseline_bytes": 313427,
+            "digest_only_bytes": 294832,
+            "registry_sidecar_bytes": 18911,
+            "required_registry_keys": [
+              "family_contracts",
+              "table_shapes",
+              "response_contract"
+            ],
+            "wire_alone_contains_family_contracts": false
+          },
+          {
+            "deal": "celgene",
+            "section": "2.03",
+            "baseline_bytes": 421341,
+            "digest_only_bytes": 401617,
+            "registry_sidecar_bytes": 20040,
+            "required_registry_keys": [
+              "family_contracts",
+              "table_shapes",
+              "response_contract"
+            ],
+            "wire_alone_contains_family_contracts": false
+          },
+          {
+            "deal": "2seventy-bio",
+            "section": "3.5",
+            "baseline_bytes": 338730,
+            "digest_only_bytes": 319006,
+            "registry_sidecar_bytes": 20040,
+            "required_registry_keys": [
+              "family_contracts",
+              "table_shapes",
+              "response_contract"
+            ],
+            "wire_alone_contains_family_contracts": false
+          },
+          {
+            "deal": "myokardia",
+            "section": "6.01",
+            "baseline_bytes": 281535,
+            "digest_only_bytes": 262940,
+            "registry_sidecar_bytes": 18911,
+            "required_registry_keys": [
+              "family_contracts",
+              "table_shapes",
+              "response_contract"
+            ],
+            "wire_alone_contains_family_contracts": false
+          },
+          {
+            "deal": "turning-point-therapeutics",
+            "section": "2.5",
+            "baseline_bytes": 278897,
+            "digest_only_bytes": 259173,
+            "registry_sidecar_bytes": 20040,
+            "required_registry_keys": [
+              "family_contracts",
+              "table_shapes",
+              "response_contract"
+            ],
+            "wire_alone_contains_family_contracts": false
+          }
+        ]
+      },
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "semantic-answer-cache",
+      "hypothesis": "Reuse prior answers for another contract with the same section title and routing",
+      "domain": "workload or evidence assembly",
+      "test": "Inject a new written-consent exception into each owned section with all routing and heading fields held fixed. Compare coarse and complete input keys.",
+      "decision": "reject",
+      "reason": "Matching titles and families do not preserve legal exceptions. A cross-run replay additionally needs model, schema, sources and version provenance.",
+      "observations": {
+        "cases": [
+          {
+            "deal": "mirati-therapeutics",
+            "section": "1.5",
+            "same_title_key": true,
+            "same_full_key": false,
+            "same_section_ref": true
+          },
+          {
+            "deal": "rayzebio",
+            "section": "8.2",
+            "same_title_key": true,
+            "same_full_key": false,
+            "same_section_ref": true
+          },
+          {
+            "deal": "karuna-therapeutics",
+            "section": "7.1",
+            "same_title_key": true,
+            "same_full_key": false,
+            "same_section_ref": true
+          },
+          {
+            "deal": "celgene",
+            "section": "2.03",
+            "same_title_key": true,
+            "same_full_key": false,
+            "same_section_ref": true
+          },
+          {
+            "deal": "2seventy-bio",
+            "section": "3.5",
+            "same_title_key": true,
+            "same_full_key": false,
+            "same_section_ref": true
+          },
+          {
+            "deal": "myokardia",
+            "section": "6.01",
+            "same_title_key": true,
+            "same_full_key": false,
+            "same_section_ref": true
+          },
+          {
+            "deal": "turning-point-therapeutics",
+            "section": "2.5",
+            "same_title_key": true,
+            "same_full_key": false,
+            "same_section_ref": true
+          }
+        ]
+      },
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "citation-relocation",
+      "hypothesis": "Relocate previously accepted citations across an edited document using distinct surrounding context",
+      "domain": "workload or evidence assembly",
+      "test": "Inject a new cover line into each agreement. Require a unique match for the original quote plus 40 raw bytes on either side, then corrupt one target byte.",
+      "decision": "candidate",
+      "reason": "A relocated quotation still belongs to the new document version and demands review of surrounding terms. The edit scenario is synthetic.",
+      "observations": {
+        "cases": [
+          {
+            "deal": "mirati-therapeutics",
+            "section": "1.5",
+            "pinned_ranges": 7,
+            "unique_relocations": 7,
+            "ambiguous_contexts": 0,
+            "changed_quote_rejected": 7
+          },
+          {
+            "deal": "rayzebio",
+            "section": "8.2",
+            "pinned_ranges": 6,
+            "unique_relocations": 6,
+            "ambiguous_contexts": 0,
+            "changed_quote_rejected": 6
+          },
+          {
+            "deal": "karuna-therapeutics",
+            "section": "7.1",
+            "pinned_ranges": 7,
+            "unique_relocations": 7,
+            "ambiguous_contexts": 0,
+            "changed_quote_rejected": 7
+          },
+          {
+            "deal": "celgene",
+            "section": "2.03",
+            "pinned_ranges": 6,
+            "unique_relocations": 6,
+            "ambiguous_contexts": 0,
+            "changed_quote_rejected": 6
+          },
+          {
+            "deal": "2seventy-bio",
+            "section": "3.5",
+            "pinned_ranges": 6,
+            "unique_relocations": 6,
+            "ambiguous_contexts": 0,
+            "changed_quote_rejected": 6
+          },
+          {
+            "deal": "myokardia",
+            "section": "6.01",
+            "pinned_ranges": 6,
+            "unique_relocations": 6,
+            "ambiguous_contexts": 0,
+            "changed_quote_rejected": 6
+          },
+          {
+            "deal": "turning-point-therapeutics",
+            "section": "2.5",
+            "pinned_ranges": 7,
+            "unique_relocations": 7,
+            "ambiguous_contexts": 0,
+            "changed_quote_rejected": 7
+          }
+        ]
+      },
+      "lineage": "experiment or integration comparison in this suite"
+    },
+    {
+      "id": "shared-byte-buffer",
+      "hypothesis": "Reuse one canonical UTF-8 buffer while validating multiple source excerpts locally",
+      "domain": "workload or evidence assembly",
+      "test": "Execute both per-span and per-document UTF-8 conversion; compare each byte slice and count input bytes converted.",
+      "decision": "candidate",
+      "reason": "This saves local conversion and allocation. Actual CPU time depends on runtime and concurrency; no subscription saving is claimed.",
+      "observations": {
+        "cases": [
+          {
+            "deal": "mirati-therapeutics",
+            "section": "1.5",
+            "span_reads": 10,
+            "per_span_utf8_conversion_bytes": 3473470,
+            "shared_utf8_conversion_bytes": 347347,
+            "byte_identical_reads": 10,
+            "verbatim_span_matches": 10
+          },
+          {
+            "deal": "rayzebio",
+            "section": "8.2",
+            "span_reads": 49,
+            "per_span_utf8_conversion_bytes": 13114164,
+            "shared_utf8_conversion_bytes": 267636,
+            "byte_identical_reads": 49,
+            "verbatim_span_matches": 49
+          },
+          {
+            "deal": "karuna-therapeutics",
+            "section": "7.1",
+            "span_reads": 45,
+            "per_span_utf8_conversion_bytes": 13710285,
+            "shared_utf8_conversion_bytes": 304673,
+            "byte_identical_reads": 45,
+            "verbatim_span_matches": 45
+          },
+          {
+            "deal": "celgene",
+            "section": "2.03",
+            "span_reads": 57,
+            "per_span_utf8_conversion_bytes": 24051606,
+            "shared_utf8_conversion_bytes": 421958,
+            "byte_identical_reads": 57,
+            "verbatim_span_matches": 57
+          },
+          {
+            "deal": "2seventy-bio",
+            "section": "3.5",
+            "span_reads": 51,
+            "per_span_utf8_conversion_bytes": 22303065,
+            "shared_utf8_conversion_bytes": 437315,
+            "byte_identical_reads": 51,
+            "verbatim_span_matches": 51
+          },
+          {
+            "deal": "myokardia",
+            "section": "6.01",
+            "span_reads": 30,
+            "per_span_utf8_conversion_bytes": 8805960,
+            "shared_utf8_conversion_bytes": 293532,
+            "byte_identical_reads": 30,
+            "verbatim_span_matches": 30
+          },
+          {
+            "deal": "turning-point-therapeutics",
+            "section": "2.5",
+            "span_reads": 47,
+            "per_span_utf8_conversion_bytes": 14717110,
+            "shared_utf8_conversion_bytes": 313130,
+            "byte_identical_reads": 47,
+            "verbatim_span_matches": 47
+          }
+        ]
+      },
+      "lineage": "experiment or integration comparison in this suite"
+    }
+  ],
+  "controls": [
+    {
+      "id": "truncated-lines",
+      "parent": "fact-lines",
+      "test": "Injected malformed final JSON line after two complete lines carrying actual SEC excerpts; no synthetic row represents a provider answer.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "sent_lines": 3,
+          "whole_recovered": 2,
+          "broken_tail_detected": true,
+          "missing_coverage_trailer": true
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "sent_lines": 3,
+          "whole_recovered": 2,
+          "broken_tail_detected": true,
+          "missing_coverage_trailer": true
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "sent_lines": 3,
+          "whole_recovered": 2,
+          "broken_tail_detected": true,
+          "missing_coverage_trailer": true
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "sent_lines": 3,
+          "whole_recovered": 2,
+          "broken_tail_detected": true,
+          "missing_coverage_trailer": true
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "sent_lines": 3,
+          "whole_recovered": 2,
+          "broken_tail_detected": true,
+          "missing_coverage_trailer": true
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "sent_lines": 3,
+          "whole_recovered": 2,
+          "broken_tail_detected": true,
+          "missing_coverage_trailer": true
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "sent_lines": 3,
+          "whole_recovered": 2,
+          "broken_tail_detected": true,
+          "missing_coverage_trailer": true
+        }
+      ]
+    },
+    {
+      "id": "paragraph-fingerprint",
+      "hypothesis": "Keep each unique physical range once and discard all other role rows",
+      "domain": "evidence selection",
+      "test": "Exact pre-indexed quotations at their selected canonical byte positions within the baseline closure; separate complete role/range retention. Sizes cover evidence only.",
+      "decision": "reject",
+      "reason": "Text availability can stay high while the supported citation role disappears.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_evidence_bytes": 24875,
+          "candidate_evidence_bytes": 21813,
+          "anchored_quotes_tested": 1,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 10,
+          "intact_role_ranges": 9
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_evidence_bytes": 249745,
+          "candidate_evidence_bytes": 230183,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 49,
+          "intact_role_ranges": 45
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_evidence_bytes": 267498,
+          "candidate_evidence_bytes": 215883,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 45,
+          "intact_role_ranges": 42
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_evidence_bytes": 374085,
+          "candidate_evidence_bytes": 264242,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 57,
+          "intact_role_ranges": 50
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_evidence_bytes": 291232,
+          "candidate_evidence_bytes": 243648,
+          "anchored_quotes_tested": 2,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 51,
+          "intact_role_ranges": 48
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_evidence_bytes": 235138,
+          "candidate_evidence_bytes": 168317,
+          "anchored_quotes_tested": 3,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 30,
+          "intact_role_ranges": 25
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_evidence_bytes": 225054,
+          "candidate_evidence_bytes": 206886,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 0,
+          "first_missing": null,
+          "input_roles": 47,
+          "intact_role_ranges": 44
+        }
+      ],
+      "parent": "exact-text"
+    },
+    {
+      "id": "authored-paragraphs",
+      "hypothesis": "Keep independently authored operative paragraphs and omit their enclosing context",
+      "domain": "evidence selection",
+      "test": "Exact pre-indexed quotations at their selected canonical byte positions within the baseline closure; separate complete role/range retention. Sizes cover evidence only.",
+      "decision": "reject",
+      "reason": "An operative subpart may inherit the payer, timing or scope from its chapeau.",
+      "cases": [
+        {
+          "deal": "mirati-therapeutics",
+          "section": "1.5",
+          "baseline_evidence_bytes": 24875,
+          "candidate_evidence_bytes": 3314,
+          "anchored_quotes_tested": 1,
+          "anchored_quotes_missing": 1,
+          "first_missing": {
+            "text": "$58.00 per Share, in cash, without interest",
+            "range": [
+              4558,
+              4601
+            ]
+          },
+          "input_roles": 10,
+          "intact_role_ranges": 2
+        },
+        {
+          "deal": "rayzebio",
+          "section": "8.2",
+          "baseline_evidence_bytes": 249745,
+          "candidate_evidence_bytes": 2195,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 4,
+          "first_missing": {
+            "text": "a majority of Shares outstanding",
+            "range": [
+              262165,
+              262197
+            ]
+          },
+          "input_roles": 49,
+          "intact_role_ranges": 1
+        },
+        {
+          "deal": "karuna-therapeutics",
+          "section": "7.1",
+          "baseline_evidence_bytes": 267498,
+          "candidate_evidence_bytes": 2186,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 4,
+          "first_missing": {
+            "text": "$330.00 per share in cash, without interest",
+            "range": [
+              12121,
+              12164
+            ]
+          },
+          "input_roles": 45,
+          "intact_role_ranges": 3
+        },
+        {
+          "deal": "celgene",
+          "section": "2.03",
+          "baseline_evidence_bytes": 374085,
+          "candidate_evidence_bytes": 4685,
+          "anchored_quotes_tested": 5,
+          "anchored_quotes_missing": 4,
+          "first_missing": {
+            "text": "subject to official notice of issuance",
+            "range": [
+              378716,
+              378754
+            ]
+          },
+          "input_roles": 57,
+          "intact_role_ranges": 4
+        },
+        {
+          "deal": "2seventy-bio",
+          "section": "3.5",
+          "baseline_evidence_bytes": 291232,
+          "candidate_evidence_bytes": 3119,
+          "anchored_quotes_tested": 2,
+          "anchored_quotes_missing": 2,
+          "first_missing": {
+            "text": "$5.00 per share",
+            "range": [
+              5140,
+              5155
+            ]
+          },
+          "input_roles": 51,
+          "intact_role_ranges": 2
+        },
+        {
+          "deal": "myokardia",
+          "section": "6.01",
+          "baseline_evidence_bytes": 235138,
+          "candidate_evidence_bytes": 1085,
+          "anchored_quotes_tested": 3,
+          "anchored_quotes_missing": 2,
+          "first_missing": {
+            "text": "March 3, 2021",
+            "range": [
+              218378,
+              218391
+            ]
+          },
+          "input_roles": 30,
+          "intact_role_ranges": 2
+        },
+        {
+          "deal": "turning-point-therapeutics",
+          "section": "2.5",
+          "baseline_evidence_bytes": 225054,
+          "candidate_evidence_bytes": 2656,
+          "anchored_quotes_tested": 4,
+          "anchored_quotes_missing": 4,
+          "first_missing": {
+            "text": "$76.00 per Share",
+            "range": [
+              4340,
+              4356
+            ]
+          },
+          "input_roles": 47,
+          "intact_role_ranges": 2
+        }
+      ],
+      "parent": "owned-only"
+    }
+  ]
+}

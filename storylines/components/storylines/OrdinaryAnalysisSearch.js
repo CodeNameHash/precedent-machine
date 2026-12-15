@@ -281,9 +281,6 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
     h('form', { className: styles.form, onSubmit: eventObject => {
       eventObject.preventDefault(); clearTyped(); void runSearch(); } },
     h('fieldset', null, h('legend', null, 'Saved deals'),
-      catalogue?.scopes.length === 0 && h('p', {className:styles.notice},
-        'No verified earlier analysis is available in this collection. ',
-        h('a', {href:'/storylines/explore'}, 'Search the registered deal histories')),
       catalogue?.scopes.map(scope => h('label', { key: scope.scope_key, className: styles.check },
         h('input', { type: 'checkbox', checked: selected.includes(scope.scope_key),
           onChange: () => toggle(scope.scope_key) }), h('span', null, scope.label)))

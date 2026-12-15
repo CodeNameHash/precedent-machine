@@ -7,17 +7,16 @@ import {
   assertMarketMetricCoverage,
   buildMarketMetricBatchRequest,
   comparableMetric,
-  enumerateMarketSectionRows,
   groupMarketMetricResults,
   mergeMarketMetricBatchResponses,
   resolveMarketMetricRow,
-  resolveMarketSectionRows,
   runMarketMetricBatchPool,
   splitMarketMetricBatchRequest,
   stableMarketRowKey,
   validateMarketMetricResult,
   validateMarketMetricSpec,
 } from '../lib/market-metrics/index.js';
+import { enumerateMarketSectionRows, resolveMarketSectionRows } from '../components/review/table-configs/market-section-rows.js';
 import rowMarketStatsService from '../lib/row-market-stats/service.js';
 import rowMarketStatsRequest from '../lib/row-market-stats/request.js';
 import { considerationHeroConfig } from '../components/review/table-configs/consideration-hero.config.js';

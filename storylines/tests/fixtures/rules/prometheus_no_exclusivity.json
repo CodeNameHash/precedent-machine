@@ -1,0 +1,36 @@
+{
+  "_source": "APPENDIX-fixtures.md fixture prometheus_no_exclusivity — Prometheus DEFM14A (2023-05-16), Background.",
+  "deal": {
+    "deal_id": "fixture:prometheus",
+    "target": "Prometheus Biosciences, Inc.",
+    "acquirer": "Merck & Co., Inc.",
+    "announce_date": "2023-04-15"
+  },
+  "events": [
+    {
+      "id": "prom-no-excl-1",
+      "event_type": "negotiation_meeting",
+      "date_start": null,
+      "verbatim_span": "Prometheus was not willing to enter into an exclusivity agreement, but that Prometheus would be willing to move rapidly to negotiate transaction documents at such a price.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "prom-target",
+          "name": "Prometheus",
+          "role": "target"
+        },
+        {
+          "actor_id": "prom-merck",
+          "name": "Merck",
+          "role": "bidder"
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

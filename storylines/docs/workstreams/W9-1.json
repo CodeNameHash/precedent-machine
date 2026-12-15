@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W9-1",
+  "title": "Frozen approved 50 and tranche plan",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w9-1-frozen-approved-50-tranche-plan",
+  "owner": "proof corpus planner",
+  "goal": "Freeze the exact approved 50-deal proof universe, pin the active DA-R50 release identity, and write the tranche plan that applies the W8 measured baseline to fixed generated execution slices.",
+  "user_visible_result": "The programme has one exact approved-50 execution package with pinned release identity, frozen member list and stable tranche membership for W9 processing.",
+  "in_scope": [
+    "Record the exact approved 50-deal universe that W9 is allowed to process.",
+    "Pin the active DA-R50 release identity and any required source artefact references for W9 execution.",
+    "Write `docs/reports/w9-frozen-universe.json` to bind `db/crosswalk/proof-corpus-selection.json` by digest, name the inclusion-rule version and account for every source member, with exactly 50 included members, governed dispositions, reasons and evidence references.",
+    "Write `docs/reports/w9-tranche-plan.json` with stable generated tranche IDs, an exact partition of the 50 included members and planning assumptions derived from W8 measurements.",
+    "Bind one real DA-R50 receipt below `docs/reports/external-delivery-receipts/DA-R50/`; the receipt must bind the numbered producer claim, delivered Deal Terms package, verifier and passing consumer verification."
+  ],
+  "out_of_scope": [
+    "Runner implementation and restart-safe mechanics, which belong to W9-2.",
+    "Per-member outcome reconciliation and completion evidence, which belong to W9-3.",
+    "Quality sample, measurements, forecast and closeout, which belong to W9-4."
+  ],
+  "files_owned": [
+    "docs/workstreams/W9-1.json",
+    "docs/reports/w9-frozen-universe.json",
+    "docs/reports/w9-tranche-plan.json",
+    "scripts/gates/verify-fixed-50-plan.js",
+    "tests/gates/fixed-50-plan.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W8.json",
+    "docs/workstreams/W8-2B.json",
+    "docs/workstreams/W8-4B.json",
+    "docs/workstreams/W9.json",
+    "docs/core/ROADMAP.json",
+    "docs/PLAN.md",
+    "docs/core/PROOF-CORPUS-PROPOSAL.json",
+    "db/crosswalk/proof-corpus-selection.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/PRODUCT.md",
+    "docs/reports/external-delivery-receipts/DA-R50/**",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "D-PROOF-CORPUS-50 is the approval gate for the exact fixed 50-deal universe.",
+    "DA-R50 is the pinned release identity that W9 executes against.",
+    "W8 measurements supply the baseline for tranche sizing, restart assumptions and forecast inputs."
+  ],
+  "interfaces": [
+    "A frozen approved-50 universe binds the proof-corpus selection ledger by safe path and recomputed digest and accounts for every source member with a disposition, reason and evidence reference.",
+    "A tranche plan is one machine-readable exact partition from generated tranche IDs to included member lists and planning assumptions.",
+    "The plan binds the frozen-universe path and digest and the DA-R50 receipt path and digest before execution can count."
+  ],
+  "start_after": [
+    "W8"
+  ],
+  "completion_requires": [
+    "DA-R50"
+  ],
+  "decision_requires": [
+    "D-PROOF-CORPUS-50"
+  ],
+  "required_outputs": [
+    "A machine-readable frozen universe with exactly 50 included members and governed excluded candidates.",
+    "A machine-readable tranche plan with stable `W9-TNNN` IDs, exact partition membership and W8-derived planning assumptions.",
+    "A pinned statement of the exact approved 50 and active DA-R50 release identity used for W9.",
+    "A child-owned plan verifier and targeted behavioural test that reject wrong member count, missing source accounting, duplicate or out-of-universe tranche membership and stale DA-R50 receipt binding."
+  ],
+  "acceptance_criteria": [
+    "The frozen universe matches the selection-ledger member set exactly and binds every included or excluded member to a reason and evidence path and digest.",
+    "The tranche plan covers exactly the approved 50 included members with no missing, extra or duplicate member.",
+    "Each generated tranche has a stable ID and explicit member list.",
+    "The plan binds the frozen-universe digest and the DA-R50 receipt, and the receipt binds the delivered package manifest.",
+    "The child-owned verifier fails if the frozen universe omits a governed source member, if any tranche duplicates or drops a member, or if the pinned DA-R50 receipt no longer matches the planning outputs.",
+    "The owned files do not overlap W9-2, W9-3 or W9-4."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W9-1.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/gates/verify-fixed-50-plan.js",
+    "node --test tests/gates/fixed-50-plan.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the exact approved-50 and DA-R50 bindings recorded, the generated tranche plan created, and every acceptance command with pass or fail status.",
+  "review_state": "drafted"
+}

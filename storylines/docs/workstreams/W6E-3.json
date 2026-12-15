@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6E-3",
+  "title": "Party and person identity",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6e-3-party-person-identity",
+  "owner": "overview identity agent",
+  "goal": "Resolve the Overview-owned party, person and counsel identities from the curated proof documents and shared source units, so the deal page can show target, acquirer, merger subsidiary, directors, officers and disclosed counsel with typed state, exact evidence and stable roles.",
+  "user_visible_result": "A proof deal can show its named parties and people, including target, acquirer, merger subsidiary where applicable, directors, officers and disclosed counsel, each with source-backed roles instead of guessed relationships.",
+  "in_scope": [
+    "Implement extraction and identity resolution for W6E-owned parties and people, including target, acquirer, merger subsidiary where applicable, directors, officers and disclosed counsel.",
+    "Preserve disclosed roles and aliases for people and entities where the proof documents provide them, without inventing undisclosed relationships.",
+    "Support stable fact identity and role carriage for repeated people or multiple counsel references tied to one side.",
+    "Return typed absent, not applicable, ambiguous or failed states where party or person identity cannot be safely resolved from the admitted record.",
+    "Add targeted behavioural tests for named parties, multiple disclosed directors or officers, counsel-role distinctions and unresolved-identity edge cases."
+  ],
+  "out_of_scope": [
+    "The W6E fact contract and structure facts. Those belong to W6E-1 and W6E-2.",
+    "Governance facts, board reasons, and final resolution or publication. Those belong to W6E-4 through W6E-6.",
+    "Adviser and named-lawyer-under-adviser ownership from W6C, process-party analytics from W3B, and management or interests facts from W6D.",
+    "Independent parser work, source admission, UI rendering or entity-page implementation."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6E-3.json",
+    "lib/core-deal-facts/identity.js",
+    "tests/core-deal-facts/identity.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6E-1.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6H-5.json",
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6D.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/source-units/index.js",
+    "lib/ui/affiliation.js",
+    "tests/ui-affiliation.test.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W6E-1.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6H-5.json",
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6D.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/ui/affiliation.js",
+    "tests/ui-affiliation.test.js"
+  ],
+  "interfaces": [
+    "This child consumes the W6E-1 contract and must not redefine it.",
+    "An identity fact names a party or person plus the disclosed role that justifies showing it. Example: target company, acquirer, special committee member, or outside counsel.",
+    "Aliases may be preserved as supporting identity data, but W6E must not invent a canonical relationship that the admitted documents do not disclose.",
+    "W6E owns counsel facts only at the Overview identity level. Adviser ownership and named-lawyer-under-adviser detail stay with W6C.",
+    "An unresolved identity must remain explicit. The module must not silently map one person or entity to another because the names look similar."
+  ],
+  "start_after": [
+    "W6E-1"
+  ],
+  "completion_requires": [
+    "W6A",
+    "W6H"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A party and person identity module for W6E-owned Overview facts.",
+    "Targeted tests for target or acquirer identity, merger subsidiary presence, director or officer lists, counsel roles and unresolved identity edge cases.",
+    "A short handoff note naming the identity fact keys and role shapes that W6E-6 may resolve and publish."
+  ],
+  "acceptance_criteria": [
+    "Target, acquirer, merger subsidiary where applicable, directors, officers and disclosed counsel resolve to typed states with exact evidence on representative proof deals.",
+    "The module preserves disclosed roles and aliases without inventing undisclosed affiliations or collapsing two plausible identities into one.",
+    "Counsel facts stay within the Overview ownership boundary and do not duplicate W6C adviser ownership.",
+    "At least one test covers an ambiguous or unresolved identity case and proves the module returns a typed non-result.",
+    "The child does not edit fact-contract, structure, governance, board-reason, resolution or fixture-pack files."
+  ],
+  "acceptance_commands": [
+    "node --test tests/core-deal-facts/identity.test.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact party, person and counsel fact keys resolved, the commands run with pass or fail status, and any unresolved identity pattern that later W6E branches must preserve rather than guess. Name exact files only.",
+  "review_state": "drafted"
+}

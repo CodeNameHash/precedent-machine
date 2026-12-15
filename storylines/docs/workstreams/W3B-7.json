@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3B-7",
+  "title": "Party aliases and process-side entity outputs",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3b-7-party-aliases-entity-outputs",
+  "owner": "sale process identity-output agent",
+  "goal": "Publish process-side party identities and aliases so Sale Process can show who was contacted, who bid, who reached a later process state and how pseudonymous labels recur across events, without taking ownership of the product-wide entity model.",
+  "user_visible_result": "Sale Process and proof search can show contacted parties, bidders and finalists, preserve deal-local labels such as Party A, and link each identity claim to native evidence or a typed review state.",
+  "in_scope": [
+    "Resolve process-side party identities from native Sale Process occurrences and tracks.",
+    "Preserve pseudonymous labels as deal-local aliases on stable process-party identities.",
+    "Publish approved bidder-state and finalist-state outputs, finalist identities, and entity-search inputs for later W7 consumption.",
+    "Keep ambiguous aliases in a typed review state rather than nearest-matching them.",
+    "Test repeated pseudonyms, similar labels, one party across several events and unresolved aliases."
+  ],
+  "out_of_scope": [
+    "Product-wide target, acquirer, director, officer, adviser or counsel identity ownership.",
+    "Board reasons, exact disclosure sequencing, precedent-situation retrieval or cross-module query routing.",
+    "New bidder-state taxonomy decisions outside Ben's approved Sale Process taxonomy."
+  ],
+  "files_owned": [
+    "lib/resolve/process-parties.js",
+    "lib/resolve/process-aliases.js",
+    "lib/publish/process-party-index.js",
+    "lib/storylines/process-party-labels.js",
+    "tests/resolve-process-parties.test.js",
+    "tests/publish-process-party-index.test.js",
+    "tests/fixtures/w3b-7/**",
+    "docs/workstreams/W3B-7.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W3B.json",
+    "docs/workstreams/W3B-1.json",
+    "docs/workstreams/W3B-2.json",
+    "docs/workstreams/W3B-3.json",
+    "docs/workstreams/W6E-3.json",
+    "docs/workstreams/W6E-5.json",
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W7.json",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/resolve/tracks.js",
+    "lib/resolve/positions.js",
+    "lib/resolve/taxonomy.js",
+    "lib/publish/index.js"
+  ],
+  "pinned_inputs": [
+    "W3B native occurrence and revision rules from the 2026-09-03 programme package.",
+    "Ben's 2026-09-03 clarification that Sale Process must identify bidders, participants and recurring pseudonymous parties while preserving exact source wording.",
+    "The Sale Process legal taxonomy remains an open Ben decision. This child may implement approved states only."
+  ],
+  "interfaces": [
+    "A process-party identity is deal-local unless a released product entity reference explicitly links it more broadly.",
+    "A bidder-track or process-party identity is value-independent. Display name, cleaned name, event date, economics, track state, participant membership and model output must not define identity. Only the governed slot, deal scope and ordinal may do that.",
+    "Alias carriage is mandatory. Resolution must not discard the disclosed Party A or similar label.",
+    "An unresolved alias stays ambiguous or review-only. It must not be assigned to the nearest known person or organisation.",
+    "The output is a module-owned publication input for W7, not cross-module query logic."
+  ],
+  "start_after": ["W3B-2"],
+  "completion_requires": ["W3B-3"],
+  "decision_requires": [],
+  "required_outputs": [
+    "Stable process-party identities with deal-local alias history and typed resolution state.",
+    "The task creates `lib/resolve/process-parties.js`, `lib/resolve/process-aliases.js`, `lib/publish/process-party-index.js`, `lib/storylines/process-party-labels.js`, `tests/resolve-process-parties.test.js`, `tests/publish-process-party-index.test.js` and fixtures under `tests/fixtures/w3b-7/**` because these Sale Process proof assets do not yet exist in the repository.",
+    "Published contacted-party, bidder-state, finalist-state, finalist-identity and process-party search inputs with exact evidence references.",
+    "Behavioural fixtures for repeated, similar and ambiguous pseudonymous labels."
+  ],
+  "acceptance_criteria": [
+    "Repeated pseudonymous labels resolve to the same process party only when the evidence supports that result.",
+    "Similar labels do not collapse distinct parties.",
+    "The same bidder or pseudonymous party keeps its identity when later event text, price, timing or track state changes.",
+    "Identity does not merge two parties because they share a display-label pattern, economics or role title.",
+    "Every published party, bidder and finalist state has native evidence or a typed review state.",
+    "Fixtures include a later price or state change that does not change identity and similar labels that remain separate.",
+    "The child does not take ownership of product-wide entities, advisers, counsel, board reasons or cross-module search."
+  ],
+  "acceptance_commands": [
+    "node --test tests/resolve-process-parties.test.js tests/publish-process-party-index.test.js",
+    "node scripts/validate-programme-registers.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch and head commit, the identity and alias states implemented, the publication seam produced, every acceptance command with its result, and one exact blocker only if the approved legal taxonomy does not define a required bidder state.",
+  "review_state": "drafted"
+}

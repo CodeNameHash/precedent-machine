@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W10-5",
+  "title": "Direct approval verification",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w10-5-direct-approval-verification",
+  "owner": "release approval verification agent",
+  "goal": "Verify that separate direct Ben approval exists on the exact W10-4 final approval candidate, without owning or writing the approval record itself.",
+  "user_visible_result": "The programme gets one machine-readable verification result that the separate internal-proof release approval record binds the exact W10-4 final candidate and remains non-stale.",
+  "in_scope": [
+    "Read the exact final approval candidate produced by W10-4.",
+    "Read but do not own the separate internal-proof release approval record.",
+    "Create the direct-approval verifier helper and the machine-readable approval-verification artefact.",
+    "Create focused tests that reject absent, stale, mismatched or incomplete direct approval."
+  ],
+  "out_of_scope": [
+    "Changing the final approval candidate produced by W10-4.",
+    "Owning or writing `docs/reports/internal-proof-release-approval.json`.",
+    "Changing W10-4 workflow, runtime, closeout or demo artefacts.",
+    "Treating technical closeout or roadmap status as sufficient to release."
+  ],
+  "files_owned": [
+    "docs/workstreams/W10-5.json",
+    "lib/releases/verify-direct-approval.js",
+    "docs/reports/internal-proof-release-approval-verification.json",
+    "tests/releases/internal-proof-direct-approval.test.js",
+    "tests/fixtures/releases/direct-approval/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W10.json",
+    "docs/workstreams/W10-4.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/APPROVAL-RECORD.schema.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/ROADMAP.json",
+    "docs/reports/internal-proof-release-approval-candidate.json",
+    "docs/reports/internal-proof-release-approval.json",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "Decision D-W10-INTERNAL-PROOF-APPROVAL is the later integration gate for direct internal-proof release approval and depends on W10-4.",
+    "W10-5 follows the W10 and W11Q approval-separation pattern. It may read but must not own or write the direct approval record.",
+    "The approval record must bind the exact W10-4 final approval candidate ID and exact candidate manifest digest."
+  ],
+  "interfaces": [
+    "A direct-approval verification result states whether the separate approval record matches the exact final approval candidate and remains non-stale.",
+    "Only the separate approval record can store Ben's disposition. W10-5 cannot create or change it.",
+    "A stale approval is one whose candidate ID, candidate manifest digest, authority reference or required case coverage no longer matches the exact W10-4 candidate."
+  ],
+  "start_after": [
+    "W10-4"
+  ],
+  "completion_requires": [],
+  "decision_requires": [
+    "D-W10-INTERNAL-PROOF-APPROVAL"
+  ],
+  "required_outputs": [
+    "A machine-readable direct-approval verification result for the exact W10-4 final approval candidate.",
+    "A direct-approval verifier helper.",
+    "Focused tests that reject absent, stale, mismatched or incomplete direct approval."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed helper, report, test and fixture paths because they do not yet exist in the repository.",
+    "W10-5 reads but does not own or write `docs/reports/internal-proof-release-approval.json`.",
+    "The verification result rejects approval that is absent, stale, mismatched to the exact W10-4 candidate or missing required Ben dispositions.",
+    "W10-5 starts after W10-4 and verifies only the exact final approval candidate produced there.",
+    "The focused tests reject any attempt to pass from technical closeout alone, from roadmap status alone or from approval authored by this child."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W10-5.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/releases/internal-proof-direct-approval.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the approval-verification artefact created, the validation command run and one exact blocker only if repository evidence is insufficient to verify direct approval against the exact W10-4 candidate without changing approval ownership.",
+  "review_state": "drafted"
+}

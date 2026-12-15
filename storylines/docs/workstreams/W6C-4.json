@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6C-4",
+  "title": "Projection-set extraction",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6c-4-projection-set-extraction",
+  "owner": "projection extraction agent",
+  "goal": "Extract disclosed projection sets, their preparers or providers, dates, periods and metric values from approved proof documents using the sealed W6C contracts and W6H source units only, without comparing versions or inferring undisclosed forecast history.",
+  "user_visible_result": "The proof module can show how many projection sets are disclosed, who prepared or provided them when the source says so, what periods and metrics they contain and where each item came from in the source documents.",
+  "in_scope": [
+    "Consume the approved proof-source manifest from W6A and section or table units from W6H to extract disclosed projection sets and their child metrics.",
+    "Capture projection-set occurrence identity for source document version, preparer or provider where disclosed, as-of date, delivery event and ordinal.",
+    "Capture metric and period child facts, including value, units, stated ranges, period labels and direct evidence identity.",
+    "Preserve one disclosed set as a valid result and preserve multiple disclosed sets as separate occurrences without assuming that one must revise another.",
+    "Return typed states for absent, not disclosed, ambiguous, conflicting, source missing and failed extraction cases.",
+    "Add extraction fixtures and tests for at least one single-set disclosure, one multi-set disclosure and one table where metric labels or periods require explicit ambiguity handling."
+  ],
+  "out_of_scope": [
+    "Version-to-version change comparison, which remains in W6C-5.",
+    "Adviser, fee, opinion and analysis extraction, which remain in W6C-2 and W6C-3.",
+    "Publication and review queue implementation, which remain in W6C-6 and W6C-7.",
+    "Inference of undisclosed earlier projections, management motive or drafting quality.",
+    "Fresh document discovery or table parsing beyond approved W6A and W6H outputs."
+  ],
+  "files_owned": [
+    "lib/projections/extract.js",
+    "lib/projections/extract-sets.js",
+    "lib/projections/extract-metrics.js",
+    "lib/projections/period-normalization.js",
+    "tests/w6c-4-projections/projection-sets.test.js",
+    "tests/w6c-4-projections/*.test.js",
+    "tests/fixtures/w6c/projection-sets/**",
+    "docs/workstreams/W6C-4.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6C-1.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6H.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/FEATURES.json",
+    "lib/locate-sections.js",
+    "lib/review/parse.js"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W6C-4 entry dated 2026-09-03: identify disclosed projection versions, preparers, periods and metrics.",
+    "W6C parent brief dated 2026-09-03: internal proof must record the number of disclosed projection versions with direct evidence and preserve multiple sets.",
+    "TECHNICAL-SPEC dated 2026-09-03: one disclosed set is a valid result and the system does not infer an earlier undisclosed version.",
+    "TECHNICAL-SPEC dated 2026-09-03: each metric and period is a child fact of a projection set occurrence.",
+    "W6A and W6H remain the only approved upstream document and source-unit inputs."
+  ],
+  "interfaces": [
+    "A projection set is one disclosed forecast package, not a generic topic. Example: management projections delivered on one date and updated projections delivered later are two projection-set occurrences if both are disclosed.",
+    "Provider or preparer fields are optional and evidence-backed only. If the disclosure does not say who prepared or provided the set, W6C-4 must return a typed non-result, not infer it from adjacent narrative.",
+    "Periods and metrics must remain exact to the disclosure. W6C-4 may normalise comparable labels, but it must preserve the source label and evidence too.",
+    "A single disclosed projection set is complete for W6C-4. Comparison only starts in W6C-5 when more than one set is actually disclosed.",
+    "Ambiguous tables or mismatched period labels must remain explicit for review rather than silently aligned."
+  ],
+  "start_after": [
+    "W6C-1"
+  ],
+  "completion_requires": [
+    "W6A",
+    "W6H"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "Extraction logic for disclosed projection sets and their metric and period child facts.",
+    "Fixtures that prove one-set and multi-set disclosures stay separate and evidence-backed.",
+    "Typed ambiguity handling for unclear metric labels, periods or provider identity."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6C-4 extracts projection sets only and depends on W6C-1, W6A and W6H.",
+    "The brief preserves one disclosed set as valid and multiple disclosed sets as separate occurrences without inferring hidden versions.",
+    "Each projection set and child metric carries direct evidence and typed states.",
+    "The brief forbids version comparison, adviser-form comparison and undisclosed forecast inference.",
+    "The owned files do not overlap W6C-1 through W6C-3 or W6C-5 through W6C-7 ownership."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6C-4.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w6c-4-projections/*.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact projection-set identity fields and metric cases covered, and any remaining blocker only if one required disclosed projection pattern cannot fit the sealed W6C contract without inventing a version history.",
+  "review_state": "drafted"
+}

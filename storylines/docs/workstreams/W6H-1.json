@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6H-1",
+  "title": "Source-unit result contract",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6h-1-source-unit-result-contract",
+  "owner": "shared parsing contracts agent",
+  "goal": "Seal one shared result contract for located sections and extracted table cells over admitted document versions, so every later W6H child and downstream module can consume the same typed source-unit envelope without inventing local parser states or evidence shapes.",
+  "user_visible_result": "Shared parsing work returns one inspectable envelope for sections and table cells, with exact admitted-document identity, byte evidence, typed empty or ambiguity states, and enough metadata for specialist modules to use the result without forking the contract.",
+  "in_scope": [
+    "Define the result-envelope contract for present, absent, not applicable, ambiguous and failed section or table outcomes over W3A-admitted document versions.",
+    "Define the minimum evidence fields for one located section candidate, including document identity, section key, match method, exact byte coordinates, canonical-text span and any human-review flag carried from source selection or format rules.",
+    "Define the minimum evidence fields for one extracted table, row and cell result, including row label, column label when present, parsed unit when present, raw text and exact byte coordinates back to the admitted document version.",
+    "Seal the shared source-unit rule that one model or rule proposal binds exactly one admitted source unit, one verbatim quote and one UTF-8 byte range before a downstream resolver can treat it as examinable evidence.",
+    "Seal the shared coordinate rule that if any later extractor works in source-unit-local coordinates, exactly one shared conversion seam rebases to document-absolute byte ranges and re-slices the admitted bytes after conversion.",
+    "Define the shared naming and structural rules that W6H-2, W6H-3, W6H-4 and W6H-5 must use when they return section candidates, repeated sections, ambiguous matches or typed empty states.",
+    "Add targeted contract tests that reject untyped parser output, missing document identity, missing byte evidence, or silent nearest-match fallbacks."
+  ],
+  "out_of_scope": [
+    "Section-location heuristics, heading matching, or form-specific SEC parsing. Those belong to W6H-2.",
+    "HTML table extraction, header parsing, row assembly, or unit parsing. Those belong to W6H-3.",
+    "Cross-format fixture expansion or consumer module wiring. Those belong to W6H-4 and W6H-5.",
+    "Source admission, canonical-text generation, byte-map verification or manifest curation. Those belong to W3A and W6A.",
+    "Specialist fact resolution for closing, opinions, management, Overview or Deal Terms."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6H-1.json",
+    "lib/source-units/result-envelope.js",
+    "tests/source-units/result-envelope.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6H.json",
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/W6A.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json",
+    "lib/locate-sections.js",
+    "lib/server/filing-text.js",
+    "lib/normalize.js",
+    "components/chrome/fidelity/TypedNumber.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W6H.json",
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/W6A.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "lib/locate-sections.js",
+    "lib/server/filing-text.js"
+  ],
+  "interfaces": [
+    "A source unit is one shared parser output over one admitted document version. Example: one located Background section, or one table cell in a golden-parachute table.",
+    "A result envelope must name the admitted document version and carry exact byte evidence. It must not treat JavaScript character offsets as the governing evidence contract.",
+    "A proposal over a source unit binds exactly one source-unit identity, one verbatim quote and one UTF-8 byte range. A later resolver or publisher must reject cross-source-unit concatenation or a quote that does not match the admitted bytes exactly.",
+    "A typed outcome must distinguish present, absent, not applicable, ambiguous and failed. It must not collapse those states into null, false or one generic missing result.",
+    "Ambiguity stays explicit. If two plausible sections or tables match, the envelope carries both candidates or an ambiguity state. It does not silently pick one.",
+    "Repeated sections keep one stable base key plus ordinal or repeated-key support in the envelope contract, so downstream modules can consume more than one fairness-opinion section without inventing their own naming rule.",
+    "If section-local coordinates exist anywhere above this layer, one shared conversion seam owns the local-to-document rebase and exact re-slice check. Downstream modules may consume the converted bytes only. They may not mint another coordinate frame."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [
+    "W3A",
+    "W6A"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A shared result-envelope module for section and table parser outputs over admitted document versions.",
+    "Targeted hostile contract tests that prove byte evidence, typed states and ambiguity rules are mandatory.",
+    "Hostile tests that fail on cross-source-unit proposals, quote-byte mismatch, character-offset-only evidence and duplicate coordinate-conversion seams.",
+    "One handoff contract that W6H-2 and W6H-3 can implement without redefining output shape."
+  ],
+  "acceptance_criteria": [
+    "The contract requires admitted document identity, exact byte evidence and typed state for every returned section or table result.",
+    "The contract can represent a repeated section, an absent section, an ambiguous section and a failed parse without changing field names or inventing one-off shapes.",
+    "The contract can represent one table, one row and one cell with row label, column label when present, unit when present and raw cell text tied to exact byte evidence.",
+    "Tests fail if a parser returns untyped null-like output, character-offset-only evidence or an ambiguous match that is silently flattened into one winner.",
+    "Tests fail if a candidate proposal spans more than one source unit, if the quoted bytes do not reproduce exactly, or if a downstream module bypasses the one shared coordinate-conversion seam.",
+    "The child does not take ownership of section-locator files, table-parser files, fixture-pack files or downstream module files."
+  ],
+  "acceptance_commands": [
+    "node --test tests/source-units/result-envelope.test.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact section and table envelope fields, the typed states supported, the validation commands run with pass or fail status, and any contract edge that W6H-2 or W6H-3 must still implement above this shared shape. Name exact files only.",
+  "review_state": "drafted"
+}

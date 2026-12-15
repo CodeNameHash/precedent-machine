@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6G-1",
+  "title": "Document-history relationship contract",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6g-1-relationship-contract",
+  "owner": "document-history agent",
+  "goal": "Build the first post-proof document-history child by sealing the machine relationship contract for discovered filings and documents, including typed edge kinds, endpoint identity rules, evidence fields and typed unresolved states, without classifying real filings or owning temporal graph assembly.",
+  "user_visible_result": "After the internal proof, later document-history children can emit relationship edges in one exact format that keeps filing amendments, filing supplements, exhibit attachments, document restatements, duplicate-byte matches and instrument amendments separate, with clear endpoint identity and evidence fields.",
+  "in_scope": [
+    "Define the machine edge contract for filing amendment, filing supplement, exhibit attachment, document restatement, duplicate bytes and instrument amendment.",
+    "Define endpoint identity requirements for each edge kind using governed filing identity and document identity fields from W6F outputs and reviewed identity fields from W6A where needed for replay fixtures.",
+    "Define the minimum evidence fields that later classifiers must emit with each directed edge: prior endpoint, later endpoint, effective scope, source identity basis, matched labels, byte-digest basis and exact upstream evidence references.",
+    "Define typed unresolved or unsupported states for cases where a later classifier can identify candidate endpoints but cannot safely emit one of the sealed edge kinds under the contract.",
+    "Add replayable fixture coverage for the contract shape itself, including one valid example for each named edge kind and one invalid or unresolved example that proves edge kinds do not collapse into each other."
+  ],
+  "out_of_scope": [
+    "Classification of real discovered filings or documents into any relationship kind, which belongs to W6G-2, W6G-3 and W6G-4.",
+    "Temporal-effect rules, effective-time ordering, supersession graph assembly or any query about which version is operative at a given time, which belongs to W6G-5.",
+    "Discovery receipt capture, transaction binding, intra-filing document discovery or replay against reviewed manifests, which remain in W6F and its children.",
+    "Manual legal review, legal-policy overrides or any change to reviewed relationship labels in W6A.",
+    "Any silent mapping from one edge kind to another. Example: a filing supplement must not be normalised into a filing amendment just because both point to the same earlier filing."
+  ],
+  "files_owned": [
+    "lib/discovery/relationship-contract.js",
+    "lib/discovery/relationship-edge-kinds.js",
+    "tests/discovery/relationship-contract.test.js",
+    "tests/discovery/relationship-edge-kind-boundaries.test.js",
+    "tests/fixtures/discovery/relationship-contract/**",
+    "docs/workstreams/W6G-1.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6G.json",
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W6F-1.json",
+    "docs/workstreams/W6F-2.json",
+    "docs/workstreams/W6F-3.json",
+    "docs/workstreams/W6F-4.json",
+    "docs/workstreams/W6F-5.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "db/crosswalk/proof-source-manifest.json",
+    "db/crosswalk/proof-source-manifest.schema.json",
+    "lib/discovery/sec-discovery-ledger.js",
+    "lib/discovery/final-binding.js",
+    "lib/discovery/intra-filing-documents.js"
+  ],
+  "pinned_inputs": [
+    "W6G parent brief dated 2026-09-03: the post-proof document-history layer must keep filing amendment, instrument amendment, supplement, duplicate-byte and temporal-effect relations separate.",
+    "W6A brief dated 2026-09-03: the reviewed proof manifest already distinguishes filing amendment, instrument amendment, supplement, exhibit-of, duplicate bytes and restatement labels.",
+    "W6F briefs dated 2026-09-03: discovery outputs preserve filing identity, optional document identity and deterministic filing-to-deal binding before any history classification begins.",
+    "FEATURES CORE-008 dated 2026-09-03: the public-scale system must find and bind the approved document set while filing amendments and instrument amendments remain distinct.",
+    "TECHNICAL-SPEC dated 2026-09-03: the automated system must distinguish an amendment to an SEC filing from an amendment to a merger agreement or other legal instrument, and a supplement from a full replacement."
+  ],
+  "interfaces": [
+    "W6G-1 seals edge shapes only. Later children may emit these edges, but they must not invent new edge kinds that overlap the sealed meanings without changing this contract first.",
+    "A filing amendment edge links one later SEC filing to one earlier SEC filing. It does not say anything by itself about a legal instrument inside the filing.",
+    "A filing supplement edge links one later SEC filing or filing document to one earlier filing disclosure unit where the later item adds or updates disclosure without asserting full replacement.",
+    "An exhibit attachment edge links one filing to one document inside that filing. It is a containment relation, not an amendment or supersession relation.",
+    "A document restatement edge links one later document version to one earlier document version where the later document republishes the full operative text as a restated document.",
+    "A duplicate-bytes edge links two distinct discovered records whose admitted-byte digests match exactly. It preserves both source identities and does not decide which one is operative.",
+    "An instrument amendment edge links one later document to one earlier legal instrument that it amends. Example: Amendment No. 1 to the merger agreement amends the earlier merger agreement even if both appear as exhibits in SEC filings.",
+    "Each edge must record left endpoint identity, right endpoint identity, edge kind, basis fields, and an upstream record reference. Endpoint identity must use filing identity for filing-level edges and document identity for document-level edges.",
+    "If a later classifier can name endpoints but cannot prove one sealed edge kind, it must return a typed unresolved or unsupported result under this contract rather than emit a weaker guessed edge.",
+    "Temporal effect is intentionally excluded here. W6G-1 defines the fields needed to record effective scope and evidence, but W6G-5 owns graph traversal and operative-version logic.",
+    "A waiver, termination notice or closing notice is a document role or event. It becomes a version edge only when evidence proves that it amends, supplements, restates or supersedes an identified prior document."
+  ],
+  "start_after": [
+    "W6F"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W6G-1 brief that defines the exact relationship edge kinds, endpoint identity rules, basis fields and typed unresolved states for document-history work.",
+    "A reusable edge contract that later W6G children can emit without collapsing filing, document and byte-identity relations into one generic version link.",
+    "Behavioural fixture coverage that proves each sealed edge kind has a distinct meaning and boundary."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6G-1 is post-proof, starts after W6F, and owns relationship contract only rather than real classification or temporal graph assembly.",
+    "The brief defines separate machine edge kinds for filing amendment, filing supplement, exhibit attachment, document restatement, duplicate bytes and instrument amendment.",
+    "The brief requires exact directed endpoint identity, effective scope and evidence fields, and keeps filing-level edges separate from document-level edges.",
+    "The validator rejects reversed endpoints, self-edges except governed duplicate observations, missing evidence and an endpoint outside the sealed W6F input set.",
+    "The brief defines typed unresolved or unsupported outcomes instead of guessed edges when later classifiers lack enough basis.",
+    "The brief uses non-overlapping owned files relative to W6F children and later W6G children."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6G-1.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/discovery/relationship-contract.test.js tests/discovery/relationship-edge-kind-boundaries.test.js",
+    "node scripts/validate-programme-registers.js",
+    "CI=true pnpm test",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact relationship-contract tests run with outcomes, the sealed edge kinds and unresolved states implemented, and one exact blocker only if repository evidence is insufficient to define a non-overlapping boundary between two relationship kinds.",
+  "review_state": "drafted"
+}

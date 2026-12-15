@@ -1,0 +1,4 @@
+revoke all on function public.storyline_claim_analysis_job_audit_retry(
+  text, bigint, jsonb, jsonb) from public, anon, authenticated, service_role;
+drop function if exists public.storyline_claim_analysis_job_audit_retry(
+  text, bigint, jsonb, jsonb);

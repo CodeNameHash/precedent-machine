@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6I-6",
+  "title": "Varied-deal completeness proof",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6i-6-varied-deal-completeness-proof",
+  "owner": "document-ops proof agent",
+  "goal": "Build the final post-proof completeness proof pack that verifies the W6I state model across five varied deal and filing patterns, covering coverage, review, reviewer resolution, invalidation, polling, replay and rollback together without changing the underlying implementations or the manual proof baseline.",
+  "user_visible_result": "The team can run one public-scale proof pack and confirm that five different deal patterns behave correctly for expected-document coverage, review routing, reviewer resolution, affected-module invalidation, polling receipts and replay or rollback outcomes.",
+  "in_scope": [
+    "Assemble a five-deal fixture pack that exercises W6I-1A through W6I-7 together across materially different post-proof SEC and approved official-source patterns.",
+    "Define the combined acceptance matrix for present coverage, typed gap, ambiguity review, reviewer resolution, invalidation trigger, no-op duplicate observation, new-filing poll, replay restoration and rollback restoration outcomes.",
+    "Require at least five varied deal patterns, including merger, tender, registration, supplement-driven update and duplicate-byte no-op cases.",
+    "Keep the proof read-only and integration-focused. If a child seam fails, W6I-6 points to that contract rather than editing child-owned implementation files.",
+    "Add one verification script and read-only tests that run the combined proof pack consistently over the varied fixture set.",
+    "Keep the manual 50-deal proof manifest read-only and use it only as a validation baseline where needed."
+  ],
+  "out_of_scope": [
+    "Implementing expected-document rules, review queue, reviewer resolution, invalidation, polling or replay logic directly, which remain in W6I-1 through W6I-5, W6I-4A and W6I-7.",
+    "Changing W6F discovery, W6G relationship classification or W6H source-unit parsing.",
+    "Public UI composition, alert delivery or production deployment automation.",
+    "Any mutation of the manual 50-deal proof manifest."
+  ],
+  "files_owned": [
+    "tests/w6i-6-proof/varied-deal-completeness.test.js",
+    "tests/w6i-6-proof/replay-rollback-proof.test.js",
+    "tests/fixtures/w6i/varied-deal-proof/**",
+    "scripts/document-ops/verify-completeness-proof.js",
+    "docs/workstreams/W6I-6.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6I.json",
+    "docs/workstreams/W6I-1.json",
+    "docs/workstreams/W6I-1A.json",
+    "docs/workstreams/W6I-2.json",
+    "docs/workstreams/W6I-3.json",
+    "docs/workstreams/W6I-4.json",
+    "docs/workstreams/W6I-4A.json",
+    "docs/workstreams/W6I-5.json",
+    "docs/workstreams/W6I-7.json",
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W6G.json",
+    "docs/workstreams/W6H.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/FEATURES.json"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W6I-6 entry dated 2026-09-03: prove the state model across five different deal and filing patterns.",
+    "W6I parent brief dated 2026-09-04: keep coverage rules, review state, corrected overlay state, invalidation state and polling state distinct, and verify replayable behavioural fixtures across varied deals.",
+    "FEATURES CORE-009 dated 2026-09-03: recorded filing sequences add new immutable versions, identify affected modules and reproduce the current document set after replay or rollback.",
+    "W6I-6 begins only after W6I-5 and verifies earlier W6I child seams together.",
+    "The manual 50-deal proof manifest remains read-only and is not part of the proof pack's write scope."
+  ],
+  "interfaces": [
+    "W6I-6 is a proof pack. A proof pack is a fixture and verification layer that tests several already-built seams together.",
+    "The five-deal set must be varied by document pattern, not by arbitrary deal names. Example: one case should prove supplement-driven current-state change, another duplicate no-op behaviour.",
+    "A failing combined proof must point back to the child seam that broke. W6I-6 must not repair a child by taking its file ownership.",
+    "Combined proof still uses post-proof automated discovery and history outputs. It must not smuggle in manual proof-only selections as if they were live automated state.",
+    "Coverage, review, reviewer resolution, invalidation, polling and replay are separate outcomes and must be asserted separately in the combined pack."
+  ],
+  "start_after": [
+    "W6I-5"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A five-deal varied completeness proof matrix for the full W6I post-proof state model.",
+    "Read-only integration tests and fixtures that verify coverage, review, reviewer resolution, invalidation, polling, replay and rollback together.",
+    "One verification script that runs the W6I combined proof pack consistently."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6I-6 starts after W6I-5 and owns proof fixtures and verification only.",
+    "The combined proof covers at least merger, tender, registration, supplement-driven update and duplicate-byte no-op patterns.",
+    "The brief keeps child implementation logic and the manual proof manifest out of scope.",
+    "The brief asserts coverage, review, reviewer resolution, invalidation, SEC polling, official-source polling and replay or rollback outcomes separately.",
+    "This varied sample is diagnostic only. It cannot close the exact fixed-50 W6I gate owned by W6I-8.",
+    "The owned files do not overlap W6I-1 through W6I-5, W6I-4A or W6I-7 ownership."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6I-6.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w6i-6-proof/varied-deal-completeness.test.js tests/w6i-6-proof/replay-rollback-proof.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact five-pattern proof matrix covered, and one exact blocker only if one W6I child seam cannot be verified through recorded post-proof inputs without crossing file ownership boundaries.",
+  "review_state": "drafted"
+}

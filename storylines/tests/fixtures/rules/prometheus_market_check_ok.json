@@ -1,0 +1,437 @@
+{
+  "_source": "Live corpus rows from Prometheus DEFM14A: broad outreach followed by indications from Merck, Party W and Party X.",
+  "deal": {
+    "deal_id": "fixture:prometheus",
+    "target": "Prometheus Biosciences, Inc.",
+    "acquirer": "Merck & Co., Inc.",
+    "announce_date": "2023-04-15"
+  },
+  "events": [
+    {
+      "id": "5c220cd8-eef6-4f1f-ac14-76e254189960",
+      "event_type": "outreach_by_target",
+      "date_start": "2022-10-01",
+      "date_end": "2022-10-31",
+      "date_expression": "From October 2022 to early December 2022",
+      "verbatim_span": "From October 2022 to early December 2022, Prometheus management, with the assistance of representatives of Goldman Sachs, identified potential parties for a partnership with respect to PRA023, including to co-develop and co-commercialize PRA023 worldwide, and, at the direction of Prometheus management, representatives of Goldman Sachs conducted outreach to seventeen parties, comprised of large and mid-cap pharmaceutical companies, including Merck, Party V, Party W, Party X, Party Y and Party Z, to discuss such opportunities.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "4e51bb80-d25e-45e7-9fea-11bdbbfdb5e3",
+          "name": "Party Y",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "88b80d23-7c77-4142-a0e4-461d8533945c",
+          "name": "Party Z",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "a55a1a29-9af0-45d7-b74d-382b16858008",
+          "name": "Party W",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "ffc2a55a-b044-40d7-a6b2-23269e882491",
+          "name": "Party V",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "0818481a-da69-4728-af3c-f3f429b41fc0",
+          "name": "Merck",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "9696934d-0d26-4506-a641-dff896d67484",
+          "name": "Goldman Sachs",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "03630289-b62d-410d-a047-b81cc6fd8e7e",
+          "name": "Prometheus",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "1a083efb-ebf6-4c8b-99c3-0724d25cc9f7",
+          "name": "Party X",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "1d3286c3-f971-4de7-9b38-e5c5d2f6b2d8",
+      "event_type": "outreach_by_target",
+      "date_start": "2023-03-31",
+      "date_end": "2023-03-31",
+      "date_expression": "March 31, 2023",
+      "verbatim_span": "Also on March 31, 2023, Mr. McKenna, at the direction of the Board, spoke to representatives of Party W, Party X, and Party Y to inform them that an offer to acquire Prometheus had been received.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "43af0329-b90e-46f8-bb76-89bb59f46530",
+          "name": "Mr. McKenna",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "4e51bb80-d25e-45e7-9fea-11bdbbfdb5e3",
+          "name": "Party Y",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "1a083efb-ebf6-4c8b-99c3-0724d25cc9f7",
+          "name": "Party X",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "a55a1a29-9af0-45d7-b74d-382b16858008",
+          "name": "Party W",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "ceb37a31-ee50-4980-af1c-162e64c46aeb",
+      "event_type": "outreach_by_target",
+      "date_start": "2023-04-02",
+      "date_end": "2023-04-02",
+      "date_expression": "April 2, 2023",
+      "verbatim_span": "Later in the day on April 2, 2023, at the direction of the Board, Mr. McKenna spoke with representatives of Party X to encourage Party X to submit an offer quickly if it was interested in pursuing a potential transaction with Prometheus.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "1a083efb-ebf6-4c8b-99c3-0724d25cc9f7",
+          "name": "Party X",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "43af0329-b90e-46f8-bb76-89bb59f46530",
+          "name": "Mr. McKenna",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "e1bca80d-00b3-49f5-aa0b-c4f0cb3896a4",
+      "event_type": "outreach_by_target",
+      "date_start": "2023-04-03",
+      "date_end": "2023-04-03",
+      "date_expression": "April 3, 2023",
+      "verbatim_span": "Also on April 3, 2023, at the direction of the Board, Mr. McKenna spoke with representatives of Party W to encourage Party W to submit an offer quickly if it was interested in pursuing a potential transaction with Prometheus.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "a55a1a29-9af0-45d7-b74d-382b16858008",
+          "name": "Party W",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "43af0329-b90e-46f8-bb76-89bb59f46530",
+          "name": "Mr. McKenna",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "adc2a6e9-785b-4993-8ebb-3594b78210be",
+      "event_type": "outreach_by_target",
+      "date_start": "2023-04-13",
+      "date_end": "2023-04-13",
+      "date_expression": "April 13, 2023",
+      "verbatim_span": "Also on April 13, 2023, at the direction of Prometheus management, representatives of Centerview contacted representatives of Merck and Party X to inform them that Prometheus had received another proposal to acquire Prometheus at a significantly higher value than the March 31 Offer.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "0818481a-da69-4728-af3c-f3f429b41fc0",
+          "name": "Merck",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "1a083efb-ebf6-4c8b-99c3-0724d25cc9f7",
+          "name": "Party X",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "8f63a768-ee34-44ee-a43d-14731cc13add",
+          "name": "Centerview",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "52514b1c-ecfc-4e08-aae5-af36651b300f",
+      "event_type": "outreach_by_target",
+      "date_start": "2023-04-15",
+      "date_end": "2023-04-15",
+      "date_expression": "April 15, 2023",
+      "verbatim_span": "On April 15, 2023, Mr. McKenna spoke to a senior representative of Party X and informed him that a transaction with another party could be executed later that day. The representative of Party X reiterated Party X’s interest in Prometheus. Party X did not make an offer to acquire Prometheus.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "1a083efb-ebf6-4c8b-99c3-0724d25cc9f7",
+          "name": "Party X",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "43af0329-b90e-46f8-bb76-89bb59f46530",
+          "name": "Mr. McKenna",
+          "role": "management",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "69a84b2b-4e9f-453e-a722-2472b8134721",
+      "event_type": "outreach_by_target",
+      "date_start": null,
+      "date_end": null,
+      "date_expression": null,
+      "verbatim_span": "the Board authorized Prometheus management to reach out to Party W, Party X and Party Y to inform them that an offer to acquire Prometheus had been received and to gauge their level of interest in submitting an offer to acquire Prometheus on an expedited timeline.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "a55a1a29-9af0-45d7-b74d-382b16858008",
+          "name": "Party W",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "72beae2c-0cd2-4ca7-8d7c-0e0a3a7bcbb8",
+          "name": "Board (Prometheus)",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "4e51bb80-d25e-45e7-9fea-11bdbbfdb5e3",
+          "name": "Party Y",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "1a083efb-ebf6-4c8b-99c3-0724d25cc9f7",
+          "name": "Party X",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "8b0dbd2e-9a94-4b18-ac35-c24a653e106c",
+      "event_type": "outreach_by_target",
+      "date_start": null,
+      "date_end": null,
+      "date_expression": null,
+      "verbatim_span": "Following the meeting, Mr. McKenna reached out to Mr. Patel to inform him that Prometheus was willing to provide Merck access to additional diligence materials, but that Merck would need to significantly increase its offer price before Prometheus would be willing to enter into a potential strategic transaction.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "43af0329-b90e-46f8-bb76-89bb59f46530",
+          "name": "Mr. McKenna",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "37860994-8d6c-41e6-b4e7-3b6e16145a8a",
+          "name": "Mr. Patel",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "fbbbe399-8146-4673-9789-e9b7dbaf48f5",
+      "event_type": "indication_received",
+      "date_start": "2023-02-09",
+      "date_end": "2023-02-09",
+      "date_expression": "February 9, 2023",
+      "verbatim_span": "On February 9, 2023, Mr. Patel again spoke with Mr. McKenna and expressed Merck’s significant interest in a potential strategic transaction between the two companies",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "5fd78126-777f-4a41-a696-dcada0d9250d",
+          "name": "Sunil Patel",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "0818481a-da69-4728-af3c-f3f429b41fc0",
+          "name": "Merck",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "43af0329-b90e-46f8-bb76-89bb59f46530",
+          "name": "Mr. McKenna",
+          "role": "management",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "b613fa6c-66fd-4a1f-97e1-80e98f8d863d",
+      "event_type": "indication_received",
+      "date_start": "2023-03-31",
+      "date_end": "2023-03-31",
+      "date_expression": "March 31, 2023",
+      "verbatim_span": "Later that day, Merck submitted a written non-binding indication of interest to acquire all outstanding Company Shares at $150.00 per share in cash (the “March 31 Offer”), with a targeted signing date of April 21, 2023.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "03630289-b62d-410d-a047-b81cc6fd8e7e",
+          "name": "Prometheus",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "0818481a-da69-4728-af3c-f3f429b41fc0",
+          "name": "Merck",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "a9bd833a-6ac2-4a82-9536-f268c8c4b72d",
+      "event_type": "indication_received",
+      "date_start": "2023-04-07",
+      "date_end": "2023-04-07",
+      "date_expression": "April 7, 2023",
+      "verbatim_span": "Following these conversations, Party X confirmed that they intended to make an offer.",
+      "hallucination_check_passed": false,
+      "actors": [
+        {
+          "actor_id": "9696934d-0d26-4506-a641-dff896d67484",
+          "name": "Goldman Sachs",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "1a083efb-ebf6-4c8b-99c3-0724d25cc9f7",
+          "name": "Party X",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "545dc4f0-1eae-4d9a-a6a3-6e85e99a9693",
+      "event_type": "indication_received",
+      "date_start": "2023-04-12",
+      "date_end": "2023-04-12",
+      "date_expression": "April 12, 2023",
+      "verbatim_span": "On April 12, 2023, Party W submitted a non-binding letter of interest to acquire all of the outstanding Company Shares for $167.50 per share, in cash (the “April 12 Offer”), and requested to meet in person with Prometheus management to discuss the terms of the April 12 Offer and a potential transaction.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "a55a1a29-9af0-45d7-b74d-382b16858008",
+          "name": "Party W",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "03630289-b62d-410d-a047-b81cc6fd8e7e",
+          "name": "Prometheus",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

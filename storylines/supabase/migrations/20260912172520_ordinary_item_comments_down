@@ -1,0 +1,2 @@
+revoke all on table public.storyline_ordinary_item_comments from service_role;
+drop table public.storyline_ordinary_item_comments;

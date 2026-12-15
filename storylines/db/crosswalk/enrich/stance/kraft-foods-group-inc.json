@@ -1,0 +1,434 @@
+{
+  "deal": "kraft-foods-group-inc",
+  "deal_id": "c7c16365-c9cf-4bfb-93a6-1575084d717c",
+  "target": "Kraft Foods Group, Inc.",
+  "generated_by": "scripts/enrich/derive-stance.js",
+  "deriver_version": "stance-v1.0.0",
+  "stance_updates": [
+    {
+      "position_id": "97211aa9-cc7f-458f-9137-959d60b3cfd9",
+      "action_id": "09635fd4-054b-5f8d-a147-bef4f9f96bff",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "increasing either the proposed ownership percentage of Kraft’s shareholders in the combined company on a fully diluted basis from 47% to 48%"
+    },
+    {
+      "position_id": "b3dacd64-f12a-4f84-ae00-1cba2b7a701e",
+      "action_id": "0375a31c-6c71-5a69-ab9f-e56f6e82389a",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "receive a pre-closing special cash dividend of $16.50 per share of Kraft common stock"
+    },
+    {
+      "position_id": "3c974045-674d-46ee-b729-5e76632eb058",
+      "action_id": "0fd185c4-ef82-540c-980f-55dfd62b8ca9",
+      "action_type": "ioi_submitted",
+      "term_key": "governance_social_terms",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an 11 member board of directors for the combined company, which would be comprised of three directors designated by 3G Capital, three directors designated by Berkshire Hathaway and five directors designated by the Kraft board"
+    },
+    {
+      "position_id": "6eda41ec-7d7f-4f35-a22e-0d627993bd17",
+      "action_id": "0375a31c-6c71-5a69-ab9f-e56f6e82389a",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "Kraft shareholders would own 49% of the combined company on a fully diluted basis"
+    },
+    {
+      "position_id": "d4185493-51ec-423b-9987-2ba3816b7874",
+      "action_id": "0fd185c4-ef82-540c-980f-55dfd62b8ca9",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a stock-for-stock merger that would result in a 47% ownership interest in the combined entity by the current shareholders of Kraft and a 53% ownership interest by current shareholders and management of Heinz"
+    },
+    {
+      "position_id": "e02136c3-dc4c-4a1e-8110-c111b101d9b9",
+      "action_id": "0fd185c4-ef82-540c-980f-55dfd62b8ca9",
+      "action_type": "ioi_submitted",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a $10 billion additional equity investment by 3G Capital and Berkshire Hathaway in Heinz"
+    },
+    {
+      "position_id": "fa36e1fb-a9ac-4761-a5a9-0eb921919c72",
+      "action_id": "75ed6343-756c-5f1e-85ea-ccbbce57e9ec",
+      "action_type": "draft_exchanged",
+      "term_key": "no_shop",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a non-solicitation covenant requiring the Kraft board to determine that failure to take certain actions with respect to alternative or superior acquisition proposals would result in an actual breach of its fiduciary duties before taking any"
+    },
+    {
+      "position_id": "12f7c22e-2064-403e-989c-f407f0494a8a",
+      "action_id": "75ed6343-756c-5f1e-85ea-ccbbce57e9ec",
+      "action_type": "draft_exchanged",
+      "term_key": "matching_rights",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "providing Heinz with a five business day match right"
+    },
+    {
+      "position_id": "e3fae65f-9f3b-425f-ac4e-2b9a06fd1fd4",
+      "action_id": "f21337df-3fef-5d68-9b78-505603f7fbf4",
+      "action_type": "draft_exchanged",
+      "term_key": "expense_reimbursement",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "reimburse an uncapped amount of out of pocket fees and expenses of Heinz"
+    },
+    {
+      "position_id": "0a10bcad-ec9e-4b1e-bf9e-5604c9ebc63d",
+      "action_id": "f746fa39-a3fa-516e-a61e-b23b5f9e08d3",
+      "action_type": "negotiation_session_held",
+      "term_key": "expense_reimbursement",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "the requested expense reimbursement payable by Kraft if the merger agreement was terminated due to Kraft’s failure to obtain shareholder approval for the proposed transaction"
+    },
+    {
+      "position_id": "2b1cfb4f-29a1-4ad4-bde0-d1190d039664",
+      "action_id": "f0d10bb2-3e24-52be-a8c6-a57ca631171f",
+      "action_type": "draft_exchanged",
+      "term_key": "matching_rights",
+      "stance": "countered",
+      "rule": "lex.compromise",
+      "evidence": "compromise",
+      "value_text": "a compromise proposal for a match right period of four business days"
+    },
+    {
+      "position_id": "90236c02-12cf-4213-9287-2124a6712d48",
+      "action_id": "f0d10bb2-3e24-52be-a8c6-a57ca631171f",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a termination fee of $1.5 billion payable by Kraft upon certain circumstances"
+    },
+    {
+      "position_id": "48390591-0570-4ddc-a113-df59b4a877d7",
+      "action_id": "f0d10bb2-3e24-52be-a8c6-a57ca631171f",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "Kraft’s proposed amount of $1.1 billion"
+    },
+    {
+      "position_id": "51be486d-5131-4c92-a046-4dd72f0014e7",
+      "action_id": "f0d10bb2-3e24-52be-a8c6-a57ca631171f",
+      "action_type": "draft_exchanged",
+      "term_key": "financing_commitment",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a “best efforts” obligation of Heinz to obtain the agreed equity investment from 3G Capital and Berkshire Hathaway"
+    },
+    {
+      "position_id": "7c87f818-b050-4abd-8155-cd1bf3e27533",
+      "action_id": "5ee83a58-f51a-5dfe-b29e-2a405690df6a",
+      "action_type": "draft_exchanged",
+      "term_key": "financing_commitment",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an unqualified obligation of Heinz to obtain the agreed equity investment from 3G Capital and Berkshire Hathaway"
+    },
+    {
+      "position_id": "aa8890bc-6bbc-4423-94be-9584f69e928b",
+      "action_id": "5ee83a58-f51a-5dfe-b29e-2a405690df6a",
+      "action_type": "draft_exchanged",
+      "term_key": "matching_rights",
+      "stance": "countered",
+      "rule": "lex.instead",
+      "evidence": "instead",
+      "value_text": "a match right for Heinz of three business days instead of the five business days initially proposed by Heinz"
+    },
+    {
+      "position_id": "7ffc57cc-d199-4081-8bc3-47ffd68ba338",
+      "action_id": "ac3c47a0-14ce-5c43-808c-2cde69c3588f",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a termination fee of $1.5 billion payable by Kraft upon certain circumstances"
+    },
+    {
+      "position_id": "5bbc1867-906c-4d0f-a1c9-ec51df99f9bf",
+      "action_id": "ac3c47a0-14ce-5c43-808c-2cde69c3588f",
+      "action_type": "draft_exchanged",
+      "term_key": "expense_reimbursement",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an obligation for Kraft to reimburse reasonable and documented out-of-pocket fees and expenses of Heinz if the merger agreement was terminated due to a failure of Kraft to obtain shareholder approval for the proposed transaction (now subjec"
+    },
+    {
+      "position_id": "9808b1aa-e28b-4b38-8e70-1c4298824d56",
+      "action_id": "ac3c47a0-14ce-5c43-808c-2cde69c3588f",
+      "action_type": "draft_exchanged",
+      "term_key": "financing_commitment",
+      "stance": "granted",
+      "rule": "lex.accepted",
+      "evidence": "accepted an",
+      "value_text": "Heinz accepted an unqualified obligation to obtain the agreed equity investment"
+    },
+    {
+      "position_id": "6dacbfe0-0c49-4dd7-b454-210efe6d0897",
+      "action_id": "38cc1408-7e5c-588f-aced-8bf96e4b45b2",
+      "action_type": "document_executed",
+      "term_key": "nda_standstill",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "the confidentiality agreement contained a standstill obligation prohibiting each party and its affiliates and representatives, for a specified period and subject to certain exceptions, from participating in an acquisition of securities of t"
+    },
+    {
+      "position_id": "b923354e-b699-4065-a35c-1cc74d53d62e",
+      "action_id": "75ed6343-756c-5f1e-85ea-ccbbce57e9ec",
+      "action_type": "draft_exchanged",
+      "term_key": "financing_commitment",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a “reasonable best efforts” obligation of Heinz to obtain the agreed equity investment from 3G Capital and Berkshire Hathaway"
+    },
+    {
+      "position_id": "52351088-a26e-4ee6-8599-a55604d35357",
+      "action_id": "f0d10bb2-3e24-52be-a8c6-a57ca631171f",
+      "action_type": "draft_exchanged",
+      "term_key": "expense_reimbursement",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an obligation for Kraft to reimburse an uncapped amount of reasonable and documented out-of-pocket fees and expenses of Heinz if the merger agreement was terminated due to a failure of Kraft to obtain shareholder approval for the proposed t"
+    },
+    {
+      "position_id": "6d4abf54-93de-4be1-9924-5d531eac5764",
+      "action_id": "5ee83a58-f51a-5dfe-b29e-2a405690df6a",
+      "action_type": "draft_exchanged",
+      "term_key": "fiduciary_out",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "that the Kraft board would be permitted to take certain actions with respect to alternative or superior acquisition proposals even if it only determined that a failure to do so would reasonably be expected to be inconsistent with the Kraft "
+    },
+    {
+      "position_id": "63c1d5ca-420c-46f9-b48b-c8a91880f3bf",
+      "action_id": "5a1b462a-1469-50a4-b758-94389dfaffae",
+      "action_type": "negotiation_session_held",
+      "term_key": "governance_social_terms",
+      "stance": "granted",
+      "rule": "lex.acceptable",
+      "evidence": "was acceptable",
+      "value_text": "the framework proposed for the operations and strategy committee of the combined board was acceptable to Heinz and 3G Capital"
+    },
+    {
+      "position_id": "2be3beed-58e5-4348-a691-38a618aa3326",
+      "action_id": "09635fd4-054b-5f8d-a147-bef4f9f96bff",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "the special dividend from $12.50 to $15.00"
+    },
+    {
+      "position_id": "298e9d13-70fe-437b-8d68-c95b5bdc5f2f",
+      "action_id": "0fd185c4-ef82-540c-980f-55dfd62b8ca9",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a cash payment of $12.50 per share to Kraft’s existing shareholders in the form of a special dividend"
+    },
+    {
+      "position_id": "66e47837-21ad-4a1f-80bf-14f94f9b1d40",
+      "action_id": "8ef30fce-76ad-5e6a-add4-17c2a7b2bb4e",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a termination fee of $1.1 billion payable by Kraft upon certain circumstances"
+    },
+    {
+      "position_id": "2ee6b434-a023-4643-a6d4-5fc2654ebad2",
+      "action_id": "8ef30fce-76ad-5e6a-add4-17c2a7b2bb4e",
+      "action_type": "draft_exchanged",
+      "term_key": "expense_reimbursement",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "no obligation for Kraft to reimburse Heinz for any of its fees and expenses if the merger agreement was terminated due to a failure of Kraft to obtain shareholder approval for the proposed transaction"
+    }
+  ],
+  "left_null": [
+    {
+      "position_id": "7cf68ee2-e3a4-428c-a947-1c351634b7c4",
+      "action_id": "5847cc28-bf60-56ae-99f0-7f1852668e19",
+      "action_type": "negotiation_session_held",
+      "term_key": "other",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "the location of the combined company’s headquarters",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "ba6f26df-2a43-4aca-8122-7c3c0208a1ec",
+      "action_id": "f746fa39-a3fa-516e-a61e-b23b5f9e08d3",
+      "action_type": "negotiation_session_held",
+      "term_key": "termination_fee",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "whether the termination fee should be the sole and exclusive remedy of Heinz if paid",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "ae0f99f7-8fb6-4871-9ed1-a8a9ee02e5c5",
+      "action_id": "df5882dc-8cc5-58a9-bd18-79af0de02e30",
+      "action_type": "negotiation_session_held",
+      "term_key": "other",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "the name of the combined company, with “The Kraft Heinz Company” being proposed by Kraft and “The Heinz Kraft Company” being proposed by Heinz",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "afed4392-3faa-4b88-ae19-d138685afc99",
+      "action_id": "5b973c68-3c8f-5dd8-b089-856f1dec17f2",
+      "action_type": "board_met",
+      "term_key": "governance_social_terms",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "there remained some key open points, including with respect to the governance structure for the combined company",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "6b634424-61eb-41e1-8273-5b111c48ff4a",
+      "action_id": "9c59fea7-9222-5736-9c94-a2da3a69349d",
+      "action_type": "board_met",
+      "term_key": "governance_social_terms",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "regarding which Kraft directors would serve on the board of the combined company",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "f7e18f3d-ae12-4600-9f15-44cadc657be5",
+      "action_id": "ae019032-3e3e-5a49-846e-f130134e76f4",
+      "action_type": "negotiation_session_held",
+      "term_key": "termination_fee",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "a termination fee of $1.2 billion, which would be the sole and exclusive remedy for Heinz if paid",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "92363b33-b47a-456b-901a-10c430143d12",
+      "action_id": "ae019032-3e3e-5a49-846e-f130134e76f4",
+      "action_type": "negotiation_session_held",
+      "term_key": "expense_reimbursement",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "Kraft would be obligated to reimburse Heinz for its reasonable and documented out-of-pocket fees and expenses up to a cap of $15 million",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "eb8f2104-17c6-4def-a19f-f279739e8756",
+      "action_id": "c120437d-307e-5d4f-9190-5bde3f13b07d",
+      "action_type": "board_met",
+      "term_key": "governance_social_terms",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "having co-corporate headquarters in Pittsburgh and the Chicago metro area",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "9bd07235-5b59-457c-b27d-670cdb81f426",
+      "action_id": "c120437d-307e-5d4f-9190-5bde3f13b07d",
+      "action_type": "board_met",
+      "term_key": "governance_social_terms",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "the makeup of the combined company’s board (five directors appointed by Kraft and three directors appointed by each of 3G Capital and Berkshire Hathaway)",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "50921af7-ebbb-4b8d-b669-f486b53e31c4",
+      "action_id": "397b7a09-0fd5-537a-ac55-e1d73ad2c58e",
+      "action_type": "negotiation_session_held",
+      "term_key": "confidentiality_terms",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "suggested that the two companies enter into a mutual confidentiality agreement to permit the exchange of non-public information",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "cb1f99f2-d181-4d99-bb20-d3a7931c6f96",
+      "action_id": "5847cc28-bf60-56ae-99f0-7f1852668e19",
+      "action_type": "negotiation_session_held",
+      "term_key": "governance_social_terms",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "3G Capital’s and Heinz’s proposal that the board of the combined company would be comprised of 11 directors, five of which would be current Kraft directors and six of which would be appointed by 3G Capital and Berkshire Hathaway",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "08dd17ba-e37c-442b-b966-c290188d1f55",
+      "action_id": "f746fa39-a3fa-516e-a61e-b23b5f9e08d3",
+      "action_type": "negotiation_session_held",
+      "term_key": "financing_commitment",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "Heinz’s obligation to obtain the equity investment from 3G Capital and Berkshire Hathaway",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "1ce187aa-af36-429b-ac7f-3817d65b3153",
+      "action_id": "df5882dc-8cc5-58a9-bd18-79af0de02e30",
+      "action_type": "negotiation_session_held",
+      "term_key": "governance_social_terms",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "3G Capital’s and Heinz’s proposal that Messrs. Hees and Behring would continue in their roles as CEO and Chairman, respectively, of the combined company and that Mr. Cahill would be the Vice Chairman of the combined company’s board",
+      "reason": "deliberative_no_speech_act"
+    }
+  ]
+}

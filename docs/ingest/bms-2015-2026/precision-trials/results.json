@@ -1,0 +1,951 @@
+{
+  "protocol": "paired in-memory legal and review behaviour ablations v1",
+  "results": [
+    {
+      "id": "offer-price-recital",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "tender merger common-share conversion finds a unique operative cash offer definition"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "tender merger common-share conversion finds a unique operative cash offer definition"
+        ],
+        "failed_assertions": [
+          "tender merger common-share conversion finds a unique operative cash offer definition"
+        ]
+      },
+      "tested_module_sha256": "3f17ca0ad74ff8a4b4f84875ae598c8d41a9f39bbd18a8061f6f427974fc596a"
+    },
+    {
+      "id": "introduction-pointer",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "tender merger common-share conversion finds a unique operative cash offer definition",
+          "common-share conversion follows its unique glossary pointer to the agreement introduction"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "tender merger common-share conversion finds a unique operative cash offer definition",
+          "common-share conversion follows its unique glossary pointer to the agreement introduction"
+        ],
+        "failed_assertions": [
+          "common-share conversion follows its unique glossary pointer to the agreement introduction"
+        ]
+      },
+      "tested_module_sha256": "3f17ca0ad74ff8a4b4f84875ae598c8d41a9f39bbd18a8061f6f427974fc596a"
+    },
+    {
+      "id": "eligible-share-class",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "tender merger common-share conversion finds a unique operative cash offer definition",
+          "common-share conversion follows its unique glossary pointer to the agreement introduction"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "tender merger common-share conversion finds a unique operative cash offer definition",
+          "common-share conversion follows its unique glossary pointer to the agreement introduction"
+        ],
+        "failed_assertions": [
+          "common-share conversion follows its unique glossary pointer to the agreement introduction"
+        ]
+      },
+      "tested_module_sha256": "3f17ca0ad74ff8a4b4f84875ae598c8d41a9f39bbd18a8061f6f427974fc596a"
+    },
+    {
+      "id": "ambiguous-price",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "tender merger common-share conversion finds a unique operative cash offer definition"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "tender merger common-share conversion finds a unique operative cash offer definition"
+        ],
+        "failed_assertions": [
+          "tender merger common-share conversion finds a unique operative cash offer definition"
+        ]
+      },
+      "tested_module_sha256": "3f17ca0ad74ff8a4b4f84875ae598c8d41a9f39bbd18a8061f6f427974fc596a"
+    },
+    {
+      "id": "zero-padded-crossref",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "source closure resolves an unambiguous zero-padded internal reference"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "source closure resolves an unambiguous zero-padded internal reference"
+        ],
+        "failed_assertions": [
+          "source closure resolves an unambiguous zero-padded internal reference"
+        ]
+      },
+      "tested_module_sha256": "3f17ca0ad74ff8a4b4f84875ae598c8d41a9f39bbd18a8061f6f427974fc596a"
+    },
+    {
+      "id": "local-instrument-first",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "exhibit documents retain scoped articles, sections and nearest-scope references"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "exhibit documents retain scoped articles, sections and nearest-scope references"
+        ],
+        "failed_assertions": [
+          "exhibit documents retain scoped articles, sections and nearest-scope references"
+        ]
+      },
+      "tested_module_sha256": "3f17ca0ad74ff8a4b4f84875ae598c8d41a9f39bbd18a8061f6f427974fc596a"
+    },
+    {
+      "id": "external-exchange-manual",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "agreement structure excludes external regulatory section citations but retains unresolved agreement references"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "agreement structure excludes external regulatory section citations but retains unresolved agreement references"
+        ],
+        "failed_assertions": [
+          "agreement structure excludes external regulatory section citations but retains unresolved agreement references"
+        ]
+      },
+      "tested_module_sha256": "010e0b4c2fbcb0c0f3a9ec77cf7149af8dce037450377022c2b4df7afe3f3bfa"
+    },
+    {
+      "id": "external-defined-instrument",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "agreement structure excludes sections qualified by a separately defined agreement"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "agreement structure excludes sections qualified by a separately defined agreement"
+        ],
+        "failed_assertions": [
+          "agreement structure excludes sections qualified by a separately defined agreement"
+        ]
+      },
+      "tested_module_sha256": "010e0b4c2fbcb0c0f3a9ec77cf7149af8dce037450377022c2b4df7afe3f3bfa"
+    },
+    {
+      "id": "internal-document-alias",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "agreement structure excludes sections qualified by a separately defined agreement"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "agreement structure excludes sections qualified by a separately defined agreement"
+        ],
+        "failed_assertions": [
+          "agreement structure excludes sections qualified by a separately defined agreement"
+        ]
+      },
+      "tested_module_sha256": "010e0b4c2fbcb0c0f3a9ec77cf7149af8dce037450377022c2b4df7afe3f3bfa"
+    },
+    {
+      "id": "unique-target-fact",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "ambiguous or missing targets stay open and source-linked instead of producing a guessed link"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "ambiguous or missing targets stay open and source-linked instead of producing a guessed link"
+        ],
+        "failed_assertions": [
+          "ambiguous or missing targets stay open and source-linked instead of producing a guessed link"
+        ]
+      },
+      "tested_module_sha256": "0ec24180dfa0a30c035c425f746e7b88ba6c61a32263414677b2e91d2147350e"
+    },
+    {
+      "id": "per-subtype-relationship",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "absent relationship proof and forbidden relationship types remain source-linked issues"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "absent relationship proof and forbidden relationship types remain source-linked issues"
+        ],
+        "failed_assertions": [
+          "absent relationship proof and forbidden relationship types remain source-linked issues"
+        ]
+      },
+      "tested_module_sha256": "0ec24180dfa0a30c035c425f746e7b88ba6c61a32263414677b2e91d2147350e"
+    },
+    {
+      "id": "wholly-contained-target",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "recorded candidates fail closed on one bad quote or partial target overlap"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "recorded candidates fail closed on one bad quote or partial target overlap"
+        ],
+        "failed_assertions": [
+          "recorded candidates fail closed on one bad quote or partial target overlap"
+        ]
+      },
+      "tested_module_sha256": "0ec24180dfa0a30c035c425f746e7b88ba6c61a32263414677b2e91d2147350e"
+    },
+    {
+      "id": "all-relationship-quotes",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "recorded candidates fail closed on one bad quote or partial target overlap"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "recorded candidates fail closed on one bad quote or partial target overlap"
+        ],
+        "failed_assertions": [
+          "recorded candidates fail closed on one bad quote or partial target overlap"
+        ]
+      },
+      "tested_module_sha256": "0ec24180dfa0a30c035c425f746e7b88ba6c61a32263414677b2e91d2147350e"
+    },
+    {
+      "id": "fee-payer-actor",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "fee readouts keep the recorded payer on its own row and the amount in its stated currency"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "fee readouts keep the recorded payer on its own row and the amount in its stated currency"
+        ],
+        "failed_assertions": [
+          "fee readouts keep the recorded payer on its own row and the amount in its stated currency"
+        ]
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "row-specific-vocabulary",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "C13: a vocabulary_by_row column rejects a code from another row's list and accepts one from its own"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "C13: a vocabulary_by_row column rejects a code from another row's list and accepts one from its own"
+        ],
+        "failed_assertions": [
+          "C13: a vocabulary_by_row column rejects a code from another row's list and accepts one from its own"
+        ]
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "evidence-currency",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "fee readouts keep the recorded payer on its own row and the amount in its stated currency"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "fee readouts keep the recorded payer on its own row and the amount in its stated currency"
+        ],
+        "failed_assertions": [
+          "fee readouts keep the recorded payer on its own row and the amount in its stated currency"
+        ]
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "quoted-value",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "a value cell whose value does not match the cited component's parsed value is a problem"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "a value cell whose value does not match the cited component's parsed value is a problem"
+        ],
+        "failed_assertions": [
+          "a value cell whose value does not match the cited component's parsed value is a problem"
+        ]
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "fact-owned-evidence",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "a cell citing a component from another fact is a problem (not found on this fact)"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "a cell citing a component from another fact is a problem (not found on this fact)"
+        ],
+        "failed_assertions": [
+          "a cell citing a component from another fact is a problem (not found on this fact)"
+        ]
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "conditional-awards",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "C15: \"Fully vested (accelerated)\" on a fact whose own words say \"continued service\" is a problem; the conditional code, or no such words, is not"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "C15: \"Fully vested (accelerated)\" on a fact whose own words say \"continued service\" is a problem; the conditional code, or no such words, is not"
+        ],
+        "failed_assertions": [
+          "C15: \"Fully vested (accelerated)\" on a fact whose own words say \"continued service\" is a problem; the conditional code, or no such words, is not"
+        ]
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "multi-qualifier-cells",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "a vocabulary column accepts two distinct codes on one fact (knowledge and materiality qualifiers), not the same code twice"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "a vocabulary column accepts two distinct codes on one fact (knowledge and materiality qualifiers), not the same code twice"
+        ],
+        "failed_assertions": [
+          "a vocabulary column accepts two distinct codes on one fact (knowledge and materiality qualifiers), not the same code twice"
+        ]
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "table-family",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "tableForFact resolves by explicit table_key checked against the fact family"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "tableForFact resolves by explicit table_key checked against the fact family"
+        ],
+        "failed_assertions": [
+          "tableForFact resolves by explicit table_key checked against the fact family"
+        ]
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "appendix-as-fact",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "the defined-terms reference appendix is not a fact table: not offered, and a readout naming its table does not validate"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "the defined-terms reference appendix is not a fact table: not offered, and a readout naming its table does not validate"
+        ],
+        "failed_assertions": [
+          "the defined-terms reference appendix is not a fact table: not offered, and a readout naming its table does not validate"
+        ]
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "table-subtype",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "C11 / C14: an exchange-mechanics fact gets no per-share row, and appraisal rights are derived from the appraisal provision, never coded"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "C11 / C14: an exchange-mechanics fact gets no per-share row, and appraisal rights are derived from the appraisal provision, never coded"
+        ],
+        "failed_assertions": [
+          "C11 / C14: an exchange-mechanics fact gets no per-share row, and appraisal rights are derived from the appraisal provision, never coded"
+        ]
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "derived-columns",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "C11 / C14: an exchange-mechanics fact gets no per-share row, and appraisal rights are derived from the appraisal provision, never coded"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "C11 / C14: an exchange-mechanics fact gets no per-share row, and appraisal rights are derived from the appraisal provision, never coded"
+        ],
+        "failed_assertions": [
+          "C11 / C14: an exchange-mechanics fact gets no per-share row, and appraisal rights are derived from the appraisal provision, never coded"
+        ]
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "open-vs-fixed-rows",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "row_label must be one of the resolved fixed-list table's row labels, unless the table is open to new rows"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "row_label must be one of the resolved fixed-list table's row labels, unless the table is open to new rows"
+        ],
+        "failed_assertions": [
+          "row_label must be one of the resolved fixed-list table's row labels, unless the table is open to new rows"
+        ]
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "whole-merger-form-basis",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "C10: a merger form cited on every basis component is valid; cited on the merging party alone it is a problem"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "C10: a merger form cited on every basis component is valid; cited on the merging party alone it is a problem"
+        ],
+        "failed_assertions": [
+          "C10: a merger form cited on every basis component is valid; cited on the merging party alone it is a problem"
+        ]
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "conditional-autofill",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "an omitted value column is not completed when two components could fill it, nor when the readout already fills it"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "an omitted value column is not completed when two components could fill it, nor when the readout already fills it"
+        ],
+        "failed_assertions": [
+          "an omitted value column is not completed when two components could fill it, nor when the readout already fills it"
+        ]
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "column-type-value",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "C3: a period cited from a TRIGGER component parses as the column's value kind"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "C3: a period cited from a TRIGGER component parses as the column's value kind"
+        ],
+        "failed_assertions": [
+          "C3: a period cited from a TRIGGER component parses as the column's value kind"
+        ]
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "verbatim-substrings",
+      "result": "fixture_did_not_distinguish",
+      "retained": {
+        "matched": [
+          "C4: a verbatim cell may carry a run of words cut from the cited component, never added words"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "C4: a verbatim cell may carry a run of words cut from the cited component, never added words"
+        ],
+        "failed_assertions": []
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "punctuation-in-joined-quotes",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "C4: a run over several cited components tolerates the punctuation between them, never added words"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "C4: a run over several cited components tolerates the punctuation between them, never added words"
+        ],
+        "failed_assertions": [
+          "C4: a run over several cited components tolerates the punctuation between them, never added words"
+        ]
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "as-drafted-projection",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "an as-drafted cell needs only its components, not text of its own"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "an as-drafted cell needs only its components, not text of its own"
+        ],
+        "failed_assertions": [
+          "an as-drafted cell needs only its components, not text of its own"
+        ]
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "no-reps-maker",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "side_rows places no-other-reps facts by subtype and by the party whose representations they concern"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "side_rows places no-other-reps facts by subtype and by the party whose representations they concern"
+        ],
+        "failed_assertions": [
+          "side_rows places no-other-reps facts by subtype and by the party whose representations they concern"
+        ]
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "general-exceptions",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "stripIntroRowCodes drops the General Exceptions codes from a representation row and keeps them on the intro row"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "stripIntroRowCodes drops the General Exceptions codes from a representation row and keeps them on the intro row"
+        ],
+        "failed_assertions": [
+          "stripIntroRowCodes drops the General Exceptions codes from a representation row and keeps them on the intro row"
+        ]
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "no-shop-savings",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "defaultConclusions places the no-shop savings clause on its row by words_rows, with Yes read from the words, and leaves the breach prerequisite alone"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "defaultConclusions places the no-shop savings clause on its row by words_rows, with Yes read from the words, and leaves the breach prerequisite alone"
+        ],
+        "failed_assertions": [
+          "defaultConclusions places the no-shop savings clause on its row by words_rows, with Yes read from the words, and leaves the breach prerequisite alone"
+        ]
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "duty-intensity",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "refineCodesByWords sharpens REQUIRED to REQUIRED_IMMEDIATELY on \"immediately\", and MUST_DEFEND to MUST_DEFEND_INCLUDING_APPEALS on \"contest and resist\""
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "refineCodesByWords sharpens REQUIRED to REQUIRED_IMMEDIATELY on \"immediately\", and MUST_DEFEND to MUST_DEFEND_INCLUDING_APPEALS on \"contest and resist\""
+        ],
+        "failed_assertions": [
+          "refineCodesByWords sharpens REQUIRED to REQUIRED_IMMEDIATELY on \"immediately\", and MUST_DEFEND to MUST_DEFEND_INCLUDING_APPEALS on \"contest and resist\""
+        ]
+      },
+      "tested_module_sha256": "dc002f20a4f7593a221c784b40d9256da6949395f6f53e5823d71a57c7592210"
+    },
+    {
+      "id": "review-item-filter",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "only items with a comment or a non-PENDING decision are included"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "only items with a comment or a non-PENDING decision are included"
+        ],
+        "failed_assertions": [
+          "only items with a comment or a non-PENDING decision are included"
+        ]
+      },
+      "tested_module_sha256": "64c6aaa0e816fe345e0c545dbf863c7f0e1ccec275198c0842180d15490f107f"
+    },
+    {
+      "id": "same-section-review",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "structure_node_id match takes priority over a same-byte-range fact elsewhere"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "structure_node_id match takes priority over a same-byte-range fact elsewhere"
+        ],
+        "failed_assertions": [
+          "structure_node_id match takes priority over a same-byte-range fact elsewhere"
+        ]
+      },
+      "tested_module_sha256": "64c6aaa0e816fe345e0c545dbf863c7f0e1ccec275198c0842180d15490f107f"
+    },
+    {
+      "id": "partial-review-status",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "PARTIAL status when overlap share is between 0 and 0.5"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "PARTIAL status when overlap share is between 0 and 0.5"
+        ],
+        "failed_assertions": [
+          "PARTIAL status when overlap share is between 0 and 0.5"
+        ]
+      },
+      "tested_module_sha256": "64c6aaa0e816fe345e0c545dbf863c7f0e1ccec275198c0842180d15490f107f"
+    },
+    {
+      "id": "union-overlap",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "MATCHED status for full byte overlap between a V1 item and its V2 fact"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "MATCHED status for full byte overlap between a V1 item and its V2 fact"
+        ],
+        "failed_assertions": [
+          "MATCHED status for full byte overlap between a V1 item and its V2 fact"
+        ]
+      },
+      "tested_module_sha256": "64c6aaa0e816fe345e0c545dbf863c7f0e1ccec275198c0842180d15490f107f"
+    },
+    {
+      "id": "SEC-page-footer",
+      "result": "fixture_did_not_distinguish",
+      "retained": {
+        "matched": [
+          "sentences carry their byte offsets, and a page footer inside one stays part of it",
+          "the offset default is zero, an abbreviation and a page footer do not split a sentence, and an inverted range cites nothing"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "sentences carry their byte offsets, and a page footer inside one stays part of it",
+          "the offset default is zero, an abbreviation and a page footer do not split a sentence, and an inverted range cites nothing"
+        ],
+        "failed_assertions": []
+      },
+      "tested_module_sha256": "66ddc5ab49beca44a254290739efbfbbfabc3951374055bbb97565b4a65ae3bb"
+    },
+    {
+      "id": "abbreviated-regulator",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "the offset default is zero, an abbreviation and a page footer do not split a sentence, and an inverted range cites nothing"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "the offset default is zero, an abbreviation and a page footer do not split a sentence, and an inverted range cites nothing"
+        ],
+        "failed_assertions": [
+          "the offset default is zero, an abbreviation and a page footer do not split a sentence, and an inverted range cites nothing"
+        ]
+      },
+      "tested_module_sha256": "66ddc5ab49beca44a254290739efbfbbfabc3951374055bbb97565b4a65ae3bb"
+    },
+    {
+      "id": "held-quote-visibility",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "a held fact whose component kept its words but lost its byte range still cites its sentence"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "a held fact whose component kept its words but lost its byte range still cites its sentence"
+        ],
+        "failed_assertions": [
+          "a held fact whose component kept its words but lost its byte range still cites its sentence"
+        ]
+      },
+      "tested_module_sha256": "66ddc5ab49beca44a254290739efbfbbfabc3951374055bbb97565b4a65ae3bb"
+    },
+    {
+      "id": "operative-verbs",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "the obligation verbs include the ones the first list missed"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "the obligation verbs include the ones the first list missed"
+        ],
+        "failed_assertions": [
+          "the obligation verbs include the ones the first list missed"
+        ]
+      },
+      "tested_module_sha256": "66ddc5ab49beca44a254290739efbfbbfabc3951374055bbb97565b4a65ae3bb"
+    },
+    {
+      "id": "operative-section-scope",
+      "result": "fixture_did_not_distinguish",
+      "retained": {
+        "matched": [
+          "the analysis read reports a section that states an obligation with no fact, and skips introductions, exhibits and a fully cited section"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "the analysis read reports a section that states an obligation with no fact, and skips introductions, exhibits and a fully cited section"
+        ],
+        "failed_assertions": []
+      },
+      "tested_module_sha256": "66ddc5ab49beca44a254290739efbfbbfabc3951374055bbb97565b4a65ae3bb"
+    },
+    {
+      "id": "held-vs-absent",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "analyseUnresolvedFactTypes: a never-extracted section, a held fact and the model's answers against its facts, each with its verdict"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "analyseUnresolvedFactTypes: a never-extracted section, a held fact and the model's answers against its facts, each with its verdict"
+        ],
+        "failed_assertions": [
+          "analyseUnresolvedFactTypes: a never-extracted section, a held fact and the model's answers against its facts, each with its verdict"
+        ]
+      },
+      "tested_module_sha256": "9670435b5f7c885e0a78cd0cc4131b70a841eee586791b4542caa2543a7dfb60"
+    },
+    {
+      "id": "unread-section-vs-model",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "analyseUnresolvedFactTypes: a never-extracted section, a held fact and the model's answers against its facts, each with its verdict"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "analyseUnresolvedFactTypes: a never-extracted section, a held fact and the model's answers against its facts, each with its verdict"
+        ],
+        "failed_assertions": [
+          "analyseUnresolvedFactTypes: a never-extracted section, a held fact and the model's answers against its facts, each with its verdict"
+        ]
+      },
+      "tested_module_sha256": "9670435b5f7c885e0a78cd0cc4131b70a841eee586791b4542caa2543a7dfb60"
+    },
+    {
+      "id": "unique-resolution",
+      "result": "fixture_did_not_distinguish",
+      "retained": {
+        "matched": [
+          "release evaluation rejects malformed finding resolutions"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "release evaluation rejects malformed finding resolutions"
+        ],
+        "failed_assertions": []
+      },
+      "tested_module_sha256": "06d05c1c642e9b518aa5a356e4e84b33856a2b5e37743616e8d17f262c146a59"
+    },
+    {
+      "id": "reasoned-omission",
+      "result": "fixture_did_not_distinguish",
+      "retained": {
+        "matched": [
+          "release evaluation rejects malformed finding resolutions"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "release evaluation rejects malformed finding resolutions"
+        ],
+        "failed_assertions": []
+      },
+      "tested_module_sha256": "06d05c1c642e9b518aa5a356e4e84b33856a2b5e37743616e8d17f262c146a59"
+    },
+    {
+      "id": "citation-repair",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "invalid proposals require an explicit same-closure citation repair before publication"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "invalid proposals require an explicit same-closure citation repair before publication"
+        ],
+        "failed_assertions": [
+          "invalid proposals require an explicit same-closure citation repair before publication"
+        ]
+      },
+      "tested_module_sha256": "06d05c1c642e9b518aa5a356e4e84b33856a2b5e37743616e8d17f262c146a59"
+    },
+    {
+      "id": "hours-vs-days",
+      "result": "alternative_lost_assertion",
+      "retained": {
+        "matched": [
+          "product no-shop period parser preserves verified hour units without conversion"
+        ],
+        "failed_assertions": []
+      },
+      "alternative": {
+        "matched": [
+          "product no-shop period parser preserves verified hour units without conversion"
+        ],
+        "failed_assertions": [
+          "product no-shop period parser preserves verified hour units without conversion"
+        ]
+      },
+      "tested_module_sha256": "f855b5483fd17679781c03322f85a6cebcc5c0574c2906f8be2d6a79f47f2a0b"
+    }
+  ]
+}

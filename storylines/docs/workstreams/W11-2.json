@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W11-2",
+  "title": "Subscriptions and saved-query subjects",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w11-2-subscriptions-saved-query-subjects",
+  "owner": "public alert subscription agent",
+  "goal": "Create the second W11 child by adding public alert subscriptions and the narrow saved-query subject bridge from W7-8, without coupling proof query UI or result payloads to alert delivery.",
+  "user_visible_result": "A public user can create and manage bounded alert subscriptions, including subscriptions that target approved saved-query subjects rather than proof result payloads.",
+  "in_scope": [
+    "Create the public alert subscription schema and migration pair.",
+    "Add public alert subscription helpers.",
+    "Add the narrow saved-query subject bridge that consumes W7-8 subject projection.",
+    "Add one public alert subscription API route and focused subscription tests."
+  ],
+  "out_of_scope": [
+    "Public account boundary, which belongs to W11-1.",
+    "Delivery ledger, retry policy and idempotency, which belong to W11-3.",
+    "Released intake consumers, monitoring and rollback, which belong to W11-4.",
+    "Public notification delivery behaviour itself, which belongs to later child tasks."
+  ],
+  "files_owned": [
+    "docs/workstreams/W11-2.json",
+    "migrations/202609040002_public_alert_subscriptions.sql",
+    "migrations/202609040002_public_alert_subscriptions_down.sql",
+    "lib/public-ops/alerts.js",
+    "lib/public-ops/subscription-subjects.js",
+    "pages/api/public/alerts.js",
+    "tests/w11-public-ops/subscription-lifecycle.test.js",
+    "tests/w11-public-ops/saved-query-subject-alerts.test.js",
+    "tests/fixtures/public-ops/subscriptions/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W11-1.json",
+    "docs/workstreams/W7-8.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md"
+    ,"docs/core/PUBLIC-PRODUCT-POLICY.json",
+    "docs/core/PUBLIC-PRODUCT-POLICY.schema.json"
+  ],
+  "pinned_inputs": [
+    "W7-8 owns the saved-query subject projection. W11-2 may consume that narrow subject bridge only.",
+    "Public subscriptions are bounded to one public account and one watched subject at a time.",
+    "Public alert work must not pull proof UI state, proof result payloads or free-form notes into the public operating layer."
+  ],
+  "interfaces": [
+    "A saved-query subject is the narrow record that W7-8 exposes for later alerts. Example: query id, owner identity, compiled query digest, release pin, trigger mode and active state.",
+    "A public subscription binds one public account to one watched subject and one delivery mode.",
+    "W11-2 owns subscription state only. Delivery history and retries are owned by W11-3."
+  ],
+  "start_after": [
+    "W11-1"
+  ],
+  "completion_requires": [
+    "W7"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "Migration files for public alert subscriptions.",
+    "Subscription helpers and saved-query subject bridge.",
+    "One public alert subscription API route.",
+    "Focused subscription and saved-query subject tests."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed migration, helper, route, test and fixture paths because they do not yet exist in the repository.",
+    "A public user can create, update and remove only subscriptions bound to that same account.",
+    "The saved-query subject bridge consumes only the narrow W7-8 projection and does not import proof results, proof UI state or notes.",
+    "The task uses exact non-overlapping ownership relative to W11-1 and W11-3 through W11-6."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W11-2.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w11-public-ops/subscription-lifecycle.test.js tests/w11-public-ops/saved-query-subject-alerts.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the subscription surfaces added, the exact W7-8 subject interface consumed, the tests run and one exact blocker only if repository evidence is insufficient to bind saved-query subjects without widening W7-8 scope.",
+  "review_state": "drafted"
+}

@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5A-3",
+  "title": "Deal navigation shell",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5a-3-deal-navigation-shell",
+  "owner": "UI navigation agent",
+  "goal": "Build the static deal-page navigation content seam so the product has one stable Overview-first left navigation, module destinations and optional module submenus, without taking ownership of page routes, masthead data, Overview facts, detail summaries, evidence behaviour or live data.",
+  "user_visible_result": "The static Metsera / Pfizer proof shows one calm left navigation with Overview first, full module destinations below it, explicit unavailable-module treatment, and optional module submenus that preview each module's internal reading order without changing the global navigation system.",
+  "in_scope": [
+    "Build the navigation-content component that fills the shell-frame rail owned by W5A-1.",
+    "Define the stable module order for the static proof: Overview first, then full module destinations below it.",
+    "Render optional static submenus for modules that need them. Example: Deal Terms may show Terms Summary, Provision Analysis, Compare Deals and Search Precedents as submenu items, while Sale Process may show Bidders and Bids, Price Path, Exclusivity, Deal Jump and Full Timeline.",
+    "Define explicit fixture-backed states for available, unavailable, active, inactive, expanded and collapsed navigation items.",
+    "Add navigation-only fixtures and tests that prove the rail remains stable on one narrow mobile width and one standard desktop width without route ownership or live data."
+  ],
+  "out_of_scope": [
+    "Shell-frame layout, tokens, focus styling or reduced-motion ownership owned by W5A-1.",
+    "Masthead structure, advisers or signed-status content owned by W5A-2.",
+    "Overview facts, typed fact rows or collapsible Overview groups owned by W5A-4.",
+    "Details summaries owned by W5A-5, evidence interaction owned by W5A-6, and route composition owned by W5A-7.",
+    "Search, auth, live module readiness, live module data, correction routing or any API or database change."
+  ],
+  "files_owned": [
+    "components/product/deal/DealNavigation.jsx",
+    "components/product/deal/navigation.fixture.js",
+    "tests/w5a-3-navigation/*.test.js"
+  ],
+  "files_read_only": [
+    "docs/core/PRODUCT.md",
+    "docs/core/DECISIONS.md",
+    "docs/core/FEATURES.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W5A.json",
+    "docs/workstreams/W5A-1.json",
+    "docs/workstreams/W5A-2.json",
+    "components/product/deal/DealShellFrame.jsx",
+    "components/product/deal/deal-shell-tokens.css",
+    "components/product/deal/deal-shell-layout.module.css",
+    "pages/deals/[dealId].js",
+    "pages/storylines/deals/[dealId].js"
+  ],
+  "pinned_inputs": [
+    "Base branch state at 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb.",
+    "Approved deal-page information architecture in docs/core/PRODUCT.md and docs/core/DECISIONS.md dated 2026-09-03: one stable left navigation, Overview first, full module pages below, and left-navigation module items open the full module page rather than scrolling to Overview summaries.",
+    "W5A parent brief dated 2026-09-03: static proof only, fixture data only, no live data plumbing, search, auth or write paths.",
+    "W5A-1 owns the shell rail container and token system. W5A-3 fills that rail with ordered destinations and submenu content only."
+  ],
+  "interfaces": [
+    "One navigation system means one stable left-navigation structure across the deal page. Adding a new module later may add one new module item, but it must not reorder existing items.",
+    "A navigation item is a destination, not a summary anchor. Example: clicking Sale Process in the left rail must target the Sale Process module page seam later owned by W5A-7, not scroll to the Overview summary block owned by W5A-5.",
+    "An unavailable module must be explicit. It may render as hidden by fixture policy or as a disabled unavailable item, but it must not appear as an empty content section.",
+    "A module submenu is static navigational context only. It can show the first internal destinations for a full module page, but it does not own those pages, their routes or their content."
+  ],
+  "start_after": [
+    "W5A-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A static navigation-content component that keeps Overview first and module destinations stable.",
+    "Fixture data that covers module availability, active state and expanded submenu state without live routing.",
+    "Navigation tests that prove the rail order and submenu behaviour remain stable across mobile and desktop widths."
+  ],
+  "acceptance_criteria": [
+    "The brief keeps W5A-3 limited to navigation content and submenu structure, with no page-route, Overview-content, detail-summary, evidence or live-data ownership.",
+    "The navigation order is fixed with Overview first, and module items represent full module destinations rather than Overview-summary anchors.",
+    "The brief requires explicit handling for available, unavailable, active and submenu-expanded states without empty placeholder sections.",
+    "The owned files do not overlap W5A-1 shell ownership, W5A-4 Overview ownership, W5A-5 Details ownership, W5A-6 evidence ownership or W5A-7 route ownership."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W5A-3.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w5a-3-navigation/*.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact global navigation order, the submenu sets defined, the explicit availability states covered, and any remaining blocker only if one approved W5A child still claims route ownership for the left navigation destinations.",
+  "review_state": "drafted"
+}

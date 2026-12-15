@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deal-storylines.local/schemas/w10-feature-readiness-v1.json",
+  "title": "W10 exact-50 proof-feature readiness",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "features_source", "approval_case_catalogue", "w9_completion_evidence", "deal_ids", "required_proof_feature_ids", "readiness"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "w10_feature_readiness"},
+    "features_source": {"allOf": [{"$ref": "#/$defs/reference"}, {"properties": {"path": {"const": "docs/core/FEATURES.json"}}}]},
+    "approval_case_catalogue": {"allOf": [{"$ref": "#/$defs/reference"}, {"properties": {"path": {"const": "docs/reports/w10-approval-case-catalogue.v1.json"}}}]},
+    "w9_completion_evidence": {"allOf": [{"$ref": "#/$defs/reference"}, {"properties": {"path": {"const": "docs/reports/w9-completion-evidence.json"}}}]},
+    "deal_ids": {"$ref": "#/$defs/exact50"},
+    "required_proof_feature_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "readiness": {
+      "type": "array",
+      "minItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["deal_id", "feature_id", "state", "evidence"],
+        "properties": {
+          "deal_id": {"type": "string", "minLength": 1},
+          "feature_id": {"type": "string", "minLength": 1},
+          "state": {"const": "ready"},
+          "evidence": {"$ref": "#/$defs/reference"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "path": {"type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"},
+    "reference": {"type": "object", "additionalProperties": false, "required": ["path", "digest"], "properties": {"path": {"$ref": "#/$defs/path"}, "digest": {"$ref": "#/$defs/digest"}}},
+    "exact50": {"type": "array", "minItems": 50, "maxItems": 50, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W10-1",
+  "title": "Freeze internal-proof release candidate",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w10-1-freeze-release-candidate",
+  "owner": "release candidate agent",
+  "goal": "Freeze one immutable internal-proof build from the canonical W6A selection and completed W9 ready-50 evidence, derive the complete proof-feature set from FEATURES, and bind typed DA-I50 milestone evidence plus the real DA-R50 package receipt before any later release check runs.",
+  "user_visible_result": "The programme gets one content-addressed build record for the governed W9 50, with exact code and repository artefacts, complete proof-feature readiness and verified Deal Terms delivery receipts.",
+  "in_scope": [
+    "Freeze the exact candidate identity that W10 will test and demonstrate.",
+    "Read the canonical W6A selection, W9 frozen universe, tranche plan, processing ledger, review ledger and completion evidence. Reject any set difference, non-ready member or missing evidence.",
+    "Record the exact code revision and safe repository artefact paths with recomputed digests instead of opaque release assertions.",
+    "Derive the exact required proof-feature IDs from approved proof rows in `docs/core/FEATURES.json` and write evidence-backed readiness for every feature and every frozen deal.",
+    "Verify typed DA-I50 feature and internal-cutover milestone evidence without treating it as a package.",
+    "Verify the real DA-R50 package delivery receipt, including package-member equality to the governed W9 50 and passing consumer verification.",
+    "Create the machine-readable candidate file that later checks, AI evaluations and Ben approval must reference exactly.",
+    "Keep the candidate freeze separate from smoke execution, adversarial review, AI grading and Ben approval."
+  ],
+  "out_of_scope": [
+    "Running smoke tests or release tests.",
+    "Adversarial review, reserve calculation or AI evaluation.",
+    "Ben demo, workflow disposition or approval recording.",
+    "Reopening W9 processing, readiness or measurement logic."
+  ],
+  "files_owned": [
+    "docs/reports/internal-proof-release-candidate.json",
+    "docs/reports/internal-proof-feature-readiness.json",
+    "docs/reports/w10-approval-case-catalogue.v1.json",
+    "docs/reports/w10-approval-case-catalogue.schema.json",
+    "docs/reports/w10-precedent-machine-gate-receipt.schema.json",
+    "docs/reports/w10-frozen-build.schema.json",
+    "docs/reports/w10-feature-readiness.schema.json",
+    "docs/reports/w10-smoke-results.schema.json",
+    "docs/reports/w10-adversarial-result.schema.json",
+    "docs/reports/w10-schedule-reserve.schema.json",
+    "docs/reports/w10-workflow-results.schema.json",
+    "docs/reports/w10-runtime-demo-receipt.schema.json",
+    "docs/reports/w10-final-approval-candidate.schema.json",
+    "docs/reports/w10-release-closeout.schema.json",
+    "scripts/releases/freeze-internal-proof.js",
+    "scripts/releases/verify-internal-proof.js",
+    "tests/releases/internal-proof-contracts.test.js",
+    "docs/workstreams/W10-1.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W10.json",
+    "docs/workstreams/W9.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/DECISIONS.md",
+    "docs/PLAN.md",
+    "docs/core/ROADMAP.json",
+    "scripts/publish/verify-releases.js",
+    "scripts/publish/verify-serving.js",
+    "db/crosswalk/proof-corpus-selection.json",
+    "docs/reports/w9-frozen-universe.json",
+    "docs/reports/w9-tranche-plan.json",
+    "docs/reports/fixed-50-processing-ledger.json",
+    "docs/reports/fixed-50-review-ledger.json",
+    "docs/reports/w9-completion-evidence.json",
+    "docs/reports/external-delivery-receipts/DA-I50/**",
+    "docs/reports/external-delivery-receipts/DA-R50/**"
+  ],
+  "pinned_inputs": [
+    "W10 parent brief dated 2026-09-03: release the exact code revision and data digests that passed W9 only after Deal Terms 50-deal cutover inputs are verified.",
+    "W9 parent brief dated 2026-09-03: W10 consumes the measured fixed-50 outputs and does not reopen corpus-processing logic.",
+    "TECHNICAL-SPEC dated 2026-09-03: candidate approval identity is stage-specific, candidate_manifest_digest binds full file bytes, and the frozen candidate must not mutate across later approval steps."
+  ],
+  "interfaces": [
+    "A frozen build is one exact proposed internal-proof code and data state. Its candidate ID is computed from a fixed canonical payload after every referenced file digest is recomputed.",
+    "Verified Deal Terms 50-deal input means the fixed-50 package identity that passed the sealed importer and release verification path, not a five-deal or draft package.",
+    "The frozen build deal set must equal the 50 included members in validated W9 completion evidence and every canonical W6A and W9 input. Fifty arbitrary strings do not satisfy this rule.",
+    "The required proof-feature IDs come from approved proof rows in FEATURES. The candidate cannot supply its own smaller authority set.",
+    "Later W10 children must treat this build as read-only input. A changed candidate identity means a new candidate and makes earlier smoke, AI or approval evidence stale.",
+    "Smoke tests, AI evaluations and Ben approval are separate records. W10-1 must create the candidate only."
+  ],
+  "start_after": [
+    "W9"
+  ],
+  "completion_requires": [
+    "DA-I50",
+    "DA-R50"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A frozen internal-proof build record validated by `docs/reports/w10-frozen-build.schema.json` with exact candidate identity.",
+    "An exact-50 proof-feature readiness record validated by `docs/reports/w10-feature-readiness.schema.json`.",
+    "A freeze script that records the candidate deterministically from the verified release inputs.",
+    "A brief-level contract that requires every later W10 check to bind to this exact candidate."
+  ],
+  "acceptance_criteria": [
+    "The brief requires W10-1 to start after W9 and after the verified Deal Terms 50-deal importer and release identities are available.",
+    "The frozen build names only the canonical W6A and W9 paths, rehashes every referenced file and proves that W9 completion contains exactly 50 unique ready members.",
+    "The frozen build validates the exact A-0009 DA-I50 gate-receipt fields, a passed outcome, producer commit binding, governing record bytes and digest, and any superseded receipt.",
+    "The frozen build validates the DA-R50 package receipt, proves that its delivered Deal Terms package member set equals the W9 included set, and binds passed DA-C50, DA-I50 and 50-deal DA-LG permitting-gate receipts.",
+    "The feature-readiness record binds W9 completion, contains the exact approved proof-feature set derived from FEATURES and has one ready evidence-backed pair for every deal and required feature. The frozen build binds the readiness file in one direction, so its content-addressed identity has no digest cycle.",
+    "The verifier checks that `code_commit` resolves to a repository commit and every release artefact is a regular non-symbolic-link file inside the repository.",
+    "Later smoke, adversarial, AI and approval steps are explicitly bound to the frozen candidate and must not use a later rebuild.",
+    "The brief keeps candidate freeze separate from smoke tests, AI grading and Ben approval.",
+    "The candidate cannot be treated as released while approval is pending or while later W10 defects remain open."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W10-1.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/releases/freeze-internal-proof.js",
+    "node scripts/releases/verify-internal-proof.js --mode freeze",
+    "node --test tests/releases/internal-proof-contracts.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact frozen candidate identities recorded, the verified Deal Terms fixed-50 package identity bound into the candidate, and one exact blocker only if repository evidence is insufficient to freeze one deterministic release candidate from W9 and the verified fixed-50 package inputs.",
+  "review_state": "drafted"
+}

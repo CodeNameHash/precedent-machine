@@ -1,0 +1,12 @@
+# Bristol-Myers Squibb / RayzeBio
+
+**Deal Terms research draft for lawyer review.** BMS and RayzeBio signed on December 25, 2023. Rudolph Merger Sub joined on December 26. The transaction closed on February 26, 2024. This draft covers selected terms of the signed agreement. [Merger agreement, SEC Exhibit 2.1](https://www.sec.gov/Archives/edgar/data/1825367/000119312523302491/d653926dex21.htm) · [Closing 8-K](https://www.sec.gov/Archives/edgar/data/1825367/000114036124009377/ef20022333_8k.htm)
+
+| Term | Draft finding | Agreement locator |
+|---|---|---|
+| Structure and consideration | The purchaser offered “$62.50 per Share” in cash without interest, followed by a Delaware back-end merger. Remaining eligible shares converted at the offer price. | Recitals A–B and §§1.1, 2.1, 2.5 |
+| Tender threshold | Valid tenders remaining outstanding, together with shares beneficially owned by BMS or its wholly owned subsidiaries, must represent a majority of all outstanding shares at offer expiration. | Annex I(a) · “a majority of Shares outstanding” |
+| Other conditions | The offer is subject to the additional conditions in Annex I, including RayzeBio representation accuracy under differentiated standards. The back-end merger requires freedom from prohibitory legal restraints and the purchaser's acceptance and payment for all shares validly tendered and remaining tendered. | Annex I(b)–(h) and §§7.1–7.2 · “paid for all” |
+| End date | Either party may terminate if acceptance has not occurred by 5 p.m. Eastern on December 25, 2024. Either may extend six months if the Annex I(e) conditions remain outstanding. The agreement also permits termination after offer expiration for insufficient tenders, subject to extensions and the terminating party's performance. | §8.1(d) · “December 25, 2024” |
+| Target fee | RayzeBio owes BMS $104 million for the specified superior-proposal or recommendation-related terminations. The separate tail requires a qualifying earlier unwithdrawn proposal, a qualifying termination, and closing within nine months or signing within nine months followed by closing. For the later proposal, 50% replaces the definition's 20% and 80% thresholds. | §§8.1(c), 8.1(e), 8.3(b) · “$104,000,000” |
+| Reverse fee | BMS owes RayzeBio $141 million on specified antitrust-restraint terminations or a qualifying §8.1(d) termination with the stated antitrust condition outstanding and other offer conditions satisfied, waived or capable of satisfaction as specified. Payment is due within two business days. | §8.3(c) · “$141,000,000” |

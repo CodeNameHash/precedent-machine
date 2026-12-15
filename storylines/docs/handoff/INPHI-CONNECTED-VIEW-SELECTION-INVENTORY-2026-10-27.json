@@ -1,0 +1,1228 @@
+{
+  "schema": "local-inphi-connected-view-selection-inventory/1",
+  "status": "PREPARATION_ONLY",
+  "authorship": "AGENT_AUTHORED",
+  "human_review": "NOT_REVIEWED",
+  "fact_acceptance": false,
+  "provider_calls": 0,
+  "input": {
+    "file": ".extract-runs/inphi-six-full-reading-batches-20261027-v1/preparation.json",
+    "sha256": "b4cccd94bdbd3b085499c558781900170eb400ac1c8695aa62534f2297f1a081",
+    "fact_account_id": "combined-fact-account:4c56b92c73550372a251511243220396429d192e91b60536719fcc5e5ca044c3",
+    "event_account_id": "combined-event-account:2b324533b67332a4652e40be68cf9003a6a7e1427fd76754ce90ab515d14bd5a",
+    "canonical_sha256": "97ed073ba662ba03f9ac211354550e69f8a46be3f533d67e52f41070d28cbe9e"
+  },
+  "records": [
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:b58dd172c7a70a71cdbe93d36031baef0870aaa9bb1a605846111c9f95276b2a",
+        "concept_id": "adviser.engagement",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:8774fb3b24f36e0d63a13e375a46df7180b912d3e88cfa18b65f49cffbc8c165",
+        "selected_revision_id": "revision:2ca10ea96bd68988612548046b9682eeab223e4f9facd8c5268666f41b4adff2"
+      },
+      "value": {
+        "adviser": "Qatalyst Partners",
+        "client": "Inphi",
+        "conditions": [],
+        "disclosed_role": "Inphi’s financial advisor to assist the Inphi Board in evaluating any potential strategic transaction, selected based on Qatalyst Partners’ qualifications, expertise, reputation and knowledge of Inphi’s business and the industry in which Inphi operates",
+        "engagement_date": "September 4, 2019",
+        "related_event_reference": null
+      },
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:2ab9298a9d2ee90006acfb67499f19d49793ab2d59171968c4d222037150eda5"
+      ],
+      "owner_event_ids": [
+        "occurrence:b58dd172c7a70a71cdbe93d36031baef0870aaa9bb1a605846111c9f95276b2a"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:6554668edfe3fbb03219523d90e184e870e28f1aee9b122ef9943f6954df384e",
+        "concept_id": "process.signing",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:0e86f3d6b21dc83f2772a4f20d8e2e2d8cc60009215932b61819b6fea9118ef0",
+        "selected_revision_id": "revision:a60cbe765de056a2a0b2e5316cbeabf4ef283907753017147c1b6036614417b6"
+      },
+      "value": {
+        "agreement_name": "mutual non-disclosure agreement",
+        "conditions": [
+          "The agreement concerned a potential strategic transaction.",
+          "The agreement did not include a standstill provision or an employee non-solicitation provision."
+        ],
+        "parties": [
+          "Marvell",
+          "Inphi"
+        ],
+        "related_event_references": [],
+        "relative_time": "Later on September 20, 2020",
+        "signing_date": "September 20, 2020"
+      },
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:f102a9e6b34ff6e960f2651a98c46071ae421f65be6d2c4efd10172a7348ad78"
+      ],
+      "owner_event_ids": [
+        "occurrence:6554668edfe3fbb03219523d90e184e870e28f1aee9b122ef9943f6954df384e"
+      ]
+    },
+    {
+      "record_ref": {
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "draft-correction-record:a2bea94bf2bc91329bd05d2569873bcc6958fff7975b88f03cae657590408404",
+        "selected_revision_id": "draft-correction-revision:6a539337259ec5c5b9fced118386afcc6f7aeaf6827bea466815b0d0bc40abcf",
+        "concept_id": "process.signing",
+        "occurrence_id": "occurrence:cd43ff527a45799a03818fb4056db3fec699259826789c4e4a8bb5170b6b12af"
+      },
+      "value": {
+        "agreement_name": "amended and restated mutual non-disclosure agreement",
+        "conditions": [
+          "The agreement included a mutual employee non-solicitation provision.",
+          "The agreement included a 180-day standstill provision binding on Marvell.",
+          "The standstill provision automatically terminates in the event a third party enters into an agreement to purchase, or commences a tender offer for, or acquires, at least 20% of outstanding Inphi Shares or a substantial portion of Inphi’s assets."
+        ],
+        "parties": [
+          "Marvell",
+          "Inphi"
+        ],
+        "related_event_references": [
+          {
+            "kind": "SOURCE_ANCHOR",
+            "concept_id": "contact.event",
+            "document_id": "4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777",
+            "source_unit_id": "source-unit:c2f3f81f9a02754a8546e19181981cf0ef83be894f06ef7ba1c8db4bb7d6905b",
+            "evidence_span_id": "evidence-span:d320f862a2491786e0effcb7e0456b5c27da9f70ef50c987b5ef0b6bf956df89"
+          }
+        ],
+        "relative_time": "Following that call",
+        "signing_date": "October 10, 2020"
+      },
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:c87a9e79eb3077ba55a4b27eb41e618e3553d12abc5a183214f8dc915ab081ed",
+        "evidence-span:d320f862a2491786e0effcb7e0456b5c27da9f70ef50c987b5ef0b6bf956df89",
+        "evidence-span:efffb84e3bf2615530207ef2b88dd0cd903e719b36eba893327783ecf6605456",
+        "evidence-span:8c6443281283a6a6fe7153b8e653b09230d41bb598058e4a2a11685cdc486036",
+        "evidence-span:ada33af4eeb11d4235270161c8e977d42c15644b5031ff67c4cea3e11210e3b9",
+        "evidence-span:e6b4d502385309873893cf9e9fc3a7f64192fbfa4e2dcdd4f00a5a438bc6c45c",
+        "evidence-span:8b5b49586aaccb7c7fa8db8229ff1c805a81b9474d8ee6c41b3d4c66c074c5a2",
+        "evidence-span:08ae3818c6e287c52f70a0f2d6f498a143ec6b9e63678a288e602fefc43520fa",
+        "evidence-span:f9d69546af864758d725e3241b845d087f7f8a2960d19ab6b8e228d65f1f1e5e",
+        "evidence-span:20defec12ef626af6f6f5afa66f2885357319252fb913f99803b6eb0742b62b1",
+        "evidence-span:405c8cb8be4d5747fc24d6dbf08f45e78b1e61bdf17fcbf65bd38bdbce88fec3"
+      ],
+      "owner_event_ids": [
+        "occurrence:cd43ff527a45799a03818fb4056db3fec699259826789c4e4a8bb5170b6b12af"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:08e5de5d3e20b545ca9f136e8f8aac1744be575901e206e1e8f95ed75c12b9b9",
+        "concept_id": "process.signing",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:c1d673a654f5ea9525fe0f30de1fe14cd92a3b38829d739c9e081483a56b9052",
+        "selected_revision_id": "revision:f31613726f68226b9019aa54eabdbcd879c0bc14594771eb42e8ffdb3ec39067"
+      },
+      "value": {
+        "agreement_name": "amended and restated mutual non-disclosure agreement",
+        "conditions": [
+          "The agreement included a mutual employee non-solicitation provision.",
+          "The agreement included a 180-day standstill provision binding on Marvell that automatically terminates in the event a third party enters into an agreement to purchase, or commences a tender offer for, or acquires, at least 20% of outstanding Inphi Shares or a substantial portion of Inphi’s assets."
+        ],
+        "parties": [
+          "Marvell",
+          "Inphi"
+        ],
+        "related_event_references": [],
+        "relative_time": "Following that call",
+        "signing_date": "October 10, 2020"
+      },
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:8b5b49586aaccb7c7fa8db8229ff1c805a81b9474d8ee6c41b3d4c66c074c5a2",
+        "evidence-span:c87a9e79eb3077ba55a4b27eb41e618e3553d12abc5a183214f8dc915ab081ed",
+        "evidence-span:d320f862a2491786e0effcb7e0456b5c27da9f70ef50c987b5ef0b6bf956df89"
+      ],
+      "owner_event_ids": [
+        "occurrence:cd43ff527a45799a03818fb4056db3fec699259826789c4e4a8bb5170b6b12af"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:22f1d5d537dd128d50c56ced453e2c63f46888ad65e61c13007698903e5fb022",
+        "concept_id": "process.signing",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:ce035f22efedc1b8446ed1b121711165b95a1d6488c19c6329de51089cb3e224",
+        "selected_revision_id": "revision:fe76cc4fffced8d18d0afba118b164704a2c75f64e041e3f6bbb440b8928082a"
+      },
+      "value": {
+        "agreement_name": "exclusivity agreement",
+        "conditions": [
+          "Inphi would not solicit or participate in discussions with any third party regarding a potential strategic transaction through November 3, 2020."
+        ],
+        "parties": [
+          "Marvell",
+          "Inphi"
+        ],
+        "related_event_references": [
+          {
+            "kind": "SOURCE_ANCHOR",
+            "concept_id": "exclusivity.entered",
+            "document_id": "4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777",
+            "source_unit_id": "source-unit:02abd89579f3fcaba1514d2573f11f61ff60246e19c206d2c3c12ca1c31d4f71",
+            "evidence_span_id": "evidence-span:b9573026d9f1dde77982842a16b2a0767bb867309bfba5114dc840dd3ebd8da4"
+          }
+        ],
+        "relative_time": null,
+        "signing_date": "October 10, 2020"
+      },
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:b9573026d9f1dde77982842a16b2a0767bb867309bfba5114dc840dd3ebd8da4",
+        "evidence-span:c87a9e79eb3077ba55a4b27eb41e618e3553d12abc5a183214f8dc915ab081ed",
+        "evidence-span:d320f862a2491786e0effcb7e0456b5c27da9f70ef50c987b5ef0b6bf956df89"
+      ],
+      "owner_event_ids": [
+        "occurrence:26e64c6ccc7f08e29ec54de1fb10c100da719c8d2adf07abfae8c87a1795d17b"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:e540587770045a212257461b7810bb08bf81197b8c99647d79afa893a8c2f443",
+        "concept_id": "process.signing",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:0bdc281271423a44aa14038c2cb0d53a1f9ae49649ab44644842adddc0dc4ad2",
+        "selected_revision_id": "revision:d37c414a717bc5de3061e97ae829561c3085aed14b0db9c9f4506ed02337c262"
+      },
+      "value": {
+        "agreement_name": "engagement letter",
+        "conditions": [],
+        "parties": [
+          "Marvell",
+          "J.P. Morgan"
+        ],
+        "related_event_references": [],
+        "relative_time": null,
+        "signing_date": "October 27, 2020"
+      },
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:15555af62cec69032046ea2f6b3d3d54c226170444150359e0a86f586d289b15"
+      ],
+      "owner_event_ids": [
+        "occurrence:e540587770045a212257461b7810bb08bf81197b8c99647d79afa893a8c2f443"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:9c39316c2c47e8d5df0e4b1e92caba3b0bc41a4124ff861331e237dd4e60c898",
+        "concept_id": "adviser.engagement",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:c31ca09239cd188c55185303c00aae1a23b2a77c1e92ddaf91574f85b569f4b1",
+        "selected_revision_id": "revision:e3bc9c80ab27e586e13a5bc598517ce0efcf52f7da5ac2db52a1eae1c33ef947"
+      },
+      "value": {
+        "adviser": "J.P. Morgan",
+        "client": "Marvell",
+        "conditions": [],
+        "disclosed_role": "financial advisor",
+        "engagement_date": "October 27, 2020",
+        "related_event_reference": {
+          "kind": "SOURCE_ANCHOR",
+          "concept_id": "process.signing",
+          "document_id": "4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777",
+          "source_unit_id": "source-unit:f4acb0d8e295d8defdd079dbdea07078a77f5b5a7317e549dce47b7b7bf364f5",
+          "evidence_span_id": "evidence-span:15555af62cec69032046ea2f6b3d3d54c226170444150359e0a86f586d289b15"
+        }
+      },
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:15555af62cec69032046ea2f6b3d3d54c226170444150359e0a86f586d289b15"
+      ],
+      "owner_event_ids": [
+        "occurrence:e540587770045a212257461b7810bb08bf81197b8c99647d79afa893a8c2f443"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:47de899f8ddec63272f3fc6b3da6367d2270f6652780425a28e6ff75e3f7f1c0",
+        "concept_id": "process.signing",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:80e5f61c4e34be79a4c942c59650c8d357273eff2a6b9e4714f1421e24d8fbe4",
+        "selected_revision_id": "revision:9add69beb35ce204060c1ae1d46e2fe9558de0596c73641d739ba36f6dff7269"
+      },
+      "value": {
+        "agreement_name": "Merger Agreement",
+        "conditions": [],
+        "parties": [
+          "Marvell",
+          "Inphi"
+        ],
+        "related_event_references": [],
+        "relative_time": "Subsequently to delivery of the final version of the Merger Agreement on the morning of October 29, 2020",
+        "signing_date": "October 29, 2020"
+      },
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:a93761f38a65b40118a329748513fcbf42955696632f5bf17dc0abe3826ab16f"
+      ],
+      "owner_event_ids": [
+        "occurrence:47de899f8ddec63272f3fc6b3da6367d2270f6652780425a28e6ff75e3f7f1c0"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "schema": "storylines-scoped-evidence/1.0.0",
+      "read_scope": {
+        "analysis_run_id": "analysis-run:d8f9bc055c655503d5018f1a485db9c5b94d96d85df20be3701c73d9de6e7ac7"
+      },
+      "evidence_span_id": "evidence-span:08ae3818c6e287c52f70a0f2d6f498a143ec6b9e63678a288e602fefc43520fa",
+      "document_id": "4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777",
+      "source_unit_id": "source-unit:c2f3f81f9a02754a8546e19181981cf0ef83be894f06ef7ba1c8db4bb7d6905b",
+      "start_byte": 420182,
+      "end_byte": 420212,
+      "quotation": "Marvell and Inphi entered into"
+    },
+    {
+      "schema": "storylines-scoped-evidence/1.0.0",
+      "read_scope": {
+        "analysis_run_id": "analysis-run:d8f9bc055c655503d5018f1a485db9c5b94d96d85df20be3701c73d9de6e7ac7"
+      },
+      "evidence_span_id": "evidence-span:15555af62cec69032046ea2f6b3d3d54c226170444150359e0a86f586d289b15",
+      "document_id": "4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777",
+      "source_unit_id": "source-unit:f4acb0d8e295d8defdd079dbdea07078a77f5b5a7317e549dce47b7b7bf364f5",
+      "start_byte": 433295,
+      "end_byte": 433410,
+      "quotation": "On October 27, 2020, Marvell executed an engagement letter to formally engage J.P. Morgan as its financial advisor."
+    },
+    {
+      "schema": "storylines-scoped-evidence/1.0.0",
+      "read_scope": {
+        "analysis_run_id": "analysis-run:d8f9bc055c655503d5018f1a485db9c5b94d96d85df20be3701c73d9de6e7ac7"
+      },
+      "evidence_span_id": "evidence-span:20defec12ef626af6f6f5afa66f2885357319252fb913f99803b6eb0742b62b1",
+      "document_id": "4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777",
+      "source_unit_id": "source-unit:c2f3f81f9a02754a8546e19181981cf0ef83be894f06ef7ba1c8db4bb7d6905b",
+      "start_byte": 420140,
+      "end_byte": 420159,
+      "quotation": "Following that call"
+    },
+    {
+      "schema": "storylines-scoped-evidence/1.0.0",
+      "read_scope": {
+        "analysis_run_id": "analysis-run:d8f9bc055c655503d5018f1a485db9c5b94d96d85df20be3701c73d9de6e7ac7"
+      },
+      "evidence_span_id": "evidence-span:2ab9298a9d2ee90006acfb67499f19d49793ab2d59171968c4d222037150eda5",
+      "document_id": "4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777",
+      "source_unit_id": "source-unit:d65cdc233fca425f68ef4a4e025c5030d38b0929f3102fcca54ce7c1befc2c72",
+      "start_byte": 394393,
+      "end_byte": 394760,
+      "quotation": "Inphi entered into an engagement letter with Qatalyst Partners on September 4, 2019 for Qatalyst Partners to serve as Inphi’s financial advisor to assist the Inphi Board in evaluating any potential strategic transaction based on Qatalyst Partners’ qualifications, expertise, reputation and knowledge of Inphi’s business and the industry in which Inphi operates."
+    },
+    {
+      "schema": "storylines-scoped-evidence/1.0.0",
+      "read_scope": {
+        "analysis_run_id": "analysis-run:d8f9bc055c655503d5018f1a485db9c5b94d96d85df20be3701c73d9de6e7ac7"
+      },
+      "evidence_span_id": "evidence-span:405c8cb8be4d5747fc24d6dbf08f45e78b1e61bdf17fcbf65bd38bdbce88fec3",
+      "document_id": "4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777",
+      "source_unit_id": "source-unit:c2f3f81f9a02754a8546e19181981cf0ef83be894f06ef7ba1c8db4bb7d6905b",
+      "start_byte": 420140,
+      "end_byte": 420180,
+      "quotation": "Following that call, on October 10, 2020"
+    },
+    {
+      "schema": "storylines-scoped-evidence/1.0.0",
+      "read_scope": {
+        "analysis_run_id": "analysis-run:d8f9bc055c655503d5018f1a485db9c5b94d96d85df20be3701c73d9de6e7ac7"
+      },
+      "evidence_span_id": "evidence-span:8b5b49586aaccb7c7fa8db8229ff1c805a81b9474d8ee6c41b3d4c66c074c5a2",
+      "document_id": "4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777",
+      "source_unit_id": "source-unit:02abd89579f3fcaba1514d2573f11f61ff60246e19c206d2c3c12ca1c31d4f71",
+      "start_byte": 420508,
+      "end_byte": 420637,
+      "quotation": "commences a tender offer for, or acquires, at least 20% of outstanding Inphi Shares or a substantial portion of Inphi’s assets."
+    },
+    {
+      "schema": "storylines-scoped-evidence/1.0.0",
+      "read_scope": {
+        "analysis_run_id": "analysis-run:d8f9bc055c655503d5018f1a485db9c5b94d96d85df20be3701c73d9de6e7ac7"
+      },
+      "evidence_span_id": "evidence-span:8c6443281283a6a6fe7153b8e653b09230d41bb598058e4a2a11685cdc486036",
+      "document_id": "4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777",
+      "source_unit_id": "source-unit:c2f3f81f9a02754a8546e19181981cf0ef83be894f06ef7ba1c8db4bb7d6905b",
+      "start_byte": 420270,
+      "end_byte": 420334,
+      "quotation": "which included both a mutual employee non-solicitation provision"
+    },
+    {
+      "schema": "storylines-scoped-evidence/1.0.0",
+      "read_scope": {
+        "analysis_run_id": "analysis-run:d8f9bc055c655503d5018f1a485db9c5b94d96d85df20be3701c73d9de6e7ac7"
+      },
+      "evidence_span_id": "evidence-span:a93761f38a65b40118a329748513fcbf42955696632f5bf17dc0abe3826ab16f",
+      "document_id": "4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777",
+      "source_unit_id": "source-unit:da2049925d5317702d6453c95c5acf21f4309ba40ff82035eccc8cb262974694",
+      "start_byte": 440331,
+      "end_byte": 440723,
+      "quotation": "On the morning of October 29, 2020, representatives of Pillsbury delivered a final version of Inphi’s disclosure schedule to the Merger Agreement and representatives of Hogan Lovells delivered a final version of Marvell’s disclosure schedule to the Merger Agreement and the final version of the Merger Agreement, which was subsequently executed and delivered by each of Marvell and Inphi."
+    },
+    {
+      "schema": "storylines-scoped-evidence/1.0.0",
+      "read_scope": {
+        "analysis_run_id": "analysis-run:d8f9bc055c655503d5018f1a485db9c5b94d96d85df20be3701c73d9de6e7ac7"
+      },
+      "evidence_span_id": "evidence-span:ada33af4eeb11d4235270161c8e977d42c15644b5031ff67c4cea3e11210e3b9",
+      "document_id": "4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777",
+      "source_unit_id": "source-unit:c2f3f81f9a02754a8546e19181981cf0ef83be894f06ef7ba1c8db4bb7d6905b",
+      "start_byte": 420339,
+      "end_byte": 420388,
+      "quotation": "a 180-day standstill provision binding on Marvell"
+    },
+    {
+      "schema": "storylines-scoped-evidence/1.0.0",
+      "read_scope": {
+        "analysis_run_id": "analysis-run:d8f9bc055c655503d5018f1a485db9c5b94d96d85df20be3701c73d9de6e7ac7"
+      },
+      "evidence_span_id": "evidence-span:b9573026d9f1dde77982842a16b2a0767bb867309bfba5114dc840dd3ebd8da4",
+      "document_id": "4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777",
+      "source_unit_id": "source-unit:02abd89579f3fcaba1514d2573f11f61ff60246e19c206d2c3c12ca1c31d4f71",
+      "start_byte": 420638,
+      "end_byte": 420879,
+      "quotation": "Marvell and Inphi also entered into an exclusivity agreement providing, among other things, that Inphi would not solicit or participate in discussions with any third party regarding a potential strategic transaction through November 3, 2020."
+    },
+    {
+      "schema": "storylines-scoped-evidence/1.0.0",
+      "read_scope": {
+        "analysis_run_id": "analysis-run:d8f9bc055c655503d5018f1a485db9c5b94d96d85df20be3701c73d9de6e7ac7"
+      },
+      "evidence_span_id": "evidence-span:c87a9e79eb3077ba55a4b27eb41e618e3553d12abc5a183214f8dc915ab081ed",
+      "document_id": "4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777",
+      "source_unit_id": "source-unit:c2f3f81f9a02754a8546e19181981cf0ef83be894f06ef7ba1c8db4bb7d6905b",
+      "start_byte": 420140,
+      "end_byte": 420486,
+      "quotation": "Following that call, on October 10, 2020, Marvell and Inphi entered into an amended and restated mutual non-disclosure agreement, which included both a mutual employee non-solicitation provision and a 180-day standstill provision binding on Marvell that automatically terminates in the event a third party enters into an agreement to purchase, or"
+    },
+    {
+      "schema": "storylines-scoped-evidence/1.0.0",
+      "read_scope": {
+        "analysis_run_id": "analysis-run:d8f9bc055c655503d5018f1a485db9c5b94d96d85df20be3701c73d9de6e7ac7"
+      },
+      "evidence_span_id": "evidence-span:d320f862a2491786e0effcb7e0456b5c27da9f70ef50c987b5ef0b6bf956df89",
+      "document_id": "4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777",
+      "source_unit_id": "source-unit:c2f3f81f9a02754a8546e19181981cf0ef83be894f06ef7ba1c8db4bb7d6905b",
+      "start_byte": 419850,
+      "end_byte": 420139,
+      "quotation": "Later on October 10, 2020, representatives of Marvell and Hogan Lovells spoke by telephone with representatives of Inphi and Pillsbury to discuss the terms of the amended and restated mutual non-disclosure agreement and the exclusivity agreement being negotiated between Inphi and Marvell."
+    },
+    {
+      "schema": "storylines-scoped-evidence/1.0.0",
+      "read_scope": {
+        "analysis_run_id": "analysis-run:d8f9bc055c655503d5018f1a485db9c5b94d96d85df20be3701c73d9de6e7ac7"
+      },
+      "evidence_span_id": "evidence-span:e6b4d502385309873893cf9e9fc3a7f64192fbfa4e2dcdd4f00a5a438bc6c45c",
+      "document_id": "4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777",
+      "source_unit_id": "source-unit:c2f3f81f9a02754a8546e19181981cf0ef83be894f06ef7ba1c8db4bb7d6905b",
+      "start_byte": 420339,
+      "end_byte": 420486,
+      "quotation": "a 180-day standstill provision binding on Marvell that automatically terminates in the event a third party enters into an agreement to purchase, or"
+    },
+    {
+      "schema": "storylines-scoped-evidence/1.0.0",
+      "read_scope": {
+        "analysis_run_id": "analysis-run:d8f9bc055c655503d5018f1a485db9c5b94d96d85df20be3701c73d9de6e7ac7"
+      },
+      "evidence_span_id": "evidence-span:efffb84e3bf2615530207ef2b88dd0cd903e719b36eba893327783ecf6605456",
+      "document_id": "4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777",
+      "source_unit_id": "source-unit:c2f3f81f9a02754a8546e19181981cf0ef83be894f06ef7ba1c8db4bb7d6905b",
+      "start_byte": 420200,
+      "end_byte": 420268,
+      "quotation": "entered into an amended and restated mutual non-disclosure agreement"
+    },
+    {
+      "schema": "storylines-scoped-evidence/1.0.0",
+      "read_scope": {
+        "analysis_run_id": "analysis-run:d8f9bc055c655503d5018f1a485db9c5b94d96d85df20be3701c73d9de6e7ac7"
+      },
+      "evidence_span_id": "evidence-span:f102a9e6b34ff6e960f2651a98c46071ae421f65be6d2c4efd10172a7348ad78",
+      "document_id": "4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777",
+      "source_unit_id": "source-unit:1f1f388586d3720bd5ba11e19205794852cd0b479c3c493e0de22d3b4dba1688",
+      "start_byte": 398471,
+      "end_byte": 398701,
+      "quotation": "Later on September 20, 2020, Marvell and Inphi entered into a mutual non-disclosure agreement with respect to a potential strategic transaction that did not include a standstill provision or an employee non-solicitation provision."
+    },
+    {
+      "schema": "storylines-scoped-evidence/1.0.0",
+      "read_scope": {
+        "analysis_run_id": "analysis-run:d8f9bc055c655503d5018f1a485db9c5b94d96d85df20be3701c73d9de6e7ac7"
+      },
+      "evidence_span_id": "evidence-span:f9d69546af864758d725e3241b845d087f7f8a2960d19ab6b8e228d65f1f1e5e",
+      "document_id": "4948b0f87afeef20828ae782770790ff5e5a676da62734f33ef47cc372bba777",
+      "source_unit_id": "source-unit:c2f3f81f9a02754a8546e19181981cf0ef83be894f06ef7ba1c8db4bb7d6905b",
+      "start_byte": 419850,
+      "end_byte": 420160,
+      "quotation": "Later on October 10, 2020, representatives of Marvell and Hogan Lovells spoke by telephone with representatives of Inphi and Pillsbury to discuss the terms of the amended and restated mutual non-disclosure agreement and the exclusivity agreement being negotiated between Inphi and Marvell. Following that call,"
+    }
+  ],
+  "adviser_work_candidates": [
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:762b3bb3d70096dab0d7dba34c04a5355c3b2ae6d0993d8520fdc4014b2511fe",
+        "concept_id": "adviser.advice",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:5a085985e1e02c5d6fb6b81367a77a65ada0b03bec71aa3010898ecf3da5cb19",
+        "selected_revision_id": "revision:544ff077688c42cafd839ab0e2f29f3723d0fd58d581ad2f90a3c750dfa315e5"
+      },
+      "adviser": "Qatalyst Partners",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:57d4e848b84f9d100c2650f407d3cff00c9b42e008f699a66a49687120aa5588",
+        "evidence-span:d0aae56390304492336407d3c0387fb752f3e36b7dfa5973b350db3ed31f2f1d"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:e98979dc1767784e82ba423f26270fbf2b4d2ec0b67fee9d16fd61bc9152625e",
+        "concept_id": "adviser.advice",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:ffff806e0a128f1812521be3c87e35b12a90b1b4f4aff5bf14629a0b66cf24ff",
+        "selected_revision_id": "revision:98815c15f3a95629df1c81c0e51056fb20c78136624a81daaf12187d39552e2e"
+      },
+      "adviser": "Qatalyst Partners",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:0f3c1d68ce5c7dc31a71fc22ea65cf0969beaf3c8ed0b9184291521234ee4dbd",
+        "evidence-span:3dfa36e948b81d78375acc68c1f8ec5e408645863c2f64411fb1f2a3e3f6ee5f"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:13b3d464e1a2ca2453101ac7a8067b9dc7768cdf221ba933b6c5c034c65edcb1",
+        "concept_id": "adviser.advice",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:a35cb2323505a57a92bcf792f5ea2c496b839f49abf58820e740b550bed8c3c0",
+        "selected_revision_id": "revision:e2548c99661f0b5d0f40283fc53bcc30ab95cc0b7890be8888429e3285b30036"
+      },
+      "adviser": "Qatalyst Partners",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:1782659e8c26857edac0ca07207db2cd49a5ac2be9ddf1463cd04ab3e0032819",
+        "evidence-span:3dfa36e948b81d78375acc68c1f8ec5e408645863c2f64411fb1f2a3e3f6ee5f"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:e72de84ad61b41901b04d2b346f7092c1b50f50465ca2fb74527823fbb34ceb2",
+        "concept_id": "adviser.advice",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:09c3d42a9fd04d4b15a409df10374a7c9d13128908da73cdad6bc0a19a54c398",
+        "selected_revision_id": "revision:718d6332df681470465755ff484756dc5302fca562e8f683d2b966e5831ef481"
+      },
+      "adviser": "Pillsbury",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:bf15e802f8f7390c96cb74b7c2a9eed3fff54266a211de25c13d205687ced60a",
+        "evidence-span:3dfa36e948b81d78375acc68c1f8ec5e408645863c2f64411fb1f2a3e3f6ee5f"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:bbe92b2859a86233928875dc6af2aab9628994e6b519d69336c64429591e949c",
+        "concept_id": "adviser.advice",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:d90a96bb5c6104375729abe62c60c1a76cbd2cee94015c8c6e26b50bd80fe2ae",
+        "selected_revision_id": "revision:61b16a5d9c12880ce87b45cd64c10b4fd0f4664fba9bff550ec15fecd2673a64"
+      },
+      "adviser": "Pillsbury",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:7c0017165ad868934ed76b6b4a891cecf10bb8968cca338224b12603f87ad721",
+        "evidence-span:2d66411bf8709dcd794652f7e899ce8c3bd4af93fcde1f4c0236c192889940fe"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:8c2d4911f275d805b78259c6c52f21a812c355ce8947fdc3a7e22460b3f27101",
+        "concept_id": "adviser.advice",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:288cdf638630732cbb672e0a18f0bb18d78dc7f613c813bd3e8d91b07cae3ff3",
+        "selected_revision_id": "revision:44c0f552a4512fea08704c429d519f3f6a0a74eff57a5dc439cb8795fe702ec0"
+      },
+      "adviser": "Qatalyst Partners",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:f3987644ea17d5660c14c0bccf7ccdc13aca71bb25289c562d407978185f908f",
+        "evidence-span:2d66411bf8709dcd794652f7e899ce8c3bd4af93fcde1f4c0236c192889940fe"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:8a374eca603dd56c1a25b9809d60e731197dff37a3b8bbe40065efbf94e1f01f",
+        "concept_id": "adviser.advice",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:d79f502a528d199d4790eb93ce895d2c0b0d435db6848f566a4a8f015958a4bc",
+        "selected_revision_id": "revision:3244ac7741c1c6625faaf78207404563dd148286e49844a2fe90f86de8ae5955"
+      },
+      "adviser": "Pillsbury",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:9a0ca1a1af2d758c7db285c06b2ac2f4f11bd197eddab6bcc3cf9cd8563c01fe",
+        "evidence-span:3009d4777991f4f61422e19a7b1e08be985e1583ccfc694a75bbf1a8df3a42f9"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:29661679c0d063841a99f9de1eb0993124edc0777a43408787d46dfa0ce62202",
+        "concept_id": "adviser.advice",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:4c822dd11f3becca95441bfd5c8c370cffbcd6208405a92c12947cf9998d4138",
+        "selected_revision_id": "revision:8e717d976dc8ba18ea36ea3d543ac1219c282d36812807ec634a1f3ac2129efa"
+      },
+      "adviser": "Qatalyst Partners",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:5c330fdb628732c1c716f1fed4e8e8c8f129a3c913bbc8f327bd29c5add05bd6",
+        "evidence-span:2a9d4c2da9572df363166542cd017ad9272f6941684922b4e2f592429cfa81f1"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:069ab76826ac2158532bf4a71498c8fa999947834937a289dede11f61a61d361",
+        "concept_id": "adviser.advice",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:83ea78999efe71d3f05051e8674f9a6799019b360fca04192cdaafd1cf9e4f76",
+        "selected_revision_id": "revision:8d5005cc73f3541b582206ec8b525199283c24600806e63976501a4b40adf834"
+      },
+      "adviser": "Pillsbury",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:bc94e8683b7241be2317cf85ede6146abd10b7920d4fa248d5fe130a505df1a8",
+        "evidence-span:2a9d4c2da9572df363166542cd017ad9272f6941684922b4e2f592429cfa81f1"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:870f203f1125ec81066932848e084170b81ed210a76447e78c87384759a9dea9",
+        "concept_id": "adviser.advice",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:dc112286e978bbe2eab7152e5b04d7adfe90fdac44d62ca5d380a0978ee59d04",
+        "selected_revision_id": "revision:cf9ca4df8963804e6c1e62404dd15305c1d4fd46eb8d8d55b2487e02e3089068"
+      },
+      "adviser": "Qatalyst Partners",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:28768c1d41dc2ccdc30ea920906cb8c57be99fd16106ec5d9e90308520fb6aab"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:4da6eb4de9215c3c6e1d475463d6c128cf3ff5666b496b424d19c4c383f282a8",
+        "concept_id": "adviser.advice",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:7197458eef2b9f236e9270f67e51304adc17aebfa979c94ac9a0bab38a986d86",
+        "selected_revision_id": "revision:56983303c6b76f9afb894026d8af13de65cd840d3e0bc3ef583b899fed9eba26"
+      },
+      "adviser": "Qatalyst Partners",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:6aec81f91c84397227465c8ea4e94559c86a1b36f7e12529663493dd9befffba",
+        "evidence-span:28768c1d41dc2ccdc30ea920906cb8c57be99fd16106ec5d9e90308520fb6aab"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:6f6278c9078477ab77b75062d0a987cd8ecc545463179b42edf1ede2630a13ca",
+        "concept_id": "adviser.advice",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:8603f9bd56cd5954cc29e1d56a2730427fadedc1a577220997ef80c963000bd1",
+        "selected_revision_id": "revision:43ee027d8f38751ff9f61ebf88ce4fa10003ac57f8116f56f78b6e3449d86d40"
+      },
+      "adviser": "Pillsbury",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:e40a1bf208cdac57690d0b17871d4492f31267503c4200557c12c63b01a53d13",
+        "evidence-span:28768c1d41dc2ccdc30ea920906cb8c57be99fd16106ec5d9e90308520fb6aab"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:4b9b8b54b1f0a7a2b19dbfcf88e02b14b3d168abc78f61d8742993895d7b5d60",
+        "concept_id": "adviser.advice",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:3f183080dd6cf93a7b1610ee248c99eaaf91563e4cd80a2ec4a0721840e5f56d",
+        "selected_revision_id": "revision:5cda5289d17217dc3a2541b925b167d3788472ce2ec8fb885efee5ac9742c78c"
+      },
+      "adviser": "Pillsbury",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:e247d643888fc30a0133bd3e5b241e1eb5da233a05338c630716da29f5dfb7d8",
+        "evidence-span:28768c1d41dc2ccdc30ea920906cb8c57be99fd16106ec5d9e90308520fb6aab"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:f918df66c2ab0aeed682d5122879540e0f890763dd01800d28de342ae0e206ee",
+        "concept_id": "adviser.advice",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:8d18c68748913cc63b1bd37881423a369f6860f741466c2e8b48a74fc85b31f5",
+        "selected_revision_id": "revision:f916e65e962bdebd860bbf00ea03553ba540363843d8b248745b37b56a3a5334"
+      },
+      "adviser": "Hogan Lovells",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:3ae904ac7ff36057f3ba697a1486abd6f33806bd5526417fcae65fe753e641b2",
+        "evidence-span:88b9d7db3be77ae36d037b8e983117464feda7ad648a1b6a0b3e24d9b36ca7f4"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:3809102b6a739a086a7ceb55b28da6f2dc83a3553b96256f2ec4eae8bc555ceb",
+        "concept_id": "adviser.advice",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:96cb39f47fb0391c5c37876fbc139eeb7bb72e8375890164c6fbd1cbeb0b59a6",
+        "selected_revision_id": "revision:f132f16ac822bc85fa3d5da7d3d45774efa56840312608986311700d490644f6"
+      },
+      "adviser": "J.P. Morgan",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:84ff49e04e8c829888c8e560182bffcd38601a06db0544df0b905513487017e7",
+        "evidence-span:88b9d7db3be77ae36d037b8e983117464feda7ad648a1b6a0b3e24d9b36ca7f4"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:3c43518c5f60496b0aa1b132c2dba3f34fa155b730febbc35c5d419b4327a6d6",
+        "concept_id": "adviser.opinion",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:2f3f7c72fbe288dcae470411d3ce19b9c951040b7b707e434cfafc69c25e4dba",
+        "selected_revision_id": "revision:1f420e09a4af83dc802fd7866fbc1f263582954cee46cee2305b8436b045b860"
+      },
+      "adviser": "J.P. Morgan",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:c419c4ade9f8cd639ca8a31e9b1fad794b9af463c06efe272b5db57ca8c0c27f"
+      ]
+    },
+    {
+      "record_ref": {
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "draft-correction-record:2667b4e3cccae8166bff3361e0b855179f33806a238f51a38b52fa6c762f94e4",
+        "selected_revision_id": "draft-correction-revision:438095f18a097b647dedf91fe57caa95dc3d95fae30755d28dd58613aa4046e4",
+        "concept_id": "adviser.opinion",
+        "occurrence_id": "occurrence:c863d7aa8bc0f7f2026700843f01176f9657152a62633d792f7ee1420569026b"
+      },
+      "adviser": "Qatalyst Partners",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:237c9cb335d1e1d1d878c6df09f793d3adae12dbd20b4a3a019ba8be2f288be4",
+        "evidence-span:9fbbb3b1ced1cf52f0fed073885d619ed36f3a722722f6ebf06dec877ca7c4e0",
+        "evidence-span:dc54757174ded27fd2a6cffb44f11f5cec80c5330b67dea9a4d0b782f479b185",
+        "evidence-span:e6adaa5e3f6a1fb113b8488ffe4afd09c8ada63353b0397eccb695cad5987f4e",
+        "evidence-span:11dddcda6cfbafb583456302e249b9fc39f35e03207eac2db19779f5f15f3f69",
+        "evidence-span:00d9f4de90f6a4dcdcbd534e130e47aeae3fab7bad36129bdb1ad72142c395f6",
+        "evidence-span:1a39e365691c4e8568ee76c0685b672163fc5fa868df43175f1cb5e771722c17",
+        "evidence-span:0329cbf355a76eb5755506d04e11b8f5fbab07cde78a79b29046fca66a57886c",
+        "evidence-span:8ff4a45a97d3a4a9a180af5e55ffc4b6dc4da756d89401b7254344bbceedb8e5",
+        "evidence-span:c74634a4da9aabe274c7a3b294b514223f865a9300444d2f8204995e844cb5e1",
+        "evidence-span:49519f6d679bf2efbdb6f4d0f4162cf5295a6e1edd112e1c33a427e8035d5863",
+        "evidence-span:bce6355bb806dd30bdc02c603a44eda795eda640f884cd136fe14ba80e2ac275"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:f3ce1181840a6a42660c8ca3940827781abb843637ce7bf690067f09d6292d5e",
+        "concept_id": "adviser.advice",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:fe9724df068822db48add7fcc123dfeacc7480825d0ce1e1f3d17e8ba0439f4b",
+        "selected_revision_id": "revision:1016bb29537cc3c9f3f33180cbd3952c578f7cfb9b30d54bd31707ce3df6d9e7"
+      },
+      "adviser": "Qatalyst Partners",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:9fbbb3b1ced1cf52f0fed073885d619ed36f3a722722f6ebf06dec877ca7c4e0",
+        "evidence-span:f8b8840fc6e68cfc62e7981417c430008fed34713a2fa88b1b43e8252ee04e9c"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:353450e8214eb1b8735ee59113b7a76ed2b996923624fef508deb7d4515f78e4",
+        "concept_id": "adviser.advice",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:0df72a05b08c82ab52ccc90828c3b903b2528229b8938a13a72cac9492593097",
+        "selected_revision_id": "revision:cbb3f2d56b98b8d439af376bd4d8ec214c304461765186c04a4be0b56af59f20"
+      },
+      "adviser": "Qatalyst Partners",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:4011c4d2ca21d5c3ff0c864e11efab2a614f7d5d8c69b845ef9c3d811c1be2c6",
+        "evidence-span:f8b8840fc6e68cfc62e7981417c430008fed34713a2fa88b1b43e8252ee04e9c"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:8de41903f89dc815e7c81ed733b578ec853e571920019c326780c3ee711e0bd7",
+        "concept_id": "adviser.advice",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:410f5812471c3ad2e30cea9c8ce78cc31fe014538d7827ee238152f807d1ea35",
+        "selected_revision_id": "revision:c0bba19da7ffff8eef5f992f580634eeebc32b1f6e81d820cd2989f0eb7db387"
+      },
+      "adviser": "Pillsbury",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:df82da006d8b452fb64e765986bee16c00da76802c69c4c373ad01adc43612da",
+        "evidence-span:f8b8840fc6e68cfc62e7981417c430008fed34713a2fa88b1b43e8252ee04e9c"
+      ]
+    },
+    {
+      "record_ref": {
+        "occurrence_id": "occurrence:667697e7e7bae7232ea1803e3b37e566348c42d271e7685e012e38f20402e559",
+        "concept_id": "adviser.advice",
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "candidate:f31a36d6e01f2870ab042b018aa3e2b4f8394295b51818041cfdcf9274779942",
+        "selected_revision_id": "revision:77043734fc0851f627e5fdbad74a9efe90782118fab795f24dc9e2ddd1db8a03"
+      },
+      "adviser": "Qatalyst Partners",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:d9d858cbecf003630862402b4699cdc8afd0657bd1b4b00f794a5e534ddf0d5b"
+      ]
+    },
+    {
+      "record_ref": {
+        "record_kind": "DRAFT_PROPOSAL",
+        "record_id": "draft-correction-record:8a502feb59ef1796f8c72bd4ab08de1fa7a5e164c0c97bd1daa8819492fc48e6",
+        "selected_revision_id": "draft-correction-revision:4fd7b852b84c099a26c78cc7bf860c2ffad12b47dda7b0add63d2a6e9c2782aa",
+        "concept_id": "adviser.opinion",
+        "occurrence_id": "occurrence:bf634ceb035935896d413901817ec0669ec7dbebfc21512fbcc4f0c6f48104c5"
+      },
+      "adviser": "Qatalyst Partners",
+      "checks": {
+        "structural": {
+          "state": "PASS",
+          "issues": []
+        },
+        "model": {
+          "state": "NOT_CHECKED",
+          "assessment_id": null
+        },
+        "human": {
+          "state": "NOT_REVIEWED",
+          "review_reference": null
+        }
+      },
+      "evidence_span_ids": [
+        "evidence-span:26e56d0ac74e4ae41872086a1a119348363b79ab6b374d8ac86bc5535acf7f1c",
+        "evidence-span:1a39e365691c4e8568ee76c0685b672163fc5fa868df43175f1cb5e771722c17",
+        "evidence-span:dc54757174ded27fd2a6cffb44f11f5cec80c5330b67dea9a4d0b782f479b185",
+        "evidence-span:f8b8840fc6e68cfc62e7981417c430008fed34713a2fa88b1b43e8252ee04e9c",
+        "evidence-span:156c218cffd5dea91dc20075cf12ddc73a8f498b33b470e99f19031aa76fc76f",
+        "evidence-span:c22d9d326ef7a8f7cedaea258ba36935d98d0091bbfa12e44ac5ece8766c6d23",
+        "evidence-span:00d9f4de90f6a4dcdcbd534e130e47aeae3fab7bad36129bdb1ad72142c395f6",
+        "evidence-span:8ff4a45a97d3a4a9a180af5e55ffc4b6dc4da756d89401b7254344bbceedb8e5",
+        "evidence-span:0329cbf355a76eb5755506d04e11b8f5fbab07cde78a79b29046fca66a57886c",
+        "evidence-span:c74634a4da9aabe274c7a3b294b514223f865a9300444d2f8204995e844cb5e1",
+        "evidence-span:bce6355bb806dd30bdc02c603a44eda795eda640f884cd136fe14ba80e2ac275",
+        "evidence-span:49519f6d679bf2efbdb6f4d0f4162cf5295a6e1edd112e1c33a427e8035d5863"
+      ]
+    }
+  ],
+  "intended_relationships": [
+    "Qatalyst engagement8774fb3b identifies Inphi as client; JPM c31ca092 identifies Marvell. No client inference from attendance.",
+    "Original NDA0e86f3d6 is separate from amended NDA a2bea94b. Original c1d673a6 belongs to the same October10 amended NDA execution as corrected a2bea94b, not a second agreement.",
+    "Exclusivity ce035f22, JPM engagement letter0bdc2812 and Merger Agreement80e5f61c are separate document identities. Do not convert draft transmission into execution.",
+    "Process may use exact parties fields of these signing identities. Each target event requires a separately reviewed owned activity field and exact evidence; no automatic name matching."
+  ],
+  "apis": {
+    "process": "combined-process-participants.js: createProcessParticipants/applyProcessParticipants",
+    "documents": "combined-reading-classifications.js: createReviewedDocumentHistory/applyReviewedDocumentHistory",
+    "advisers": "combined-adviser-identity.js: createCombinedAdviserIdentityLinks; combined-adviser-work.js: createReviewedAdviserWork/applyReviewedAdviserWork"
+  },
+  "unresolved": [
+    "No final claim IDs exist for ungenerated batches; histories and work links must bind actual generated claims after source review.",
+    "Adviser work candidate list is discovery only. Preserve existing holds and reported-only advice; no invented substance. Two Qatalyst opinion records are one opinion, distinct from JPM.",
+    "Process participant API does not accept aggregate known_participants as identity/activity fields. Keep aggregate display separate rather than fabricate a supported link.",
+    "Document draft/history association requires full source review of actual claims. This is an identity inventory, not complete view selection.",
+    "Full106 membership,12 unassigned,4structural holds and15display preferences remain. Search rebuild follows final view changes."
+  ],
+  "final_claim_ids": [],
+  "applied": false
+}

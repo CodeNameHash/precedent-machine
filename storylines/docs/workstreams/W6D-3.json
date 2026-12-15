@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6D-3",
+  "title": "Disclosed outcome extraction",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6d-3-disclosed-outcome-extraction",
+  "owner": "management extraction agent",
+  "goal": "Build the third W6D child by extracting disclosed management-outcome facts from the reviewed W6A document set and W6H source units, including named-person cash-out, vesting, rollover, retained equity, golden-parachute totals or components, change-of-control, retention, employment, gross-up, cutback and Section 280G disclosures, without resolving cross-document duplicates or publishing module output.",
+  "user_visible_result": "Management and Interests can read raw proof-stage disclosure facts from approved proxy, table and arrangement sections, with direct evidence and typed states, before person-level resolution and conflict review run.",
+  "in_scope": [
+    "Extract disclosed outcome facts from approved W6A source documents and W6H section or table units only.",
+    "Cover named-person disclosed proceeds, cash-out, vesting, rollover, retained equity, golden-parachute totals, golden-parachute components, change-of-control payments, retention arrangements, employment arrangements, gross-up, cutback and Section 280G disclosures where the approved source documents disclose them.",
+    "Preserve direct evidence for each extracted fact, including exact section, table cell, document identity and person or holder reference when present.",
+    "Emit typed states for absent, not disclosed, ambiguous, source missing, not applicable and failed extraction outcomes where the examination scope supports them.",
+    "Add extraction fixtures that cover section-based disclosure, golden-parachute tables, employment-arrangement passages and disclosures with multiple components for one person."
+  ],
+  "out_of_scope": [
+    "Agreement-treatment linking, which belongs to W6D-2.",
+    "Person-level deduplication, alias resolution and multi-award resolution, which belong to W6D-4.",
+    "Cross-document conflict review, which belongs to W6D-5.",
+    "Publication and readiness output, which belong to W6D-6.",
+    "Fresh document discovery, fresh document admission, tax advice, invented estimates or drafting."
+  ],
+  "files_owned": [
+    "lib/management-interests/extract.js",
+    "lib/management-interests/disclosed-outcome-scopes.js",
+    "tests/w6d-3-disclosed-outcome-extraction.test.js",
+    "tests/fixtures/w6d-3/**",
+    "docs/workstreams/W6D-3.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/W6D-1.json",
+    "docs/workstreams/W6H.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/management-interests/fact-contract.js",
+    "lib/source-units/section-locator.js",
+    "lib/source-units/table-parser.js",
+    "lib/resolve/interests.js",
+    "lib/classify-paragraphs.js"
+  ],
+  "pinned_inputs": [
+    "W6D parent brief dated 2026-09-03: proof scope includes named-person cash-out, vesting, rollover, retained equity, golden-parachute amounts, change-of-control, retention, employment, gross-up, cutback and Section 280G disclosure treatment.",
+    "W6A is the approved proof-source manifest. W6D-3 must not re-pick documents.",
+    "W6H is the shared section and table source-unit layer. W6D-3 must not fork a second parser.",
+    "PRODUCT dated 2026-09-03 and FEATURES EE-001 dated 2026-09-03 require direct evidence for each award treatment, payment, gross-up and person amount.",
+    "The proof path forbids invented estimates. If a table gives a total but not a component amount, W6D-3 records only the disclosed total or a typed non-result for the missing component."
+  ],
+  "interfaces": [
+    "An extracted outcome fact is a candidate disclosure record with evidence. It is not yet the resolved module answer for a named person.",
+    "A golden-parachute table may disclose both a total amount and several component amounts. W6D-3 must preserve those as separate extracted candidates.",
+    "Retained equity, rollover and vesting must remain separate extracted classes even when one disclosure paragraph mentions all three.",
+    "Section 280G, gross-up and cutback disclosures are proof-stage disclosed facts only. They must not become tax calculations or advice.",
+    "W6D-3 owns extraction only. Later children must resolve duplicates, aliases and conflicts."
+  ],
+  "start_after": [
+    "W6D-1"
+  ],
+  "completion_requires": [
+    "W6A",
+    "W6H"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W6D-3 brief that defines proof-stage extraction for disclosed management outcomes.",
+    "Extraction logic and fixtures for section-based and table-based management-interest disclosures.",
+    "Typed candidate records with direct evidence for named-person disclosed proceeds and other holder-linked outcomes across the W6D proof scope."
+  ],
+  "acceptance_criteria": [
+    "The brief covers named-person disclosed proceeds, cash-out, vesting, rollover, retained equity, golden-parachute totals or components, change-of-control, retention, employment, gross-up, cutback and Section 280G disclosures.",
+    "The brief requires direct evidence from W6A-approved documents and W6H source units only.",
+    "The brief does not invent estimates or perform tax analysis.",
+    "The brief uses exact non-overlapping owned files relative to W6D-1, W6D-2 and W6D-4 through W6D-6.",
+    "The brief excludes person resolution, conflict review, publication and fresh source discovery."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6D-3.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w6d-3-disclosed-outcome-extraction.test.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact disclosure classes extracted, the typed extraction states implemented, the tests run with outcomes and one exact blocker only if repository evidence is insufficient to extract one in-scope disclosure class without inventing a value.",
+  "review_state": "drafted"
+}

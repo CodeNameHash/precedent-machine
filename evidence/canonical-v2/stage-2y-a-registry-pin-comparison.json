@@ -1,0 +1,174 @@
+{
+  "schema_version": "STAGE_2Y_A_REGISTRY_PIN_COMPARISON/V2",
+  "authority": "OFFLINE_REPLAY_COMPARISON_ONLY",
+  "publication_authorisation": "NONE",
+  "baseline_commit": "cf0cf1d969a33f08c455203698a1a7d1dc7bcf17",
+  "comparison": "BASELINE_COMMIT_REPLAY_TO_PHASE_A_AUTHORITY_CORRECTED_REPLAY",
+  "inputs": {
+    "baseline_snapshot_sha256": "sha256:3a580d117e81ffc63051644cc21282170b59ee8dcf8e95ce8a80c3d9e7ab66f9",
+    "current_snapshot_sha256": "sha256:fab52417beb2f30eb0a9349e8a29921eeb13e78ccc3abfd913e01a80adaf646a",
+    "phase_a_resolution_set_diff": "evidence/canonical-v2/stage-2y-a-resolution-set-diff.json",
+    "projection_authority_comparison": "evidence/canonical-v2/stage-2y-a-material-contracts-projection-authority-comparison.json"
+  },
+  "method": "Replay the seven Material Contracts runs at baseline commit cf0cf1d9 and in the authority-corrected Phase A worktree. Remove resolution_receipt. Match every row within each collection by section, generic key, resolved definition key, raw value, canonical value, bucket and reasons. Where those fields produce a duplicate group, choose the one-to-one pairing with the fewest differing leaf fields, then break equal-cost ties by canonical after-row bytes. Recursively compare each matched row by JSON pointer.",
+  "summary": {
+    "material_contract_runs": 7,
+    "changed_runs": [
+      "concho-material-contracts-20260809-2xk-final",
+      "metsera-material-contracts-20260809-2xk-final",
+      "skywater-material-contracts-20260809-2xk-final",
+      "topbuild-material-contracts-20260809-2xk-r3-final"
+    ],
+    "unchanged_runs": [
+      "modiv-material-contracts-20260809-2xk-final",
+      "redhat-material-contracts-20260809-2xk-final",
+      "skechers-material-contracts-20260809-2xk-final"
+    ],
+    "differing_leaf_fields": 120,
+    "collection_counts_before_and_after": {
+      "resolved": 116,
+      "review_queue": 116,
+      "open_world": 102,
+      "residuals": 0
+    },
+    "semantic_rows_matched": 334,
+    "semantic_rows_unmatched": 0,
+    "previously_resolved_value_or_state_changes": 0,
+    "open_world_count_delta": 0
+  },
+  "runs": [
+    {
+      "run": "concho-material-contracts-20260809-2xk-final",
+      "before_semantic_output_digest": "sha256:6bd3d9bc35ebb38048da483de9faa92e000ac7fc55c5de24fe222bb751579a89",
+      "after_semantic_output_digest": "sha256:fea17e795470c6a70268a6f6df6bb740f35228b73fc92a7b218877e028a5f126",
+      "collection_counts_before_and_after": {
+        "resolved": 16,
+        "review_queue": 16,
+        "open_world": 15,
+        "residuals": 0
+      },
+      "differing_leaf_field_count": 48,
+      "changed_field_patterns": {
+        "/resolved/{item}/claim/attributes/scope_exclusions": 6,
+        "/resolved/{item}/claim/claim_revision_id": 6,
+        "/resolved/{item}/claim/closure_id": 6,
+        "/resolved/{item}/compiled_candidate/candidate/claim/attributes/scope_exclusions": 6,
+        "/resolved/{item}/compiled_candidate/candidate/claim/claim_revision_id": 6,
+        "/resolved/{item}/compiled_candidate/candidate/claim/closure_id": 6,
+        "/review_queue/{item}/claim_revision_id": 6,
+        "/review_queue/{item}/closure_id": 6
+      }
+    },
+    {
+      "run": "metsera-material-contracts-20260809-2xk-final",
+      "before_semantic_output_digest": "sha256:deeedbc2a9623a22396e2d5e480974cae5f9c2f4cd5644e85e0e64d51cfc93bf",
+      "after_semantic_output_digest": "sha256:bb0821bb4b2a002c802f4a694204c3bf13a5ae432e64f86f29c1161d9b9bf76d",
+      "collection_counts_before_and_after": {
+        "resolved": 32,
+        "review_queue": 32,
+        "open_world": 19,
+        "residuals": 0
+      },
+      "differing_leaf_field_count": 4,
+      "changed_field_patterns": {
+        "/open_world/{item}/attributes/scope_exclusions": 2,
+        "/open_world/{item}/closure_id": 2
+      }
+    },
+    {
+      "run": "modiv-material-contracts-20260809-2xk-final",
+      "before_semantic_output_digest": "sha256:fa1890dc789ffea4599642998b5cf18b1b42d5734c425615781aab72e154a0a4",
+      "after_semantic_output_digest": "sha256:fa1890dc789ffea4599642998b5cf18b1b42d5734c425615781aab72e154a0a4",
+      "collection_counts_before_and_after": {
+        "resolved": 20,
+        "review_queue": 20,
+        "open_world": 11,
+        "residuals": 0
+      },
+      "differing_leaf_field_count": 0,
+      "changed_field_patterns": {}
+    },
+    {
+      "run": "redhat-material-contracts-20260809-2xk-final",
+      "before_semantic_output_digest": "sha256:e1e3b3fa35f1e7f8337af0a6ad7dd6a8633b5dd56963f0a0f8b5eae8133a7e72",
+      "after_semantic_output_digest": "sha256:e1e3b3fa35f1e7f8337af0a6ad7dd6a8633b5dd56963f0a0f8b5eae8133a7e72",
+      "collection_counts_before_and_after": {
+        "resolved": 6,
+        "review_queue": 6,
+        "open_world": 19,
+        "residuals": 0
+      },
+      "differing_leaf_field_count": 0,
+      "changed_field_patterns": {}
+    },
+    {
+      "run": "skechers-material-contracts-20260809-2xk-final",
+      "before_semantic_output_digest": "sha256:e70ef0c73d9f61e89e7c92b6b0461126aa89125100a4ae585cbfdbfde3936289",
+      "after_semantic_output_digest": "sha256:e70ef0c73d9f61e89e7c92b6b0461126aa89125100a4ae585cbfdbfde3936289",
+      "collection_counts_before_and_after": {
+        "resolved": 0,
+        "review_queue": 0,
+        "open_world": 1,
+        "residuals": 0
+      },
+      "differing_leaf_field_count": 0,
+      "changed_field_patterns": {}
+    },
+    {
+      "run": "skywater-material-contracts-20260809-2xk-final",
+      "before_semantic_output_digest": "sha256:70825fd8c8b41631fa597a74ea6e0265df5a6585470523341e64a07b4c2d952b",
+      "after_semantic_output_digest": "sha256:a0dd333b67cc925c7959a119de2f4f2dd1dc5684c9f7a2938c9ca4d5cd306618",
+      "collection_counts_before_and_after": {
+        "resolved": 22,
+        "review_queue": 22,
+        "open_world": 16,
+        "residuals": 0
+      },
+      "differing_leaf_field_count": 64,
+      "changed_field_patterns": {
+        "/resolved/{item}/claim/attributes/scope_exclusions": 8,
+        "/resolved/{item}/claim/claim_revision_id": 8,
+        "/resolved/{item}/claim/closure_id": 8,
+        "/resolved/{item}/compiled_candidate/candidate/claim/attributes/scope_exclusions": 8,
+        "/resolved/{item}/compiled_candidate/candidate/claim/claim_revision_id": 8,
+        "/resolved/{item}/compiled_candidate/candidate/claim/closure_id": 8,
+        "/review_queue/{item}/claim_revision_id": 8,
+        "/review_queue/{item}/closure_id": 8
+      }
+    },
+    {
+      "run": "topbuild-material-contracts-20260809-2xk-r3-final",
+      "before_semantic_output_digest": "sha256:73224ee2a77b59dd9e3ca7418f45eb0c04c6ce9b8ada9768d991d303c63a10e2",
+      "after_semantic_output_digest": "sha256:f3d8234dfecf2788af9c74d5fab83f5562e0a06f348ec80c9212dc397fe85999",
+      "collection_counts_before_and_after": {
+        "resolved": 20,
+        "review_queue": 20,
+        "open_world": 21,
+        "residuals": 0
+      },
+      "differing_leaf_field_count": 4,
+      "changed_field_patterns": {
+        "/open_world/{item}/attributes/scope_exclusions": 2,
+        "/open_world/{item}/closure_id": 2
+      }
+    }
+  ],
+  "cause": {
+    "source_change": "Historical Material Contracts responses gain attributes.scope_exclusions only when their byte-verified criterion quote contains an explicit parenthetical exclusion cue.",
+    "direct_fields": [
+      "/resolved/{item}/claim/attributes/scope_exclusions",
+      "/resolved/{item}/compiled_candidate/candidate/claim/attributes/scope_exclusions",
+      "/open_world/{item}/attributes/scope_exclusions"
+    ],
+    "derived_fields": [
+      "claim_revision_id",
+      "closure_id",
+      "review_queue claim_revision_id and closure_id",
+      "claim_evidence_id where evidence identity derives from the revised claim identity"
+    ],
+    "non_derived_semantic_changes": [
+      "scope_exclusions gains only byte-present extracted detail for explicit parenthetical exclusions"
+    ]
+  },
+  "conclusion": "All 334 collection rows retain the same collection and semantic match. Counts, resolved values, resolved states, open-world counts and review counts are unchanged. Only rows with byte-explicit parenthetical exclusions and their dependent identities move."
+}

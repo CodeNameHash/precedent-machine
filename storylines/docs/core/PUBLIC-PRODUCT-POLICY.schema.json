@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "policy_id", "policy_version", "status", "authority", "can_be_satisfied_by_machine", "proposed_on", "decided_on", "approved_by", "cases"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "public_product_policy"},
+    "policy_id": {"const": "public-product-policy-v1"},
+    "policy_version": {"const": "1.0.0"},
+    "status": {"enum": ["open", "approved", "rejected"]},
+    "authority": {"const": "Ben Goodchild"},
+    "can_be_satisfied_by_machine": {"const": false},
+    "proposed_on": {"type": "string", "format": "date"},
+    "decided_on": {"type": ["string", "null"], "format": "date"},
+    "approved_by": {"type": ["string", "null"]},
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["case_id", "proposed_rule"],
+        "properties": {
+          "case_id": {"enum": ["public-access"]},
+          "proposed_rule": {"type": "string", "minLength": 20}
+        }
+      }
+    }
+  },
+  "allOf": [{"if": {"properties": {"status": {"const": "open"}}}, "then": {"properties": {"decided_on": {"const": null}, "approved_by": {"const": null}}}, "else": {"properties": {"decided_on": {"type": "string", "format": "date"}, "approved_by": {"const": "ben-goodchild"}}}}]
+}

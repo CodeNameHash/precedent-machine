@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6I-2",
+  "title": "Filing review queue",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6i-2-filing-review-queue",
+  "owner": "document review agent",
+  "goal": "Build the post-proof filing review queue that routes coverage gaps, reviewed still-absent observations, ambiguity, conflicts and failures into explicit review items without erasing machine state, changing the manual proof manifest or silently resolving document-history uncertainty.",
+  "user_visible_result": "When the automated document system cannot certify coverage safely, reviewers can see exact review items for gaps, reviewed still-absent observations, ambiguous candidates, conflicting history states or failed evaluations, with preserved machine basis and prior state rather than a blank or overwritten result.",
+  "in_scope": [
+    "Consume typed coverage results from W6I-1A and unresolved or blocked document-history outcomes from W6G to create review items for post-proof public-scale monitoring.",
+    "Give each review item an immutable review_item_id and version, and bind the exact machine-result digest, candidate-set digest, rule version and upstream evidence identities.",
+    "Define review entry types for missing expected document, ambiguous candidate match, conflicting candidate set, unresolved history dependency, blocked cycle dependency and failed evaluation.",
+    "Preserve the underlying machine coverage result, discovered document candidates, history basis and rule version on each review item.",
+    "Define append-only review state transitions that let later resolution coexist with the original machine record rather than replacing it silently.",
+    "Link each review item back to deal identity, expected role, discovered filing or document identities where present, and the originating machine rule or history outcome.",
+    "Add review fixtures and tests for at least one gap case, one ambiguity case, one history-conflict case and one repeated-polling case where the same unresolved state reappears."
+  ],
+  "out_of_scope": [
+    "Coverage rule evaluation, which remains in W6I-1A.",
+    "Affected-module invalidation, which remains in W6I-3.",
+    "Incremental SEC polling, which remains in W6I-4.",
+    "Replay and rollback, which remain in W6I-5.",
+    "Editing the manual proof manifest or making final legal review decisions."
+  ],
+  "files_owned": [
+    "lib/document-review/filing-review-queue.js",
+    "lib/document-review/review-item-types.js",
+    "lib/document-review/review-history.js",
+    "tests/w6i-2-review/*.test.js",
+    "tests/fixtures/w6i/review-queue/**",
+    "docs/workstreams/W6I-2.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6I.json",
+    "docs/workstreams/W6I-1.json",
+    "docs/workstreams/W6I-1A.json",
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W6G.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/FEATURES.json",
+    "lib/review/review.js",
+    "lib/review/ambiguity.js"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W6I-2 entry dated 2026-09-03: route gaps, ambiguity, conflicts and failures to review without erasing machine state.",
+    "W6I parent brief dated 2026-09-03: route unresolved, ambiguous, conflicting or failed document-coverage and document-history results into a review queue with preserved prior state and machine basis.",
+    "TECHNICAL-SPEC dated 2026-09-03: corrections and replay never silently drop or apply to the nearest answer when exact occurrence matching fails.",
+    "The manual 50-deal proof manifest remains read-only. Review items may cite it as a validation reference, but must not edit it.",
+    "W6I review is post-proof operations work, not proof-era document selection."
+  ],
+  "interfaces": [
+    "A review item is an append-only record that preserves why automation could not certify one document-coverage answer.",
+    "A gap review item means a governed expected role has no certified discovered document. An ambiguity item means there are candidates but safe selection failed. A conflict item means machine states compete directly.",
+    "W6I-2 must preserve the original machine result and candidate set. It must not convert a machine gap into a human-approved present state inside the queue layer.",
+    "Repeated polling of the same unresolved state must be linkable to one review history, not spray duplicate silent replacements.",
+    "The review queue consumes W6I-1A and W6G outputs only. It does not run new discovery or document-history classification."
+  ],
+  "start_after": [
+    "W6I-1A"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A filing review queue shape for post-proof coverage gaps, reviewed still-absent observations, ambiguity, conflicts and failures.",
+    "Append-only review item history that preserves machine basis, candidate identities and repeated unresolved observation.",
+    "Fixtures that prove gap, ambiguity, conflict and repeated unresolved polling cases remain explicit."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6I-2 routes W6I-1A and W6G unresolved outcomes to review without erasing machine state.",
+    "The brief preserves immutable review item ID and version, original coverage or history result digest, candidate-set digest, rule version and evidence identities on each review item.",
+    "A changed machine result creates a new review-item version. It cannot mutate the item already reviewed.",
+    "The brief forbids editing the manual proof manifest and forbids silent review-time resolution.",
+    "The brief covers at least gap, reviewed still absent, ambiguity, conflict, blocked-history and failed-evaluation review entry types.",
+    "The owned files do not overlap W6I-1 or W6I-3 through W6I-6 ownership."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6I-2.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w6i-2-review/*.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact review entry types covered, and one exact blocker only if repository evidence is insufficient to preserve one unresolved machine state without collapsing it into a manual decision.",
+  "review_state": "drafted"
+}

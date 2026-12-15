@@ -48,6 +48,12 @@ function Identity({kind,title,attendees,styles:s,onAttendee}) {
       })));
 }
 function Statement({item,styles:s}) {
+  const premium=item.text.match(/approximately (\d+(?:\.\d+)?%) premium/i)?.[1];
+  const stock=item.text.match(/fixed exchange ratio, covering approximately (\d+(?:\.\d+)?%) of consideration/i)?.[1];
+  if(premium&&stock&&/could increase or decrease total deal value as Marvell.s share price changed/i.test(item.text))return h('div',termIdentity(item),
+    h('dl',{className:s.conclusionFacts},h('div',null,h('dt',null,'Premium'),h('dd',null,'≈'+premium)),
+      h('div',null,h('dt',null,'Stock component'),h('dd',null,'≈'+stock+' · value moves with Marvell shares'))),
+    h('details',{className:s.fullConclusion,onClick:event=>event.stopPropagation()},h('summary',null,'Full conclusion'),h('p',null,item.text)));
   return h('div',null,item.lead&&h('small',{className:s.boardDirection},item.lead),
     item.condition?h('div',{className:s.boardCondition},h('strong',null,item.text),
       h('span',null,item.condition.operator),h('strong',null,item.condition.text))

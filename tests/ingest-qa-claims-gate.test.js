@@ -15,11 +15,10 @@ const {
   evaluateClaimsGates,
   DEFAULT_CLAIMS_GATES,
   buildDealResult,
-  evaluateGates,
-  evaluateDealMetadataGates,
   parseArgs,
   qaOneDeal,
 } = require('../scripts/ingest-qa');
+const { evaluateGates, evaluateDealMetadataGates } = require('../lib/ingest-qa-gates');
 
 const DEAL_ID = 'deal-claims-gate-1';
 

@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3D",
+  "title": "Runtime dependency security baseline",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3d-runtime-dependency-security",
+  "owner": "core product security agent",
+  "goal": "Remove or document every applicable critical and high production dependency advisory, with tested classification evidence, before auth and interface work expands the attack surface.",
+  "user_visible_result": "The programme administration surface can point to one dated runtime security baseline that shows which production advisories are fixed, which are tested as non-applicable and who owns any remaining reviewed item.",
+  "in_scope": [
+    "Assess current production dependency advisories from the package manifest, lockfile and repeatable audit receipts, using a fresh `pnpm audit --prod --json` receipt when available and a bounded inherited-baseline fallback when it is not.",
+    "Upgrade or replace production dependencies for every applicable critical or high advisory that can be fixed within the package boundary, with a recorded rollback point.",
+    "Add focused regression or audit tests that prove how the branch records affected paths, versions, applicability and review dates.",
+    "Record an explicit classification rule that an audit warning is investigated and dated, not blindly suppressed because a package is present or because a tool reported it."
+  ],
+  "out_of_scope": [
+    "Broad application refactoring or feature changes that are not required by a dependency remediation.",
+    "Auth, route hardening or request-bounding work owned by W3C.",
+    "UI shell, module composition or deal-page behaviour owned by W5A or W5B.",
+    "Source admission, byte evidence, filing extraction or Deal Terms integration work.",
+    "Any shared contract change outside the runtime security baseline evidence."
+  ],
+  "files_owned": [
+    "docs/workstreams/W3D.json"
+  ],
+  "files_read_only": [
+    "docs/PLAN.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/OPERATING-RULES.md",
+    ".github/workflows/*",
+    "pages/api/**",
+    "pages/storylines/**",
+    "components/**",
+    "lib/**",
+    "scripts/**"
+  ],
+  "pinned_inputs": [
+    "docs/PLAN.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "package.json",
+    "pnpm-lock.yaml"
+  ],
+  "interfaces": [
+    "W3D owns the runtime security baseline for production dependencies and the dated disposition format for remaining advisories.",
+    "W3C and W5A must consume the accepted W3D baseline as read-only input and must not redefine dependency applicability rules.",
+    "An audit warning must be classified by version, affected path, applicability and review date. It must not be suppressed without tested evidence.",
+    "If a fresh `pnpm audit --prod --json` receipt is unavailable, W3D may use the inherited advisory baseline plus current lockfile evidence only when it also records a dated fresh-audit-unavailable receipt that explains the failed reproduction path."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W3D parent brief that delegates every implementation, report, verifier and test path exactly once to a W3D child.",
+    "A parent-only acceptance surface for W3D that closes only after W3D-1 through W3D-4 complete advisory analysis, remediation, regression proof and final disposition.",
+    "A branch-ready summary of the W3D child split across applicability analysis, package remediation, post-remediation proof and final baseline sign-off."
+  ],
+  "acceptance_criteria": [
+    "The parent brief owns only `docs/workstreams/W3D.json` and delegates every package, report, verifier and test path exactly once to a W3D child.",
+    "The brief keeps product feature changes, legal scope changes and unrelated package churn out of scope.",
+    "The parent brief closes only after W3D-1 through W3D-4 finish advisory analysis, package remediation, post-remediation proof and final baseline sign-off.",
+    "The parent brief uses parent-only validation commands rather than child verification or regression commands."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W3D.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return a short security-baseline handoff with: the exact audit command used, the advisory table or file that records classification, any package-manifest or lockfile changes if later implementation occurs, the rollback point, and any remaining critical or high item with owner and dated reason. Do not suppress or omit a warning without tested classification evidence.",
+  "review_state": "drafted"
+}

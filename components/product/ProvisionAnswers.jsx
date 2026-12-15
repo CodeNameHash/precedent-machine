@@ -6,7 +6,7 @@ import tableShapesV3 from '../../contracts/product/table-shapes.v3.json';
 // one row per provision, the operative answer once, the springing condition
 // beside it, coded extras after it. The drafting, the interpretation and the
 // read live in the row's sidebar, which opens on click.
-export default function ProvisionAnswers({ facts, market = {}, agreementCount = 0, sourceHref = null }) {
+export default function ProvisionAnswers({ facts, market = {}, agreementCount = 0, onSource = null }) {
   const families = useMemo(() => {
     const map = new Map();
     for (const fact of facts || []) {
@@ -46,7 +46,7 @@ export default function ProvisionAnswers({ facts, market = {}, agreementCount = 
                     ))}
                   </div>
                   <button type="button" className="justify-self-start font-ui text-[12px] font-semibold text-[#0B3D71] hover:underline" onClick={() => setOpen(open === key ? null : key)} aria-expanded={open === key}>The words</button>
-                  {open === key ? <Explanation fact={fact} marketRow={market[`${fact.conclusions?.table_key}\u001f${fact.conclusions?.row_label}`]} agreementCount={agreementCount} sourceHref={sourceHref} /> : null}
+                  {open === key ? <Explanation fact={fact} marketRow={market[`${fact.conclusions?.table_key}\u001f${fact.conclusions?.row_label}`]} agreementCount={agreementCount} onSource={onSource} /> : null}
                 </article>
               );
             })}
@@ -57,7 +57,7 @@ export default function ProvisionAnswers({ facts, market = {}, agreementCount = 
   );
 }
 
-function Explanation({ fact, marketRow = null, agreementCount = 0, sourceHref }) {
+function Explanation({ fact, marketRow = null, agreementCount = 0, onSource }) {
   const explanation = explanationFor(fact);
   return (
     <div className="col-span-full mt-[6px] border-l-[6px] border-[#03203D] bg-[#F1F4F8] px-[18px] py-[14px]" data-testid="answer-explanation">
@@ -66,9 +66,6 @@ function Explanation({ fact, marketRow = null, agreementCount = 0, sourceHref })
         {explanation.table_key ? <><dt className="font-semibold uppercase tracking-[.08em]">Table</dt><dd>{explanation.table_key}</dd></> : null}
         {explanation.interpretation ? <><dt className="font-semibold uppercase tracking-[.08em]">Read</dt><dd>{explanation.interpretation}</dd></> : null}
       </dl>
-      {sourceHref && fact.components?.[0] && <a className="mt-[8px] inline-block text-[12px] font-semibold underline" href={sourceHref(fact.components[0])}>
-        Read the cited passage in the agreement
-      </a>}
       {marketRow ? (
         <div className="mt-[10px]" data-testid="market-block">
           <p className="font-ui text-[11px] font-semibold uppercase tracking-[.08em] text-[#6B7785]">Where this sits</p>

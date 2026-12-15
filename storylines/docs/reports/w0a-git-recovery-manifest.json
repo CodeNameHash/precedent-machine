@@ -1,0 +1,447 @@
+{
+  "schema_version": 1,
+  "audit_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+  "captured_ref_source": {
+    "command_record_path": "docs/reports/w0a-command-logs/git-recovery-refs.json",
+    "command": "git for-each-ref --format='%(refname) %(objectname)' refs/heads refs/remotes refs/archive/trash-unreachable",
+    "output_path": "docs/reports/w0a-command-logs/git-recovery-refs.log",
+    "output_sha256": "22e81206f98a4837a794d8cdf0a45c04b5ffaf88911177ce8f4365e83d14dc2f"
+  },
+  "branches": [
+    {
+      "ref": "refs/heads/codex/baseline-audit-20260903",
+      "object_id": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "disposition": "retained recovery or source ref",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/heads/main",
+      "object_id": "356b8eaa27d9f904072da615139881dcb93eab0a",
+      "disposition": "retained recovery or source ref",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/remotes/origin/HEAD",
+      "object_id": "356b8eaa27d9f904072da615139881dcb93eab0a",
+      "disposition": "retained recovery or source ref",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/remotes/origin/claude/reengineer-ground-up-fvp47j",
+      "object_id": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+      "disposition": "retained recovery or source ref",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/baseline-audit-20260903",
+      "object_id": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+      "disposition": "retained recovery or source ref",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/remotes/origin/main",
+      "object_id": "356b8eaa27d9f904072da615139881dcb93eab0a",
+      "disposition": "retained recovery or source ref",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/remotes/origin/metsera-ingest",
+      "object_id": "46fcc613fb1bb6ce18105a43d6026d2ea78bb0f9",
+      "disposition": "retained recovery or source ref",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/remotes/origin/ui-background-link",
+      "object_id": "9f14b1ffb9408efa248fba3b5d78607cd3b687fa",
+      "disposition": "retained recovery or source ref",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/remotes/origin/wp6-polish",
+      "object_id": "4e113695ca5793804672105d6c4f56ab5c34a01d",
+      "disposition": "retained recovery or source ref",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/remotes/origin/wp6-redesign",
+      "object_id": "0b6f1a1309473e52353abc5a6c023bd0fb69638f",
+      "disposition": "retained recovery or source ref",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/remotes/origin/wp6-ui",
+      "object_id": "105e2db7902e55a6e9424cbd4f213341c79ee7e5",
+      "disposition": "retained recovery or source ref",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/remotes/origin/wp8-canon",
+      "object_id": "c28a83aa3fd65c1ad4847d70a594da4cd6451a40",
+      "disposition": "retained recovery or source ref",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/remotes/trash-recovery/HEAD",
+      "object_id": "356b8eaa27d9f904072da615139881dcb93eab0a",
+      "disposition": "retained recovery or source ref",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/remotes/trash-recovery/main",
+      "object_id": "356b8eaa27d9f904072da615139881dcb93eab0a",
+      "disposition": "retained recovery or source ref",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/remotes/trash-recovery/reextract-v020",
+      "object_id": "7f9031436d8cb4a7f7c3fb78743815a7d2bec8e6",
+      "disposition": "retained recovery or source ref",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/remotes/trash-recovery/ui-background-link",
+      "object_id": "9f14b1ffb9408efa248fba3b5d78607cd3b687fa",
+      "disposition": "retained recovery or source ref",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/remotes/trash-recovery/v2-resolvers",
+      "object_id": "292452ba99d68e90d8b9eeca6d8ae9a4d3a16fee",
+      "disposition": "superseded, do not merge",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/remotes/trash-recovery/wp0-scaffold",
+      "object_id": "ac04b4b1d347d414a4c2f433551e1f2a1441dc5c",
+      "disposition": "retained recovery or source ref",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/remotes/trash-recovery/wp6-polish",
+      "object_id": "4e113695ca5793804672105d6c4f56ab5c34a01d",
+      "disposition": "retained recovery or source ref",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/remotes/trash-recovery/wp6-redesign",
+      "object_id": "0b6f1a1309473e52353abc5a6c023bd0fb69638f",
+      "disposition": "retained recovery or source ref",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/remotes/trash-recovery/wp6-ui",
+      "object_id": "105e2db7902e55a6e9424cbd4f213341c79ee7e5",
+      "disposition": "retained recovery or source ref",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    }
+  ],
+  "archive_objects": [
+    {
+      "ref": "refs/archive/trash-unreachable/0142cc42b2cc",
+      "object_id": "0142cc42b2cc9c267804282c3b038df9b1aa1e78",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/0be18143aded",
+      "object_id": "0be18143aded2a931e4f302d760e51f1c78ceb65",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/0f51ecd8e9d6",
+      "object_id": "0f51ecd8e9d65d5fe154e142f66a7d9e37b48545",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/115b743a8d22",
+      "object_id": "115b743a8d22255946b44b4f7ed8740eff1c347b",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/1d383540bd28",
+      "object_id": "1d383540bd2807e409de60bc84d17743e43f547d",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/1fc34f37b861",
+      "object_id": "1fc34f37b86180b126b10bbad94acd608d0be9ed",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/20df434a354a",
+      "object_id": "20df434a354a30cea8cab2cbe93dfd1f8f6a4353",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/22e917881f71",
+      "object_id": "22e917881f719115c7209a202c651b3ccd0f6b76",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/26d441b2124d",
+      "object_id": "26d441b2124d4cd9939ba95acb35dd6ae9d32db7",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/2b77d39c3926",
+      "object_id": "2b77d39c3926d1295a0e4d621ed38c5a175c73d0",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/2b799f4d1854",
+      "object_id": "2b799f4d1854961f4f6bd31cb7eca7e8e9e587a9",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/35cfbc35d0f5",
+      "object_id": "35cfbc35d0f5ecb18c351e8b99c9232009e46de6",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/403b2b845d0e",
+      "object_id": "403b2b845d0ea57d3c20f4c0b32e08e1ee3ca87e",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/43b6d6b15092",
+      "object_id": "43b6d6b15092ecb33f90c5608c4c8384f51f717f",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/50c7ce0ba1a1",
+      "object_id": "50c7ce0ba1a14272bd3d1eea86095a24ab82d038",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/67612ab7187e",
+      "object_id": "67612ab7187ec060c714536e71bd91bc7a7d7577",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/6ecd388add7a",
+      "object_id": "6ecd388add7a11f01cdc526cd5bb7d0b56666d9a",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/799f5d73ec23",
+      "object_id": "799f5d73ec2365dc4815f4c162d7bfd93271884b",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/80ab6ec03399",
+      "object_id": "80ab6ec0339914773d4cae9adec5151fed1e891c",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/8d26f87e9f34",
+      "object_id": "8d26f87e9f348bec0aab0a1343825550cbf4baef",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/8dd3b2790baa",
+      "object_id": "8dd3b2790baa48d4b46948bcc41a895dafa8e2da",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/8edd842dad94",
+      "object_id": "8edd842dad94c989a90721f7019103cc3c36cb6d",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/9415c095669e",
+      "object_id": "9415c095669e948305c0678457e4c44c247f1053",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/9a33492a7b94",
+      "object_id": "9a33492a7b94785187cfaac525943ebd0c362d38",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/9aedbd2ed38c",
+      "object_id": "9aedbd2ed38cc4d6e715e3a31ea32cf4ebe09656",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/a1679ddcbdcd",
+      "object_id": "a1679ddcbdcd6e31094837ca77605bd209036074",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/a1cd4749e0c2",
+      "object_id": "a1cd4749e0c28aee686c5d595beb6fcb2cb46efe",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/a4eb66a4dff8",
+      "object_id": "a4eb66a4dff824ba9ac7e0fc93c6af20d93b27e1",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/a524204f1b2f",
+      "object_id": "a524204f1b2fa82c78c008472e21fdb417092365",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/af189ee2eae8",
+      "object_id": "af189ee2eae870fbe17cc4c7b1ad732deaae7ad0",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/b082eed24353",
+      "object_id": "b082eed243532f5ba868a3e4777a1c1c802b6b8c",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/b82d7f146f27",
+      "object_id": "b82d7f146f271565873dfa3ac09a8b0912fdfbd6",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/b9e0e3ea5273",
+      "object_id": "b9e0e3ea5273b1b4ed43c532231cc12cb9022f7b",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/c0493f4cb00d",
+      "object_id": "c0493f4cb00d8a49c2f24e25153adc175d9a6c1d",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/c3be7eff84f6",
+      "object_id": "c3be7eff84f60e645a2aa0fa72a36494a81341ee",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/cf401f3dd8c5",
+      "object_id": "cf401f3dd8c568089da4d386ccb4e4b8f98f313a",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/d4f9acf82737",
+      "object_id": "d4f9acf82737e7b2b47fe4eff9dfced074bc8398",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/d9e1133a013c",
+      "object_id": "d9e1133a013ce3e2262d44736be88b748f0b40a8",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/e2ffd0fc9b6e",
+      "object_id": "e2ffd0fc9b6eba5da4276e03ddd26e3785d4843e",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/e38eebd4827e",
+      "object_id": "e38eebd4827ea1525d202505147b2cd10964a6d7",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/e4b846a062fe",
+      "object_id": "e4b846a062fe132b255d16533c16fccf3198d2d0",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/eb3dbb900bb2",
+      "object_id": "eb3dbb900bb21fdbd67f6065f6147d075972219a",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/ed14b7170da7",
+      "object_id": "ed14b7170da7e9a09b0bceab5158aaad53b5592c",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/eff14983854d",
+      "object_id": "eff14983854dd5804552f1625563d3d6decde6ef",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/f0827f2d2fac",
+      "object_id": "f0827f2d2fac10476f4262225a8216c3fcb7c8ff",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/f0f71fa63a97",
+      "object_id": "f0f71fa63a9750dfb54b3b63e9d95e00092cd4d8",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/f8bd1c2ebd1d",
+      "object_id": "f8bd1c2ebd1dc4db17f085a9f44ca7a653c499d7",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/fb3d6bc457f2",
+      "object_id": "fb3d6bc457f2195aec025f70e84f15864db3cc6c",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/fbee938a6f0a",
+      "object_id": "fbee938a6f0a872ba7740e7361853d9113df74a0",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    },
+    {
+      "ref": "refs/archive/trash-unreachable/fc9338b6f7e3",
+      "object_id": "fc9338b6f7e367c58f7ebd0f2e0870a6598ca7f3",
+      "disposition": "locally retained pending durable archive",
+      "evidence_basis": "exact captured audit-time git-recovery-refs output"
+    }
+  ],
+  "durability_follow_up": {
+    "id": "F-RECOVERY-DURABILITY",
+    "owner": "W0A",
+    "gate": "M1",
+    "blocks": "does not block W2 or the roadmap foundation lock",
+    "bounded_effect": "local clone loss would remove the recovery namespace"
+  }
+}

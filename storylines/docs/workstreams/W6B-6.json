@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6B-6",
+  "title": "Closing-status proof cases",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6b-6-closing-status-proof-cases",
+  "owner": "closing status proof agent",
+  "goal": "Build the proof-case fixture pack that shows the closing-status module behaves correctly across the approved transaction paths and edge states, so W6B can close with evidence that the last-disclosed rule works on real proof patterns and not just isolated unit helpers.",
+  "user_visible_result": "The closing-status module is proved across closed, terminated, pending, tender and registration examples, with dated outputs and stale-state or ambiguity behaviour where the record requires it.",
+  "in_scope": [
+    "Create the proof-case fixture pack and behavioural tests that exercise the published closing-status seam across the approved W6B paths.",
+    "Cover at least one closed merger, one terminated signed deal, one still-pending signed deal, one tender path and one registration path.",
+    "Include proof cases for stale-state or ambiguity handling where the disclosed record requires those outputs.",
+    "Assert the published module payload, not only private helper returns, so the proof covers the user-facing module boundary.",
+    "Keep the fixture pack limited to closing-status proof. It must not add UI ownership or new derivation logic files."
+  ],
+  "out_of_scope": [
+    "Changing contract, derivation, staleness or publication implementation files owned by W6B-1 through W6B-5.",
+    "General proof-manifest curation, section parsing, table parsing, UI rendering or public-scale automation.",
+    "Inventing new condition families or milestone states outside the approved W6B scope."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6B-6.json",
+    "tests/closing-status/proof-cases.test.js",
+    "tests/fixtures/closing-status/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6B-1.json",
+    "docs/workstreams/W6B-2.json",
+    "docs/workstreams/W6B-3.json",
+    "docs/workstreams/W6B-4.json",
+    "docs/workstreams/W6B-5.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/closing-status/publish.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W6B-1.json",
+    "docs/workstreams/W6B-2.json",
+    "docs/workstreams/W6B-3.json",
+    "docs/workstreams/W6B-4.json",
+    "docs/workstreams/W6B-5.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md"
+  ],
+  "interfaces": [
+    "This child proves the published W6B module seam. It must not redefine the contract or private derivation rules.",
+    "A proof case is one controlled deal pattern with expected published output. Example: signed, later terminated, with the termination disclosure becoming the last disclosed milestone.",
+    "The proof must assert evidence date and stale-state behaviour where applicable, not only the milestone label.",
+    "A pending deal stays pending if no later admitted source supports closing or termination, even if much time passed.",
+    "A tender or registration path must prove that W6B is not proxy-only."
+  ],
+  "start_after": [
+    "W6B-5"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A proof-case fixture corpus for closing-status module behaviour.",
+    "A behavioural test over the published module seam that covers the approved milestone paths, the narrow approved condition set and the edge states.",
+    "A fixture inventory in the owned fixture area that names the covered deal patterns and why each exists."
+  ],
+  "acceptance_criteria": [
+    "The proof pack covers at least one closed, terminated, pending, tender and registration example.",
+    "At least one proof case asserts stale-state behaviour, and at least one proof case asserts ambiguity or another typed non-happy-path state when the record requires it.",
+    "The tests assert the published module payload and its evidence date fields, not only internal helper values.",
+    "No proof case infers that all conditions are satisfied merely because a deal later closed or because time passed.",
+    "The child does not edit implementation files owned by W6B-1 through W6B-5."
+  ],
+  "acceptance_commands": [
+    "node --test tests/closing-status/proof-cases.test.js",
+    "pnpm typecheck",
+    "CI=true pnpm test"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed fixture files, the exact deal patterns covered, the commands run with pass or fail status, and any still-unproved transaction path or status edge that later work must treat as outside the proof boundary. Name exact files only.",
+  "review_state": "drafted"
+}

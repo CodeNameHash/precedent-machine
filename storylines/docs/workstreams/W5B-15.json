@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5B-15",
+  "title": "Cross-module correction and review runtime",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5b-15-cross-module-correction-runtime",
+  "owner": "correction runtime integration agent",
+  "goal": "Build the guarded append-only storage, dispatch and legal-review runtime that carries correction and review commands to the owning module without interpreting module facts or trusting client-supplied actor identity.",
+  "user_visible_result": "An authorised lawyer can submit, review and decide a correction from any live local module, while Deal Terms corrections are handed back to Precedent Machine and later displayed only from a released package revision.",
+  "in_scope": [
+    "Take sequential ownership of the existing correction and chronology-review routes after W3C-2 and W3C-3 have applied the shared guards.",
+    "Store append-only correction, decision and review records with exact owner module, occurrence, revision, evidence, deciding actor, authority, prior and successor identity.",
+    "Derive actor identity and role only from the verified W3C server session and reject any client-supplied actor or reviewer override.",
+    "Preserve the W3C guard and W3C-8 same-origin or CSRF check on every correction, decision and review mutation before request-body or storage work.",
+    "Dispatch each local command to W3B-2, W6A-6, W6B-7, W6C-8, W6D-7 or W6E-7 without changing its meaning.",
+    "Create a Deal Terms external handoff record. Do not apply a Deal Terms answer until a later verified Precedent Machine package supplies the released revision.",
+    "Build the guarded cross-module review page at `pages/review-chronology.js` with filters for deal, owner module, correction state and review state; display old and proposed evidence and exact release lineage; preserve typed applied, refused, needs_review, dependency_blocked and unavailable states; and allow an authorised reviewer decision only after the W3C-2/W3C-3 guards and W3C-8 same-origin or CSRF check pass.",
+    "Add one forward and one rollback migration. Deny direct client access to correction and review tables. Permit server service-role access only after verified W3C authorisation.",
+    "Prove correction to new owner revision and content-addressed owner release, non-exact rematch to review with the old release still visible, reviewer decision, append-only history, actor spoof rejection and fail-closed storage access.",
+    "Prove a document correction hostile path in which the old derived release becomes hidden or dependency_blocked and cannot be served, then only a verified successor replay with the active W6A document-release digest makes the replacement visible."
+  ],
+  "out_of_scope": [
+    "Defining module correction meaning, changing module replay rules, accepting client identity fields, public account access, public RLS design, or silently applying Deal Terms corrections inside Deal Storylines."
+  ],
+  "files_owned": [
+    "docs/workstreams/W5B-15.json",
+    "pages/api/corrections.js",
+    "pages/review-chronology.js",
+    "pages/api/review-chronology.js",
+    "lib/correction-runtime/**",
+    "migrations/*w5b15*correction*",
+    "tests/w5b-15-correction-runtime/*.test.js",
+    "tests/fixtures/w5b/correction-runtime/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W2-5.json",
+    "docs/workstreams/W3B-2.json",
+    "docs/workstreams/W3C-2.json",
+    "docs/workstreams/W3C-3.json",
+    "docs/workstreams/W4.json",
+    "docs/workstreams/W5B-3.json",
+    "docs/workstreams/W5B-7.json",
+    "docs/workstreams/W6A-6.json",
+    "docs/workstreams/W6B-7.json",
+    "docs/workstreams/W6C-8.json",
+    "docs/workstreams/W6D-7.json",
+    "docs/workstreams/W6E-7.json",
+    "lib/server/internal-auth.js",
+    "lib/server/internal-route-guards.js",
+    "lib/server/internal-csrf.js",
+    "scripts/verify-private-route-inventory.js",
+    "tests/w3c-auth/mutation-cron-routes.test.js",
+    "tests/w3c-auth/review-trust-routes.test.js",
+    "contracts/shared/v1/corrections/**"
+  ],
+  "pinned_inputs": [
+    "W2-5 defines append-only correction, authority, decision and replay envelopes.",
+    "W3C-2 and W3C-3 guard the existing mutation and review routes before this task takes sequential ownership.",
+    "Local producer modules own validation, application and replay meaning. W5B-15 owns storage, owner dispatch and review transport only.",
+    "Deal Terms is externally owned. A consumer handoff is not a corrected answer."
+  ],
+  "interfaces": [
+    "The runtime stores and transports exact identities. It does not choose a legal answer.",
+    "The authenticated server session is the only source of actor and role. Client-supplied corrected_by, reviewed_by or equivalent fields are rejected.",
+    "A local correction response preserves the owner module's exact applied, refused or needs_review result.",
+    "A Deal Terms submission creates an external handoff state. Only a later verified package revision can replace the displayed released answer.",
+    "Direct browser access to correction tables is denied. Internal service-role access begins only after route authorisation.",
+    "The cross-module review page is a guarded review surface, not an unfiltered admin list. It must expose exact old/new evidence, owner module, release lineage and typed state, and must accept a decision only from the verified reviewer session."
+  ],
+  "start_after": ["W5B-3", "W5B-7", "W3C"],
+  "completion_requires": ["W3B", "W4", "W6A", "W6B", "W6C", "W6D", "W6E"],
+  "decision_requires": [],
+  "required_outputs": [
+    "Guarded correction and review routes with owner-preserving dispatch, including the filtered cross-module review page.",
+    "Append-only correction, decision and review storage with forward and rollback migrations and denied direct client access.",
+    "A local module dispatch table and an external Deal Terms handoff path.",
+    "Behavioural tests for correction to new owner revision and release, mismatch review with prior release retained, reviewer decision, actor spoofing, unauthorised storage and released Deal Terms revision handling.",
+    "Behavioural tests for cross-module review filters, old/new evidence, typed states, authorised decisions, CSRF refusal before body or storage work, and document-correction invalidation followed by successor replay visibility."
+  ],
+  "acceptance_criteria": [
+    "Every displayed local producer class has one executable owner correction and review path through the runtime.",
+    "The runtime never accepts actor or role from the request body and never reaches storage before W3C authorisation.",
+    "Every state-changing route rejects a missing or wrong same-origin or CSRF proof before request-body or storage work and preserves the W3C route inventory classification.",
+    "Correction and review history is append-only and preserves exact owner, occurrence, revision, evidence, authority and lineage.",
+    "A non-exact replay enters review and cannot be applied to a nearest fact.",
+    "A successful local correction becomes available to the canonical product only through the new owner-module release; an unresolved mismatch leaves the prior release visible.",
+    "A stale or invalidated derived release is hidden or returns `dependency_blocked` until successor replay completes against the exact active W6A document-release digest.",
+    "Deal Terms corrections remain external handoffs until a verified released package revision arrives.",
+    "The task does not redefine any module fact or implement public account access."
+    ,"The cross-module review page is guarded, filterable, evidence-bearing and decision-capable only for an authorised reviewer; tests cover hostile document correction invalidation and successor visibility."
+  ],
+  "acceptance_commands": [
+    "node --test tests/w5b-15-correction-runtime/*.test.js",
+    "node --test tests/w3c-auth/mutation-cron-routes.test.js tests/w3c-auth/review-trust-routes.test.js",
+    "node scripts/verify-private-route-inventory.js docs/reports/w3c-private-route-inventory.json",
+    "node scripts/validate-programme-registers.js",
+    "pnpm typecheck",
+    "CI=true pnpm test"
+  ],
+  "core_documents_to_update": ["docs/core/CODEBASE-GUIDE.md"],
+  "adversarial_review_required": true,
+  "return_contract": "Return the pushed branch and head commit SHA; the stored correction, decision and review fields; the local dispatch table; the external Deal Terms handoff and released-revision proof; actor-spoof and direct-client denial results; migration and rollback results; every command with pass or fail status; and one exact blocker only if an owner module cannot accept the shared W2-5 envelope.",
+  "review_state": "drafted"
+}

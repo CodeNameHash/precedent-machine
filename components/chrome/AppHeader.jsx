@@ -9,13 +9,19 @@
 // must be imported by the page) since every rule here reads .mtx tokens.
 
 import Link from 'next/link';
+import { useSessionUser } from '../../lib/useSessionUser';
 
-const NAV_ITEMS = [
-  { key: 'corpus', href: '/', label: 'Corpus' },
-  { key: 'library', href: '/library', label: 'Library' },
+const PUBLIC_NAV_ITEMS = [
+  { key: 'index', href: '/', label: 'Index' },
+  { key: 'compare', href: '/compare', label: 'Compare' },
+];
+const ADMIN_NAV_ITEMS = [
+  { key: 'review', href: '/review', label: 'Review' },
 ];
 
 export default function AppHeader({ active, center, onBrandClick }) {
+  const session = useSessionUser();
+  const NAV_ITEMS = session.admin ? [...PUBLIC_NAV_ITEMS, ...ADMIN_NAV_ITEMS] : PUBLIC_NAV_ITEMS;
   return (
     <header className="top">
       <Link href="/" className="brand" onClick={onBrandClick}><span />Corpus</Link>
@@ -27,7 +33,7 @@ export default function AppHeader({ active, center, onBrandClick }) {
           </Link>
         ))}
       </nav>
-      <span className="login">Login</span>
+      
       <style jsx>{`
         .top { height: 64px; display: grid; grid-template-columns: 180px minmax(260px, 1fr) auto auto; gap: 18px; align-items: center; padding: 0 28px; border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; z-index: 20; }
         .brand { color: var(--ink); text-decoration: none; font-size: 20px; font-weight: 650; display: inline-flex; align-items: center; gap: 9px; font-family: var(--mtx-sans); }

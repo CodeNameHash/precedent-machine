@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W14-4",
+  "title": "Direct approval verification, authorised cutover and live verification",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w14-4-direct-approval-cutover-live-verification",
+  "owner": "public release cutover agent",
+  "goal": "Read the direct Ben approval record for the exact final approval candidate, verify that approval is present and current, perform the authorised public cutover, and verify the live public state without owning the approval record itself.",
+  "user_visible_result": "The programme gets one approval-verification and live-release verification path tied to the exact W14-3 approval candidate, so public cutover cannot happen from roadmap status or pre-approval evidence alone.",
+  "in_scope": [
+    "Read but do not own the direct Ben approval record for the exact final public release approval candidate from W14-3.",
+    "Verify that the direct approval record is present, current and bound to the exact approval candidate.",
+    "Perform the authorised public cutover only after direct approval verification passes.",
+    "Run live verification against the exact released public state and exact rollback reference.",
+    "Create cutover and live-verification helpers, a cutover script and focused tests that reject cutover before approval, approval drift and live-state mismatch."
+  ],
+  "out_of_scope": [
+    "Changing the candidate or rollback artefacts from W14-1.",
+    "Changing gate or adversarial outputs from W14-2.",
+    "Changing repair closeout or final approval-candidate artefacts from W14-3.",
+    "Owning or writing the direct Ben approval record.",
+    "Treating roadmap status or gate success as sufficient to perform public cutover."
+  ],
+  "files_owned": [
+    "docs/workstreams/W14-4.json",
+    "lib/public-release/cutover.js",
+    "lib/public-release/live-verification.js",
+    "scripts/release/run-public-cutover.js",
+    "docs/reports/public-release-verification.json",
+    "tests/w14-public-gate/w14-4-cutover.test.js",
+    "tests/w14-public-gate/w14-4-live-verification.test.js",
+    "tests/fixtures/public-release/w14-4/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W14.json",
+    "docs/workstreams/W14-1.json",
+    "docs/workstreams/W14-2.json",
+    "docs/workstreams/W14-3.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/reports/public-release-candidate.json",
+    "docs/reports/public-release-rollback.json",
+    "docs/reports/public-release-gate.json",
+    "docs/reports/public-release-adversarial-result.json",
+    "docs/reports/public-release-closeout.json",
+    "docs/reports/public-release-approval-candidate.json",
+    "docs/reports/public-release-approval.json",
+    "scripts/publish/verify-releases.js",
+    "scripts/publish/verify-serving.js",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "W14-4 follows the W10 approval-separation pattern. It may read but must not own or write the direct Ben approval record.",
+    "The direct approval record must bind the exact W14-3 final approval candidate, not a broad launch concept or a different candidate.",
+    "Authorised public cutover is the live-state change. It must happen only after direct approval verification passes.",
+    "W14-4 performs the final approved cutover and live verification inside the 5-9 focused-agent-day W14 internal path. External DA-RU wait is separate and still blocks launch."
+  ],
+  "interfaces": [
+    "A direct approval record is the only artefact that can store Ben's release disposition for the public candidate.",
+    "Cutover is the controlled act that changes the live public system to the exact approved candidate.",
+    "Live verification is the machine-readable proof that the exact approved candidate is now serving and the rollback reference remains valid."
+  ],
+  "start_after": [
+    "W14-3"
+  ],
+  "completion_requires": [],
+  "decision_requires": [
+    "D-PUBLIC-RELEASE"
+  ],
+  "required_outputs": [
+    "A machine-readable public release verification artefact bound to the exact W14-3 final approval candidate, the exact direct approval input and the live released state.",
+    "Cutover and live-verification helpers plus a cutover script.",
+    "Focused tests that reject cutover before approval, stale approval, approval-candidate drift, live-state mismatch and rollback-reference mismatch."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed helper, script, report, test and fixture paths because they do not yet exist in the repository.",
+    "W14-4 reads but does not own or write `docs/reports/public-release-approval.json`.",
+    "The task refuses cutover when the direct approval record is absent, stale or mismatched to `docs/reports/public-release-approval-candidate.json`.",
+    "The task verifies that live release identity and rollback reference match the approved candidate after cutover.",
+    "The focused tests reject any attempt to pass from roadmap status alone."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W14-4.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w14-public-gate/w14-4-cutover.test.js tests/w14-public-gate/w14-4-live-verification.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the live-verification artefact created, the validation command run and one exact blocker only if repository evidence is insufficient to verify direct approval and perform the authorised cutover against the exact final candidate without changing scope.",
+  "review_state": "drafted"
+}

@@ -8,7 +8,33 @@ const path = require('node:path');
 const { gzipSync } = require('node:zlib');
 const test = require('node:test');
 const { DatabaseSync } = require('node:sqlite');
+const { PGlite } = require('@electric-sql/pglite');
 const { createSeedDatabaseResolver } = require('../lib/research/seed-database');
+
+test('private snapshot grants select only to the service reader, limits parts and rolls back', async () => {
+  const pg = new PGlite();
+  try {
+    await pg.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS; BEGIN');
+    const migration = await fs.readFile(path.resolve(__dirname, '../supabase/migrations/20261129223659_seed_research_parts.sql'), 'utf8');
+    await pg.exec(migration);
+    const ref = '0'.repeat(64);
+    await pg.query("INSERT INTO public.seed_research_parts VALUES ($1,0,'\\xaa'::bytea)", [ref]);
+    const { rows: roles } = await pg.query(`SELECT r.rolname,has_table_privilege(r.oid,'public.seed_research_parts','SELECT') AS readable,
+      has_table_privilege(r.oid,'public.seed_research_parts','UPDATE,INSERT,DELETE,TRUNCATE') AS writable
+      FROM pg_roles r WHERE rolname IN ('anon','authenticated','service_role') ORDER BY rolname`);
+    assert.deepEqual(roles, [
+      { rolname:'anon', readable:false, writable:false }, { rolname:'authenticated', readable:false, writable:false },
+      { rolname:'service_role', readable:true, writable:false },
+    ]);
+    const { rows: [table] } = await pg.query("SELECT relrowsecurity FROM pg_class WHERE oid='public.seed_research_parts'::regclass");
+    assert.equal(table.relrowsecurity, true);
+    await pg.exec('SAVEPOINT invalid');
+    await assert.rejects(pg.query("INSERT INTO public.seed_research_parts VALUES ($1,128,'\\xaa'::bytea)", [ref]));
+    await pg.exec('ROLLBACK TO invalid; ROLLBACK');
+    const { rows: [undone] } = await pg.query("SELECT to_regclass('public.seed_research_parts') AS table");
+    assert.equal(undone.table, null);
+  } finally { await pg.close(); }
+});
 
 test('reader checks project and byte identity, rejects missing parts, retries and shares a verified private copy', async t => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'test-seed-remote-'));

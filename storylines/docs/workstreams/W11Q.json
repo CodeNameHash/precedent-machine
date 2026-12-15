@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W11Q",
+  "title": "Measured public-quality technical gate",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w11q-measured-public-quality-technical-gate",
+  "owner": "public quality gate lead",
+  "goal": "Govern the pre-W12 public-quality technical gate as a non-executable parent that separates candidate assembly from technical closeout, so W12 cannot start before the exact candidate is validated and the closeout is ready_for_w12.",
+  "user_visible_result": "The programme has one truthful W11Q parent that allocates public-quality candidate assembly and technical gate closeout exactly once across two child tasks and blocks W12 until the exact candidate and ready_for_w12 closeout are complete.",
+  "in_scope": [
+    "Define two executable W11Q child tasks with exact file ownership, interfaces and acceptance commands.",
+    "Keep the W11Q parent non-executable and move implementation, report and test ownership to W11Q-1 and W11Q-2.",
+    "Make W11Q-1 prepare the digest-bound candidate, candidate schema, builder, validator and calibrated numeric threshold proposals from completed W8 through W11 evidence.",
+    "Make W11Q-2 own the technical gate closeout and validator, reject stale or stub evidence and block closure until the exact candidate validates cleanly."
+  ],
+  "out_of_scope": [
+    "Inventing or approving numeric thresholds before the completed W8 through W11 evidence exists.",
+    "Changing W8, W9, W10 or W11 evidence artefacts.",
+    "Running the W12 measured 250-deal validation.",
+    "Final public release approval, which remains in W14."
+  ],
+  "files_owned": [
+    "docs/workstreams/W11Q.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W11Q-1.json",
+    "docs/workstreams/W11Q-2.json",
+    "docs/workstreams/W11.json",
+    "docs/workstreams/W8-4B.json",
+    "docs/workstreams/W9-4.json",
+    "docs/workstreams/W10-4.json",
+    "docs/workstreams/W11-5.json",
+    "docs/workstreams/W11-6.json",
+    "docs/workstreams/W12.json",
+    "docs/workstreams/W13-1.json",
+    "docs/workstreams/W14.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/PRODUCT.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/reports/public-quality-gate-proposal-2026-09-04.md",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "The gate candidate must be calibrated from completed W8, W9, W10 and W11 evidence. It must not be tuned after W12 sees its measured results.",
+    "W12 starts after the W11Q parent only. The parent therefore must not complete until the exact candidate and technical closeout are both done."
+  ],
+  "interfaces": [
+    "This parent is non-executable. It governs child ownership and dependency truth only.",
+    "W11Q-1 owns the candidate schema, candidate builder, candidate validator and calibrated numeric threshold proposals. W11Q-2 owns technical closeout, gate verifier and final machine-ready gate status.",
+    "A public-quality gate candidate is the digest-bound identity record for the exact threshold-field set, the exact calibrated numeric proposals and the exact W8, W9, W10 and W11 artefacts used to derive them.",
+    "A technical closeout binds the exact candidate and records whether downstream W12 work may start.",
+    "A stale closeout means the earlier technical result no longer binds because a candidate input path, digest, threshold field, numeric proposal, approval-case set or named code or data identity changed.",
+    "The earlier `docs/reports/public-quality-gate-proposal-2026-09-04.md` note is historical context only. It is not current authority and it cannot reopen a Ben approval step."
+  ],
+  "start_after": [
+    "W11"
+  ],
+  "completion_requires": [
+    "W8",
+    "W9",
+    "W10"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A child-coordinated public-quality technical gate package with exact ownership for candidate schema and assembly, calibrated numeric threshold proposals and technical gate closeout.",
+    "A parent brief that states the two-child sequential critical path and keeps W12 blocked until the exact gate work is complete."
+  ],
+  "acceptance_criteria": [
+    "The parent brief is non-executable and owns only `docs/workstreams/W11Q.json`.",
+    "Implementation, report and test files are allocated exactly once across W11Q-1 and W11Q-2, with no parent overlap.",
+    "The parent brief keeps a conservative sequential child critical path of 3-5 focused agent days.",
+    "The child split covers W11Q-1 candidate schema, candidate builder and calibrated numeric proposals, and W11Q-2 technical gate closeout on the exact validated candidate.",
+    "The parent states that W12 starts after W11Q parent completion, so the exact candidate validation and technical closeout both have to land before W12 can begin.",
+    "The parent acceptance commands are limited to parent schema validation, the programme validator and type check."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W11Q.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the two-child ownership map, the W11Q critical path, each acceptance command with pass or fail status and one exact blocker only if repository evidence is insufficient to define the pre-W12 measured public-quality gate without changing scope.",
+  "review_state": "drafted"
+}

@@ -1,0 +1,11 @@
+{
+  "command": "node -p \"const p=require('./package.json'); JSON.stringify({dependencies:p.dependencies,devDependencies:p.devDependencies},null,2)\"",
+  "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+  "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+  "executed_ref": "DETACHED",
+  "executed_at_utc": "2026-09-04T19:17:36.154Z",
+  "exit_code": 0,
+  "environment_policy": "captured without secrets",
+  "output_path": "docs/reports/w0a-command-logs/package-state.log",
+  "output_sha256": "8dfcaa04abec515703dcd16df8e8fa43230afff73dfafa9b2224352938ea8a7c"
+}

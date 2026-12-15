@@ -1,0 +1,98 @@
+{
+  "fixture": "envestnet",
+  "deal_id": "envestnet-bain",
+  "source": "docs/spec/research/corpus-mapping-report.md — Envestnet per-deal highlight (multi-year on/off: 2020 -> 2022 'process ended without a deal' -> 2023 failed consortium -> 2024 auction; PARALLEL divestiture track (D&A sale) interleaved in the same Background, Bain in both; withdrawals mistyped 'Process paused'; Sponsor A 'would not be continuing discussions…due to timeline' = bid_withdrawn).",
+  "notes": [
+    "HAND-WRITTEN expectation per WP-V5-012 step 1 — from the report's narrative facts, not builder output.",
+    "Parallel-tracks case under test: Bain appears on TWO tracks in the same deal — the sale track and the divestiture (D&A sale) track. AMBIGUITY RESOLUTION: II.4 keys tracks per (deal x counterparty); the pre-registered Envestnet fixture requires Bain in both, so the builder additionally keys on the action's attrs.process label (absent = the main sale process). Track keys: 'party:p-bain' (sale) vs 'party:p-bain:divestiture'.",
+    "bid_withdrawn exercises the 'close' effect: it ends the consortium's bidding phase WITHOUT opening a new phase (the bid ends; the party has not formally exited) — a track with no open phase counts as inactive for the deal-paused derivation.",
+    "The 2024 auction opens with strategic_review_initiated (deal-level announced_process) + process_letter_issued (track bidding round 2).",
+    "Dates are year/month anchors from the report (2020, 2022, 2023, 2024, signing 2024-07-11); day-level values approximate.",
+    "conditional_on_row: both discussions_resumed rows (2022 re-engagement, 2024 auction re-entry) are under-extraction risks; dependent expectations carry requires_rows."
+  ],
+  "parties": {
+    "p-env": "Envestnet (target)",
+    "p-bain": "Bain Capital",
+    "p-consortium": "2023 consortium (Sponsor A led)"
+  },
+  "input_actions": [
+    { "id": "a-b-approach", "action_type": "approach_made", "attrs": { "first_contact": true }, "date_kind": "stated", "occurred_on": "2020-03-01",
+      "participants": [ { "party_id": "p-bain", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-env", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-b-ioi1", "action_type": "ioi_submitted", "attrs": { "revision": "initial" }, "date_kind": "stated", "occurred_on": "2020-06-15",
+      "participants": [ { "party_id": "p-bain", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-env", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-b-pause", "action_type": "discussions_paused", "attrs": {}, "date_kind": "stated", "occurred_on": "2020-11-10",
+      "participants": [ { "party_id": "p-bain", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-env", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-b-resume1", "action_type": "discussions_resumed", "attrs": {}, "date_kind": "stated", "occurred_on": "2022-02-01",
+      "participants": [ { "party_id": "p-bain", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-env", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-b-term1", "action_type": "discussions_terminated", "attrs": { "cause": "process ended without a deal" }, "date_kind": "stated", "occurred_on": "2022-06-30",
+      "participants": [ { "party_id": "p-env", "role": "actor", "side": "target", "cardinality": 1 }, { "party_id": "p-bain", "role": "counterparty", "side": "bidder", "cardinality": 1 } ] },
+    { "id": "a-c-approach", "action_type": "approach_made", "attrs": { "first_contact": true }, "date_kind": "stated", "occurred_on": "2023-04-01",
+      "participants": [ { "party_id": "p-consortium", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-env", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-c-ioi", "action_type": "ioi_submitted", "attrs": { "revision": "initial" }, "date_kind": "stated", "occurred_on": "2023-06-01",
+      "participants": [ { "party_id": "p-consortium", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-env", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-c-finfail", "action_type": "financing_arrangement_failed", "attrs": {}, "date_kind": "stated", "occurred_on": "2023-08-15",
+      "participants": [ { "party_id": "p-consortium", "role": "actor", "side": "bidder", "cardinality": 1 } ] },
+    { "id": "a-c-withdraw", "action_type": "bid_withdrawn", "attrs": { "cause": "would not be continuing discussions due to timeline" }, "date_kind": "stated", "occurred_on": "2023-09-01",
+      "participants": [ { "party_id": "p-consortium", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-env", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-d-approach", "action_type": "approach_made", "attrs": { "first_contact": false, "process": "divestiture" }, "date_kind": "stated", "occurred_on": "2023-10-01",
+      "participants": [ { "party_id": "p-bain", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-env", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-d-nda", "action_type": "document_executed", "attrs": { "process": "divestiture" }, "agreement_type": "nda", "date_kind": "stated", "occurred_on": "2023-11-01",
+      "participants": [ { "party_id": "p-bain", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-env", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-d-term", "action_type": "discussions_terminated", "attrs": { "process": "divestiture", "cause": "divestiture path dropped" }, "date_kind": "stated", "occurred_on": "2024-01-15",
+      "participants": [ { "party_id": "p-env", "role": "actor", "side": "target", "cardinality": 1 }, { "party_id": "p-bain", "role": "counterparty", "side": "bidder", "cardinality": 1 } ] },
+    { "id": "a-review", "action_type": "strategic_review_initiated", "attrs": {}, "date_kind": "stated", "occurred_on": "2024-02-01",
+      "participants": [ { "party_id": "p-env", "role": "actor", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-b-resume2", "action_type": "discussions_resumed", "attrs": {}, "date_kind": "stated", "occurred_on": "2024-02-15",
+      "participants": [ { "party_id": "p-bain", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-env", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-process-letter", "action_type": "process_letter_issued", "attrs": {}, "date_kind": "stated", "occurred_on": "2024-03-01",
+      "participants": [ { "party_id": "p-env", "role": "actor", "side": "target", "cardinality": 1 }, { "party_id": "p-bain", "role": "counterparty", "side": "bidder", "cardinality": 1 } ] },
+    { "id": "a-b-ioi2", "action_type": "ioi_submitted", "attrs": { "revision": "revised", "solicited": "solicited" }, "date_kind": "stated", "occurred_on": "2024-04-10",
+      "participants": [ { "party_id": "p-bain", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-env", "role": "counterparty", "side": "target", "cardinality": 1 } ] },
+    { "id": "a-sign", "action_type": "document_executed", "attrs": {}, "agreement_type": "merger_agreement", "date_kind": "stated", "occurred_on": "2024-07-11",
+      "participants": [ { "party_id": "p-bain", "role": "actor", "side": "bidder", "cardinality": 1 }, { "party_id": "p-env", "role": "actor", "side": "target", "cardinality": 1 } ] }
+  ],
+  "input_retells": [],
+  "expected": {
+    "tracks": [
+      { "key": "party:p-bain", "counterparty_party_id": "p-bain", "is_cohort": false, "cardinality": null, "parent_key": null },
+      { "key": "party:p-bain:divestiture", "counterparty_party_id": "p-bain", "is_cohort": false, "cardinality": null, "parent_key": null, "process": "divestiture" },
+      { "key": "party:p-consortium", "counterparty_party_id": "p-consortium", "is_cohort": false, "cardinality": null, "parent_key": null }
+    ],
+    "track_phases": {
+      "party:p-bain": [
+        { "phase": "contacted", "round": null, "start": { "lo": "2020-03-01", "hi": "2020-03-01", "action": "a-b-approach" }, "end": { "lo": "2020-06-15", "hi": "2020-06-15", "action": "a-b-ioi1" }, "certainty": "firm" },
+        { "phase": "bidding", "round": 1, "start": { "lo": "2020-06-15", "hi": "2020-06-15", "action": "a-b-ioi1" }, "end": { "lo": "2020-11-10", "hi": "2020-11-10", "action": "a-b-pause" }, "certainty": "firm" },
+        { "phase": "dormant", "round": null, "start": { "lo": "2020-11-10", "hi": "2020-11-10", "action": "a-b-pause" }, "end": { "lo": "2022-02-01", "hi": "2022-02-01", "action": "a-b-resume1" }, "certainty": "firm", "conditional_on_row": true, "requires_rows": [ "a-b-resume1" ] },
+        { "phase": "contacted", "round": null, "start": { "lo": "2022-02-01", "hi": "2022-02-01", "action": "a-b-resume1" }, "end": { "lo": "2022-06-30", "hi": "2022-06-30", "action": "a-b-term1" }, "certainty": "firm", "conditional_on_row": true, "requires_rows": [ "a-b-resume1" ] },
+        { "phase": "terminated", "round": null, "start": { "lo": "2022-06-30", "hi": "2022-06-30", "action": "a-b-term1" }, "end": { "lo": "2024-02-15", "hi": "2024-02-15", "action": "a-b-resume2" }, "certainty": "firm", "conditional_on_row": true, "requires_rows": [ "a-b-resume2" ] },
+        { "phase": "contacted", "round": null, "start": { "lo": "2024-02-15", "hi": "2024-02-15", "action": "a-b-resume2" }, "end": { "lo": "2024-03-01", "hi": "2024-03-01", "action": "a-process-letter" }, "certainty": "firm", "conditional_on_row": true, "requires_rows": [ "a-b-resume2" ] },
+        { "phase": "bidding", "round": 2, "start": { "lo": "2024-03-01", "hi": "2024-03-01", "action": "a-process-letter" }, "end": { "lo": "2024-07-11", "hi": "2024-07-11", "action": "a-sign" }, "certainty": "firm" },
+        { "phase": "signed", "round": null, "start": { "lo": "2024-07-11", "hi": "2024-07-11", "action": "a-sign" }, "end": null, "certainty": "firm" }
+      ],
+      "party:p-bain:divestiture": [
+        { "phase": "contacted", "round": null, "start": { "lo": "2023-10-01", "hi": "2023-10-01", "action": "a-d-approach" }, "end": { "lo": "2023-11-01", "hi": "2023-11-01", "action": "a-d-nda" }, "certainty": "firm" },
+        { "phase": "nda_diligence", "round": null, "start": { "lo": "2023-11-01", "hi": "2023-11-01", "action": "a-d-nda" }, "end": { "lo": "2024-01-15", "hi": "2024-01-15", "action": "a-d-term" }, "certainty": "firm" },
+        { "phase": "terminated", "round": null, "start": { "lo": "2024-01-15", "hi": "2024-01-15", "action": "a-d-term" }, "end": null, "certainty": "firm" }
+      ],
+      "party:p-consortium": [
+        { "phase": "contacted", "round": null, "start": { "lo": "2023-04-01", "hi": "2023-04-01", "action": "a-c-approach" }, "end": { "lo": "2023-06-01", "hi": "2023-06-01", "action": "a-c-ioi" }, "certainty": "firm" },
+        { "phase": "bidding", "round": 1, "start": { "lo": "2023-06-01", "hi": "2023-06-01", "action": "a-c-ioi" }, "end": { "lo": "2023-09-01", "hi": "2023-09-01", "action": "a-c-withdraw" }, "certainty": "firm" }
+      ]
+    },
+    "deal_phases": [
+      { "phase": "quiet_exploration", "start": { "lo": "2020-03-01", "hi": "2020-03-01" }, "end": { "lo": "2020-11-10", "hi": "2020-11-10" }, "certainty": "firm" },
+      { "phase": "paused", "start": { "lo": "2020-11-10", "hi": "2020-11-10" }, "end": { "lo": "2022-02-01", "hi": "2022-02-01" }, "certainty": "firm", "conditional_on_row": true, "requires_rows": [ "a-b-resume1" ] },
+      { "phase": "quiet_exploration", "start": { "lo": "2022-02-01", "hi": "2022-02-01" }, "end": { "lo": "2022-06-30", "hi": "2022-06-30" }, "certainty": "firm", "conditional_on_row": true, "requires_rows": [ "a-b-resume1" ] },
+      { "phase": "paused", "start": { "lo": "2022-06-30", "hi": "2022-06-30" }, "end": { "lo": "2023-04-01", "hi": "2023-04-01" }, "certainty": "firm" },
+      { "phase": "quiet_exploration", "start": { "lo": "2023-04-01", "hi": "2023-04-01" }, "end": { "lo": "2023-09-01", "hi": "2023-09-01" }, "certainty": "firm" },
+      { "phase": "paused", "start": { "lo": "2023-09-01", "hi": "2023-09-01" }, "end": { "lo": "2023-10-01", "hi": "2023-10-01" }, "certainty": "firm" },
+      { "phase": "quiet_exploration", "start": { "lo": "2023-10-01", "hi": "2023-10-01" }, "end": { "lo": "2024-01-15", "hi": "2024-01-15" }, "certainty": "firm" },
+      { "phase": "paused", "start": { "lo": "2024-01-15", "hi": "2024-01-15" }, "end": { "lo": "2024-02-01", "hi": "2024-02-01" }, "certainty": "firm" },
+      { "phase": "announced_process", "start": { "lo": "2024-02-01", "hi": "2024-02-01" }, "end": { "lo": "2024-07-11", "hi": "2024-07-11" }, "certainty": "firm" },
+      { "phase": "signed", "start": { "lo": "2024-07-11", "hi": "2024-07-11" }, "end": null, "certainty": "firm" }
+    ],
+    "links": [
+      { "from": "a-b-ioi2", "type": "supersedes", "to": "a-b-ioi1", "why": "Bain's 2024 auction bid supersedes its 2020 proposal (same party, revision=revised)" }
+    ]
+  }
+}

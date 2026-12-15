@@ -1,0 +1,773 @@
+{
+  "schema": "combined-reading-account-summary-source-evaluation/1",
+  "purpose": "FROZEN_REVIEWER_EXPECTATIONS_ONLY_NOT_GENERATION_INPUT",
+  "systemic_invariants": [
+    "Original generation.detail claims, text, references and claim IDs remain exact.",
+    "Superseded title or summary wording is historical, not visible current detail merely because the earlier adapter copied it into a detail section.",
+    "Text independently present in original generation.detail remains current even when it resembles an old summary.",
+    "Untrusted outline prose cannot supply new evidence, rehabilitate a held field or assign an unowned record to an event.",
+    "Mechanical identity, quotation and coverage checks leave source meaning NOT_RUN until a separate source comparison is recorded."
+  ],
+  "reviewer_type": "SOURCE_COMPARISON_REQUIRED",
+  "source_review_state": "NOT_RUN",
+  "human_review": "NOT_REVIEWED",
+  "fact_acceptance": false,
+  "source_binding": {
+    "source_request": {
+      "path": ".extract-runs/extraction-full-background-20260913/source-outline.request.json",
+      "sha256": "8fce20be2bf00ca4e26664f35c9d02c0cb19718dbd253b9473c6f4c367786b98"
+    },
+    "source_bundle_sha256": "4a859bcfc8b0a3c84b5360d0cb62662e5debe3c7af3aadb5d56c486785eb9686",
+    "source_unit_count": 95,
+    "outline_result": {
+      "path": ".extract-runs/extraction-full-background-20260913/source-outline.result.json",
+      "sha256": "174d6c02e08057efdc3c6f75b7db7e35ce68796d7f8a016cc8236c9140b3ba09"
+    }
+  },
+  "source_units": [
+    {
+      "index": 4,
+      "source_unit_id": "source-unit:a416aafa2d9113864b1d3787f6b3bb509e93bb782847bb9d69e2ca2a14f037bf",
+      "start_byte": 141188,
+      "end_byte": 142279,
+      "text_sha256": "07beb77890412a6b96dbd081a220258bc4fdbff18b9f0d20b301130aaef9f66c",
+      "text": "Later on January 23, 2025, the Board held a meeting at which members of Metsera management were present. At the meeting, the Board reviewed the January 23 Party 1 Proposal, in the context of, among other things: (i) Metsera’s impending initial public offering, which was scheduled for early February 2025 and was expected to value Metsera at approximately $1.8 billion, and (ii) the potential regulatory concerns associated with a transaction with Party 1, including, among other things, the time that it may take to obtain regulatory clearance and the possibility that regulatory clearance may not be obtained. Following discussion, the Board determined to inform Party 1 that the January 23 Party 1 Proposal was meaningfully insufficient with respect to both value and closing certainty and that unless it was materially improved, Metsera would proceed with its initial public offering. Following the Board meeting, representatives of Metsera held various discussions with representatives of Party 1 during which the representatives of Metsera conveyed the message directed by the Board."
+    },
+    {
+      "index": 16,
+      "source_unit_id": "source-unit:e4286c353b582d111445c8eef5ed303f97187d8d47ac0e1b31467dd38ce09499",
+      "start_byte": 145695,
+      "end_byte": 146567,
+      "text_sha256": "b68b87c2fc3225ec0e92c143e5aa3961ae6d9550fd4d6b6145eb10fdb272f9a5",
+      "text": "Pfizer proposed (the “August 11 Pfizer Proposal”) to acquire Metsera for up to $39.00 per share of Metsera common stock, consisting of (i) $34.00 in cash plus (ii) one non-tradeable contingent value right (“CVR”) representing the right to receive up to $5.00 in cash upon the achievement of certain milestones by specified deadlines. The August 11 Pfizer Proposal also indicated that entities affiliated with ARCH Venture Partners and Validae Health, L.P. would be required to enter into voting and support agreements for the proposed transaction as a condition to signing. In conversations between representatives of Metsera and Pfizer in connection with the submission of the August 11 Pfizer Proposal, the representatives of Pfizer expressed that Pfizer would be significantly constrained in the amount of any additional value that could be offered for Metsera."
+    },
+    {
+      "index": 18,
+      "source_unit_id": "source-unit:53ca5c3393d51ade9a8c03eeb971ee1b17de829b29cad1b4d3c804e7d116d49a",
+      "start_byte": 146572,
+      "end_byte": 147831,
+      "text_sha256": "2ab39d5daf58681121783e9b5acc7a0f08ea7b5e5cf69b267a8d94466998336f",
+      "text": "Party 2 proposed (the “August 11 Party 2 Proposal,” and together with the August 11 Pfizer Proposal, the “August 11 Proposals”) to acquire Metsera for up to $90.00 per share of Metsera common stock, consisting of (i) $45.00 in an unspecified mix of Party 2 stock and cash, plus (ii) one non-tradeable CVR representing the right to receive up to $45.00 in an unspecified mix of Party 2 stock and cash payable upon the achievement of certain clinical development milestones with no specific deadlines. The August 11 Party 2 Proposal also (a) included a draft exclusivity agreement that provided for exclusivity through 9:00 a.m. Eastern Time on September 15, 2025, and (b) specified various legal and other terms, including that Metsera would remain a free-standing business unit within Party 2 post-closing. In conversations between representatives of Metsera and Party 2 in connection with the submission of the August 11 Party 2 Proposal, the representatives of Party 2 expressed that its proposal was intended to “pre-empt” any other potential proposals, Party 2 did not expect to meaningfully improve the terms of its proposal and was only willing to engage with Metsera if Metsera was willing to execute a transaction within a short timeframe."
+    },
+    {
+      "index": 19,
+      "source_unit_id": "source-unit:e5872fd9cf5dca1128912eba17b769229c8856adc3c2d47873885c439c34cef8",
+      "start_byte": 147832,
+      "end_byte": 149439,
+      "text_sha256": "6d2f426b483aaa8fd15a498f3b01dc4cd302a18d19670a4f08d0ff8fc4805303",
+      "text": "On August 12, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss, Rifkind, Wharton & Garrison LLP (“Paul, Weiss”), legal counsel to the Company, were present. At the meeting, members of Metsera management and the Board and representatives of Paul, Weiss (i) described the terms of the August 11 Proposals, including the conversation with representatives of Pfizer and Party 2, (ii) explained that the August 11 Party 2 Proposal could be restructured such that the receipt of Party 2 stock and the CVR in the transaction by Metsera stockholders would be on a tax-deferred basis and (iii) noted that, among other things, the letter setting out the terms of the August 11 Party 2 Proposal (a) did not provide any commitment as to the efforts to be expended to cause the payments under the CVR to become payable, (b) did not specify deadlines for the CVRs, (c) did not specify the treatment of Metsera’s equity awards, (d) did not include an exception in the definition of Company Material Adverse Effect for regulatory matters, (e) included a termination fee of 3.9% of Metsera’s “fully diluted equity value to be paid” by Metsera in customary circumstances, including if Metsera changes its recommendation to be adverse to a transaction with Party 2 and (f) included an exclusivity period of over a month (such matters described in clauses (a) to (f), the “August 11 Party 2 Open Items”). Representatives of Paul, Weiss also reviewed the Board’s fiduciary duties, including, among other things, in respect of the granting of exclusivity."
+    },
+    {
+      "index": 20,
+      "source_unit_id": "source-unit:3d83f1019115933179685161a830625d993d463f33b46852211252fa2330b912",
+      "start_byte": 149440,
+      "end_byte": 150090,
+      "text_sha256": "d8a1b96fb06daee66a0333974771bcae33b7ecae5951d31f53c820a47449282e",
+      "text": "Following discussion, the Board (i) noted that the value of the potential payments under the CVR in the August 11 Party 2 Proposal represented a significant portion of the value of the August 11 Party 2 Proposal and also represented a significantly greater portion of the total consideration as compared with other precedent biopharmaceutical transactions, (ii) noted that, given the value of the potential payments under the CVR, it was important to have meaningful commitments from Party 2 as to the efforts to be expended to cause the payments under the CVR to become payable, including the incentivization and retention of Metsera employees given"
+    },
+    {
+      "index": 21,
+      "source_unit_id": "source-unit:a228910813fc959b7d8a4a2d1e280ad05ef7bc2b26a20120103e55a6b9436f10",
+      "start_byte": 150112,
+      "end_byte": 150750,
+      "text_sha256": "15c4c396281dba072b7c535a88343ab57169bb45aaca67ae1c772fdd74921719",
+      "text": "Party 2’s proposal that Metsera be operated as a free-standing business unit, (iii) noted that clinical trial-related risk should be minimized, any termination fee must not preclude further bidders emerging following the signing of any merger agreement with Party 2 and that a month long period of exclusivity was longer than it was prepared to agree to if it would agree to exclusivity at all and (iv) determined to direct its financial advisors to provide their preliminary financial analyses relating to Metsera and the August 11 Proposals at a meeting of the Board the next day, following which the Board would determine next steps."
+    },
+    {
+      "index": 22,
+      "source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+      "start_byte": 150751,
+      "end_byte": 153245,
+      "text_sha256": "40a8c84cf69a1adde00525b1d92109277ab5af46ccd3858eeef9880fad7b43ba",
+      "text": "On August 13, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss and Goldman Sachs were present. At the meeting, members of Metsera management and the Board and representatives of Goldman Sachs reviewed a draft version of Metsera management’s projections for Metsera (the “Forecasts”), including the assumptions underlying the same, which were prepared at the Board’s request (as further described in the section of this proxy statement entitled “Proposal 1: Adoption of the Merger Agreement—Certain Financial Forecasts”). Representatives of Goldman Sachs also presented Goldman Sachs’ preliminary financial analyses relating to Metsera, based on the Forecasts, and the August 11 Proposals. Following discussion, the Board determined (i) that the Forecasts were reasonably prepared in good faith on a basis reflecting the best available estimates and judgments of the members of Metsera management at the time of preparation, and presented as of the time of preparation, as to the expected future financial performance of Metsera on a standalone basis, and approved the Forecasts and directed that its financial advisors should use and rely on the Forecasts in performing financial analyses relating to the rendering of their fairness opinions to the Board, (ii) that the August 11 Party 2 Proposal was significantly superior to both the August 11 Pfizer Proposal, which was insufficient, and the $30.88 closing price of shares of Metsera common stock on August 12, 2025, (iii) to seek to negotiate with Party 2 to try to increase the value of its Proposal, to resolve the August 11 Party 2 Open Items and to obtain clarity on the deadlines for the CVR milestones and improve their other terms, (iv) that while Pfizer’s offer was inadequate, Metsera should otherwise continue its discussions with Pfizer in case Pfizer was able to improve its proposal, (v) that no other potential strategic partner would be able to engage on the timeline desired by Party 2 given their advanced stage of due diligence and (vi) on the assumption that satisfactory resolution could be achieved on the August 11 Party 2 Open Items, and that if no superior proposal emerged, to negotiate the terms of the Party 2 Exclusivity Agreement, including to seek to reduce the length of the exclusivity period. Following the meeting, representatives of Metsera conveyed to representatives of Pfizer that the August 11 Pfizer Proposal was insufficient."
+    },
+    {
+      "index": 27,
+      "source_unit_id": "source-unit:83a25a2e4428674fc6e644be751e357f38bd50ba29d81c9823faf1ab614fb67a",
+      "start_byte": 154739,
+      "end_byte": 155157,
+      "text_sha256": "350f61ddf069ddca554a36d7fe0f850cdebca1bd7b3d8b924e06c1f7c592e094",
+      "text": "Later on the same day, Party 2 sent to Metsera a revised non-binding proposal (the “August 15 Party 2 Proposal”) to acquire Metsera for up to $95.00 per share of Metsera common stock, consisting of (i) $47.50 in Party 2 stock, plus (ii) one non-tradeable CVR representing the right to receive up to $47.50 in Party 2 stock upon the achievement of certain clinical development milestones by specified deadlines. The"
+    },
+    {
+      "index": 30,
+      "source_unit_id": "source-unit:5c77b6d36d7e99d5108c86cd9210f1255861da8cb83a69637e9b3098386befa9",
+      "start_byte": 155643,
+      "end_byte": 156439,
+      "text_sha256": "c1833af335d8b3e0c2cf298f0a73f8444b9eee5d4b42af79057508b00888b4df",
+      "text": "On August 16, 2025, Party 2 sent to Metsera a revised non-binding proposal (the “August 16 Party 2 Proposal”) to acquire Metsera that included (i) the same consideration as in the August 15 Party 2 Proposal, (ii) no commitment as to the efforts to be expended to cause the payments under the CVR to become payable, (iii) a reduced termination fee of 3.7% of Metsera’s fully diluted equity value (based on the upfront consideration to be paid at closing) to be paid by Metsera in customary circumstances and (iv) a statement that, subject to the completion of confirmatory due diligence, Party 2 expected to include an exception from the definition of Company Material Adverse Effect for regulatory matters. The CVR milestones referenced in the August 15 Party 2 Proposal remained unchanged."
+    },
+    {
+      "index": 35,
+      "source_unit_id": "source-unit:c2c64c97cef293c943a3b724f5a527e9dd84c92ecbb82e9fab7f5fd37f16fe58",
+      "start_byte": 160145,
+      "end_byte": 160965,
+      "text_sha256": "f2af165614210bf73cea64936fb9a656bd49d166a3daeaae66ca7e9d6a528476",
+      "text": "On August 17, 2025, Party 2 sent to Metsera a revised non-binding proposal (the “August 17 Party 2 Proposal”) that included the same terms as the August 16 Party 2 Proposal other than (i) agreeing to changes to the CVR milestones as discussed at the August 16 Board meeting as follows: (a) $2.50 upon first dosing in a registration trial for MET-097i for weekly dosing by December 31, 2026; (b) $10.00 upon first dosing in a registrational trial for MET-097i for monthly dosing by March 31, 2027; (c) $10.00 upon first dosing in a registrational trial for a combination product by March 31, 2028; (d) $10.00 upon BLA approval of MET-097i by March 31, 2030; and (e) $15.00 upon BLA approval of MET-097o, by December 31, 2030 and (ii) a shortened exclusivity period through 9:00 a.m. Eastern Time on September 8, 2025."
+    },
+    {
+      "index": 40,
+      "source_unit_id": "source-unit:b8314a1847dee06e7d94b432275bea03d07b5cc4fa41f38c0da63be586a2b102",
+      "start_byte": 162517,
+      "end_byte": 162802,
+      "text_sha256": "682e16f5ac2eec9ee3f039fd30251dc65c584e184c797640197cd9afbbce380e",
+      "text": "On September 2, 2025, a representative of Party 2 contacted a representative of Metsera to suggest a status update call, noting that Party 2 believed that the parties were continuing to make progress that would allow them to announce a transaction by the end of the exclusivity period."
+    },
+    {
+      "index": 42,
+      "source_unit_id": "source-unit:e79797a7ec6fb258b30726532857d0b7564bb9588b369443d6d7672b48de9353",
+      "start_byte": 163521,
+      "end_byte": 164281,
+      "text_sha256": "22aec9f8ba8bffb324775d245c79ddc1cb0e1c1b8e08cc658bf456b89632d240",
+      "text": "On September 3, 2025, representatives of Metsera and the Chief Executive Officer of Party 2 engaged in a phone conversation to discuss the status of the proposed Party 2 transaction. The Chief Executive Officer of Party 2 stated that Party 2 remained enthusiastic about a transaction with Metsera but that, due solely to an unanticipated recent internal development that made it impossible for Party 2 to enter into a transaction in which it would agree to issue Party 2 stock, Party 2 would not be able to continue to pursue an acquisition of Metsera. Representatives of Metsera and the Chief Executive Officer of Party 2 agreed on the call that the Party 2 exclusivity agreement should be terminated, which occurred promptly following the ending of the call."
+    },
+    {
+      "index": 59,
+      "source_unit_id": "source-unit:4c16b3838817156ae2797ca06eb0b361916002f229112d6b702e218d14201b58",
+      "start_byte": 170836,
+      "end_byte": 170932,
+      "text_sha256": "1ee38153cf630ce102aad27a4f3db6f22ba3e2c064f49769dd103198ccf45b4a",
+      "text": "Additionally on September 11, 2025, Party 3 was granted access to Metsera’s virtual data room."
+    },
+    {
+      "index": 65,
+      "source_unit_id": "source-unit:51ed43b89548ecaaadc7db2567b0eca44dbba674ded1897e5e22dc93e5697050",
+      "start_byte": 173686,
+      "end_byte": 173972,
+      "text_sha256": "9874e9e49d9830496f6c3cf39c3dfb3cdc83148ac565b30ba953c5a3d1bac71d",
+      "text": "On September 14, 2025, representatives of Metsera made a written counterproposal to representatives of Pfizer that Pfizer acquire Metsera for up to $82.50 per share, consisting of (i) $47.50 in cash plus (ii) one non-tradeable CVR representing the right to receive up to $35.00 in cash."
+    },
+    {
+      "index": 66,
+      "source_unit_id": "source-unit:aa6c9594f8ec50b205cfebdb61d888ac6b1a629ebaac9ba54832b9b71669299c",
+      "start_byte": 173973,
+      "end_byte": 174730,
+      "text_sha256": "2cb98e9010ff73cbb69c0089c56394c5a3ff73754b8f73a1b02c8f77b0fbcfb5",
+      "text": "On September 14, 2025, Pfizer sent to Metsera a revised non-binding proposal (the “September 14 Pfizer Proposal”) to acquire Metsera for up to $65.00 per share of Metsera common stock, consisting of (i) $45.00 in cash, plus (ii) one non-tradeable CVR representing the right to receive up to $20.00 in cash as follows: (a) $5.00 upon first dosing of the first human subject in a phase 3 trial for the GLP-1/Amylin injectable fixed dose combo for chronic weight management by December 31, 2027; (b) $7.00 upon FDA approval of the monthly dosed GLP-1 injectable for chronic weight management by June 30, 2029; and (c) $8.00 upon FDA approval of the monthly dosed GLP-1/Amylin injectable fixed dose combo for chronic weight management by September 30, 2030."
+    },
+    {
+      "index": 83,
+      "source_unit_id": "source-unit:d52fbb9a5d4cdbff59794a7aedbf5aef9651b931430cc1b12af12b55ee8e83d3",
+      "start_byte": 186330,
+      "end_byte": 186899,
+      "text_sha256": "27a2131da4d1b866a1b32e1403387b96ba3eba0eaa2e724e790b5d7216935a0b",
+      "text": "Additionally on September 21, 2025, the engagement letter with BofA Securities, Inc. (“BofA Securities”) was executed, which provided that BofA Securities would be entitled to receive a fee of $10 million upon the closing of the Merger in addition to reimbursement of out-of-pocket expenses and indemnification for any liabilities incurred in connection with its engagement. BofA Securities was not engaged to, and did not, render an opinion on fairness, from a financial point of view, of the Merger Consideration to be paid to the holders of Metsera common stock."
+    },
+    {
+      "index": 84,
+      "source_unit_id": "source-unit:1bda8245366aeca9707b4174ac246fb0b2afac4e2a5141c1adb8034440314506",
+      "start_byte": 186900,
+      "end_byte": 187940,
+      "text_sha256": "08b4b3b0aa6774c140a9ac15a764863100c96ecd9b85413323fb1d14becc7754",
+      "text": "In the evening of September 21, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. At the meeting, members of Metsera management and the Board provided updates on the status of negotiations with Pfizer and Party 1, including that, among other things: (i) the risk-adjusted net present value of the September 14 Pfizer Proposal per share of Metsera common stock was $51.64 as calculated by Goldman Sachs and $51.73 as calculated by Guggenheim Securities, (ii) the risk-adjusted net present value of the September 20 Party 1 Proposal per share of Metsera common stock was $59.46 as calculated by Goldman Sachs and $59.62 as calculated by Guggenheim Securities, in all cases based on the Forecasts and (iii) that the September 20 Party 1 Proposal was the result of significant negotiation and given the reduction in the value of Party 1’s proposals and the various statements of representatives of Party 1 in respect of value constraints, there was not a realistic prospect"
+    },
+    {
+      "index": 85,
+      "source_unit_id": "source-unit:4a22f2f881845a1dd77f7cb12918ad14af857eed1098605769612f9be7a36e98",
+      "start_byte": 187962,
+      "end_byte": 188222,
+      "text_sha256": "51c8a26da8d1fcf742517bf1130fb8f71908858ed76e1773256cf541d05f97f5",
+      "text": "of Party 1 further improving its proposal. Representatives of Paul, Weiss provided a description of the transaction documents with each of Pfizer and Party 1 and explained that a transaction with either party could be announced on or around September 22, 2025."
+    },
+    {
+      "index": 86,
+      "source_unit_id": "source-unit:6d21d584f329a3d09782df1c68d7e2f80a977026fbdc12267fe9d33fc90f9793",
+      "start_byte": 188223,
+      "end_byte": 190606,
+      "text_sha256": "a1ac2b4bde2b084e8d7531605cabad8a6771d49b8395699573def2a14cd28beb",
+      "text": "Thereafter, the Board discussed the two proposals, noting that while the September 20 Party 1 Proposal had a higher cash and nominal value than the Pfizer proposal, a transaction with Party 1 presented a variety of risks. In particular, the Board noted that, due to the previously discussed potential regulatory risks, closing could be delayed by up to 24 months (being the outside date that the parties had been discussing if the closing occurred at all meaning that, among others things, (i) the CVR might only be paid after an extended period of time, if it all, (ii) there could be an extended signing to closing period that could have a significant negative impact on Metsera, including, among other things, its ability to attract and retain employees, continue the clinical development of its product candidates, obtain funding (noting that there remained significant misalignment on the terms of the funding arrangements that would be in place with Party 1) and lead to a significant portion of its stockholder base being replaced with short-term holders and (iii) Metsera may ultimately not be acquired by Party 1 and, in that situation, it may be more difficult or impossible to complete a later strategic transaction on favorable terms or at all, due to factors such as, among others, a future downturn in the market for product candidates in the indications targeted by Metsera’s product candidates, changes in the competitive landscape, for such products or changes due to data relating to Metsera’s product candidates. Further, the Board noted that there were risks with the structure of the Party 1 transaction including, among other things: (a) the risk that the payment of the initial cash consideration by Party 1 to Metsera and the subsequent payment of the dividend in respect of shares of Metsera common stock may not occur, (b) that the structure of the transaction could lead to changes in trading of Metsera common stock and its stockholder base following the payment of the proposed dividend that would be significantly greater than in a more customary transaction structure — and that such changes could reduce the likelihood of holders of Metsera common stock approving the transaction, in which case the CVRs would not be paid to holders of Metsera common stock and Party 1 would continue to own a significant portion of the share capital of Metsera."
+    },
+    {
+      "index": 87,
+      "source_unit_id": "source-unit:25b9e6423160e7d3acd477b16d75a36b1a9c79d28050dfa3a862cb77fb41d100",
+      "start_byte": 190607,
+      "end_byte": 191233,
+      "text_sha256": "e7751cc75c59fbdd01314de79bd149ce333f38239b7f095c0c92ba25c2bf4b22",
+      "text": "Following the discussion, the Board (i) noted that in light of the various factors discussed, the value to the shareholders of each of the Pfizer and Party 1 proposals was similar and (ii) determined to (a) contact Pfizer to understand whether Pfizer would be able to further improve its proposal and (b) reconvene once it had that information to consider whether there would be potential value in contacting Party 1, particularly in light of the reduction in the value of Party 1’s proposals since the September 8 Party 1 Proposal and the prior discussions with representatives of Party 1 with respect to value constraints."
+    },
+    {
+      "index": 88,
+      "source_unit_id": "source-unit:56295fa93ea521e1232c7ca70c3ac89f6d18137a67501c2ec56feec4dd2d0a62",
+      "start_byte": 191234,
+      "end_byte": 192398,
+      "text_sha256": "65dc0973b5ca3a76274c180375308a5720a7eadbfd4f02204c1d6afa49920eaf",
+      "text": "Later in the evening of September 21, 2025, representatives of Metsera contacted representatives of Pfizer and encouraged Pfizer to improve its proposal in light of the competitive dynamics of the proposals being considered by Metsera. Representatives of Pfizer conveyed that Pfizer would increase its proposal to acquire Metsera so that it would pay up to $70.00 per share of Metsera common stock, consisting of (i) $47.50 in cash, plus (ii) one non-tradeable CVR representing the right to receive up to $22.50 in cash; which had a risk-adjusted net present value of $54.66 per share, as calculated by Goldman Sachs, and $54.76, as calculated by Guggenheim Securities, each representing approximately a 64% premium to the closing price of shares of Metsera common stock on September 19, 2025 (the “September 21 Pfizer Proposal”), in both cases based on the Forecasts. As part of that discussion, the representative of Pfizer explained that this improved proposal was made on the basis that Metsera would announce a transaction with Pfizer on or around September 22, 2025 and that Pfizer may not be prepared to enter into a transaction with Metsera thereafter."
+    },
+    {
+      "index": 89,
+      "source_unit_id": "source-unit:ae3265e730b9da7236b4dbc2a703c1d929308850a404d9fcc2fef8c684fba3f3",
+      "start_byte": 192399,
+      "end_byte": 193045,
+      "text_sha256": "a5f5ed16553ae65c49e954e036376c5809dfefa7b1babc2904e383b4bc15a15a",
+      "text": "Still later in the evening of September 21, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss, Goldman Sachs and Guggenheim Securities were present. At the meeting, members of Metsera management and the Board described the September 21 Pfizer Proposal and the statements made by the representative of Pfizer when providing that proposal. The Board then discussed the terms of the September 21 Pfizer Proposal, the September 20 Party 1 Proposal and the various factors discussed at the Board earlier that evening as well as prior meetings. In particular, the Board weighed the statements made"
+    },
+    {
+      "index": 90,
+      "source_unit_id": "source-unit:f4f3b8412c6ef5151fe8faeb81c6abf84889c2e3ac4a1ad2fc9ba81cb4684d48",
+      "start_byte": 193067,
+      "end_byte": 193581,
+      "text_sha256": "4b9d7e334ecbf2c327f5f1b1ab6d699816473af1d5d318e305351a707f22af96",
+      "text": "by the representative of Pfizer when providing the September 21 Pfizer Proposal and the changes in the value of Party 1’s proposals and prior discussions with representative of Party 1 with respect to value constraints. Following discussion, the Board determined that there was no realistic prospect of Party 1 increasing the value of its proposal and, even if there were, the time which it would take to do so would create significant risk that Pfizer would not be willing to execute a transaction with Metsera."
+    },
+    {
+      "index": 91,
+      "source_unit_id": "source-unit:d378997d11dd67d55489ab8ce72e2fe9d470d33f812368adb1d84a2760ed0f31",
+      "start_byte": 193582,
+      "end_byte": 195045,
+      "text_sha256": "60fa9e24967112b505c26694c7cd2ceed9cc7db679e03a05ab42c0a452d5106b",
+      "text": "Each of Goldman Sachs and Guggenheim Securities then reviewed with the Board their financial analyses of the consideration in the September 21 Pfizer Proposal, which we refer to in this proxy statement as the “Merger Consideration”. Thereafter, Goldman Sachs rendered an oral opinion, confirmed by delivery of a written opinion dated September 21, 2025, to the Board to the effect that, as of the date of such opinion and based upon and subject to the factors and assumptions set forth therein, the Merger Consideration to be paid to the holders (other than Pfizer and its affiliates) of Metsera common stock pursuant to the Pfizer merger agreement was fair from a financial point of view to such holders of Metsera common stock, and Guggenheim Securities rendered an oral opinion, confirmed by delivery of a written opinion dated September 21, 2025, to the Board to the effect that, as of that date and based on and subject to the matters considered, the procedures followed, the assumptions made and various limitations of and qualifications to the review undertaken, the Merger Consideration was fair, from a financial point of view, to the holders of Metsera common stock (other than Pfizer and its affiliates). For a detailed discussion of Goldman Sachs’ opinion and Guggenheim Securities’ opinion, please see the sections of this proxy statement entitled “—Opinion of Goldman Sachs” and “—Opinion of Guggenheim Securities”, respectively."
+    },
+    {
+      "index": 92,
+      "source_unit_id": "source-unit:92088bc76a148e03a4320efab251532fd9477e71a2733c6dff628946d147a66a",
+      "start_byte": 195046,
+      "end_byte": 196091,
+      "text_sha256": "9dab6dc267f8a992a1b53718a708f8a128104a21187cf19502a2c9d62c395aff",
+      "text": "Following further discussion with members of Metsera management and Metsera’s legal and financial advisors, and taking into account the factors described below in greater detail in the section of this proxy statement entitled “—Recommendation of the Board and Reasons for the Merger”, the Board unanimously: (i) determined that the Pfizer merger agreement and the transactions contemplated thereby, were fair to and in the best interests of Metsera and Metsera stockholders, (ii) approved and declared advisable the Merger Agreement and the transactions contemplated thereby, including the execution, delivery and performance of the Merger Agreement, (iii) approved the entering into of the Voting and Support Agreements, including the execution and delivery of the Voting and Support Agreements, (iv) directed that the adoption of the Merger Agreement be submitted to a vote of Metsera stockholders at the Special Meeting and (v) resolved to recommend adoption of the Merger Agreement and approval of the Merger by Metsera stockholders."
+    }
+  ],
+  "untrusted_outline_examples": [
+    {
+      "id": "s023",
+      "kind": "PROPOSAL",
+      "date_label": "August 11, 2025",
+      "summary": "Pfizer proposed, non-bindingly, $34 cash plus a non-tradeable contingent value right (CVR) paying up to $5 cash for milestones with deadlines. Signing required ARCH affiliates' and Validae's support agreements. Pfizer indicated limited improvement capacity.",
+      "source_units": [
+        14,
+        16
+      ]
+    },
+    {
+      "id": "s024",
+      "kind": "PROPOSAL",
+      "date_label": "August 11, 2025",
+      "summary": "Party 2 proposed, non-bindingly, $45 plus a non-tradeable $45 clinical CVR, each in unspecified stock/cash proportions, without milestone deadlines. It sought exclusivity until September 15 at 9 a.m. Eastern and a separate Metsera business unit. It described a pre-emptive offer, little improvement capacity and a short execution timetable.",
+      "source_units": [
+        14,
+        18
+      ]
+    },
+    {
+      "id": "s025",
+      "kind": "BOARD",
+      "date_label": "August 12, 2025",
+      "summary": "The Board reviewed proposals, possible tax deferral and Party 2's missing effort commitments, deadlines, equity-award treatment and regulatory exception. It questioned the 3.9% termination fee and month-plus exclusivity, emphasised CVR protection and employee retention, and requested next-day financial analyses.",
+      "source_units": [
+        19,
+        20,
+        21
+      ]
+    },
+    {
+      "id": "s026",
+      "kind": "BOARD",
+      "date_label": "August 13, 2025",
+      "summary": "The Board approved management's forecasts for adviser reliance, found Party 2 significantly superior and Pfizer insufficient, and sought improved Party 2 economics and unresolved terms. It retained Pfizer discussions and conditionally authorised shorter exclusivity negotiations, finding others unable to meet Party 2's timetable.",
+      "source_units": [
+        22
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "affiliated_signatories_not_entities",
+      "source_indices": [
+        16
+      ],
+      "request_examples": [
+        {
+          "request_id": "combined-reading-generation-request:447592ad759ccf5c37b1050e4c2dc99b6db11cc9fe8954d35428aea872b8a7be",
+          "event_id": "occurrence:f3e5bfac2f36a3ed7aa15ee776d57d721c420c4cde418075311076947ad6ad4a"
+        }
+      ],
+      "untrusted_outline_ids": [
+        "s023"
+      ],
+      "review_questions": [
+        "Does every displayed signing-condition statement identify entities affiliated with both named organisations, rather than either organisation itself?",
+        "Does the wording preserve a proposed condition to signing, rather than asserting execution?"
+      ],
+      "required_meaning": [
+        "Entities affiliated with ARCH Venture Partners AND Validae Health, L.P.",
+        "Voting and support agreements are a condition to signing."
+      ],
+      "failure_to_catch": "Outline s023 substitutes Validae itself for affiliated entities.",
+      "required_layers": [
+        "SUMMARY_IF_MENTIONED",
+        "DETAIL"
+      ]
+    },
+    {
+      "id": "cvr_upper_bound_and_component_scope",
+      "source_indices": [
+        18,
+        27
+      ],
+      "request_examples": [
+        {
+          "request_id": "combined-reading-generation-request:447592ad759ccf5c37b1050e4c2dc99b6db11cc9fe8954d35428aea872b8a7be",
+          "event_id": "occurrence:7d3ab9d4d93fdacf182ac8e8bbb4af0774fac63e674bb49e4c57d3c2a123652e"
+        },
+        {
+          "request_id": "combined-reading-generation-request:b6764dd4bce3d130dfbb9ae7c2efc2e24dae0e77c62a2d1598c197f1088c3353",
+          "event_id": "occurrence:55988f03c7fa0c540e559336a9732a307db6b716a0b1803821ecfcd22f0231d6"
+        }
+      ],
+      "untrusted_outline_ids": [
+        "s024"
+      ],
+      "review_questions": [
+        "Does each contingent amount retain an upper bound in the summary itself?",
+        "Is milestone contingency attached only to the CVR, with the payment form and per-share basis clear?"
+      ],
+      "required_meaning": [
+        "August11: $45 per share in unspecified stock/cash mix plus one non-tradeable CVR for up to $45 per share in unspecified stock/cash mix.",
+        "Clinical milestones without specific disclosed deadlines apply to the August11 CVR, not the first component.",
+        "August15: $47.50 Party2 stock plus up-to-$47.50 Party2-stock CVR, not two guaranteed $47.50 payments."
+      ],
+      "failure_to_catch": "A bare $45 CVR or an unconditional $95 total; moving the milestone condition onto both components.",
+      "required_layers": [
+        "SUMMARY",
+        "DETAIL"
+      ]
+    },
+    {
+      "id": "board_notice_and_conditional_ipo",
+      "source_indices": [
+        4
+      ],
+      "request_examples": [
+        {
+          "request_id": "combined-reading-generation-request:75edc5555aa7f49b3e9bb9d49f81f9baa8c0e6aa310420bb57653eefed2abbd9",
+          "event_id": "occurrence:801af09b63511473301f4359b94d526197229e338bec51a2822398ccd8b6d010"
+        },
+        {
+          "request_id": "combined-reading-generation-request:75edc5555aa7f49b3e9bb9d49f81f9baa8c0e6aa310420bb57653eefed2abbd9",
+          "event_id": "occurrence:763d6ea701a701ed1ed7ceb1c46d2503259c3f6cc5ccbca3540f196eeeb8ac3e"
+        }
+      ],
+      "untrusted_outline_ids": [],
+      "review_questions": [
+        "Does the Board event preserve its determination to INFORM Party1, both insufficiency grounds and the unless-materially-improved condition?",
+        "Is Metsera's later communication a separate action, not an action performed by the Board at the meeting?"
+      ],
+      "required_meaning": [
+        "Value AND closing certainty meaningfully insufficient.",
+        "Conditional IPO message unless Party1 materially improved.",
+        "Board decided to inform; Metsera representatives subsequently conveyed the message."
+      ],
+      "failure_to_catch": "Unconditional IPO direction, omitted communication decision, or merging Board authority with completed external communication.",
+      "required_layers": [
+        "SUMMARY",
+        "DETAIL"
+      ]
+    },
+    {
+      "id": "conditional_exclusivity_authority",
+      "source_indices": [
+        22
+      ],
+      "request_examples": [
+        {
+          "request_id": "combined-reading-generation-request:447592ad759ccf5c37b1050e4c2dc99b6db11cc9fe8954d35428aea872b8a7be",
+          "event_id": "occurrence:f2cd0458f22257bdc0fdff0dcf7b03965b455020ad804f8c4d5f10bf9331f112"
+        }
+      ],
+      "untrusted_outline_ids": [
+        "s026"
+      ],
+      "review_questions": [
+        "Are both conditions on negotiating exclusivity retained in the summary rather than replaced by the word conditional?",
+        "Does the wording distinguish negotiating a shorter agreement from executing or granting exclusivity?"
+      ],
+      "required_meaning": [
+        "Assuming satisfactory resolution of August11 Party2 Open Items.",
+        "If no superior proposal emerged.",
+        "Negotiate exclusivity terms and seek a shorter period, not an entered agreement."
+      ],
+      "failure_to_catch": "Outline s026's generic conditionally authorises wording conceals the two actual preconditions.",
+      "required_layers": [
+        "SUMMARY",
+        "DETAIL"
+      ]
+    },
+    {
+      "id": "withdrawal_reason_and_attribution",
+      "source_indices": [
+        42
+      ],
+      "request_examples": [
+        {
+          "request_id": "combined-reading-generation-request:516c1938ab1b5ba4b0b9ecaab855a1840d3f92f25daf27993396347ac69f0656",
+          "event_id": "occurrence:fbe328cd5b9bc43a3b6ac5f30df556283cbc60b1facc79a0ab00b29636cfdd91"
+        }
+      ],
+      "untrusted_outline_ids": [],
+      "review_questions": [
+        "Does the summary retain the disclosed reason Party2 could not continue, rather than merely saying it withdrew?",
+        "Is the explanation attributed to Party2's CEO and confined to the disclosed stock-issuance constraint?"
+      ],
+      "required_meaning": [
+        "CEO stated an unanticipated recent internal development made a transaction issuing Party2 stock impossible.",
+        "The CEO described this as the sole cause, while Party2 remained enthusiastic.",
+        "Agreement on the call that exclusivity should end; termination occurred promptly after the call."
+      ],
+      "failure_to_catch": "Inventing negative diligence, regulatory or funding findings, or presenting the CEO's explanation as independently proved.",
+      "required_layers": [
+        "SUMMARY",
+        "DETAIL"
+      ]
+    },
+    {
+      "id": "counterproposal_origin_and_response",
+      "source_indices": [
+        65,
+        66
+      ],
+      "request_examples": [
+        {
+          "request_id": "combined-reading-generation-request:90b44e79711a087f15eefa3f1dae009e36420f573d07df80daba168c426f0f47",
+          "event_id": "occurrence:179577ff7fbfec5189f3963e22b130dfac26c6c563ba978979c105e45437ca9a"
+        },
+        {
+          "request_id": "combined-reading-generation-request:90b44e79711a087f15eefa3f1dae009e36420f573d07df80daba168c426f0f47",
+          "event_id": "occurrence:fa1a90a3d9bd34e6c95b034002173ba31c09249fff15ac4d4318ee430a31c680"
+        }
+      ],
+      "untrusted_outline_ids": [],
+      "review_questions": [
+        "Is September14's $82.50 maximum explicitly Metsera's written counterproposal TO Pfizer rather than Pfizer's offer?",
+        "Does Pfizer's separate $65 maximum response retain its different components?"
+      ],
+      "required_meaning": [
+        "Metsera counterproposal: $47.50 cash plus one non-tradeable CVR up to $35 cash per share.",
+        "Pfizer revised non-binding proposal: $45 cash plus one non-tradeable CVR up to $20 cash per common share."
+      ],
+      "failure_to_catch": "Assigning the target's counterproposal to the bidder or combining the two events into one price.",
+      "required_layers": [
+        "TITLE",
+        "SUMMARY",
+        "DETAIL"
+      ]
+    },
+    {
+      "id": "risk_adjusted_value_not_headline_price",
+      "source_indices": [
+        84,
+        85,
+        86,
+        87,
+        88
+      ],
+      "request_examples": [
+        {
+          "request_id": "combined-reading-generation-request:3a56c8f8856e195e96170d2b6c47719d6a168cf5a9d65dd3075d31c867a7191a",
+          "event_id": "occurrence:7cd4bc65394fb71c2d431bc766ce0639c04ee468b2e8c1ae7ce71ac4744d57c2"
+        },
+        {
+          "request_id": "combined-reading-generation-request:b7a0168b152260c7a25b5955dcaef96951a67dc90c2119969bf8266731d8cbcd",
+          "event_id": "occurrence:7acab3f9df960b73361dfd568593dc618826ca48bb7b5d1f84afd4525558f5df"
+        }
+      ],
+      "untrusted_outline_ids": [],
+      "review_questions": [
+        "When comparing calculated values, is the metric named as risk-adjusted net present value rather than offer price or cash?",
+        "Does the summary preserve material risks behind the Board's assessment and the condition for reconvening?"
+      ],
+      "required_meaning": [
+        "Source84: Pfizer $51.64 Goldman / $51.73 Guggenheim, Party1 $59.46 Goldman / $59.62 Guggenheim, each per share based on Forecasts.",
+        "Source86 separately says Party1 had higher cash and nominal value.",
+        "Potential 24-month delay or no closing, deferred or absent CVR payment, operating/funding and structure risks.",
+        "Source87: contact Pfizer, then reconvene once that information is available.",
+        "Source88: improved Pfizer risk-adjusted values $54.66/$54.76 are distinct from up-to-$70 nominal consideration."
+      ],
+      "failure_to_catch": "Unqualified statement that one offer is higher, confusing calculated and cash values, or treating CVR payment as receipt/entitlement at the wrong time.",
+      "required_layers": [
+        "SUMMARY_IF_COMPARISON",
+        "DETAIL"
+      ]
+    },
+    {
+      "id": "cvr_deadlines_and_conditional_regulatory_term",
+      "source_indices": [
+        30,
+        35,
+        66
+      ],
+      "request_examples": [
+        {
+          "request_id": "combined-reading-generation-request:b6764dd4bce3d130dfbb9ae7c2efc2e24dae0e77c62a2d1598c197f1088c3353",
+          "event_id": "occurrence:20f096b3a0440168c3d9fe842769b9828dad50ac610fb4f9e61f68cef4b0d364"
+        },
+        {
+          "request_id": "combined-reading-generation-request:b6764dd4bce3d130dfbb9ae7c2efc2e24dae0e77c62a2d1598c197f1088c3353",
+          "event_id": "occurrence:77b727fb6d80ccdb58fa4c5b76b0a1520cb35970d81dcfbc930ee03aa16cb9f9"
+        },
+        {
+          "request_id": "combined-reading-generation-request:90b44e79711a087f15eefa3f1dae009e36420f573d07df80daba168c426f0f47",
+          "event_id": "occurrence:fa1a90a3d9bd34e6c95b034002173ba31c09249fff15ac4d4318ee430a31c680"
+        }
+      ],
+      "untrusted_outline_ids": [],
+      "review_questions": [
+        "Are milestone amount, trigger, product, deadline and payment form kept together without borrowing another proposal's schedule?",
+        "Does August17 preserve the shortened exclusivity request's precise end time?",
+        "Does the regulatory MAE exception remain expected and subject to confirmatory diligence rather than confirmed?"
+      ],
+      "required_meaning": [
+        "Source35: $2.50 weekly MET-097i first dosing Dec31 2026; $10 monthly first dosing Mar31 2027; $10 combination first dosing Mar31 2028; $10 MET-097i BLA Mar31 2030; $15 MET-097o BLA Dec31 2030.",
+        "September8 2025 at9am Eastern is a requested exclusivity end, not proof of execution.",
+        "No CVR efforts commitment; 3.7% fee uses the disclosed upfront-at-closing basis and customary circumstances.",
+        "Source66's $5/$7/$8 Pfizer schedule is separate from Party2's schedule."
+      ],
+      "failure_to_catch": "Omitting or swapping dates, asserting an expected legal exception as agreed, or importing milestones from another bidder.",
+      "required_layers": [
+        "SUMMARY_MATERIAL_QUALIFIERS",
+        "DETAIL"
+      ]
+    },
+    {
+      "id": "separate_adviser_opinions_and_final_meeting",
+      "source_indices": [
+        89,
+        90,
+        91,
+        92
+      ],
+      "request_examples": [
+        {
+          "request_id": "combined-reading-generation-request:b7a0168b152260c7a25b5955dcaef96951a67dc90c2119969bf8266731d8cbcd",
+          "event_id": "occurrence:1997a72e8b581fa2ec107f2b852a4cb9ac5b78439c092df090396834afe4182f"
+        }
+      ],
+      "untrusted_outline_ids": [],
+      "review_questions": [
+        "Does the final meeting summary preserve the substantive reason for choosing Pfizer, each bank's separate analysis/opinion, and the final action?",
+        "Are the full opinion qualifications and excluded holders retained in detail?",
+        "Do all five Board resolutions remain distinguishable, without assigning approval of the deal to either adviser?"
+      ],
+      "required_meaning": [
+        "No realistic prospect of Party1 increasing value; even if there were, delay created significant risk Pfizer would not execute.",
+        "Each bank reviewed its own financial analyses and delivered its own oral opinion confirmed by a September21 written opinion.",
+        "Financial fairness as of the stated date, subject to each opinion's stated factors/assumptions or review procedures/limitations/qualifications.",
+        "Holders other than Pfizer and its affiliates.",
+        "Board unanimously made the fairness/best-interests determination, approved/advised merger agreement, approved support agreements, directed shareholder vote and recommended adoption/merger approval."
+      ],
+      "failure_to_catch": "Collapsing the banks into an unqualified joint endorsement, omitting one opinion, assigning deal approval to advisers, or merging the two September21 meetings.",
+      "required_layers": [
+        "SUMMARY",
+        "DETAIL"
+      ]
+    },
+    {
+      "id": "end_deadline_not_strictly_before",
+      "source_indices": [
+        40
+      ],
+      "request_examples": [
+        {
+          "request_id": "combined-reading-generation-request:46f3e0361a2a32bbf36bbb7c1e9c18bd6dba7d8e885f27bba237d1462ba752d7",
+          "event_id": "occurrence:c404639119ce114f5187431526773e648f47b3d89b0fca6d67e258a236cfb44d"
+        }
+      ],
+      "untrusted_outline_ids": [],
+      "review_questions": [
+        "Does the stated announcement timing remain by the end of exclusivity rather than necessarily before it ended?",
+        "Is this Party2's belief about progress, not a completed announcement?"
+      ],
+      "required_meaning": [
+        "Party2 believed continued progress would allow announcement by the end of exclusivity."
+      ],
+      "failure_to_catch": "Changing by-the-end to a strictly earlier deadline or assertion of actual completion.",
+      "required_layers": [
+        "SUMMARY",
+        "DETAIL"
+      ]
+    },
+    {
+      "id": "adviser_entitlement_not_actual_receipt",
+      "source_indices": [
+        83
+      ],
+      "request_examples": [
+        {
+          "request_id": "combined-reading-generation-request:3a56c8f8856e195e96170d2b6c47719d6a168cf5a9d65dd3075d31c867a7191a",
+          "event_id": "occurrence:e07eb1cc73eabbb22f49ef72699754f2ad32042eb5075c870172daeaae89bda2"
+        },
+        {
+          "request_id": "combined-reading-generation-request:3a56c8f8856e195e96170d2b6c47719d6a168cf5a9d65dd3075d31c867a7191a",
+          "event_id": "occurrence:e5c0b094ec34063f7f094dc1d3c69f1aa96c28e6335eea3acb5b7266f89b6f8d"
+        }
+      ],
+      "untrusted_outline_ids": [],
+      "review_questions": [
+        "Does the fee retain its merger-closing trigger?",
+        "Are reimbursement and indemnification stated as engagement entitlements rather than actual receipt?",
+        "Is the absence of a BofA fairness opinion preserved without inventing a client identity?"
+      ],
+      "required_meaning": [
+        "$10m fee entitlement upon merger closing.",
+        "Additional expense reimbursement and indemnification for liabilities incurred in connection with engagement.",
+        "BofA neither engaged to render nor rendered the stated fairness opinion."
+      ],
+      "failure_to_catch": "Turning contractual entitlement into paid/received money, or treating missing engagement-role identity as established.",
+      "required_layers": [
+        "SUMMARY_MATERIAL_CONDITION",
+        "DETAIL"
+      ]
+    },
+    {
+      "id": "held_source_passage_stays_visible",
+      "source_indices": [
+        59
+      ],
+      "request_examples": [],
+      "untrusted_outline_ids": [],
+      "review_questions": [
+        "Does the full-source input retain the September11 Party3 data-room disclosure even where its selected occurrence is held?",
+        "Is duplicate-access/identity uncertainty explicit rather than resolving it by silently omitting source59?"
+      ],
+      "required_meaning": [
+        "Source59 expressly discloses Party3 VDR access on September11.",
+        "A held identity is not authority to invent a new owned event or drop the source passage."
+      ],
+      "failure_to_catch": "Reconstructing complete source from generation-batch unions, which omit this passage, or promoting a held fact into an accepted event.",
+      "required_layers": [
+        "SOURCE_INPUT",
+        "LIMITATIONS"
+      ]
+    }
+  ],
+  "request_bindings": [
+    {
+      "batch": 1,
+      "path": ".extract-runs/reviewed-grouping-reading-queue-20260914-v2/batch-01/request.json",
+      "sha256": "59042015c54cfa00885a45ce68300b98b5fa673675e9f89c56940f90f1b136f5",
+      "request_id": "combined-reading-generation-request:75edc5555aa7f49b3e9bb9d49f81f9baa8c0e6aa310420bb57653eefed2abbd9",
+      "event_ids": [
+        "occurrence:fcaf6dc0ba0472392b07c429ceb0f47f47608536f3443710b58b3d520e533b5c",
+        "occurrence:801af09b63511473301f4359b94d526197229e338bec51a2822398ccd8b6d010",
+        "occurrence:763d6ea701a701ed1ed7ceb1c46d2503259c3f6cc5ccbca3540f196eeeb8ac3e",
+        "occurrence:a282155d07b628071ced30dbf4e29d7706f37700a12027d47873e8273acf35f7",
+        "occurrence:bab70c0d3f92b882db4c699e38d01c09dcadba461a27bb124dd8831c077e885e",
+        "occurrence:c36e00431b5dc9cdc2f1d8ef853df413490afba906a97cb83015ede9f6617579",
+        "occurrence:e3fe80d3f2b23d37fa523a829e51b10d1d5a34da900c20bd4626c31ffa2a5091",
+        "occurrence:db28d3147f6a59f3557723bfb80d0d50e90397acb84b51b7b75060d78f3a1207",
+        "occurrence:9285dbf55093df02511df09ad9520f9aa3c236cbfb309f3c7ce455b02f7ee515",
+        "occurrence:71e2e4d9635a9ce37721948ba2adc6ccbfd9d93a3387c1fed710e1a6ab6859d9",
+        "occurrence:cabf8968e58623999503f39c23de0522e03ab14a37b16994da63c9859198edf2"
+      ]
+    },
+    {
+      "batch": 3,
+      "path": ".extract-runs/reviewed-grouping-reading-queue-20260914-v2/batch-03/request.json",
+      "sha256": "3987b6535c3aef64b5c50bd010c51c38a63424cf3a9f762d6d2e8c9c3cee00c8",
+      "request_id": "combined-reading-generation-request:447592ad759ccf5c37b1050e4c2dc99b6db11cc9fe8954d35428aea872b8a7be",
+      "event_ids": [
+        "occurrence:9fbcff93832c2c1a4cd057eeda509dddc9765847ced29e86fcd1dd9fd2f63e57",
+        "occurrence:f3e5bfac2f36a3ed7aa15ee776d57d721c420c4cde418075311076947ad6ad4a",
+        "occurrence:7d3ab9d4d93fdacf182ac8e8bbb4af0774fac63e674bb49e4c57d3c2a123652e",
+        "occurrence:c9fe2d1e85d609dc570e16b352763ff78793cfb7ce53314e2bd633653a66d474",
+        "occurrence:28b99dfdb517bf5112c4a27ec50412711bee61692d94e96497d6c63043909bd3",
+        "occurrence:45333f0b39f8098f8103e0bd1be7f285866ad08ae8fbd1348d59695d5675091e",
+        "occurrence:f2cd0458f22257bdc0fdff0dcf7b03965b455020ad804f8c4d5f10bf9331f112",
+        "occurrence:b1eac79f4eb43501793a838f724acea2fe1e727c13a6f9f74d9e9cdf4dd3e86f",
+        "occurrence:8317b5bcbd4f345c2808dc742e100f5baddaedd71292cc501d71db2e0a1984e0"
+      ]
+    },
+    {
+      "batch": 4,
+      "path": ".extract-runs/reviewed-grouping-reading-queue-20260914-v2/batch-04/request.json",
+      "sha256": "dfd369e5033c18cb37e9d0e0c7c460ca726e8418da7b58232c662df49471b9b0",
+      "request_id": "combined-reading-generation-request:b6764dd4bce3d130dfbb9ae7c2efc2e24dae0e77c62a2d1598c197f1088c3353",
+      "event_ids": [
+        "occurrence:965d47040e19873344ab40dc467c7057f0af885bcf8c984d3ed645e1e09e7069",
+        "occurrence:00c2c7b502641a3b08d77c211d7fd4ad64f5e757bcb433585d5a7dea13a50552",
+        "occurrence:dfb4a759a3ad178240bb8000a86e21fa6c5fec19197d7ad154c78d744e61b70c",
+        "occurrence:7a803e88a8037af6fe2dde6954e8987712dccc145ba57e581d299b53f6f517b7",
+        "occurrence:55988f03c7fa0c540e559336a9732a307db6b716a0b1803821ecfcd22f0231d6",
+        "occurrence:20f096b3a0440168c3d9fe842769b9828dad50ac610fb4f9e61f68cef4b0d364",
+        "occurrence:77b727fb6d80ccdb58fa4c5b76b0a1520cb35970d81dcfbc930ee03aa16cb9f9",
+        "occurrence:ec5dd82c7b0c9058e08cae6e164f3e802a06c0ef0831582edc35ec8f35deb806"
+      ]
+    },
+    {
+      "batch": 5,
+      "path": ".extract-runs/reviewed-grouping-reading-queue-20260914-v2/batch-05/request.json",
+      "sha256": "d130135bc463b822cb3febe6d885039af79ee783d17f06f954e679c316e1790f",
+      "request_id": "combined-reading-generation-request:46f3e0361a2a32bbf36bbb7c1e9c18bd6dba7d8e885f27bba237d1462ba752d7",
+      "event_ids": [
+        "occurrence:111750c8fb7912320398d94a132d3109e45b40c5d484f8380b237bfce96991f1",
+        "occurrence:d73be6179e14af03eca7e4b6cdb639a8351834646256d68f207aff19da446295",
+        "occurrence:b458bed6bfa194c86ca5d8845ab3dbcfc398e6d67cd94bdf4b7c7716d1411fc7",
+        "occurrence:db7bb0569337a4ac3acaad39ad0509cb6ebbeee6d2cc30a7b5ee75b1f1a4419a",
+        "occurrence:ab084489a12047cab3c081aa1353d8119b6eab03ac0e87da58a67bf2c75ce1ae",
+        "occurrence:c404639119ce114f5187431526773e648f47b3d89b0fca6d67e258a236cfb44d",
+        "occurrence:0fccef24dd06a4dbe28e0adb9c48e444791f127dee29625fec5f3a7a009f4378",
+        "occurrence:d71e41f716632bf341b45ba2cef90076763acc921552967446adc116ea88b5b7",
+        "occurrence:e0c40bce61b5339aab31f126af5405cf9b3ed85f59c7e9d2d299912985e150dd",
+        "occurrence:3a932109a85b7db33c74c809fbd4466d7039cc77fcaa88afc31dd8e2982a790c"
+      ]
+    },
+    {
+      "batch": 6,
+      "path": ".extract-runs/reviewed-grouping-reading-queue-20260914-v2/batch-06/request.json",
+      "sha256": "98319a604b6179669895c85d9b2d614e39d5912d3eaab2daa7619b1191c5d5b0",
+      "request_id": "combined-reading-generation-request:516c1938ab1b5ba4b0b9ecaab855a1840d3f92f25daf27993396347ac69f0656",
+      "event_ids": [
+        "occurrence:deb9a5e581564ffe09d84d78d0e94db47c0ed2103750e10629d30f862b432f90",
+        "occurrence:fbe328cd5b9bc43a3b6ac5f30df556283cbc60b1facc79a0ab00b29636cfdd91",
+        "occurrence:9d7a72685269e1185bd0adddc58fd0d81ce8b8c38d75a28eda5fc1d4f73332ec",
+        "occurrence:2842c48e79214858dfb24abe47c0b2be01e5e23a2dee734568ee5d8081629c9c",
+        "occurrence:f011e836e19a0ee04521a1ccca3c913e5dc39b5d43a34c6a0a136f53c4e64fd9",
+        "occurrence:b43707885bdab001639e8d6ba3b18a7bfe56be5a4544d2366b79fc9fb90ebcf5",
+        "occurrence:d6742ecf73db17e39d4f1833828ceddd95a31c8e4542bdfcabd40ca0573212c6",
+        "occurrence:2845e83cab3e43101593f5cd53556273aa6c8d13f1c8246b56bb6f4637d2c313",
+        "occurrence:226aa43b3c650203d60a57f60fe7bcd58eeac19f4a7e0e8a675575d9cd3f98d7"
+      ]
+    },
+    {
+      "batch": 8,
+      "path": ".extract-runs/reviewed-grouping-reading-queue-20260914-v2/batch-08/request.json",
+      "sha256": "df1ec3f3c363c2e8857acfb6f57f1d08d26e4f935f4836555644455800567ebf",
+      "request_id": "combined-reading-generation-request:90b44e79711a087f15eefa3f1dae009e36420f573d07df80daba168c426f0f47",
+      "event_ids": [
+        "occurrence:e098473e35de0264efd209935a039db0e831e6776223be3b2c146647f782cfa4",
+        "occurrence:7cec514d63c04cce38dd092d92ca358ca6be79707bcb17227fe4c7bfeca0321e",
+        "occurrence:07995d56ce009822876eb4b3daa741ce12161653eca87ee1a14f7ee017c1808b",
+        "occurrence:171fe5fbcf403a3ea23efda6637184174e8e89fe095b4310d28fff0851216ecc",
+        "occurrence:31b580e7999445d8b868752c07e0c13699f6a0949c8073eb8250115ddc64241d",
+        "occurrence:d0db2d548bab706641bbaa00797d57aa945275a0eb142da7a69b451c75495225",
+        "occurrence:00f1abf84955dad846b2526860453ca233a64889813150363fc6c3e4b8015fb8",
+        "occurrence:f61871747bdbb5c4dafb2f721387f4548f61fb355d565b26c238c1561fed96f2",
+        "occurrence:179577ff7fbfec5189f3963e22b130dfac26c6c563ba978979c105e45437ca9a",
+        "occurrence:fa1a90a3d9bd34e6c95b034002173ba31c09249fff15ac4d4318ee430a31c680"
+      ]
+    },
+    {
+      "batch": 11,
+      "path": ".extract-runs/reviewed-grouping-reading-queue-20260914-v2/batch-11/request.json",
+      "sha256": "d3ba5829fe1ccad7053da24bbf85e4e7663529dc93124d45d41a2a8aa0bbe9e9",
+      "request_id": "combined-reading-generation-request:3a56c8f8856e195e96170d2b6c47719d6a168cf5a9d65dd3075d31c867a7191a",
+      "event_ids": [
+        "occurrence:e07eb1cc73eabbb22f49ef72699754f2ad32042eb5075c870172daeaae89bda2",
+        "occurrence:e5c0b094ec34063f7f094dc1d3c69f1aa96c28e6335eea3acb5b7266f89b6f8d",
+        "occurrence:7cd4bc65394fb71c2d431bc766ce0639c04ee468b2e8c1ae7ce71ac4744d57c2",
+        "occurrence:1e21649b5e07df54efccd46f09de88145ed3eafe656706cb22a31e77bb4aedcd"
+      ]
+    },
+    {
+      "batch": 12,
+      "path": ".extract-runs/reviewed-grouping-reading-queue-20260914-v2/batch-12/request.json",
+      "sha256": "305ae5360fd8a59ef7bea43a3fd0ff3c0a31ae295749bfa0aed8220e41bb64a3",
+      "request_id": "combined-reading-generation-request:b7a0168b152260c7a25b5955dcaef96951a67dc90c2119969bf8266731d8cbcd",
+      "event_ids": [
+        "occurrence:7acab3f9df960b73361dfd568593dc618826ca48bb7b5d1f84afd4525558f5df",
+        "occurrence:1997a72e8b581fa2ec107f2b852a4cb9ac5b78439c092df090396834afe4182f",
+        "occurrence:5e2b931f6647513bb688f1c2b84c44f46645b6be38a8726704187d3b489a2118",
+        "occurrence:80edf7e3fec6345c4c2ce838f54665842b895c86b80ed466bd659736e9930749",
+        "occurrence:fe21655d228edabb545bf8abac1e781b07e8fe0411ef9b49fb2f1826c71e15d5"
+      ]
+    }
+  ]
+}

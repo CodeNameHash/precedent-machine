@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5A",
+  "title": "Core shell and static Overview states",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5a-core-shell-overview",
+  "owner": "UI implementation agent",
+  "goal": "Build the shared deal-page shell and the static Overview screen states for the internal proof, using the approved Metsera / Pfizer wireframe and current product document as the screen contract, without live data plumbing or write paths.",
+  "user_visible_result": "A user can open the canonical proof route `pages/storylines/deals/[dealId].js` and see a responsive shared deal shell, left navigation, masthead, signed-status line, collapsible Overview groups, module-summary detail states and evidence-open interactions in a stable product language, while legacy routes stay unchanged unless a later task retires them.",
+  "in_scope": [
+    "Shared shell layout for the deal page, including the stable left navigation, page masthead, content frame and responsive mobile and desktop states.",
+    "Static Metsera / Pfizer prototype states that settle the approved Overview hierarchy: Economics, Structure and Legal Deal Points, plus Details summaries for Deal Terms and Sale Process.",
+    "Static states for module availability so unavailable modules do not render as empty future placeholders.",
+    "Static evidence-open interactions. Example: a fact row can open a local fixture evidence drawer, panel or context view that demonstrates the interaction shape without live evidence fetching.",
+    "Static signed-but-not-closed presentation states that show how the status line and conditions area read when data is present, absent or not yet examined.",
+    "Reusable presentation components, styling tokens and local fixture data needed only for the shared shell and static Overview screens."
+  ],
+  "out_of_scope": [
+    "Live evidence fetching, byte-range highlighting, correction submission, legal review queues or any write path.",
+    "Sale Process extraction, Deal Terms package import, search, comparison or module-owned live rendering.",
+    "Shared technical contracts from W2 and source admission or UTF-8 byte evidence from W3A.",
+    "Overview fact derivation, production data loading, API-route changes or any database migration.",
+    "Programme administration, public alerts, entity pages and any cross-module serving logic outside the static shell surface."
+  ],
+  "files_owned": [
+    "docs/workstreams/W5A.json"
+  ],
+  "files_read_only": [
+    "docs/core/PRODUCT.md",
+    "docs/core/DECISIONS.md",
+    "docs/core/FEATURES.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "components/chrome/**",
+    "components/storylines/**",
+    "components/ui/**",
+    "lib/ui/**",
+    "components/storylines/deal/ActionList.js",
+    "components/storylines/deal/TracksChart.js",
+    "components/storylines/library/DealIndex.js",
+    "lib/server/deal-page-data.js",
+    "lib/server/merger-brief-adapter.js",
+    "lib/query-exec/**",
+    "pages/deals/[dealId].js",
+    "pages/classic/[dealId].js",
+    "pages/admin/programme.js"
+  ],
+  "pinned_inputs": [
+    "Base branch state at 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb.",
+    "Approved deal-page information architecture and Metsera / Pfizer prototype direction in docs/core/PRODUCT.md and docs/core/DECISIONS.md dated 2026-09-03.",
+    "Feature scope for CORE-002 and related Overview-owned proof surfaces in docs/core/FEATURES.json.",
+    "Historical UI evidence may be consulted in docs/spec/REBUILD-ROADMAP.md and docs/M1-GATE.md, but those files are not current instruction sources."
+  ],
+  "interfaces": [
+    "The shared shell must keep one stable left navigation with Overview first and full module pages below. Navigation order must not move when more modules are added.",
+    "The static Overview must use typed placeholder states. A fact can show present, absent, not applicable, not examined or failed. A blank slot is not an allowed UI state.",
+    "Evidence interaction in W5A is fixture-only. It may open a local drawer, sheet or side panel that uses static text and mock citations. It must not call an API or claim exact admitted-byte evidence.",
+    "Module summaries on the Overview are summaries only. Clicking a module item in the left navigation must route to the full module page shell, not scroll to the summary block.",
+    "The implementation must preserve the established restrained paper, ink and blue language. Motion must show cause and effect only, and must respect reduced-motion settings."
+  ],
+  "start_after": [
+    "W3D"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A parent coordination brief that assigns the static deal-page shell, Overview states, evidence-open interaction shape and canonical route-composition outputs to the W5A children without owning their implementation files directly.",
+    "Child-coordinated fixture states that demonstrate the approved information hierarchy, module availability behaviour and evidence-open interaction shape.",
+    "Child-owned tests that lock the visible shell states and the no-empty-module rule."
+  ],
+  "acceptance_criteria": [
+    "The deal page shows one stable left navigation, equal target and acquirer prominence, one short signed-announced-revised-closed line and one collapsible Overview with Economics, Structure and Legal Deal Points.",
+    "Details shows collapsible module summaries for Deal Terms and Sale Process, and no unavailable module appears as an empty section.",
+    "At least one fixture each demonstrates the typed states present, absent, not applicable, not examined and failed in the Overview surface.",
+    "At least one fixture evidence interaction opens from a fact row and closes without a network call or write.",
+    "The shell works at one narrow mobile width and one standard desktop width without overlap, clipped navigation or unreachable controls.",
+    "The static implementation does not add or modify any API route, database migration, live data loader or correction endpoint."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W5A.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json"
+  ],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact commands run with outcomes, the responsive widths checked, the fixture states added and any remaining risk that must wait for W5B or W3A.",
+  "review_state": "drafted"
+}

@@ -1,11 +1,11 @@
 'use strict';
 
-const KEY = 'biotech-storylines.saved-searches.v1';
-const FIELDS = ['q', 'deal', 'party', 'from', 'to', 'pattern', 'event1', 'event2', 'mode', 'concept', 'type', 'collection', 'agreementPage', 'dealPage', 'recordPage'];
+const KEY = 'deal-storylines.saved-searches.v1';
+const FIELDS = ['q', 'deal', 'party', 'from', 'to', 'pattern', 'event1', 'event2', 'mode', 'concept', 'type', 'collection', 'agreementPage'];
 function searchHref(filters) {
   const params = new URLSearchParams(FIELDS.filter(key => typeof filters?.[key] === 'string'
     && filters[key].trim()).map(key => [key, filters[key].trim()]));
-  return '/research/process-search' + (params.size ? '?' + params : '');
+  return '/storylines/explore' + (params.size ? '?' + params : '');
 }
 function readSavedQueries(storage) {
   try {

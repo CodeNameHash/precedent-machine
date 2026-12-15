@@ -1,7 +1,11 @@
-const { readingHref } = require('./reading-href');
 'use strict';
 
+const { loadCompletedDealCatalogue, readingHref } = require('./completed-deal-catalogue');
+const { privateEnvironment } = require('./registered-combined-reading-page');
+const { preparedSearchRuntimeForSelection } = require('./prepared-search-inputs');
+const { authenticateReviewer } = require('./phase1b-review-route');
 const { getOrderedPattern, getPatternForEvents } = require('../storylines/ordered-query-patterns');
+const { isPublicCombinedPreviewEnvironment } = require('./public-combined-preview-read-access');
 const { isEvent, MODES } = require('../storylines/completed-search-vocabulary');
 const { RESULT_TYPES, resultTypes, groupResultWording, matchesWording } = require('../storylines/search-wording');
 const { recordAttributions } = require('../storylines/statement-attribution');
@@ -42,7 +46,7 @@ function parseFilters(query = {}) {
   return filters;
 }
 
-async function searchCompletedDeals({ catalogue, filters, runtimeProvider }) {
+async function searchCompletedDeals({ catalogue, filters, runtimeProvider = preparedSearchRuntimeForSelection }) {
   const chosen = filters.deal ? catalogue.deals.filter(row => row.key === filters.deal) : catalogue.deals;
   if (filters.deal && !chosen.length) throw Error('QUERY_INVALID');
   const query = Object.fromEntries(['q', 'party', 'from', 'to', 'concept'].filter(key => filters[key]).map(key => [key, filters[key]]));
@@ -139,4 +143,45 @@ async function searchCompletedDeals({ catalogue, filters, runtimeProvider }) {
     unavailableCount: searchedDeals.filter(deal => deal.unavailable).length };
 }
 
-module.exports = { parseFilters, searchCompletedDeals };
+async function loadCompletedDealSearchPage({ req, res, query = {}, env = process.env }, {
+  authenticate = authenticateReviewer, catalogueLoader = loadCompletedDealCatalogue,
+  registryLoader = require('./deal-terms-product').loadTermsRegistry,
+  runtimeProvider = preparedSearchRuntimeForSelection } = {}) {
+  if (!privateEnvironment(env) || env.STORYLINES_SAVED_PREVIEW_ENABLED !== '1') return { notFound: true };
+  res.setHeader('Cache-Control', 'private, no-store, max-age=0');
+  res.setHeader('Vary', 'Authorization');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  try { authenticate(req, env); } catch {
+    if (isPublicCombinedPreviewEnvironment(req, env)) {
+      res.statusCode = 200;
+      res.removeHeader?.('WWW-Authenticate');
+    } else {
+    res.statusCode = 401;
+    res.setHeader('WWW-Authenticate', 'Basic realm="Deal Storylines review", charset="UTF-8"');
+    return { props: { authenticationRequired: true } };
+    }
+  }
+  let filters;
+  try { filters = parseFilters(query); } catch { return { notFound: true }; }
+  const [originalCatalogue, terms] = await Promise.all([catalogueLoader(), registryLoader()]);
+  const catalogue = terms.deals.length ? require('./deal-terms-product').combineCatalogue(originalCatalogue, terms) : originalCatalogue;
+  try {
+    const includesAgreements = ['agreements', 'both'].includes(filters.collection);
+    if (includesAgreements && !terms.deals.length) return { notFound: true };
+    const agreementResults = includesAgreements
+      ? require('./general-agreement-search').searchAgreementCollection({ registry: terms, catalogue, filters }) : null;
+    const selected = filters.deal ? catalogue.deals.find(deal => deal.key === filters.deal) : null;
+    if (filters.deal && !selected) return { notFound: true };
+    if (selected?.state === 'terms_only' && !includesAgreements) return { notFound: true };
+    const skipNegotiations = filters.collection === 'agreements' || selected?.state === 'terms_only';
+    const result = skipNegotiations ? filters.q ? { deals: [], mode: 'words', searchedCount: 0, matchedCount: 0,
+      typeCounts: {}, unavailableDeals: [], unavailableCount: 0 } : null
+      : await searchCompletedDeals({ catalogue: originalCatalogue, filters, runtimeProvider });
+    return { props: { catalogue, filters, result, ...(includesAgreements ? { agreementResults } : {}) } };
+  } catch (error) {
+    if (error.message === 'QUERY_INVALID') return { notFound: true };
+    throw error;
+  }
+}
+
+module.exports = { parseFilters, searchCompletedDeals, loadCompletedDealSearchPage };

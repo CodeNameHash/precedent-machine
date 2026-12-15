@@ -440,7 +440,7 @@ test('rejects a correctly rehashed hidden Product-field substitution', () => {
 
 test('uses the exact authority-context phase boundary', () => {
   const source = fs.readFileSync(
-    require.resolve('../lib/canonical-v2/metsera-exclusivity-product-row'),
+    require.resolve('../lib/canonical-v2/metsera-exclusivity-product-query'),
     'utf8',
   );
   assert.match(source, /validatePilotProductAuthorityContext/);

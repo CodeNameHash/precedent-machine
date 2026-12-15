@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W12-3",
+  "title": "All-module 250-deal execution and measurements",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w12-3-all-module-250-execution-measurements",
+  "owner": "scale execution agent",
+  "goal": "Run the governed all-module execution over the exact frozen 250-deal sample with the exact bound external Deal Terms package, and record machine-readable throughput, replay, alert, review and failure measurements for the same exact run and package identity.",
+  "user_visible_result": "The programme gets one measured 250-deal all-module run with exact configuration, exact package binding and exact machine-readable outcomes, so later forecast and release work can use measured evidence instead of guesses.",
+  "in_scope": [
+    "Create the run harness, measurement helper and failure-classification helper for the exact W12 250-deal execution.",
+    "Write machine-readable run evidence below `evidence/scale-runs/250/` for the exact frozen sample and exact package binding.",
+    "Write `docs/reports/w12-run-measurements.json` and `docs/reports/w12-run-failures.json` from the same exact run identity.",
+    "Create focused tests that reject sample drift, missing package binding, silent module omission and blended metrics without source receipts."
+  ],
+  "out_of_scope": [
+    "Changing the frozen sample from W12-1 or the exact package binding from W12-2.",
+    "Bounded-serving verification, incremental-index planning, adversarial closeout and forecast assembly, which belong to W12-4.",
+    "Treating run success as sufficient if one module, including Deal Terms, lacks exact frozen-sample coverage."
+  ],
+  "files_owned": [
+    "docs/workstreams/W12-3.json",
+    "lib/scale-run/run-250.js",
+    "lib/scale-run/measurements.js",
+    "lib/scale-run/failure-classification.js",
+    "scripts/scale/run-250-deal-validation.js",
+    "docs/reports/w12-run-measurements.json",
+    "docs/reports/w12-run-failures.json",
+    "evidence/scale-runs/250/**",
+    "tests/w12-scale-run/w12-3-runner.test.js",
+    "tests/w12-scale-run/w12-3-measurements.test.js",
+    "tests/fixtures/scale-run/w12-3/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W12.json",
+    "docs/workstreams/W12-1.json",
+    "docs/workstreams/W12-2.json",
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W6G.json",
+    "docs/workstreams/W6I.json",
+    "docs/workstreams/W11.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "db/crosswalk/public-scale-250.json",
+    "docs/reports/w12-frozen-sample.json",
+    "docs/reports/w12-deal-terms-package-binding.json",
+    "docs/reports/public-quality-gate-candidate.json",
+    "docs/reports/public-quality-gate-closeout.json",
+    "lib/publish/replay.js",
+    "scripts/edgar-watch.js",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "W12 execution must use the exact frozen 250-member sample from W12-1 and the exact package binding from W12-2.",
+    "`DA-R250` is a Deal Storylines placeholder only, but W12-3 still requires the exact package-binding artefact created by W12-2 before execution can count once the later producer branch exists.",
+    "`DA-RP` is only the shared 50 and is insufficient for exact W12 run coverage."
+  ],
+  "interfaces": [
+    "A measured run is one controlled execution over one frozen member set with one exact package binding and recorded configuration.",
+    "A failure record is a typed machine-readable outcome for a run, member or module. It is not a narrative-only note.",
+    "A measured metric must be traceable to exact run receipts. A blended summary without source receipts is not a governed output.",
+    "W12-3 cannot count complete on roadmap state alone. The exact governed run measurement and failure artefacts must exist, validate and bind the same run and package identity."
+  ],
+  "start_after": [
+    "W12-2"
+  ],
+  "completion_requires": [
+    "W6I",
+    "W11"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A controlled all-module 250-deal run harness bound to the exact frozen sample and exact package binding.",
+    "Machine-readable throughput, replay, alert, review and failure outputs for the same exact run identity.",
+    "Focused tests that reject run drift, missing package input, silent module omission and unsupported blended metrics."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed helper, script, report, evidence, test and fixture paths because they do not yet exist in the repository.",
+    "The execution fails closed unless the run input matches the frozen 250-member sample and exact package-binding artefact.",
+    "The measured outputs record throughput, queue depth, replay time, invalidation volume, alert volume, review load and typed failures in machine-readable form.",
+    "The task cannot complete without the exact governed run measurement and failure artefacts, and those artefacts must validate and bind one exact run and package identity.",
+    "The focused tests reject silent module omission, missing Deal Terms package binding, drift from the frozen sample and result sets that hide failed members.",
+    "The brief states that `DA-RP` is insufficient for exact W12 run coverage."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W12-3.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w12-scale-run/w12-3-runner.test.js tests/w12-scale-run/w12-3-measurements.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name, head commit SHA, the run and measurement artefacts created, the validation command run and one exact blocker only if repository evidence is insufficient to execute the frozen 250-deal run without changing the sample or package boundary.",
+  "review_state": "drafted"
+}

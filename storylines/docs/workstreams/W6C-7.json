@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6C-7",
+  "title": "Opinion and projection review",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6c-7-opinion-projection-review",
+  "owner": "opinions review agent",
+  "goal": "Preserve conflicting and ambiguous opinion and projection disclosures for legal review by routing extracted W6C conflicts into one explicit review shape, without rewriting source facts, resolving the dispute automatically or expanding into drafting analysis.",
+  "user_visible_result": "When opinion or projection disclosures conflict or remain ambiguous, the proof product can keep both passages, table units or versions visible for review instead of collapsing them into one unsupported answer.",
+  "in_scope": [
+    "Consume extracted outputs from W6C-2, W6C-3 and W6C-5 to define one review shape for conflicting or ambiguous adviser, fee, opinion, analysis and projection-change facts.",
+    "Preserve both or all competing evidence units, their source identities and the exact reason the fact entered review.",
+    "Define review entry types for conflicting provider, conflicting opinion date, conflicting fee amount, ambiguous adviser attribution, ambiguous analysis linkage, ambiguous projection alignment and conflicting projection-change claims.",
+    "Define how a W6C review item links back to the originating fact occurrence, release identity and owner route without editing the extracted value in place.",
+    "Add review fixtures and tests for at least one section-versus-table conflict, one repeated-opinion ambiguity and one projection-comparison ambiguity case.",
+    "Keep the review seam proof-scoped and append-only so later correction or replay work can consume it without losing the original extracted evidence."
+  ],
+  "out_of_scope": [
+    "Extraction logic, which remains in W6C-2 through W6C-5.",
+    "Module publication, which remains in W6C-6.",
+    "Legal conclusion on which opinion, fee or projection disclosure is correct.",
+    "Adviser-form comparison, drafting analysis or unusual-term labelling.",
+    "Generic cross-module review queue design beyond W6C-owned review states."
+  ],
+  "files_owned": [
+    "lib/opinions/review-queue.js",
+    "lib/projections/review-queue.js",
+    "tests/w6c-7-review/review-queue.test.js",
+    "tests/w6c-7-review/*.test.js",
+    "tests/fixtures/w6c/review/**",
+    "docs/workstreams/W6C-7.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6C-1.json",
+    "docs/workstreams/W6C-2.json",
+    "docs/workstreams/W6C-3.json",
+    "docs/workstreams/W6C-4.json",
+    "docs/workstreams/W6C-5.json",
+    "docs/workstreams/W6C-6.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/FEATURES.json",
+    "lib/review/review.js",
+    "lib/review/ambiguity.js"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W6C-7 entry dated 2026-09-03: preserve conflicting section and table disclosures for legal review.",
+    "W6C parent brief dated 2026-09-03: define the review loop for conflicts across opinion sections, financial-adviser disclosure, forecasts disclosure, board-materials disclosure and Background disclosure.",
+    "TECHNICAL-SPEC dated 2026-09-03: correction and replay must never silently drop or apply to the nearest answer when the source occurrence cannot be matched exactly.",
+    "PRODUCT dated 2026-09-03: every answer must disclose why the system reached it and link to evidence, and blank values must not hide ambiguity.",
+    "W6C review is proof-scoped and must preserve source evidence for later correction and replay."
+  ],
+  "interfaces": [
+    "A review item is an append-only record that preserves competing extracted candidates and why the module could not certify one result.",
+    "W6C-7 must keep review linked to the originating fact occurrence and release identity. Example: a conflicting fee amount in a table and a narrative passage must remain attached to the same fee occurrence or comparison pair, not become two unrelated notes.",
+    "Ambiguity and conflict are not the same. Ambiguity means the evidence does not permit safe linkage or comparison. Conflict means two disclosed claims compete directly.",
+    "W6C-7 must not choose the winning disclosure automatically. It preserves the evidence and routes the issue for legal review.",
+    "The review seam must be compatible with later correction and replay, so source identities, evidence handles and typed reasons must stay exact."
+  ],
+  "start_after": [
+    "W6C-2",
+    "W6C-3",
+    "W6C-5"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A W6C-specific review shape that preserves conflicting and ambiguous adviser, opinion, analysis and projection facts with exact evidence.",
+    "Fixtures that prove section-versus-table conflicts, repeated-opinion ambiguity and projection-comparison ambiguity remain explicit.",
+    "An append-only handoff seam that later correction and replay work can consume without losing source identity."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6C-7 preserves conflicts and ambiguity for review and does not resolve them automatically.",
+    "The review shape keeps originating occurrence identity, release identity, exact evidence handles and typed review reasons.",
+    "The brief distinguishes ambiguity from direct conflict and covers both.",
+    "The brief forbids adviser-form comparison, drafting analysis and generic cross-module redesign.",
+    "The owned files do not overlap W6C-1 through W6C-6 ownership."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6C-7.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w6c-7-review/*.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact W6C review entry types covered, and any remaining blocker only if one required W6C ambiguity or conflict cannot be preserved for review without changing the sealed fact identities.",
+  "review_state": "drafted"
+}

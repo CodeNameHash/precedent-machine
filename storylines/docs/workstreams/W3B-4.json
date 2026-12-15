@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3B-4",
+  "title": "Legacy bridge retirement",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3b-4-legacy-bridge-retirement",
+  "owner": "sale process agent",
+  "goal": "Retire only the named legacy and dark-bridge Sale Process read and publish paths after W3B-3 outputs exist, so no production path still consumes the stale exported deal-object bridge as its authority.",
+  "user_visible_result": "The canonical proof route `pages/storylines/deals/[dealId].js` serves Sale Process from native published outputs, and the old exported deal-object bridge is provably no longer on any production path that can affect that route.",
+  "in_scope": [
+    "Identify and retire the named legacy and dark-bridge production paths that still read or publish Sale Process through exported deal objects or the classic route family after W3B-3 is available.",
+    "Own only the route, API, and bridge-adapter seams needed to disconnect production use of `exports/deal-objects.json` and similar bridge-fed Sale Process surfaces.",
+    "Define negative proof that no production path consumes the retired bridge, including page, API, and direct bridge-adapter checks.",
+    "Allow bounded non-production preservation where history, evidence, or drafting compatibility must remain available as dormant or read-only artefacts, as long as they are not authoritative production paths.",
+    "Add targeted behavioural tests that fail if a production route or API resumes reading the retired bridge."
+  ],
+  "out_of_scope": [
+    "New native authoring logic, occurrence identity, revision persistence, or correction capture. Those belong to W3B-1 and W3B-2.",
+    "New publish output creation. That belongs to W3B-3.",
+    "Deletion of evidence, historical records, drafting code, or review code. This child retires production consumption, not repository history.",
+    "Shared shell composition, new UI work, search ranking, or query-router changes.",
+    "Source admission, canonical bytes, byte coordinates, hostile fixtures, shared parsing, and Deal Terms package logic."
+  ],
+  "files_owned": [
+    "docs/workstreams/W3B-4.json",
+    "scripts/publish/run-publish.js",
+    "scripts/publish/verify-releases.js",
+    "tests/w3b-4-bridge-retirement.test.js"
+  ],
+  "files_read_only": [
+    "tests/ui/merger-brief-adapter.test.js",
+    "docs/workstreams/W3B.json",
+    "docs/workstreams/W3B-1.json",
+    "docs/workstreams/W3B-2.json",
+    "docs/workstreams/W3B-3.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/GRAVEYARD.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "lib/storylines/citation-export.js",
+    "pages/storylines/deals/[dealId].js",
+    "pages/storylines/index.js",
+    "lib/resolve-deal.js",
+    "scripts/resolve-deal.js",
+    "pages/index.js",
+    "pages/deals/[dealId].js",
+    "pages/api/deal-objects.js",
+    "pages/classic/[dealId].js",
+    "lib/ui/deal-objects.js",
+    "lib/draft/**",
+    "lib/review/**"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3B.json",
+    "docs/workstreams/W3B-1.json",
+    "docs/workstreams/W3B-2.json",
+    "docs/workstreams/W3B-3.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/GRAVEYARD.md",
+    "pages/index.js",
+    "pages/deals/[dealId].js",
+    "pages/api/deal-objects.js",
+    "pages/classic/[dealId].js",
+    "lib/ui/deal-objects.js",
+    "tests/ui/merger-brief-adapter.test.js"
+  ],
+  "interfaces": [
+    "This child owns retirement of named legacy production consumption only. It must not invent a new authoring or publication path.",
+    "A retired bridge is a route, API, or adapter that reads Sale Process from the stale exported deal-object substrate instead of the native published outputs from W3B-3.",
+    "Negative proof means a test or static assertion that fails when a production page or API resumes consuming the retired bridge. For example, a `/storylines` or live deal route importing `deal-objects` is a failure.",
+    "Preserved history is allowed. Dormant classic pages, drafting helpers, or historical exports may remain in the repository if they are not authoritative production paths and are clearly outside the live route family.",
+    "This child must not delete evidence, revision history, or drafting code. It only removes production dependence on the bridge."
+  ],
+  "start_after": [
+    "W3B-3"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked retirement plan for the named exported deal-object and classic-route Sale Process bridge paths.",
+    "Production routes and APIs no longer consuming the retired bridge as their Sale Process authority.",
+    "Negative proof tests that fail if a production path reintroduces `exports/deal-objects.json` or the legacy bridge adapter into live Sale Process serving.",
+    "A short handoff note that names any still-preserved non-production bridge artefact and why it remains."
+  ],
+  "acceptance_criteria": [
+    "No production Sale Process page or API reads from `exports/deal-objects.json` or `lib/ui/deal-objects.js` as its authority after this child lands.",
+    "If a classic or legacy route remains in the repository, it is not a production authority path for live Sale Process outputs.",
+    "Negative proof covers at least the legacy deal-object API or adapter, the old deal page route family, and live Storylines route protection against bridge reintroduction.",
+    "Evidence, history, and drafting code remain preserved rather than deleted.",
+    "The child does not take ownership of new authoring logic, W3B-3 publish logic, or query ranking."
+  ],
+  "acceptance_commands": [
+    "node scripts/validate-programme-registers.js",
+    "node --test tests/w3b-4-bridge-retirement.test.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact legacy routes, APIs, or adapters retired from production use, the negative proof tests added or tightened, the commands run with pass or fail status, and any non-production bridge artefact intentionally preserved with the reason. Name exact files and functions only.",
+  "review_state": "drafted"
+}

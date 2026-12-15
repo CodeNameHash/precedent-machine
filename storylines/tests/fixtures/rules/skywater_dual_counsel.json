@@ -1,0 +1,57 @@
+{
+  "_source": "APPENDIX-fixtures.md fixture skywater_dual_counsel — IonQ S-4/A (2026-03-27). Foley is SkyWater regular outside counsel; Paul, Weiss is bidder counsel; no target M&A counsel in this fixture.",
+  "deal": {
+    "deal_id": "fixture:skywater",
+    "target": "SkyWater Technology, Inc.",
+    "acquirer": "IonQ, Inc.",
+    "announce_date": "2026-01-25"
+  },
+  "events": [
+    {
+      "id": "sky-counsel-1",
+      "event_type": "legal_counsel_engaged",
+      "date_start": "2025-12-21",
+      "verbatim_span": "IonQ, SkyWater, IonQ’s outside legal counsel, Paul, Weiss, Rifkind, Wharton & Garrison LLP (\"Paul, Weiss\"), and SkyWater’s regular outside legal counsel, Foley & Lardner LLP (\"Foley\"), negotiated, and the parties executed, a mutual confidentiality agreement on December 21, 2025.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "sky-pw",
+          "name": "Paul, Weiss",
+          "role": "bidder_legal_counsel",
+          "role_notes": "outside legal counsel"
+        },
+        {
+          "actor_id": "sky-foley",
+          "name": "Foley & Lardner LLP",
+          "role": "target_regular_counsel",
+          "role_notes": "regular outside legal counsel"
+        }
+      ]
+    },
+    {
+      "id": "sky-nda-1",
+      "event_type": "nda_signed",
+      "date_start": "2025-12-21",
+      "verbatim_span": "the parties executed, a mutual confidentiality agreement on December 21, 2025.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "sky-ionq",
+          "name": "IonQ",
+          "role": "bidder"
+        },
+        {
+          "actor_id": "sky-target",
+          "name": "SkyWater",
+          "role": "target"
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "S-4/A",
+      "filing_scope": "acquirer"
+    }
+  ]
+}

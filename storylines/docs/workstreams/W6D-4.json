@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6D-4",
+  "title": "Person-level interests resolution",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6d-4-person-level-resolution",
+  "owner": "management resolution agent",
+  "goal": "Build the fourth W6D child by resolving extracted management-outcome candidates into person-level and award-level records, including alias handling, multiple awards, multiple disclosed arrangements and duplicate table or text mentions, without deciding cross-document treatment conflicts or publishing the module.",
+  "user_visible_result": "Management and Interests can show one resolved view for each named person and each award or arrangement class, even when the source documents disclose the same fact in several places or use different names for the same person.",
+  "in_scope": [
+    "Resolve extracted W6D-3 disclosure candidates into stable person-level and award-level records under the W6D-1 contract.",
+    "Handle aliases, titles, repeated mentions, duplicate table rows and multiple disclosed arrangements for the same named person.",
+    "Keep multiple award classes, multiple component payments and multiple arrangements separate when the disclosure distinguishes them.",
+    "Preserve unresolved ambiguity when two candidates may refer to different people or different awards and the proof evidence does not safely merge them.",
+    "Add resolution fixtures that cover duplicate text and table disclosure, multiple awards for one executive and two different people with similar titles."
+  ],
+  "out_of_scope": [
+    "Agreement-treatment linking, which belongs to W6D-2.",
+    "Raw extraction from source units, which belongs to W6D-3.",
+    "Cross-document treatment versus disclosure conflict review, which belongs to W6D-5.",
+    "Publication and readiness output, which belong to W6D-6.",
+    "Fresh parsing, tax advice, invented estimates or drafting."
+  ],
+  "files_owned": [
+    "lib/management-interests/resolve.js",
+    "lib/management-interests/person-resolution.js",
+    "tests/w6d-4-person-level-resolution.test.js",
+    "tests/fixtures/w6d-4/**",
+    "docs/workstreams/W6D-4.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/W6D-1.json",
+    "docs/workstreams/W6D-3.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/management-interests/extract.js",
+    "lib/management-interests/fact-contract.js",
+    "lib/resolve/interests.js",
+    "lib/resolve/occurrences.js",
+    "lib/resolve/links.js"
+  ],
+  "pinned_inputs": [
+    "W6D parent brief dated 2026-09-03: W6D must preserve occurrence and revision handling for multiple instruments, multiple named people, multiple award types and multiple disclosed arrangement facts within one deal.",
+    "W6D-3 emits disclosure candidates with direct evidence but does not resolve duplicates or aliases.",
+    "TECHNICAL-SPEC dated 2026-09-03: model output is a candidate and resolution assigns it to one governed result or review state.",
+    "The proof scope includes named-person results. W6D-4 must prefer explicit ambiguity over unsafe person merges."
+  ],
+  "interfaces": [
+    "A resolved person record is the governed result for one named person or one clearly identified holder. It may contain several distinct award or arrangement records.",
+    "A duplicate mention means two source units support the same fact. W6D-4 may merge them only when person identity, arrangement class and key value basis match safely.",
+    "A similar title is not enough to merge two people. Example: Chief Financial Officer in one passage and Interim Chief Financial Officer in another may still require ambiguity if no identity bridge exists.",
+    "W6D-4 may resolve duplicate disclosure of the same golden-parachute total, but it must keep separate component amounts or separate arrangements where the disclosure distinguishes them.",
+    "W6D-4 owns resolution only. W6D-5 decides whether linked W4 treatment and resolved disclosure outcomes conflict."
+  ],
+  "start_after": [
+    "W6D-3"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W6D-4 brief that defines person-level and award-level resolution for Management and Interests proof facts.",
+    "Resolution logic and fixtures for aliases, duplicates, multiple awards and multiple arrangements.",
+    "Typed ambiguity handling that preserves unresolved person or award identity instead of unsafe merges."
+  ],
+  "acceptance_criteria": [
+    "The brief covers named people, multiple awards and multiple disclosed arrangements within one deal.",
+    "The brief preserves separate records for different award classes, component amounts and arrangements where the source distinguishes them.",
+    "The brief keeps unsafe identity merges in an explicit ambiguity state.",
+    "The brief uses exact non-overlapping owned files relative to W6D-1 through W6D-3 and W6D-5 through W6D-6.",
+    "The brief excludes cross-document conflict review, publication, tax advice and drafting."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6D-4.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w6d-4-person-level-resolution.test.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact resolution rules implemented, the ambiguity states preserved, the tests run with outcomes and one exact blocker only if repository evidence is insufficient to separate two named-person records safely.",
+  "review_state": "drafted"
+}

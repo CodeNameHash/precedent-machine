@@ -1,0 +1,19 @@
+{
+  "schema": "existing-deal-background-extraction-cases/1",
+  "source_bundle_id": "local-source-bundle:b61c5fe8c48f0068422a61c594e720b683283a00768b8824272194e60f31f695",
+  "ordered_source_sha256": "f1c865d58aa417146f85221649b405632a1d7349bf90fa68553aa417aa0bea36",
+  "background_range": {"start_byte":104847,"end_byte":161346},
+  "cases": [
+    {"id":"fees","source_indices":[63,80,105],"expectation":"Dell transitional-service fees are not adviser fees. Engagement-letter approval does not disclose a fee amount.","exclude":"Outside-Background adviser fee disclosures of $7.5m, $6.5m and $1m."},
+    {"id":"engagement","source_indices":[103,105],"expectation":"Board approval on 19 October is distinct from execution of engagement letters the following day and earlier advisory work."},
+    {"id":"morgan-opinion","source_indices":[111,112],"expectation":"Morgan Stanley delivered an oral opinion on 20 October, subsequently confirmed in writing, about financial fairness of $8.50 cash subject to its stated assumptions and exclusions."},
+    {"id":"piper-opinion","source_indices":[111,113],"expectation":"Piper Sandler separately delivered an oral opinion subsequently confirmed in writing. Preserve its Class A beneficiary scope and exclusions separately from Morgan Stanley."},
+    {"id":"split-board","source_indices":[85,86,89],"expectation":"The 15 October meeting continued engagement with both bidders, directed a higher Thoma Bravo/Sophos price and continued Party A financing support. Read the split statement together; page artefacts 87 and 88 are not events."}
+  ],
+  "excluded_source_ranges": [
+    {"start_byte":215529,"end_byte":218208},
+    {"start_byte":248451,"end_byte":250919},
+    {"start_byte":246760,"end_byte":248418}
+  ],
+  "status": "FROZEN_BEFORE_NEW_EXTRACTION_NOT_A_MODEL_RESULT"
+}

@@ -1,0 +1,96 @@
+{
+  "schema": "storylines-ambiguous-candidate-fixture-data/1.0.0",
+  "provenance": {
+    "analysis_snapshot_id": "analysis-snapshot:dc52063ee8a9a5d491a2faab6c62dd5e6d7e2a098439e6ae9786bc120e54a348",
+    "analysis_snapshot_object_hash": "fae66029bc3cc45c81bab5c0775cc8d4598e6fbfc758aa08348ed4da1486fda2",
+    "analysis_snapshot_object_file_sha256": "fae66029bc3cc45c81bab5c0775cc8d4598e6fbfc758aa08348ed4da1486fda2",
+    "phase1a_store_manifest_sha256": "1b922de9d79ab6f1939a5e9e1f2eeead527a6ef89197ee38db671e9e97ad25d5",
+    "local_source_bundle_sha256": "94445dd477103691bf086d650c54554ab56b2c3da0582eddcf6114f663c5acb4"
+  },
+  "candidate": {
+    "candidate_id": "candidate:15af6d30de6dc05c63bc55526e16c20312426d1e84256a8a34b7fe3792bf13d9",
+    "concept_id": "governance.decision",
+    "value": {
+      "conditions": [],
+      "decision_action": "approved",
+      "decision_body": "the Board",
+      "decision_date": null,
+      "related_event_references": [],
+      "relative_time": "September 19, 2025 was the last trading day before the Board approved the transactions",
+      "subject": "transactions contemplated by the Merger Agreement"
+    },
+    "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+    "source_unit_id": "source-unit:760eda1d283005be59e08c97382e83b0fa8fc81815cd6d59b877726a8a33c437",
+    "evidence": {
+      "evidence_span_id": null,
+      "verification_state": "AMBIGUOUS_MATCH",
+      "quotation": "September 19, 2025, the last trading day before the Board approved the transactions contemplated by the Merger Agreement"
+    },
+    "producer_model_run_id": "model-run:965b6ccc65f4d28080911a4cc2565cb7546f3aeecff80b0af502e315bd2ad103",
+    "extraction_profile_id": "storylines-process-extraction",
+    "extraction_profile_version": "2.1.0",
+    "field_evidence": {
+      "conditions": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+      "decision_action": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+      "decision_body": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+      "decision_date": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+      "related_event_references": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+      "relative_time": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] },
+      "subject": { "origin": "CURRENT_EVIDENCE", "evidence_span_ids": [] }
+    },
+    "review_state": "PROPOSED",
+    "disposition": "review_queue",
+    "disposition_reason": "KNOWN_CONCEPT_INADEQUATE_PROOF",
+    "route_provenance": {
+      "router": "BOUNDED_SOURCE_UNIT/V1",
+      "source_unit_id": "source-unit:760eda1d283005be59e08c97382e83b0fa8fc81815cd6d59b877726a8a33c437",
+      "model_run_id": "model-run:965b6ccc65f4d28080911a4cc2565cb7546f3aeecff80b0af502e315bd2ad103",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0"
+    },
+    "context_field_support": {},
+    "supporting_evidence": [],
+    "supporting_evidence_span_ids": []
+  },
+  "source_unit": {
+    "source_unit_id": "source-unit:760eda1d283005be59e08c97382e83b0fa8fc81815cd6d59b877726a8a33c437",
+    "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+    "start_byte": 200173,
+    "end_byte": 200903,
+    "text_sha256": "c939027a79a41e6f795e64c5eb8e6db09552eedc61dd94e4a4f3d27de3037032",
+    "text": "Implied Premium. The Board considered the current and historical market prices, volatility and trading information with respect to the shares of Metsera common stock, including, among other things, the fact that the $47.50 Closing Amount represented a premium of approximately 43% over Metsera’s closing share price of $33.32 on September 19, 2025, the last trading day before the Board approved the transactions contemplated by the Merger Agreement, and the fact that the nominal $70.00 Merger Consideration represented a premium of approximately 110% over the Metsera’s closing share price of $33.32 on September 19, 2025, the last trading day before the Board approved the transactions contemplated by the Merger Agreement."
+  },
+  "document_identity": {
+    "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+    "admitted_source_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+    "requested_sec_url": "https://www.sec.gov/Archives/edgar/data/2040807/000119312525242494/d53787ddefm14a.htm",
+    "validated_final_url": "https://www.sec.gov/Archives/edgar/data/2040807/000119312525242494/d53787ddefm14a.htm",
+    "retrieved_at": "2026-09-06T20:33:04.783Z",
+    "raw_sha256": "55c9aff7d3dcedd17f8e2871409d4ef9bc9d9d1da669fe899d2c7c6e370af5a8",
+    "canonical_sha256": "4bddd84985d9c946a72d1b0f15327a13b9b349c5813652650d2fab2241da81f5",
+    "canonical_byte_derivation": {
+      "profile_version": "SEC_HTML_CANONICAL_TEXT_CONVERSION/V2",
+      "profile_digest": "c6b6a93315fad0bc3e65be699c71e2fea4d98111ba701f72f19dfb96dfb5c85a",
+      "profile_config_digest": "5aa439406823ac17104228b41fcbf9f4fccbbe92623261b66147c2c680331055",
+      "canonical_byte_length": 2221152
+    },
+    "shared_component_version": "SHARED_SEC_INGEST/V1.0.3",
+    "component_code_digest": "232c75328b0c9301eededb83dfe3534358666cc2c5f619029cc1c7b24f12f3b4",
+    "canonicalisation_profile_version": "SEC_HTML_CANONICAL_TEXT_CONVERSION/V2"
+  },
+  "quotation_match_count": 2,
+  "quotation_matches": [
+    {
+      "relative_start_byte": 331,
+      "relative_end_byte": 451,
+      "absolute_start_byte": 200504,
+      "absolute_end_byte": 200624
+    },
+    {
+      "relative_start_byte": 609,
+      "relative_end_byte": 729,
+      "absolute_start_byte": 200782,
+      "absolute_end_byte": 200902
+    }
+  ]
+}

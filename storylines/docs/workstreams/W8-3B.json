@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W8-3B",
+  "title": "Repair closeout verifier",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w8-3b-repair-closeout-verifier",
+  "owner": "five-deal closeout agent",
+  "goal": "Verify repair closeout for the exact five-deal run so the approval stage can consume one explicit pass or block result without re-owning adversarial or measurement artefacts.",
+  "user_visible_result": "The programme gets one machine-readable repair closeout and verifier result for the exact five-deal gate package.",
+  "in_scope": [
+    "Create the canonical repair-closeout verifier helper.",
+    "Write the canonical five-deal closeout artefact tied to exact W8-3A review evidence and W8-2B measured outputs.",
+    "Create focused tests that reject open critical, high or medium findings, stale review inputs, stale AI-evaluation fixture binding, omitted hard thresholds and hidden low-risk remainder."
+  ],
+  "out_of_scope": [
+    "Changing adversarial or AI-evaluation artefacts from W8-3A.",
+    "Approval candidate assembly or direct approval verification."
+  ],
+  "files_owned": [
+    "docs/workstreams/W8-3B.json",
+    "lib/five-deal-gate/w8-3b-closeout-verifier.js",
+    "docs/reports/five-deal-gate-closeout.json",
+    "scripts/gates/verify-five-deal-closeout.js",
+    "tests/gates/five-deal-closeout.test.js",
+    "tests/fixtures/gates/w8-3b/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W8-3A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/reports/five-deal-gate-adversarial-result.json",
+    "docs/reports/ai-evals/w8-specialist-cases.json",
+    "docs/reports/five-deal-gate-readiness-matrix.json",
+    "docs/reports/five-deal-gate-measurements.json",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "Closeout is the machine-readable pass or block result for the exact five-deal package.",
+    "Open critical, high or medium findings must block closeout.",
+    "Closeout cannot create or imply direct Ben approval."
+  ],
+  "interfaces": [
+    "A closeout verifier checks whether measured, review and repair evidence meet the hard gate rules.",
+    "A closeout artefact is technical evidence only. It cannot satisfy approval."
+  ],
+  "start_after": [
+    "W8-3A"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A gate closeout record that blocks W9 while any critical, high or medium finding remains open and records every accepted low-risk remainder explicitly.",
+    "A canonical closeout verifier helper.",
+    "A targeted behavioural test that rejects open critical, high or medium findings, missing hard-threshold outcomes, stale AI-evaluation fixture binding and hidden low-risk remainder."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed helper, report, test and fixture paths because they do not yet exist in the repository.",
+    "No critical, high or medium adversarial finding remains open in the closeout record.",
+    "Each accepted low adversarial finding records severity, reason, bounded effect, owner and review date.",
+    "The closeout binds to the exact adversarial and measured inputs from earlier children.",
+    "The closeout records explicit pass or fail against every W8 hard threshold from the plan.",
+    "AI-evaluation records remain separate from approval and do not store a Ben disposition.",
+    "The focused tests reject stale review inputs, open critical, high or medium findings, omitted hard thresholds, stale AI-evaluation fixture binding, hidden low-risk remainder and any attempt to treat closeout as approval."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W8-3B.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/gates/verify-five-deal-closeout.js",
+    "node --test tests/gates/five-deal-closeout.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the closeout artefact created, the validation command run and one exact blocker only if repository evidence is insufficient to verify closeout without changing earlier-child review evidence.",
+  "review_state": "drafted"
+}

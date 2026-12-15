@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W8-4B",
+  "title": "Verification of separate direct Ben approval",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w8-4b-direct-approval-verification",
+  "owner": "five-deal approval verification agent",
+  "goal": "Verify that separate direct Ben approval exists on the exact final five-deal candidate, using adopted decision D-W8-FIVE-DEAL-APPROVAL, without owning or writing the approval JSON.",
+  "user_visible_result": "The programme gets one machine-readable verification result that the separate direct Ben approval record binds the exact final five-deal candidate and remains non-stale.",
+  "in_scope": [
+    "Create the direct-approval verifier helper for the exact W8-4A candidate.",
+    "Write the canonical approval-verification result.",
+    "Read but do not own the separate approval JSON.",
+    "Create focused tests that reject absent, stale or mismatched approval."
+  ],
+  "out_of_scope": [
+    "Owning or writing the separate direct Ben approval JSON.",
+    "Changing the final candidate from W8-4A.",
+    "Changing any earlier-child gate evidence."
+  ],
+  "files_owned": [
+    "docs/workstreams/W8-4B.json",
+    "lib/five-deal-gate/w8-4b-direct-approval-verifier.js",
+    "scripts/gates/verify-five-deal-approval-package.js",
+    "tests/gates/five-deal-approval-package.test.js",
+    "docs/reports/five-deal-gate-approval-verification.json",
+    "tests/fixtures/gates/w8-4b/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W8-4A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/APPROVAL-RECORD.schema.json",
+    "docs/reports/five-deal-gate-approval-candidate.json",
+    "docs/reports/five-deal-gate-approval.json",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "Adopted decision D-W8-FIVE-DEAL-APPROVAL is the direct approval gate for this child.",
+    "W8-4B follows the W10 approval-separation pattern. It may read but must not own or write the approval JSON.",
+    "The approval record must bind the exact W8-4A final candidate and exact candidate manifest digest."
+  ],
+  "interfaces": [
+    "A direct-approval verification result states whether the separate approval record matches the exact final candidate and remains non-stale.",
+    "Only the separate approval record can store Ben's disposition. This child cannot create or change it."
+  ],
+  "start_after": [
+    "W8-4A"
+  ],
+  "completion_requires": [],
+  "decision_requires": [
+    "D-W8-FIVE-DEAL-APPROVAL"
+  ],
+  "required_outputs": [
+    "A separately recorded direct Ben approval input, read but not owned by W8-4B, that binds the exact gate candidate to every required `approval_case_id`.",
+    "A canonical approval-package verifier and targeted behavioural test that reject stale bound digests, missing required approval-case coverage, missing W8-2A or W8-2B run-receipt binding and any attempt to infer approval from technical or review artefacts.",
+    "A machine-readable direct-approval verification result for the exact W8-4A candidate."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed helper, report, test and fixture paths because they do not yet exist in the repository.",
+    "W8-4B reads but does not own or write `docs/reports/five-deal-gate-approval.json`.",
+    "The separately recorded approval binds to the exact candidate and approval_case_ids from the gate package, and W8-4B has read-only access to it.",
+    "The approval record does not infer approval from a script, test, AI evaluation, readiness row or adversarial finding.",
+    "The approval-verification result rejects absent, stale, mismatched or incomplete direct approval.",
+    "W8 cannot pass while a required demonstration item lacks an explicit Ben approval disposition.",
+    "The focused tests reject stale bound digests, missing required approval-case coverage, missing W8-2A or W8-2B run-receipt binding and any attempt to pass from candidate assembly alone or from approval JSON owned by this child."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W8-4B.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/gates/verify-five-deal-approval-package.js",
+    "node --test tests/gates/five-deal-approval-package.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the approval-verification artefact created, the validation command run and one exact blocker only if repository evidence is insufficient to verify direct approval against the final candidate without changing approval ownership.",
+  "review_state": "drafted"
+}

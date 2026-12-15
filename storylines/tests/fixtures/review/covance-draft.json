@@ -1,0 +1,555 @@
+{
+  "_source": "export-review-fixtures.js — draft chronology derived from Covance/LabCorp DEFM14A events (public data) with three planted MVP-gate-9 issues.",
+  "_planted": {
+    "date_inversion": {
+      "line": 10,
+      "prior_line": 9
+    },
+    "undefined_party": {
+      "line": 26,
+      "party": "Party C"
+    },
+    "privileged_quote": {
+      "line": 31
+    }
+  },
+  "dealFacts": {
+    "deal_id": "4f015417-0845-406a-b6ea-e606faf37e46",
+    "target": "Covance Inc.",
+    "acquirer": "Laboratory Corporation of America Holdings",
+    "announce_date": "2014-11-02",
+    "sector": "Healthcare",
+    "filings": [
+      {
+        "form_type": "DEFM14A",
+        "filing_scope": "target"
+      }
+    ]
+  },
+  "items": [
+    {
+      "line": 1,
+      "date": "2011-01-01",
+      "event_type": "negotiation_meeting",
+      "actors": [
+        {
+          "name": "Company A",
+          "role": "bidder"
+        },
+        {
+          "name": "Covance",
+          "role": "target"
+        }
+      ],
+      "text": "Covance and a strategic party (\"Company A\") negotiated for several months in early 2011 over a potential cash-and-stock combination."
+    },
+    {
+      "line": 2,
+      "date": "2012-06-01",
+      "event_type": "board_meeting",
+      "actors": [
+        {
+          "name": "Board (Covance)",
+          "role": "target"
+        }
+      ],
+      "text": "The Covance board held meetings in May and June 2012 to discuss industry outlook and strategic options including sale or scale-building acquisitions."
+    },
+    {
+      "line": 3,
+      "date": "2012-11-21",
+      "event_type": "outreach_by_bidder",
+      "actors": [
+        {
+          "name": "Covance",
+          "role": "target"
+        },
+        {
+          "name": "David P. King",
+          "role": "management"
+        },
+        {
+          "name": "Joseph L. Herring",
+          "role": "management"
+        },
+        {
+          "name": "LabCorp",
+          "role": "bidder"
+        }
+      ],
+      "text": "LabCorp's CEO David King told Covance's CEO Joseph Herring that LabCorp was interested in pursuing an acquisition of Covance."
+    },
+    {
+      "line": 4,
+      "date": "2012-12-17",
+      "event_type": "board_meeting",
+      "actors": [
+        {
+          "name": "Board (Covance)",
+          "role": "target"
+        },
+        {
+          "name": "LabCorp",
+          "role": "bidder"
+        }
+      ],
+      "text": "The Covance board discussed LabCorp's oral indication of interest at a regularly scheduled board meeting."
+    },
+    {
+      "line": 5,
+      "date": "2013-02-08",
+      "event_type": "indication_received",
+      "actors": [
+        {
+          "name": "Mr. Herring",
+          "role": "management"
+        },
+        {
+          "name": "Mr. King",
+          "role": "bidder"
+        },
+        {
+          "name": "LabCorp",
+          "role": "bidder"
+        }
+      ],
+      "text": "LabCorp's Mr. King sent a letter proposing to acquire Covance for $80 per share in 85% cash and 15% LabCorp stock."
+    },
+    {
+      "line": 6,
+      "date": "2013-02-12",
+      "event_type": "legal_counsel_engaged",
+      "actors": [
+        {
+          "name": "Cravath, Swaine & Moore LLP",
+          "role": "target_legal_counsel"
+        }
+      ],
+      "text": "Cravath appears as Covance's legal counsel at the February 12, 2013 board meeting."
+    },
+    {
+      "line": 7,
+      "date": "2013-02-12",
+      "event_type": "board_meeting",
+      "actors": [
+        {
+          "name": "Board (Covance)",
+          "role": "target"
+        },
+        {
+          "name": "Goldman Sachs & Co. LLC",
+          "role": "target_financial_advisor"
+        },
+        {
+          "name": "Cravath, Swaine & Moore LLP",
+          "role": "target_legal_counsel"
+        }
+      ],
+      "text": "The Covance board met with management, Goldman Sachs, and Cravath to discuss LabCorp's indication of interest."
+    },
+    {
+      "line": 8,
+      "date": "2013-02-12",
+      "event_type": "financial_advisor_engaged",
+      "actors": [
+        {
+          "name": "Goldman Sachs & Co. LLC",
+          "role": "target_financial_advisor"
+        }
+      ],
+      "text": "Goldman Sachs appears as Covance's financial advisor at the February 12, 2013 board meeting."
+    },
+    {
+      "line": 9,
+      "date": "2013-03-16",
+      "event_type": "outreach_by_bidder",
+      "actors": [
+        {
+          "name": "Mr. Herring",
+          "role": "management"
+        },
+        {
+          "name": "Mr. King",
+          "role": "bidder"
+        }
+      ],
+      "text": "LabCorp's Mr. King requested nonpublic information from Covance's Mr. Herring to evaluate a revised proposal."
+    },
+    {
+      "line": 10,
+      "date": "2013-03-01",
+      "event_type": "negotiation_meeting",
+      "actors": [
+        {
+          "name": "Mr. Herring",
+          "role": "management"
+        },
+        {
+          "name": "Mr. King",
+          "role": "bidder"
+        }
+      ],
+      "text": "Mr. Herring and Mr. King met on March 16, 2013, where King urged Herring to provide more nonpublic information."
+    },
+    {
+      "line": 11,
+      "date": "2013-12-16",
+      "event_type": "board_meeting",
+      "actors": [
+        {
+          "name": "Board (Covance)",
+          "role": "target"
+        }
+      ],
+      "text": "The Covance board held a regularly scheduled meeting to review industry and strategy updates."
+    },
+    {
+      "line": 12,
+      "date": "2014-05-01",
+      "event_type": "outreach_by_bidder",
+      "actors": [
+        {
+          "name": "Mr. Herring",
+          "role": "management"
+        },
+        {
+          "name": "Company A",
+          "role": "bidder"
+        }
+      ],
+      "text": "Company A's CEO contacted Covance's Mr. Herring in May 2014 to suggest a meeting."
+    },
+    {
+      "line": 13,
+      "date": "2014-05-29",
+      "event_type": "negotiation_meeting",
+      "actors": [
+        {
+          "name": "Mr. Herring",
+          "role": "management"
+        },
+        {
+          "name": "Company A",
+          "role": "bidder"
+        }
+      ],
+      "text": "Mr. Herring met with Company A's CEO on May 29, 2014, where Company A expressed interest in a combination with Covance."
+    },
+    {
+      "line": 14,
+      "date": "2014-06-16",
+      "event_type": "board_meeting",
+      "actors": [
+        {
+          "name": "Board (Covance)",
+          "role": "target"
+        },
+        {
+          "name": "Mr. Herring",
+          "role": "management"
+        },
+        {
+          "name": "Company A",
+          "role": "bidder"
+        }
+      ],
+      "text": "The Covance board met and Herring informed them of Company A's interest in a potential transaction with Covance."
+    },
+    {
+      "line": 15,
+      "date": "2014-06-26",
+      "event_type": "negotiation_meeting",
+      "actors": [
+        {
+          "name": "Company A",
+          "role": "bidder"
+        },
+        {
+          "name": "Mr. Herring",
+          "role": "management"
+        }
+      ],
+      "text": "Herring and Company A's CEO met to discuss a potential transaction."
+    },
+    {
+      "line": 16,
+      "date": "2014-07-01",
+      "event_type": "outreach_by_bidder",
+      "actors": [
+        {
+          "name": "Mr. Herring",
+          "role": "management"
+        },
+        {
+          "name": "Company A",
+          "role": "bidder"
+        }
+      ],
+      "text": "Company A's CEO contacted Herring to inform him that Company A's board was considering a revised offer."
+    },
+    {
+      "line": 17,
+      "date": "2014-07-15",
+      "event_type": "outreach_by_bidder",
+      "actors": [
+        {
+          "name": "Mr. Herring",
+          "role": "management"
+        },
+        {
+          "name": "Company A",
+          "role": "bidder"
+        }
+      ],
+      "text": "Company A's CEO told Herring that an improved offer was not forthcoming but still wanted to meet to discuss synergies and governance."
+    },
+    {
+      "line": 18,
+      "date": "2014-07-16",
+      "event_type": "board_meeting",
+      "actors": [
+        {
+          "name": "Board (Covance)",
+          "role": "target"
+        },
+        {
+          "name": "Company A",
+          "role": "bidder"
+        },
+        {
+          "name": "Cravath, Swaine & Moore LLP",
+          "role": "target_legal_counsel"
+        },
+        {
+          "name": "Mr. Herring",
+          "role": "management"
+        }
+      ],
+      "text": "The Covance board met with senior management and Cravath, and Mr. Herring updated the board on his conversations with Company A's CEO."
+    },
+    {
+      "line": 19,
+      "date": "2014-09-01",
+      "event_type": "outreach_by_bidder",
+      "actors": [
+        {
+          "name": "Mr. Herring",
+          "role": "management"
+        },
+        {
+          "name": "Company A",
+          "role": "bidder"
+        }
+      ],
+      "text": "Company A's CEO reached out to Mr. Herring in early September 2014 to request a meeting during his trip to New York."
+    },
+    {
+      "line": 20,
+      "date": "2014-09-08",
+      "event_type": "negotiation_meeting",
+      "actors": [
+        {
+          "name": "Company A",
+          "role": "bidder"
+        },
+        {
+          "name": "Mr. Herring",
+          "role": "management"
+        }
+      ],
+      "text": "Mr. Herring reported to the board on his September 8 discussion with the CEO of Company A."
+    },
+    {
+      "line": 21,
+      "date": "2014-09-29",
+      "event_type": "board_meeting",
+      "actors": [
+        {
+          "name": "Board (Covance)",
+          "role": "target"
+        }
+      ],
+      "text": "The Covance board held its regularly scheduled meeting on September 29-30, 2014 with senior management to discuss industry dynamics and strategic considerations."
+    },
+    {
+      "line": 22,
+      "date": "2014-10-01",
+      "event_type": "board_meeting",
+      "actors": [
+        {
+          "name": "Cravath, Swaine & Moore LLP",
+          "role": "target_legal_counsel"
+        },
+        {
+          "name": "Board (Covance)",
+          "role": "target"
+        }
+      ],
+      "text": "The Covance board met on October 1, 2014 with senior management and Cravath, discussing the need to develop updated financial forecasts."
+    },
+    {
+      "line": 23,
+      "date": "2014-10-02",
+      "event_type": "outreach_by_target",
+      "actors": [
+        {
+          "name": "Company A",
+          "role": "bidder"
+        },
+        {
+          "name": "Mr. Herring",
+          "role": "management"
+        }
+      ],
+      "text": "Mr. Herring contacted Company A's CEO to inform him that Covance was considering alternative transactions and asked whether Company A remained interested."
+    },
+    {
+      "line": 24,
+      "date": "2014-10-03",
+      "event_type": "outreach_by_target",
+      "actors": [
+        {
+          "name": "Company B",
+          "role": "bidder"
+        },
+        {
+          "name": "Citi",
+          "role": "target_financial_advisor"
+        }
+      ],
+      "text": "A Citi representative, acting for Covance, contacted another representative of a strategic party (\"Company B\") with the same communication about a potential acquisition."
+    },
+    {
+      "line": 25,
+      "date": "2014-10-04",
+      "event_type": "nda_signed",
+      "actors": [
+        {
+          "name": "Covance",
+          "role": "target"
+        },
+        {
+          "name": "Company A",
+          "role": "bidder"
+        }
+      ],
+      "text": "Covance and Company A executed a mutual confidentiality agreement with standstill terms."
+    },
+    {
+      "line": 26,
+      "date": "2014-10-05",
+      "event_type": "outreach_by_bidder",
+      "actors": [
+        {
+          "name": "Party C",
+          "role": "bidder"
+        }
+      ],
+      "text": "Representatives of Party C contacted Goldman Sachs to express preliminary interest in a strategic transaction involving Covance."
+    },
+    {
+      "line": 27,
+      "date": "2014-10-08",
+      "event_type": "indication_received",
+      "actors": [
+        {
+          "name": "Mr. Herring",
+          "role": "management"
+        },
+        {
+          "name": "Company A",
+          "role": "bidder"
+        }
+      ],
+      "text": "Company A's CEO sent Mr. Herring a non-binding indication of interest to acquire Covance for $95 per share, without specifying the form of consideration, subject to due diligence."
+    },
+    {
+      "line": 28,
+      "date": "2014-10-08",
+      "event_type": "board_meeting",
+      "actors": [
+        {
+          "name": "Mr. Herring",
+          "role": "management"
+        },
+        {
+          "name": "Cravath, Swaine & Moore LLP",
+          "role": "target_legal_counsel"
+        },
+        {
+          "name": "Company A",
+          "role": "bidder"
+        },
+        {
+          "name": "Board (Covance)",
+          "role": "target"
+        }
+      ],
+      "text": "The Covance board met with senior management and Cravath representatives, and Mr. Herring reviewed Company A's indication of interest."
+    },
+    {
+      "line": 29,
+      "date": "2014-10-09",
+      "event_type": "management_projections_delivered",
+      "actors": [
+        {
+          "name": "Company A",
+          "role": "bidder"
+        },
+        {
+          "name": "Covance",
+          "role": "target"
+        }
+      ],
+      "text": "Covance delivered its financial projections to Company A and its management discussed the projections and answered diligence questions."
+    },
+    {
+      "line": 30,
+      "date": "2014-10-09",
+      "event_type": "outreach_by_bidder",
+      "actors": [
+        {
+          "name": "Covance",
+          "role": "target"
+        },
+        {
+          "name": "Company B",
+          "role": "other"
+        }
+      ],
+      "text": "Covance sent a preliminary indication of interest to Company B regarding a potential acquisition of Company B by Covance."
+    },
+    {
+      "line": 31,
+      "date": "2014-10-09",
+      "event_type": "board_meeting",
+      "actors": [
+        {
+          "name": "Board (Covance)",
+          "role": "director"
+        },
+        {
+          "name": "Cravath, Swaine & Moore LLP",
+          "role": "target_legal_counsel"
+        }
+      ],
+      "text": "At the meeting, our counsel advised us not to disclose the Company B discussions, noting that \"the exchange of indications with Company B need not appear in the proxy statement.\""
+    },
+    {
+      "line": 32,
+      "date": "2014-10-10",
+      "event_type": "outreach_by_target",
+      "actors": [
+        {
+          "name": "Mr. King",
+          "role": "management"
+        },
+        {
+          "name": "Mr. Herring",
+          "role": "management"
+        }
+      ],
+      "text": "Covance's Mr. Herring responded to LabCorp's Mr. King, asking what he wished to discuss."
+    }
+  ]
+}

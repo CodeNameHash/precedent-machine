@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'../..'),pins={},read=p=>{const file=path.join(root,p),bytes=fs.readFileSync(file);pins[p]=crypto.createHash('sha256').update(bytes).digest('hex');return JSON.parse(bytes);};
+const base='.extract-runs/qts-june6-detail-diagnostic-20261019/',packet=read(base+'packet.json'),response=read(base+'response.json'),ordinary=read(base+'ordinary-validation.json'),measured=read(base+'measured-model-run.json');read(base+'failure.json');
+const proposal=read('.extract-runs/qts-june6-meeting-detail-proposal-20261019.json'),basis=read('.extract-runs/qts-may14-restored-preview-20261019/basis.json'),bundle=read('.extract-runs/qts-extraction-completion-20261019/local-source-bundle.json');
+const selected=basis.fact_account.records.find(r=>r.record_ref.record_id===proposal.owner_record_ref.record_id);assert(selected);assert.deepEqual(selected.record_ref,proposal.owner_record_ref);assert.equal(selected.checks.human.state,'NOT_REVIEWED');assert(!['UNRESOLVED','CONFLICTING'].includes(selected.checks.model.state));
+const owner=packet.snapshot.candidates.find(c=>c.candidate_id===selected.record_ref.record_id);assert.deepEqual(selected.record.value,owner.value);
+const {deriveSameSourceMeetingDetail,prepareSameSourceMeetingDetailAddition}=require('../../lib/server/recorded-same-source-meeting-detail');
+const derivation=deriveSameSourceMeetingDetail({snapshot:packet.snapshot,request:packet.request,response,analysis_run_id:packet.analysis_run_id,model_run:measured,owner_binding:{candidate_id:owner.candidate_id,revision_id:selected.record_ref.selected_revision_id,value:owner.value,evidence:owner.evidence},canonical_document:bundle.package_document});
+assert.deepEqual(derivation.ordinary_output,ordinary);assert.equal(derivation.model_run.model_run_id,measured.model_run_id);
+const addition=prepareSameSourceMeetingDetailAddition({snapshot:packet.snapshot,derivation});
+const verify=()=>{for(const [p,h]of Object.entries(pins))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,p))).digest('hex'),h);};verify();
+const destination=path.join(root,'.extract-runs/qts-june6-same-source-derived-20261019-v3');assert(!fs.existsSync(destination));fs.mkdirSync(destination,{mode:0o700});
+const save=(name,value)=>fs.writeFileSync(path.join(destination,name+'.json'),JSON.stringify(value,null,2)+'\n',{flag:'wx',mode:0o600});
+save('derivation',derivation);save('draft-addition',addition);save('receipt',{schema:'qts-same-source-recorded-derivation/1',input_hashes:pins,derivation_id:derivation.derivation_id,correction_id:addition.correction_id,original_model_run_id:measured.model_run_id,original_failure_preserved:true,ordinary_state:'REFERENCE_UNRESOLVED',derived_state:'DRAFT_REFERENCE_DERIVED',provider_calls:0,selection:false,human_acceptance:false,publication:false});verify();console.log(JSON.stringify({destination,derivation_id:derivation.derivation_id,correction_id:addition.correction_id,proposed_value:addition.proposed_value,provider_calls:0}));

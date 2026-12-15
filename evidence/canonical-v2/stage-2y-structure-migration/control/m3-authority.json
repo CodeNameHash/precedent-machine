@@ -1,0 +1,465 @@
+{
+  "schema_version": "STAGE_2Y_M3_AUTHORITY/V1",
+  "authority_version": 2,
+  "authority_digest": "17bd15bd51d0a490168e4678d80cf0c653bdfa9e5e6150e5b01485801ad624da",
+  "stage": "M3",
+  "authority_state": "ACTIVE_FOR_SEVEN_AGREEMENT_SHADOW_AND_FINAL_M3_RECEIPT",
+  "authorised_scope": "SEVEN_AGREEMENT_SHADOW_CONTEXT_COMPILATION_DIAGNOSTICS_REVIEW_AND_FINAL_M3_RECEIPT",
+  "effect": "ADDITIVE_SHADOW_SEALED_JSON_ONLY",
+  "base_commit": "33137fd57bec3243757e90bb45f039ec182c3d1a",
+  "authorising_instruction": {
+    "m3": {
+      "author": "BEN_GOODCHILD",
+      "date": "2026-08-11",
+      "verbatim": "I authorise M3 as specified in section 8 of docs/core/PLAN.md. Start with the bounded TopBuild 6.2 shadow experiment. If that exact fixture passes and Sol confirms that the frozen technical contract has not changed, continue with the seven-agreement shadow M3 run and seal the M3 receipt. Do not call a model or Phase B route. Do not change the current extractor, selector, pins, baselines, database, product data, serving or publication. Stop and return to me only if two legally plausible scope readings remain."
+    },
+    "conditional_m4": {
+      "author": "BEN_GOODCHILD",
+      "date": "2026-08-11",
+      "verbatim": "I authorise M4 as specified in section 9 of docs/core/PLAN.md, but only after the final M3 receipt passes. M4 remains shadow-only. It may build the base AgreementAnalysis and complete-proposition validator, using Metsera 7.04 as the settled golden case. Other family schemas must remain SCHEMA_APPROVAL_PENDING. Do not call a model, change current states, render incomplete propositions, or affect product data, serving or publication. Stop on an unexpected claim change, an open-world increase, or a legally ambiguous required role.",
+      "activation_gate": "FINAL_M3_RECEIPT_LIFECYCLE_STATE_SEALED_AND_STATUS_PASS",
+      "current_state": "RECORDED_BUT_BLOCKED_PENDING_FINAL_M3_PASS",
+      "current_effects": 0
+    },
+    "legal_escalation_rule": "RETURN_TO_BEN_ONLY_IF_TWO_LEGALLY_PLAUSIBLE_SCOPE_READINGS_REMAIN"
+  },
+  "bindings": {
+    "checkpoints": {
+      "bounded_experiment_commit": "d6c2bce0f4f0673035090df621078e2950dd2b07",
+      "full_contract_checkpoint_commit": "33137fd57bec3243757e90bb45f039ec182c3d1a",
+      "authority_freeze_head": "33137fd57bec3243757e90bb45f039ec182c3d1a"
+    },
+    "m2_receipt": {
+      "path": "evidence/canonical-v2/stage-2y-structure-migration/receipts/stage-2y-structure-m2-agreement-index.json",
+      "byte_length": 20126,
+      "sha256": "dde0fdcf5f92c08c2522ea3847cd53450949691f93141a15b677d90b55819585",
+      "schema_version": "STAGE_2Y_STRUCTURE_MIGRATION_PACKET_RECEIPT/V1",
+      "stage": "M2",
+      "lifecycle_state": "SEALED",
+      "status": "PASS",
+      "output_set_digest": "5746d28d800d83f60619e947677f70d65c7c4daf902a88c4ec3515adf069be30"
+    },
+    "agreement_indexes": [
+      {
+        "agreement_id": "1d6bba9ac993f72340d048742f995eb515a50cdfadb9bc86b3f36847baed9116",
+        "agreement_index_id": "1400cec3b1e8f5a9eda6f1a02e7c059743c9ced6fe4f5fae7eea12f8364b4ec8",
+        "path": "evidence/canonical-v2/stage-2y-structure-migration/shadow/m2/1d6bba9ac993f72340d048742f995eb515a50cdfadb9bc86b3f36847baed9116.agreement-index.json",
+        "byte_length": 6293909,
+        "sha256": "e669bffcb6e697e75b2860cf96cbd22d159cc2ce45f63403459e534d43f36432",
+        "canonical_text_sha256": "30d929c76ab9cd2bddecf3f2df2f2ec107146c2ae31b241110c9923ef03e3be5",
+        "structural_policy_digest": "39c2972a1cd0e30989b6acd21bce120ca818d834f98a446abfa729f662cdac4c"
+      },
+      {
+        "agreement_id": "f783c4cdcaca4626c695d1c2c67924ccd8867eb066e16f17407ca64497ba778c",
+        "agreement_index_id": "158641104eed32537aa8e821eba55dcf5c23d7d4089dbacefc9feb1317abb129",
+        "path": "evidence/canonical-v2/stage-2y-structure-migration/shadow/m2/f783c4cdcaca4626c695d1c2c67924ccd8867eb066e16f17407ca64497ba778c.agreement-index.json",
+        "byte_length": 6685888,
+        "sha256": "b41da5e0fa4e005909f385c6240a59198af38018b471d85ea9f1d2d8f5e82903",
+        "canonical_text_sha256": "4ac7a2b193c291ca692fb1b5f082a245d02474c7db3136bfcebaf5bd7b686ca3",
+        "structural_policy_digest": "39c2972a1cd0e30989b6acd21bce120ca818d834f98a446abfa729f662cdac4c"
+      },
+      {
+        "agreement_id": "fb76ef57355bef7f05b3b8955f5f7da4f430964923fecce0c95156c6e0b04a5c",
+        "agreement_index_id": "2c0d477e56759b58d46c3abefc60f6195d097ea1609213b1a8eabc31d431ce23",
+        "path": "evidence/canonical-v2/stage-2y-structure-migration/shadow/m2/fb76ef57355bef7f05b3b8955f5f7da4f430964923fecce0c95156c6e0b04a5c.agreement-index.json",
+        "byte_length": 8346748,
+        "sha256": "74b52e7024d41d3ea75039d01a89f7512dcf0ac32fbb7db9c1b0065c4696347f",
+        "canonical_text_sha256": "0ce6bc29354f702c637693b9d6b8eeb989ce58ee72ef5337a90feb851460339e",
+        "structural_policy_digest": "39c2972a1cd0e30989b6acd21bce120ca818d834f98a446abfa729f662cdac4c"
+      },
+      {
+        "agreement_id": "06ec301641939fe0ac6e6ba598a33b40f16b1acc3ffb29109c7227b14bf1025a",
+        "agreement_index_id": "e50464fb97dbd7ead5afc66292a42e5c37f47d3ccdc87d5842df7abef666b3b2",
+        "path": "evidence/canonical-v2/stage-2y-structure-migration/shadow/m2/06ec301641939fe0ac6e6ba598a33b40f16b1acc3ffb29109c7227b14bf1025a.agreement-index.json",
+        "byte_length": 4631977,
+        "sha256": "06c649dec40e3391f1d1da16b7b6eed6392f736a1d80a775fc9a141aa803e6a9",
+        "canonical_text_sha256": "dcdbf66142d25cbe56ed2bc1fbd26939aaf86056bf34188176c48b5944d31c5e",
+        "structural_policy_digest": "39c2972a1cd0e30989b6acd21bce120ca818d834f98a446abfa729f662cdac4c"
+      },
+      {
+        "agreement_id": "08fd217ea2561699fd43cb6c75ee26c358c018084956322c92e1e19d7ecce154",
+        "agreement_index_id": "0a16f4f9c57c2c138b6154593a91e4dcd146f067d29877bf77f75508332fb469",
+        "path": "evidence/canonical-v2/stage-2y-structure-migration/shadow/m2/08fd217ea2561699fd43cb6c75ee26c358c018084956322c92e1e19d7ecce154.agreement-index.json",
+        "byte_length": 7421038,
+        "sha256": "db49bd11cfe25bfb10824d282df1152583980ad1a0f5bcca472c39425744d8d0",
+        "canonical_text_sha256": "a7d76e8a7f6efed945208b5870ddfa848438a7542806878bb2bc10646b557660",
+        "structural_policy_digest": "39c2972a1cd0e30989b6acd21bce120ca818d834f98a446abfa729f662cdac4c"
+      },
+      {
+        "agreement_id": "b74ed1f02f2e1385121b187cb0bb6dd8144ff18449149b6cf20182eede0eb363",
+        "agreement_index_id": "7e36ccac16a70c49e1c4815d4c20fd6815702c753d2c3cc23ab95a81c7756862",
+        "path": "evidence/canonical-v2/stage-2y-structure-migration/shadow/m2/b74ed1f02f2e1385121b187cb0bb6dd8144ff18449149b6cf20182eede0eb363.agreement-index.json",
+        "byte_length": 6542434,
+        "sha256": "4c5607a4c75f35f32bb08098a578cff70d926b4d0c72252e4af33964b29938e2",
+        "canonical_text_sha256": "ffee664a374a1c18c35dabb9458bcffc8e5014a305eefc184b102bbbe5bcc8f1",
+        "structural_policy_digest": "39c2972a1cd0e30989b6acd21bce120ca818d834f98a446abfa729f662cdac4c"
+      },
+      {
+        "agreement_id": "3888fa7618bbd9fd6530b657aaa18c7e85ff515acf80edb1fc78a190af86e9cb",
+        "agreement_index_id": "e5ca967c6d1af76f53fdd6bb0c402aef416272f7757fcdbaa11d3e8968d0c29a",
+        "path": "evidence/canonical-v2/stage-2y-structure-migration/shadow/m2/3888fa7618bbd9fd6530b657aaa18c7e85ff515acf80edb1fc78a190af86e9cb.agreement-index.json",
+        "byte_length": 7576859,
+        "sha256": "e8f03463e792220b421bf8ccae1cb9a55e8e05a41396c60512cf63ae50b031af",
+        "canonical_text_sha256": "7dfbb5bb90fa7034462e42496e9a5068fa2fa6ac55ba69f977cf7108378e7f5d",
+        "structural_policy_digest": "39c2972a1cd0e30989b6acd21bce120ca818d834f98a446abfa729f662cdac4c"
+      }
+    ],
+    "cohort_manifest": {
+      "path": "evidence/canonical-v2/stage-2y-structure-migration/control/cohort-agreements.json",
+      "byte_length": 22805,
+      "sha256": "0dd150d57da4894f30cd94df53c1983395abc98474b716332e71aa40375f2ecc",
+      "source_manifest_id": "57c92c68b3e3b0ce63c036ebb15effa892612a28c1b149bf6154e2989d058b30",
+      "agreement_ids": [
+        "1d6bba9ac993f72340d048742f995eb515a50cdfadb9bc86b3f36847baed9116",
+        "f783c4cdcaca4626c695d1c2c67924ccd8867eb066e16f17407ca64497ba778c",
+        "fb76ef57355bef7f05b3b8955f5f7da4f430964923fecce0c95156c6e0b04a5c",
+        "06ec301641939fe0ac6e6ba598a33b40f16b1acc3ffb29109c7227b14bf1025a",
+        "08fd217ea2561699fd43cb6c75ee26c358c018084956322c92e1e19d7ecce154",
+        "b74ed1f02f2e1385121b187cb0bb6dd8144ff18449149b6cf20182eede0eb363",
+        "3888fa7618bbd9fd6530b657aaa18c7e85ff515acf80edb1fc78a190af86e9cb"
+      ]
+    },
+    "control_manifest": {
+      "path": "evidence/canonical-v2/stage-2y-structure-migration/control/manifest.json",
+      "byte_length": 379235,
+      "sha256": "62fa3cb1f25a0e180da93bd94516637a119d4e99b6890f0d8321c9ea30b25a41"
+    },
+    "bounded_sol_gate": {
+      "path": "evidence/canonical-v2/stage-2y-structure-migration/reviews/stage-2y-structure-m3-bounded-sol-gate.json",
+      "byte_length": 10825,
+      "sha256": "22f9c9c9e24a5c9d2186aed26dea74b5b53f30824ba383c54f9bd235c01164bb",
+      "schema_version": "STAGE_2Y_STRUCTURE_M3_BOUNDED_SOL_GATE/V1",
+      "status": "APPROVED",
+      "verdict": "PASS"
+    },
+    "full_contract_review": {
+      "path": "evidence/canonical-v2/stage-2y-structure-migration/reviews/stage-2y-structure-m3-full-contract-sol-freeze.json",
+      "byte_length": 47361,
+      "sha256": "f870d4e5a8fed1752403aa33d68a3dad3bc09c6b47f21a1beb30509a5fb7dc16",
+      "schema_version": "STAGE_2Y_STRUCTURE_M3_FULL_CONTRACT_SOL_FREEZE/V1",
+      "review_id": "a2a13e83836fab4ba051a6cbda479b51a405dd53bb3b168300f27b793c1a2bbb",
+      "status": "APPROVED",
+      "verdict": "PASS"
+    },
+    "semantic_policy": {
+      "path": "evidence/canonical-v2/stage-2y-structure-migration/control/semantic-policy.json",
+      "byte_length": 126298,
+      "sha256": "d00b971f240a9d8d67f559533d685e9ad2801fdfd1e5986de810dbe803e58bdb",
+      "schema_version": "STAGE_2Y_SEMANTIC_POLICY/V1",
+      "policy_version": 2,
+      "policy_digest": "2538c810b5aee2ee3edc318e77abd2ceaee3a4e9a48929aec9ccdb28ab491d54"
+    },
+    "bounded_projection": {
+      "schema_version": "TOPBUILD_6_2_BOUNDED_PROJECTION/V1",
+      "content_id": "737fbd0c7ab3f3944e1344381faf6bcb656f66cc20467e018d5e668c9b7f2c3c",
+      "canonical_sha256_without_lf": "c3accf60dee6750fe0d7e9397022fbe4f700f399cf1449b2b208f611aa0ffd8e",
+      "canonical_sha256_with_lf": "85b5a2f33895de241b81db98ab7b26044d491621cb460934f275abf13bc21916",
+      "canonical_byte_length_without_lf": 65691,
+      "canonical_byte_length_with_lf": 65692
+    },
+    "implementation_and_output_binding_rule": "FINAL_M3_RECEIPT_MUST_BIND_SHA256_AND_BYTE_LENGTH_FOR_EVERY_PERMITTED_IMPLEMENTATION_FILE_AND_EVERY_PERSISTENT_OUTPUT"
+  },
+  "current_state_bindings": {
+    "baseline_manifest": {
+      "path": "evidence/canonical-v2/stage-2y-cd-baseline-manifest.json",
+      "byte_length": 68041,
+      "sha256": "634064b5a8f6c223edd1c3c2f4faa9ae0ab7be181a6b3d0ef086354eb37b7fe9"
+    },
+    "current_baseline": {
+      "path": "evidence/canonical-v2/stage-2y-cd-baseline.json",
+      "byte_length": 293218,
+      "sha256": "892d258699ab933051e135d66c9a515fadd7983f6d2e11e2e7d4804871424dcb"
+    },
+    "current_measurement": {
+      "path": "evidence/canonical-v2/stage-2y-cd-report.json",
+      "byte_length": 1222512,
+      "sha256": "63a6bd818edc1e77780261c021d3b9b33ec65ef483deee4ee1bc18b9582df4f3"
+    },
+    "current_rendered_rows": {
+      "path": "evidence/canonical-v2/stage-2y-n-rendered-rows.json",
+      "byte_length": 327082,
+      "sha256": "537b1f132f4fcfa7df50cc9536f68fc615a81c7334929b4cbb55fd70f2f884d4"
+    }
+  },
+  "permitted_changed_files": [
+    "evidence/canonical-v2/stage-2y-structure-migration/control/m3-authority.json",
+    "evidence/canonical-v2/stage-2y-structure-migration/control/semantic-policy.json",
+    "evidence/canonical-v2/stage-2y-structure-migration/reviews/stage-2y-structure-m3-full-contract-sol-freeze.json",
+    "lib/canonical-v2/context-compilation.js",
+    "tests/canonical-v2-context-compilation.test.js",
+    "scripts/stage-2y-context-compilation-shadow.mjs",
+    "scripts/stage-2y-context-compilation-m3-finalise.mjs",
+    "scripts/stage-2y-structure-migration-validate.mjs",
+    "evidence/canonical-v2/stage-2y-structure-migration/shadow/m3/1d6bba9ac993f72340d048742f995eb515a50cdfadb9bc86b3f36847baed9116.context-compilation.json",
+    "evidence/canonical-v2/stage-2y-structure-migration/shadow/m3/f783c4cdcaca4626c695d1c2c67924ccd8867eb066e16f17407ca64497ba778c.context-compilation.json",
+    "evidence/canonical-v2/stage-2y-structure-migration/shadow/m3/fb76ef57355bef7f05b3b8955f5f7da4f430964923fecce0c95156c6e0b04a5c.context-compilation.json",
+    "evidence/canonical-v2/stage-2y-structure-migration/shadow/m3/06ec301641939fe0ac6e6ba598a33b40f16b1acc3ffb29109c7227b14bf1025a.context-compilation.json",
+    "evidence/canonical-v2/stage-2y-structure-migration/shadow/m3/08fd217ea2561699fd43cb6c75ee26c358c018084956322c92e1e19d7ecce154.context-compilation.json",
+    "evidence/canonical-v2/stage-2y-structure-migration/shadow/m3/b74ed1f02f2e1385121b187cb0bb6dd8144ff18449149b6cf20182eede0eb363.context-compilation.json",
+    "evidence/canonical-v2/stage-2y-structure-migration/shadow/m3/3888fa7618bbd9fd6530b657aaa18c7e85ff515acf80edb1fc78a190af86e9cb.context-compilation.json",
+    "evidence/canonical-v2/stage-2y-structure-migration/shadow/m3/context-compilation-diagnostics.json",
+    "evidence/canonical-v2/stage-2y-structure-migration/receipts/stage-2y-structure-m3-context-compilation-draft.json",
+    "evidence/canonical-v2/stage-2y-structure-migration/reviews/stage-2y-structure-m3-sol-technical-review.json",
+    "evidence/canonical-v2/stage-2y-structure-migration/receipts/stage-2y-structure-m3-context-compilation.json"
+  ],
+  "permitted_command": {
+    "shadow_runner": {
+      "script": "scripts/stage-2y-context-compilation-shadow.mjs",
+      "cli_flags_exactly_once": [
+        "--authority",
+        "--m2-receipt",
+        "--control",
+        "--agreement-manifest",
+        "--index-root",
+        "--policy",
+        "--output-root"
+      ],
+      "agreement_order": [
+        "1d6bba9ac993f72340d048742f995eb515a50cdfadb9bc86b3f36847baed9116",
+        "f783c4cdcaca4626c695d1c2c67924ccd8867eb066e16f17407ca64497ba778c",
+        "fb76ef57355bef7f05b3b8955f5f7da4f430964923fecce0c95156c6e0b04a5c",
+        "06ec301641939fe0ac6e6ba598a33b40f16b1acc3ffb29109c7227b14bf1025a",
+        "08fd217ea2561699fd43cb6c75ee26c358c018084956322c92e1e19d7ecce154",
+        "b74ed1f02f2e1385121b187cb0bb6dd8144ff18449149b6cf20182eede0eb363",
+        "3888fa7618bbd9fd6530b657aaa18c7e85ff515acf80edb1fc78a190af86e9cb"
+      ],
+      "output_root": "evidence/canonical-v2/stage-2y-structure-migration/shadow/m3"
+    },
+    "tests": "node --test tests/canonical-v2-context-compilation.test.js",
+    "finaliser": {
+      "script": "scripts/stage-2y-context-compilation-m3-finalise.mjs",
+      "required_output": "evidence/canonical-v2/stage-2y-structure-migration/receipts/stage-2y-structure-m3-context-compilation.json"
+    },
+    "validator": {
+      "script": "scripts/stage-2y-structure-migration-validate.mjs",
+      "required_receipt": "evidence/canonical-v2/stage-2y-structure-migration/receipts/stage-2y-structure-m3-context-compilation.json"
+    }
+  },
+  "command_run_limit": {
+    "shadow_runner": 2,
+    "finaliser": 1,
+    "validator_after_finaliser": 1,
+    "tests": "AS_REQUIRED_WITHOUT_MUTATING_NON_TAP_STATE"
+  },
+  "corrective_shadow_runner_authorisation": {
+    "status": "AUTHORISED_ONCE_FOR_PROCESS_INVOCATION_2",
+    "total_shadow_runner_process_invocation_limit": 2,
+    "effectful_shadow_run_limit": 1,
+    "invocation_1": {
+      "status": "CONSUMED_FAILED_PRE_EFFECT",
+      "failure_stage": "VALIDATE_POLICY",
+      "failure_reason": "RUNNER_REQUIRED_NONEXISTENT_PREDECESSOR_TRUST_ROOT_MEMBER_M2_RECEIPT_SHA256_INSTEAD_OF_SEALED_SHA256",
+      "runner_control_flow_proof": "VALIDATE_POLICY_PRECEDES_M2_RECEIPT_READ_INPUT_ROOT_VALIDATION_OUTPUT_ROOT_INVENTORY_COMPILATION_MKDIR_AND_ALL_WRITES",
+      "m2_receipt_reads": 0,
+      "context_compilations": 0,
+      "directory_creations": 0,
+      "persistent_output_writes": 0,
+      "draft_receipt_writes": 0,
+      "prohibited_effects": 0
+    },
+    "invocation_2": {
+      "status": "ONLY_REMAINING_AUTHORISED_SHADOW_RUNNER_INVOCATION",
+      "required_fix": "VALIDATE_POLICY_READS_POLICY_INPUT_CONTRACT_PREDECESSOR_TRUST_ROOT_SHA256",
+      "forbidden_member": "m2_receipt_sha256",
+      "required_targeted_test": "shadow runner accepts the sealed predecessor trust-root binding",
+      "targeted_test_result": "PASS",
+      "targeted_test_duration_milliseconds": 5,
+      "must_use_permitted_command_shadow_runner_EXACTLY_ONCE_cli_contract": true,
+      "must_complete_all_preflight_checks_before_any_write": true,
+      "divergent_existing_output_overwrite_forbidden": true
+    },
+    "invocation_3_or_later": "NOT_AUTHORISED",
+    "legal_or_semantic_rule_change": false,
+    "ben_escalation_required": false
+  },
+  "permitted_output": {
+    "kind": "SEALED_ADDITIVE_SHADOW_CONTEXT_COMPILATIONS_DIAGNOSTICS_AND_M3_RECEIPTS_ONLY",
+    "schema_version": "CONTEXT_COMPILATION/V1",
+    "output_root": "evidence/canonical-v2/stage-2y-structure-migration/shadow/m3",
+    "context_compilation_paths": [
+      "evidence/canonical-v2/stage-2y-structure-migration/shadow/m3/1d6bba9ac993f72340d048742f995eb515a50cdfadb9bc86b3f36847baed9116.context-compilation.json",
+      "evidence/canonical-v2/stage-2y-structure-migration/shadow/m3/f783c4cdcaca4626c695d1c2c67924ccd8867eb066e16f17407ca64497ba778c.context-compilation.json",
+      "evidence/canonical-v2/stage-2y-structure-migration/shadow/m3/fb76ef57355bef7f05b3b8955f5f7da4f430964923fecce0c95156c6e0b04a5c.context-compilation.json",
+      "evidence/canonical-v2/stage-2y-structure-migration/shadow/m3/06ec301641939fe0ac6e6ba598a33b40f16b1acc3ffb29109c7227b14bf1025a.context-compilation.json",
+      "evidence/canonical-v2/stage-2y-structure-migration/shadow/m3/08fd217ea2561699fd43cb6c75ee26c358c018084956322c92e1e19d7ecce154.context-compilation.json",
+      "evidence/canonical-v2/stage-2y-structure-migration/shadow/m3/b74ed1f02f2e1385121b187cb0bb6dd8144ff18449149b6cf20182eede0eb363.context-compilation.json",
+      "evidence/canonical-v2/stage-2y-structure-migration/shadow/m3/3888fa7618bbd9fd6530b657aaa18c7e85ff515acf80edb1fc78a190af86e9cb.context-compilation.json"
+    ],
+    "diagnostics_path": "evidence/canonical-v2/stage-2y-structure-migration/shadow/m3/context-compilation-diagnostics.json",
+    "diagnostics_schema_version": "STAGE_2Y_M3_CONTEXT_DIAGNOSTICS/V1",
+    "draft_receipt_path": "evidence/canonical-v2/stage-2y-structure-migration/receipts/stage-2y-structure-m3-context-compilation-draft.json",
+    "technical_review_path": "evidence/canonical-v2/stage-2y-structure-migration/reviews/stage-2y-structure-m3-sol-technical-review.json",
+    "final_receipt_path": "evidence/canonical-v2/stage-2y-structure-migration/receipts/stage-2y-structure-m3-context-compilation.json",
+    "final_receipt_schema_version": "STAGE_2Y_STRUCTURE_MIGRATION_PACKET_RECEIPT/V1",
+    "overwrite_rule": "CREATE_IF_ABSENT_OR_REQUIRE_BYTE_IDENTICAL_IF_PRESENT"
+  },
+  "experiment_binding": {
+    "experiment_id": "TOPBUILD_6_2_CHAPEAU_INHERITANCE/V1",
+    "shared_parent_node_occurrence_id": "aba8638fecd2e57e5b079313e56379fbe8727764830af1b011c37525cbad28dd",
+    "chapeau_node_occurrence_id": "8807b25eb5ce3da6a2a6d0f014f5930becc74921e722316337b60e76fc283096",
+    "chapeau_span": {
+      "coordinate_system": "UTF8_CANONICAL_TEXT_HALF_OPEN",
+      "start_byte": 364423,
+      "end_byte": 364547,
+      "text_sha256": "a48f2e266c0e917d58e697dd37a9add4b75cffecac2a8fafb5f193ddd63def22"
+    },
+    "ordered_limb_node_occurrence_ids": [
+      "20800cde2e005201e9182939b5ea73785f0e25b4b3051b0695cba9a52e1f1cd7",
+      "81fff54644db6c9cdd8dc553c389a464489ed04e2a993a8df46c25e5f327636b",
+      "492c594ec9814564bf30d5657ea5d774b760aabe20acbd29f02c61d763b74d4d",
+      "e1491fafffa0d5e77e4e703aeac3c211e2bc48518dcd05a6bc32572cebe11c9d"
+    ],
+    "inherited_facts": [
+      {
+        "role": "OBJECT",
+        "value": "This Agreement",
+        "source_span": [
+          364423,
+          364437
+        ]
+      },
+      {
+        "role": "MODAL",
+        "value": "may",
+        "source_span": [
+          364438,
+          364441
+        ]
+      },
+      {
+        "role": "VERB",
+        "value": "be terminated",
+        "source_span": [
+          364442,
+          364455
+        ]
+      },
+      {
+        "role": "TIME",
+        "value": "at any time prior to the Titanium Merger Effective Time",
+        "source_span": [
+          364456,
+          364511
+        ]
+      },
+      {
+        "role": "ACTOR",
+        "value": "either Parent or the Company",
+        "source_span": [
+          364515,
+          364543
+        ]
+      },
+      {
+        "role": "CONNECTIVE",
+        "value": "if",
+        "source_span": [
+          364544,
+          364546
+        ]
+      }
+    ],
+    "expected_fact_count": 24,
+    "expected_scope_edge_count": 24,
+    "local_qualification_node_occurrence_ids": [
+      "3ec9665fb69c128973815664167bd850be0f4d25d3b5c2d0cbe8f404902fd8c8",
+      "460996c5e2936d40712046653018df828228f7e493eadbde51e16a155bc25fe5"
+    ],
+    "sibling_qualification_scope_edges_expected": 0
+  },
+  "sol_contract_freeze": {
+    "reviewer_role": "SOL",
+    "status": "FROZEN_FULL_M3_CONTRACT",
+    "review_id": "a2a13e83836fab4ba051a6cbda479b51a405dd53bb3b168300f27b793c1a2bbb",
+    "review_sha256": "f870d4e5a8fed1752403aa33d68a3dad3bc09c6b47f21a1beb30509a5fb7dc16",
+    "policy_digest": "2538c810b5aee2ee3edc318e77abd2ceaee3a4e9a48929aec9ccdb28ab491d54",
+    "independent_module_audit": "PASS",
+    "testability_audit": "PASS",
+    "ben_legal_escalation_required": false,
+    "frozen_contracts": [
+      "PRIVATE_INTERFACE",
+      "ALL_MEMBER_SCHEMAS",
+      "IDENTITY_DOMAINS_AND_PAYLOADS",
+      "ORDERING",
+      "FOCUS_DERIVATION",
+      "CAPTURE_AND_SCOPE_RULES",
+      "QUALIFICATION_RULINGS",
+      "REFERENCE_AND_DEFINITION_RESOLUTION",
+      "PARTY_TOPOLOGY_AND_TIME",
+      "AMBIGUITY_RESIDUAL_AND_DIAGNOSTIC_CONSTRUCTION",
+      "RUNNER",
+      "RECEIPT",
+      "BOUNDED_PROJECTION_PRESERVATION"
+    ]
+  },
+  "post_experiment_sol_gate": {
+    "status": "PASS",
+    "bounded_gate_sha256": "22f9c9c9e24a5c9d2186aed26dea74b5b53f30824ba383c54f9bd235c01164bb",
+    "bounded_projection_content_id": "737fbd0c7ab3f3944e1344381faf6bcb656f66cc20467e018d5e668c9b7f2c3c",
+    "full_contract_review_id": "a2a13e83836fab4ba051a6cbda479b51a405dd53bb3b168300f27b793c1a2bbb",
+    "semantic_policy_digest": "2538c810b5aee2ee3edc318e77abd2ceaee3a4e9a48929aec9ccdb28ab491d54",
+    "seven_agreement_runner_authorised_by_this_file": true,
+    "seven_agreement_persistent_outputs_authorised_by_this_file": true,
+    "m3_final_receipt_authorised_by_this_file": true,
+    "m4_activation_authorised_by_this_file": false
+  },
+  "prohibitions": {
+    "model_calls": 0,
+    "phase_b_route_calls": 0,
+    "network_calls": 0,
+    "external_access_authorisation": "NONE",
+    "current_extractor_changes": 0,
+    "current_selector_changes": 0,
+    "structure_selector": "current",
+    "context_selector": "current",
+    "analysis_selector": "current",
+    "projection_selector": "current",
+    "pin_changes": 0,
+    "baseline_changes": 0,
+    "database_target": "NONE",
+    "database_writes": 0,
+    "product_writes": 0,
+    "serving_changes": 0,
+    "publication_authorisation": "NONE",
+    "release_receipts_created": 0,
+    "m0_m1_m2_sealed_artefact_mutations": 0,
+    "phase_b_status": "DEFERRED_LOCKED",
+    "m4_or_later_stage_active": false,
+    "conditional_m4_instruction_recorded": true,
+    "m4_activation_state": "BLOCKED_PENDING_FINAL_M3_PASS",
+    "m4_effects_during_m3": 0
+  },
+  "zero_effect_expectations": {
+    "current_claims_unchanged": true,
+    "current_rows_unchanged": true,
+    "current_open_world_unchanged": true,
+    "current_extractors_unchanged": true,
+    "current_selectors_unchanged": true,
+    "pins_unchanged": true,
+    "baselines_unchanged": true,
+    "database_unchanged": true,
+    "product_data_unchanged": true,
+    "serving_unchanged": true,
+    "publication_unchanged": true,
+    "model_calls": 0,
+    "phase_b_route_calls": 0,
+    "network_calls": 0
+  },
+  "stop_conditions": [
+    "TWO_LEGALLY_PLAUSIBLE_SCOPE_READINGS_REMAIN",
+    "M2_CHANGE_REQUIRED",
+    "FROZEN_SHARED_CONTRACT_CHANGE_REQUIRED",
+    "IDENTITY_OR_DIGEST_RULE_INCOMPLETE",
+    "UNBOUND_OR_CHANGED_INPUT",
+    "UNAUTHORISED_FILE_CHANGE",
+    "UNAUTHORISED_PERSISTENT_OUTPUT",
+    "UNEXPECTED_CLAIM_CHANGE",
+    "OPEN_WORLD_INCREASE",
+    "ANY_PROHIBITED_EFFECT"
+  ],
+  "rollback": {
+    "command": "git revert --no-edit <M3_IMPLEMENTATION_COMMIT_SHA>",
+    "result": "NOT_RUN_ADDITIVE_SHADOW_ONLY",
+    "required_postcondition": "ALL_CURRENT_STATE_BINDINGS_MATCH"
+  }
+}

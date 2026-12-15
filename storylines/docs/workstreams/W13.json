@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W13",
+  "title": "2010-present corpus expansion programme",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w13-2010-present-corpus-expansion",
+  "owner": "corpus expansion integration owner",
+  "goal": "Run the governed 2010-present public-corpus expansion as a programme group with separate governance, engine-safety and reconciliation branches, so tranche execution is generated from one frozen plan rather than treated as one hand-run leaf task.",
+  "user_visible_result": "The programme gets one non-executable parent brief that freezes the public-corpus boundary, proves restart-safe batch mechanics and preserves the future DA-RU package interface, while closing only when every included member is accepted exactly once with validated evidence under one frozen universe, plan and later adopted DA-RU receipt.",
+  "in_scope": [
+    "Define W13 as a programme group rather than an executable batch branch.",
+    "Bind W13 completion to fixed child briefs for universe freeze, engine safety and final reconciliation.",
+    "State that tranche instances are generated later from the frozen plan and are not hand-authored workstream briefs.",
+    "Require a governed universe with included and excluded members, an exact tranche partition, a repository-bound later DA-RU delivery receipt and evidence-backed per-member accepted state before W13 can complete.",
+    "Keep W13 focused on governed expansion mechanics rather than public-release judgement, new module scope or roadmap editing."
+  ],
+  "out_of_scope": [
+    "Executing corpus batches directly from the W13 parent brief.",
+    "Hand-authoring generated tranche briefs inside docs/workstreams.",
+    "Changing the governed 2010-present inclusion rule without a separate reviewed decision.",
+    "Final public release acceptance, which remains in W14.",
+    "Roadmap, validator, test or code edits outside the owned W13 family briefs."
+  ],
+  "files_owned": [
+    "docs/workstreams/W13.json"
+  ],
+  "files_read_only": [
+    "docs/PLAN.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/FEATURES.json",
+    "docs/workstreams/W11.json",
+    "docs/workstreams/W12.json",
+    "docs/workstreams/W14.json",
+    "docs/workstreams/W13-1.json",
+    "docs/workstreams/W13-2.json",
+    "docs/workstreams/W13-3.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "PLAN dated 2026-09-03: W13 expands the governed 2010-present public corpus after W11 and W12, and its duration must come from W12 measured outputs rather than invented throughput.",
+    "PRODUCT dated 2026-09-03: the exact 2010-present inclusion policy remains a governed product decision and must stay separate from batch mechanics.",
+    "TECHNICAL-SPEC dated 2026-09-03: corpus and package outputs use typed state, pinned digests, replay-safe evidence and explicit readiness or failure records.",
+    "`DA-RU` is a Deal Storylines placeholder for the Deal Terms package for every frozen included public-universe member. No adopted Precedent Machine milestone exists yet, so it cannot count before Ben approves public Deal Terms expansion and a later producer branch is adopted.",
+    "DA-RP is only the shared 50 and is insufficient for W13 execution closeout or final package membership proof.",
+    "One content-addressed receipt below `docs/reports/external-delivery-receipts/DA-RU/` must bind the numbered producer claim, package, verifier and passing consumer verification before W13 final reconciliation can close."
+  ],
+  "interfaces": [
+    "A programme group is a parent brief that coordinates child completion and does not itself execute the runtime branch work.",
+    "A frozen universe binds `db/crosswalk/public-corpus-selection.json` by recomputed digest and records every source candidate with its included or excluded disposition, reason and evidence reference.",
+    "A frozen plan binds that universe by path and digest and partitions every included member exactly once into stable tranche identifiers. Example: W13-T001 stays W13-T001 across restart or repair.",
+    "A tranche instance is generated metadata from the frozen plan, not a hand-authored workstream brief.",
+    "Only per-member `accepted` is ready for parent completion. Missing, review, repair, exclusion-at-runtime, source-missing and failure states all block completion.",
+    "W13-1 freezes the universe and emits the exact package request before DA-RU is ready. W13-2 may run Deal Storylines tranche work in parallel, but any member that lacks Deal Terms coverage stays in a blocking state.",
+    "W13 completes only when the frozen universe, exact tranche partition, DA-RU receipt and package manifest, every per-member evidence digest, every generated result and final reconciliation all agree."
+  ],
+  "start_after": [
+    "W11",
+    "W12"
+  ],
+  "completion_requires": [],
+  "decision_requires": [
+    "D-PUBLIC-INCLUSION"
+  ],
+  "required_outputs": [
+    "A parent W13 programme brief that delegates execution to fixed children and later generated tranche instances.",
+    "A documented completion contract that binds the governed universe, exact tranche partition, real DA-RU receipt and package manifest, evidence-backed per-member results and final reconciliation.",
+    "A brief-level split with non-overlapping ownership across universe freeze, engine safety and final reconciliation."
+  ],
+  "acceptance_criteria": [
+    "The W13 parent brief cannot execute corpus batches directly and does not claim ownership of tranche runtime code or evidence paths owned by its children.",
+    "The W13 parent brief states that tranche instances are generated later from the frozen plan and are not hand-authored workstream briefs.",
+    "The W13 completion contract requires every generated tranche in the frozen plan and exactly one evidence-backed `accepted` result for every included transaction.",
+    "The contract rejects one-deal or partial completion, a frozen public universe below the 250 members already proved at W12, missing, duplicate and out-of-universe members, blocking states, stale or unsafe artefacts and a DA-RU receipt or package-manifest mismatch.",
+    "The W13 parent brief does not invent throughput, tranche count or calendar duration beyond what measured W12 outputs will later supply through the roadmap."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W13.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run and one exact blocker only if repository evidence is insufficient to define the W13 parent completion contract around generated tranche instances, exact-once coverage and pinned DA-RU identity without changing roadmap or runtime code.",
+  "review_state": "drafted"
+}

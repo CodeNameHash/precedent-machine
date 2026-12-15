@@ -30,7 +30,9 @@
 
 import { NextResponse } from 'next/server';
 import { decideAccess } from './lib/auth/gate';
+import { shouldOpenResearchHome } from './lib/research/seed-home';
 import { siteRouteAction } from './lib/research/site-routes';
+import { OWNER_RELEASE } from './lib/research/release-scope';
 
 export const config = {
   // Standard Next.js exclusion for framework-internal asset requests.
@@ -45,17 +47,27 @@ export const config = {
 export default async function middleware(request) {
   const { pathname } = request.nextUrl;
 
-  const scope = siteRouteAction(pathname);
+  // The owner release (lib/research/release-scope.js) withdraws retired
+  // routes before session handling; the mixed application serves them all.
+  const scope = OWNER_RELEASE ? siteRouteAction(pathname) : 'continue';
   if (scope === 'gone') return new NextResponse(null, { status: 404, headers: { 'Cache-Control': 'private, no-store' } });
 
   const decision = await decideAccess({
     pathname,
     cookieHeader: request.headers.get('cookie'),
+    authorizationHeader: request.headers.get('authorization'),
     env: process.env,
   });
 
   if (decision.allow && scope === 'redirect') return NextResponse.redirect(new URL('/', request.url), 307);
-  if (decision.allow) return NextResponse.next();
+  if (decision.allow) {
+    if (shouldOpenResearchHome(pathname, request.nextUrl.search, decision.claims?.sub)) {
+      const response = NextResponse.redirect(new URL('/research/seed', request.url), 307);
+      response.headers.set('Cache-Control', 'private, no-store');
+      return response;
+    }
+    return NextResponse.next();
+  }
 
   if (pathname.startsWith('/api/')) {
     const misconfigured = decision.reason === 'not-configured';

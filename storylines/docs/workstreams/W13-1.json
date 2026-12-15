@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W13-1",
+  "title": "Frozen public-universe plan",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w13-1-frozen-public-universe-plan",
+  "owner": "corpus planning agent",
+  "goal": "Freeze the governed 2010-present public-deal universe, emit the exact DA-RU placeholder package request for every frozen included member, and produce one stable exact-partition tranche plan before any execution can count toward W13 completion.",
+  "user_visible_result": "The programme gets one machine-readable frozen universe with typed inclusion and exclusion reasons and evidence, one exact DA-RU placeholder package request for the frozen included set and stable tranche identifiers that later generated results must follow exactly.",
+  "in_scope": [
+    "Apply the governed public-corpus rule to define the included and excluded universe for W13 execution.",
+    "Write `db/crosswalk/public-corpus-selection.json` as the governed source set and bind its recomputed digest from `docs/reports/w13-frozen-universe.json`.",
+    "Record the inclusion-rule version and every source candidate in the frozen universe with included or excluded disposition, reason and evidence path plus digest.",
+    "Write `docs/reports/w13-tranche-plan.json` as an exact partition of all included members with stable tranche identifiers.",
+    "Write `docs/reports/w13-deal-terms-package-request.json` as the exact Deal Terms package request for the frozen included set under placeholder dependency `DA-RU`.",
+    "Record machine-readable inclusion, exclusion and tranche-planning outputs without executing the tranche runtime."
+  ],
+  "out_of_scope": [
+    "Executing tranche batches.",
+    "Implementing restart or replay mechanics outside planning outputs.",
+    "Final reconciliation or parent completion reduction.",
+    "Changing the governed inclusion rule as part of planning.",
+    "Waiting for DA-RU delivery before freezing the public universe."
+  ],
+  "files_owned": [
+    "lib/corpus-expansion/planner.js",
+    "db/crosswalk/public-corpus-selection.json",
+    "docs/reports/w13-frozen-universe.json",
+    "docs/reports/w13-tranche-plan.json",
+    "docs/reports/w13-deal-terms-package-request.json",
+    "tests/w13-corpus-expansion/w13-1-universe-plan.test.js",
+    "tests/fixtures/corpus-expansion/universe-plan/**",
+    "docs/workstreams/W13-1.json"
+  ],
+  "files_read_only": [
+    "docs/PLAN.md",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/workstreams/W12.json",
+    "docs/workstreams/W13.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/reports/external-delivery-receipts/DA-RP/**",
+    "docs/reports/external-delivery-receipts/DA-RU/**",
+    "scripts/corpus/expand-2010-present.js",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "PLAN dated 2026-09-03: W13 uses W12 measured outputs but does not invent throughput or calendar duration inside the brief.",
+    "PRODUCT dated 2026-09-03: the 2010-present inclusion policy remains a governed decision and must be applied as written rather than changed in planning code.",
+    "TECHNICAL-SPEC dated 2026-09-03: package and corpus outputs need pinned identity, typed state and reproducible evidence.",
+    "`DA-RU` is a Deal Storylines placeholder for the Deal Terms package for every frozen included public-universe member. No adopted Precedent Machine milestone exists yet.",
+    "DA-RP is only the shared 50 and is insufficient for W13 package coverage."
+  ],
+  "interfaces": [
+    "A frozen universe binds the governed source selection by safe path and recomputed digest and accounts for every source candidate as included or excluded with a typed reason and evidence reference.",
+    "A tranche plan binds the universe path and digest and partitions every included transaction exactly once. Example: the same included transaction cannot move from W13-T001 to W13-T004 unless a new plan and digest are created.",
+    "An exact package request is the machine-readable statement of which included member IDs the later external producer must cover under placeholder dependency `DA-RU`. It is not proof that the package already exists.",
+    "Generated tranche instances must derive only from the frozen plan. They are not hand-authored briefs."
+  ],
+  "start_after": [
+    "W11",
+    "W12"
+  ],
+  "completion_requires": [],
+  "decision_requires": [
+    "D-PUBLIC-INCLUSION"
+  ],
+  "required_outputs": [
+    "A machine-readable frozen public-corpus universe with typed inclusion and exclusion reasons and evidence references.",
+    "A machine-readable tranche plan with stable tranche identifiers and an exact partition of all included members.",
+    "A machine-readable exact DA-RU package request for the same frozen included member set."
+  ],
+  "acceptance_criteria": [
+    "Every member of the governed source selection is recorded exactly once as included or excluded, with a typed reason and validated evidence reference; no extra member is allowed.",
+    "The frozen outputs do not wait for DA-RU delivery and do not treat DA-RP as sufficient package coverage.",
+    "The DA-RU package request matches the frozen included member set exactly.",
+    "The frozen universe contains at least the 250 members already proved at W12, and the tranche plan partitions every included transaction exactly once with no excluded or unknown transaction.",
+    "W13-1 does not execute batch runtime work or invent throughput, tranche count duration or public launch timing beyond the frozen plan artefacts."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W13-1.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w13-corpus-expansion/w13-1-universe-plan.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the frozen-universe and DA-RU package-request artefact identities produced and one exact blocker only if repository evidence is insufficient to freeze the public universe without changing the governed inclusion rule.",
+  "review_state": "drafted"
+}

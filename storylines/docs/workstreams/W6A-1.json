@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6A-1",
+  "title": "Manifest schema and validator",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6a-1-manifest-schema-validator",
+  "owner": "proof-manifest contract agent",
+  "goal": "Build the first W6A child by defining the mechanical contract for the reviewed proof-source manifest, including exact filing identity, exact document identity, reviewed role labels, reviewed relationship labels, typed missing states and validator coverage, without choosing any real filings or deciding which 50 transactions belong in the corpus.",
+  "user_visible_result": "W6A has one exact manifest schema and validator that can reject malformed proof rows before any lawyer review starts, so later W6A children record reviewed filings and documents in one stable format.",
+  "in_scope": [
+    "Define the manifest row shape for one reviewed proof document record. It must preserve transaction identity, filing identity, optional document identity, reviewed document role, review outcome and relationship labels.",
+    "Define the exact identity fields for a filing and for a filing document. Example: filer CIK plus accession number identify the SEC filing, while SEC sequence and SEC document name identify one filed document inside that filing.",
+    "Define typed review and source-gap states needed by later W6A children. Example: included, excluded, duplicate, wrong_deal and source_missing are review outcomes, while missing_expected_document is a typed gap state.",
+    "Define the reviewed relationship label vocabulary for proof work only. It must keep filing amendment, filing supplement, exhibit attachment, instrument amendment, document restatement and duplicate bytes separate. Every directed relationship names earlier and later source identities, effective scope and review evidence.",
+    "Define a typed source-kind union for SEC submissions, SEC filing members and W3A-approved non-SEC official sources. Each kind has its own required identity fields, and an official-source row cannot satisfy an SEC-source requirement.",
+    "Keep per-source rows separate from transaction summaries. One transaction can and normally will contain several filing and document rows.",
+    "Add validator tests and invalid examples that prove the schema rejects missing identity, collapsed relationship labels and silent omission of typed source gaps."
+  ],
+  "out_of_scope": [
+    "Choosing the fixed 50 transactions, which belongs to W6A-2.",
+    "Manual selection of real filings, exhibits or reviewed role labels for any deal, which belongs to W6A-3.",
+    "Review notes, exclusions and final reviewed outcomes for real rows, which belong to W6A-4.",
+    "Downstream extraction handshakes and consumer fixtures, which belong to W6A-5.",
+    "Any automated SEC discovery, binding, amendment classification or completeness logic."
+  ],
+  "files_owned": [
+    "db/crosswalk/proof-source-manifest.schema.json",
+    "scripts/validate-proof-source-manifest.js",
+    "tests/proof-source-manifest.test.js",
+    "tests/proof-source-manifest-schema.test.js",
+    "tests/fixtures/proof-source-manifest/valid/**",
+    "tests/fixtures/proof-source-manifest/invalid/**",
+    "docs/workstreams/W6A-1.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/PROOF-CORPUS-PROPOSAL.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/FEATURES.json"
+  ],
+  "pinned_inputs": [
+    "W6A parent brief dated 2026-09-03: the first 50 deals use manual lawyer-reviewed filing and exhibit selection, not automated discovery.",
+    "DECISIONS dated 2026-09-03: each proof deal must have exact filer CIKs, accession numbers, SEC document names, document roles and known amendment relationships before extraction starts.",
+    "TECHNICAL-SPEC dated 2026-09-03: the proof manifest distinguishes filing identity from document identity, and it keeps filing amendments separate from instrument amendments.",
+    "PROOF-CORPUS-PROPOSAL dated 2026-09-03 remains proposed_not_approved. W6A-1 may define the manifest shape for future approved rows, but it must not treat the proposal as already approved transaction truth.",
+    "A-0008 delivered ten producer selection rows. Their amendment_status remains NOT_EXAMINED, and Deal Storylines still must fill target_cik, transaction_anchor and ordinal. The schema must therefore allow governed unresolved or not-examined producer-selection fields without forcing invented admission, amendment or approval claims."
+  ],
+  "interfaces": [
+    "A manifest row is the sealed reviewed record for one proof document or typed gap. It must be valid before later W6A children can add real data.",
+    "Filing identity and document identity stay separate. A filing may contain many documents, and one document role must never stand in for the filing identity.",
+    "Reviewed relationship labels in W6A are legal-review labels for the proof corpus. Later post-proof automation may compare itself against these labels, but W6A-1 does not define machine classifiers.",
+    "Typed source gaps must be explicit rows or explicit states. A missing expected proxy supplement is not the same as no issue found.",
+    "W6A-1 owns only the contract and validator seam. Later W6A children must consume this seam rather than inventing local manifest fields."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W6A-1 brief that defines the reviewed proof-source manifest schema, validator inputs and typed row states.",
+    "A validator contract that can reject malformed proof-source rows before manual selection and review data are accepted.",
+    "Fixture coverage that proves filing identity, document identity, reviewed relationship labels and typed source gaps stay separate."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6A-1 owns the mechanical manifest contract only and does not choose transactions or real filings.",
+    "The brief requires exact filing identity and exact document identity fields, and keeps them separate.",
+    "The brief defines distinct reviewed relationship labels for filing amendment, filing supplement, exhibit attachment, instrument amendment, document restatement and duplicate bytes.",
+    "The brief requires typed source-gap or source-missing states instead of silent omission.",
+    "The validator rejects reversed or dangling relationship endpoints, missing relationship evidence, missing effective scope and replacement by deletion.",
+    "The tests accept several source rows for one transaction and reject a one-row-per-transaction shortcut.",
+    "The owned files do not overlap W6A-2 through W6A-5 owned files."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6A-1.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-proof-source-manifest.js db/crosswalk/proof-source-manifest.json",
+    "node --test tests/proof-source-manifest-schema.test.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact manifest row fields and typed states implemented, the validator and fixture commands run with outcomes, and one exact blocker only if repository evidence is insufficient to define a non-overlapping manifest field boundary.",
+  "review_state": "drafted"
+}

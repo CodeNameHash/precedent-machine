@@ -1,0 +1,23 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const available=fs.existsSync('.extract-runs/kcs-three-details-compiled-20261019/compiled.json');
+test('three KCS source details preserve prior reader, every card and remaining source holds',{skip:!available},async()=>{
+ const {registration,artifact}=require('../lib/server/registered-kcs-three-details-reading'),old=require('../lib/server/registered-kcs-source33-reading').registration;
+ const api=require('../lib/server/registered-combined-reading-runtime'),runtime=api.createRegisteredCombinedReadingRuntime(),selection=api.selectionOf(registration);
+ assert.deepEqual(api.registeredReadingForRevision(old.reading_revision),old);assert.deepEqual(api.registeredReadingForRevision(registration.reading_revision),registration);
+ const page=await runtime.readPage(selection),prior=await runtime.readPage(api.selectionOf(old)),normalise=value=>typeof value==='string'&&value.startsWith('combined-event-claim:')?'ACCOUNT_BOUND_CLAIM_ID':Array.isArray(value)?value.map(normalise):value&&typeof value==='object'?Object.fromEntries(Object.entries(value).map(([key,item])=>[key,normalise(item)])):value;
+ assert.equal(page.preview.draft.events.length,180);
+ assert.deepEqual(normalise(page.preview.draft.events.map(e=>e.card)),normalise(prior.preview.draft.events.map(e=>e.card)));
+ assert.equal(page.preview.viewSelections.standalone_activities.length,4);
+ for(const [view,count]of Object.entries({process:3,documents:9,advisers:9}))assert.equal(page.preview.viewSelections[view].length,count);
+ assert.deepEqual(page.preview.viewSelections.process,prior.preview.viewSelections.process);
+ const compiled=JSON.parse(fs.readFileSync(artifact.compiled.path));
+ const financing=compiled.event_details.find(row=>row.event.event_id==='occurrence:d602b722ca806d61b02d2875c32cd4419880b2d8d4c2632d866e738f0412eda3').proposal.reported_source_context;
+ assert.equal(financing.length,1);assert.equal(financing[0].heading,'Reported financing context');assert(financing[0].text.includes('Party A believed'));assert(financing[0].text.includes('had not engaged in any recent discussions'));assert.deepEqual(financing[0].source_indices,[38]);
+ const aug=compiled.event_details.find(e=>e.event.event_id==='occurrence:e716ad0270fa336b2e5f0023f586aef56547282466ccdc3fe7225d77bc3f18aa');
+ assert(JSON.stringify(aug).includes('CPRL would remit $1.4 billion'));assert(JSON.stringify(aug).includes('refund the full amount'));assert(!JSON.stringify(aug.event).includes('selected reimbursement evidence begins mid-sentence'));
+ const sept=compiled.event_details.find(e=>e.event.event_id==='occurrence:a57be849f1f7f979fa9768ab551c8637c36781a12f9b6b3349e36d43ec7417fa');assert(JSON.stringify(sept).includes('investor feedback'));assert(!JSON.stringify(sept.event).includes('No selected record evidence covers that discussion'));
+ for(const term of ['classification_review','proposal_source_context_reviews','original_held_record','membership_quotation_derivations'])assert(!JSON.stringify(compiled.preview).includes(term));
+ const search=require('../lib/server/registered-combined-reading-search').createRegisteredCombinedReadingSearchRuntime(),metadata=await search.metadata(selection);assert.equal(metadata.recordCount,508);assert.equal(metadata.passageCount,99);
+ const result=await search.search(selection,{index:metadata.indexId,q:'credit committee',mode:'passages'});assert(JSON.stringify(result).includes('credit committee'));
+});

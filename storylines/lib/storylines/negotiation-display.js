@@ -14,6 +14,8 @@ function structuredTerms(terms=[]) {
       if(/following a recommendation change/i.test(text))add('Fee trigger','Termination following a recommendation change by the paying party’s Board');
     } else if(/fiduciary termination fees were (\$[\d,.]+ million) each/i.test(text)) {
       add('Fiduciary fee · each party',text.match(/fees were (\$[\d,.]+ million)/i)[1]);
+      if(/removed Marvell.s regulatory termination fee/i.test(text))add('Regulatory fee · Marvell','Removed');
+      if(/fee for failure to obtain Marvell shareholder approval/i.test(text))add('Shareholder rejection fee · Marvell','Removed');
     } else if(/\$[\d,.]+ million fiduciary termination fees payable by each/i.test(text)) {
       add('Fiduciary fee · each party',text.match(/(\$[\d,.]+ million) fiduciary/i)[1]);
       const regulatory=text.match(/(\$[\d,.]+ million) regulatory termination fee payable by (\w+)/i);

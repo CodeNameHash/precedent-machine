@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deal-storylines.local/schemas/w10-approval-case-catalogue-v1.json",
+  "title": "W10 fixed approval-case catalogue",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "catalogue_id", "proof_features_source", "cases"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "w10_approval_case_catalogue"},
+    "catalogue_id": {"const": "W10-APPROVAL-CASES/V1"},
+    "proof_features_source": {"$ref": "#/$defs/featuresReference"},
+    "cases": {
+      "type": "array",
+      "prefixItems": [
+        {"$ref": "#/$defs/overview"},
+        {"$ref": "#/$defs/documents"},
+        {"$ref": "#/$defs/dealTerms"},
+        {"$ref": "#/$defs/saleProcess"},
+        {"$ref": "#/$defs/opinionsProjections"},
+        {"$ref": "#/$defs/managementInterests"},
+        {"$ref": "#/$defs/search"},
+        {"$ref": "#/$defs/comparison"},
+        {"$ref": "#/$defs/evidence"},
+        {"$ref": "#/$defs/corrections"},
+        {"$ref": "#/$defs/status"},
+        {"$ref": "#/$defs/admin"},
+        {"$ref": "#/$defs/security"},
+        {"$ref": "#/$defs/wholeCorpus"}
+      ],
+      "items": false,
+      "minItems": 14,
+      "maxItems": 14
+    }
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "featuresReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "digest"],
+      "properties": {
+        "path": {"const": "docs/core/FEATURES.json"},
+        "digest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "baseCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approval_case_id", "label", "required", "coverage_scope", "feature_ids", "acceptance_rule"],
+      "properties": {
+        "approval_case_id": {"type": "string", "minLength": 1},
+        "label": {"type": "string", "minLength": 1},
+        "required": {"const": true},
+        "coverage_scope": {"enum": ["every_deal", "whole_corpus"]},
+        "feature_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "acceptance_rule": {"type": "string", "minLength": 1}
+      }
+    },
+    "overview": {"allOf": [{"$ref": "#/$defs/baseCase"}, {"properties": {"approval_case_id": {"const": "overview"}, "coverage_scope": {"const": "every_deal"}}}]},
+    "documents": {"allOf": [{"$ref": "#/$defs/baseCase"}, {"properties": {"approval_case_id": {"const": "documents"}, "coverage_scope": {"const": "every_deal"}}}]},
+    "dealTerms": {"allOf": [{"$ref": "#/$defs/baseCase"}, {"properties": {"approval_case_id": {"const": "deal-terms"}, "coverage_scope": {"const": "every_deal"}}}]},
+    "saleProcess": {"allOf": [{"$ref": "#/$defs/baseCase"}, {"properties": {"approval_case_id": {"const": "sale-process"}, "coverage_scope": {"const": "every_deal"}}}]},
+    "opinionsProjections": {"allOf": [{"$ref": "#/$defs/baseCase"}, {"properties": {"approval_case_id": {"const": "opinions-projections"}, "coverage_scope": {"const": "every_deal"}}}]},
+    "managementInterests": {"allOf": [{"$ref": "#/$defs/baseCase"}, {"properties": {"approval_case_id": {"const": "management-interests"}, "coverage_scope": {"const": "every_deal"}}}]},
+    "search": {"allOf": [{"$ref": "#/$defs/baseCase"}, {"properties": {"approval_case_id": {"const": "search"}, "coverage_scope": {"const": "whole_corpus"}}}]},
+    "comparison": {"allOf": [{"$ref": "#/$defs/baseCase"}, {"properties": {"approval_case_id": {"const": "comparison"}, "coverage_scope": {"const": "whole_corpus"}}}]},
+    "evidence": {"allOf": [{"$ref": "#/$defs/baseCase"}, {"properties": {"approval_case_id": {"const": "evidence"}, "coverage_scope": {"const": "every_deal"}}}]},
+    "corrections": {"allOf": [{"$ref": "#/$defs/baseCase"}, {"properties": {"approval_case_id": {"const": "corrections"}, "coverage_scope": {"const": "every_deal"}}}]},
+    "status": {"allOf": [{"$ref": "#/$defs/baseCase"}, {"properties": {"approval_case_id": {"const": "status"}, "coverage_scope": {"const": "every_deal"}}}]},
+    "admin": {"allOf": [{"$ref": "#/$defs/baseCase"}, {"properties": {"approval_case_id": {"const": "admin"}, "coverage_scope": {"const": "whole_corpus"}}}]},
+    "security": {"allOf": [{"$ref": "#/$defs/baseCase"}, {"properties": {"approval_case_id": {"const": "security"}, "coverage_scope": {"const": "whole_corpus"}}}]},
+    "wholeCorpus": {"allOf": [{"$ref": "#/$defs/baseCase"}, {"properties": {"approval_case_id": {"const": "whole-corpus-integrity"}, "coverage_scope": {"const": "whole_corpus"}}}]}
+  }
+}

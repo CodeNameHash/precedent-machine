@@ -1,0 +1,502 @@
+[
+  {
+    "id": "offer-price-recital",
+    "retained": "Resolve the eligible common-share Offer Price against its cash tender recital.",
+    "alternative": "Read the operative conversion section and generic closure alone.",
+    "test": "tests/product-phase-1.test.js",
+    "test_pattern": "tender merger",
+    "module": "lib/product/source-context.js",
+    "original": "const needsOfferPrice = Boolean(offerConversion);",
+    "replacement": "const needsOfferPrice = false;"
+  },
+  {
+    "id": "introduction-pointer",
+    "retained": "Require a unique agreement glossary pointer to source consideration in the introduction.",
+    "alternative": "Use the first inline consideration without confirming its glossary pointer.",
+    "test": "tests/product-phase-1.test.js",
+    "test_pattern": "common-share conversion",
+    "module": "lib/product/source-context.js",
+    "original": "if (pointers.length !== 1) return [];",
+    "replacement": "if (pointers.length > 1) return [];"
+  },
+  {
+    "id": "eligible-share-class",
+    "retained": "Restrict opening-price recovery to the outstanding common-share clause.",
+    "alternative": "Treat an equity award converted using the same reference as a common share.",
+    "test": "tests/product-phase-1.test.js",
+    "test_pattern": "common-share conversion",
+    "module": "lib/product/source-context.js",
+    "original": "(?:outstanding Share|Share outstanding)",
+    "replacement": "(?:outstanding Share|Share outstanding|Company Option|Share subject to such option)"
+  },
+  {
+    "id": "ambiguous-price",
+    "retained": "Withhold a supplementary price on duplicate tender declarations.",
+    "alternative": "Pick the first matching recital, including when a second exists.",
+    "test": "tests/product-phase-1.test.js",
+    "test_pattern": "tender merger",
+    "module": "lib/product/source-context.js",
+    "original": "if (definitions.length !== 1) return [];",
+    "replacement": "if (!definitions.length) return [];"
+  },
+  {
+    "id": "zero-padded-crossref",
+    "retained": "Compare the numerical reference while retaining its authored identity.",
+    "alternative": "Require the same printed digits in every reference.",
+    "test": "tests/product-phase-1.test.js",
+    "test_pattern": "zero-padded",
+    "module": "lib/product/source-context.js",
+    "original": "normalizedReference(authoredReference(node.reference)) === normalized",
+    "replacement": "authoredReference(node.reference) === candidate"
+  },
+  {
+    "id": "local-instrument-first",
+    "retained": "Prefer a reference target in its own instrument when the number is reused.",
+    "alternative": "Choose the first same-numbered section across the entire source.",
+    "test": "tests/product-phase-1.test.js",
+    "test_pattern": "nearest-scope",
+    "module": "lib/product/source-context.js",
+    "original": "if (localMatches.length === 1) return localMatches[0];",
+    "replacement": "if (matches.length) return matches[0];"
+  },
+  {
+    "id": "external-exchange-manual",
+    "retained": "Recognize an external exchange manual named immediately after a reference.",
+    "alternative": "Treat exchange listing citations as agreement sections.",
+    "test": "tests/product-phase-1.test.js",
+    "test_pattern": "external regulatory",
+    "module": "lib/product/agreement-structure.js",
+    "original": "/^\\s+of\\s+the\\s+New York Stock Exchange Listed Company Manual\\b/i.test(suffix)",
+    "replacement": "false"
+  },
+  {
+    "id": "external-defined-instrument",
+    "retained": "Resolve expressly named outside instruments against the agreement definitions.",
+    "alternative": "Treat every reference into a separately defined agreement as internal.",
+    "test": "tests/product-phase-1.test.js",
+    "test_pattern": "separately defined",
+    "module": "lib/product/agreement-structure.js",
+    "original": "|| separatelyDefinedDocument;",
+    "replacement": ";"
+  },
+  {
+    "id": "internal-document-alias",
+    "retained": "Keep self-referential definitions internal.",
+    "alternative": "Allow a definition of this agreement to prove a separate instrument.",
+    "test": "tests/product-phase-1.test.js",
+    "test_pattern": "separately defined",
+    "module": "lib/product/agreement-structure.js",
+    "original": "if (/^this\\b",
+    "replacement": "if (/^excluded-impossible-token\\b"
+  },
+  {
+    "id": "unique-target-fact",
+    "retained": "Demand a unique source-backed target occurrence.",
+    "alternative": "Select the first eligible target when there are several.",
+    "test": "tests/product-cross-section-relationship-resolver.test.js",
+    "test_pattern": "ambiguous or missing",
+    "module": "lib/product/cross-section-relationship-resolver.js",
+    "original": "if (matches.length !== 1)",
+    "replacement": "if (matches.length === 0)"
+  },
+  {
+    "id": "per-subtype-relationship",
+    "retained": "Enforce the relationship vocabulary of the originating legal subtype.",
+    "alternative": "Allow every relationship known to the general taxonomy.",
+    "test": "tests/product-cross-section-relationship-resolver.test.js",
+    "test_pattern": "forbidden relationship",
+    "module": "lib/product/cross-section-relationship-resolver.js",
+    "original": "if (!subtype?.relationships?.includes(candidate.relationship_type))",
+    "replacement": "if (!subtype)"
+  },
+  {
+    "id": "wholly-contained-target",
+    "retained": "Require the target fact to cite the whole target locator.",
+    "alternative": "Accept an overlapping fragment of the termination provision.",
+    "test": "tests/product-cross-section-relationship-resolver.test.js",
+    "test_pattern": "partial target overlap",
+    "module": "lib/product/cross-section-relationship-resolver.js",
+    "original": "rangeContains(evidence, locator)",
+    "replacement": "rangesOverlap(evidence, locator)"
+  },
+  {
+    "id": "all-relationship-quotes",
+    "retained": "Hold the proposed cross-link when part of its evidence fails to resolve.",
+    "alternative": "Retain a cross-link if at least one source quote resolves.",
+    "test": "tests/product-cross-section-relationship-resolver.test.js",
+    "test_pattern": "partial target overlap",
+    "module": "lib/product/cross-section-relationship-resolver.js",
+    "original": "&& candidate.relationship_evidence_complete !== false",
+    "replacement": ""
+  },
+  {
+    "id": "fee-payer-actor",
+    "retained": "Cross-check a fee payer code against its one explicit cited payer role.",
+    "alternative": "Rely on agreement between the label and code even when both were flipped.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "fee readouts",
+    "module": "lib/product/fact-conclusions.js",
+    "original": "if (role) {\n        const stated = role[1].toUpperCase();",
+    "replacement": "if (false) {\n        const stated = role[1].toUpperCase();"
+  },
+  {
+    "id": "row-specific-vocabulary",
+    "retained": "Limit a code to the rows for which its legal meaning applies.",
+    "alternative": "Accept a code anywhere within the same vocabulary column.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "C13:",
+    "module": "lib/product/fact-conclusions.js",
+    "original": "} else if (column.vocabulary_by_row &&",
+    "replacement": "} else if (false && column.vocabulary_by_row &&"
+  },
+  {
+    "id": "evidence-currency",
+    "retained": "Match the extracted amount and its currency to the same parse.",
+    "alternative": "Compare the numeric face amount only.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "fee readouts",
+    "module": "lib/product/fact-conclusions.js",
+    "original": " && parsed.unit === cell.value.unit",
+    "replacement": ""
+  },
+  {
+    "id": "quoted-value",
+    "retained": "Reparse the numeric value from the cited words.",
+    "alternative": "Accept any proposed value in the right unit.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "does not match the cited",
+    "module": "lib/product/fact-conclusions.js",
+    "original": " && parsed.canonical === cell.value.canonical",
+    "replacement": ""
+  },
+  {
+    "id": "fact-owned-evidence",
+    "retained": "Require a component cited by a cell to belong to the same fact.",
+    "alternative": "Ignore a citation to an absent or foreign component.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "citing a component from another",
+    "module": "lib/product/fact-conclusions.js",
+    "original": "if (!component) { problems.push(`${where}: component ${componentId} is not part of this fact`); continue; }",
+    "replacement": "if (!component) continue;"
+  },
+  {
+    "id": "conditional-awards",
+    "retained": "Detect evidence that contradicts a fully vested acceleration code.",
+    "alternative": "Accept vocabulary membership without cross-checking service conditions.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "C15:",
+    "module": "lib/product/fact-conclusions.js",
+    "original": "if (contradiction) problems.push",
+    "replacement": "if (false) problems.push"
+  },
+  {
+    "id": "multi-qualifier-cells",
+    "retained": "Represent distinct knowledge and materiality codes in one column.",
+    "alternative": "Allow only a single qualifier in the column.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "two distinct codes",
+    "module": "lib/product/fact-conclusions.js",
+    "original": "&& !(column && column.render === 'vocabulary'",
+    "replacement": "&& !(false && column && column.render === 'vocabulary'"
+  },
+  {
+    "id": "table-family",
+    "retained": "Bind each explicit table to the fact family it accepts.",
+    "alternative": "Treat any existing table as eligible for every family.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "tableForFact resolves",
+    "module": "lib/product/fact-conclusions.js",
+    "original": "if (!(found.section.v2_family_keys",
+    "replacement": "if (false && !(found.section.v2_family_keys"
+  },
+  {
+    "id": "appendix-as-fact",
+    "retained": "Exclude reference appendices from eligible legal fact tables.",
+    "alternative": "Expose the definition appendix as an extractable fact table.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "defined-terms reference appendix",
+    "module": "lib/product/fact-conclusions.js",
+    "original": "!section.excluded_from_fact_tables",
+    "replacement": "true"
+  },
+  {
+    "id": "table-subtype",
+    "retained": "Restrict equity and other special tables to eligible subtypes.",
+    "alternative": "Treat every fact in the parent family as fitting a restricted table.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "exchange-mechanics",
+    "module": "lib/product/fact-conclusions.js",
+    "original": "if (Array.isArray(table.only_subtype_keys)",
+    "replacement": "if (false && Array.isArray(table.only_subtype_keys)"
+  },
+  {
+    "id": "derived-columns",
+    "retained": "Source appraisal rights from their own provision via the derived column.",
+    "alternative": "Allow an extractor to code the derived column from another fact.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "exchange-mechanics",
+    "module": "lib/product/fact-conclusions.js",
+    "original": "if (column.derived && (!Array.isArray(column.derived.rows) || column.derived.rows.includes(conclusions.row_label)))",
+    "replacement": "if (false)"
+  },
+  {
+    "id": "open-vs-fixed-rows",
+    "retained": "Enforce the fixed row catalogue only for closed lists.",
+    "alternative": "Permit any invented row even on a fixed list.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "fixed-list table",
+    "module": "lib/product/fact-conclusions.js",
+    "original": "return legal.includes(rowLabel) ? null",
+    "replacement": "return true ? null"
+  },
+  {
+    "id": "whole-merger-form-basis",
+    "retained": "Require all available basis components for the merger form.",
+    "alternative": "Accept the merging party alone as proof of transaction form.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "C10:",
+    "module": "lib/product/fact-conclusions.js",
+    "original": "if (missing.length) problems.push",
+    "replacement": "if (false) problems.push"
+  },
+  {
+    "id": "conditional-autofill",
+    "retained": "Fill an omitted legal value only from a unique eligible value candidate.",
+    "alternative": "Take the first candidate when two separate values are plausible.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "omitted value column is not completed",
+    "module": "lib/product/fact-conclusions.js",
+    "original": "if (candidates.length !== 1) continue;",
+    "replacement": "if (!candidates.length) continue;"
+  },
+  {
+    "id": "column-type-value",
+    "retained": "Parse a payment or period by its column semantics as well as the component type.",
+    "alternative": "Use only the component label, even when a trigger states a period.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "C3:",
+    "module": "lib/product/fact-conclusions.js",
+    "original": "const kinds = [...new Set([column.value_kind, component.kind].filter(Boolean))];",
+    "replacement": "const kinds = [component.kind];"
+  },
+  {
+    "id": "verbatim-substrings",
+    "retained": "Allow a contiguous run of whole words inside a cited component.",
+    "alternative": "Require every verbatim cell to equal the entire quoted component.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "C4: a verbatim cell",
+    "module": "lib/product/fact-conclusions.js",
+    "original": "if (index < 0) return false;",
+    "replacement": "if (index < 0 || componentText !== cellText) return false;"
+  },
+  {
+    "id": "punctuation-in-joined-quotes",
+    "retained": "Allow verified words to span punctuation at the join of cited components.",
+    "alternative": "Require an exact raw string across the join.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "tolerates the punctuation",
+    "module": "lib/product/fact-conclusions.js",
+    "original": "&& !citedRun(citedComponents, cell.text)",
+    "replacement": ""
+  },
+  {
+    "id": "as-drafted-projection",
+    "retained": "Use the fact words for as-drafted cells with source components.",
+    "alternative": "Require redundant cell text even when the renderer takes its wording from the fact.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "as-drafted cell needs only",
+    "module": "lib/product/fact-conclusions.js",
+    "original": "if (column.display === 'fact_text') { /* cited components suffice */ }",
+    "replacement": "if (false) {}"
+  },
+  {
+    "id": "no-reps-maker",
+    "retained": "Read the maker of the disclaimed representations in a negative acknowledgement.",
+    "alternative": "Assign the disclaimer to the first party named by the sentence.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "side_rows places",
+    "module": "lib/product/fact-conclusions.js",
+    "original": "side = (negated && sideAt(negated[1])) || (disclaimer && sideAt(disclaimer[1])) || sideAt(statement);",
+    "replacement": "side = sideAt(statement);"
+  },
+  {
+    "id": "general-exceptions",
+    "retained": "Keep introduction-wide exception codes off individual representation rows.",
+    "alternative": "Pass those general qualifiers through to every representation row.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "stripIntroRowCodes",
+    "module": "lib/product/fact-conclusions.js",
+    "original": "!introRowOnlyCodes(table, column).has(cell.code)",
+    "replacement": "true"
+  },
+  {
+    "id": "no-shop-savings",
+    "retained": "Look for the stated exception on the no-shop savings clause.",
+    "alternative": "Use fact-type defaults alone, omitting a specific exception row.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "defaultConclusions places the no-shop savings",
+    "module": "lib/product/fact-conclusions.js",
+    "original": "if (!pattern.test(words)) continue;",
+    "replacement": "continue;"
+  },
+  {
+    "id": "duty-intensity",
+    "retained": "Read the stated urgency or obligation before refining a broad code.",
+    "alternative": "Leave the parent code regardless of an explicit immediacy or appeals qualifier.",
+    "test": "tests/product-fact-conclusions.test.js",
+    "test_pattern": "refineCodesByWords sharpens",
+    "module": "lib/product/fact-conclusions.js",
+    "original": "if (!inWords) continue;",
+    "replacement": "continue;"
+  },
+  {
+    "id": "review-item-filter",
+    "retained": "Compare actual comments and decisions, preserving pending items that have a comment.",
+    "alternative": "Require a decision and discard pending written findings.",
+    "test": "tests/product-review-comparison.test.js",
+    "test_pattern": "only items with",
+    "module": "lib/product/review-comparison.js",
+    "original": "return hasComment || hasDecision;",
+    "replacement": "return hasDecision;"
+  },
+  {
+    "id": "same-section-review",
+    "retained": "Prefer candidates in the originally reviewed section.",
+    "alternative": "Match to any fact that cites the same bytes elsewhere.",
+    "test": "tests/product-review-comparison.test.js",
+    "test_pattern": "structure_node_id match",
+    "module": "lib/product/review-comparison.js",
+    "original": "const candidates = sameNode.length ? sameNode : facts;",
+    "replacement": "const candidates = facts;"
+  },
+  {
+    "id": "partial-review-status",
+    "retained": "Distinguish minority overlap from a matched review item.",
+    "alternative": "Promote every positive overlap to matched.",
+    "test": "tests/product-review-comparison.test.js",
+    "test_pattern": "PARTIAL status",
+    "module": "lib/product/review-comparison.js",
+    "original": "if (share >= 0.5)",
+    "replacement": "if (share > 0)"
+  },
+  {
+    "id": "union-overlap",
+    "retained": "Union nested component and citation byte ranges before computing coverage.",
+    "alternative": "Add the overlap of every nested range independently.",
+    "test": "tests/product-review-comparison.test.js",
+    "test_pattern": "MATCHED status for full",
+    "module": "lib/product/review-comparison.js",
+    "original": "if (last && start <= last[1])",
+    "replacement": "if (false)"
+  },
+  {
+    "id": "SEC-page-footer",
+    "retained": "Keep a printed page number in the sentence it interrupts.",
+    "alternative": "Treat each numbered page footer as the end of an obligation.",
+    "test": "tests/product-uncited-sentences.test.js",
+    "test_pattern": "page footer",
+    "module": "lib/product/uncited-sentences.js",
+    "original": "if (abbreviation || footer)",
+    "replacement": "if (abbreviation)"
+  },
+  {
+    "id": "abbreviated-regulator",
+    "retained": "Recognize abbreviation-final periods within the same obligation.",
+    "alternative": "Split regulatory names such as U.S. at the last period.",
+    "test": "tests/product-uncited-sentences.test.js",
+    "test_pattern": "an abbreviation and a page footer",
+    "module": "lib/product/uncited-sentences.js",
+    "original": "if (abbreviation || footer)",
+    "replacement": "if (footer)"
+  },
+  {
+    "id": "held-quote-visibility",
+    "retained": "Recognize a held fact’s verbatim words after offsets have been lost.",
+    "alternative": "Assume only facts with byte offsets have read the sentence.",
+    "test": "tests/product-uncited-sentences.test.js",
+    "test_pattern": "held fact whose",
+    "module": "lib/product/uncited-sentences.js",
+    "original": "texts.push(component.text.trim());",
+    "replacement": "continue;"
+  },
+  {
+    "id": "operative-verbs",
+    "retained": "Recognize an express undertaking or indemnity while excluding bare headings.",
+    "alternative": "Count only traditional shall/must/will language.",
+    "test": "tests/product-uncited-sentences.test.js",
+    "test_pattern": "obligation verbs",
+    "module": "lib/product/uncited-sentences.js",
+    "original": "OPERATIVE_VERB.test(sentence.text)",
+    "replacement": "/\\b(?:shall|must|will)\\b/i.test(sentence.text)"
+  },
+  {
+    "id": "operative-section-scope",
+    "retained": "Keep ancillary exhibit and article introduction text out of the uncited-operative-sections read.",
+    "alternative": "Report operative language in the exhibits and chapeau as uncovered main sections.",
+    "test": "tests/product-uncited-sentences.test.js",
+    "test_pattern": "skips introductions",
+    "module": "lib/product/uncited-sentences.js",
+    "original": "if (!reference || /-INTRO$/.test(reference) || reference.includes('::') || /^(?:Exhibit|Annex)-/i.test(reference)) continue;",
+    "replacement": "if (!reference) continue;"
+  },
+  {
+    "id": "held-vs-absent",
+    "retained": "Identify a held proposal before treating a section as lacking the fact.",
+    "alternative": "Treat a held fact as an absent answer.",
+    "test": "tests/product-unresolved-fact-types.test.js",
+    "test_pattern": "a never-extracted section",
+    "module": "lib/product/unresolved-fact-types.js",
+    "original": "} else if (held.length) {",
+    "replacement": "} else if (false) {"
+  },
+  {
+    "id": "unread-section-vs-model",
+    "retained": "Identify a missing source closure as a section the model never extracted.",
+    "alternative": "Infer a model coverage defect from a never-extracted section.",
+    "test": "tests/product-unresolved-fact-types.test.js",
+    "test_pattern": "a never-extracted section",
+    "module": "lib/product/unresolved-fact-types.js",
+    "original": "if (closureIssue) {",
+    "replacement": "if (false) {"
+  },
+  {
+    "id": "unique-resolution",
+    "retained": "Give each release finding exactly one disposition.",
+    "alternative": "Accept two competing resolutions for one finding.",
+    "test": "tests/product-finding-resolution-state.test.js",
+    "test_pattern": "rejects malformed",
+    "module": "lib/product/review-state.js",
+    "original": "if (!findingItemId || seen.has(findingItemId))",
+    "replacement": "if (!findingItemId)"
+  },
+  {
+    "id": "reasoned-omission",
+    "retained": "Require an explicit reason for a reviewed omission.",
+    "alternative": "Record a reviewed omission without a reason.",
+    "test": "tests/product-finding-resolution-state.test.js",
+    "test_pattern": "rejects malformed",
+    "module": "lib/product/review-state.js",
+    "original": "if (!omissionReason) fail",
+    "replacement": "if (false) fail"
+  },
+  {
+    "id": "citation-repair",
+    "retained": "Require a cited repair of invalid proposals before publication.",
+    "alternative": "Allow a lawyer to accept an unchanged invalid extraction.",
+    "test": "tests/product-phase-3.test.js",
+    "test_pattern": "invalid proposals require",
+    "module": "lib/product/review-state.js",
+    "original": "if (command.decision === 'ACCEPTED' && current.kind === 'PROPOSAL'",
+    "replacement": "if (false && command.decision === 'ACCEPTED' && current.kind === 'PROPOSAL'"
+  },
+  {
+    "id": "hours-vs-days",
+    "retained": "Preserve notice periods in the hours actually specified.",
+    "alternative": "Treat hour amounts as calendar-day counts.",
+    "test": "tests/product-no-shop-period-value.test.js",
+    "test_pattern": "preserves verified hour",
+    "module": "lib/product/no-shop-period-value.js",
+    "original": "unit: 'HOURS'",
+    "replacement": "unit: 'CALENDAR_DAYS'"
+  }
+]

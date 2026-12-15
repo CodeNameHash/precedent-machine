@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W14-2",
+  "title": "Final gate and adversarial public-readiness review",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w14-2-final-gate-adversarial-review",
+  "owner": "public gate agent",
+  "goal": "Run the final public release gate and structured adversarial review over the exact frozen public release candidate, so public-readiness failures are recorded against one exact candidate before repair closeout or direct approval verification.",
+  "user_visible_result": "The programme gets one exact gate report and one independent adversarial review record tied to the frozen public release candidate, with blocking failures and residual-risk candidates recorded explicitly.",
+  "in_scope": [
+    "Run the final public release gate over the exact candidate frozen by W14-1.",
+    "Verify public-readiness across corpus completeness, module readiness, evidence opening, corrections, search, comparison, auth, bounded serving, replay and alerts against the exact W11Q technical candidate and closeout boundary.",
+    "Record structured adversarial findings against the same exact candidate and run evidence in an artefact that is independent from the gate report.",
+    "Create the gate and adversarial helpers, execution script and focused tests for deterministic failure capture."
+  ],
+  "out_of_scope": [
+    "Changing the candidate or rollback artefacts from W14-1.",
+    "Writing repair closeout, which belongs to W14-3.",
+    "Owning or writing the direct Ben approval record.",
+    "Treating gate or adversarial results as sufficient to approve release."
+  ],
+  "files_owned": [
+    "docs/workstreams/W14-2.json",
+    "lib/public-release/gate.js",
+    "lib/public-release/adversarial-findings.js",
+    "scripts/release/run-public-gate.js",
+    "docs/reports/public-release-gate.json",
+    "docs/reports/public-release-adversarial-result.json",
+    "tests/w14-public-gate/w14-2-gate.test.js",
+    "tests/w14-public-gate/w14-2-adversarial.test.js",
+    "tests/fixtures/public-release/w14-2/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W14.json",
+    "docs/workstreams/W14-1.json",
+    "docs/workstreams/W11.json",
+    "docs/workstreams/W12.json",
+    "docs/workstreams/W13.json",
+    "docs/workstreams/W6I.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/FEATURES.json",
+    "docs/reports/public-release-candidate.json",
+    "docs/reports/public-release-rollback.json",
+    "lib/publish/replay.js",
+    "scripts/publish/verify-releases.js",
+    "scripts/publish/verify-serving.js",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "W14-2 runs on the exact candidate frozen by W14-1 and must not substitute a different release state.",
+    "The exact W11Q technical candidate and closeout remain the governing threshold boundary for the final gate.",
+    "Gate and adversarial findings are technical and review evidence only. They cannot create direct Ben approval."
+  ],
+  "interfaces": [
+    "A release gate is a pass-or-fail technical and review check on one exact candidate.",
+    "An adversarial finding is one structured challenge against that candidate with explicit severity and state.",
+    "W14-2 records gate and hostile-review evidence only. It does not close repairs or approve launch."
+  ],
+  "start_after": [
+    "W14-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A machine-readable public release gate report bound to the exact W14-1 candidate.",
+    "A structured independent adversarial review record for the same exact candidate.",
+    "Gate and adversarial helpers, execution script and focused deterministic tests."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed helper, script, report, review, test and fixture paths because they do not yet exist in the repository.",
+    "The gate report and adversarial review bind to the exact candidate and rollback identity from W14-1, and the adversarial result has its own digest-bound identity.",
+    "The focused tests reject gate success when governed public thresholds fail, candidate identity drifts or a required evidence class is missing.",
+    "The brief states that gate and adversarial outputs cannot substitute for direct Ben approval."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W14-2.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w14-public-gate/w14-2-gate.test.js tests/w14-public-gate/w14-2-adversarial.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name, head commit SHA, the gate and adversarial artefacts created, the validation command run and one exact blocker only if repository evidence is insufficient to run the final gate against the frozen candidate without changing scope.",
+  "review_state": "drafted"
+}

@@ -1,0 +1,11 @@
+{
+  "command": "git for-each-ref --format='%(refname) %(objectname)' refs/heads refs/remotes refs/archive/trash-unreachable",
+  "audited_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+  "executed_head": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
+  "executed_ref": "DETACHED",
+  "executed_at_utc": "2026-09-04T19:17:35.543Z",
+  "exit_code": 0,
+  "environment_policy": "captured without secrets",
+  "output_path": "docs/reports/w0a-command-logs/git-recovery-refs.log",
+  "output_sha256": "22e81206f98a4837a794d8cdf0a45c04b5ffaf88911177ce8f4365e83d14dc2f"
+}

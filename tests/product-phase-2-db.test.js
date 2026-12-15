@@ -1,0 +1,349 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+
+const { contentId } = require('../lib/canonical-v2/canonical-bytes');
+const { assembleAgreementDraft } = require('../lib/product/agreement-draft');
+const { runAgreementDraftAnalysis } = require('../lib/product/analysis-runner');
+const { createProductAnalysisHandler } = require('../lib/product/analysis-handler');
+const { buildAgreementStructure } = require('../lib/product/agreement-structure');
+const { ProductPhase2Store } = require('../lib/product/phase-2-store');
+const { substantiveSections } = require('../lib/product/source-context');
+
+process.env.PRODUCT_PHASE2_HELPER_ONLY = '1';
+const { CONCHO_URL, conchoSource, createSyntheticConchoModel, schema } = require('./product-phase-2.test');
+delete process.env.PRODUCT_PHASE2_HELPER_ONLY;
+
+// The harness: every migration in order, one rolled-back transaction, the
+// Supabase-shaped facade (tests/helpers/product-database.js; finding (141)).
+const database = require('./helpers/product-database');
+const { databaseFacade, getDatabaseClient, teardownDatabase } = database;
+let client;
+async function setupDatabase(options) {
+  client = await database.setupDatabase(options);
+  return client;
+}
+async function runPhase2DatabaseTest() {
+  const sourceDocument = await conchoSource();
+  const agreementStructure = buildAgreementStructure({
+    agreement_id: sourceDocument.source_document_id,
+    canonical_text: sourceDocument.canonical_text,
+    canonical_text_sha256: sourceDocument.canonical_text_sha256,
+  });
+  const facade = databaseFacade();
+  const store = new ProductPhase2Store({ client: facade });
+  await store.persistSourceDocument(sourceDocument);
+  const run = await store.createOrGetRun({
+    sourceDocumentId: sourceDocument.source_document_id,
+    retrievalUrl: CONCHO_URL,
+    idempotencyKey: 'phase2-concho-durable-v1',
+    schemaVersion: schema.schema_version,
+    promptBundleVersion: 'PRODUCT_PHASE2/V1',
+    modelConfig: { provider: 'synthetic-test', model: 'SYNTHETIC_LEGAL_MODEL/V1' },
+  });
+  await store.attachStructure({ runId: run.run_id, structure: agreementStructure });
+  const read = await runAgreementDraftAnalysis({
+    runId: run.run_id, store, legalSchema: schema, model: createSyntheticConchoModel(), workerId: 'phase2-db-test',
+  });
+  assert.equal(read.kind, 'draftAnalysis');
+  assert.equal(read.status, 'READY');
+  assert.equal(read.source_document.source_document_id, sourceDocument.source_document_id);
+  assert.deepEqual(new Set(read.proposals.map((item) => item.family_key)), new Set(['TERMINATION', 'TERMINATION_FEE', 'NO_SHOP']));
+  assert.ok(read.spans.every((span) => span.source_closure_ids.length > 0));
+  assert.equal(read.residual_passes.length, read.sections.length);
+  assert.equal(read.residual_passes.every((pass) => pass.dispositions.length > 0), true);
+
+  const handler = createProductAnalysisHandler({ getClient: () => facade });
+  const response = {
+    headers: {}, statusCode: null, body: null,
+    setHeader(key, value) { this.headers[key] = value; },
+    status(code) { this.statusCode = code; return this; },
+    json(body) { this.body = body; return this; },
+  };
+  await handler({ method: 'GET', query: { id: run.run_id } }, response);
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.body.draft_analysis_id, read.draft_analysis_id);
+
+  const persisted = await client.query(`SELECT
+    (SELECT count(*) FROM public.product_section_results WHERE run_id=$1) AS sections,
+    (SELECT count(*) FROM public.product_residual_passes WHERE run_id=$1) AS residual_passes,
+    (SELECT count(*) FROM public.product_model_calls WHERE run_id=$1) AS calls,
+    (SELECT count(*) FROM public.product_proposals WHERE run_id=$1) AS proposals,
+    (SELECT count(*) FROM public.product_source_spans WHERE run_id=$1) AS spans`, [run.run_id]);
+  assert.equal(Number(persisted.rows[0].sections), read.sections.length);
+  assert.equal(Number(persisted.rows[0].residual_passes), read.residual_passes.length);
+  assert.equal(Number(persisted.rows[0].calls), read.model_calls.length);
+  assert.equal(Number(persisted.rows[0].proposals), read.proposals.length);
+  assert.ok(Number(persisted.rows[0].spans) > 0);
+
+  const completedResults = await store.loadCompletedSectionResults(run.run_id);
+  const finalizedDraft = assembleAgreementDraft({ sourceDocument, agreementStructure, legalSchema: schema, results: completedResults });
+  const revisionBeforeRepeat = (await client.query(
+    'SELECT version FROM public.product_drafts WHERE run_id=$1', [run.run_id],
+  )).rows[0].version;
+  assert.equal((await store.finalizeDraft({ runId: run.run_id, draft: finalizedDraft })).draft_analysis_id, read.draft_analysis_id);
+  assert.equal((await client.query(
+    'SELECT version FROM public.product_drafts WHERE run_id=$1', [run.run_id],
+  )).rows[0].version, revisionBeforeRepeat);
+  const collidingDraft = structuredClone(finalizedDraft);
+  collidingDraft.issues.push({
+    schema_version: 'PRODUCT_ISSUE/V1', issue_id: 'f'.repeat(64), kind: 'COVERAGE', state: 'OPEN',
+    family_key: null, structure_node_id: null, proposal_id: null, code: 'COLLISION_TEST',
+  });
+  await client.query('SAVEPOINT finalization_collision');
+  await assert.rejects(
+    () => store.finalizeDraft({ runId: run.run_id, draft: collidingDraft }),
+    /PERSISTENCE_CONFLICT|AgreementDraft collision/i,
+  );
+  await client.query('ROLLBACK TO SAVEPOINT finalization_collision');
+  await client.query('RELEASE SAVEPOINT finalization_collision');
+  for (const missing of ['source_document_id', 'totals']) {
+    const incompleteDraft = structuredClone(finalizedDraft);
+    delete incompleteDraft[missing];
+    await client.query(`SAVEPOINT missing_finalization_${missing}`);
+    await assert.rejects(
+      () => store.finalizeDraft({ runId: run.run_id, draft: incompleteDraft }),
+      /invalid AgreementDraft finalization|DATABASE_ERROR/i,
+    );
+    await client.query(`ROLLBACK TO SAVEPOINT missing_finalization_${missing}`);
+    await client.query(`RELEASE SAVEPOINT missing_finalization_${missing}`);
+  }
+
+  const originalStructureId = (await client.query(
+    'SELECT structure_id FROM public.product_run_structures WHERE run_id=$1', [run.run_id],
+  )).rows[0].structure_id;
+  const versionedStructure = { ...structuredClone(agreementStructure), builder_revision: 'phase2-db-v2' };
+  const versionedRun = await store.createOrGetRun({
+    sourceDocumentId: sourceDocument.source_document_id,
+    retrievalUrl: CONCHO_URL,
+    idempotencyKey: 'phase2-versioned-structure-v2',
+    schemaVersion: schema.schema_version,
+    promptBundleVersion: 'PRODUCT_PHASE2/V2',
+    modelConfig: { provider: 'synthetic-test', model: 'SYNTHETIC_LEGAL_MODEL/V1' },
+    explicitGeneration: 8,
+  });
+  await store.attachStructure({ runId: versionedRun.run_id, structure: versionedStructure });
+  const structureBindings = (await client.query(`SELECT rs.run_id, rs.structure_id
+    FROM public.product_run_structures rs WHERE rs.run_id IN ($1,$2) ORDER BY rs.run_id`, [run.run_id, versionedRun.run_id])).rows;
+  assert.equal(new Set(structureBindings.map((row) => row.structure_id)).size, 2);
+  assert.equal(structureBindings.find((row) => row.run_id === run.run_id).structure_id, originalStructureId);
+  assert.equal(Number((await client.query(
+    'SELECT count(*) FROM public.product_agreement_structures WHERE source_document_id=$1', [sourceDocument.source_document_id],
+  )).rows[0].count), 2);
+
+  const retryRun = await store.createOrGetRun({
+    sourceDocumentId: sourceDocument.source_document_id,
+    retrievalUrl: CONCHO_URL,
+    idempotencyKey: 'phase2-concho-atomicity-v1',
+    schemaVersion: schema.schema_version,
+    promptBundleVersion: 'PRODUCT_PHASE2/V1',
+    modelConfig: { provider: 'synthetic-test', model: 'SYNTHETIC_LEGAL_MODEL/V1' },
+    explicitGeneration: 1,
+  });
+  await store.attachStructure({ runId: retryRun.run_id, structure: agreementStructure });
+  const substantiveIds = new Set(substantiveSections(agreementStructure).map((node) => node.node_id));
+  let claim;
+  do {
+    claim = await store.claimNextSection({ runId: retryRun.run_id, workerId: 'atomicity-test' });
+    assert.ok(claim);
+    if (!substantiveIds.has(claim.node_id)) {
+      await store.completeSection({ runId: retryRun.run_id, nodeId: claim.node_id, workerId: 'atomicity-test', attemptToken: claim.attempt_token });
+    }
+  } while (!substantiveIds.has(claim.node_id));
+  const persistedResult = (await store.loadCompletedSectionResults(run.run_id)).find((item) => item.node_id === claim.node_id);
+  assert.ok(persistedResult);
+  persistedResult.model_calls.forEach((call) => { delete call.invocation_id; });
+  await client.query('SAVEPOINT stale_attempt');
+  await assert.rejects(
+    () => store.commitSection({ runId: retryRun.run_id, nodeId: claim.node_id, workerId: 'atomicity-test', attemptToken: crypto.randomUUID(), result: persistedResult }),
+    /STALE_SECTION_ATTEMPT|stale section attempt/i,
+  );
+  await client.query('ROLLBACK TO SAVEPOINT stale_attempt');
+  await client.query('RELEASE SAVEPOINT stale_attempt');
+  const invalidResult = structuredClone(persistedResult);
+  invalidResult.spans[0].exact_text = `${invalidResult.spans[0].exact_text}x`;
+  await client.query('SAVEPOINT atomic_commit');
+  await assert.rejects(
+    () => store.commitSection({ runId: retryRun.run_id, nodeId: claim.node_id, workerId: 'atomicity-test', attemptToken: claim.attempt_token, result: invalidResult }),
+    /source span bytes do not match/i,
+  );
+  await client.query('ROLLBACK TO SAVEPOINT atomic_commit');
+  await client.query('RELEASE SAVEPOINT atomic_commit');
+  const partialRows = await client.query('SELECT count(*) FROM public.product_model_calls WHERE run_id=$1', [retryRun.run_id]);
+  assert.equal(Number(partialRows.rows[0].count), 0);
+  const missingResidual = structuredClone(persistedResult);
+  delete missingResidual.residual_pass;
+  await client.query('SAVEPOINT missing_residual');
+  await assert.rejects(
+    () => store.commitSection({
+      runId: retryRun.run_id, nodeId: claim.node_id, workerId: 'atomicity-test',
+      attemptToken: claim.attempt_token, result: missingResidual,
+    }),
+    /invalid section draft input/i,
+  );
+  await client.query('ROLLBACK TO SAVEPOINT missing_residual');
+  await client.query('RELEASE SAVEPOINT missing_residual');
+  const storedResidual = (await client.query(
+    'SELECT * FROM public.product_residual_passes WHERE run_id=$1 LIMIT 1', [run.run_id],
+  )).rows[0];
+  await client.query('SAVEPOINT residual_collision');
+  await assert.rejects(() => client.query(`INSERT INTO public.product_residual_passes(
+    run_id,residual_pass_id,structure_node_id,model_call_id,payload
+  ) VALUES ($1,$2,$3,$4,$5)`, [
+    storedResidual.run_id, storedResidual.residual_pass_id, storedResidual.structure_node_id,
+    storedResidual.model_call_id, { ...storedResidual.payload, collision: true },
+  ]), /duplicate key|unique constraint/i);
+  await client.query('ROLLBACK TO SAVEPOINT residual_collision');
+  await client.query('RELEASE SAVEPOINT residual_collision');
+  const renewed = await store.renewSectionLease({
+    runId: retryRun.run_id, nodeId: claim.node_id, workerId: 'atomicity-test',
+    attemptToken: claim.attempt_token, leaseSeconds: 300,
+  });
+  assert.equal(renewed.node_id, claim.node_id);
+  await client.query('SAVEPOINT wrong_lease_owner');
+  await assert.rejects(() => store.renewSectionLease({
+    runId: retryRun.run_id, nodeId: claim.node_id, workerId: 'other-worker',
+    attemptToken: claim.attempt_token, leaseSeconds: 300,
+  }), /STALE_SECTION_ATTEMPT|stale section attempt/i);
+  await client.query('ROLLBACK TO SAVEPOINT wrong_lease_owner');
+  await client.query('RELEASE SAVEPOINT wrong_lease_owner');
+  await client.query(`UPDATE public.product_section_work SET lease_expires_at=now()-interval '1 second'
+    WHERE run_id=$1 AND node_id=$2`, [retryRun.run_id, claim.node_id]);
+  await client.query('SAVEPOINT expired_lease');
+  await assert.rejects(() => store.renewSectionLease({
+    runId: retryRun.run_id, nodeId: claim.node_id, workerId: 'atomicity-test',
+    attemptToken: claim.attempt_token, leaseSeconds: 300,
+  }), /STALE_SECTION_ATTEMPT|stale section attempt/i);
+  await client.query('ROLLBACK TO SAVEPOINT expired_lease');
+  await client.query('RELEASE SAVEPOINT expired_lease');
+  await client.query('SAVEPOINT late_completion');
+  await assert.rejects(() => store.commitSection({
+    runId: retryRun.run_id, nodeId: claim.node_id, workerId: 'atomicity-test',
+    attemptToken: claim.attempt_token, result: persistedResult,
+  }), /STALE_SECTION_ATTEMPT|stale section attempt/i);
+  await client.query('ROLLBACK TO SAVEPOINT late_completion');
+  await client.query('RELEASE SAVEPOINT late_completion');
+  const recovered = await store.recoverExpiredSections({ runId: retryRun.run_id });
+  assert.equal(recovered.recovered_sections, 1);
+  assert.deepEqual((await client.query('SELECT status,worker_id,attempt_token,lease_expires_at,error FROM public.product_section_work WHERE run_id=$1 AND node_id=$2', [retryRun.run_id, claim.node_id])).rows[0], {
+    status: 'FAILED', worker_id: null, attempt_token: null, lease_expires_at: null, error: { code: 'SECTION_LEASE_EXPIRED' },
+  });
+  const reassigned = await store.claimNextSection({ runId: retryRun.run_id, workerId: 'replacement-worker', leaseSeconds: 300 });
+  assert.equal(reassigned.node_id, claim.node_id);
+  await client.query('SAVEPOINT reassigned_lease');
+  await assert.rejects(() => store.renewSectionLease({
+    runId: retryRun.run_id, nodeId: claim.node_id, workerId: 'atomicity-test',
+    attemptToken: claim.attempt_token, leaseSeconds: 300,
+  }), /STALE_SECTION_ATTEMPT|stale section attempt/i);
+  await client.query('ROLLBACK TO SAVEPOINT reassigned_lease');
+  await client.query('RELEASE SAVEPOINT reassigned_lease');
+  await client.query(`UPDATE public.product_section_work SET lease_expires_at=now()-interval '1 second', attempts=max_attempts
+    WHERE run_id=$1 AND node_id=$2`, [retryRun.run_id, claim.node_id]);
+  assert.equal((await store.recoverExpiredSections({ runId: retryRun.run_id })).recovered_sections, 1);
+  assert.equal((await store.recoverExpiredSections({ runId: retryRun.run_id })).recovered_sections, 0);
+  assert.equal(Number((await client.query("SELECT count(*) FROM public.product_section_work WHERE run_id=$1 AND status='COMPLETE'", [run.run_id])).rows[0].count), read.sections.length);
+
+  await client.query('SET LOCAL ROLE service_role');
+  const serviceRead = await client.query('SELECT public.product_phase2_get_analysis($1) AS analysis', [run.run_id]);
+  assert.equal(serviceRead.rows[0].analysis.kind, 'draftAnalysis');
+  await client.query('RESET ROLE');
+  await client.query('SAVEPOINT denied_client_role');
+  await client.query('SET LOCAL ROLE anon');
+  await assert.rejects(() => client.query('SELECT public.product_phase2_get_analysis($1)', [run.run_id]), /permission denied/i);
+  await client.query('ROLLBACK TO SAVEPOINT denied_client_role');
+  await client.query('RELEASE SAVEPOINT denied_client_role');
+
+  const privileges = (await client.query(`SELECT
+    has_table_privilege('service_role', 'public.product_proposals', 'INSERT') AS direct_insert,
+    has_function_privilege('anon', 'public.product_phase2_get_analysis(uuid)', 'EXECUTE') AS anon_read,
+    has_function_privilege('authenticated', 'public.product_phase2_finalize_draft(uuid,jsonb)', 'EXECUTE') AS authenticated_finalize,
+    has_function_privilege('authenticated', 'public.product_phase2_finalize_saved_run(uuid,jsonb)', 'EXECUTE') AS authenticated_saved_finalize,
+    has_function_privilege('anon', 'product_private.product_phase2_get_analysis(uuid)', 'EXECUTE') AS anon_private_read,
+    has_function_privilege('authenticated', 'product_private.product_phase2_commit_section(uuid,text,text,uuid,jsonb)', 'EXECUTE') AS authenticated_private_commit`)).rows[0];
+  assert.equal(privileges.direct_insert, false);
+  assert.equal(privileges.anon_read, false);
+  assert.equal(privileges.authenticated_finalize, false);
+  assert.equal(privileges.authenticated_saved_finalize, false);
+  assert.equal(privileges.anon_private_read, false);
+  assert.equal(privileges.authenticated_private_commit, false);
+  assert.equal(contentId('AGREEMENT_STRUCTURE/V1', agreementStructure), contentId('AGREEMENT_STRUCTURE/V1', read.agreement_structure));
+}
+
+async function runScopedWorkSetTest() {
+  const facade = databaseFacade();
+  const store = new ProductPhase2Store({ client: facade });
+  const canonicalText = [
+    'AGREEMENT AND PLAN OF MERGER',
+    'ARTICLE I',
+    'MAIN COVENANTS',
+    'Section 1.01 Main Covenant.',
+    'The parties shall perform.',
+    '[Signature Page Follows]',
+    'EXHIBIT A',
+    'FORM OF OPERATIVE AGREEMENT',
+    'ARTICLE I',
+    'EXHIBIT COVENANTS',
+    'Section 1.01 Exhibit Covenant.',
+    'The parties shall perform under the exhibit.',
+  ].join('\n');
+  const sourceId = crypto.createHash('sha256').update(canonicalText).digest('hex');
+  const raw = Buffer.from(canonicalText, 'utf8');
+  const source = {
+    schema_version: 'SOURCE_DOCUMENT/V1', source_document_id: sourceId, agreement_id: sourceId,
+    retrieval_url: 'https://www.sec.gov/Archives/edgar/data/1/000000000000000002/scoped.htm',
+    final_url: 'https://www.sec.gov/Archives/edgar/data/1/000000000000000002/scoped.htm',
+    raw_sha256: sourceId, raw_bytes_base64: raw.toString('base64'), raw_byte_length: raw.length,
+    canonical_text: canonicalText, canonical_text_sha256: sourceId, canonical_text_byte_length: raw.length,
+    filing_accession: '2', exhibit_filename: 'scoped.htm', source_map_id: sourceId,
+  };
+  const structure = buildAgreementStructure(source);
+  const substantiveIds = substantiveSections(structure).map((node) => node.node_id);
+  assert.deepEqual(substantiveSections(structure).map((node) => node.reference), ['1.01', 'Exhibit-A::1.01']);
+  await store.persistSourceDocument(source);
+  const create = (key) => store.createOrGetRun({
+    sourceDocumentId: sourceId, retrievalUrl: source.retrieval_url, idempotencyKey: key,
+    schemaVersion: 'LEGAL_SCHEMA/V1', promptBundleVersion: 'PRODUCT_PROMPT_BUNDLE/V1',
+    modelConfig: { provider_id: 'TEST' }, explicitGeneration: key.endsWith('review') ? 2 : 1,
+  });
+  const direct = await create('scoped-work-direct');
+  await store.attachStructure({ runId: direct.run_id, structure });
+  assert.deepEqual((await client.query(
+    'SELECT node_id FROM public.product_section_work WHERE run_id=$1 ORDER BY authored_order', [direct.run_id],
+  )).rows.map((row) => row.node_id), substantiveIds);
+  const finalised = await runAgreementDraftAnalysis({
+    runId: direct.run_id, store, legalSchema: schema, model: createSyntheticConchoModel(), workerId: 'scoped-db-test',
+  });
+  assert.equal(finalised.status, 'READY');
+  assert.equal(finalised.sections.length, substantiveIds.length);
+  assert.equal(finalised.residual_passes.length, substantiveIds.length);
+
+  const reviewed = await create('scoped-work-review');
+  await store.attachStructure({ runId: reviewed.run_id, structure, identityReview: { reasons: ['PARTIES_UNCONFIRMED'] } });
+  assert.equal(Number((await client.query(
+    'SELECT count(*) FROM public.product_section_work WHERE run_id=$1', [reviewed.run_id],
+  )).rows[0].count), 0);
+  await store.resolveIdentityReview({ runId: reviewed.run_id, resolution: { confirmed: true } });
+  assert.deepEqual((await client.query(
+    'SELECT node_id FROM public.product_section_work WHERE run_id=$1 ORDER BY authored_order', [reviewed.run_id],
+  )).rows.map((row) => row.node_id), substantiveIds);
+}
+
+if (process.env.PRODUCT_PHASE2_DB_HELPER_ONLY !== '1') {
+  test.before(setupDatabase);
+  test.after(teardownDatabase);
+  test('real Concho source persists atomically through runner, RPCs and Review read interface', runPhase2DatabaseTest);
+  test('database enqueues only substantive scoped leaf sections before and after identity review', runScopedWorkSetTest);
+}
+
+module.exports = {
+  databaseFacade,
+  getDatabaseClient,
+  runPhase2DatabaseTest,
+  runScopedWorkSetTest,
+  setupDatabase,
+  teardownDatabase,
+};

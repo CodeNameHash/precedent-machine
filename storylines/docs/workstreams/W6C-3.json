@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6C-3",
+  "title": "Opinion analyses extraction",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6c-3-opinion-analyses-extraction",
+  "owner": "analysis extraction agent",
+  "goal": "Extract each disclosed financial analysis used in an opinion as its own typed fact from the approved proof source set, preserving direct evidence, analysis identity and opinion linkage without normalising the disclosure into one generic opinion summary.",
+  "user_visible_result": "The proof module can show which analyses the opinion disclosure says were used, such as selected companies, selected transactions or discounted cash flow, and can link each one to the exact disclosed passage or table unit.",
+  "in_scope": [
+    "Consume the approved proof-source manifest from W6A and section or table units from W6H to extract one typed fact per disclosed analysis used in an opinion.",
+    "Capture analysis type, linked opinion occurrence, disclosed label text, disclosed inputs or ranges where stated and direct evidence identity.",
+    "Preserve multiple analyses for one opinion and multiple opinions for one deal without collapsing them into one opinion summary.",
+    "Return typed states for absent, not disclosed, ambiguous, conflicting, source missing and failed extraction cases.",
+    "Support both narrative opinion sections and table-backed opinion materials where the approved proof documents contain them.",
+    "Add extraction fixtures and tests for at least one opinion with multiple analyses, one analysis disclosed in a table and one conflicting or duplicated analysis-label case."
+  ],
+  "out_of_scope": [
+    "Adviser, fee and core opinion fact extraction, which remains in W6C-2.",
+    "Projection-set extraction and comparison, which remain in W6C-4 and W6C-5.",
+    "Publication and review queue implementation, which remain in W6C-6 and W6C-7.",
+    "Valuation correctness review, drafting quality judgement or adviser-form comparison.",
+    "Inference of an analysis that the disclosure does not actually name."
+  ],
+  "files_owned": [
+    "lib/opinions/extract-analyses.js",
+    "lib/opinions/analysis-types.js",
+    "tests/w6c-3-analyses/analyses.test.js",
+    "tests/w6c-3-analyses/*.test.js",
+    "tests/fixtures/w6c/opinion-analyses/**",
+    "docs/workstreams/W6C-3.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6C-1.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6H.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/FEATURES.json",
+    "lib/locate-sections.js"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W6C-3 entry dated 2026-09-03: extract each disclosed financial analysis as a separate typed fact.",
+    "W6C parent brief dated 2026-09-03: analyses used must be recorded with direct evidence and preserved as separate occurrences.",
+    "TECHNICAL-SPEC dated 2026-09-03: each analysis used by an opinion is a separate typed child occurrence and ranges, assumptions and selected sets are revisions with direct evidence.",
+    "PRODUCT dated 2026-09-03: the internal proof records analyses used, but later adviser-form comparison is separate future work.",
+    "W6A and W6H remain the only approved upstream document and source-unit inputs."
+  ],
+  "interfaces": [
+    "An analysis fact is one disclosed method or comparison used in an opinion. Example: selected transactions and discounted cash flow are two separate analysis facts, even if one paragraph mentions both.",
+    "W6C-3 must link each analysis fact to its parent opinion occurrence when the source discloses that linkage. If the source is ambiguous across multiple opinions, the result must stay ambiguous rather than attach to the nearest opinion.",
+    "Disclosed label text and disclosed type are different. The extractor may map a label to a governed analysis type, but it must preserve the source label text too.",
+    "If a disclosure repeats one analysis in several passages, W6C-3 may preserve one occurrence with several supporting evidence units or several revisions, but it must not create an invented consolidated narrative.",
+    "W6C-7 later owns review routing for conflict cases. W6C-3 must preserve conflicting analysis descriptions and linked evidence."
+  ],
+  "start_after": [
+    "W6C-1"
+  ],
+  "completion_requires": [
+    "W6A",
+    "W6H"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "Extraction logic for one typed fact per disclosed opinion analysis.",
+    "Fixtures that prove multiple analyses per opinion, table-backed analyses and conflicting analysis descriptions remain explicit.",
+    "A stable analysis type mapping that preserves source labels and direct evidence."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6C-3 extracts analysis facts only and depends on W6C-1, W6A and W6H.",
+    "Each extracted analysis is linked to an opinion occurrence and carries direct evidence and preserved source label text.",
+    "The brief forbids inferring undisclosed analyses, drafting review and adviser-form comparison.",
+    "The brief preserves multiple analyses and conflicting descriptions instead of flattening them into one summary.",
+    "The owned files do not overlap W6C-1, W6C-2 or W6C-4 through W6C-7 ownership."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6C-3.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w6c-3-analyses/*.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact analysis types and evidence cases covered, and any remaining blocker only if one required analysis kind cannot be represented under the sealed W6C fact contract without broadening scope.",
+  "review_state": "drafted"
+}

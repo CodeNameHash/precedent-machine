@@ -1,0 +1,29 @@
+Checklist-only preview published by the side conversation at Ben's request.
+
+URL: https://deal-storylines-ph4e0h9ri-codenamehashs-projects.vercel.app/admin/launch-plan
+Deployment: dpl_FtBAuodUhZFwQYjr18X3B3GJZ5Mh, READY, preview only.
+Existing project: deal-storylines, codenamehashs-projects.
+No production promotion, Git changes or main application edits.
+
+Snapshot from current docs/core/PLAN.md: 87 complete of 102 active tasks,
+15 remaining, 24 deferred. Nine expandable phases, expand/collapse controls.
+Snapshot date is visible. This is not live background-process status.
+Local source checklist tests: 17 pass. Isolated handler checks pass for
+sign-in, bad credentials, existing hashed credential override, private response,
+all nine phases, counts, unsupported methods and production refusal.
+Live GET /admin/launch-plan and / return 200 sign-in HTML. Bad credentials
+return 401. Direct HTML and authentication source paths return 404. No private
+checklist text is exposed before authentication. Existing reviewer account
+configuration remains unchanged. An actual authenticated hosted session was
+not tested because this side conversation did not retrieve credentials.
+
+The original link returned application HTTP Basic 401, not a missing route.
+This preview uses a visible sign-in form with the same existing authenticator.
+It does not disable protection or create a new account.
+
+Reproducible build sources and exact snapshot receipt:
+/Users/bengoodchild/Documents/Claude/deal-storylines-checklist-preview-20261027
+Run build.cjs there to create isolated Build Output API files from the then-current
+plan. It reads the main workspace but does not modify it. A later deployment
+is needed to update this snapshot. Do not deploy the entire dirty app merely
+to refresh this page. Do not treat this checklist update as plan completion.

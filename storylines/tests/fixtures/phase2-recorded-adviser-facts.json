@@ -1,0 +1,216 @@
+{
+  "fixture_schema": "storylines-recorded-phase2-adviser-facts/1.0.0",
+  "use": "DEVELOPMENT_RECORDED_NOT_LEGALLY_ADJUDICATED",
+  "analysis_run_id": "analysis-run:2e5d44a64fc16a9b5f30122d9278b91d8c60ca8f26ed91afd9719cab10f68f01",
+  "analysis_snapshot_id": "analysis-snapshot:ce54f56f0665be779c234db3e719dc40f1becb1aa022069ef155e880dc0f9c42",
+  "source_scope": "PARTIAL_BACKGROUND",
+  "processed_source_units": 85,
+  "total_source_units": 95,
+  "candidates": [
+    {
+      "candidate_id": "candidate:ab7ca58ff14908bebfaa42ae8b95301241e4f66a1a2975300f2227073c57cc31",
+      "concept_id": "adviser.fee",
+      "value": {
+        "adviser": "BofA Securities",
+        "client": null,
+        "amount": "10000000",
+        "currency": "USD",
+        "amount_basis": "AGGREGATE",
+        "formula": null,
+        "payment_conditions": [
+          "Closing of the Merger"
+        ],
+        "payment_timing": "CONTINGENT",
+        "engagement_reference": {
+          "kind": "SOURCE_ANCHOR",
+          "concept_id": "adviser.engagement",
+          "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+          "source_unit_id": "source-unit:e377f329101c650256fcc0c698373641d48d443286e33c42dbb782770f74e606",
+          "evidence_span_id": "evidence-span:f795fdb6d7c42d4ba7ea05b4ee9b2eb8f89722fbfb173b70db5d329a88330bbb"
+        }
+      },
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "source_unit_id": "source-unit:e377f329101c650256fcc0c698373641d48d443286e33c42dbb782770f74e606",
+      "evidence": {
+        "evidence_span_id": "evidence-span:59c3c94babf5728ffe8352ce0724e9fb8e1de8567d4c086dd61757f0c7997c61",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:e377f329101c650256fcc0c698373641d48d443286e33c42dbb782770f74e606",
+        "start_byte": 186473,
+        "end_byte": 186569,
+        "quotation": "BofA Securities would be entitled to receive a fee of $10 million upon the closing of the Merger",
+        "quotation_sha256": "3e45d78595494bedc0957674fa8b37dab2fc9aea8c3ba308fd239ef3c46ad80c",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:b872803cbe308850882946015dc078cdae82183d3b8d7f5ce3eeac3c34e969e6",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.0.0",
+      "field_evidence": {
+        "adviser": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "client": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_conditions": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_timing": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "engagement_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "review_queue",
+      "disposition_reason": "KNOWN_CONCEPT_INADEQUATE_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:e377f329101c650256fcc0c698373641d48d443286e33c42dbb782770f74e606",
+        "model_run_id": "model-run:b872803cbe308850882946015dc078cdae82183d3b8d7f5ce3eeac3c34e969e6",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.0.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [
+        {
+          "evidence_span_id": "evidence-span:f795fdb6d7c42d4ba7ea05b4ee9b2eb8f89722fbfb173b70db5d329a88330bbb",
+          "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+          "source_unit_id": "source-unit:e377f329101c650256fcc0c698373641d48d443286e33c42dbb782770f74e606",
+          "start_byte": 186330,
+          "end_byte": 186451,
+          "quotation": "Additionally on September 21, 2025, the engagement letter with BofA Securities, Inc. (“BofA Securities”) was executed",
+          "quotation_sha256": "7c01dd81af095f350039e5ecfe82c9b08c0f8e5b893dd6bd602882532dd2d807",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        }
+      ],
+      "supporting_evidence_span_ids": [
+        "evidence-span:f795fdb6d7c42d4ba7ea05b4ee9b2eb8f89722fbfb173b70db5d329a88330bbb"
+      ]
+    },
+    {
+      "candidate_id": "candidate:7841d60ddacf4a8ccd3318ded456a31d51e8e9b4645456be537182f9d5dfd6cd",
+      "concept_id": "adviser.opinion",
+      "value": {
+        "opinion_date": null,
+        "relative_time": null,
+        "adviser": "BofA Securities",
+        "recipient": null,
+        "subject": "Fairness, from a financial point of view, of the Merger Consideration to be paid to the holders of Metsera common stock",
+        "disclosed_conclusion": null,
+        "opinion_form": null,
+        "written_opinion_date": null,
+        "delivery_state": "EXPRESSLY_NOT_DELIVERED",
+        "qualifications": [
+          "BofA Securities was not engaged to render the opinion."
+        ],
+        "advice_reference": null
+      },
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "source_unit_id": "source-unit:e377f329101c650256fcc0c698373641d48d443286e33c42dbb782770f74e606",
+      "evidence": {
+        "evidence_span_id": "evidence-span:8248f11a10cf3a970e8265766a87cec394db82090ef0171aa85d4a183afe1f52",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:e377f329101c650256fcc0c698373641d48d443286e33c42dbb782770f74e606",
+        "start_byte": 186709,
+        "end_byte": 186899,
+        "quotation": "BofA Securities was not engaged to, and did not, render an opinion on fairness, from a financial point of view, of the Merger Consideration to be paid to the holders of Metsera common stock.",
+        "quotation_sha256": "1f50d2d7f5dc94c9144ac2e7a13bebf990715e6017c1e7e2c5c581defac4dbcb",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:b872803cbe308850882946015dc078cdae82183d3b8d7f5ce3eeac3c34e969e6",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.0.0",
+      "field_evidence": {
+        "opinion_date": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "relative_time": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "adviser": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "recipient": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "subject": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "disclosed_conclusion": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "opinion_form": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "written_opinion_date": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "delivery_state": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "qualifications": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "advice_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "resolved",
+      "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:e377f329101c650256fcc0c698373641d48d443286e33c42dbb782770f74e606",
+        "model_run_id": "model-run:b872803cbe308850882946015dc078cdae82183d3b8d7f5ce3eeac3c34e969e6",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.0.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    }
+  ],
+  "source_units": [
+    {
+      "source_unit_id": "source-unit:e377f329101c650256fcc0c698373641d48d443286e33c42dbb782770f74e606",
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "start_byte": 186330,
+      "end_byte": 186899,
+      "text_sha256": "27a2131da4d1b866a1b32e1403387b96ba3eba0eaa2e724e790b5d7216935a0b",
+      "text": "Additionally on September 21, 2025, the engagement letter with BofA Securities, Inc. (“BofA Securities”) was executed, which provided that BofA Securities would be entitled to receive a fee of $10 million upon the closing of the Merger in addition to reimbursement of out-of-pocket expenses and indemnification for any liabilities incurred in connection with its engagement. BofA Securities was not engaged to, and did not, render an opinion on fairness, from a financial point of view, of the Merger Consideration to be paid to the holders of Metsera common stock."
+    }
+  ]
+}

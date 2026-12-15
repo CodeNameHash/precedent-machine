@@ -1,0 +1,24 @@
+name: two_tier_termination_fee
+version: 1
+description: |
+  Target-pays termination fee has two or more distinct tiers (e.g. full +
+  reduced window-shop fee). Distinct-tier counting dedupes the one-row-per-
+  draft-mention shape of termination_fees.
+severity:
+  base: 0.4
+match:
+  all:
+    - select: termination_fees
+      as: fee_tiers
+      where: { direction: target_pays }
+      distinct: { fields: [tier], min: 2 }
+fires_storyline:
+  headline_template: "{target}'s deal carries a two-tier target termination fee."
+  cite: [fee_tiers]
+tests:
+  positive:
+    - fixture: kraft_quiet
+      expected_severity_min: 0.4
+  negative:
+    - fixture: redfin_conflict_disclosed_uncleared
+      note: "single full-tier target fee only"

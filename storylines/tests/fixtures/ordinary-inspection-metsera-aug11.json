@@ -1,0 +1,124 @@
+{
+  "schema": "storylines-live-inspection-issue-slice/1.0.0",
+  "source": {
+    "origin": "https://deal-storylines-d5ljoa9hj-codenamehashs-projects.vercel.app",
+    "deployment_number": 72,
+    "live_writes": 0
+  },
+  "job_id": "ordinary-analysis-job:a47edae33312d1bec3acd8967fb149d01b70c26af65d403dcc66b37e0ff79ada",
+  "analysis_run_id": "analysis-run:b456cf959e092deb345f08b5999005b91ac899e6358487c7f90a069abd47d569",
+  "analysis_snapshot_id": "analysis-snapshot:dc52063ee8a9a5d491a2faab6c62dd5e6d7e2a098439e6ae9786bc120e54a348",
+  "ordinary_chronological_account_id": "ordinary-chronological-account:11f2f27182ed6afb68ea228640def463219635f50a6403cb0a606d5f1f943859",
+  "occurrence_id": "occurrence:7d738811c4bcba6338cb59bd1b940dbebc99dfbe3deafbdd4eedb7945bd5f5e5",
+  "expected_record_count": 1,
+  "draft_page_set": {
+    "page_count": 12,
+    "total_proposals": 533,
+    "target_page_index": 0,
+    "target_item_index": 51,
+    "target_page_start_ordinal": 0,
+    "target_page_cursor": null,
+    "preceding_page_cursors": [],
+    "target_page_common": {
+      "schema": "storylines-ordinary-analysis-draft-page/1.0.0",
+      "page_set_id": "ordinary-analysis-draft-page-set:a3ef2aa0f01613613ed53214b47725960382f667accc61aa0f509215fe9113bf",
+      "read_scope": {
+        "analysis_run_id": "analysis-run:b456cf959e092deb345f08b5999005b91ac899e6358487c7f90a069abd47d569"
+      },
+      "scope_kind": "ANALYSIS_RUN",
+      "transaction_id": "1cf52f329e480f8186f696e36c3f569ac4716c725bb3d45d830f03a9089d6d7a",
+      "analysis_snapshot_id": "analysis-snapshot:dc52063ee8a9a5d491a2faab6c62dd5e6d7e2a098439e6ae9786bc120e54a348",
+      "status": "ready",
+      "release": null
+    }
+  },
+  "proposal": {
+    "candidate_id": "candidate:3c123ea2c42d7f830c144c42de25f6e1a499b4a7657da02acb56675696dd6e0e",
+    "concept_id": "bid.proposal",
+    "value": {
+      "bidder": "Pfizer",
+      "target": "Metsera",
+      "proposal_date": "2025-08-11",
+      "consideration": null,
+      "source_binding_characterisation": "non-binding proposals"
+    },
+    "disposition": "review_queue",
+    "review_state": "PROPOSED",
+    "evidence_span_ids": [
+      "evidence-span:19dc6ca36402636bc1dfda6af65e4cc085e3a471d1d3890796f4d842fcbcc8ef"
+    ],
+    "revisions": [
+      {
+        "revision_id": "revision:19bba75769d1e443c01cb27ba729983ad8dfba0b32371f885b0934f8c4887e91",
+        "occurrence_id": "occurrence:7d738811c4bcba6338cb59bd1b940dbebc99dfbe3deafbdd4eedb7945bd5f5e5",
+        "candidate_id": "candidate:3c123ea2c42d7f830c144c42de25f6e1a499b4a7657da02acb56675696dd6e0e",
+        "proposed_value": {
+          "bidder": "Pfizer",
+          "target": "Metsera",
+          "proposal_date": "2025-08-11",
+          "consideration": null,
+          "source_binding_characterisation": "non-binding proposals"
+        },
+        "evidence_span_id": "evidence-span:19dc6ca36402636bc1dfda6af65e4cc085e3a471d1d3890796f4d842fcbcc8ef",
+        "producer_model_run_id": "model-run:3e8e65c619dd71d81a99eb0d9d0e55ef64d61b2a0cdda715c1762d99b32d1f47",
+        "disposition": "review_queue",
+        "disposition_reason": "KNOWN_CONCEPT_INADEQUATE_PROOF",
+        "review_state": "PROPOSED"
+      }
+    ]
+  },
+  "base_revision": {
+    "revision_id": "revision:19bba75769d1e443c01cb27ba729983ad8dfba0b32371f885b0934f8c4887e91",
+    "occurrence_id": "occurrence:7d738811c4bcba6338cb59bd1b940dbebc99dfbe3deafbdd4eedb7945bd5f5e5",
+    "candidate_id": "candidate:3c123ea2c42d7f830c144c42de25f6e1a499b4a7657da02acb56675696dd6e0e",
+    "proposed_value": {
+      "bidder": "Pfizer",
+      "target": "Metsera",
+      "proposal_date": "2025-08-11",
+      "consideration": null,
+      "source_binding_characterisation": "non-binding proposals"
+    },
+    "evidence_span_id": "evidence-span:19dc6ca36402636bc1dfda6af65e4cc085e3a471d1d3890796f4d842fcbcc8ef",
+    "producer_model_run_id": "model-run:3e8e65c619dd71d81a99eb0d9d0e55ef64d61b2a0cdda715c1762d99b32d1f47",
+    "disposition": "review_queue",
+    "disposition_reason": "KNOWN_CONCEPT_INADEQUATE_PROOF",
+    "review_state": "PROPOSED"
+  },
+  "diagnostic": {
+    "candidate_id": "candidate:3c123ea2c42d7f830c144c42de25f6e1a499b4a7657da02acb56675696dd6e0e",
+    "selected_revision_id": "revision:19bba75769d1e443c01cb27ba729983ad8dfba0b32371f885b0934f8c4887e91",
+    "selected_value_id": "ordinary-draft-value:a3a026c0a4e40431af1d10f8c36f293a4ba0e8184b158518c0a8330c51d90168",
+    "qualification": "UNQUALIFIED",
+    "stage": "DRAFT",
+    "exception_state": "FLAGGED",
+    "reason_codes": [
+      "ORIGINAL_EXTRACTION_FINDING",
+      "UNVERIFIED_CANDIDATE"
+    ]
+  },
+  "automation_assessment": {
+    "automation_assessment_id": "automation-assessment:903a96bd1ad096061e5f1db4545665450b1836389743432de03c136167ab7e24",
+    "candidate_id": "candidate:3c123ea2c42d7f830c144c42de25f6e1a499b4a7657da02acb56675696dd6e0e",
+    "selected_revision_id": "revision:19bba75769d1e443c01cb27ba729983ad8dfba0b32371f885b0934f8c4887e91",
+    "selected_value_id": "ordinary-draft-value:a3a026c0a4e40431af1d10f8c36f293a4ba0e8184b158518c0a8330c51d90168",
+    "outcome": "EXCLUDED",
+    "reason_codes": [
+      "NO_QUALIFIED_POLICY",
+      "ORIGINAL_EXTRACTION_FINDING",
+      "UNVERIFIED_CANDIDATE"
+    ]
+  },
+  "expected_reason_codes": [
+    "ORIGINAL_EXTRACTION_FINDING",
+    "UNVERIFIED_CANDIDATE"
+  ],
+  "item_comments_response": {
+    "job_id": "ordinary-analysis-job:a47edae33312d1bec3acd8967fb149d01b70c26af65d403dcc66b37e0ff79ada",
+    "analysis_snapshot_id": "analysis-snapshot:dc52063ee8a9a5d491a2faab6c62dd5e6d7e2a098439e6ae9786bc120e54a348",
+    "ordinary_chronological_account_id": "ordinary-chronological-account:11f2f27182ed6afb68ea228640def463219635f50a6403cb0a606d5f1f943859",
+    "occurrence_id": "occurrence:7d738811c4bcba6338cb59bd1b940dbebc99dfbe3deafbdd4eedb7945bd5f5e5",
+    "storyline_release_id": null,
+    "comments": [],
+    "next_cursor": null
+  }
+}

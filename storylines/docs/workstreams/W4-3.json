@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W4-3",
+  "title": "Package evidence and provenance presentation",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w4-3-package-evidence-provenance-presentation",
+  "owner": "Deal Terms evidence presentation agent",
+  "goal": "Present verified imported Deal Terms evidence and provenance as a read-only consumer view that preserves exact source-unit linkage, release lineage and producer-owned meaning without taking ownership of package verification, package import or UI evidence opening.",
+  "user_visible_result": "Later serving and UI work can render Deal Terms facts with exact admitted source-unit provenance, stable release identity and typed absence states, without guessing evidence, re-reading raw packages or flattening producer meaning.",
+  "in_scope": [
+    "Consume only verified importer outputs from W4-2. Raw package blobs and unverified package content are out of scope.",
+    "Build a read-only evidence and provenance presentation shape for Deal Terms facts, occurrences and revisions, preserving exact source-unit identity, source-unit spans, admitted document identity, release identity, package class and limitations.",
+    "Preserve producer meaning exactly. The presentation layer may re-shape fields for consumer access, but it must not infer legal conclusions, merge conflicting occurrences or replace a typed missing state with guessed text.",
+    "Expose stable selectors or access helpers for later serving and UI work to obtain provenance-ready fact views without touching verification or import internals.",
+    "Cover one-deal and five-deal wiring fixture classes with behavioural tests that prove exact source-unit evidence survives the presentation seam."
+  ],
+  "out_of_scope": [
+    "Package verification, schema gating, digest checks or lineage validation already owned by W4-1.",
+    "Package import, canonical consumer-shape mapping or package rescue logic already owned by W4-2.",
+    "Any UI drawer, highlighting, routing, byte fetching, correction workflow or permission gate owned by W5A, W5B or W3C.",
+    "Any reinterpretation of legal meaning, ranking, conflict resolution or producer correction logic.",
+    "Any read of Precedent Machine internals, unpublished package fields, database rows, CI outputs or credentials."
+  ],
+  "files_owned": [
+    "lib/deal-terms/evidence-presentation.js",
+    "lib/deal-terms/provenance-selectors.js",
+    "tests/w4-3-deal-terms-evidence/*.test.js",
+    "tests/fixtures/deal-terms-packages/w4-3/**"
+  ],
+  "files_read_only": [
+    "docs/PLAN.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/OPERATING-RULES.md",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W4.json",
+    "docs/workstreams/W4-1.json",
+    "docs/workstreams/W4-2.json",
+    "lib/deal-terms/verify-package.js",
+    "lib/deal-terms/contract-gate.js",
+    "lib/deal-terms/import-package.js",
+    "lib/deal-terms/selectors.js",
+    "lib/deal-terms/package-view.js",
+    "lib/draft/provenance.js",
+    "lib/server/deal-page-data.js",
+    "lib/query-ir/**",
+    "lib/query-exec/**",
+    "pages/storylines/deals/[dealId].js",
+    "components/**"
+  ],
+  "pinned_inputs": [
+    "Only W4-2 verified importer outputs may enter W4-3.",
+    "Draft 3 is the minimum sealed consumer contract recorded in docs/core/ROADMAP.json and docs/core/TECHNICAL-SPEC.md.",
+    "A-0007 delivered semantic fact states, complete source units, limitations, release lineage and transaction cardinality in package schema version 1.2.0.",
+    "DA-R1 is the first real one-deal wiring package class. DA-R5W is the five-deal review-only wiring package class."
+  ],
+  "interfaces": [
+    "W4-3 consumes only typed importer outputs from W4-2. It must not parse raw package blobs, repeat contract-gate rules or create a rescue path for missing importer fields.",
+    "Every provenance-ready fact view must preserve the exact admitted source-unit identity supplied by the package chain. Example: if one provision occurrence points to one admitted source unit with explicit span fields, W4-3 keeps that exact linkage and span fields unchanged.",
+    "The presentation seam may group occurrences, revisions and limitations for later consumers, but it must not infer a new legal conclusion, collapse unresolved alternatives or replace a typed missing source-unit state with empty text.",
+    "W4-3 exposes read-only provenance selectors only. Evidence opening, byte highlighting and correction routing remain outside this workstream."
+  ],
+  "start_after": [
+    "W4-2"
+  ],
+  "completion_requires": [
+    "W3A"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A read-only Deal Terms evidence and provenance presentation layer that maps W4-2 importer outputs into stable consumer views for the canonical proof route at `pages/storylines/deals/[dealId].js`.",
+    "Selectors or access helpers that expose exact source-unit linkage, admitted document identity, release identity, package class, revision identity and limitations for later serving work.",
+    "Fixture-backed tests that prove one-deal and five-deal verified wiring inputs keep exact source-unit evidence and typed absence states through the W4-3 seam."
+  ],
+  "acceptance_criteria": [
+    "The presentation layer consumes only W4-2 importer outputs and owns no package verification or package import logic.",
+    "Every presented Deal Terms fact or occurrence preserves exact admitted source-unit provenance, admitted document identity, release identity and limitations without guessed fallback text.",
+    "If importer output lacks a required source-unit, occurrence, admitted document identity or release identity, W4-3 returns a typed missing-provenance result rather than inventing evidence.",
+    "The owned files do not overlap W4-1 verifier files, W4-2 importer files or W5B live evidence-viewer files."
+  ],
+  "acceptance_commands": [
+    "node --test tests/w4-3-deal-terms-evidence/*.test.js",
+    "node scripts/validate-programme-registers.js",
+    "pnpm typecheck",
+    "CI=true pnpm test"
+  ],
+  "core_documents_to_update": [
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md"
+  ],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the exact importer outputs consumed, the provenance fields exposed, the typed missing-provenance cases covered, the behavioural commands run with outcomes, and any remaining blocker only if the sealed package contract leaves one source-unit provenance field semantically undefined.",
+  "review_state": "drafted"
+}

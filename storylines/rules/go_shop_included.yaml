@@ -1,0 +1,21 @@
+name: go_shop_included
+version: 1
+description: |
+  Termination fee structure includes a go-shop tier.
+severity:
+  base: 0.4
+match:
+  all:
+    - select: termination_fees
+      as: go_shop_fee
+      where: { tier: go_shop }
+fires_storyline:
+  headline_template: "{target} negotiated a go-shop window with a reduced fee tier."
+  cite: [go_shop_fee]
+tests:
+  positive:
+    - fixture: go_shop_structural
+      expected_severity_min: 0.4
+  negative:
+    - fixture: kraft_quiet
+      note: "full and reduced tiers only, no go-shop tier"

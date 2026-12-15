@@ -1,0 +1,219 @@
+{
+  "_source": "Live corpus rows from Redfin DEFM14A: two financial_advisor_conflict_disclosed events (Goldman prior services / theoretical models), no clearance event in the deal record. Also carries the full-tier-only termination fee rows and single-advisor engagements.",
+  "deal": {
+    "deal_id": "fixture:redfin",
+    "target": "Redfin Corporation",
+    "acquirer": "Rocket Companies, Inc.",
+    "announce_date": "2025-03-09"
+  },
+  "events": [
+    {
+      "id": "3ab211ac-8ec9-4d83-a961-c4da6425a092",
+      "event_type": "financial_advisor_engaged",
+      "date_start": "2024-12-09",
+      "date_end": "2024-12-09",
+      "date_expression": "December 9, 2024",
+      "verbatim_span": "On December 9, 2024, a representative of Redfin contacted Goldman Sachs, who had previously provided financial advisory services to Redfin, including in connection with its initial public offering and other capital markets transactions, to discuss the possibility of Goldman Sachs advising Redfin with respect to the recent unsolicited expressions of interest that Redfin had received.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "9696934d-0d26-4506-a641-dff896d67484",
+          "name": "Goldman Sachs",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "a749395e-ff25-46d4-8151-086fb204785d",
+          "name": "Redfin",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "2773fd67-c010-4c76-9e01-977c1d935a79",
+      "event_type": "financial_advisor_conflict_disclosed",
+      "date_start": "2024-12-09",
+      "date_end": "2024-12-09",
+      "date_expression": "December 9, 2024",
+      "verbatim_span": "On December 9, 2024, a representative of Redfin contacted Goldman Sachs, who had previously provided financial advisory services to Redfin, including in connection with its initial public offering and other capital markets transactions, to discuss the possibility of Goldman Sachs advising Redfin with respect to the recent unsolicited expressions of interest that Redfin had received.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "9696934d-0d26-4506-a641-dff896d67484",
+          "name": "Goldman Sachs",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "a749395e-ff25-46d4-8151-086fb204785d",
+          "name": "Redfin",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "721d35f2-608d-4dcc-960c-87e90d7600d0",
+      "event_type": "financial_advisor_engaged",
+      "date_start": "2024-12-13",
+      "date_end": "2024-12-13",
+      "date_expression": "December 13, 2024",
+      "verbatim_span": "The representatives of Goldman Sachs then left the meeting, and the committee then discussed the potential engagement of Goldman Sachs as Redfin’s financial advisor in connection with a potential sale transaction.",
+      "hallucination_check_passed": false,
+      "actors": [
+        {
+          "actor_id": "9696934d-0d26-4506-a641-dff896d67484",
+          "name": "Goldman Sachs",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "fe8e4411-163e-4093-bf6b-a1d45358969b",
+          "name": "Strategic Matters Committee (Redfin)",
+          "role": "special_committee_member",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "3bd3df47-fa36-4303-99db-66c41cd2878b",
+      "event_type": "financial_advisor_conflict_disclosed",
+      "date_start": "2025-01-21",
+      "date_end": "2025-01-21",
+      "date_expression": "January 21, 2025",
+      "verbatim_span": "On January 21, 2025, representatives of Goldman Sachs provided to management of Redfin materials that summarized, based on theoretical models, the potential effects of the announcement and of the consummation of the Merger on the Capped Call Transactions to which Goldman Sachs is a counterparty.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "9696934d-0d26-4506-a641-dff896d67484",
+          "name": "Goldman Sachs",
+          "role": "target_financial_advisor",
+          "is_related_party": true,
+          "related_party_type": "financial interest as counterparty to Capped Call Transactions",
+          "role_notes": null
+        },
+        {
+          "actor_id": "a749395e-ff25-46d4-8151-086fb204785d",
+          "name": "Redfin",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "01f7592c-e624-4678-9736-2e051f2d2934",
+      "event_type": "financial_advisor_engaged",
+      "date_start": null,
+      "date_end": null,
+      "date_expression": null,
+      "verbatim_span": "The Redfin Board also discussed the engagement of Goldman Sachs to advise on such a process and instructed management to negotiate an engagement letter with Goldman Sachs, subject to approval by such strategic matters committee to be formed.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "6363cc35-0b9e-4b1f-ad14-e6ef4c460c0f",
+          "name": "Board (Redfin)",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "9696934d-0d26-4506-a641-dff896d67484",
+          "name": "Goldman Sachs",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "1a4b2a2c-6ae8-4aa6-b75a-db23db77948a",
+      "event_type": "financial_advisor_engaged",
+      "date_start": null,
+      "date_end": null,
+      "date_expression": null,
+      "verbatim_span": "On the same day, following approval of the terms by the members of the Strategic Matters Committee, Redfin entered into an engagement letter with Goldman Sachs dated January 30, 2025 to serve as its financial advisor in connection with a potential sale transaction.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "9696934d-0d26-4506-a641-dff896d67484",
+          "name": "Goldman Sachs",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "fe8e4411-163e-4093-bf6b-a1d45358969b",
+          "name": "Strategic Matters Committee (Redfin)",
+          "role": "other",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": "Strategic Matters Committee"
+        },
+        {
+          "actor_id": "a749395e-ff25-46d4-8151-086fb204785d",
+          "name": "Redfin",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    }
+  ],
+  "termination_fees": [
+    {
+      "id": "7fe71327-8453-4d2f-a9f9-0c9495cae521",
+      "direction": "target_pays",
+      "tier": "full",
+      "amount_usd": null,
+      "amount_pct_of_equity": "2.5",
+      "trigger_description": "Termination fee payable by Redfin under certain circumstances equal to 2.5% of the implied equity value of the transaction",
+      "source_event_id": "df915118-a7c9-4015-8db8-d5e05f950d51",
+      "verbatim_span": "Later that evening, representatives of Fenwick delivered an initial draft of the Merger Agreement to representatives of Paul, Weiss, which, among other provisions, included (i) a termination fee payable by Redfin under certain circumstances equal to 2.5% of the implied equity value of the transaction (the “Redfin Termination Fee”), (ii) an affirmative obligation for Rocket to refrain from engaging in any transaction that would reasonably be expected to impair, materially delay or prevent the obtaining of required antitrust approvals, and (iii) a provision stating that the transaction will be structured as a reorganization under Section 368(a) of the Code."
+    },
+    {
+      "id": "c3961715-b765-4dfc-b493-3edb427d767a",
+      "direction": "target_pays",
+      "tier": "full",
+      "amount_usd": null,
+      "amount_pct_of_equity": "3.75",
+      "trigger_description": "Redfin Termination Fee proposed increase in revised Merger Agreement draft",
+      "source_event_id": "6d0941c7-05eb-4c3c-ac1a-323305c4eeaa",
+      "verbatim_span": "On February 20, 2025, representatives of Paul, Weiss delivered to representatives of Fenwick a revised draft of the Merger Agreement, proposing, among other terms, (i) increasing the Redfin Termination Fee to 3.75% of the implied fully diluted equity value of the contemplated transaction, and (ii) providing that the collapse of Rocket’s “Up-C” structure would be completed prior to closing pursuant to a Transaction Agreement that would be entered into by Rocket prior to signing of the Merger Agreement."
+    },
+    {
+      "id": "6aacb8fd-8930-4a59-9971-0addcb9a8b2d",
+      "direction": "target_pays",
+      "tier": "full",
+      "amount_usd": null,
+      "amount_pct_of_equity": "2.85",
+      "trigger_description": "adjusted the Redfin Termination Fee to 2.85% of the implied fully diluted equity value of the transaction, calculated using the treasury stock method",
+      "source_event_id": "6774d607-196c-4a3d-811b-7c6c71948a37",
+      "verbatim_span": "Later that same day, representatives of Fenwick delivered a revised draft of the Merger Agreement to representatives of Paul, Weiss, which, among other changes, (i) adjusted the Redfin Termination Fee to 2.85% of the implied fully diluted equity value of the transaction, calculated using the treasury stock method and (ii) indicated that Redfin expected to discuss the exchange ratio structure."
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

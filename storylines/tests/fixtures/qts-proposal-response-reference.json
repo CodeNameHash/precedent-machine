@@ -1,0 +1,388 @@
+{
+  "scope": "QTS May 13 Board response only, development evidence, no acceptance",
+  "model_run_id": "model-run:c49eec7b3959601b3e61d19e81ead3840f0a195c334eb2eefa0f822b571fc7aa",
+  "request_digest": "model-request:3b140c148163dbc2ff476b67240ff7fd6e4539e1e4bf1a149f3b79987bc9cdb3",
+  "source": {
+    "source_unit_id": "source-unit:e10f21440e8085fcb203686991799f782050b7a6121f4a0a1cc088aba8e76f61",
+    "document_id": "9b8553220b3c30ef97c210d0129fadc45ea54daa6975e2946e4e64648f740d90",
+    "start_byte": 179679,
+    "end_byte": 182254,
+    "text_sha256": "2a341a1f8500916510205e9050b784934738c5481f3ca92970d5fada0bb6bc68",
+    "text": "On May 13, 2021, the Company’s board of directors held a meeting, with members of the Company’s management team and representatives from Jefferies, Morgan Stanley, Hogan Lovells and Paul Weiss in attendance. During the meeting, the Company’s board of directors received an update regarding the discussions with Blackstone since the meeting of our board of directors the prior day, including the terms of Blackstone’s latest proposal. The directors discussed with the Company’s management team and the Company’s financial advisors and outside legal counsel the revised proposal, including the increase in price, Blackstone’s willingness to permit one additional quarterly dividend of $0.50 per share, the risks associated with a reverse termination fee versus a right of specific performance that would enable the Company to require Blackstone to complete the mergers if all closing conditions had otherwise been satisfied, and the differences between Blackstone’s proposed non-solicitation provision and a go-shop provision. During this discussion, the directors discussed the performance of the Company’s business and its prospects as an independent public company, as well as the importance of moving quickly to minimize potential disruptions to the Company, its business and its customer relationships in the event of rumors or leaks that had been discussed at prior meetings of the board of directors. The directors also discussed the appropriate manner in which to respond to Blackstone’s latest proposal, including the benefits and considerations associated with proposing a price to Blackstone, and whether to respond only as to price or also as to other deal terms proposed by Blackstone. Following further discussion, the Company’s board of directors agreed that the next response to Blackstone should focus only on price and not on other terms at this stage. The board of directors directed Mr. Trahanas and the Company’s financial advisors to revert to Blackstone and indicate that Blackstone would need to increase its proposal to $78.00 per share and allow the Company the ability to continue paying regular quarterly dividends through closing in order to continue discussions, in which case the Company would permit Blackstone to contact a limited number of banks regarding financing for the proposed transaction (on a non-exclusive basis), and to inform Blackstone that there would still need to be a discussion of the other deal terms previously raised by Blackstone in its acquisition proposal prior to further substantive engagement.",
+    "paragraph_ref": {
+      "paragraph_id": "source-paragraph:e10f21440e8085fcb203686991799f782050b7a6121f4a0a1cc088aba8e76f61",
+      "start_byte": 179679,
+      "end_byte": 182254,
+      "fragment_index": 0,
+      "fragment_count": 1,
+      "text_kind": "paragraph"
+    }
+  },
+  "native": {
+    "concept_id": "governance.decision",
+    "value": {
+      "decision_date": "May 13, 2021",
+      "relative_time": "Following further discussion",
+      "decision_body": "the Company’s board of directors",
+      "decision_action": "Agreed that the next response to Blackstone should focus only on price at this stage and directed Mr. Trahanas and the Company’s financial advisors to communicate the requirements for continuing discussions.",
+      "subject": "Response to Blackstone’s latest proposal",
+      "conditions": [
+        "Blackstone would need to increase its proposal to $78.00 per share and allow the Company to continue paying regular quarterly dividends through closing in order to continue discussions.",
+        "In that case, the Company would permit Blackstone to contact a limited number of banks regarding financing for the proposed transaction on a non-exclusive basis.",
+        "The other deal terms previously raised by Blackstone would still need to be discussed prior to further substantive engagement."
+      ],
+      "related_event_references": [
+        {
+          "kind": "SOURCE_ANCHOR",
+          "concept_id": "meeting.occurrence",
+          "quotation": "On May 13, 2021, the Company’s board of directors held a meeting, with members of the Company’s management team and representatives from Jefferies, Morgan Stanley, Hogan Lovells and Paul Weiss in attendance."
+        },
+        {
+          "kind": "PRIOR_CONTEXT",
+          "candidate_id": "candidate:2ccb4f8c80d525579e0f4538be5b7c9dba29bc6ebd2f9c2784dd370751ed2b50",
+          "concept_id": "bid.proposal",
+          "evidence_span_id": "evidence-span:cf8486dfceec920ec078baec4ed435b7d6688fd70189fb5eb30063a3dc48d43a"
+        }
+      ],
+      "proposal_response_category": null,
+      "proposal_response_stated_reason": null
+    },
+    "quotation": "Following further discussion, the Company’s board of directors agreed that the next response to Blackstone should focus only on price and not on other terms at this stage. The board of directors directed Mr. Trahanas and the Company’s financial advisors to revert to Blackstone and indicate that Blackstone would need to increase its proposal to $78.00 per share and allow the Company the ability to continue paying regular quarterly dividends through closing in order to continue discussions, in which case the Company would permit Blackstone to contact a limited number of banks regarding financing for the proposed transaction (on a non-exclusive basis), and to inform Blackstone that there would still need to be a discussion of the other deal terms previously raised by Blackstone in its acquisition proposal prior to further substantive engagement.",
+    "field_evidence": {
+      "decision_date": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "relative_time": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "decision_body": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "decision_action": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "subject": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "conditions": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "related_event_references": {
+        "origin": "PRIOR_CONTEXT",
+        "evidence_span_ids": [
+          "evidence-span:cf8486dfceec920ec078baec4ed435b7d6688fd70189fb5eb30063a3dc48d43a"
+        ]
+      },
+      "proposal_response_category": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "proposal_response_stated_reason": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      }
+    }
+  },
+  "stored_value": {
+    "decision_date": "May 13, 2021",
+    "relative_time": "Following further discussion",
+    "decision_body": "the Company’s board of directors",
+    "decision_action": "Agreed that the next response to Blackstone should focus only on price at this stage and directed Mr. Trahanas and the Company’s financial advisors to communicate the requirements for continuing discussions.",
+    "subject": "Response to Blackstone’s latest proposal",
+    "conditions": [
+      "Blackstone would need to increase its proposal to $78.00 per share and allow the Company to continue paying regular quarterly dividends through closing in order to continue discussions.",
+      "In that case, the Company would permit Blackstone to contact a limited number of banks regarding financing for the proposed transaction on a non-exclusive basis.",
+      "The other deal terms previously raised by Blackstone would still need to be discussed prior to further substantive engagement."
+    ],
+    "related_event_references": [
+      {
+        "kind": "SOURCE_ANCHOR",
+        "concept_id": "meeting.occurrence",
+        "document_id": "9b8553220b3c30ef97c210d0129fadc45ea54daa6975e2946e4e64648f740d90",
+        "source_unit_id": "source-unit:e10f21440e8085fcb203686991799f782050b7a6121f4a0a1cc088aba8e76f61",
+        "evidence_span_id": "evidence-span:793f2b5fcef19f51710f9585c9681d7d0a6b2d328ef13f9ed81ab8933545042f"
+      },
+      {
+        "kind": "CANDIDATE",
+        "candidate_id": "candidate:2ccb4f8c80d525579e0f4538be5b7c9dba29bc6ebd2f9c2784dd370751ed2b50",
+        "concept_id": "bid.proposal",
+        "evidence_span_id": "evidence-span:cf8486dfceec920ec078baec4ed435b7d6688fd70189fb5eb30063a3dc48d43a"
+      }
+    ],
+    "proposal_response_category": null,
+    "proposal_response_stated_reason": null
+  },
+  "prior_bid": {
+    "candidate_id": "candidate:2ccb4f8c80d525579e0f4538be5b7c9dba29bc6ebd2f9c2784dd370751ed2b50",
+    "concept_id": "bid.proposal",
+    "value": {
+      "bidder": "Blackstone",
+      "target": "the Company",
+      "proposal_date": "May 12, 2021",
+      "consideration": "$75.75 per share, with payment of one additional quarterly dividend by the Company of $0.50 per share.",
+      "source_binding_characterisation": null
+    },
+    "document_id": "9b8553220b3c30ef97c210d0129fadc45ea54daa6975e2946e4e64648f740d90",
+    "source_unit_id": "source-unit:013ae3c8f2ba93e9c74719e8bd1cca48ccac7a2cbe520a51d115626d52bb708b",
+    "evidence": {
+      "evidence_span_id": "evidence-span:cf8486dfceec920ec078baec4ed435b7d6688fd70189fb5eb30063a3dc48d43a",
+      "document_id": "9b8553220b3c30ef97c210d0129fadc45ea54daa6975e2946e4e64648f740d90",
+      "source_unit_id": "source-unit:013ae3c8f2ba93e9c74719e8bd1cca48ccac7a2cbe520a51d115626d52bb708b",
+      "start_byte": 178370,
+      "end_byte": 178877,
+      "quotation": "Later that day, on May 12, 2021, representatives of Blackstone orally communicated to representatives of Jefferies and Morgan Stanley that Blackstone was prepared to increase its purchase price from $75.00 to $75.75 per share (representing a 22% premium to the $62.09 per share closing price of the Company’s Class A common stock on May 12, 2021 and a 20.5% premium to the trailing 90-day VWAP over such period) and agreed to payment of one additional quarterly dividend by the Company of $0.50 per share.",
+      "quotation_sha256": "ac6b52824c8a6e057678e0a55d8b229c0e360b6511132d56bc04feb3bfa92dc6",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    "producer_model_run_id": "model-run:bb4253eadf472900c515f312276c85c150ab24193384c7720975670d69b03732",
+    "extraction_profile_id": "storylines-process-extraction",
+    "extraction_profile_version": "2.5.0",
+    "field_evidence": {
+      "bidder": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "target": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "proposal_date": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "consideration": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "source_binding_characterisation": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      }
+    },
+    "review_state": "PROPOSED",
+    "disposition": "resolved",
+    "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+    "route_provenance": {
+      "router": "BOUNDED_SOURCE_UNIT/V1",
+      "source_unit_id": "source-unit:013ae3c8f2ba93e9c74719e8bd1cca48ccac7a2cbe520a51d115626d52bb708b",
+      "model_run_id": "model-run:bb4253eadf472900c515f312276c85c150ab24193384c7720975670d69b03732",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.5.0"
+    },
+    "context_field_support": {},
+    "supporting_evidence": [],
+    "supporting_evidence_span_ids": []
+  },
+  "decision": {
+    "candidate_id": "candidate:0a8f29df29f67b902c787a9ddcad5d3b42ebc71913ea29c105933459e08d3896",
+    "concept_id": "governance.decision",
+    "value": {
+      "decision_date": "May 13, 2021",
+      "relative_time": "Following further discussion",
+      "decision_body": "the Company’s board of directors",
+      "decision_action": "Agreed that the next response to Blackstone should focus only on price at this stage and directed Mr. Trahanas and the Company’s financial advisors to communicate the requirements for continuing discussions.",
+      "subject": "Response to Blackstone’s latest proposal",
+      "conditions": [
+        "Blackstone would need to increase its proposal to $78.00 per share and allow the Company to continue paying regular quarterly dividends through closing in order to continue discussions.",
+        "In that case, the Company would permit Blackstone to contact a limited number of banks regarding financing for the proposed transaction on a non-exclusive basis.",
+        "The other deal terms previously raised by Blackstone would still need to be discussed prior to further substantive engagement."
+      ],
+      "related_event_references": [
+        {
+          "kind": "SOURCE_ANCHOR",
+          "concept_id": "meeting.occurrence",
+          "document_id": "9b8553220b3c30ef97c210d0129fadc45ea54daa6975e2946e4e64648f740d90",
+          "source_unit_id": "source-unit:e10f21440e8085fcb203686991799f782050b7a6121f4a0a1cc088aba8e76f61",
+          "evidence_span_id": "evidence-span:793f2b5fcef19f51710f9585c9681d7d0a6b2d328ef13f9ed81ab8933545042f"
+        },
+        {
+          "kind": "CANDIDATE",
+          "candidate_id": "candidate:2ccb4f8c80d525579e0f4538be5b7c9dba29bc6ebd2f9c2784dd370751ed2b50",
+          "concept_id": "bid.proposal",
+          "evidence_span_id": "evidence-span:cf8486dfceec920ec078baec4ed435b7d6688fd70189fb5eb30063a3dc48d43a"
+        }
+      ],
+      "proposal_response_category": null,
+      "proposal_response_stated_reason": null
+    },
+    "document_id": "9b8553220b3c30ef97c210d0129fadc45ea54daa6975e2946e4e64648f740d90",
+    "source_unit_id": "source-unit:e10f21440e8085fcb203686991799f782050b7a6121f4a0a1cc088aba8e76f61",
+    "evidence": {
+      "evidence_span_id": "evidence-span:3135917d2e3e443a34643b6a020e634fb8bd67d6d5324c83f632e9351f5bcd4f",
+      "document_id": "9b8553220b3c30ef97c210d0129fadc45ea54daa6975e2946e4e64648f740d90",
+      "source_unit_id": "source-unit:e10f21440e8085fcb203686991799f782050b7a6121f4a0a1cc088aba8e76f61",
+      "start_byte": 181396,
+      "end_byte": 182254,
+      "quotation": "Following further discussion, the Company’s board of directors agreed that the next response to Blackstone should focus only on price and not on other terms at this stage. The board of directors directed Mr. Trahanas and the Company’s financial advisors to revert to Blackstone and indicate that Blackstone would need to increase its proposal to $78.00 per share and allow the Company the ability to continue paying regular quarterly dividends through closing in order to continue discussions, in which case the Company would permit Blackstone to contact a limited number of banks regarding financing for the proposed transaction (on a non-exclusive basis), and to inform Blackstone that there would still need to be a discussion of the other deal terms previously raised by Blackstone in its acquisition proposal prior to further substantive engagement.",
+      "quotation_sha256": "a47e196059040d27d8bbca8fc77f7e5f95c2f102916940b9f712437613eb4f78",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    "producer_model_run_id": "model-run:c49eec7b3959601b3e61d19e81ead3840f0a195c334eb2eefa0f822b571fc7aa",
+    "extraction_profile_id": "storylines-process-extraction",
+    "extraction_profile_version": "2.5.0",
+    "field_evidence": {
+      "decision_date": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "relative_time": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "decision_body": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "decision_action": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "subject": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "conditions": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "related_event_references": {
+        "origin": "PRIOR_CONTEXT",
+        "evidence_span_ids": [
+          "evidence-span:cf8486dfceec920ec078baec4ed435b7d6688fd70189fb5eb30063a3dc48d43a"
+        ]
+      },
+      "proposal_response_category": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "proposal_response_stated_reason": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      }
+    },
+    "review_state": "PROPOSED",
+    "disposition": "resolved",
+    "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+    "route_provenance": {
+      "router": "BOUNDED_SOURCE_UNIT/V1",
+      "source_unit_id": "source-unit:e10f21440e8085fcb203686991799f782050b7a6121f4a0a1cc088aba8e76f61",
+      "model_run_id": "model-run:c49eec7b3959601b3e61d19e81ead3840f0a195c334eb2eefa0f822b571fc7aa",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.5.0"
+    },
+    "context_field_support": {
+      "related_event_references": [
+        "evidence-span:cf8486dfceec920ec078baec4ed435b7d6688fd70189fb5eb30063a3dc48d43a"
+      ]
+    },
+    "supporting_evidence": [
+      {
+        "evidence_span_id": "evidence-span:4d9a64d25e70f732296affb05916aca98efbb0b7c3399aa66ad9cfa64163821f",
+        "document_id": "9b8553220b3c30ef97c210d0129fadc45ea54daa6975e2946e4e64648f740d90",
+        "source_unit_id": "source-unit:c76ba50bddc3def0e120cac08b2b4f1db2cb38fce538dbea669eb5ea2ec9e4e7",
+        "start_byte": 170990,
+        "end_byte": 171329,
+        "quotation": "Later on May 7, 2021, the Company received a written proposal from Blackstone for an all-cash acquisition of the Company at a proposed purchase price of $75.00 per share of common stock that assumed the Company would not declare any further dividends on its common stock and that Blackstone would proceed without any financing contingency.",
+        "quotation_sha256": "564b6fdbf33afdb31b1f868cc86c162ce9f15037eb2fbda73a687112d3fbcc02",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      {
+        "evidence_span_id": "evidence-span:793f2b5fcef19f51710f9585c9681d7d0a6b2d328ef13f9ed81ab8933545042f",
+        "document_id": "9b8553220b3c30ef97c210d0129fadc45ea54daa6975e2946e4e64648f740d90",
+        "source_unit_id": "source-unit:e10f21440e8085fcb203686991799f782050b7a6121f4a0a1cc088aba8e76f61",
+        "start_byte": 179679,
+        "end_byte": 179890,
+        "quotation": "On May 13, 2021, the Company’s board of directors held a meeting, with members of the Company’s management team and representatives from Jefferies, Morgan Stanley, Hogan Lovells and Paul Weiss in attendance.",
+        "quotation_sha256": "b972ac88d1d28ead3ac351a9575ffeb656a4003dab793227ef83ae9b21c2c894",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      {
+        "evidence_span_id": "evidence-span:cf8486dfceec920ec078baec4ed435b7d6688fd70189fb5eb30063a3dc48d43a",
+        "document_id": "9b8553220b3c30ef97c210d0129fadc45ea54daa6975e2946e4e64648f740d90",
+        "source_unit_id": "source-unit:013ae3c8f2ba93e9c74719e8bd1cca48ccac7a2cbe520a51d115626d52bb708b",
+        "start_byte": 178370,
+        "end_byte": 178877,
+        "quotation": "Later that day, on May 12, 2021, representatives of Blackstone orally communicated to representatives of Jefferies and Morgan Stanley that Blackstone was prepared to increase its purchase price from $75.00 to $75.75 per share (representing a 22% premium to the $62.09 per share closing price of the Company’s Class A common stock on May 12, 2021 and a 20.5% premium to the trailing 90-day VWAP over such period) and agreed to payment of one additional quarterly dividend by the Company of $0.50 per share.",
+        "quotation_sha256": "ac6b52824c8a6e057678e0a55d8b229c0e360b6511132d56bc04feb3bfa92dc6",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      }
+    ],
+    "supporting_evidence_span_ids": [
+      "evidence-span:4d9a64d25e70f732296affb05916aca98efbb0b7c3399aa66ad9cfa64163821f",
+      "evidence-span:793f2b5fcef19f51710f9585c9681d7d0a6b2d328ef13f9ed81ab8933545042f",
+      "evidence-span:cf8486dfceec920ec078baec4ed435b7d6688fd70189fb5eb30063a3dc48d43a"
+    ]
+  },
+  "prior_source": {
+    "source_unit_id": "source-unit:013ae3c8f2ba93e9c74719e8bd1cca48ccac7a2cbe520a51d115626d52bb708b",
+    "document_id": "9b8553220b3c30ef97c210d0129fadc45ea54daa6975e2946e4e64648f740d90",
+    "start_byte": 178370,
+    "end_byte": 179678,
+    "text_sha256": "043a933045f37bc9550f268c8be70f8a79ef7dad469e83dcb487aa71fef4eb4d",
+    "text": "Later that day, on May 12, 2021, representatives of Blackstone orally communicated to representatives of Jefferies and Morgan Stanley that Blackstone was prepared to increase its purchase price from $75.00 to $75.75 per share (representing a 22% premium to the $62.09 per share closing price of the Company’s Class A common stock on May 12, 2021 and a 20.5% premium to the trailing 90-day VWAP over such period) and agreed to payment of one additional quarterly dividend by the Company of $0.50 per share. Blackstone did not agree to a go-shop provision but instead proposed the Company would be subject to customary prohibitions on soliciting alternative proposals with a two-tier termination fee (equal to 2.5% of the Company’s equity value if the Company terminated the merger agreement to accept a superior proposal during the first 30 days after signing the merger agreement with Blackstone, increasing to 3.5% of the Company’s equity value thereafter), along with matching rights if any superior proposal were received and a substantial reverse termination fee payable by Blackstone in certain circumstances as an exclusive remedy with no specific performance. Representatives of Blackstone also communicated that they expected to complete their confirmatory due diligence in three weeks or less.",
+    "paragraph_ref": {
+      "paragraph_id": "source-paragraph:013ae3c8f2ba93e9c74719e8bd1cca48ccac7a2cbe520a51d115626d52bb708b",
+      "start_byte": 178370,
+      "end_byte": 179678,
+      "fragment_index": 0,
+      "fragment_count": 1,
+      "text_kind": "paragraph"
+    }
+  },
+  "assessment_source_units": [
+    {
+      "source_unit_id": "source-unit:c76ba50bddc3def0e120cac08b2b4f1db2cb38fce538dbea669eb5ea2ec9e4e7",
+      "document_id": "9b8553220b3c30ef97c210d0129fadc45ea54daa6975e2946e4e64648f740d90",
+      "start_byte": 170827,
+      "end_byte": 172072,
+      "text_sha256": "9d308e0738b7dfc64bedff816f9c58c317de15c08eaabe9b0dd7541afb3b0d75",
+      "text": "On May 7, 2021, Mr. Berson called representatives of Blackstone to inform them that any proposal it was prepared to make should be made in writing to the Company. Later on May 7, 2021, the Company received a written proposal from Blackstone for an all-cash acquisition of the Company at a proposed purchase price of $75.00 per share of common stock that assumed the Company would not declare any further dividends on its common stock and that Blackstone would proceed without any financing contingency. The written proposal stated that the proposed price represented a 19% premium to the $63.10 per share closing price of the Company’s Class A common stock on May 6, 2021 and a 19% premium to the trailing 90-day VWAP over such period. The written proposal also indicated that the transaction would be funded with existing discretionary capital from Blackstone’s Infrastructure and Real Estate investment platforms, noting Blackstone Infrastructure has $14 billion of committed capital and Blackstone Real Estate manages a $368 billion global real estate portfolio. The proposal was distributed to the Company’s board of directors. On May 7, 2021, the closing price of the Company’s Class A common stock on the NYSE was $63.58 per share.",
+      "paragraph_ref": {
+        "paragraph_id": "source-paragraph:c76ba50bddc3def0e120cac08b2b4f1db2cb38fce538dbea669eb5ea2ec9e4e7",
+        "start_byte": 170827,
+        "end_byte": 172072,
+        "fragment_index": 0,
+        "fragment_count": 1,
+        "text_kind": "paragraph"
+      }
+    },
+    {
+      "source_unit_id": "source-unit:013ae3c8f2ba93e9c74719e8bd1cca48ccac7a2cbe520a51d115626d52bb708b",
+      "document_id": "9b8553220b3c30ef97c210d0129fadc45ea54daa6975e2946e4e64648f740d90",
+      "start_byte": 178370,
+      "end_byte": 179678,
+      "text_sha256": "043a933045f37bc9550f268c8be70f8a79ef7dad469e83dcb487aa71fef4eb4d",
+      "text": "Later that day, on May 12, 2021, representatives of Blackstone orally communicated to representatives of Jefferies and Morgan Stanley that Blackstone was prepared to increase its purchase price from $75.00 to $75.75 per share (representing a 22% premium to the $62.09 per share closing price of the Company’s Class A common stock on May 12, 2021 and a 20.5% premium to the trailing 90-day VWAP over such period) and agreed to payment of one additional quarterly dividend by the Company of $0.50 per share. Blackstone did not agree to a go-shop provision but instead proposed the Company would be subject to customary prohibitions on soliciting alternative proposals with a two-tier termination fee (equal to 2.5% of the Company’s equity value if the Company terminated the merger agreement to accept a superior proposal during the first 30 days after signing the merger agreement with Blackstone, increasing to 3.5% of the Company’s equity value thereafter), along with matching rights if any superior proposal were received and a substantial reverse termination fee payable by Blackstone in certain circumstances as an exclusive remedy with no specific performance. Representatives of Blackstone also communicated that they expected to complete their confirmatory due diligence in three weeks or less.",
+      "paragraph_ref": {
+        "paragraph_id": "source-paragraph:013ae3c8f2ba93e9c74719e8bd1cca48ccac7a2cbe520a51d115626d52bb708b",
+        "start_byte": 178370,
+        "end_byte": 179678,
+        "fragment_index": 0,
+        "fragment_count": 1,
+        "text_kind": "paragraph"
+      }
+    },
+    {
+      "source_unit_id": "source-unit:e10f21440e8085fcb203686991799f782050b7a6121f4a0a1cc088aba8e76f61",
+      "document_id": "9b8553220b3c30ef97c210d0129fadc45ea54daa6975e2946e4e64648f740d90",
+      "start_byte": 179679,
+      "end_byte": 182254,
+      "text_sha256": "2a341a1f8500916510205e9050b784934738c5481f3ca92970d5fada0bb6bc68",
+      "text": "On May 13, 2021, the Company’s board of directors held a meeting, with members of the Company’s management team and representatives from Jefferies, Morgan Stanley, Hogan Lovells and Paul Weiss in attendance. During the meeting, the Company’s board of directors received an update regarding the discussions with Blackstone since the meeting of our board of directors the prior day, including the terms of Blackstone’s latest proposal. The directors discussed with the Company’s management team and the Company’s financial advisors and outside legal counsel the revised proposal, including the increase in price, Blackstone’s willingness to permit one additional quarterly dividend of $0.50 per share, the risks associated with a reverse termination fee versus a right of specific performance that would enable the Company to require Blackstone to complete the mergers if all closing conditions had otherwise been satisfied, and the differences between Blackstone’s proposed non-solicitation provision and a go-shop provision. During this discussion, the directors discussed the performance of the Company’s business and its prospects as an independent public company, as well as the importance of moving quickly to minimize potential disruptions to the Company, its business and its customer relationships in the event of rumors or leaks that had been discussed at prior meetings of the board of directors. The directors also discussed the appropriate manner in which to respond to Blackstone’s latest proposal, including the benefits and considerations associated with proposing a price to Blackstone, and whether to respond only as to price or also as to other deal terms proposed by Blackstone. Following further discussion, the Company’s board of directors agreed that the next response to Blackstone should focus only on price and not on other terms at this stage. The board of directors directed Mr. Trahanas and the Company’s financial advisors to revert to Blackstone and indicate that Blackstone would need to increase its proposal to $78.00 per share and allow the Company the ability to continue paying regular quarterly dividends through closing in order to continue discussions, in which case the Company would permit Blackstone to contact a limited number of banks regarding financing for the proposed transaction (on a non-exclusive basis), and to inform Blackstone that there would still need to be a discussion of the other deal terms previously raised by Blackstone in its acquisition proposal prior to further substantive engagement.",
+      "paragraph_ref": {
+        "paragraph_id": "source-paragraph:e10f21440e8085fcb203686991799f782050b7a6121f4a0a1cc088aba8e76f61",
+        "start_byte": 179679,
+        "end_byte": 182254,
+        "fragment_index": 0,
+        "fragment_count": 1,
+        "text_kind": "paragraph"
+      }
+    }
+  ]
+}

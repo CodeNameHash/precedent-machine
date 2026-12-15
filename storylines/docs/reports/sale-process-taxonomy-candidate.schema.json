@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "candidate_id", "created_at", "taxonomy", "worked_passages", "approval_cases"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "sale_process_taxonomy_candidate"},
+    "candidate_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "taxonomy": {"$ref": "#/$defs/reference"},
+    "worked_passages": {"$ref": "#/$defs/reference"},
+    "approval_cases": {"type": "array", "minItems": 8, "maxItems": 8, "items": {"type": "object", "additionalProperties": false, "required": ["approval_case_id", "required"], "properties": {"approval_case_id": {"type": "string", "minLength": 1}, "required": {"const": true}}}}
+  },
+  "$defs": {"reference": {"type": "object", "additionalProperties": false, "required": ["path", "digest"], "properties": {"path": {"type": "string", "minLength": 1}, "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}}}}
+}
