@@ -11,7 +11,7 @@
 .reviewSections>section{min-width:0}
 .sectionHeader{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding-bottom:14px}
 .sectionHeader h2{margin:0;font-size:27px;line-height:1.15;letter-spacing:-.035em;font-weight:750}
-.sectionHeader>span,.topicHeader>span{color:#5d7da3;font-size:12px;white-space:nowrap}
+.sectionHeader>span,.topicHeader>span{color:#527196;font-size:12px;white-space:nowrap}
 .readingNote{margin:0 0 20px;max-width:800px;color:#6b7785;font-size:13px;line-height:1.5}
 .tableWrap{max-width:100%;overflow-x:auto;border-top:5px solid #b9c8da}
 .table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px;line-height:1.5;background:#fff}
@@ -28,7 +28,7 @@
 .item[data-selected]{background:#d5dfea}
 .party,.sender{color:#03203d;font-size:15px;font-weight:700;overflow-wrap:anywhere}
 .sender{display:block;margin-top:6px}
-.previous{display:block;margin-top:9px;padding-top:8px;border-top:1px solid #b9c8da;color:#5d7da3;font-size:12px;font-weight:400;line-height:1.5}
+.previous{display:block;margin-top:9px;padding-top:8px;border-top:1px solid #b9c8da;color:#527196;font-size:12px;font-weight:400;line-height:1.5}
 .previous>span{display:block;margin-bottom:3px;font-size:11px;font-weight:650}
 .samePosition{display:block;margin-top:9px;color:#6b7785;font-size:11px;font-weight:400}
 .emptyCell{color:#6b7785;font-size:12px;font-weight:400;line-height:1.5}
@@ -77,10 +77,10 @@
 .topicHistory{border:1px solid #dce3e1;margin-top:12px;min-width:0;background:#fff}
 .topicHistory>summary{position:relative;display:flex;align-items:center;justify-content:space-between;gap:15px;list-style:none;padding:17px 47px 17px 16px;background:#f1f4f8;cursor:pointer}
 .topicHistory>summary::-webkit-details-marker{display:none}
-.topicHistory>summary::after{content:'+';position:absolute;right:17px;font-size:23px;font-weight:400;color:#5d7da3}
+.topicHistory>summary::after{content:'+';position:absolute;right:17px;font-size:23px;font-weight:400;color:#527196}
 .topicHistory[open]>summary::after{content:'−'}
 .topicHistory>summary>span{font-size:19px;font-weight:700;letter-spacing:-.02em}
-.topicHistory>summary>small{color:#5d7da3;font-size:12px}
+.topicHistory>summary>small{color:#527196;font-size:12px}
 .topicHistory .tableWrap{border-top:1px solid #dce3e1}
 .topicTable{min-width:620px}
 .topicTable th:first-child{width:175px}

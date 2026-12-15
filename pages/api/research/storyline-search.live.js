@@ -1,1 +1,1 @@
-export {default} from './storyline-search.js';
+export { default } from './storyline-search.js';

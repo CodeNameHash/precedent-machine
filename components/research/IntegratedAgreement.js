@@ -84,7 +84,11 @@ function AgreementContent({agreement, dealId, active, query}) {
       sections:consideration ? [consideration, ...sections.filter(section => section !== consideration)] : sections};
   },[data,active]);
   const cash = useMemo(() => published ? apogeeCashSelection(data.view) : null,[published,data]);
-  const cashDefault = query.view !== 'source' && (!families[active] || active === 'structure') && query.evidence !== 'closed';
+  // Below the lg breakpoint the evidence drawer covers the whole page, so the record opens
+  // on its provisions there and the reader opens evidence by choosing a term.
+  // This component mounts after a client fetch, so the viewport is known.
+  const [narrow] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches);
+  const cashDefault = !narrow && query.view !== 'source' && (!families[active] || active === 'structure') && query.evidence !== 'closed';
   const id = query.claim || query.fact || (cashDefault && (published ? cash?.factId : 'consideration-hero-cash-per-share'));
   const fact = agreement.facts.find(item => (item.fact_id || item.review_item_id) === id);
   const selection = useMemo(() => cash && id === cash.factId && !query.component ? cash :

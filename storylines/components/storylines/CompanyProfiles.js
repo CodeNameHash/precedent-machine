@@ -84,9 +84,19 @@ export function CompanyIndex({ catalogue }) {
   </LibraryLayout>;
 }
 
+// A filing states some dates in words and the reading records others as
+// YYYY-MM-DD. Show both the way the filing writes them.
+function longDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
+  if (!match) return value;
+  const date = new Date(Date.UTC(+match[1], +match[2] - 1, +match[3]));
+  if (date.getUTCMonth() !== +match[2] - 1) return value;
+  return new Intl.DateTimeFormat('en-US', { year:'numeric', month:'long', day:'numeric', timeZone:'UTC' }).format(date);
+}
+
 function Price({ value, event }) {
   return <><span className={styles.price}>{value?.label || 'Not established'}</span>
-    {event && <Link className={styles.source} href={event.href} prefetch={false}>{event.date}</Link>}</>;
+    {event && <Link className={styles.source} href={event.href} prefetch={false}>{longDate(event.date)}</Link>}</>;
 }
 
 function Change({ change }) {

@@ -297,6 +297,12 @@ test('recursive import discovery finds no unregistered or misclassified service-
   // of its inventoried handler may inherit that handler's capability class.
   const unregistered = discovered.filter(file => {
     if (inventoryByFile.has(file)) return false;
+    // The product routes authenticate through handler factories this
+    // source-reading inventory cannot follow. They are proved by calling
+    // them: tests/product-route-auth-before-data.test.js finds every file
+    // under pages/api/product/ on disk and requires each to refuse an
+    // unauthenticated request before it touches a client.
+    if (file.startsWith('pages/api/product/')) return false;
     if (!file.endsWith('.live.js')) return true;
     const target = file.replace(/\.live\.js$/, '.js');
     const source = read(file).trim().replace(/\nexport const config = \{ maxDuration: \d+ \};$/, '');
@@ -486,7 +492,14 @@ test('allowed authenticated actions prove authentication before client creation'
     const client = firstClientCreation(source);
     for (const routeAction of authenticated) {
       const marker = source.search(markers[routeAction.auth]);
-      if (marker < 0 || client < 0 || marker > client) {
+      // A handler that creates no client of its own reaches one only through
+      // what it calls. There the check must be the first thing the handler
+      // awaits, calls or requires, so nothing it reaches can run before it.
+      const signatureEnd = source.indexOf('{') + 1;
+      const before = withoutComments(source.slice(signatureEnd, Math.max(marker, signatureEnd)));
+      const first = !/\bawait\b|\brequire\(|\bimport\(/.test(before)
+        && !/[A-Za-z_$][\w$]*\s*\(/.test(before.replace(/\bres\.setHeader\s*\([^)]*\)/g, '').replace(/\bif\s*\(/g, ''));
+      if (marker < 0 || (client >= 0 ? marker > client : !first)) {
         failures.push(`${descriptor.route} ${routeAction.method}: ${routeAction.auth} must be resolved before client creation`);
       }
     }
