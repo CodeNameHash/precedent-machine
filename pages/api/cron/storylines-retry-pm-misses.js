@@ -16,6 +16,11 @@ export default async function handler(req, res) {
   if (!authorised(req)) {
     return res.status(401).json({ error: 'Unauthorised' });
   }
+  // Vercel Cron calls with GET. Nothing else has a reason to start a retry.
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET');
+    return res.status(405).json({ error: 'GET only' });
+  }
   try {
     const resolver = createResolver({ pmClient: getPmClient(), localClient: getLocalClient() });
     const results = await resolver.retryMisses();

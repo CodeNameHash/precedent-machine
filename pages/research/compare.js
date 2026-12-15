@@ -1,4 +1,5 @@
 import Head from 'next/head';
+import { dateValue } from '../../lib/research/seed-deal-sections';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import ResearchShell from '../../components/research/ResearchShell';
@@ -99,7 +100,7 @@ export default function CompareDeals({ result }) {
           <><div className={css.tableBox} role="region" aria-label="Scrollable comparison results" tabIndex="0"><table className={css.table}>
             <caption className={css.sr}>Transaction comparison with links to supporting evidence</caption>
             <thead><tr><th scope="col">Target / buyer</th><th scope="col">Announced</th>{fields.map(l=><th scope="col" className={numeric && l===basis?css.focusCol:''} key={l}>{shortLabels[l] || l}</th>)}</tr></thead>
-            <tbody>{rows.map(deal=><tr key={deal.id}><th scope="row"><Link prefetch={false} href={fieldLink(deal)}>{deal.target}</Link><small>{deal.buyer}</small></th><td className={css.date}>{deal.announced || '—'}</td>
+            <tbody>{rows.map(deal=><tr key={deal.id}><th scope="row"><Link prefetch={false} href={fieldLink(deal)}>{deal.target}</Link><small>{deal.buyer}</small></th><td className={css.date}><time dateTime={deal.announced || undefined}>{dateValue(deal.announced || '') || deal.announced || '—'}</time></td>
               {fields.map(label=>{const field=deal.fields[label];return <td key={label} className={numeric && label===basis?css.focusCol:''}>{field ? <>
                 <Link prefetch={false} href={fieldLink(deal,label,field.id,view === 'process' ? 'process' : undefined)} aria-label={deal.target+' · '+label+' · '+field.value}>{field.value}</Link>
                 {view === 'process' && field.calculated && <small>Calculated from dates</small>}
