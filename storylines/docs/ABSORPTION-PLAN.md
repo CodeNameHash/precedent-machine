@@ -58,6 +58,15 @@ corrupt the product if wrong, and needs Opus-class judgement or Ben.
     `LEGAL-RULES.md` and a one-line `PLAN.md`, and its `CLAUDE.md` names a
     different authority.
 
+  - CI's `product` job is red on `e52e5cec` itself, from the research port:
+    `tests/architecture-boundaries.test.js` (lib imports components:
+    `lib/research/native-agreement-workspace.js`,
+    `lib/research/native-shared/market-metrics/section-rows.js`; and an
+    import cycle) and `tests/sale-process-integration.test.js` ("under its
+    one prefix": `pages/api/research/storyline.js`; "three named doors":
+    `components/research/PartialProcess.js`). Track B removes the causes;
+    0.1 has to get them green first, without loosening either test.
+
   Every step below assumes 0.1 has landed. A step started before then
   branches from `claude/jolly-cori-1d23kf` and must be rebased after.
 
