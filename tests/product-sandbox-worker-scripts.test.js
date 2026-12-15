@@ -237,6 +237,10 @@ test('the launcher starts the worker only under its flock', () => {
   // API provider, never required, and unset with the key for every other.
   assert.ok(lines.some((line) => /^\s*unset ANTHROPIC_API_KEY ANTHROPIC_WORKSPACE_ID$/.test(line)), 'the key and the workspace id leave together');
   assert.equal(lines.some((line) => /ANTHROPIC_WORKSPACE_ID:-/.test(line)), false, 'the workspace id is never required');
+  // The CLI call gate (lib/llm-cli-client.js, default 2) opens to the loop
+  // count before the worker starts, so eight loops are not queued behind two.
+  const gateIndex = lines.findIndex((line) => /^export LLM_CLI_MAX_CONCURRENT="\$\{LLM_CLI_MAX_CONCURRENT:-\$\{PRODUCT_HOSTED_WORKERS:-8\}\}"$/.test(line));
+  assert.ok(gateIndex >= 0 && gateIndex < lockIndex, 'the CLI gate is exported before the worker starts');
 });
 
 // Plan finding (140): the scripts serve the pool. Without --name they walk
