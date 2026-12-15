@@ -31,6 +31,7 @@ export default function SourceOverlay({
   open,
   onClose,
   fullText,
+  canonicalText = false,
   start,
   end,
   status,
@@ -44,8 +45,8 @@ export default function SourceOverlay({
   const scrolledRef = useRef(false);
 
   const { strippedText } = useMemo(
-    () => stripWithOffsetMap(fullText || ''),
-    [fullText],
+    () => canonicalText ? { strippedText: fullText || '' } : stripWithOffsetMap(fullText || ''),
+    [fullText, canonicalText],
   );
 
   const hasSpan = Number.isInteger(start) && Number.isInteger(end) && end > start;

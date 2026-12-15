@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 const DEAL_TARGET = path.join(REPO_ROOT, 'lib/generated/home-deal-directory-v1.json');
-const SEARCH_TARGET = path.join(REPO_ROOT, 'public/generated/home-search-index-v1.json');
+const SEARCH_TARGET = path.join(REPO_ROOT, 'archive/public/generated/home-search-index-v1.json');
 const MAX_DEALS = 100;
 const MAX_SEARCH_ENTRIES = 500;
 const DEAL_SNAPSHOT_KEYS = [

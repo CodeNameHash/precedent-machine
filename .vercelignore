@@ -47,3 +47,6 @@
 !storylines/server-data/secureworks-hosted/.extract-runs
 !storylines/server-data/secureworks-hosted/.extract-runs/**
 /storylines/tmp
+# The retained portfolio search index contains the wider historical corpus.
+/archive/public/
+/public/generated/

@@ -6,16 +6,24 @@ const underStorylines = (file) => `./storylines/${file}`;
 const processTracingIncludes = Object.fromEntries(
   Object.entries(processTracing.includes).map(([route, files]) => [route, files.map(underStorylines)]),
 );
+// The owner release serves no Sale Process route (its /storylines/* entries
+// are bookmark redirects), so the process data is traced only for the mixed
+// application. See lib/research/release-scope.js.
+const { OWNER_RELEASE } = require('./lib/research/release-scope');
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // In the owner release a source file becomes an externally reachable route
+  // only through a live entry. The mixed-industry application is retained for
+  // future releases and serves every .js page.
+  ...(OWNER_RELEASE ? { pageExtensions: ['live.js'] } : {}),
   experimental: {
     outputFileTracingExcludes: {
       '/**': processTracing.excludes.map(underStorylines),
     },
     outputFileTracingIncludes: {
-      ...processTracingIncludes,
+      ...(OWNER_RELEASE ? {} : processTracingIncludes),
       '/research/process-search': ['./lib/research/private/apogee-release.json.gz','./lib/research/private/storyline-search/*.json.gz','./lib/research/private/storyline-terms.json.gz'],
       '/research/terms': ['./lib/research/private/native-v1/*.json.gz','./lib/research/private/storyline-terms.json.gz','./lib/research/private/apogee-release.json.gz'],
       '/research/companies/*': ['./lib/research/private/storyline-terms.json.gz','./lib/research/private/apogee-release.json.gz'],
@@ -33,6 +41,11 @@ const nextConfig = {
       '/research/storylines/terms': ['./lib/research/private/storyline-terms.json.gz','./lib/research/private/apogee-release.json.gz'],
       '/research/storylines/terms/*': ['./lib/research/private/storyline-terms.json.gz','./lib/research/private/apogee-release.json.gz'],
       '/research/storylines/explore': ['./lib/research/private/apogee-release.json.gz','./lib/research/private/storyline-search/*.json.gz','./lib/research/private/storyline-terms.json.gz'],
+      '/research/companies': ['./lib/research/private/storyline-terms.json.gz','./lib/research/private/apogee-release.json.gz'],
+      '/research/companies/*': ['./lib/research/private/storyline-terms.json.gz','./lib/research/private/apogee-release.json.gz'],
+      '/research/terms': ['./lib/research/private/native-v1/*.json.gz','./lib/research/private/storyline-terms.json.gz','./lib/research/private/apogee-release.json.gz'],
+      '/storylines/terms/*': ['./lib/research/private/storyline-terms.json.gz','./lib/research/private/apogee-release.json.gz'],
+      '/research/process-search': ['./lib/research/private/apogee-release.json.gz','./lib/research/private/storyline-search/*.json.gz','./lib/research/private/storyline-terms.json.gz'],
       '/research/apogee': ['./lib/research/private/apogee-release.json.gz'],
       '/api/research/agreement': ['./lib/research/private/apogee-release.json.gz'],
       '/research/agreement': ['./lib/research/private/apogee-release.json.gz'],

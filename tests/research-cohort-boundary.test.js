@@ -7,6 +7,7 @@ const path = require('node:path');
 const test = require('node:test');
 const { DatabaseSync } = require('node:sqlite');
 const { openCohortDatabase } = require('../lib/research/cohort-database');
+const { siteRouteAction } = require('../lib/research/site-routes');
 
 test('cohort readers require the source-selected target, buyer, bid ID and date for rows and evidence', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bio-scope-'));
@@ -53,4 +54,19 @@ test('cohort readers require the source-selected target, buyer, bid ID and date 
   assert.equal(archived.prepare('SELECT count(*) n FROM deals').get().n,6);
   assert.equal(archived.prepare('SELECT count(*) n FROM evidence').get().n,6);
   archived.close();
+});
+
+test('historic bookmarks return to the directory and retired data interfaces cannot serve corpus rows', () => {
+  for (const p of ['/deals/example', '/review-v2/example', '/library', '/storylines/deals/previous-reading',
+    '/admin/candidates','/query/whats-market/adhoc','/provisions/example','/demo/four-deal']) {
+    assert.equal(siteRouteAction(p),'redirect',p);
+  }
+  for (const p of ['/.DS_Store','/generated/home-search-index-v1.json','/archive/public/generated/old.json',
+    '/api/search','/api/market-stats','/api/canonical-v2/query','/api/admin/store-agreement','/api/research/unknown']) {
+    assert.equal(siteRouteAction(p),'gone',p);
+  }
+  for (const p of ['/','/login','/research/seed','/research/compare','/research/agreement','/research/bms',
+    '/api/research/seed','/api/research/agreement','/api/auth/session','/api/cron/edgar-watch']) {
+    assert.equal(siteRouteAction(p),'continue',p);
+  }
 });

@@ -1,3 +1,5 @@
+@import './research-brand.css';
+
 /* ─── Fonts: Corpus rebrand (Hanken Grotesk + Spline Sans Mono) ───
    PERF FIX (Jul 2026, post-review): this used to @import the same fonts a
    SECOND time (pages/_document.js also loaded them via an external
