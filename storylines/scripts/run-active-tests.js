@@ -453,6 +453,7 @@ const groups = [
       'tests/normalize.test.js',
       'tests/locate-sections.test.js',
       'tests/classify-paragraphs.test.js',
+      'tests/ingest-paragraph-repair.test.js',
       'tests/background-section-source.test.js',
       'tests/background-page-break-boundary.test.js',
       'tests/background-page-top-start-boundary.test.js',
