@@ -104,6 +104,12 @@ test('source links derive only from the admitted filing identity and reject unsa
   assert.equal(termsHref('../bad'), null);
 });
 
+test('terms links default to the Sale Process page and accept the research release base', () => {
+  assert.equal(termsHref(h('1')), `/storylines/terms/${h('1')}`);
+  assert.equal(termsHref(h('1'), h('2'), '/research/storylines/terms'),
+    `/research/storylines/terms/${h('1')}?claim=${h('2')}#claim-${h('2')}`);
+});
+
 function context(query = {}, params = {}, env = { VERCEL_ENV: 'preview', STORYLINES_SAVED_PREVIEW_ENABLED: '1' }) {
   const headers = {}; return { req: { method: 'GET' }, res: { setHeader: (key, value) => { headers[key] = value; },
     removeHeader: key => { delete headers[key]; } }, params, query, env, headers };

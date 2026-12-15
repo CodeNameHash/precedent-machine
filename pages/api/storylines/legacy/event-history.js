@@ -1,3 +1,6 @@
+import { withLegacyReviewer } from '../../../../storylines/lib/server/legacy-review-route';
+import { sessionReviewer } from '../../../../lib/auth/session-reviewer';
+
 // WP7 history view data: current vs superseded event rows for a deal
 // (docs/spec/wp/WP7-feedback.md §Re-extraction contract, step 5). Superseded
 // rows carry superseded_at / superseded_by_id / superseded_reason so the UI
@@ -5,7 +8,7 @@
 
 import { getLocalClient } from '../../../../storylines/lib/db';
 
-export default async function handler(req, res) {
+async function handler(req, res, reviewer) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ error: 'method not allowed' });
@@ -27,3 +30,5 @@ export default async function handler(req, res) {
   if (error) return res.status(500).json({ error: error.message });
   return res.status(200).json({ superseded: data || [] });
 }
+
+export default withLegacyReviewer(handler, { authenticate: sessionReviewer });

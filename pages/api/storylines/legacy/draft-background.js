@@ -1,3 +1,6 @@
+import { withLegacyReviewer } from '../../../../storylines/lib/server/legacy-review-route';
+import { sessionReviewer } from '../../../../lib/auth/session-reviewer';
+
 // WP9 API: chronology + deal facts in -> 4-zone document out.
 // GO-LIVE NOTE: this route is a build/test surface for public or synthetic
 // chronologies only. Live-matter use is gated by ENTERPRISE-CLAUDE.md §12
@@ -5,7 +8,7 @@
 
 export const config = { api: { bodyParser: { sizeLimit: '1mb' } }, maxDuration: 300 };
 
-export default async function handler(req, res) {
+async function handler(req, res, reviewer) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const { chronology, dealFacts, styleHints } = req.body || {};
   if (!chronology || typeof chronology !== 'string' || !chronology.trim()) {
@@ -29,3 +32,5 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: err.message });
   }
 }
+
+export default withLegacyReviewer(handler, { authenticate: sessionReviewer, publicResearchOnly: true });

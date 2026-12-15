@@ -1,10 +1,13 @@
+import { withLegacyReviewer } from '../../../../storylines/lib/server/legacy-review-route';
+import { sessionReviewer } from '../../../../lib/auth/session-reviewer';
+
 // WP9 docx export: takes the already-assembled markdown document (no LLM
 // call, no regeneration) and returns a minimal valid .docx. Watermark is in
 // the document text itself (ENTERPRISE-CLAUDE.md §8).
 
 export const config = { api: { bodyParser: { sizeLimit: '2mb' } } };
 
-export default async function handler(req, res) {
+async function handler(req, res, reviewer) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const { markdown, filename } = req.body || {};
   if (!markdown || typeof markdown !== 'string') return res.status(400).json({ error: 'markdown (string) is required' });
@@ -19,3 +22,5 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: err.message });
   }
 }
+
+export default withLegacyReviewer(handler, { authenticate: sessionReviewer });

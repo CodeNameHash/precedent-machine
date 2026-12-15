@@ -108,7 +108,8 @@ test('QXO reviewed evidence and release are deterministic and source drift fails
 test('production Review mounts the default-off canonical section and catches source failures inside the row', () => {
   const page = fs.readFileSync('pages/review/[id].js', 'utf8');
   const component = fs.readFileSync('components/review-v2/CanonicalReviewSection.jsx', 'utf8');
-  assert.match(page, /<CanonicalReviewSection dealId=\{dealId\}/);
+  // Mounted for corpus deals; a research review has no canonical rows.
+  assert.match(page, /<CanonicalReviewSection dealId=\{researchId \? null : dealId\}/);
   assert.match(component, /NEXT_PUBLIC_CANONICAL_V2_REVIEW_ENABLED/);
   assert.match(component, /Other certified provisions remain available/);
   assert.match(component, /class CanonicalRowErrorBoundary extends Component/);

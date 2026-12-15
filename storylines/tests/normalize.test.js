@@ -14,7 +14,7 @@ test('deterministic: same input bytes produce identical text and offsets', () =>
   const b = normalizeHtml(html);
   assert.strictEqual(a.text, b.text);
   assert.deepStrictEqual(a.headings, b.headings);
-  assert.strictEqual(NORMALIZER_VERSION, 'normalize-v1');
+  assert.strictEqual(NORMALIZER_VERSION, 'normalize-v2');
 });
 
 test('explicit h tags map to their level', () => {
@@ -99,4 +99,18 @@ test('heading text slice matches offsets in normalized text', () => {
   const bg = headings.find((h) => h.text === 'BACKGROUND OF THE MERGER');
   assert.ok(bg);
   assert.strictEqual(text.slice(bg.start, bg.end), `<h_synth level=${bg.level}>BACKGROUND OF THE MERGER</h_synth>`);
+});
+
+test('italic enumerated sub-item becomes level 5; italic body emphasis does not', () => {
+  const { headings } = normalizeHtml(
+    '<p style="font-weight:bold">Item 4. The Solicitation or Recommendation.</p>'
+    + '<p><i>a. Background of the Offer and the Merger </i></p><p>The Board met many times.</p>'
+    + '<p><i>b. Tender Offer. </i></p><p>Body.</p>'
+    + '<p><span style="font-style:italic">Related Agreements</span></p>'
+    + '<p>See <i>a. Background</i> above for the full account of the process.</p>'
+  );
+  assert.deepStrictEqual(
+    headings.map((h) => [h.level, h.text]),
+    [[4, 'Item 4. The Solicitation or Recommendation.'], [5, 'a. Background of the Offer and the Merger'], [5, 'b. Tender Offer.']]
+  );
 });

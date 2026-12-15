@@ -114,3 +114,25 @@ test('enumerateSections lists spans in document order with base names and indexe
   assert.deepStrictEqual(opinions.map((o) => o.index), [1, 2]);
   assert.ok(sections.every((s) => !s.key.startsWith('_')));
 });
+
+test('SC 14D9: italic lettered Item 4 sub-items are located and end at their next sibling', () => {
+  const body = (s) => `<p>${s} ${'The Board and its advisors considered the matter at length. '.repeat(8)}</p>`;
+  const html = '<p style="font-weight:bold">Item 4. The Solicitation or Recommendation.</p>' + body('Recommendation.')
+    + '<p><i>a. Background of the Offer and the Merger </i></p>' + body('Background.')
+    + '<p><i>b. Reasons for Recommendation </i></p>' + body('Reasons.')
+    + '<p><i>c. Certain Financial Projections </i></p>' + body('Projections.')
+    + '<p><i>d. Opinion of Centerview Partners LLC </i></p>' + body('Centerview.')
+    + '<p><i>e. Opinion of Jefferies LLC </i></p>' + body('Jefferies.')
+    + '<p><i>f. Intent to Tender </i></p>' + body('Intent.')
+    + '<p style="font-weight:bold">Item 5. Persons/Assets Retained.</p>' + body('Retained.');
+  const { text, headings } = normalizeHtml(html);
+  const { section_map, misses } = locateSections(text, 'SC 14D9', headings);
+  assert.deepStrictEqual(misses, []);
+  assert.match(sectionText(text, section_map.background), /^<h_synth level=5>a\. Background/);
+  assert.match(sectionText(text, section_map.reasons_for_the_merger), /^<h_synth level=5>b\. Reasons/);
+  assert.match(sectionText(text, section_map.prospective_financial_information), /^<h_synth level=5>c\. Certain/);
+  assert.match(sectionText(text, section_map.opinion_of_financial_advisor), /Centerview/);
+  const jefferies = sectionText(text, section_map.opinion_of_financial_advisor_2);
+  assert.match(jefferies, /Jefferies\./);
+  assert.doesNotMatch(jefferies, /Intent to Tender/);
+});

@@ -12,7 +12,7 @@
 
 const { parseHeadings } = require('./normalize');
 
-const LOCATOR_VERSION = 'locator-v1';
+const LOCATOR_VERSION = 'locator-v2';
 
 const SECTION_NAMES = [
   'background',
@@ -88,8 +88,13 @@ const S4_FAMILY = new Set(['S-4', 'S-4/A', 'S-4MEF', 'F-4', 'F-4/A']);
 const TENDER_FAMILY = new Set(['SC 14D9', 'SC 14D9/A']);
 const OPPOSITION_FAMILY = new Set(['DFAN14A', 'PREC14A', 'DEFC14A', 'PREN14A', 'DEFN14A']);
 
+// Leading sub-item marker ("a. ", "(b) ", "iv. ", "4. "), stripped before
+// matching so "a. Background of the Offer" meets the ^background patterns.
+const LEADING_ENUMERATOR = /^\s*(?:\(?[a-z0-9]{1,4}\)|[a-z0-9]{1,4}\.)\s+/i;
+
 function normalizeHeadingText(s) {
   return s
+    .replace(LEADING_ENUMERATOR, '')
     .toLowerCase()
     .replace(/[’'“”"()—–-]/g, ' ')
     .replace(/[.,:;!?]/g, '')
@@ -141,7 +146,8 @@ function pickBodyOccurrence(candidates, headings, textLength) {
 /**
  * Section end: the start of the next heading (after the chosen one) that
  * matches any known section pattern and itself has a real body run — i.e. the
- * next real section. Falls back to the next heading of level <= 3, then EOF.
+ * next real section. Falls back to the next heading of level <= 3 (or, for an
+ * enumerated sub-item, its next enumerated sibling), then EOF.
  */
 function sectionEnd(headings, chosenIdx, textLength) {
   for (let i = chosenIdx + 1; i < headings.length; i += 1) {
@@ -150,8 +156,13 @@ function sectionEnd(headings, chosenIdx, textLength) {
       return headings[i].start;
     }
   }
+  // An enumerated sub-item ("e. Opinion of Jefferies LLC") also ends at the
+  // next enumerated heading of its level or shallower ("f. Intent to Tender").
+  const enumerated = (h) => LEADING_ENUMERATOR.test(h.text);
+  const subItem = enumerated(headings[chosenIdx]);
   for (let i = chosenIdx + 1; i < headings.length; i += 1) {
-    if (headings[i].level <= 3) return headings[i].start;
+    const h = headings[i];
+    if (h.level <= 3 || (subItem && h.level <= headings[chosenIdx].level && enumerated(h))) return h.start;
   }
   return textLength;
 }
