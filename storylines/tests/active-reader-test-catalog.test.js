@@ -172,7 +172,10 @@ const expected=[
 test('the active test runner includes every source-checked reader regression exactly once',()=>{
   const calls=[];
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../scripts/run-active-tests.js'),'utf8'),{
-    require:name=>{assert.equal(name,'node:child_process');return {spawnSync:(command,args)=>{
+    require:name=>{
+      if(name==='node:path')return path;
+      if(name==='node:fs')return {mkdirSync:directory=>{assert.equal(path.basename(directory),'.extract-runs');}};
+      assert.equal(name,'node:child_process');return {spawnSync:(command,args)=>{
       calls.push(args.slice(1));return {status:0};}};},
     process:{execPath:process.execPath,cwd:()=>process.cwd(),env:{},stdout:{write:()=>{}},
       exit:code=>{throw Error('Unexpected runner exit: '+code);}}
