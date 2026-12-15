@@ -13,17 +13,14 @@ import { getLocalClient } from '../../../storylines/lib/db';
 import { createResolver } from '../../../storylines/lib/resolve-deal';
 
 export default async function handler(req, res) {
-  if (req.method !== 'GET') {
-    res.setHeader('Allow', 'GET');
-    return res.status(405).json({ error: 'method not allowed' });
-  }
+  // The secret is checked before anything else, so an unauthenticated caller
+  // learns nothing about the route. Vercel Cron calls with GET.
   if (!authorised(req)) {
     return res.status(401).json({ error: 'Unauthorised' });
   }
-  // Vercel Cron calls with GET. Nothing else has a reason to start a retry.
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
-    return res.status(405).json({ error: 'GET only' });
+    return res.status(405).json({ error: 'method not allowed' });
   }
   try {
     const resolver = createResolver({ pmClient: getPmClient(), localClient: getLocalClient() });
