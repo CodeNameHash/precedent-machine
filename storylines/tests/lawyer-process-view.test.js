@@ -18,15 +18,17 @@ test('process layout shrinks beside the detail panel and confines table overflow
 test('process overview keeps groups, NDAs and bidder offers as separate measures',()=>{
   const overview=processOverview(events,selections,{targetName:'Target'});assert.equal(overview.participants.length,1);assert.equal(overview.ndas.length,1);assert.equal(overview.proposalCount,1);
 });
+// A metric's <dd> holds its value and, in a <small>, its detail; read the value alone.
+const metricValue=($,node)=>$(node).clone().children('small').remove().end().text();
 test('Process pending figures are loading, while a completed unavailable read stays unavailable',()=>{
   const props={draft:{events},selections,targetName:'Target',typedDataRequired:true,typedDataReady:false};
   const pending=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProcessView,{...props,typedDataLoading:true})));
   assert.equal(pending('.processHero dd').length,4);
-  assert(pending('.processHero dd').toArray().every(node=>pending(node).text()==='Loading…'));
+  assert(pending('.processHero dd').toArray().every(node=>metricValue(pending,node)==='Loading…'));
   assert.match(pending('.processHero').text(),/Parties with recorded offers/);
   const unavailable=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProcessView,props)));
-  assert(unavailable('.processHero dd').slice(0,3).toArray().every(node=>unavailable(node).text()==='Not available'));
-  assert.equal(unavailable('.processHero dd').last().text(),'1');
+  assert(unavailable('.processHero dd').slice(0,3).toArray().every(node=>metricValue(unavailable,node)==='Not available'));
+  assert.equal(metricValue(unavailable,unavailable('.processHero dd').last()),'1');
 });
 test('process view merges parent and parent affiliate under the named buyer',()=>{
   const duplicate=[{party:'Parent',event_ids:['bid']},{party:'Affiliate of Parent',event_ids:['talk']}];
@@ -68,7 +70,7 @@ test('installed Process headlines retain Rayze cash rises and show complete Mira
       selections:page.preview.viewSelections.process,readingRevision:deal.revision,typedDataRequired:true,typedDataReady:true,
       chartRows:page.preview.viewSelections.proposal_chart,targetName:deal.label.split(' / ')[0],dealName:deal.label})));
     const metric=$('.processHero dl>div').eq(2);assert.equal(metric.find('dt').text(),label,key);
-    assert.equal(metric.find('dd').text(),count,key);
+    assert.equal(metricValue($,metric.find('dd')),count,key);
   }
 });
 const inphi='.extract-runs/inphi-reviewed-connected-private-20261028-v1/f968922dd8625da134a5ed1d63e3b8473e917777a5b7fa0d272e9c0120f0098b.json';
