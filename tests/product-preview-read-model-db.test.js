@@ -19,7 +19,19 @@ process.env.PRODUCT_PHASE2_DB_HELPER_ONLY = '1';
 const database = require('./product-phase-2-db.test');
 delete process.env.PRODUCT_PHASE2_DB_HELPER_ONLY;
 
+test.before(database.setupDatabase);
+test.after(database.teardownDatabase);
+
 const client = () => database.getDatabaseClient();
+
+// The suite's client holds one open transaction, so a refused statement
+// would abort every statement after it: each expected refusal runs inside
+// its own savepoint and is rolled back to it.
+async function refused(sql, params, pattern) {
+  await client().query('SAVEPOINT expected_refusal');
+  await assert.rejects(() => client().query(sql, params), pattern);
+  await client().query('ROLLBACK TO SAVEPOINT expected_refusal');
+}
 
 async function createRun() {
   const runId = crypto.randomUUID();
@@ -69,8 +81,8 @@ test('the preview read model stores one projection per run, marks it stale, rebu
   assert.equal(rebuilt.review_version, 3);
   // The table refuses a payload that is not an object and a negative
   // review version: both are what the store could get wrong.
-  await assert.rejects(() => client().query('UPDATE public.product_preview_reads SET payload = \'[]\'::jsonb WHERE run_id = $1', [runId]), /check constraint/i);
-  await assert.rejects(() => client().query('UPDATE public.product_preview_reads SET review_version = -1 WHERE run_id = $1', [runId]), /check constraint/i);
+  await refused('UPDATE public.product_preview_reads SET payload = \'[]\'::jsonb WHERE run_id = $1', [runId], /check constraint/i);
+  await refused('UPDATE public.product_preview_reads SET review_version = -1 WHERE run_id = $1', [runId], /check constraint/i);
   // The row belongs to the run: deleting the run takes it.
   await client().query('DELETE FROM public.product_analysis_runs WHERE run_id = $1', [runId]);
   assert.equal(await row(runId), null);
