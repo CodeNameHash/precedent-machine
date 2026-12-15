@@ -15,8 +15,10 @@ const processSourceFiles = [
   'server-data/metsera-phase1c-process/analysis/phase1a-analysis.json',
   'server-data/metsera-phase1c-process/analysis/candidate-source-audit.json',
 ];
-const comparisonPackageFile
-  = 'server-data/ordinary-analysis-comparison/comparison-package.json';
+// The comparison package directory: the future comparison-package.json and
+// the saved one-member readiness package (compiled-availability.json, its
+// release collection and the inputs it is checked against).
+const comparisonPackageFiles = ['server-data/ordinary-analysis-comparison/**'];
 const inphiReaderFiles = [
   'server-data/inphi-reviewed-connected-private-20261028-v1/**',
   'server-data/inphi-compiled-reader-20261031/**',
@@ -99,7 +101,7 @@ const includes = {
       '/storylines/admin/launch-plan': ['docs/core/PLAN.md'],
       '/storylines/admin/storyline-review': processSourceFiles,
       '/api/storylines/review': processSourceFiles,
-      '/storylines/compare': [comparisonPackageFile],
+      '/storylines/compare': comparisonPackageFiles,
       '/storylines/summary': ['server-data/saved-narrative/**'],
       '/storylines/deals/[dealId]': [...processSummaryFiles,...dealTermsFiles],
       '/storylines/deals': [...inphiReaderFiles,...dealTermsFiles],
@@ -111,7 +113,7 @@ const includes = {
       '/api/storylines/registered-combined-reading-demand': processSummaryFiles,
       '/api/storylines/registered-combined-reading-search': inphiReaderFiles,
       '/api/storylines/registered-combined-reading-notes': inphiReaderFiles,
-      '/api/storylines/analysis-comparison': [comparisonPackageFile],
+      '/api/storylines/analysis-comparison': comparisonPackageFiles,
       '/api/storylines/analysis-semantic-search': [
         'server-data/ordinary-analysis-semantic/semantic-package.json',
         'server-data/ordinary-analysis-semantic/query-authority.json',

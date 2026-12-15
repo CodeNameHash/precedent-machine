@@ -8,7 +8,7 @@ import ProvisionAnswers from './native/product/ProvisionAnswers';
 import { walk } from '../../lib/product/fact-components';
 import { buildTableView } from '../../lib/research/native-shared/product/table-view';
 import { compareAcross } from '../../lib/product/provision-compare';
-import { normalizeComparisonView, marketDistribution } from '../../lib/research/native-shared/product/comparison-view';
+import { normalizeComparisonView, marketDistribution } from '../../lib/product/comparison-view';
 import { apogeeCashSelection } from '../../lib/research/apogee-cash-selection';
 import legalSchema from '../../contracts/product/legal-schema.v2.json';
 import shapes from '../../lib/research/native-shared/contracts/product/table-shapes.v3.json';

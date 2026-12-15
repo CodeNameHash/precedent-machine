@@ -56,7 +56,8 @@ corrupt the product if wrong, and needs Opus-class judgement or Ben.
 
 ## A. Source of truth: one repository
 
-- [ ] **A1 Triage the standalone repository's unmerged branches.** Worker,
+- [x] **A1 Triage the standalone repository's unmerged branches.** Done
+  2026-12-15: `INTEGRATION.md` "Standalone branches". Worker,
   read-only. Every `deal-storylines` branch was checked for whether its head
   is in this branch's history (`git merge-base --is-ancestor`) and, if not,
   how many of its commits have no equivalent patch (`git cherry`):
@@ -80,12 +81,15 @@ corrupt the product if wrong, and needs Opus-class judgement or Ben.
   branches" in `INTEGRATION.md` with the table and verdicts. **Accept:** every
   patch-unique commit has a verdict with a path or commit as evidence; no
   verdict rests on a commit message alone.
-- [ ] **A2 Bring in anything A1 marks missing.** Worker per branch, Lead
+- [x] **A2 Bring in anything A1 marks missing.** Done 2026-12-15 in the
+  same change: two data packages and the older APIs' access boundary,
+  ported by hand because the code had already arrived through `16d7b49`. Worker per branch, Lead
   review. `git subtree pull` cannot take a single branch's tail cleanly, so
   port each commit by hand into `storylines/` with `git cherry-pick -X
   subtree=storylines`, one PR per branch. **Accept:** A1's table shows no
   *missing* row.
-- [ ] **A3 Freeze the standalone repository.** Worker, after Ben (D4). PR to
+- [x] **A3 Freeze the standalone repository.** Banner merged 2026-12-15
+  (deal-storylines#26); archiving in GitHub is Ben's. Worker, after Ben (D4). PR to
   `deal-storylines` `main`: a README banner naming this repository and
   `storylines/` as the home, and the date after which nothing is pulled.
   Then Ben archives the repository in GitHub settings. **Accept:** README on
@@ -102,7 +106,9 @@ the difference into the original as an option or a wrapper, never into a
 second copy.** Counts are changed lines from `diff <copy> <original> | grep
 -c '^[<>]'`.
 
-- [ ] **B1 Delete the exact copies.** Worker. Identical files, found by
+- [x] **B1 Delete the exact copies.** Worker. Done 2026-12-15 (PR B1). The
+  research search linked to `/research/storylines/terms`; that link base is now
+  an option of `termsHref`/`searchTerms`/`searchAgreementCollection`. Identical files, found by
   matching blob hashes (`git ls-files -s`):
   - `lib/research/native-search/combined-search-values.js` =
     `storylines/lib/server/combined-search-values.js`

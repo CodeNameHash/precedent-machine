@@ -1,5 +1,5 @@
 'use strict';
-const {acquisitionProposalScope}=require('../../../../../lib/research/native-storylines/lib/storylines/acquisition-proposal-scope');
+const {acquisitionProposalScope}=require('../../../../../storylines/lib/storylines/acquisition-proposal-scope');
 
 const React=require('react');
 const styles=require('../../../../../storylines/components/storylines/LawyerProcessView.module.css');
