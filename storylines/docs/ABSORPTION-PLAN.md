@@ -1,6 +1,6 @@
 # Finishing the absorption of Deal Storylines: step plan
 
-Written 2026-12-15 against `claude/jolly-cori-1d23kf` at `e52e5cec`. It turns
+Written 2026-12-15 against `claude/jolly-cori-1d23kf` at `e52e5cec`, now on `main`. It turns
 the "Open, for the owner" list in `INTEGRATION.md`, plus what an inventory of
 the tree found, into small steps. Each step is sized for a worker model (one
 branch, one PR, a few files) and ends in checks a reviewer can re-run.
@@ -13,7 +13,7 @@ two-database rule, scoped styles.
 
 1. Take one step. Read its **Files** and nothing else first. Every count below
    carries the command that produced it; re-run it before you trust it.
-2. Branch from the current integration branch. One step per PR.
+2. Branch from `main`. One step per PR.
 3. Do only what **Do** says. If the step turns out larger, or a diff turns out
    to be behaviour rather than drift, stop and report. Do not widen scope.
 4. Run the step's **Accept** checks, then the standard gates:
@@ -41,34 +41,18 @@ corrupt the product if wrong, and needs Opus-class judgement or Ben.
 
 ## 0. Before anything here
 
-- [ ] **0.1 Land the integration branch on `main`.** Owned by the thread
-  "Finish merging deal-storylines into precedent-machine". `main` and this
-  branch split at `e7739250` (2026-09-04): 24 commits only on `main`, 1,530
-  only here (`git rev-list --count <merge-base>..<ref>`). Known collisions
-  for that work, measured here:
-  - `main` has its own partial `storylines/` (117 files from the research
-    workspace). Against this branch: 97 identical, 17 differ, 3 only on
-    `main`.
-  - `main`'s research commits (`bca1823`, `4aea583`, `5534290` and others)
-    were ported here under different paths (`lib/research/native-*`,
-    `components/research/native/**`), per the messages of `4a701669` and
-    `cb2b2a54`. The same feature therefore exists at two paths after a merge.
-  - `docs/core` differs: `main` has `COMPLETED.md`, `DECISIONS.md`,
-    `GRAVEYARD.md`, `ROUTE-TO-GOOD-EXTRACTION.md`; this branch has
-    `LEGAL-RULES.md` and a one-line `PLAN.md`, and its `CLAUDE.md` names a
-    different authority.
+- [x] **0.1 Land the integration branch on `main`.** Done 2026-12-15 by
+  PR #494 (and #495). `main` keeps the owner-only release:
+  `lib/research/release-scope.js` sets `OWNER_RELEASE = true`, so production
+  serves only `pages/**/*.live.js` and Sale Process pages are not routes
+  there. Flipping that switch is a production route change and is not part
+  of this plan. Consequences for every step below:
+  - Branch from `main`.
+  - A browser check of a Sale Process or full-app page runs with
+    `OWNER_RELEASE` set to `false` locally; never change the committed value.
+  - A step that changes a served research route changes the `.live.js` file,
+    not a plain `.js` twin, and checks `lib/research/site-routes.js`.
 
-  - CI's `product` job is red on `e52e5cec` itself, from the research port:
-    `tests/architecture-boundaries.test.js` (lib imports components:
-    `lib/research/native-agreement-workspace.js`,
-    `lib/research/native-shared/market-metrics/section-rows.js`; and an
-    import cycle) and `tests/sale-process-integration.test.js` ("under its
-    one prefix": `pages/api/research/storyline.js`; "three named doors":
-    `components/research/PartialProcess.js`). Track B removes the causes;
-    0.1 has to get them green first, without loosening either test.
-
-  Every step below assumes 0.1 has landed. A step started before then
-  branches from `claude/jolly-cori-1d23kf` and must be rebased after.
 
 ## A. Source of truth: one repository
 
@@ -366,4 +350,4 @@ Answered by Ben on 2026-12-15. A step that depended on one is now unblocked.
 A1 → A2 → A3 and C4 (after D4). B1 → B2 → B3 → B4 → B5 → B6 → B7 in that
 order: each shrinks the next. B8, B9, B10, C1, C3, E1, E3, E5, F1 have no
 dependencies and can run in parallel with the B chain. E2 after E1; E4 after
-E2. C2 after C1 and D5. F2 after D6. F3 and every B step rebase after 0.1.
+E2. C2 after C1 and D5. F2 after D6.
