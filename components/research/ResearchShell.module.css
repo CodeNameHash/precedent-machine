@@ -6,9 +6,12 @@
   font: 400 1rem/1.4 var(--pw-sans);
   font-optical-sizing: auto;
   font-variant-numeric: lining-nums tabular-nums;
+  /* Height of the sticky masthead, for anything that must sit below it. */
+  --pw-masthead-height: calc(2.875rem + 1px + env(safe-area-inset-top, 0px));
 }
 .shell :where(h1,h2,h3,h4) { font-family: var(--pw-sans); color: var(--pw-navy); text-wrap: balance; overflow-wrap: anywhere; }
-.shell :where(p,blockquote) { font-family: var(--pw-serif); color: var(--pw-ink); }
+/* Prose default only: zero specificity, so a component's own font or colour class wins. */
+:where(.shell) :where(p,blockquote) { font-family: var(--pw-serif); color: var(--pw-ink); }
 .shell :where(a) { color: var(--pw-navy); text-decoration: underline; text-decoration-color: var(--pw-mist); text-underline-offset: .17em; }
 .shell main a:hover { color: var(--pw-blue); text-decoration-color: currentColor; }
 .shell :where(button,select,input) { font-family: var(--pw-sans); border-radius: 0; }

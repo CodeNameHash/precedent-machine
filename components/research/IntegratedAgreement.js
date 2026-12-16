@@ -151,19 +151,11 @@ function AgreementContent({agreement, dealId, active, query}) {
         agreementTitle={agreement.title || agreement.agreement_label}
         onClose={() => window.location.assign(base + (back.size ? '&' + back : ''))}/></div>;
   }
-  const links = <div className="mb-3 flex flex-wrap items-center gap-3 font-ui text-xs">
-    <label>Provision family <select aria-label="Provision family" defaultValue={family || ''} className="ml-1 max-w-full border border-[#B9C8DA] bg-white p-1"
-      onChange={event => {
-        const key = event.target.value;
-        window.dispatchEvent(new CustomEvent('pm:open-section',{detail:{sectionKey:key}}));
-        document.getElementById('provision-section-' + key)?.scrollIntoView({block:'start'});
-      }}><option value="" disabled>Jump to provision</option>
-      {view.sections.map(section => <option key={section.section_key} value={section.section_key}>{section.title}</option>)}</select></label>
+  const links = <p className="mt-4 flex flex-wrap items-center gap-3 font-ui text-xs">
     {!published && <Link className="underline" href={base + '&view=original'}>Original agreement review</Link>}
     <a className="underline" href={agreement.exhibit || agreement.retrieval_url} target="_blank" rel="noreferrer">SEC exhibit</a>
-  </div>;
-  return <div className="pw-provisions integrated-agreement min-w-0 text-[#03203D]" data-testid="integrated-agreement">
-    {links}
+  </p>;
+  return <div className="pw-provisions integrated-agreement min-w-0 text-[#03203D]" style={PROVISIONS_TYPE} data-testid="integrated-agreement">
     {published && !families[active] && <details className="mb-4">
       <summary className="cursor-pointer font-ui text-sm font-semibold">Published legal summary</summary>
       <ProvisionAnswers facts={agreement.facts} market={data.market} agreementCount={1} sourceHref={sourceHref}/>
@@ -172,9 +164,15 @@ function AgreementContent({agreement, dealId, active, query}) {
       openSourceOnSelect initialSelection={selection} onSelectionChange={recordSelection} initialMarket={data.tableMarket}
       sectionTextByFactId={data.byFact} sectionTextByComponentId={data.byComponent} sourceHref={sourceHref}
       marketDealHref={researchMarketDealHref}/>
-    <style jsx global>{`.integrated-agreement [data-testid="section-jump"]{display:none}.integrated-agreement [data-testid="table-value"]{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}`}</style>
+    {links}
+    <style jsx global>{`.integrated-agreement :is(p,blockquote){font-family:inherit}.integrated-agreement [data-testid="section-jump"]{display:none}.integrated-agreement [data-testid="table-value"]{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}`}</style>
   </div>;
 }
+
+// One typeface under the provisions, the evidence side bar included, as on the
+// provisions review page (pages/review/product/[id]/provisions.js PAGE_STYLE).
+const PROVISIONS_FONT = "'Inter Tight', 'Inter', ui-sans-serif, -apple-system, 'Segoe UI', Roboto, sans-serif";
+const PROVISIONS_TYPE = {'--font-sans':PROVISIONS_FONT,'--font-serif':PROVISIONS_FONT,fontFamily:PROVISIONS_FONT};
 
 export default function IntegratedAgreement({deal,active}) {
   const {query} = useRouter();

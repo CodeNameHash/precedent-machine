@@ -130,7 +130,7 @@ test('EvidenceSidebar renders the five evidence blocks for a selected component'
   // Deal Storylines panel): fixed to the viewport, the active tab
   // underlined, the checks and provenance behind a closed "Supporting
   // record detail" disclosure at the foot of Detail.
-  assert.match(html, /<aside[^>]*class="[^"]*fixed inset-y-0 right-0[^"]*lg:w-\[406px\]/);
+  assert.match(html, /<aside[^>]*class="[^"]*fixed bottom-0 right-0 top-0[^"]*lg:top-\[var\(--pw-masthead-height,0px\)\] lg:z-\[25\] lg:w-\[406px\]/);
   assert.match(html, /aria-selected="true"[^>]*role="tab"[^>]*class="[^"]*border-accent/);
   assert.match(html, /<details[^>]*data-testid="supporting-record-detail"[^>]*>[\s\S]*Supporting record detail[\s\S]*data-testid="evidence-checks"[\s\S]*data-testid="evidence-provenance"[\s\S]*<\/details>/);
   assert.doesNotMatch(html, /data-testid="evidence-review-trail-section"/);

@@ -96,6 +96,11 @@
 @media (min-width:901px) {
   .detail:has([data-evidence-drawer][open]) { margin-right:max(var(--evidence-width), calc((100vw - 1680px) / 2)); padding-right:1.25rem; }
 }
+/* The provision evidence side bar (components/product/EvidenceSidebar.jsx) is
+   fixed to the right edge; on a wide screen the page makes room for it. */
+@media (min-width:1200px) {
+  .detail:has([data-testid='evidence-sidebar']) { margin-right:max(406px, calc((100vw - 1680px) / 2)); padding-right:1.25rem; }
+}
 .navLabel { display:block; min-width:0; }
 .outline .synopsis { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; font:400 .72rem/1.25 var(--pw-sans); color:var(--pw-mist); margin-top:2px; }
 @media (max-width:680px) { .outline .synopsis { display:none; } }
@@ -118,7 +123,12 @@
 .sectionLink { display:block; border-top:1px solid #314b65; padding:9px 10px; color:#fff!important; font:550 14px/1.22 var(--pw-sans); text-decoration:none!important; }
 .sectionLink:hover { background:#193b5a; }
 .sectionLink[aria-current] { color:var(--pw-navy)!important; background:white; }
-.familyTabs { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 18px; }
-.familyTabs a { padding:6px 11px; border:1px solid var(--pw-mist); font:550 13px/1.25 var(--pw-sans); text-decoration:none; }
-.familyTabs a[aria-current] { color:white; background:var(--pw-navy); border-color:var(--pw-navy); }
-@media(max-width:680px) { .outline .sectionLink { display:none; } }
+.sectionLink[data-open] { font-weight:700; }
+/* A section's own parts, as a sub menu under its entry. The colours are set
+   with !important because the shell's link hover colour is for links on paper. */
+.subsections { list-style:none; margin:0; padding:2px 0 8px; }
+.subsections a { display:block; margin-left:10px; padding:6px 10px; border-left:2px solid #314b65; color:var(--pw-mist-2)!important; font:500 13px/1.25 var(--pw-sans); text-decoration:none!important; }
+.subsections a:hover { color:#fff!important; background:#193b5a; border-left-color:var(--pw-mist); }
+.subsections a[aria-current] { color:#fff!important; font-weight:650; border-left-color:#fff; background:#193b5a; }
+.sectionHead[data-view='agreement'] { justify-content:flex-end; border-bottom-width:1px; padding-bottom:.6rem; }
+@media(max-width:680px) { .outline .sectionLink,.outline .subsections { display:none; } }

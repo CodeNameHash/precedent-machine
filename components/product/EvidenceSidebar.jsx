@@ -263,7 +263,7 @@ export default function EvidenceSidebar({
     else aside.scrollTop = Math.max(0, target);
   };
   const sourceChip = (key) => (clauseParts ? <button key={key} type="button" onClick={toSource} className={SOURCE_CHIP} data-testid="evidence-source-chip">Source</button> : null);
-  return <aside ref={asideRef} className="fixed inset-y-0 right-0 z-30 w-full overflow-y-auto border-l border-[#dcdcdc] bg-white text-[12.5px] text-[#1f1f1f] lg:w-[406px]" data-testid="evidence-sidebar" aria-label="Evidence">
+  return <aside ref={asideRef} className="fixed bottom-0 right-0 top-0 z-40 w-full overflow-y-auto overscroll-contain border-l border-[#B9C8DA] bg-white text-[12.5px] text-[#1f1f1f] shadow-[-8px_0_24px_rgba(3,32,61,0.08)] lg:top-[var(--pw-masthead-height,0px)] lg:z-[25] lg:w-[406px]" data-testid="evidence-sidebar" aria-label="Evidence">
     {/* The header (eyebrow, title, tabs) stays at the top of the panel while
         its body scrolls to the marked words, as the Storylines panel's does. */}
     <div className="sticky top-0 z-10 bg-white px-[18.5px] pt-[18.5px]" data-testid="evidence-header">

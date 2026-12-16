@@ -13,7 +13,7 @@ import search from '../../storylines/components/storylines/CombinedReadingSearch
 import css from './RegisteredProcessSection.module.css';
 
 const styles={...native,root:native.root+' '+css.reader,withPanel:native.withPanel+' '+css.withPanel,
-  main:native.main+' '+css.main,panel:native.panel+' '+css.panel,pageHeader:native.pageHeader+' '+css.heading,
+  main:native.main+' '+css.main,panel:native.panel+' '+css.panel,panelTabs:native.panelTabs+' '+css.panelTabs,panelBody:native.panelBody+' '+css.panelBody,pageHeader:native.pageHeader+' '+css.heading,
   healthWarningsMobile:native.healthWarningsMobile+' '+css.health};
 const searchStyles={...native,...search,root:styles.root,main:styles.main,pageHeader:styles.pageHeader};
 const names={...VIEW_NAMES,search:'Search process records'};
