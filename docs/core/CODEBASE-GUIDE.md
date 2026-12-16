@@ -136,4 +136,6 @@ These files are development data. Their authorities, receipts and programme gate
 - `npm run test:auth`: authentication checks.
 - `.github/workflows/ci.yml`: one pull-request workflow. It runs active behaviour, authentication, Phase 1 to Phase 3 database rollback tests, tracked-secret scanning and the production build.
 
+- `/research/companies/<id>` (`pages/research/companies/[companyId].js`, loaded by `lib/research/storyline-global.js`): the company page. For a company that is the buyer in deal records, `lib/research/company-insights.js` `buildCompanyInsights` reads the records' facts from the research database (workbook first, a conflicting field not read) and returns the headline counts, the deals by year, the advisers, the deal table and one comparison per measure in `MEASURES` against every other deal in the library. A share 20 points or more from the other deals, or a median outside their middle half, is a departure; nothing is a departure on fewer than three deals. `components/research/CompanyInsights.js` renders it as the `overview` of the Sale Process `CompanyDetail`, which then lists only the deals the overview does not cover. `tests/research-company-insights.test.js`.
+
 Historical Canonical V2 and Stage 2Y tools remain searchable in Git and the archive. They do not block product delivery.

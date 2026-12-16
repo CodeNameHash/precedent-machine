@@ -170,25 +170,30 @@ function DealSources({ deal }) {
     {deal.sources?.map(source => <a href={source.url} key={source.url} target="_blank" rel="noreferrer">{source.label}</a>)}</div>;
 }
 
-export function CompanyDetail({ company }) {
+// `overview` is the host page's own account of the company, shown under the
+// name. The deals it already covers (coveredDealKeys) leave the history below,
+// and the page-level note about missing readings goes with them.
+export function CompanyDetail({ company, overview = null, coveredDealKeys = [] }) {
   const edition = React.useContext(LibraryEdition);
+  const history = company.deals.filter(({ deal }) => !coveredDealKeys.includes(deal.key));
   const bidRelations = company.deals.filter(row => row.roles.includes('buyer') || row.roles.includes('bidder'));
   const comparisons = bidRelations.filter(row => row.deal.state === 'ready').map(row => ({ deal: row.deal,
     bidder: row.deal.bidders.find(bidder => bidder.company.id === company.id) })).filter(row => row.bidder);
   const canCount = company.counts.bidder > 0;
   return <LibraryLayout company={company}>
     <header className={styles.heading}><h1>{company.name}</h1></header>
+    {overview}
     {canCount && <dl className={styles.metrics}>
       <div><dt>Disclosed bid events</dt><dd>{company.counts.bidEvents}<span>Across saved bidder histories</span></dd></div>
       <div><dt>Comparable total-price increases</dt><dd>{company.counts.increases}<span>Same bidder and value basis</span></dd></div>
       {company.counts.separateUpfrontHistories > 0 && <div><dt>Separate upfront increases</dt><dd>{company.counts.upfrontIncreases}
         <span>Mixed-consideration histories, not added to total-price increases</span></dd></div>}
     </dl>}
-    {company.counts.unavailable > 0 && <p className={styles.notice}>{company.counts.unavailable} linked {company.counts.unavailable === 1 ? 'deal has' : 'deals have'} no {edition.readingKind} process reading. Bid counts and increases for those deals are unavailable, not zero.</p>}
+    {!overview && company.counts.unavailable > 0 && <p className={styles.notice}>{company.counts.unavailable} linked {company.counts.unavailable === 1 ? 'deal has' : 'deals have'} no {edition.readingKind} process reading. Bid counts and increases for those deals are unavailable, not zero.</p>}
     {comparisons.length > 0 && <section className={styles.section}><div className={styles.sectionHeading}><h2>Bid history across deals</h2>
       <p>Only comparable, source-linked values are used to calculate changes.</p></div><ComparisonTable rows={comparisons} /></section>}
-    <section className={styles.section}><div className={styles.sectionHeading}><h2>Deal history</h2></div>
-      {company.deals.map(({ deal, roles }) => <article className={styles.deal} key={deal.key} id={dealAnchor(deal)}>
+    {history.length > 0 && <section className={styles.section}><div className={styles.sectionHeading}><h2>{overview ? 'Sale process and other deals' : 'Deal history'}</h2></div>
+      {history.map(({ deal, roles }) => <article className={styles.deal} key={deal.key} id={dealAnchor(deal)}>
         <div className={styles.dealHeading}><div><p className={styles.eyebrow}>{roles.filter(role => role !== 'bidder' || !roles.includes('buyer')).map(roleLabel).join(' · ')}</p>
           <h3><EntityLink company={deal.target} /><span className={styles.slash}> / </span><EntityLink company={deal.buyer} /></h3></div>
           <span className={styles.status}>{edition.statusLabels[deal.state]}</span></div>
@@ -208,8 +213,8 @@ export function CompanyDetail({ company }) {
         {deal.state === 'ready' && roles.includes('buyer') && !deal.bidders.some(bidder => bidder.company.id === company.id)
           && <p className={styles.notice}>The saved facts do not identify this company as the individual maker of a proposal. Joint or unnamed bidders remain separate. <Link href={deal.processHref} prefetch={false}>View all bidders in the process</Link>.</p>}
       </article>)}
-    </section>
-    <ScopeNote />
+    </section>}
+    {(!overview || history.length > 0) && <ScopeNote />}
   </LibraryLayout>;
 }
 
