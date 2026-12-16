@@ -186,27 +186,23 @@ second copy.** Counts are changed lines from `diff <copy> <original> | grep
   19, `CombinedReadingSearch` 17. One PR per file. **Accept:** the copy is
   gone; the research page and the Sale Process page that render the
   component each get one browser check.
-- [ ] **B7 Fold the Deal Terms copies.** Worker per directory, Lead review.
-  Part 1 done 2026-12-15: the copies that differed only in import paths
-  (`review-v2/{ClauseSidebar,MaeSection,SourceOverlay}`, `comparison-tables`,
-  `useLazyAgreementSource`, `useSupabaseData`) are gone. `TopBar` and
-  `ProvisionRail` were unreached (B5). The rest change what research shows
-  and wait on the decision recorded below.
-  `components/research/native/product/` against `components/product/`
-  (`PublishedSummary` 134, `EvidenceSidebar` 80, `ProvisionTables` 36,
-  `ProvisionAnswers` 13, `ProvisionRail` 1);
-  `components/research/native/review-v2/` against `components/review-v2/`
-  (`ClauseSidebar` 30, `MaeSection` 14, `SourceOverlay` 7);
-  `components/research/native/chrome/TopBar.jsx` against
-  `components/chrome/TopBar.jsx` (98: check it still renders
-  `lib/product-sections.js`, rule 5);
-  `lib/research/native-shared/product/` (`fact-conclusions` 66, `table-view`
-  6, `comparison-tables` 2, `section-reference-display` 1) and
-  `lib/research/native-shared/market-metrics/index.js` (14) against `lib/`.
-  These are legal-presentation code: a diff that changes what a fact says is
-  not drift. **Accept:** per directory, the copy is gone; `test:active`
-  passes; one browser check of `/research/review/<id>` and `/review/<id>`
-  for the same deal shows the same facts.
+- [x] **B7 Fold the Deal Terms copies.** Done 2026-12-16 (part 1 #509,
+  part 2 this PR). Ben chose to switch the research agreement pages to the
+  current Deal Terms presentation, merging both ways. Every remaining copy
+  under `components/research/native/{product,review}` and
+  `lib/research/native-shared/` was drift behind its original and is gone.
+  What research needed moved into the originals as options:
+  `sourceHref`, `openSourceOnSelect`, `onSelectionChange`,
+  `sectionTextByComponentId` and `marketDealHref` on `ProvisionTables`;
+  `sourceHref`, `initialSourceTab` and `marketDealHref` on
+  `EvidenceSidebar`; `sourceHref` on `ProvisionAnswers`; the note for a
+  section with no tabulated reading; and Recitals, Preamble and Article
+  references shown as written by `displaySectionReference`. Only
+  `components/research/native/ResearchReviewPage.js` (the research review
+  page itself) remains under `native/`. Browser check on d42: the agreement
+  page, cell selection, source link and back behave and read the same as
+  before. `/review/<id>` needs the Deal Terms database, so it was not
+  compared locally.
 - [ ] **B8 One agreement-database client.** Worker.
   `storylines/lib/pm.js` builds its own Supabase client from the host's
   variables and falls back to the anonymous key. Replace it with the host's

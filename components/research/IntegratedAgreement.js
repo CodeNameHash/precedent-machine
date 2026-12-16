@@ -3,19 +3,21 @@ import { useRouter } from 'next/router';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { inflate } from 'pako/lib/inflate';
-import ProvisionTables from './native/product/ProvisionTables';
-import ProvisionAnswers from './native/product/ProvisionAnswers';
+import ProvisionTables from '../product/ProvisionTables';
+import ProvisionAnswers from '../product/ProvisionAnswers';
 import { walk } from '../../lib/product/fact-components';
-import { buildTableView } from '../../lib/research/native-shared/product/table-view';
+import { buildTableView } from '../../lib/product/table-view';
 import { compareAcross } from '../../lib/product/provision-compare';
 import { normalizeComparisonView, marketDistribution } from '../../lib/product/comparison-view';
 import { apogeeCashSelection } from '../../lib/research/apogee-cash-selection';
 import legalSchema from '../../contracts/product/legal-schema.v2.json';
-import shapes from '../../lib/research/native-shared/contracts/product/table-shapes.v3.json';
+import shapes from '../../contracts/product/table-shapes.v3.json';
 import SourceOverlay from '../review-v2/SourceOverlay';
 import MergertraceStyles from '../review-v2/MergertraceStyles';
 
 const OriginalReview = dynamic(() => import('./native/ResearchReviewPage'));
+// A compared deal in the evidence sidebar links to the research release.
+const researchMarketDealHref = () => '/research/apogee';
 const families = Object.assign(Object.create(null), {
   structure: /^(structure|consideration|equity-awards)/,
   protections: /^(nosol|termination|tail-fee|go-shop|deal-protection)/,
@@ -168,7 +170,8 @@ function AgreementContent({agreement, dealId, active, query}) {
     </details>}
     <ProvisionTables key={active} tableView={view} facts={agreement.facts}
       openSourceOnSelect initialSelection={selection} onSelectionChange={recordSelection} initialMarket={data.tableMarket}
-      sectionTextByFactId={data.byFact} sectionTextByComponentId={data.byComponent} sourceHref={sourceHref}/>
+      sectionTextByFactId={data.byFact} sectionTextByComponentId={data.byComponent} sourceHref={sourceHref}
+      marketDealHref={researchMarketDealHref}/>
     <style jsx global>{`.integrated-agreement [data-testid="section-jump"]{display:none}.integrated-agreement [data-testid="table-value"]{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}`}</style>
   </div>;
 }
