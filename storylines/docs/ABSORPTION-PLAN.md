@@ -426,16 +426,17 @@ second copy.** Counts are changed lines from `diff <copy> <original> | grep
   should not; the inventory is audit evidence and is not edited. **Accept:**
   `npm run storylines:validate; echo $?` prints 0, or the next distinct
   error.
-- [ ] **E4 Run the Sale Process suite in CI.** Worker, after E2.
+- [x] **E4 Run the Sale Process suite in CI.** Worker, after E2.
   Add `npm run storylines:test` as a step in `.github/workflows/ci.yml`
   after `test:active`. **Accept:** the CI run on the PR shows the step and
   it passes.
 
-  Waiting on Ben (asked 2026-12-15). Six package-bound tests take from two
-  minutes to over an hour each, and the product job has a 20-minute budget.
-  Recommended: a separate `sale-process` job with a 30-minute budget that
-  sets `STORYLINES_SKIP_SLOW_TESTS=1`, which makes the runner leave out
-  those six and name them; they keep running locally.
+  Done 2026-12-16, Ben's choice: a separate `sale-process` job in
+  `.github/workflows/ci.yml` with a 30-minute budget runs
+  `npm run storylines:test` with `STORYLINES_SKIP_SLOW_TESTS=1`. The runner
+  then leaves out six package-bound tests (two minutes to over an hour each)
+  and names them; they still run locally without the variable. A clean
+  local run as a non-root user took about 17 minutes on four cores.
 - [ ] **E5 Know the function sizes.** Worker, read-only. `storylines/
   server-data` is 149 MB committed (`du -sh`) and
   `storylines/next-file-tracing.js` adds parts of it to Sale Process routes.

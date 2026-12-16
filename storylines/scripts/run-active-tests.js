@@ -983,9 +983,26 @@ const groups = [
 // run directory. It is git-ignored, so a clean clone does not have it.
 require('node:fs').mkdirSync(require('node:path').join(process.cwd(), '.extract-runs'), { recursive: true });
 
+// These run whole local pipelines end to end through checked subprocesses and
+// take from two minutes to over an hour each on a four-core machine. CI sets
+// STORYLINES_SKIP_SLOW_TESTS=1 to leave them out; run them locally without it.
+const SLOW_TESTS = new Set([
+  'tests/package-bound-grouping-conversion-portable.test.js',
+  'tests/package-bound-grouping-duplicate-continuation.test.js',
+  'tests/package-bound-reading-session.test.js',
+  'tests/package-bound-owned-proof-continuation.test.js',
+  'tests/package-bound-removal-only-continuation.test.js',
+  'tests/package-bound-pending-grouping-continuation.test.js'
+]);
+const skipSlow = process.env.STORYLINES_SKIP_SLOW_TESTS === '1';
+
 for (const group of groups) {
   process.stdout.write(`\n${group.name}: prevents ${group.prevents}.\n`);
-  const result = spawnSync(process.execPath, ['--test', ...group.files], {
+  const files = skipSlow ? group.files.filter((file) => !SLOW_TESTS.has(file)) : group.files;
+  if (files.length !== group.files.length) {
+    process.stdout.write(`Not run (STORYLINES_SKIP_SLOW_TESTS=1): ${group.files.filter((file) => SLOW_TESTS.has(file)).join(', ')}\n`);
+  }
+  const result = spawnSync(process.execPath, ['--test', ...files], {
     cwd: process.cwd(),
     env: process.env,
     stdio: 'inherit'
