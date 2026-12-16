@@ -6,7 +6,7 @@ import { inflate } from 'pako/lib/inflate';
 import ProvisionTables from '../product/ProvisionTables';
 import ProvisionAnswers from '../product/ProvisionAnswers';
 import { walk } from '../../lib/product/fact-components';
-import { buildTableView } from '../../lib/product/table-view';
+import { buildTableView, emptySectionReason } from '../../lib/product/table-view';
 import { compareAcross } from '../../lib/product/provision-compare';
 import { normalizeComparisonView, marketDistribution } from '../../lib/product/comparison-view';
 import { apogeeCashSelection } from '../../lib/research/apogee-cash-selection';
@@ -49,7 +49,7 @@ function model(agreement, published) {
   const view = buildTableView({facts:agreement.facts, heldFacts:[], tableShapes:shapes, legalSchema});
   const actual = new Map(view.sections.map(section => [section.section_key,section]));
   view.sections = shapes.sections.filter(section => section.section_key !== 'defined-terms').map(section =>
-    actual.get(section.section_key) || {...section,tables:[],unavailable:true});
+    actual.get(section.section_key) || {...section,tables:[],unavailable:true,empty_reason:emptySectionReason(section,agreement.facts)});
   const market = Object.fromEntries(compareAcross([agreement],shapes).map(row =>
     [[row.table_key,row.row_label].join('\u001f'),{n:row.n,distribution:row.distribution}]));
   const tableMarket = marketDistribution([{...normalizeComparisonView({view,facts:agreement.facts,tableShapes:shapes}),

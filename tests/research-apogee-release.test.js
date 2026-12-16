@@ -35,3 +35,21 @@ test('Apogee coded table cells retain their original released proposal and compo
   assert.ok(tableView.sections.some(section =>
     section.tables.some(table => table.table_key === 'consideration-components' && table.rows.length)));
 });
+
+test('Apogee empty sections say whether the agreement lacks the provision or the release missed it', () => {
+  const { emptySectionReason } = require('../lib/product/table-view');
+  const snapshot = path.join(__dirname, '../lib/research/private/apogee-release.json.gz');
+  const release = JSON.parse(gunzipSync(fs.readFileSync(snapshot)));
+  const facts = release.summary.families.flatMap(group => group.facts).map(fact => ({
+    ...fact, conclusions: release.conclusionsByProposal[fact.source_id],
+  }));
+  const filled = new Set(buildTableView({facts, tableShapes, legalSchema}).sections.map(section => section.section_key));
+  const empty = tableShapes.sections.filter(section => section.section_key !== 'defined-terms' && !filled.has(section.section_key));
+  assert.deepEqual(Object.fromEntries(empty.map(section => [section.section_key, emptySectionReason(section, facts)])), {
+    'mae-definitions': 'not_extracted',
+    'parent-ioc-exceptions': 'absent',
+  });
+  // The agreement has no Parent conduct-of-business covenant: Article V binds only the Company.
+  assert.doesNotMatch(release.canonicalText, /Parent shall not/);
+  assert.match(release.canonicalText, /“Material Adverse Effect” means/);
+});

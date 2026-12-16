@@ -1660,7 +1660,9 @@ export default function ProvisionTables({
                 <SpecificsContext.Provider value={sectionSpecifics}>
                 <SectionOpenContext.Provider value={sectionSpecifics}>
                 <div className={CARD_BODY}>
-                  {section.unavailable && <p className="font-ui text-[13px] text-inkMid">This release contains no tabulated reading for this section.</p>}
+                  {section.unavailable && <p className="font-ui text-[13px] text-inkMid" data-testid="section-empty" data-empty-reason={section.empty_reason || 'not_extracted'}>{section.empty_reason === 'absent'
+                    ? 'None in this agreement. The related provisions were read and none belong in this section.'
+                    : 'Not extracted. This release has no reading of this section, so the agreement may still contain it.'}</p>}
                   <div className="space-y-[18.5px]">
                     {/* Ben, 2026-11-01, round 2: a table embedded under the
                         consideration type (the per-share and election
