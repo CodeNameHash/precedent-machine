@@ -68,5 +68,29 @@ test('reader checks project and byte identity, rejects missing parts, retries an
   assert.equal(a,b);
   assert.deepEqual(await fs.readFile(a),bytes);
   assert.equal((await fs.stat(a)).mode & 0o777,0o600);
-  assert.equal(calls-prior,2);
+  // One concurrent wave of page reads, not one round trip per page.
+  assert.equal(calls-prior,12);
+});
+
+test('reader assembles a snapshot that needs more than one wave of pages', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'test-seed-waves-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const filename = path.join(dir, 'test.sqlite');
+  const sqlite = new DatabaseSync(filename);
+  sqlite.exec("CREATE TABLE example AS SELECT 'private test' AS item");
+  sqlite.close();
+  const bytes = await fs.readFile(filename), archive = gzipSync(bytes);
+  const sha = createHash('sha256').update(bytes).digest('hex');
+  const project = 'b'.repeat(20);
+  const env = { SEED_RESEARCH_SNAPSHOT_SHA256: sha, SEED_RESEARCH_PROJECT_REF: project,
+    PRODUCT_SUPABASE_URL: `https://${project}.supabase.co`, PRODUCT_SUPABASE_SERVICE_ROLE_KEY:'test-key' };
+  const count = 30, hex = b => '\\x' + b.toString('hex');
+  const rows = Array.from({length:count}, (_,i) => ({ part_no:i,
+    payload:hex(archive.subarray(Math.floor(i*archive.length/count),Math.floor((i+1)*archive.length/count))) }));
+  let inFlight = 0, peak = 0;
+  const fake = { schema() { return this; }, from() { return this; }, select() { return this; }, eq() { return this; }, order() { return this; },
+    async range(a, b) { inFlight++; peak = Math.max(peak, inFlight); await new Promise(r => setImmediate(r)); inFlight--; return { data:rows.slice(a,b+1) }; } };
+  const read = createSeedDatabaseResolver({ getClient: () => fake, tempRoot: dir });
+  assert.deepEqual(await fs.readFile(await read(env)), bytes);
+  assert.equal(peak, 12);
 });
