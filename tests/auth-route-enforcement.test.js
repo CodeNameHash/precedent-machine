@@ -104,6 +104,10 @@ test('every API route is refused without a session, except the auth bootstrap an
   if (ownerRelease) {
     assert.deepEqual(routes.map(route => route.routePath).sort(), [
       '/api/auth/login','/api/auth/logout','/api/auth/session','/api/cron/edgar-watch',
+      // Product intake and run review (Ben, 2026-12-16).
+      '/api/product/analysis/[id]','/api/product/analysis/[id]/identity','/api/product/analysis/[id]/preview',
+      '/api/product/analysis/[id]/run','/api/product/compare/market','/api/product/feedback','/api/product/intake',
+      '/api/product/review/[id]','/api/product/review/[id]/source','/api/product/review/[id]/status','/api/product/reviewers','/api/product/runs',
       '/api/research/agreement','/api/research/deal-search','/api/research/published-agreement',
       '/api/research/review/[id]','/api/research/seed','/api/research/storyline','/api/research/storyline-search',
     ]);
