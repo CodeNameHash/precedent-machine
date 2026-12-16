@@ -18,15 +18,15 @@ test('Corpus companies, process results, agreement claims and legacy bookmarks l
   const db=new DatabaseSync(database);
   db.exec(`
     CREATE TABLE source_records(collection TEXT,record_key TEXT,record TEXT);
-    CREATE TABLE deals(id TEXT,target TEXT,buyer TEXT,announced TEXT,links TEXT);
-    CREATE TABLE facts(id INTEGER,deal_id TEXT,label TEXT,category TEXT,value TEXT,location TEXT,source_id TEXT);
+    CREATE TABLE deals(id TEXT,target TEXT,buyer TEXT,announced TEXT,links TEXT,status TEXT);
+    CREATE TABLE facts(id INTEGER,deal_id TEXT,label TEXT,category TEXT,value TEXT,location TEXT,source_id TEXT,status TEXT);
     CREATE TABLE evidence(fact_id INTEGER,quote TEXT);
     CREATE TABLE research_agreements(deal_id TEXT,sec_url TEXT,raw_sha256 TEXT,canonical_sha256 TEXT);
   `);
   const registration=Object.values(registrations).find(row=>row.key==='mirati');
   const selection=new URLSearchParams(Object.fromEntries(['selection_kind','registration_key','reading_revision']
     .map(key=>[key,registration[key]])));
-  const insert=db.prepare('INSERT INTO deals VALUES(?,?,?,?,?)');
+  const insert=db.prepare("INSERT INTO deals VALUES(?,?,?,?,?,'Completed')");
   insert.run('d108','Mirati Therapeutics, Inc.','Bristol-Myers Squibb Company','2023-10-08',
     JSON.stringify([{url:'/storylines/deals/'+registration.transaction_id+'?'+selection}]));
   insert.run('d13','Apogee Therapeutics, Inc.','AbbVie Inc.','2026-06-22','[]');
@@ -36,7 +36,7 @@ test('Corpus companies, process results, agreement claims and legacy bookmarks l
   const archive=JSON.parse(gunzipSync(fs.readFileSync(path.join(__dirname,'../lib/research/private/apogee-release.json.gz'))));
   db.prepare('INSERT INTO research_agreements VALUES(?,?,?,?)').run('d13',archive.url,archive.cohortRawSha,archive.canonicalSha);
   db.prepare('INSERT INTO facts(id,deal_id,label) VALUES(?,?,?)').run(101,'d999','Agreement wording · Termination fee');
-  const insertProcess=db.prepare('INSERT INTO facts VALUES(?,?,?,?,?,?,?)');
+  const insertProcess=db.prepare("INSERT INTO facts VALUES(?,?,?,?,?,?,?,'reported')");
   for(const [id,deal] of [[102,'d888'],[103,'d999'],[104,'d108']]) insertProcess.run(id,deal,'NDA date','Sale process','2023-01-01','Deals!A1','workbook');
   db.close();
   const env={SEED_RESEARCH_DATABASE:database,SEED_RESEARCH_OWNER_SUB:'research-owner',SESSION_SECRET:'local-corpus-tools-fixture'};
@@ -51,6 +51,9 @@ test('Corpus companies, process results, agreement claims and legacy bookmarks l
   assert.equal((await redirectBookmark(owner,'compare')).redirect.destination,'/research/compare');
   const history=await loadPage({...owner,params:{companyId:'abbvie'}},'companies/[companyId]');
   assert.deepEqual(history.props.company.deals.map(row=>row.deal.recordHref).sort(),['/research/seed?deal=d13','/research/seed?deal=d888']);
+  assert.deepEqual(history.props.insights.deals.map(row=>[row.id,row.href,row.agreement]),
+    [['d13','/research/seed?deal=d13',true],['d888','/research/seed?deal=d888',false]]);
+  assert.equal(history.props.insights.market.deals,1);
   assert.equal((await loadPage({...owner,params:{companyId:'out-of-scope'}},'companies/[companyId]')).notFound,true);
   const bms=await loadPage({...owner,params:{companyId:'bristol-myers-squibb'}},'companies/[companyId]');
   const privateDeals=bms.props.company.deals.map(row=>row.deal).filter(deal=>deal.supplemental);

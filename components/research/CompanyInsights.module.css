@@ -1,0 +1,80 @@
+.insights{--navy:#03203d;--blue:#0b3d71;--steel:#5d7da3;--mist:#b9c8da;--wash:#f1f4f8;--rule:#dce3e1;--ink:#33475e;--grey:#6b7785;color:var(--navy);font-family:'Inter Tight',Inter,Arial,sans-serif}
+.insights h2,.insights h3,.insights p,.insights ol,.insights ul,.insights dl,.insights dd{margin:0;padding:0}
+.insights ol,.insights ul{list-style:none}
+
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:10px solid var(--mist);border-bottom:1px solid var(--rule)}
+.tiles>div{padding:22px 24px 26px;border-right:1px solid var(--rule);min-width:0}
+.tiles>div:first-child{padding-left:0}.tiles>div:last-child{border-right:0}
+.tiles dt{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.tiles dd{font-size:clamp(36px,3.6vw,52px);font-weight:800;letter-spacing:-.06em;line-height:1;margin-top:14px!important;font-variant-numeric:tabular-nums}
+.tiles p{font-family:var(--pw-serif,'Source Serif 4',Georgia,serif);font-size:15px;line-height:1.45;color:var(--ink);margin-top:12px!important}
+
+.section{margin-top:56px}
+.section>h2{font-size:clamp(28px,3vw,40px);font-weight:750;letter-spacing:-.045em;line-height:1.05;text-wrap:balance;margin-bottom:22px!important}
+.note{font-size:12px;line-height:1.5;color:var(--grey);max-width:920px;margin-top:14px!important}
+
+.findings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.finding{border-top:8px solid var(--mist);padding-top:16px;min-width:0}
+.findingLabel{font-size:17px;font-weight:650;letter-spacing:-.02em;line-height:1.25}
+.findingFigures{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-top:12px!important}
+.findingFigures strong{font-size:52px;font-weight:800;letter-spacing:-.06em;line-height:1;font-variant-numeric:tabular-nums}
+.findingFigures span{font-size:15px;font-weight:600;color:var(--steel)}
+.findingText{font-family:var(--pw-serif,'Source Serif 4',Georgia,serif);font-size:15px;line-height:1.45;color:var(--ink);margin-top:10px!important}
+.exceptions{display:block;margin-top:6px;font-size:13px;font-weight:400;color:var(--ink)}
+.findingText .exceptions{display:inline;font-size:inherit;margin:0}
+
+.tableScroll{overflow-x:auto;max-width:100%}
+.tableScroll:focus-visible{outline:3px solid var(--steel);outline-offset:3px}
+.market,.deals{width:100%;border-collapse:collapse;text-align:left;font-size:15px}
+.market{min-width:880px}.deals{min-width:940px}
+.market th,.market td,.deals th,.deals td{padding:14px 16px;border-bottom:1px solid var(--rule);vertical-align:top}
+.market thead th,.deals thead th{background:var(--wash);color:var(--ink);font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.market tbody th,.deals tbody th{font-weight:500}
+.market tbody th{width:34%}
+.group th{padding-top:26px!important;font-size:12px!important;font-weight:700!important;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);border-bottom-color:var(--mist)!important}
+.numeric strong{display:block;font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}
+.numeric span{display:block;font-size:13px;color:var(--grey);margin-top:3px}
+.market tr[data-departure]{background:var(--wash)}
+.market tr[data-departure] th:first-child{box-shadow:inset 6px 0 0 var(--navy)}
+.flag{display:inline-block;font-size:13px;font-weight:650;color:var(--navy)}
+.inline{font-size:13px;color:var(--grey)}
+.bars{display:grid;gap:4px;width:180px;padding-top:4px;background:linear-gradient(var(--rule),var(--rule)) right/1px 100% no-repeat}
+.bars span{display:block;height:9px;min-width:1px}
+.barOwn,.keyOwn{background:var(--navy)}.barMarket,.keyMarket{background:var(--mist)}
+.key{display:inline-flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-weight:500}
+.key i{display:inline-block;width:10px;height:10px}.key i+i,.key i:not(:first-child){margin-left:10px}
+
+.years{display:block;width:100%;max-width:780px;min-width:560px;height:auto}
+.axis{stroke:var(--mist);stroke-width:1}
+.yearBar{fill:var(--navy)}
+.yearCount,.yearLabel,.yearValue{text-anchor:middle;font-family:'Inter Tight',Inter,Arial,sans-serif}
+.yearCount{font-size:14px;font-weight:700;fill:var(--navy)}
+.yearLabel{font-size:12px;fill:var(--ink)}
+.yearValue{font-size:11px;fill:var(--grey)}
+
+.advisers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 34px}
+.panel{border-top:8px solid var(--mist);padding-top:16px;min-width:0}
+.panel h3{font-size:20px;font-weight:650;letter-spacing:-.035em;margin-bottom:10px!important}
+.panel li{display:grid;grid-template-columns:minmax(0,1fr) 120px 24px;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.firm{overflow-wrap:anywhere}
+.firmBar{display:block;height:9px;background:var(--wash)}.firmBar i{display:block;height:100%;background:var(--navy)}
+.firmCount{text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+
+.deals tbody tr{scroll-margin-top:24px}
+.deals tbody tr:hover{background:var(--wash)}
+.deals tbody th{min-width:220px}
+.figure{font-variant-numeric:tabular-nums;white-space:nowrap}
+.status{display:inline-block;margin-left:10px;padding:2px 7px;border:1px solid var(--mist);font-size:12px;color:var(--ink)}
+.sub{display:block;font-size:13px;color:var(--grey);margin-top:4px}
+
+@media(max-width:1100px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles>div{padding-left:0;border-bottom:1px solid var(--rule)}
+  .tiles>div:nth-child(even){border-right:0;padding-left:24px}.tiles>div:nth-last-child(-n+2){border-bottom:0}
+  .findings{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.tiles,.findings,.advisers{grid-template-columns:minmax(0,1fr)}
+  .tiles>div,.tiles>div:nth-child(even){padding:18px 0;border-right:0;border-bottom:1px solid var(--rule)}.tiles>div:last-child{border-bottom:0}
+  .section{margin-top:40px}.findingFigures strong{font-size:44px}
+  .panel li{grid-template-columns:minmax(0,1fr) 70px 24px}}
+@media print{.tableScroll{overflow:visible}.finding,.panel{break-inside:avoid}}
+.findingLabel,.findingFigures,.note,.panel .note{font-family:'Inter Tight',Inter,Arial,sans-serif}
+.deals td{white-space:nowrap}.numeric span{white-space:nowrap}
+.findingFigures strong{color:var(--navy)}
