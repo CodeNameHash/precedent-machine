@@ -201,30 +201,30 @@ export default function ProductIntakePanel() {
   const draftAssemblyFailed = run?.status === 'FAILED' && run?.stage === 'DRAFT_FINALIZATION';
   const allSectionsSaved = progress?.total > 0 && progress.completed === progress.total && progress.failed === 0;
   return (
-    <section className="rounded-xl border border-border bg-white p-5 shadow-sm">
-      <h2 className="font-display text-lg text-ink">Analyse an SEC agreement</h2>
-      <p className="mt-1 text-sm text-inkLight">Paste the exact SEC exhibit URL. Analysis saves one section at a time.</p>
-      <form onSubmit={submit} className="mt-4 flex gap-2">
+    <section className="border-y border-[color:var(--pw-navy)] bg-white py-6">
+      <h2 className="m-0 font-[750] text-[1.5rem] leading-tight tracking-[-0.03em] text-[color:var(--pw-navy)]">Analyse an SEC agreement</h2>
+      <p className="mt-1 text-[1rem] text-[color:var(--pw-ink)]">Paste the exact SEC exhibit URL. Analysis saves one section at a time.</p>
+      <form onSubmit={submit} className="mt-4 flex flex-wrap gap-3">
         <input aria-label="SEC exhibit URL" type="url" required value={url} onChange={(event) => setUrl(event.target.value)}
           placeholder="https://www.sec.gov/Archives/edgar/data/.../exhibit.htm"
-          className="min-w-0 flex-1 rounded-md border border-border px-3 py-2 text-sm" />
-        <button type="submit" disabled={busy} className="rounded-md bg-ink px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+          className="min-h-[42px] min-w-0 flex-[1_1_320px] border border-[color:var(--pw-mist)] bg-white px-3 py-2 text-[14px] text-[color:var(--pw-navy)]" />
+        <button type="submit" disabled={busy} className="min-h-[42px] cursor-pointer border border-[color:var(--pw-navy)] bg-[color:var(--pw-navy)] px-5 py-2 text-[14px] font-semibold text-white disabled:cursor-default disabled:opacity-50">
           {busy ? 'Working…' : 'Analyse'}
         </button>
       </form>
-      {error ? <p role="alert" className="mt-3 text-sm text-red-700">{error}</p> : null}
-      {statusReadError ? <p role="alert" className="mt-3 text-sm text-red-700">Status refresh failed. Displaying the last known status. {statusReadError}<button type="button" onClick={() => refreshStatus(activeRunId)} className="ml-3 underline">Retry status</button></p> : null}
+      {error ? <p role="alert" className="mt-3 text-sm text-[color:var(--pw-error)]">{error}</p> : null}
+      {statusReadError ? <p role="alert" className="mt-3 text-sm text-[color:var(--pw-error)]">Status refresh failed. Displaying the last known status. {statusReadError}<button type="button" onClick={() => refreshStatus(activeRunId)} className="ml-3 underline">Retry status</button></p> : null}
       {run ? (
-        <div className="mt-4 rounded-lg bg-paper p-3 text-sm text-inkMid" data-testid="product-run-status">
+        <div className="mt-5 border-l-[3px] border-[color:var(--pw-navy)] bg-[color:var(--pw-wash)] px-4 py-3 text-sm text-[color:var(--pw-ink)]" data-testid="product-run-status">
           <div className="flex flex-wrap justify-between gap-2"><strong>{run.status}</strong><span>{run.stage}</span></div>
-          {run.sandbox?.sandbox_name && run.sandbox.live !== false && run.status !== 'READY' ? <p className="mt-1 text-xs text-inkLight" data-testid="product-run-sandbox">Worker sandbox: {run.sandbox.sandbox_name}</p> : null}
+          {run.sandbox?.sandbox_name && run.sandbox.live !== false && run.status !== 'READY' ? <p className="mt-1 text-xs text-[color:var(--pw-grey)]" data-testid="product-run-sandbox">Worker sandbox: {run.sandbox.sandbox_name}</p> : null}
           {progress ? <p className="mt-1">{progress.completed}/{progress.total} sections, {progress.failed} failed, ${(Number(progress.cost_microusd || 0) / 1000000).toFixed(4)} model cost</p> : null}
           {draftAssemblyFailed ? <p className="mt-2">{allSectionsSaved ? 'All section results are saved, but assembling the review draft failed.' : 'The review draft could not be assembled. Saved section results are retained.'}</p> : null}
-          {run.stage === 'DOCUMENT_IDENTITY_REVIEW' ? <div className="mt-2 rounded border border-amber-200 bg-amber-50 p-3"><p className="font-semibold text-amber-900">Confirm document identity</p><dl className="mt-2 grid gap-1 text-xs"><div><dt className="inline font-semibold">Parties: </dt><dd className="inline">{displayIdentityParties(run.source_identity?.parties)}</dd></div><div><dt className="inline font-semibold">Filing: </dt><dd className="inline">{run.source_identity?.filing_accession || 'Unknown'} · {run.source_identity?.exhibit_filename || 'Unknown exhibit'}</dd></div><div><dt className="inline font-semibold">Agreement date: </dt><dd className="inline">{run.source_identity?.agreement_date || 'Not identified'}</dd></div></dl>{run.identity_review?.reasons?.length ? <ul className="mt-2 list-disc pl-4 text-xs text-amber-800">{run.identity_review.reasons.map((reason) => <li key={typeof reason === 'string' ? reason : JSON.stringify(reason)}>{typeof reason === 'string' ? reason : reason.message || reason.code || JSON.stringify(reason)}</li>)}</ul> : null}<button type="button" onClick={confirmIdentity} disabled={busy} className="mt-2 rounded border border-amber-700 px-3 py-1 font-semibold text-amber-900">Confirm this agreement</button></div> : null}
+          {run.stage === 'DOCUMENT_IDENTITY_REVIEW' ? <div className="mt-3 border border-[color:var(--pw-steel)] bg-white p-3"><p className="font-semibold text-[color:var(--pw-navy)]">Confirm document identity</p><dl className="mt-2 grid gap-1 text-xs"><div><dt className="inline font-semibold">Parties: </dt><dd className="inline">{displayIdentityParties(run.source_identity?.parties)}</dd></div><div><dt className="inline font-semibold">Filing: </dt><dd className="inline">{run.source_identity?.filing_accession || 'Unknown'} · {run.source_identity?.exhibit_filename || 'Unknown exhibit'}</dd></div><div><dt className="inline font-semibold">Agreement date: </dt><dd className="inline">{run.source_identity?.agreement_date || 'Not identified'}</dd></div></dl>{run.identity_review?.reasons?.length ? <ul className="mt-2 list-disc pl-4 text-xs text-[color:var(--pw-ink)]">{run.identity_review.reasons.map((reason) => <li key={typeof reason === 'string' ? reason : JSON.stringify(reason)}>{typeof reason === 'string' ? reason : reason.message || reason.code || JSON.stringify(reason)}</li>)}</ul> : null}<button type="button" onClick={confirmIdentity} disabled={busy} className="mt-3 border border-[color:var(--pw-navy)] bg-[color:var(--pw-navy)] px-3 py-1 font-semibold text-white">Confirm this agreement</button></div> : null}
           {(progress?.failed > 0 || run.status === 'PARTIAL' || run.status === 'FAILED') ? (
-            <button type="button" onClick={() => advance(activeRunId, true)} disabled={busy} className="mt-2 rounded border border-ink px-3 py-1 font-semibold">{draftAssemblyFailed ? 'Retry draft assembly' : 'Retry failed sections'}</button>
+            <button type="button" onClick={() => advance(activeRunId, true)} disabled={busy} className="mt-3 mr-3 border border-[color:var(--pw-navy)] bg-white px-3 py-1 font-semibold text-[color:var(--pw-navy)]">{draftAssemblyFailed ? 'Retry draft assembly' : 'Retry failed sections'}</button>
           ) : null}
-          {!busy && canAdvanceProductRun(run) ? <button type="button" onClick={() => advance(activeRunId)} className="mt-2 rounded border border-ink px-3 py-1 font-semibold">Continue analysis</button> : null}
+          {!busy && canAdvanceProductRun(run) ? <button type="button" onClick={() => advance(activeRunId)} className="mt-3 mr-3 border border-[color:var(--pw-navy)] bg-white px-3 py-1 font-semibold text-[color:var(--pw-navy)]">Continue analysis</button> : null}
         </div>
       ) : null}
     </section>
