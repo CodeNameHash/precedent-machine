@@ -80,5 +80,13 @@ cd /vercel/sandbox/pm-product
 # command (whose log nobody can reach once its id is gone): Metsera
 # generation 6 lost two attempts of 3.02 with no record of why.
 LOG_FILE="/vercel/sandbox/pm-worker-$1.log"
+
+# Every Claude CLI call the worker makes passes one process-wide gate in
+# lib/llm-cli-client.js, which defaults to 2. Behind a gate of two, the
+# eight loops waited: in generations 07922e92, 612ed714 and 5fcf3b0e
+# (2026-10-28 to 11-01) 80 per cent of recorded call time was queueing
+# (a routing call took 4 s in the CLI and 150 s on the record). Open the
+# gate to the loop count unless the wake sets it.
+export LLM_CLI_MAX_CONCURRENT="${LLM_CLI_MAX_CONCURRENT:-${PRODUCT_HOSTED_WORKERS:-8}}"
 exec flock --wait 3600 --conflict-exit-code 75 /vercel/.codex/pm-worker.lock \
   bash -c 'set -o pipefail; node scripts/product-hosted-worker.js --run-id "$1" --actor ben --workers "${PRODUCT_HOSTED_WORKERS:-8}" 2>&1 | tee -a "$2"' bash "$1" "$LOG_FILE"

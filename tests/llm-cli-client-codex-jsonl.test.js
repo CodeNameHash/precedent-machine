@@ -209,7 +209,7 @@ done
 cat >/dev/null
 printf '%s\n' '{"ok":true}' > "$final"
 printf '%s\n' "$final" > ${JSON.stringify(capture)}
-stat -f '%Lp' "$(dirname "$final")" >> ${JSON.stringify(capture)}
+{ stat -c '%a' "$(dirname "$final")" 2>/dev/null || stat -f '%Lp' "$(dirname "$final")"; } >> ${JSON.stringify(capture)}
 printf '%s\n' '{"type":"thread.started","thread_id":"thread-final"}'
 printf '%s\n' '{"type":"turn.started"}'
 printf '%s\n' '{"type":"item.completed","item":{"type":"agent_message","text":"Working."}}'
