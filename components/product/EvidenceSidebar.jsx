@@ -103,7 +103,9 @@ function LinkedDefinition({ definition, onOpen }) {
 // the distribution of the selected cell over the reference set; the selected
 // deal's own reading is marked, and every other deal links to its preview.
 // The denominator is answering deals, and not-stated is never a "No".
-function MarketComparison({ market }) {
+const defaultMarketDealHref = (runId) => `/review/product/${runId}/provisions`;
+
+function MarketComparison({ market, dealHref = defaultMarketDealHref }) {
   const entries = Array.isArray(market?.entries) ? market.entries : [];
   const total = Number(market?.total || 0);
   return (
@@ -127,7 +129,7 @@ function MarketComparison({ market }) {
               {entry.run_ids?.length ? (
                 <p className="mt-[2px] flex flex-wrap gap-x-[7px] gap-y-[1px]">
                   {entry.run_ids.map((runId) => (
-                    <a key={runId} href={`/review/product/${runId}/provisions`} className={`${TEXT_LINK} mr-[7px]`} data-testid="evidence-market-deal">{market.runs?.[runId] || runId}</a>
+                    <a key={runId} href={dealHref(runId)} className={`${TEXT_LINK} mr-[7px]`} data-testid="evidence-market-deal">{market.runs?.[runId] || runId}</a>
                   ))}
                 </p>
               ) : null}
@@ -145,6 +147,10 @@ export default function EvidenceSidebar({
   onDecision = null, onComment = null, onReset = null, onClose = null, busy = false,
   linkedDefinition = null, onOpenDefinition = null, initialTreeOpen = true,
   market = null, onFeedback = null,
+  // The research agreement page: a link from the cited words to their place
+  // in the agreement, opening on the Source text tab, and where a compared
+  // deal links to.
+  sourceHref = null, initialSourceTab = false, marketDealHref = undefined,
 }) {
   if (!fact) return null;
   // A coded cell may rest on several components read together (a merger
@@ -219,7 +225,28 @@ export default function EvidenceSidebar({
   // provenance behind the disclosure; the selected row in the tables is
   // outlined in the accent as the selected event card is.
   const recordDetail = <RecordDetailBlocks checks={checks} provenance={provenance} />;
-  const [tab, setTab] = useState('detail');
+  const [tab, setTab] = useState(initialSourceTab ? 'source' : 'detail');
+  // On the Source text tab, bring the first marked words into view.
+  useEffect(() => {
+    if (tab !== 'source') return undefined;
+    let active = true;
+    const reveal = () => {
+      const panel = asideRef.current;
+      if (!active || !panel) return;
+      const clause = panel.querySelector('[data-testid="evidence-source-clause"]');
+      const mark = clause?.querySelector('mark[data-level="strong"]') || clause?.querySelector('mark');
+      if (!mark) return;
+      const top = panel.querySelector('[data-testid="evidence-header"]').getBoundingClientRect().bottom;
+      const bottom = panel.getBoundingClientRect().bottom;
+      const rect = mark.getBoundingClientRect();
+      if (rect.top < top || rect.top >= bottom - 12) {
+        panel.scrollTop += rect.top - top - (bottom - top) / 3;
+      }
+    };
+    const frame = requestAnimationFrame(reveal);
+    document.fonts?.ready.then(reveal);
+    return () => { active = false; cancelAnimationFrame(frame); };
+  }, [tab, fact, componentId]);
   const tabButton = (key, label, testId) => (
     <button type="button" onClick={() => setTab(key)} data-testid={testId} aria-selected={tab === key} role="tab"
       className={`-mb-px border-b-2 px-[2px] pb-[7px] text-[12px] font-ui leading-none transition-colors ${tab === key ? 'border-accent text-[#1f1f1f]' : 'border-transparent text-[#6b6b6b] hover:text-[#1f1f1f]'}`}>{label}</button>
@@ -258,7 +285,7 @@ export default function EvidenceSidebar({
     </div>
     <div className="divide-y divide-[#ececec] px-[18.5px] [&>*]:py-[14px]">
     {tab !== 'detail' ? null : <>
-    {market ? <MarketComparison market={market} /> : null}
+    {market ? <MarketComparison market={market} dealHref={marketDealHref} /> : null}
     <section data-testid="evidence-layers">
       {/* Ben, 2026-09-14: "in right hand side bar - hide detail under the
           full layer tree as the default. Also call it Interpretation Tree
@@ -331,6 +358,10 @@ export default function EvidenceSidebar({
 
     {tab !== 'source' ? null : <>
     {clauseParts ? <section data-testid="evidence-source-clause">
+      {sourceHref && (component || fact.components[0]) && <a className={TEXT_LINK}
+        href={sourceHref(component || fact.components[0])}>
+        Read the cited passage in the agreement
+      </a>}
       <p className={HEADING}>{fact.section_reference ? `Source text · ${displaySectionReference(fact.section_reference)}` : 'Source text'}</p>
       <p className={`mt-[2.5px] ${NOTE}`}>The full section these words come from, as drafted; the cited words are marked.</p>
       <div className={`mt-[7px] ${BODY}`}>{clauseLines.map((line, lineIndex) => (
