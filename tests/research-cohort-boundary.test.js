@@ -70,3 +70,21 @@ test('historic bookmarks return to the directory and retired data interfaces can
     assert.equal(siteRouteAction(p),'continue',p);
   }
 });
+
+test('the product intake and run review surface is reachable, and nothing wider', () => {
+  const run = '0b9d3a52-6f1e-4c3a-9a2e-1f2d3c4b5a69';
+  for (const p of ['/review', `/review/product/${run}`, `/review/product/${run}/provisions`,
+    '/api/product/intake', '/api/product/runs', '/api/product/feedback', '/api/product/reviewers', '/api/product/compare/market',
+    `/api/product/analysis/${run}`, `/api/product/analysis/${run}/run`, `/api/product/analysis/${run}/identity`,
+    `/api/product/analysis/${run}/preview`, `/api/product/review/${run}`, `/api/product/review/${run}/source`,
+    `/api/product/review/${run}/status`]) {
+    assert.equal(siteRouteAction(p), 'continue', p);
+  }
+  for (const p of ['/review/some-deal', '/review/product/not-a-run', `/review/product/${run}/sections`]) {
+    assert.equal(siteRouteAction(p), 'redirect', p);
+  }
+  for (const p of ['/api/product/ablation', '/api/product/compare/runs', '/api/product/published-facts',
+    '/api/product/analysis/not-a-run/run', `/api/product/review/${run}/other`]) {
+    assert.equal(siteRouteAction(p), 'gone', p);
+  }
+});

@@ -42,7 +42,17 @@ function recordingClient(uses) {
   return record('client');
 }
 
+// A .live.js file is the owner release's route entry for the handler beside
+// it, and must be nothing but a re-export of that handler (and its config).
+// Check the handler it names, so the live route is held to the same rule.
+const LIVE_ALIAS = /^export \{ default(?:, config)? \} from '\.\/([\w[\]-]+\.js)';\n?$/;
+
 function loadRoute(file, uses) {
+  if (file.endsWith('.live.js')) {
+    const alias = fs.readFileSync(file, 'utf8').match(LIVE_ALIAS);
+    assert.ok(alias, `${path.relative(ROOT, file)} must be an exact re-export of the handler beside it`);
+    return loadRoute(path.join(path.dirname(file), alias[1]), uses);
+  }
   const source = fs.readFileSync(file, 'utf8');
   const imports = [...source.matchAll(/^import\s+(.+?)\s+from\s+['"]([^'"]+)['"];?$/gm)];
   for (const [, , specifier] of imports) {
