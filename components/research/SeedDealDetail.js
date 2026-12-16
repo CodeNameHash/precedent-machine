@@ -2,7 +2,7 @@ import Head from 'next/head';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { dateValue, safeExternal } from '../../lib/research/seed-deal-sections';
 import { availableSections, canonicalSection, recordSections, recordOwner, familyTitles, families } from '../../lib/research/deal-record';
 import { advisorLabels, feeLabels, premiumLabels } from '../../lib/research/compare-seed';
@@ -144,6 +144,10 @@ function DealReader({ data, initialField, factId, backHref }) {
   const partial = hasPartialAgreement(deal,rows);
   const conflicts = rows.filter(row=>row.status==='conflict');
   const story = Boolean(deal.story);
+  // The term families are the Deal terms entry's sub menu in the outline.
+  const termFamilies = tabs.some(([key]) => key === 'agreement')
+    ? families.filter(key=>hasNativeAgreement || rows.some(row=>legalGroup(row)===key)) : [];
+  const onTerms = !term && active === 'agreement';
   function recordQuery(section, edits={}) {
     return { ...directoryOrigin?.query, deal:deal.id, section:canonicalSection(section), ...edits };
   }
@@ -176,12 +180,7 @@ function DealReader({ data, initialField, factId, backHref }) {
     if (active === 'compensation') return <ExecutivePay rows={sectionRows} all={rows} {...common}/>;
     if (active === 'sources') return <Sources all={rows} rows={sectionRows} router={router} {...common}/>;
     const filter = family === 'all' ? 'legal-summary' : family;
-    const options = families.filter(key=>hasNativeAgreement || rows.some(row=>legalGroup(row)===key));
     return <>
-      {options.length > 0 && <nav aria-label="Deal term families" className={styles.familyTabs}>
-        {['all',...options].map(key=><Link key={key} href={{pathname:'/research/seed',query:recordQuery('agreement',key==='all'?{}:{family:key})}}
-          shallow scroll={false} aria-current={key===family?'page':undefined}>{familyTitles[key] || 'All terms'}</Link>)}
-      </nav>}
       {hasNativeAgreement ? <><IntegratedAgreement deal={deal} active={filter}/>
         {!['source','original'].includes(router.query.view) && <NativeTermSupplement active={filter} rows={rows} {...common}/>}</> : <LegalTerms active={filter} rows={rows} {...common}/>}
     </>;
@@ -195,15 +194,27 @@ function DealReader({ data, initialField, factId, backHref }) {
     </header>
     <div className={styles.body}>
       <nav className={styles.outline} aria-label="Deal sections"><h2>In this deal</h2>
-        <select aria-label="Deal section" value={active} onChange={e=>setLocation(recordQuery(e.target.value))}>
-          {(tabs.some(([key])=>key===active) ? tabs : [...tabs,[active,title]]).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+        <select aria-label="Deal section" value={active==='agreement'&&family!=='all'?'agreement:'+family:active}
+          onChange={e=>{const [section,part]=e.target.value.split(':');setLocation(recordQuery(section,part?{family:part}:{}));}}>
+          {(tabs.some(([key])=>key===active) ? tabs : [...tabs,[active,title]]).flatMap(([key,label])=>[<option key={key} value={key}>{label}</option>,
+            ...(key==='agreement'?termFamilies.map(part=><option key={part} value={'agreement:'+part}>{label+' · '+familyTitles[part]}</option>):[])])}
         </select>
-        {tabs.map(([key,label])=><Link key={key} href={{pathname:'/research/seed',query:recordQuery(key)}} shallow scroll={false}
-          className={styles.sectionLink} onClick={()=>setSearch('')} aria-current={!term&&active===key?'page':undefined}>{label}</Link>)}
+        {tabs.map(([key,label])=>{
+          const parts = key==='agreement' && onTerms ? termFamilies : [];
+          const whole = !term && active===key && (key!=='agreement' || family==='all' || !parts.includes(family));
+          return <Fragment key={key}>
+            <Link href={{pathname:'/research/seed',query:recordQuery(key)}} shallow scroll={false} className={styles.sectionLink}
+              onClick={()=>setSearch('')} aria-current={whole?'page':undefined} data-open={parts.length>0&&!whole?'true':undefined}>{label}</Link>
+            {parts.length>0 && <ul className={styles.subsections} aria-label={label+' sections'}>
+              {parts.map(part=><li key={part}><Link href={{pathname:'/research/seed',query:recordQuery('agreement',{family:part})}} shallow scroll={false}
+                aria-current={part===family?'page':undefined}>{familyTitles[part]}</Link></li>)}
+            </ul>}
+          </Fragment>;
+        })}
       </nav>
       <div className={styles.content}>
         <div className={styles.sectionHead} data-view={term?'search':active}>
-          <h2>{term ? 'Search results' : title}</h2>
+          <h2 className={onTerms ? styles.sr : undefined}>{term ? 'Search results' : onTerms && family!=='all' ? title+' · '+familyTitles[family] : title}</h2>
           <label className={styles.search}><span className={styles.sr}>Search this deal</span><input type="search" value={search}
             maxLength={160} onChange={event=>editSearch(event.target.value)} placeholder="Search this deal" /></label>
         </div>
