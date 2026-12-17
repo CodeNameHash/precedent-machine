@@ -402,7 +402,7 @@
         "TAIL_PERIOD"
       ],
       "materiality_rules": [
-        "Every independently operative unit is captured as one fact with its components. Reader-facing headline: amount, payer and trigger; a tail headline names its deeming mechanism when one exists (Ben, 2026-09-12: unusual, so flag it)."
+        "Every independently operative unit is captured as one fact with its components. Reader-facing headline: amount, payer and trigger; a tail headline names its deeming mechanism when one exists (Ben, 2026-09-12: unusual, so flag it). The trigger is named, never summarised: which termination right, and any condition on it (Terns/Merck 2026-12-16: \"after specified terminations\" hid that the reverse fee is payable only when antitrust or legal-restraint conditions alone remain unsatisfied)."
       ],
       "layer_rules": "One fact per fee amount, per trigger and per tail. A trigger with several limbs is one fact with one LIST_ELEMENT per limb; the tail is one fact whose components are the period, the qualifying event, the look-back condition and any deeming rule. The fee amount fact is cross-referenced from every trigger.",
       "headline": {
@@ -413,7 +413,7 @@
           "TRIGGER",
           "PERIOD"
         ],
-        "note": "amount, payer and trigger; a tail headline names its deeming mechanism when one exists (Ben, 2026-09-12: unusual, so flag it)"
+        "note": "amount, payer and trigger; a tail headline names its deeming mechanism when one exists (Ben, 2026-09-12: unusual, so flag it). The trigger is named, never summarised: which termination right, and any condition on it (Terns/Merck 2026-12-16: \"after specified terminations\" hid that the reverse fee is payable only when antitrust or legal-restraint conditions alone remain unsatisfied)"
       },
       "subtypes": [
         {
@@ -1736,7 +1736,7 @@
         "MAE_DISPROPORTIONALITY_CARVEBACK"
       ],
       "materiality_rules": [
-        "Every independently operative unit is captured as one fact with its components. Reader-facing headline: the carve-out subject."
+        "Every independently operative unit is captured as one fact with its components. Reader-facing headline: the carve-out subject; when a carve-back restores part of the carve-out, the headline names the carve-back with its threshold (Terns/Merck 2026-12-16: a clinical hold counts only if it delays development twelve months or more)."
       ],
       "layer_rules": "A Material Adverse Effect definition with two limbs (an effect on the business; the ability to consummate the transaction) is two DEFINITION_PRONG facts, one per limb, each citing that limb's own words; the effect-on-the-business limb is never omitted in favour of the consummation limb (Metsera generation 7, 9.03: only the consummation limb was returned and the page read the Company definition as one limb). The definition prong is one fact with components: the affected-matters LITANY, the aggregation standard (\"individually or in the aggregate\"), the probability standard (\"is or would reasonably be expected to be\"), the materiality term, the affected-business LIST (business, assets, liabilities, condition, results of operations), and \"taken as a whole\". Each carve-out is one fact whose distinguishing component is the carve-out subject; list elements are LIST_ELEMENTs with nested inclusions nested. A carve-out that is itself one lettered element of the exclusion list is a fact whose root component is that LIST_ELEMENT (its own words), never the whole list. The disproportionality carve-back lists the clauses it applies to as CROSS_REFERENCEs.",
       "headline": {
@@ -1746,7 +1746,7 @@
           "LIST_ELEMENT",
           "TERM"
         ],
-        "note": "the carve-out subject"
+        "note": "the carve-out subject; when a carve-back restores part of the carve-out, the headline names the carve-back with its threshold (Terns/Merck 2026-12-16: a clinical hold counts only if it delays development twelve months or more)"
       },
       "subtypes": [
         {

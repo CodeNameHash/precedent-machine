@@ -41,7 +41,7 @@ const OVERLAY = {
   },
   TERMINATION_FEE: {
     layers: 'One fact per fee amount, per trigger and per tail. A trigger with several limbs is one fact with one LIST_ELEMENT per limb; the tail is one fact whose components are the period, the qualifying event, the look-back condition and any deeming rule. The fee amount fact is cross-referenced from every trigger.',
-    headline: { distinguishing: ['AMOUNT', 'ACTOR', 'TRIGGER', 'PERIOD'], note: 'amount, payer and trigger; a tail headline names its deeming mechanism when one exists (Ben, 2026-09-12: unusual, so flag it)' },
+    headline: { distinguishing: ['AMOUNT', 'ACTOR', 'TRIGGER', 'PERIOD'], note: 'amount, payer and trigger; a tail headline names its deeming mechanism when one exists (Ben, 2026-09-12: unusual, so flag it). The trigger is named, never summarised: which termination right, and any condition on it (Terns/Merck 2026-12-16: "after specified terminations" hid that the reverse fee is payable only when antitrust or legal-restraint conditions alone remain unsatisfied)' },
     add: [
       { subtype_key: 'FEE_ELECTION', label: 'Election to accept or decline fee', required_roles: ['electing_party', 'election_deadline', 'default_outcome'], optional_roles: ['waiver_scope'], relationships: ['QUALIFIES', 'TRIGGERS'] },
     ],
@@ -105,7 +105,7 @@ const OVERLAY = {
   },
   MAE_DEFINITION: {
     layers: 'A Material Adverse Effect definition with two limbs (an effect on the business; the ability to consummate the transaction) is two DEFINITION_PRONG facts, one per limb, each citing that limb\'s own words; the effect-on-the-business limb is never omitted in favour of the consummation limb (Metsera generation 7, 9.03: only the consummation limb was returned and the page read the Company definition as one limb). The definition prong is one fact with components: the affected-matters LITANY, the aggregation standard ("individually or in the aggregate"), the probability standard ("is or would reasonably be expected to be"), the materiality term, the affected-business LIST (business, assets, liabilities, condition, results of operations), and "taken as a whole". Each carve-out is one fact whose distinguishing component is the carve-out subject; list elements are LIST_ELEMENTs with nested inclusions nested. A carve-out that is itself one lettered element of the exclusion list is a fact whose root component is that LIST_ELEMENT (its own words), never the whole list. The disproportionality carve-back lists the clauses it applies to as CROSS_REFERENCEs.',
-    headline: { distinguishing: ['LIST', 'LIST_ELEMENT', 'TERM'], note: 'the carve-out subject' },
+    headline: { distinguishing: ['LIST', 'LIST_ELEMENT', 'TERM'], note: 'the carve-out subject; when a carve-back restores part of the carve-out, the headline names the carve-back with its threshold (Terns/Merck 2026-12-16: a clinical hold counts only if it delays development twelve months or more)' },
     labels: { DEFINITION_PRONG: 'MAE definition', EXCLUSION: 'MAE carve-out', DISPROPORTIONALITY_CARVEBACK: 'Disproportionate effect carve-back', UNDERLYING_CAUSE_RESTORATION: 'Underlying cause counts', DEFINITION_INSTANCE: 'MAE definition instance' },
   },
   MATERIAL_CONTRACTS: {
