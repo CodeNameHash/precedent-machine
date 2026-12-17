@@ -2162,3 +2162,127 @@ test('above resolves all named earlier sibling limbs by their signed bytes, with
   assert.equal(resolve(withStructure(siblings.map(node => node === second
     ? { ...node, span: { ...node.span, text_sha256: 'wrong-hash' } } : node)), cited), null);
 });
+
+// Terns/Merck run 8cdb7c16 and QXO run 24dbdaca (2026-12): facts held
+// "CROSS_REFERENCE must resolve" on four reference forms the agreements
+// write: a range or list of clauses past (xx), whose five-letter numerals
+// ("(xviii)", "(xxiii)") the enumerator patterns did not read; a clause list
+// of another section ("clauses (viii) ... of Section 5.2(b)"); "the
+// Agreement to which this Annex I is attached"; and a list of sections cut
+// into bare numbers, some with the section's title after them.
+test('clause ranges past (xx), clause lists of another section, an annex\'s parent agreement and bare section numbers resolve', () => {
+  const { buildSourceClosure } = require('../lib/product/source-context');
+  const { structureReferenceTarget } = require('../lib/product/agreement-draft');
+  const clauses = Array.from({ length: 24 }, (_, index) => {
+    const roman = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii', 'xiii', 'xiv', 'xv', 'xvi', 'xvii', 'xviii', 'xix', 'xx', 'xxi', 'xxii', 'xxiii', 'xxiv'][index];
+    return index === 23
+      ? `(${roman}) agree to take any of the actions described in the foregoing clauses (i) through (xxiii) of this Section 5.2(b).`
+      : `(${roman}) take covenant action number ${index + 1};`;
+  });
+  const agreement = [
+    'AGREEMENT AND PLAN OF MERGER',
+    'ARTICLE III',
+    'REPRESENTATIONS AND WARRANTIES OF THE COMPANY',
+    '3.6 Absence of Changes.',
+    '(c) Since September 30, 2025, no Acquired Company has taken any action that would breach clauses (viii), (xviii) or, with respect to the foregoing, (xxiv), of Section 5.2(b).',
+    '3.7 Expenses Representation. The Company has paid its expenses as required by Sections 4.12 (Expenses) and 4.13.',
+    'ARTICLE IV',
+    'COVENANTS',
+    '4.12 Expenses. Each party bears its own expenses.',
+    '4.13 Indemnification. Parent shall indemnify the directors.',
+    'ARTICLE V',
+    'CONDUCT OF BUSINESS',
+    '5.2 Operation of the Business.',
+    '(a) The Company shall conduct its business in the ordinary course.',
+    '(b) The Company shall not:',
+    ...clauses,
+    'ANNEX I',
+    'CONDITIONS TO THE OFFER',
+    '(a) Capitalized terms have the meanings given in the Agreement to which this Annex I is attached.',
+  ].join('\n');
+  const digest = sha(agreement);
+  const doc = {
+    schema_version: 'SOURCE_DOCUMENT/V1', source_document_id: digest, agreement_id: digest,
+    retrieval_url: 'https://www.sec.gov/Archives/edgar/data/1831363/000119312526122785/d86253dex21.htm',
+    final_url: 'https://www.sec.gov/Archives/edgar/data/1831363/000119312526122785/d86253dex21.htm',
+    filing_accession: '0001193125-26-122785', exhibit_filename: 'd86253dex21.htm', source_map_id: digest, canonical_text: agreement, canonical_text_sha256: digest,
+  };
+  const agreementStructure = buildAgreementStructure(doc);
+  const at = (words, from = 0) => {
+    const index = agreement.indexOf(words, from);
+    assert.ok(index >= 0, words);
+    const start = Buffer.byteLength(agreement.slice(0, index));
+    return { start_byte: start, end_byte: start + Buffer.byteLength(words) };
+  };
+  const resolve = (words, component) => {
+    const holder = agreementStructure.nodes
+      .filter((node) => ['SECTION', 'LIMB'].includes(node.kind) && node.span.start_byte <= component.start_byte && node.span.end_byte >= component.end_byte)
+      .sort((left, right) => (left.span.end_byte - left.span.start_byte) - (right.span.end_byte - right.span.start_byte))[0];
+    assert.ok(holder, `no node holds ${words}`);
+    const closure = buildSourceClosure({ sourceDocument: doc, agreementStructure, nodeId: holder.node_id });
+    return structureReferenceTarget(words, { sourceDocument: doc, closure, agreementStructure }, component);
+  };
+  const byReference = (reference) => agreementStructure.nodes.find((node) => node.reference === reference);
+
+  const range = resolve('(i) through (xxiii)', at('(i) through (xxiii)'));
+  assert.ok(range, 'a range ending past (xx) resolves');
+  assert.match(range.text, /^\(i\) take covenant action number 1/);
+  assert.match(range.text, /\(xxiii\) take covenant action number 23/);
+
+  const listed = resolve('clauses (viii), (xviii) or, with respect to the foregoing, (xxiv)', at('clauses (viii), (xviii) or, with respect to the foregoing, (xxiv)'));
+  assert.ok(listed, 'another section\'s clauses resolve there');
+  assert.match(listed.text, /^\(viii\) take covenant action number 8/);
+  assert.match(listed.text, /\(xxiv\) agree to take any of the actions/);
+  const fiveTwo = byReference('5.2');
+  const target = agreementStructure.nodes.find((node) => node.node_id === listed.structure_node_id);
+  assert.ok(target.span.start_byte >= fiveTwo.span.start_byte && target.span.end_byte <= fiveTwo.span.end_byte, 'the target is inside 5.2');
+
+  const parent = resolve('the Agreement to which this Annex I is attached', at('the Agreement to which this Annex I is attached'));
+  assert.equal(parent?.structure_node_id, agreementStructure.root_node_id);
+
+  const expenses = resolve('4.12 (Expenses)', at('4.12 (Expenses)'));
+  assert.equal(expenses?.structure_node_id, byReference('4.12').node_id);
+  const bareNumber = resolve('4.13', at('4.13.'));
+  assert.equal(bareNumber?.structure_node_id, byReference('4.13').node_id);
+  assert.equal(resolve('4.12 (Indemnification)', at('4.12 (Expenses)')), null, 'a title that is not the section\'s own heading does not resolve');
+  assert.equal(resolve('9.9', at('4.13.')), null, 'a section the agreement lacks stays unresolved');
+});
+
+// Terns/Merck 8.3(b) (run 8cdb7c16, 2026-12-16): an EXCEPTION written with
+// no words over its LIST, and a LIST_ELEMENT made of two CONDITIONs, were
+// held "text missing". Any wordless component whose children all resolved
+// takes their words, from the inside out.
+test('a wordless EXCEPTION over a LIST and a wordless LIST_ELEMENT of two conditions take their children\'s words', () => {
+  const canonical = 'Section 8.3 Termination Fee. Parent shall pay the Termination Fee, except where the Agreement is terminated by the Company because of a breach by Parent or a failure of a condition in Annex I or the Outside Date has passed and the Offer has not been extended.\n';
+  const fullId = 'x'.repeat(64);
+  const own = wp20Own(fullId);
+  const compiled = wp20Compile({ canonical, reference: '8.3', proposals: [{
+    subtype_key: 'NEGATIVE_REPRESENTATION',
+    statement: 'Parent pays the Termination Fee except on three termination grounds.',
+    evidence_quotes: [{ quote: 'Parent shall pay the Termination Fee', source_span_id: fullId, occurrence: 0 }],
+    components: [
+      own('c1', 'OPERATION', 'payment', 'shall pay the Termination Fee'),
+      { ref: 'c2', kind: 'EXCEPTION', label: 'excluded terminations', source_span_id: fullId, origin: 'OWN', children: [
+        { ref: 'c2l', kind: 'LIST', label: 'grounds', source_span_id: fullId, origin: 'OWN', children: [
+          own('c2a', 'LIST_ELEMENT', 'breach', 'a breach by Parent'),
+          own('c2b', 'LIST_ELEMENT', 'condition', 'a failure of a condition in Annex I'),
+          { ref: 'c2c', kind: 'LIST_ELEMENT', label: 'outside date', source_span_id: fullId, origin: 'OWN', children: [
+            own('c2c1', 'CONDITION', 'date passed', 'the Outside Date has passed'),
+            own('c2c2', 'CONDITION', 'not extended', 'the Offer has not been extended'),
+          ] },
+        ] },
+      ] },
+    ],
+  }] });
+  const [fee] = compiled.proposals;
+  assert.equal(fee.validation_status, 'VALID', issueLines(compiled));
+  const exception = fee.components[1];
+  const list = exception.children[0];
+  const outside = list.children[2];
+  assert.equal(outside.text, 'the Outside Date has passed and the Offer has not been extended');
+  assert.equal(list.text, 'a breach by Parent or a failure of a condition in Annex I or the Outside Date has passed and the Offer has not been extended');
+  assert.equal(exception.text, list.text);
+  assert.equal(exception.start_byte, list.children[0].start_byte);
+  assert.equal(exception.end_byte, outside.children[1].end_byte);
+  assert.equal(compiled.issues.some((issue) => /text missing|quote not found/i.test(issue.message)), false, issueLines(compiled));
+});
