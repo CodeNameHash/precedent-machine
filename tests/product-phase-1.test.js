@@ -330,6 +330,21 @@ test('tender merger common-share conversion finds a unique operative cash offer 
   assert.deepEqual(getDefinitions(text.replace(price, price.replace('“Offer Price”', '“Exercise Price”')), '1.1'), []);
 });
 
+// Terns/Merck (2026-12-16): the recital puts "cash" after the price and
+// the conversion clause reads "each Share issued and outstanding", so the
+// $53.00 Offer Price never reached 2.5's closure and no fact recorded it.
+test('tender conversion finds an Offer Price recital that says "net to the seller in cash" after the price', () => {
+  const price = 'Parent has agreed to cause Purchaser to commence a tender offer (as it may be extended or amended from time to time as permitted under this Agreement, the “Offer”) to acquire all of the issued and outstanding shares of Company Common Stock (the “Shares”) for $53.00 per share, net to the seller in cash, without interest (such amount, or any higher amount per Share paid pursuant to the Offer, the “Offer Price”), and subject to any withholding of Taxes, upon the terms and subject to the conditions of this Agreement.';
+  const clause = 'At the Effective Time, each Share issued and outstanding as of immediately prior to the Effective Time shall be converted into the right to receive the Offer Price (the “Merger Consideration”), without any interest thereon.';
+  const text = ['AGREEMENT AND PLAN OF MERGER', 'RECITALS', price, 'AGREEMENT', 'ARTICLE I', 'THE MERGER',
+    'Section 1.1. Conversion of Shares.', clause, 'Section 1.2. Equity Awards.',
+    'Each Company RSU shall be cancelled for an amount in cash.'].join('\n');
+  assert.deepEqual(getDefinitions(text, '1.1'), [price]);
+  assert.deepEqual(getDefinitions(text, '1.2'), []);
+  assert.deepEqual(getDefinitions(text.replace(' (the “Shares”)', ''), '1.1'), []);
+  assert.deepEqual(getDefinitions(text.replace(price, price + '\n' + price), '1.1'), []);
+});
+
 test('common-share conversion follows its unique glossary pointer to the agreement introduction', () => {
   const pointer = 'Merger Consideration. “Merger Consideration” is defined in the Introduction to the Agreement.';
   const terms = '(A) $31.75 per share and (B) one CVR (the consideration contemplated by (A) and (B), together, the “Merger Consideration”),';

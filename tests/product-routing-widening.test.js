@@ -97,3 +97,20 @@ test('a routing nothing widens is returned as it was, and widening is determinis
   assert.deepEqual(first, second);
   assert.deepEqual(first.families, ['NO_SHOP', 'TERMINATION']);
 });
+
+// Terns/Merck (2026-12-16): 8.3 makes each fee the payee's sole and
+// exclusive remedy, but the router sent it to TERMINATION_FEE alone and
+// the fee-as-exclusive-remedy subtype is SPECIFIC_PERFORMANCE_REMEDIES's.
+test('a section that makes a termination fee the exclusive remedy is routed to the remedies family', () => {
+  const routing = Object.freeze({ families: ['TERMINATION_FEE'], disposition: 'FAMILY_ASSIGNED', section_routing_id: 'x' });
+  const exclusive = '(e) In the event of any termination described in Section 8.3(d), (i) payment from Parent to the Company of the Reverse Termination Fee pursuant to Section 8.3(d) shall be the sole and exclusive remedy of the Company.';
+  const widened = widenRouting({ routing, residual: null, heading: 'ARTICLE VIII TERMINATION', sectionText: exclusive });
+  assert.deepEqual(widened.families, ['SPECIFIC_PERFORMANCE_REMEDIES', 'TERMINATION_FEE']);
+  assert.deepEqual(widened.widened_families, [{ family_key: 'SPECIFIC_PERFORMANCE_REMEDIES', reason: 'FEE_EXCLUSIVE_REMEDY_WORDS' }]);
+  const damages = 'Payment of the Company Termination Fee pursuant to this Section 8.3(b) shall be deemed to be liquidated damages for any and all losses.';
+  assert.deepEqual(widenRouting({ routing, residual: null, heading: null, sectionText: damages }).families, ['SPECIFIC_PERFORMANCE_REMEDIES', 'TERMINATION_FEE']);
+  // A fee section that says nothing about remedies is left alone, as is one already routed there.
+  assert.equal(widenRouting({ routing, residual: null, heading: null, sectionText: 'The Company Termination Fee shall be $235,000,000. Specific performance is not affected.' }), routing);
+  const both = Object.freeze({ ...routing, families: ['SPECIFIC_PERFORMANCE_REMEDIES', 'TERMINATION_FEE'] });
+  assert.equal(widenRouting({ routing: both, residual: null, heading: null, sectionText: exclusive }), both);
+});
